@@ -63,8 +63,8 @@ run name "" 2>/dev/null; check "name: empty is refused, nothing sent" "1:" "$?:$
 run name "123456789012345678901" 2>/dev/null; check "name: longer than 20 is refused" "1:" "$?:$(sent)"
 run name "$(printf 'a\tb')" 2>/dev/null; check "name: control characters are refused" "1:" "$?:$(sent)"
 
-run ip 1 10.241.1.124; check "ip: port 1, two half bytes per byte" "fa 04 02 01 08 00 0a 0f 01 00 01 07 0c fb|" "$(sent)"
-run ip 2 192.168.0.1; check "ip: port 2" "fa 04 02 02 08 0c 00 0a 08 00 00 00 01 fb|" "$(sent)"
+run ip 1 10.241.1.125; check "ip: port 1, two half bytes per byte, low half first" "fa 04 02 01 08 0a 00 01 0f 01 00 0d 07 fb|" "$(sent)"
+run ip 2 192.168.0.1; check "ip: port 2" "fa 04 02 02 08 00 0c 08 0a 00 00 01 00 fb|" "$(sent)"
 run ip 1 none; check "ip: port 1 without address (SysIP1Dis)" "fa 04 02 04 00 00 fb|" "$(sent)"
 run ip 2 none; check "ip: port 2 without address (SysIP2Dis)" "fa 04 02 08 00 00 fb|" "$(sent)"
 run ip 3 10.0.0.1 2>/dev/null; check "ip: port 3 is refused" "1:" "$?:$(sent)"

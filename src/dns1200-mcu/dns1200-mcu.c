@@ -273,8 +273,10 @@ static int cmd_ip(int fd, const char *port, const char *ip)
 	f[3] = port[0] == '1' ? 0x01 : 0x02;
 	f[4] = 0x08;
 	for (i = 0; i < 4; i++) {
-		f[5 + 2 * i] = a[i] >> 4;	/* high half of the byte first */
-		f[6 + 2 * i] = a[i] & 0x0f;
+		/* low half of each byte first: with the high half first the box
+		 * showed 10.241.1.125 as 160.31.16.215 */
+		f[5 + 2 * i] = a[i] & 0x0f;
+		f[6 + 2 * i] = a[i] >> 4;
 	}
 	f[13] = F_END;
 	return send_frame(fd, f, sizeof(f), NULL, NULL) < 0;
