@@ -70,7 +70,8 @@ run ip 1 10.0.0.256 2>/dev/null; check "ip: bad address is refused" "1:" "$?:$(s
 
 run fan half; check "fan half" "fa 02 00 01 00 00 fb|" "$(sent)"
 run fan full; check "fan full" "fa 02 00 02 00 00 fb|" "$(sent)"
-run fan off 2>/dev/null; check "fan off is not offered" "1:" "$?:$(sent)"
+run fan off; check "fan off" "fa 02 00 00 00 00 fb|" "$(sent)"
+run fan max 2>/dev/null; check "fan max is refused" "1:" "$?:$(sent)"
 
 run shutdown 2>/dev/null; check "unknown command (shutdown): nothing sent" "2:" "$?:$(sent)"
 

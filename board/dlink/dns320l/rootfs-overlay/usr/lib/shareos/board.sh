@@ -17,6 +17,9 @@
 #                         hwmon     kernel: gpio-fan, lm75 temperature, gpio-poweroff
 #                         mcu-temp  kernel gpio-fan and gpio-poweroff, the temperature
 #                                   comes from the MCU on ttyS1 (DNS-320 rev A)
+#                         mcu1200   DNS-1200-05: temperature from its I2C sensors
+#                                   (G751 air, W83L771 CPU), fan through its
+#                                   microcontroller on ttyS1 (dns1200-mcu)
 #                         none      nothing yet (a model that is being added)
 #   BOARD_RTC           mcu (through dns320l-daemon) or kernel (/dev/rtc0)
 #   BOARD_POWER_BUTTON  chip:line of a power button that raises no interrupt
@@ -50,11 +53,11 @@ board_detect() {
 	fi
 	case "$model" in
 	*DNS-1200-05*)
-		# being added: no LEDs, fan, clock or power-off yet – all of them
-		# belong to the box's microcontroller on ttyS1
+		# being added: fan control through the microcontroller on ttyS1; no
+		# LEDs, clock or power-off yet (they belong to the microcontroller too)
 		BOARD_ID=dns1200 BOARD_NAME="D-Link DNS-1200-05 rev A" BOARD_FWNAME=DNS-1200-05-rev-Ax
 		# no /dev/rtc0 yet (the clock is the microcontroller's): the time comes from NTP
-		BOARD_SIG= BOARD_MODEL=DNS-1200-05 BOARD_CONTROL=none BOARD_RTC=kernel
+		BOARD_SIG= BOARD_MODEL=DNS-1200-05 BOARD_CONTROL=mcu1200 BOARD_RTC=kernel
 		BOARD_LED_STATUS= BOARD_LED_USB= BOARD_LED_DISK1= BOARD_LED_DISK2=
 		BOARD_DEVTEST=1 ;;
 	*DNS-320L*)

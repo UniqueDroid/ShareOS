@@ -42,7 +42,7 @@ check "unknown box: id unknown, no firmware name" "[ \"\$(info id)\" = unknown ]
 # Cavium OCTEON: no device-tree model, the board type is the "system type" of /proc/cpuinfo
 box ""; rm $SHAREOS_ROOT/proc/device-tree/model
 printf 'system type\t\t: EBH5200 (CN5230p2.0-600-SCP)\nprocessor\t\t: 0\n' > $SHAREOS_ROOT/proc/cpuinfo
-check "dns1200: detected from the system type EBH5200" "[ \"\$(info id)\" = dns1200 ] && [ \"\$(info fwname)\" = DNS-1200-05-rev-Ax ] && [ \"\$(info control)\" = none ]"
+check "dns1200: detected from the system type EBH5200" "[ \"\$(info id)\" = dns1200 ] && [ \"\$(info fwname)\" = DNS-1200-05-rev-Ax ] && [ \"\$(info control)\" = mcu1200 ]"
 check "dns1200: a model that is being added (devtest)" "[ \"\$(info devtest)\" = 1 ] && [ \"\$(info tested)\" = 0 ]"
 printf 'system type\t\t: UBNT_E100 (CN5020p1.1-500-SCP)\n' > $SHAREOS_ROOT/proc/cpuinfo
 check "another OCTEON board stays unknown and is no devtest" "[ \"\$(info id)\" = unknown ] && [ \"\$(info devtest)\" = 0 ]"
@@ -135,6 +135,43 @@ echo 30000 > $SHAREOS_ROOT/tmp/sys/temp1_input; echo 100 > $SHAREOS_ROOT/tmp/sys
 SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "unknown preset: the fan never stops" "[ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 100 ]"
 printf '#!/bin/sh\nexit 1\n' > $S/uci
+
+# DNS-1200-05: G751 air temperature, fan through the microcontroller
+# (a stand-in dns1200-mcu logs what it was asked), D-Link's curve as balanced
+dns1200() { # fake root of a DNS-1200-05 with its two sensors
+	box ""; rm $SHAREOS_ROOT/proc/device-tree/model
+	printf 'system type\t\t: EBH5200 (CN5230p2.0-600-SCP)\n' > $SHAREOS_ROOT/proc/cpuinfo
+	hw hwmon0 g751; hw hwmon1 w83l771; echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
+	mkdir -p $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1; : > $T/mcu.log
+}
+printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/mcu.log $T/mcu-refuses > $S/dns1200-mcu; chmod 755 $S/dns1200-mcu
+fan1200() { # air °C -> what the microcontroller was told, and pwm1
+	echo "${1}000" > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input; : > $T/mcu.log
+	SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
+	echo "$(cat $T/mcu.log) $(cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null)"
+}
+dns1200
+check "DNS-1200-05: both sensors are announced on I2C bus 1" "fan1200 25 >/dev/null; grep -qx 'g751 0x49' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device || grep -q 'w83l771 0x4c' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device"
+dns1200
+check "DNS-1200-05: 25 °C air -> fan off (D-Link: off below 33 °C)" "[ \"\$(fan1200 25)\" = 'fan off 0' ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/temp1_input)\" = 25000 ]"
+check "DNS-1200-05: 37 °C -> half" "[ \"\$(fan1200 37)\" = 'fan half 100' ]"
+check "DNS-1200-05: 39 °C -> full" "[ \"\$(fan1200 39)\" = 'fan full 255' ]"
+echo 72000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
+check "DNS-1200-05: CPU diode at 72 °C -> full even with cool air" "[ \"\$(fan1200 25)\" = 'fan full 255' ]"
+echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
+touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
+check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"
+rm -f $T/mcu-refuses
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
+printf '#!/bin/sh\n[ "$*" = "-q get shareos.fan.preset" ] && { echo cool; exit 0; }\nexit 1\n' > $S/uci
+dns1200
+check "DNS-1200-05: its own cool preset (half from 34 °C) wins over the general one" "[ \"\$(fan1200 35)\" = 'fan half 100' ]"
+printf '#!/bin/sh\nexit 1\n' > $S/uci
+box "D-Link DNS-325 NAS (Rev A1)"; hw hwmon0 lm75; hw hwmon1 gpio_fan; : > $T/mcu.log
+echo 35000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
+check "other boxes keep the general presets (35 °C, balanced -> half)" "[ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1)\" = 100 ] && [ ! -s $T/mcu.log ]"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

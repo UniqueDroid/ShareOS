@@ -11,6 +11,10 @@
 #                           kernel's gpio-fan (both hwmon)
 #   BOARD_CONTROL=mcu-temp  temperature asked from the MCU on ttyS1 (DNS-320
 #                           rev A protocol), fan through gpio-fan
+#   BOARD_CONTROL=mcu1200   DNS-1200-05: air temperature from the G751 on
+#                           I2C bus 1, fan through the microcontroller
+#                           (dns1200-mcu fan off|half|full); the CPU diode of
+#                           the W83L771 forces full speed when it runs hot
 # The curve comes from UCI shareos.fan (presets or custom temperatures) and is
 # re-read every cycle, so changes apply within seconds.
 #
@@ -46,6 +50,24 @@ if [ "$BOARD_CONTROL" != mcu ]; then
 fi
 [ "$BOARD_CONTROL" = hwmon ] && TEMP_HW=$(hwmon lm75)
 
+# --- DNS-1200-05: its sensors are not in the device tree, so they are
+# announced to the kernel here; the fan belongs to the microcontroller
+CPU_HOT=70000                # CPU diode (W83L771 remote): full speed from here
+if [ "$BOARD_CONTROL" = mcu1200 ]; then
+	I2C=$R/sys/bus/i2c/devices
+	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null
+	[ -e "$I2C/1-004c" ] || echo "w83l771 0x4c" > "$I2C/i2c-1/new_device" 2>/dev/null
+	state=                   # the microcontroller's setting is not known yet
+fi
+# the W83L771 says the CPU is hot (remote diode, millidegrees)
+cpu_hot() {
+	[ "$BOARD_CONTROL" = mcu1200 ] || return 1
+	[ -n "$CPU_HW" ] || CPU_HW=$(hwmon w83l771)
+	c=$(cat "$CPU_HW/temp2_input" 2>/dev/null) || return 1
+	case "$c" in ''|*[!0-9]*) return 1 ;; esac
+	[ "$c" -ge "$CPU_HOT" ]
+}
+
 # DNS-320 rev A: the MCU on ttyS1 answers "f0 f0 d0 x 02 <°C> … cs cs cs"
 mcu_temp() {
 	stty -F /dev/ttyS1 cs8 -cstopb -crtscts -ixon -ixoff -ignpar cread raw -echo 19200 2>/dev/null || return 1
@@ -80,6 +102,10 @@ read_temp() {
 	case "$BOARD_CONTROL" in
 		hwmon)
 			[ -n "$TEMP_HW" ] && v=$(cat "$TEMP_HW/temp1_input" 2>/dev/null) && echo "$v" > $R/tmp/sys/temp1_input ;;
+		mcu1200)
+			# the sensor shows up a moment after it was announced
+			[ -n "$TEMP_HW" ] || TEMP_HW=$(hwmon g751)
+			[ -n "$TEMP_HW" ] && v=$(cat "$TEMP_HW/temp1_input" 2>/dev/null) && echo "$v" > $R/tmp/sys/temp1_input ;;
 		mcu-temp)
 			v=$(mcu_temp) && echo "$v" > $R/tmp/sys/temp1_input ;;
 	esac
@@ -95,9 +121,12 @@ read_button() {
 	gpioget --numeric -c "${BOARD_POWER_BUTTON%%:*}" "${BOARD_POWER_BUTTON#*:}" 2>/dev/null
 }
 
-# "off full half" (°C) of a preset
+# "off full half" (°C) of a preset; a line "<board id>:<name>" wins
 preset_curve() {
-	awk -v p="$1" '$1 == p && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ {print $2, $3, $4; exit}' "$PRESETS" 2>/dev/null
+	awk -v p="$1" -v b="$BOARD_ID:$1" '$2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ {
+		if ($1 == b) { c = $2 " " $3 " " $4; found = 1 }
+		else if ($1 == p && !found && c == "") c = $2 " " $3 " " $4
+	} END { if (c != "") print c }' "$PRESETS" 2>/dev/null
 }
 
 # sets OFF_T FULL_T HALF_T (millidegrees; OFF_T=0 means never stop)
@@ -120,6 +149,12 @@ read_curve() {
 set_fan() {
 	[ "$state" = "$1" ] && return
 	case "$1" in off) v=$OFF ;; half) v=$HALF ;; full) v=$FULL ;; esac
+	# DNS-1200-05: only what the microcontroller acknowledged counts; a failed
+	# command is tried again next cycle
+	if [ "$BOARD_CONTROL" = mcu1200 ] && ! dns1200-mcu fan "$1" >/dev/null 2>&1; then
+		logger -t shareos-board "microcontroller did not take fan $1"
+		return
+	fi
 	echo $v > $R/tmp/sys/pwm1
 	# gpio-fan: the kernel picks the nearest speed of the box's speed map
 	[ -n "$FAN_HW" ] && echo $v > "$FAN_HW/pwm1" 2>/dev/null
@@ -144,7 +179,7 @@ while true; do
 			;;
 		*)
 			misses=0
-			if [ "$t" -ge "$FULL_T" ]; then
+			if [ "$t" -ge "$FULL_T" ] || cpu_hot; then
 				set_fan full
 			elif [ "$state" = full ] && [ "$t" -gt "$HALF_T" ]; then
 				:                                   # stay full until below half_temp

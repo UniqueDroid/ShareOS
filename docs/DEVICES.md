@@ -178,12 +178,20 @@ hot-plugging works in all five.
 `/dev/ttyS1` at 19200 8N1; its frames start with `0xFA` and end with `0xFB`.
 `dns1200-mcu` speaks to it for tests – only commands that read something or can
 be undone: `ready` (ends the "Welcome" screen, as D-Link does at the end of every start), `version`, `time` (its clock runs in UTC), `name <text>` and
-`ip <1|2> <address>` for the display, `fan half|full`, `listen` (buttons). It
-does not switch the box off and nothing starts it at boot yet.
+`ip <1|2> <address>` for the display, `fan off|half|full`, `listen` (buttons).
+It does not switch the box off.
 
-**Not there yet:** fan control by temperature (the two sensors on I²C bus 1 –
-a W83L771 at 0x4c and an LM75-type G751 at 0x49 – have their drivers in the
-kernel but are not bound yet), the display and clock as a service, power-off,
+**Fan control** (*System → Hardware*) like D-Link's own: `shareos-board`
+announces the two sensors on I²C bus 1 (a G751 at 0x49 for the air, a W83L771
+at 0x4c for the CPU diode) and switches the fan through the microcontroller.
+The presets of this box follow the air temperature; *Balanced* is D-Link's
+curve – off below 33 °C, half from 35, full from 39, back to half at 36. The
+CPU at 70 °C or more, or no reading, means full speed. At boot S05board tells
+the microcontroller that the system is up (that ends its "Welcome" screen) and
+sends the host name.
+
+**Not there yet:** the IP address and volumes on the display, the clock as a
+service, power-off,
 LEDs and disk power (D-Link's own GPIO driver), access to the flash (settings
 that survive a restart, updates, the real MAC address), system apps for
 MIPS64.

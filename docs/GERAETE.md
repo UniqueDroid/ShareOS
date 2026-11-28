@@ -185,12 +185,19 @@ Port-Multiplier SiI5723; Hotplug funktioniert in allen fünf.
 `/dev/ttyS1` mit 19200 8N1; seine Rahmen beginnen mit `0xFA` und enden mit
 `0xFB`. `dns1200-mcu` spricht zum Testen mit ihm – nur Befehle, die etwas lesen
 oder sich rückgängig machen lassen: `ready` (beendet den „Welcome“-Bildschirm, wie D-Link am Ende jedes Starts), `version`, `time` (seine Uhr läuft in UTC),
-`name <Text>` und `ip <1|2> <Adresse>` fürs Display, `fan half|full`, `listen`
-(Tasten). Es schaltet die Box nicht aus, und beim Start ruft es noch nichts auf.
+`name <Text>` und `ip <1|2> <Adresse>` fürs Display, `fan off|half|full`,
+`listen` (Tasten). Es schaltet die Box nicht aus.
 
-**Noch nicht da:** Lüfterregelung nach Temperatur (die beiden Sensoren an
-I²C-Bus 1 – ein W83L771 an 0x4c und ein LM75-artiger G751 an 0x49 – haben ihre
-Treiber im Kernel, sind aber noch nicht angemeldet), Display und Uhr als Dienst,
+**Lüfterregelung** (*System → Hardware*) wie bei D-Link: `shareos-board`
+meldet die beiden Sensoren an I²C-Bus 1 an (ein G751 an 0x49 für die Luft, ein
+W83L771 an 0x4c für die CPU-Diode) und schaltet den Lüfter über den
+Mikrocontroller. Die Voreinstellungen dieser Box richten sich nach der
+Lufttemperatur; *Balanced* ist D-Links Kurve – aus unter 33 °C, halb ab 35,
+voll ab 39, zurück auf halb bei 36. CPU ab 70 °C oder kein Messwert heißt volle
+Drehzahl. Beim Start meldet S05board dem Mikrocontroller, dass das System läuft
+(das beendet seinen „Welcome“-Bildschirm), und schickt den Hostnamen.
+
+**Noch nicht da:** IP-Adresse und Volumes auf dem Display, die Uhr als Dienst,
 Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Zugriff auf
 den Flash (Einstellungen, die einen Neustart überleben, Updates, die echte
 MAC-Adresse), System-Apps für MIPS64.

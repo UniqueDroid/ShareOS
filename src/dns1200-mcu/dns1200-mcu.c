@@ -18,7 +18,7 @@
  *   dns1200-mcu time                read its clock (UTC)
  *   dns1200-mcu name <text>         host name on the display
  *   dns1200-mcu ip <1|2> <a.b.c.d>  IP address of LAN port 1 or 2 on the display
- *   dns1200-mcu fan <half|full>     fan speed
+ *   dns1200-mcu fan <off|half|full> fan speed (shareos-board regulates it)
  *   dns1200-mcu listen [seconds]    print what the microcontroller sends
  *   -v                              print every frame sent and received
  *
@@ -277,13 +277,16 @@ static int cmd_fan(int fd, const char *speed)
 {
 	unsigned char p;
 
-	/* no "off": nothing in ShareOS watches the temperature yet */
-	if (!strcmp(speed, "half"))
+	/* "off" is for shareos-board, which watches the temperature and
+	 * switches back on (and to full speed when a reading is missing) */
+	if (!strcmp(speed, "off"))
+		p = 0x00;
+	else if (!strcmp(speed, "half"))
 		p = 0x01;
 	else if (!strcmp(speed, "full"))
 		p = 0x02;
 	else {
-		fprintf(stderr, "fan: half or full\n");
+		fprintf(stderr, "fan: off, half or full\n");
 		return 1;
 	}
 	return simple(fd, 0x02, 0x00, p, 0x00, 0x00, NULL, NULL) < 0;
@@ -326,7 +329,7 @@ static void usage(void)
 {
 	fprintf(stderr,
 		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d>\n"
-		"                        | fan <half|full> | listen [seconds]\n");
+		"                        | fan <off|half|full> | listen [seconds]\n");
 	exit(2);
 }
 

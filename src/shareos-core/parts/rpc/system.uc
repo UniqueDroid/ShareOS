@@ -1,13 +1,19 @@
 /* ---------- hardware settings, first run, Alt-F ---------- */
 
-// The fan curves are defined in one file; shareos-board regulates by it.
+// The fan curves are defined in one file; shareos-board regulates by it. A
+// line "<board id>:<name>" replaces the preset on that model (S05board wrote
+// the board id to /tmp/sys/board.env before rpcd starts).
 function fan_presets() {
-	let p = {};
+	let p = {}, own = {};
+	let id = match(readfile('/tmp/sys/board.env') ?? '', /BOARD_ID="?([a-z0-9]+)/)?.[1];
 	for (let l in split(readfile('/usr/lib/shareos/fan-presets') ?? '', '\n')) {
-		let m = match(l, /^([a-z]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]*$/);
-		if (m) p[m[1]] = { off_temp: +m[2], full_temp: +m[3], half_temp: +m[4] };
+		let m = match(l, /^(([a-z0-9]+):)?([a-z]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]*$/);
+		if (!m) continue;
+		let v = { off_temp: +m[4], full_temp: +m[5], half_temp: +m[6] };
+		if (!m[2]) p[m[3]] = v;
+		else if (m[2] == id) own[m[3]] = v;
 	}
-	return p;
+	return { ...p, ...own };
 }
 const FAN_PRESETS = fan_presets();
 
