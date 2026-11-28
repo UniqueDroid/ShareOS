@@ -177,7 +177,7 @@ hot-plugging works in all five.
 **The microcontroller** (display, clock, fans, buttons, power-off) sits on
 `/dev/ttyS1` at 19200 8N1; its frames start with `0xFA` and end with `0xFB`.
 `dns1200-mcu` speaks to it for tests – only commands that read something or can
-be undone: `version`, `time` (its clock runs in UTC), `name <text>` and
+be undone: `ready` (ends the "Welcome" screen, as D-Link does at the end of every start), `version`, `time` (its clock runs in UTC), `name <text>` and
 `ip <1|2> <address>` for the display, `fan half|full`, `listen` (buttons). It
 does not switch the box off and nothing starts it at boot yet.
 

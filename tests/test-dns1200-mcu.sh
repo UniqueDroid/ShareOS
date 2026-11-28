@@ -49,6 +49,8 @@ check() { # name, expected, got
 run() { : > "$W/log"; "$W/dns1200-mcu" "$@"; }
 sent() { tr '\n' '|' < "$W/log"; }
 
+run ready; check "ready (DeviceReady)" "fa 03 01 00 00 00 fb|" "$(sent)"
+
 out=$(run version); check "version: 0x0e -> 0.00b14" "0.00b14" "$out"
 check "version: frame" "fa 03 05 00 00 00 fb|" "$(sent)"
 

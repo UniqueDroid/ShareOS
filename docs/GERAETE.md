@@ -184,7 +184,7 @@ Port-Multiplier SiI5723; Hotplug funktioniert in allen fünf.
 **Der Mikrocontroller** (Display, Uhr, Lüfter, Tasten, Ausschalten) hängt an
 `/dev/ttyS1` mit 19200 8N1; seine Rahmen beginnen mit `0xFA` und enden mit
 `0xFB`. `dns1200-mcu` spricht zum Testen mit ihm – nur Befehle, die etwas lesen
-oder sich rückgängig machen lassen: `version`, `time` (seine Uhr läuft in UTC),
+oder sich rückgängig machen lassen: `ready` (beendet den „Welcome“-Bildschirm, wie D-Link am Ende jedes Starts), `version`, `time` (seine Uhr läuft in UTC),
 `name <Text>` und `ip <1|2> <Adresse>` fürs Display, `fan half|full`, `listen`
 (Tasten). Es schaltet die Box nicht aus, und beim Start ruft es noch nichts auf.
 

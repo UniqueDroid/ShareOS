@@ -11,6 +11,9 @@
  * undone right away. It does not switch the box off, reset the
  * microcontroller, set alarms or touch its firmware.
  *
+ *   dns1200-mcu ready               tell it the system is up (ends the
+ *                                   "Welcome" screen; D-Link sends it at the
+ *                                   end of every start)
  *   dns1200-mcu version             version of the microcontroller
  *   dns1200-mcu time                read its clock (UTC)
  *   dns1200-mcu name <text>         host name on the display
@@ -322,7 +325,7 @@ static int cmd_listen(int fd, int seconds)
 static void usage(void)
 {
 	fprintf(stderr,
-		"usage: dns1200-mcu [-v] version | time | name <text> | ip <1|2> <a.b.c.d>\n"
+		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d>\n"
 		"                        | fan <half|full> | listen [seconds]\n");
 	exit(2);
 }
@@ -349,7 +352,9 @@ int main(int argc, char **argv)
 	if (fd < 0)
 		return 1;
 
-	if (!strcmp(argv[1], "version") && argc == 2)
+	if (!strcmp(argv[1], "ready") && argc == 2)
+		rc = simple(fd, 0x03, 0x01, 0x00, 0x00, 0x00, NULL, NULL) < 0;
+	else if (!strcmp(argv[1], "version") && argc == 2)
 		rc = cmd_version(fd);
 	else if (!strcmp(argv[1], "time") && argc == 2)
 		rc = cmd_time(fd);
