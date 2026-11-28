@@ -18,6 +18,7 @@
  *   dns1200-mcu time                read its clock (UTC)
  *   dns1200-mcu name <text>         host name on the display
  *   dns1200-mcu ip <1|2> <a.b.c.d>  IP address of LAN port 1 or 2 on the display
+ *   dns1200-mcu ip <1|2> none       the port has no address
  *   dns1200-mcu fan <off|half|full> fan speed (shareos-board regulates it)
  *   dns1200-mcu listen [seconds]    print what the microcontroller sends
  *   -v                              print every frame sent and received
@@ -255,6 +256,12 @@ static int cmd_ip(int fd, const char *port, const char *ip)
 		fprintf(stderr, "ip: port 1 or 2\n");
 		return 1;
 	}
+	if (!strcmp(ip, "none")) {
+		/* SysIP1Dis / SysIP2Dis: the port has no address */
+		unsigned char d[7] = { F_START, 0x04, 0x02, port[0] == '1' ? 0x04 : 0x08, 0x00, 0x00, F_END };
+
+		return send_frame(fd, d, sizeof(d), NULL, NULL) < 0;
+	}
 	if (sscanf(ip, "%u.%u.%u.%u%c", &a[0], &a[1], &a[2], &a[3], &end) != 4 ||
 	    a[0] > 255 || a[1] > 255 || a[2] > 255 || a[3] > 255) {
 		fprintf(stderr, "ip: address a.b.c.d\n");
@@ -328,7 +335,7 @@ static int cmd_listen(int fd, int seconds)
 static void usage(void)
 {
 	fprintf(stderr,
-		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d>\n"
+		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d|none>\n"
 		"                        | fan <off|half|full> | listen [seconds]\n");
 	exit(2);
 }

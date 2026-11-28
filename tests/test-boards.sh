@@ -148,7 +148,7 @@ printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/
 fan1200() { # air °C -> what the microcontroller was told, and pwm1
 	echo "${1}000" > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input; : > $T/mcu.log
 	SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
-	echo "$(cat $T/mcu.log) $(cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null)"
+	echo "$(grep '^fan' $T/mcu.log) $(cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null)"
 }
 dns1200
 check "DNS-1200-05: both sensors are announced on I2C bus 1" "fan1200 25 >/dev/null; grep -qx 'g751 0x49' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device || grep -q 'w83l771 0x4c' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device"
@@ -162,6 +162,13 @@ echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
 touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
 check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"
 rm -f $T/mcu-refuses
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+# the display: host name and the address of each port, sent again only when they change
+printf '#!/bin/sh\n[ "$*" = "-4 -o addr show dev eth0" ] && echo "2: eth0    inet $(cat %s)/24 brd x scope global eth0"\nexit 0\n' $T/addr > $S/ip
+printf '#!/bin/sh\necho nas1200\n' > $S/hostname; chmod 755 $S/ip $S/hostname
+echo 10.0.0.7 > $T/addr; dns1200
+check "DNS-1200-05: display gets host name, eth0's address, no address for port 2" "fan1200 25 >/dev/null; grep -qx 'name nas1200' $T/mcu.log && grep -qx 'ip 1 10.0.0.7' $T/mcu.log && grep -qx 'ip 2 none' $T/mcu.log"
+rm $S/ip $S/hostname
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
 printf '#!/bin/sh\n[ "$*" = "-q get shareos.fan.preset" ] && { echo cool; exit 0; }\nexit 1\n' > $S/uci

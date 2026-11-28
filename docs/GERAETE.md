@@ -195,9 +195,10 @@ Mikrocontroller. Die Voreinstellungen dieser Box richten sich nach der
 Lufttemperatur; *Balanced* ist D-Links Kurve – aus unter 33 °C, halb ab 35,
 voll ab 39, zurück auf halb bei 36. CPU ab 70 °C oder kein Messwert heißt volle
 Drehzahl. Beim Start meldet S05board dem Mikrocontroller, dass das System läuft
-(das beendet seinen „Welcome“-Bildschirm), und schickt den Hostnamen.
+(das beendet seinen „Welcome“-Bildschirm); `shareos-board` hält Hostname und
+Adresse jedes LAN-Ports auf dem Display aktuell.
 
-**Noch nicht da:** IP-Adresse und Volumes auf dem Display, die Uhr als Dienst,
+**Noch nicht da:** Volumes und Fehler auf dem Display, die Uhr als Dienst,
 Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Zugriff auf
 den Flash (Einstellungen, die einen Neustart überleben, Updates, die echte
 MAC-Adresse), System-Apps für MIPS64.

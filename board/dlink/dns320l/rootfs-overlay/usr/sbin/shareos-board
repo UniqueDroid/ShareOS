@@ -14,7 +14,8 @@
 #   BOARD_CONTROL=mcu1200   DNS-1200-05: air temperature from the G751 on
 #                           I2C bus 1, fan through the microcontroller
 #                           (dns1200-mcu fan off|half|full); the CPU diode of
-#                           the W83L771 forces full speed when it runs hot
+#                           the W83L771 forces full speed when it runs hot;
+#                           host name and addresses go to its display
 # The curve comes from UCI shareos.fan (presets or custom temperatures) and is
 # re-read every cycle, so changes apply within seconds.
 #
@@ -59,6 +60,31 @@ if [ "$BOARD_CONTROL" = mcu1200 ]; then
 	[ -e "$I2C/1-004c" ] || echo "w83l771 0x4c" > "$I2C/i2c-1/new_device" 2>/dev/null
 	state=                   # the microcontroller's setting is not known yet
 fi
+# the display of the DNS-1200-05 shows the host name and the address of each
+# LAN port; they are sent again when they change (DHCP, settings, cable)
+# (a microcontroller that does not answer costs 3 s per command: after a
+# failure the display waits 12 cycles, so the fan control keeps its pace)
+shown_name= shown_ip1= shown_ip2= display_wait=0
+display_sync() {
+	[ "$BOARD_CONTROL" = mcu1200 ] || return 0
+	if [ "$display_wait" -gt 0 ]; then display_wait=$((display_wait - 1)); return 0; fi
+	n=$(hostname 2>/dev/null)
+	if [ -n "$n" ] && [ "$n" != "$shown_name" ]; then
+		if dns1200-mcu name "$(printf '%.20s' "$n")" >/dev/null 2>&1; then shown_name=$n
+		else display_wait=12; return 0; fi
+	fi
+	for port in 1 2; do
+		a=$(ip -4 -o addr show dev "eth$((port - 1))" 2>/dev/null | awk '{split($4, a, "/"); print a[1]; exit}')
+		[ -n "$a" ] || a=none
+		eval "old=\$shown_ip$port"
+		# shellcheck disable=SC2154 # set by the eval above
+		if [ "$a" != "$old" ]; then
+			if dns1200-mcu ip "$port" "$a" >/dev/null 2>&1; then eval "shown_ip$port=\$a"
+			else display_wait=12; return 0; fi
+		fi
+	done
+}
+
 # the W83L771 says the CPU is hot (remote diode, millidegrees)
 cpu_hot() {
 	[ "$BOARD_CONTROL" = mcu1200 ] || return 1
@@ -193,6 +219,7 @@ while true; do
 			;;
 	esac
 
+	display_sync
 	[ -n "${SHAREOS_BOARD_ONCE:-}" ] && exit 0
 	if [ -z "$BOARD_POWER_BUTTON" ]; then
 		sleep 5

@@ -187,10 +187,11 @@ at 0x4c for the CPU diode) and switches the fan through the microcontroller.
 The presets of this box follow the air temperature; *Balanced* is D-Link's
 curve – off below 33 °C, half from 35, full from 39, back to half at 36. The
 CPU at 70 °C or more, or no reading, means full speed. At boot S05board tells
-the microcontroller that the system is up (that ends its "Welcome" screen) and
-sends the host name.
+the microcontroller that the system is up (that ends its "Welcome" screen);
+`shareos-board` keeps the host name and the address of each LAN port on the
+display current.
 
-**Not there yet:** the IP address and volumes on the display, the clock as a
+**Not there yet:** volumes and errors on the display, the clock as a
 service, power-off,
 LEDs and disk power (D-Link's own GPIO driver), access to the flash (settings
 that survive a restart, updates, the real MAC address), system apps for

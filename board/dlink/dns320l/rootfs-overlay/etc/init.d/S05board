@@ -7,8 +7,8 @@
 # - BOARD_CONTROL=mcu: dns320l-daemon talks to the Weltrend MCU on /dev/ttyS1
 #   (fan, temperature, power LED, RTC, power-off)
 # - BOARD_CONTROL=mcu1200: the DNS-1200-05's microcontroller (dns1200-mcu) is
-#   told that the system is up – that ends its "Welcome" screen – and gets the
-#   host name; shareos-board drives its fan
+#   told that the system is up – that ends its "Welcome" screen; shareos-board
+#   drives its fan and its display
 # - shareos-board: fan curve, temperature of kernel sensors, polled power button
 # - shareos-buttons: reset, USB and power buttons (gpio-keys events)
 #
@@ -74,7 +74,8 @@ start() {
 	fi
 	if [ "$BOARD_CONTROL" = mcu1200 ]; then
 		# in the background: each command may wait up to 3 s for its answer
-		( dns1200-mcu ready && dns1200-mcu name "$(hostname)" ) >/dev/null 2>&1 &
+		# (shareos-board sends host name and addresses once they are known)
+		dns1200-mcu ready >/dev/null 2>&1 &
 	fi
 	# The fan control and the button watcher are shell scripts: start-stop-daemon
 	# cannot tell that one already runs. Without this a second "start" (the
