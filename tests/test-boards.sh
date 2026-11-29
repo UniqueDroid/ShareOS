@@ -166,8 +166,10 @@ dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 # the display: host name and the address of each port, sent again only when they change
 printf '#!/bin/sh\n[ "$*" = "-4 -o addr show dev eth0" ] && echo "2: eth0    inet $(cat %s)/24 brd x scope global eth0"\nexit 0\n' $T/addr > $S/ip
 printf '#!/bin/sh\necho nas1200\n' > $S/hostname; chmod 755 $S/ip $S/hostname
-echo 10.0.0.7 > $T/addr; dns1200
+echo 10.0.0.7 > $T/addr; dns1200; mkdir -p $SHAREOS_ROOT/sys/class/net/eth0; echo 1 > $SHAREOS_ROOT/sys/class/net/eth0/carrier
 check "DNS-1200-05: display gets host name, eth0's address, no address for port 2" "fan1200 25 >/dev/null; grep -qx 'name nas1200' $T/mcu.log && grep -qx 'ip 1 10.0.0.7' $T/mcu.log && grep -qx 'ip 2 none' $T/mcu.log"
+echo 0 > $SHAREOS_ROOT/sys/class/net/eth0/carrier
+check "DNS-1200-05: cable pulled -> port 1 shown as disconnected although it keeps its address" "fan1200 25 >/dev/null; grep -qx 'ip 1 none' $T/mcu.log"
 rm $S/ip $S/hostname
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"

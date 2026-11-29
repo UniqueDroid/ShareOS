@@ -75,6 +75,8 @@ display_sync() {
 	fi
 	for port in 1 2; do
 		a=$(ip -4 -o addr show dev "eth$((port - 1))" 2>/dev/null | awk '{split($4, a, "/"); print a[1]; exit}')
+		# without a cable the address stays on the port: show it as disconnected
+		[ "$(cat "$R/sys/class/net/eth$((port - 1))/carrier" 2>/dev/null)" = 1 ] || a=
 		[ -n "$a" ] || a=none
 		eval "old=\$shown_ip$port"
 		# shellcheck disable=SC2154 # set by the eval above
