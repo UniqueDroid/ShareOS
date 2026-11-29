@@ -87,6 +87,19 @@ display_sync() {
 	done
 }
 
+# the microcontroller of the DNS-1200-05 spins the fan up to full speed for a
+# moment when it has not heard a fan command for about 30 s: the current
+# setting is repeated every other cycle (10 s; D-Link's fancontrold does the
+# same every 20 s)
+refresh=0
+fan_refresh() {
+	[ "$BOARD_CONTROL" = mcu1200 ] && [ -n "$state" ] || return 0
+	refresh=$((refresh + 1))
+	[ "$refresh" -ge 2 ] || return 0
+	refresh=0
+	dns1200-mcu fan "$state" >/dev/null 2>&1 || true
+}
+
 # the W83L771 says the CPU is hot (remote diode, millidegrees)
 cpu_hot() {
 	[ "$BOARD_CONTROL" = mcu1200 ] || return 1
@@ -227,6 +240,7 @@ while true; do
 			;;
 	esac
 
+	fan_refresh
 	display_sync
 	if [ -n "${SHAREOS_BOARD_ONCE:-}" ]; then
 		cycles=$((${cycles:-0} + 1))

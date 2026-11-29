@@ -173,12 +173,16 @@ check "DNS-1200-05: cable pulled -> port 1 shown as disconnected although it kee
 rm $S/ip $S/hostname
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
+dns1200; echo 25000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+SHAREOS_BOARD_ONCE=5 sh $O/usr/sbin/shareos-board
+check "DNS-1200-05: the fan setting is repeated every other cycle (the microcontroller wants to hear it)" "[ \"\$(grep -c '^fan off' $T/mcu.log)\" = 3 ]"
+
 # a lost fan command after the misses: tried again in the next cycles, logged once
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 printf '#!/bin/sh\necho "$*" >> %s\nn=$(grep -c "fan full" %s)\n[ "$*" != "fan full" ] || [ "$n" -ge 3 ]\n' $T/mcu.log $T/mcu.log > $S/dns1200-mcu
 printf '#!/bin/sh\n[ "$1" = -t ] && shift 2; echo "$*" >> %s\n' $T/logger.log > $S/logger; chmod 755 $S/dns1200-mcu $S/logger; : > $T/logger.log
 SHAREOS_BOARD_ONCE=5 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board
-check "DNS-1200-05: full speed is asked for again until the microcontroller takes it" "[ \"\$(grep -c '^fan full' $T/mcu.log)\" = 3 ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 255 ]"
+check "DNS-1200-05: full speed is asked for again until the microcontroller takes it" "[ \"\$(grep -c '^fan full' $T/mcu.log)\" -ge 3 ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 255 ]"
 check "DNS-1200-05: a refused fan command is logged once" "[ \"\$(grep -c 'did not take fan full' $T/logger.log)\" = 1 ]"
 printf '#!/bin/sh\nexit 0\n' > $S/logger
 printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/mcu.log $T/mcu-refuses > $S/dns1200-mcu; chmod 755 $S/dns1200-mcu
