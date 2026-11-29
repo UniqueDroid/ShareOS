@@ -33,6 +33,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/shareos $(TARGET_DIR)/etc/config/shareos
 	$(INSTALL) -D -m 0644 $(@D)/etc/shareos/release.pub $(TARGET_DIR)/etc/shareos/release.pub
 	$(INSTALL) -D -m 0644 $(@D)/etc/shareos/release-reserve.pub $(TARGET_DIR)/etc/shareos/release-reserve.pub
+	$(INSTALL) -D -m 0644 $(@D)/etc/shareos/catalog.pub $(TARGET_DIR)/etc/shareos/catalog.pub
 	$(INSTALL) -D -m 0600 $(@D)/etc/config/rpcd $(TARGET_DIR)/etc/config/rpcd
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/storage $(TARGET_DIR)/etc/config/storage
 	$(INSTALL) -D -m 0755 $(@D)/etc/init.d/S20storage $(TARGET_DIR)/etc/init.d/S20storage
@@ -63,6 +64,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/media $(TARGET_DIR)/www-apps/_shareos/cgi/media
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-media $(TARGET_DIR)/usr/sbin/shareos-media
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-snapshot $(TARGET_DIR)/usr/sbin/shareos-snapshot
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-migrate $(TARGET_DIR)/usr/sbin/shareos-migrate
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/snapshots $(TARGET_DIR)/etc/config/snapshots
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-transmission $(TARGET_DIR)/usr/sbin/shareos-transmission
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-syncthing $(TARGET_DIR)/usr/sbin/shareos-syncthing

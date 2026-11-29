@@ -4,6 +4,23 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## 0.3.0-beta.20
+
+- **A second platform: Cavium OCTEON (D-Link DNS-1200-05, being added).** `make octeon` builds a devtest image for the five-bay ShareCenter Pro 1200 (OCTEON Plus CN5230, MIPS64 big endian): the kernel with the whole system as its initramfs, as an ELF file for the `bootoctlinux` of the box's U-Boot. The first image started on the box up to the login; a kernel patch sets the box's wiring (PHYs at MDIO 8 and 9, PCIe reset without the reference board's workaround) so that the network and the second SATA controller come up. All five bays work with hot-plugging, and the scheduler starts at boot (`/etc/crontabs` was missing in the image). `dns1200-mcu` talks to the box's microcontroller on ttyS1 (version, clock, host name and IP on the display, fan). The fan is regulated like under D-Link's firmware – by the air sensor, with D-Link's curve as *Balanced*, half and full speed only as an emergency when the CPU passes 85 and 90 °C, and full speed when a reading is missing – and the display leaves its "Welcome" screen at boot and shows the host name and the address of each LAN port. Power-off, the clock as a service and access to the flash are not there yet. The files are the artifact `devtest-octeon` of a build and never part of a release. See [docs/DEVICES.md](docs/DEVICES.md#cavium-octeon-d-link-dns-1200-05-being-added).
+
+## 0.3.0-beta.19
+
+- **App store: every app showed "not signed by the ShareOS project".** The key that checks the signed app catalog (`/etc/shareos/catalog.pub`) was not installed into the firmware (0.3.0-beta.16 to beta.18), so the box could not check the signature and treated the official catalog as unsigned. It is installed now. Apps that were installed or updated meanwhile count as checked again as soon as the signed catalog lists their installed version – after the update, open *Apps → Store* once (or wait for the next catalog refresh). The static analysis now checks that every file of `shareos-core` is installed.
+- App store: the SHA-256 a package was checked against is kept with the installed app; the later re-check against a signed catalog needs the same SHA-256, not only the same version (apps installed by 0.3.0-beta.16 to beta.18 have none and are matched by version).
+- Disk change: a cloud sign-in that is still waiting for its code no longer keeps *Switch now* from starting (only running cloud jobs do).
+- Disk change: four rare messages are translated (e.g. "the copy is still running"); a filled button that cannot be used yet (*Start copying* before the check) looks disabled, also in the style Glass.
+- Tests: the emulator smoke test now asks the built image for the disk change state, the device info and the three public keys – it fails on an image that lacks one of them (as 0.3.0-beta.16 to beta.18 did).
+
+## 0.3.0-beta.18
+
+- **Disk change: the wizard did not start.** `shareos-migrate` was not installed into the firmware (0.3.0-beta.16 and beta.17), so *Storage → DISK CHANGE* only showed "shareos-migrate: not found" and kept loading. It is installed now; the page shows an error instead of loading forever, and the static analysis checks that every program of `shareos-core` is installed.
+- *System → Firmware*: the left column is as high as the right one, the release notes use the space below. In tables, buttons with and without an icon sit on one line (*Open ↗* was a few pixels lower than *User* and *Remove* in the list of apps).
+
 ## 0.3.0-beta.17
 
 - **Style "Glass".** A third look next to Classic dark and light: *System → Appearance → Style*. The same pages, elements, sizes and corners – only the material changes: translucent, blurred panes over a soft aurora background, in a slate dark and a misty light theme (neither black nor white), with all eight accent colours (raised where needed so small accent text stays readable). It covers the classic and the desktop view and the login page; users with web access can pick their own style. Web apps follow it through the app SDK (`data-style="glass"` on `<html>`, a glass variant of `/_shareos/theme.css`). UCI: `shareos.ui.style` (`classic` | `glass`).

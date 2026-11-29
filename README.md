@@ -27,7 +27,7 @@ years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
 ## Status: public test versions (beta)
 
 **DNS-320L:** the main device, tested on hardware with every release; the white **DNS-320LW** (rev A2) is the same box and uses the DNS-320L files (tested with 0.2.0-beta.20).
-**More models** from 0.2.0-beta.3: DNS-320 rev B, DNS-325 rev A, DNS-320 rev A – built; the DNS-325 rev A1 boots from flash (from 0.2.0-beta.9) and its buttons work (from 0.2.0-beta.10), the DNS-320 rev A1 runs and has a first test report ([#185](https://github.com/UniqueDroid/ShareOS/issues/185)), the DNS-320 rev B is not tested yet; testers wanted: [docs/DEVICES.md](docs/DEVICES.md).
+**More models** from 0.2.0-beta.3: DNS-320 rev B, DNS-325 rev A, DNS-320 rev A – built; the DNS-325 rev A1 boots from flash (from 0.2.0-beta.9) and its buttons work (from 0.2.0-beta.10), the DNS-320 rev A1 runs and has a first test report ([#185](https://github.com/UniqueDroid/ShareOS/issues/185)), the DNS-320 rev B is not tested yet; testers wanted: [docs/DEVICES.md](docs/DEVICES.md). A new model starts with a **devtest image** (root / `shareos`, no claiming) and the **device info** page `http://<box>/deviceinfo`, which collects what is needed to add it (0.3.0-beta.17).
 
 ShareOS runs from flash on the DNS-320L (kernel, initramfs and the system in
 UBI with a persistent overlay for settings and packages). Test releases
@@ -75,7 +75,7 @@ Version in brackets = first release with the feature.
 - Share rights are also set as POSIX ACLs on the share folders (ext4, Btrfs), so every program of a user is held to them, not only SMB (0.2.0-beta.6)
 - **Snapshots:** dated states of shares, personal folders or whole drives on another drive (hourly to weekly, hard links like rsnapshot, keep the last N plus days/weeks/months), restore with the file browser (0.2.0-beta.6)
 - SMART values and health, disk standby, RAID status with sync progress, repair a mirror with a new disk (beta.9), mount/unmount/remove volumes
-- **Disk change:** move everything from an old drive to a new one – shares, personal folders, app area – with progress, cancel and resume, then switch over in one step; the new disk can be in the second bay or a USB case (0.3.0-beta.16)
+- **Disk change:** move everything from an old drive to a new one – shares, personal folders, app area – with progress, cancel and resume, then switch over in one step; the new disk can be in the second bay or a USB case (0.3.0-beta.16, on the box from 0.3.0-beta.18)
 - Disk health page: rating with reasons, SSD life left, all SMART attributes, short/long self-tests by hand or by schedule (0.2.0-beta.12)
 - **USB sticks and disks:** mounted at `/mnt/usb-<name>` when plugged in (FAT32, exFAT, NTFS, ext4, Btrfs), **Safely remove**, **Format** with exFAT, FAT32, NTFS or ext4 (beta.7)
 
@@ -89,7 +89,7 @@ Version in brackets = first release with the feature.
 - File browser in the web interface: admins for all drives and USB drives, users for their personal folder and the shares they have rights to (enabled per user; read-only shares stay read-only, also for apps); upload/download with progress, drag and drop, large files; trash per folder with restore and automatic emptying (0.2.0-beta.12); copy/cut and paste, also between drives, shares and the personal folder (0.3.0-beta.2)
 
 **Apps and integrations**
-- APPS area with a store from [ShareOS-Apps](https://github.com/UniqueDroid/ShareOS-Apps) – 43 web apps for files and office, media, network, security, development and everyday life: one-click install/update with SHA-256 check, the official catalog signed (0.3.0-beta.16), own `.sapp` packages, more catalogs, visibility per user/group; apps run on their own port (8081/8444) (beta.6)
+- APPS area with a store from [ShareOS-Apps](https://github.com/UniqueDroid/ShareOS-Apps) – 43 web apps for files and office, media, network, security, development and everyday life: one-click install/update with SHA-256 check, the official catalog signed (0.3.0-beta.16, checked on the box from 0.3.0-beta.19), own `.sapp` packages, more catalogs, visibility per user/group; apps run on their own port (8081/8444) (beta.6)
 - App permissions: scheduled tasks (`cron`) as a restricted app user, schedule editable in the interface (beta.7)
 - Open files from the file browser in apps (e.g. Webpad), save back; app SDK and ShareOS look for apps (`/_shareos/theme.css`, `/_shareos/app.js`), apps inside the interface (permission `embed`) (beta.9)
 - App permission `files`: apps work with the folders of the box with the user's rights – ShareCommander (two-pane file manager), Webpad saves on the box; music and videos stream with seeking (beta.11)
@@ -133,7 +133,7 @@ Version in brackets = first release with the feature.
 - Messages: RAID, volumes, temperature, SMART, updates, failed cloud jobs and app tasks – in the interface, by e-mail (SMTP) and push (ntfy, Gotify, webhook) (beta.9), Telegram bot (beta.12)
 - Terminal in the browser (System → Terminal, root shell, beta.12); Apps can be switched off (beta.12); Paperless, Cloud, the DNS filter and the desktop view are modules from the store (0.3.0-beta.3 … beta.5)
 - Services with autostart, fan curve and LEDs, logs, settings backup and restore (JSON, optionally AES-256; recovery mode picks users, shares, services, apps, certificate and own CA), messages that can be closed
-- Look: light/dark/system, eight accent colours (blue, teal, green, orange, red, violet, grey, white; 0.3.0-beta.6), tiles or tables, per user; Appearance page in two columns on wide screens (0.2.0-beta.10)
+- Look: light/dark/system, eight accent colours (blue, teal, green, orange, red, violet, grey, white; 0.3.0-beta.6), style Classic or Glass (translucent panes, also for apps; 0.3.0-beta.17), tiles or tables, per user; Appearance page in two columns on wide screens (0.2.0-beta.10)
 - Desktop view (module from the store, 0.3.0-beta.5): the interface as a desktop in the browser – icons, start menu with search, windows to move, resize and snap, bar with CPU/RAM/network and messages, control panel with categories, own wallpaper from the box; layout per account; the classic view stays
 - FAV APPS: favourite apps per account as an icon bar above the overview status, the installed apps and in *My ShareOS* (with names or icons only, 0.2.0-beta.10)
 - *My ShareOS*: tab *Settings* with look and password, storage as a table per drive with own use, limit and free space (0.2.0-beta.11)

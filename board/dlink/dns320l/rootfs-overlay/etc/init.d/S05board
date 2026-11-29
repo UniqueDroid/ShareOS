@@ -6,6 +6,9 @@
 # - LEDs and the Alt-F style /tmp/sys interface (temperature, fan, power LED)
 # - BOARD_CONTROL=mcu: dns320l-daemon talks to the Weltrend MCU on /dev/ttyS1
 #   (fan, temperature, power LED, RTC, power-off)
+# - BOARD_CONTROL=mcu1200: the DNS-1200-05's microcontroller (dns1200-mcu) is
+#   told that the system is up – that ends its "Welcome" screen; shareos-board
+#   drives its fan and its display
 # - shareos-board: fan curve, temperature of kernel sensors, polled power button
 # - shareos-buttons: reset, USB and power buttons (gpio-keys events)
 #
@@ -48,8 +51,6 @@ start() {
 	mkdir -p /tmp/sys/power_led
 	echo none > /tmp/sys/power_led/trigger
 	echo 1    > /tmp/sys/power_led/brightness
-	echo 100  > /tmp/sys/pwm1          # fan half speed until the first reading
-	echo 0    > /tmp/sys/fan1_input
 
 	board_led "$BOARD_LED_USB" none 0
 	# status LED (heartbeat by default), disk LEDs, power LED: UCI shareos.led
@@ -60,8 +61,21 @@ start() {
 		echo "unknown box ($BOARD_NAME), skipped"
 		return 0
 	fi
+	if [ "$BOARD_CONTROL" = none ]; then
+		# a model that is being added: no fan control, buttons or clock yet
+		echo "no device control yet, skipped"
+		return 0
+	fi
+	# only a box whose fan ShareOS drives gets a fan setting (none: shown as "–")
+	echo 100  > /tmp/sys/pwm1          # fan half speed until the first reading
+	echo 0    > /tmp/sys/fan1_input
 	if [ "$BOARD_CONTROL" = mcu ]; then
 		start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" -- -f
+	fi
+	if [ "$BOARD_CONTROL" = mcu1200 ]; then
+		# in the background: each command may wait up to 3 s for its answer
+		# (shareos-board sends host name and addresses once they are known)
+		dns1200-mcu ready >/dev/null 2>&1 &
 	fi
 	# The fan control and the button watcher are shell scripts: start-stop-daemon
 	# cannot tell that one already runs. Without this a second "start" (the
@@ -106,6 +120,8 @@ stop() {
 		fi
 	fi
 	stop_helpers
+	# DNS-1200-05: nobody regulates any more – leave the fan at half speed, not off
+	[ "$BOARD_CONTROL" = mcu1200 ] && dns1200-mcu fan half >/dev/null 2>&1
 	start-stop-daemon -K -q -p "$PIDFILE" 2>/dev/null
 	sleep 1
 	# shut down on UPS battery: the UPS switches its output off now and on

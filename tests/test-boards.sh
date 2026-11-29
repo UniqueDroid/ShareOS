@@ -40,6 +40,13 @@ for x in "D-Link DNS-320L-rev-Ax NAS:dns320l:DNS-320L-rev-Ax:DNS320L:mcu" \
 done
 box "Some other NAS"
 check "unknown box: id unknown, no firmware name" "[ \"\$(info id)\" = unknown ] && [ -z \"\$(info fwname)\" ]"
+# Cavium OCTEON: no device-tree model, the board type is the "system type" of /proc/cpuinfo
+box ""; rm $SHAREOS_ROOT/proc/device-tree/model
+printf 'system type\t\t: EBH5200 (CN5230p2.0-600-SCP)\nprocessor\t\t: 0\n' > $SHAREOS_ROOT/proc/cpuinfo
+check "dns1200: detected from the system type EBH5200" "[ \"\$(info id)\" = dns1200 ] && [ \"\$(info fwname)\" = DNS-1200-05-rev-Ax ] && [ \"\$(info control)\" = mcu1200 ]"
+check "dns1200: a model that is being added (devtest)" "[ \"\$(info devtest)\" = 1 ] && [ \"\$(info tested)\" = 0 ]"
+printf 'system type\t\t: UBNT_E100 (CN5020p1.1-500-SCP)\n' > $SHAREOS_ROOT/proc/cpuinfo
+check "another OCTEON board stays unknown and is no devtest" "[ \"\$(info id)\" = unknown ] && [ \"\$(info devtest)\" = 0 ]"
 box "D-Link DNS-320L-rev-Ax NAS"
 check "boardinfo prints all keys" "[ \$(info | grep -c '^BOARD_') -ge 16 ] && info | grep -qx 'BOARD_TESTED=\"1\"'"
 box "D-Link DNR-322L-rev-Ax NAS"
@@ -135,6 +142,76 @@ echo 30000 > $SHAREOS_ROOT/tmp/sys/temp1_input; echo 100 > $SHAREOS_ROOT/tmp/sys
 SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "unknown preset: the fan never stops" "[ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 100 ]"
 printf '#!/bin/sh\nexit 1\n' > $S/uci
+
+# DNS-1200-05: G751 air temperature, fan through the microcontroller
+# (a stand-in dns1200-mcu logs what it was asked), D-Link's curve as balanced
+dns1200() { # fake root of a DNS-1200-05 with its two sensors
+	box ""; rm $SHAREOS_ROOT/proc/device-tree/model
+	printf 'system type\t\t: EBH5200 (CN5230p2.0-600-SCP)\n' > $SHAREOS_ROOT/proc/cpuinfo
+	hw hwmon0 g751; hw hwmon1 w83l771; echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
+	mkdir -p $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1; : > $T/mcu.log
+}
+printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/mcu.log $T/mcu-refuses > $S/dns1200-mcu; chmod 755 $S/dns1200-mcu
+fan1200() { # air °C -> what the microcontroller was told, and pwm1
+	echo "${1}000" > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input; : > $T/mcu.log
+	SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
+	echo "$(grep '^fan' $T/mcu.log) $(cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null)"
+}
+dns1200
+check "DNS-1200-05: both sensors are announced on I2C bus 1" "fan1200 25 >/dev/null; grep -qx 'g751 0x49' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device || grep -q 'w83l771 0x4c' $SHAREOS_ROOT/sys/bus/i2c/devices/i2c-1/new_device"
+dns1200
+check "DNS-1200-05: 25 °C air -> fan off (D-Link: off below 33 °C)" "[ \"\$(fan1200 25)\" = 'fan off 0' ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/temp1_input)\" = 25000 ]"
+check "DNS-1200-05: 37 °C -> half" "[ \"\$(fan1200 37)\" = 'fan half 100' ]"
+check "DNS-1200-05: 39 °C -> full" "[ \"\$(fan1200 39)\" = 'fan full 255' ]"
+cpu1200() { # CPU diodes over the cycles (°C) with 25 °C air -> fan commands sent
+	dns1200; echo 25000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+	printf '%s\n' "$@" > $T/cpu.seq; n=$#
+	# a stand-in cat: temp2_input follows the sequence, one value per cycle
+	printf '#!/bin/sh\ncase "$1" in *temp2_input) v=$(sed -n 1p %s); [ "$(wc -l < %s)" -gt 1 ] && sed -i 1d %s; echo "${v}000" ;; *) exec /bin/cat "$@" ;; esac\n' $T/cpu.seq $T/cpu.seq $T/cpu.seq > $S/cat; chmod 755 $S/cat
+	SHAREOS_BOARD_ONCE=$n sh $O/usr/sbin/shareos-board
+	rm $S/cat
+	grep '^fan' $T/mcu.log | uniq | tr '\n' ' '
+}
+check "DNS-1200-05: CPU at 62–80 °C keeps the fan off (as D-Link at 78 °C)" "[ \"\$(cpu1200 62 70 78 80)\" = 'fan off ' ]"
+check "DNS-1200-05: CPU around 85 °C does not switch the fan back and forth" "[ \"\$(cpu1200 85 84 83 85 81 84)\" = 'fan half ' ]"
+check "DNS-1200-05: CPU from 85 °C -> half, stays half down to 80 °C, off below" "[ \"\$(cpu1200 81 85 82 80 79)\" = 'fan off fan half fan off ' ]"
+check "DNS-1200-05: CPU from 90 °C -> full, back to half below 85 °C" "[ \"\$(cpu1200 90 86 84)\" = 'fan full fan half ' ]"
+echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
+touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
+check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"
+rm -f $T/mcu-refuses
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+# the display: host name and the address of each port, sent again only when they change
+printf '#!/bin/sh\n[ "$*" = "-4 -o addr show dev eth0" ] && echo "2: eth0    inet $(cat %s)/24 brd x scope global eth0"\nexit 0\n' $T/addr > $S/ip
+printf '#!/bin/sh\necho nas1200\n' > $S/hostname; chmod 755 $S/ip $S/hostname
+echo 10.0.0.7 > $T/addr; dns1200; mkdir -p $SHAREOS_ROOT/sys/class/net/eth0; echo 1 > $SHAREOS_ROOT/sys/class/net/eth0/carrier
+check "DNS-1200-05: display gets host name, eth0's address, no address for port 2" "fan1200 25 >/dev/null; grep -qx 'name nas1200' $T/mcu.log && grep -qx 'ip 1 10.0.0.7' $T/mcu.log && grep -qx 'ip 2 none' $T/mcu.log"
+echo 0 > $SHAREOS_ROOT/sys/class/net/eth0/carrier
+check "DNS-1200-05: cable pulled -> port 1 shown as disconnected although it keeps its address" "fan1200 25 >/dev/null; grep -qx 'ip 1 none' $T/mcu.log"
+rm $S/ip $S/hostname
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
+dns1200; echo 25000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+SHAREOS_BOARD_ONCE=5 sh $O/usr/sbin/shareos-board
+check "DNS-1200-05: the fan setting is repeated every other cycle" "[ \"\$(grep -c '^fan off' $T/mcu.log)\" = 3 ]"
+
+# a lost fan command after the misses: tried again in the next cycles, logged once
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+printf '#!/bin/sh\necho "$*" >> %s\nn=$(grep -c "fan full" %s)\n[ "$*" != "fan full" ] || [ "$n" -ge 3 ]\n' $T/mcu.log $T/mcu.log > $S/dns1200-mcu
+printf '#!/bin/sh\n[ "$1" = -t ] && shift 2; echo "$*" >> %s\n' $T/logger.log > $S/logger; chmod 755 $S/dns1200-mcu $S/logger; : > $T/logger.log
+SHAREOS_BOARD_ONCE=5 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board
+check "DNS-1200-05: full speed is asked for again until the microcontroller takes it" "[ \"\$(grep -c '^fan full' $T/mcu.log)\" -ge 3 ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 255 ]"
+check "DNS-1200-05: a refused fan command is logged once" "[ \"\$(grep -c 'did not take fan full' $T/logger.log)\" = 1 ]"
+printf '#!/bin/sh\nexit 0\n' > $S/logger
+printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/mcu.log $T/mcu-refuses > $S/dns1200-mcu; chmod 755 $S/dns1200-mcu
+printf '#!/bin/sh\n[ "$*" = "-q get shareos.fan.preset" ] && { echo cool; exit 0; }\nexit 1\n' > $S/uci
+dns1200
+check "DNS-1200-05: its own cool preset (half from 34 °C) wins over the general one" "[ \"\$(fan1200 35)\" = 'fan half 100' ]"
+printf '#!/bin/sh\nexit 1\n' > $S/uci
+box "D-Link DNS-325 NAS (Rev A1)"; hw hwmon0 lm75; hw hwmon1 gpio_fan; : > $T/mcu.log
+echo 35000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
+check "other boxes keep the general presets (35 °C, balanced -> half)" "[ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1)\" = 100 ] && [ ! -s $T/mcu.log ]"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]
