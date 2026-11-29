@@ -165,9 +165,9 @@ cpu1200() { # CPU diodes over the cycles (°C) with 25 °C air -> fan commands s
 	rm $S/cat
 	grep '^fan' $T/mcu.log | uniq | tr '\n' ' '
 }
-check "DNS-1200-05: CPU around 70 °C (fan off) does not switch the fan back and forth" "[ \"\$(cpu1200 69 71 70 72 69 71)\" = 'fan off ' ]"
-check "DNS-1200-05: CPU from 75 °C -> half, stays half down to 68 °C, off below" "[ \"\$(cpu1200 70 76 72 68 67)\" = 'fan off fan half fan off ' ]"
-check "DNS-1200-05: CPU from 85 °C -> full, back to half below 78 °C" "[ \"\$(cpu1200 86 80 77)\" = 'fan full fan half ' ]"
+check "DNS-1200-05: CPU around 64 °C does not switch the fan back and forth" "[ \"\$(cpu1200 64 63 62 64 61 63)\" = 'fan half ' ]"
+check "DNS-1200-05: CPU from 64 °C -> half, stays half down to 59 °C, off below" "[ \"\$(cpu1200 60 64 61 59 58)\" = 'fan off fan half fan off ' ]"
+check "DNS-1200-05: CPU from 68 °C -> full (before the W83L771 alert at 70), back to half below 63 °C" "[ \"\$(cpu1200 68 65 62)\" = 'fan full fan half ' ]"
 echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
 touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
 check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"

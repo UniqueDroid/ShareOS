@@ -53,10 +53,12 @@ fi
 
 # --- DNS-1200-05: its sensors are not in the device tree, so they are
 # announced to the kernel here; the fan belongs to the microcontroller
-# CPU diode (W83L771 remote, m°C): from 75 °C at least half speed, from 85 °C
-# full speed, each with 7 °C hysteresis – with the fan off the diode sits
-# around 70 °C, a single threshold there made the fan switch every few seconds
-CPU_HALF=75000 CPU_FULL=85000 CPU_HYST=7000 cpu_level=off
+# CPU diode (W83L771 remote, m°C): from 64 °C at least half speed, from 68 °C
+# full speed, each released 5 °C lower. The W83L771 raises its alert at 70 °C
+# (remote high limit 0x46); while it is up the microcontroller only runs the
+# fan in short bursts, whatever it is told – so the fan has to run before the
+# CPU gets there (with the fan off the diode climbs past 80 °C)
+CPU_HALF=64000 CPU_FULL=68000 CPU_HYST=5000 cpu_level=off
 if [ "$BOARD_CONTROL" = mcu1200 ]; then
 	I2C=$R/sys/bus/i2c/devices
 	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null

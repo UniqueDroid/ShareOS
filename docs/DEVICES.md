@@ -186,9 +186,10 @@ announces the two sensors on I²C bus 1 (a G751 at 0x49 for the air, a W83L771
 at 0x4c for the CPU diode) and switches the fan through the microcontroller.
 The presets of this box follow the air temperature; *Balanced* is D-Link's
 curve – off below 33 °C, half from 35, full from 39, back to half at 36. The
-The CPU diode asks for at least half speed from 75 °C and full speed from
-85 °C (each with 7 °C hysteresis; with the fan off it sits around 70 °C); no
-reading means full speed. At boot S05board tells
+The CPU diode asks for at least half speed from 64 °C and full speed from
+68 °C (each released 5 °C lower): from 70 °C the W83L771 raises its alert, and
+then the microcontroller only runs the fan in short bursts. No reading means
+full speed. At boot S05board tells
 the microcontroller that the system is up (that ends its "Welcome" screen);
 `shareos-board` keeps the host name and the address of each LAN port on the
 display current.
