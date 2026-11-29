@@ -354,9 +354,10 @@ int main(int argc, char **argv)
 	if (argc < 2)
 		usage();
 
-	/* one user of the serial port at a time */
+	/* one user of the serial port at a time; without a writable /tmp (the
+	 * last moments of a shutdown) the command goes out unlocked */
 	lock = open(LOCKFILE, O_RDWR | O_CREAT, 0600);
-	if (lock < 0 || flock(lock, LOCK_EX) < 0) {
+	if (lock >= 0 && flock(lock, LOCK_EX) < 0) {
 		perror(LOCKFILE);
 		return 1;
 	}
