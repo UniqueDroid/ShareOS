@@ -53,12 +53,13 @@ fi
 
 # --- DNS-1200-05: its sensors are not in the device tree, so they are
 # announced to the kernel here; the fan belongs to the microcontroller
-# CPU diode (W83L771 remote, m°C): from 64 °C at least half speed, from 68 °C
-# full speed, each released 5 °C lower. The W83L771 raises its alert at 70 °C
-# (remote high limit 0x46); while it is up the microcontroller only runs the
-# fan in short bursts, whatever it is told – so the fan has to run before the
-# CPU gets there (with the fan off the diode climbs past 80 °C)
-CPU_HALF=64000 CPU_FULL=68000 CPU_HYST=5000 cpu_level=off
+# CPU diode (W83L771 remote, m°C): only an emergency floor – half speed from
+# 85 °C, full speed from 90 °C, each released 5 °C lower. Idle, the diode sits
+# around 60–80 °C; D-Link's firmware keeps the fan off there (it regulates by
+# the air only, measured at 78 °C CPU with the fan stopped). From 70 °C the
+# W83L771 raises its alert (remote high limit 0x46), and then the
+# microcontroller runs the fan only in short bursts, whatever it is told
+CPU_HALF=85000 CPU_FULL=90000 CPU_HYST=5000 cpu_level=off
 if [ "$BOARD_CONTROL" = mcu1200 ]; then
 	I2C=$R/sys/bus/i2c/devices
 	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null
