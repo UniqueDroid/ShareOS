@@ -156,8 +156,18 @@ dns1200
 check "DNS-1200-05: 25 °C air -> fan off (D-Link: off below 33 °C)" "[ \"\$(fan1200 25)\" = 'fan off 0' ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/temp1_input)\" = 25000 ]"
 check "DNS-1200-05: 37 °C -> half" "[ \"\$(fan1200 37)\" = 'fan half 100' ]"
 check "DNS-1200-05: 39 °C -> full" "[ \"\$(fan1200 39)\" = 'fan full 255' ]"
-echo 72000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
-check "DNS-1200-05: CPU diode at 72 °C -> full even with cool air" "[ \"\$(fan1200 25)\" = 'fan full 255' ]"
+cpu1200() { # CPU diodes over the cycles (°C) with 25 °C air -> fan commands sent
+	dns1200; echo 25000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+	printf '%s\n' "$@" > $T/cpu.seq; n=$#
+	# a stand-in cat: temp2_input follows the sequence, one value per cycle
+	printf '#!/bin/sh\ncase "$1" in *temp2_input) v=$(sed -n 1p %s); [ "$(wc -l < %s)" -gt 1 ] && sed -i 1d %s; echo "${v}000" ;; *) exec /bin/cat "$@" ;; esac\n' $T/cpu.seq $T/cpu.seq $T/cpu.seq > $S/cat; chmod 755 $S/cat
+	SHAREOS_BOARD_ONCE=$n sh $O/usr/sbin/shareos-board
+	rm $S/cat
+	grep '^fan' $T/mcu.log | uniq | tr '\n' ' '
+}
+check "DNS-1200-05: CPU around 70 °C (fan off) does not switch the fan back and forth" "[ \"\$(cpu1200 69 71 70 72 69 71)\" = 'fan off ' ]"
+check "DNS-1200-05: CPU from 75 °C -> half, stays half down to 68 °C, off below" "[ \"\$(cpu1200 70 76 72 68 67)\" = 'fan off fan half fan off ' ]"
+check "DNS-1200-05: CPU from 85 °C -> full, back to half below 78 °C" "[ \"\$(cpu1200 86 80 77)\" = 'fan full fan half ' ]"
 echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
 touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
 check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"
@@ -175,7 +185,7 @@ dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
 dns1200; echo 25000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
 SHAREOS_BOARD_ONCE=5 sh $O/usr/sbin/shareos-board
-check "DNS-1200-05: the fan setting is repeated every other cycle (the microcontroller wants to hear it)" "[ \"\$(grep -c '^fan off' $T/mcu.log)\" = 3 ]"
+check "DNS-1200-05: the fan setting is repeated every other cycle" "[ \"\$(grep -c '^fan off' $T/mcu.log)\" = 3 ]"
 
 # a lost fan command after the misses: tried again in the next cycles, logged once
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name

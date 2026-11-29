@@ -14,7 +14,7 @@
 #   BOARD_CONTROL=mcu1200   DNS-1200-05: air temperature from the G751 on
 #                           I2C bus 1, fan through the microcontroller
 #                           (dns1200-mcu fan off|half|full); the CPU diode of
-#                           the W83L771 forces full speed when it runs hot;
+#                           the W83L771 asks for half/full speed when it runs hot;
 #                           host name and addresses go to its display
 # The curve comes from UCI shareos.fan (presets or custom temperatures) and is
 # re-read every cycle, so changes apply within seconds.
@@ -53,7 +53,10 @@ fi
 
 # --- DNS-1200-05: its sensors are not in the device tree, so they are
 # announced to the kernel here; the fan belongs to the microcontroller
-CPU_HOT=70000                # CPU diode (W83L771 remote): full speed from here
+# CPU diode (W83L771 remote, m°C): from 75 °C at least half speed, from 85 °C
+# full speed, each with 7 °C hysteresis – with the fan off the diode sits
+# around 70 °C, a single threshold there made the fan switch every few seconds
+CPU_HALF=75000 CPU_FULL=85000 CPU_HYST=7000 cpu_level=off
 if [ "$BOARD_CONTROL" = mcu1200 ]; then
 	I2C=$R/sys/bus/i2c/devices
 	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null
@@ -87,10 +90,9 @@ display_sync() {
 	done
 }
 
-# the microcontroller of the DNS-1200-05 spins the fan up to full speed for a
-# moment when it has not heard a fan command for about 30 s: the current
-# setting is repeated every other cycle (10 s; D-Link's fancontrold does the
-# same every 20 s)
+# DNS-1200-05: the current setting is repeated every other cycle (10 s), as
+# D-Link's fancontrold does every 20 s – a lost frame or a microcontroller
+# that restarted gets it back without waiting for the next change
 refresh=0
 fan_refresh() {
 	[ "$BOARD_CONTROL" = mcu1200 ] && [ -n "$state" ] || return 0
@@ -100,13 +102,18 @@ fan_refresh() {
 	dns1200-mcu fan "$state" >/dev/null 2>&1 || true
 }
 
-# the W83L771 says the CPU is hot (remote diode, millidegrees)
-cpu_hot() {
-	[ "$BOARD_CONTROL" = mcu1200 ] || return 1
+# the lowest fan speed the CPU diode asks for (DNS-1200-05; off elsewhere)
+cpu_floor() {
+	[ "$BOARD_CONTROL" = mcu1200 ] || { cpu_level=off; return 0; }
 	[ -n "$CPU_HW" ] || CPU_HW=$(hwmon w83l771)
-	c=$(cat "$CPU_HW/temp2_input" 2>/dev/null) || return 1
-	case "$c" in ''|*[!0-9]*) return 1 ;; esac
-	[ "$c" -ge "$CPU_HOT" ]
+	c=$(cat "$CPU_HW/temp2_input" 2>/dev/null)
+	case "$c" in ''|*[!0-9]*) return 0 ;; esac      # keep the last level
+	if [ "$c" -ge "$CPU_FULL" ]; then cpu_level=full
+	elif [ "$cpu_level" = full ] && [ "$c" -ge $((CPU_FULL - CPU_HYST)) ]; then :
+	elif [ "$c" -ge "$CPU_HALF" ]; then cpu_level=half
+	elif [ "$cpu_level" != off ] && [ "$c" -ge $((CPU_HALF - CPU_HYST)) ]; then cpu_level=half
+	else cpu_level=off
+	fi
 }
 
 # DNS-320 rev A: the MCU on ttyS1 answers "f0 f0 d0 x 02 <°C> … cs cs cs"
@@ -226,17 +233,24 @@ while true; do
 			;;
 		*)
 			misses=0
-			if [ "$t" -ge "$FULL_T" ] || cpu_hot; then
-				set_fan full
+			if [ "$t" -ge "$FULL_T" ]; then
+				want=full
 			elif [ "$state" = full ] && [ "$t" -gt "$HALF_T" ]; then
-				:                                   # stay full until below half_temp
+				want=full                           # stay full until below half_temp
 			elif [ "$OFF_T" -gt 0 ] && [ "$t" -lt $((OFF_T - 2000)) ]; then
-				set_fan off                         # 2 °C hysteresis around off_temp
+				want=off                            # 2 °C hysteresis around off_temp
 			elif [ "$state" = off ] && [ "$t" -lt "$OFF_T" ]; then
-				:
+				want=off
 			else
-				set_fan half
+				want=half
 			fi
+			# the CPU may ask for more than the air does
+			cpu_floor
+			case "$cpu_level:$want" in
+				full:*) want=full ;;
+				half:off) want=half ;;
+			esac
+			set_fan "$want"
 			;;
 	esac
 

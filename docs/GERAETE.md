@@ -193,8 +193,9 @@ meldet die beiden Sensoren an I²C-Bus 1 an (ein G751 an 0x49 für die Luft, ein
 W83L771 an 0x4c für die CPU-Diode) und schaltet den Lüfter über den
 Mikrocontroller. Die Voreinstellungen dieser Box richten sich nach der
 Lufttemperatur; *Balanced* ist D-Links Kurve – aus unter 33 °C, halb ab 35,
-voll ab 39, zurück auf halb bei 36. CPU ab 70 °C oder kein Messwert heißt volle
-Drehzahl. Beim Start meldet S05board dem Mikrocontroller, dass das System läuft
+voll ab 39, zurück auf halb bei 36. Die CPU-Diode verlangt ab 75 °C mindestens halbe, ab 85 °C volle Drehzahl (je
+7 °C Abstand beim Zurückschalten; bei stehendem Lüfter liegt sie um 70 °C); kein
+Messwert heißt volle Drehzahl. Beim Start meldet S05board dem Mikrocontroller, dass das System läuft
 (das beendet seinen „Welcome“-Bildschirm); `shareos-board` hält Hostname und
 Adresse jedes LAN-Ports auf dem Display aktuell.
 
