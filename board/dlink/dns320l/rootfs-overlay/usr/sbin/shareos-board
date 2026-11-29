@@ -27,7 +27,7 @@
 
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
-R=${SHAREOS_ROOT:-}          # tests: fake root; SHAREOS_BOARD_ONCE=1: one cycle
+R=${SHAREOS_ROOT:-}          # tests: fake root; SHAREOS_BOARD_ONCE=n: n cycles, no pauses
 
 PRESETS=${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}; PRESETS=${PRESETS%/*}/fan-presets
 OFF=0; HALF=100; FULL=255
@@ -64,7 +64,7 @@ fi
 # LAN port; they are sent again when they change (DHCP, settings, cable)
 # (a microcontroller that does not answer costs 3 s per command: after a
 # failure the display waits 12 cycles, so the fan control keeps its pace)
-shown_name= shown_ip1= shown_ip2= display_wait=0
+shown_name= shown_ip1= shown_ip2= display_wait=0 fan_failed=
 display_sync() {
 	[ "$BOARD_CONTROL" = mcu1200 ] || return 0
 	if [ "$display_wait" -gt 0 ]; then display_wait=$((display_wait - 1)); return 0; fi
@@ -177,10 +177,13 @@ set_fan() {
 	case "$1" in off) v=$OFF ;; half) v=$HALF ;; full) v=$FULL ;; esac
 	# DNS-1200-05: only what the microcontroller acknowledged counts; a failed
 	# command is tried again next cycle
+	# (logged once per target, not every cycle)
 	if [ "$BOARD_CONTROL" = mcu1200 ] && ! dns1200-mcu fan "$1" >/dev/null 2>&1; then
-		logger -t shareos-board "microcontroller did not take fan $1"
+		[ "$fan_failed" = "$1" ] || logger -t shareos-board "microcontroller did not take fan $1"
+		fan_failed=$1
 		return
 	fi
+	fan_failed=
 	echo $v > $R/tmp/sys/pwm1
 	# gpio-fan: the kernel picks the nearest speed of the box's speed map
 	[ -n "$FAN_HW" ] && echo $v > "$FAN_HW/pwm1" 2>/dev/null
@@ -198,8 +201,11 @@ while true; do
 			# no fresh reading: after a while cool as much as possible
 			t=
 			misses=$((misses + 1))
-			if [ $misses -eq "$MISS_MAX" ]; then
-				logger -t shareos-board "no temperature reading for $MISS_MAX cycles - fan to full speed"
+			# every cycle from then on: on the DNS-1200-05 the command can get
+			# lost (set_fan does nothing once the fan is at full speed)
+			if [ "$misses" -ge "$MISS_MAX" ]; then
+				[ "$misses" -eq "$MISS_MAX" ] &&
+					logger -t shareos-board "no temperature reading for $MISS_MAX cycles - fan to full speed"
 				set_fan full
 			fi
 			;;
@@ -220,7 +226,11 @@ while true; do
 	esac
 
 	display_sync
-	[ -n "${SHAREOS_BOARD_ONCE:-}" ] && exit 0
+	if [ -n "${SHAREOS_BOARD_ONCE:-}" ]; then
+		cycles=$((${cycles:-0} + 1))
+		[ "$cycles" -ge "$SHAREOS_BOARD_ONCE" ] && exit 0
+		continue
+	fi
 	if [ -z "$BOARD_POWER_BUTTON" ]; then
 		sleep 5
 		continue

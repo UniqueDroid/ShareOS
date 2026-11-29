@@ -171,6 +171,15 @@ check "DNS-1200-05: display gets host name, eth0's address, no address for port 
 rm $S/ip $S/hostname
 dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
 check "DNS-1200-05: no air sensor -> after the misses, full speed" "SHAREOS_BOARD_ONCE=1 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board; grep -qx 'fan full' $T/mcu.log"
+# a lost fan command after the misses: tried again in the next cycles, logged once
+dns1200; rm $SHAREOS_ROOT/sys/class/hwmon/hwmon0/name
+printf '#!/bin/sh\necho "$*" >> %s\nn=$(grep -c "fan full" %s)\n[ "$*" != "fan full" ] || [ "$n" -ge 3 ]\n' $T/mcu.log $T/mcu.log > $S/dns1200-mcu
+printf '#!/bin/sh\n[ "$1" = -t ] && shift 2; echo "$*" >> %s\n' $T/logger.log > $S/logger; chmod 755 $S/dns1200-mcu $S/logger; : > $T/logger.log
+SHAREOS_BOARD_ONCE=5 SHAREOS_BOARD_MISS_MAX=1 sh $O/usr/sbin/shareos-board
+check "DNS-1200-05: full speed is asked for again until the microcontroller takes it" "[ \"\$(grep -c '^fan full' $T/mcu.log)\" = 3 ] && [ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 255 ]"
+check "DNS-1200-05: a refused fan command is logged once" "[ \"\$(grep -c 'did not take fan full' $T/logger.log)\" = 1 ]"
+printf '#!/bin/sh\nexit 0\n' > $S/logger
+printf '#!/bin/sh\necho "$*" >> %s\n[ "$*" != "fan full" ] || [ ! -e %s ]\n' $T/mcu.log $T/mcu-refuses > $S/dns1200-mcu; chmod 755 $S/dns1200-mcu
 printf '#!/bin/sh\n[ "$*" = "-q get shareos.fan.preset" ] && { echo cool; exit 0; }\nexit 1\n' > $S/uci
 dns1200
 check "DNS-1200-05: its own cool preset (half from 34 °C) wins over the general one" "[ \"\$(fan1200 35)\" = 'fan half 100' ]"

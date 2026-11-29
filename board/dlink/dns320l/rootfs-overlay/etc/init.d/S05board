@@ -120,6 +120,8 @@ stop() {
 		fi
 	fi
 	stop_helpers
+	# DNS-1200-05: nobody regulates any more – leave the fan at half speed, not off
+	[ "$BOARD_CONTROL" = mcu1200 ] && dns1200-mcu fan half >/dev/null 2>&1
 	start-stop-daemon -K -q -p "$PIDFILE" 2>/dev/null
 	sleep 1
 	# shut down on UPS battery: the UPS switches its output off now and on
