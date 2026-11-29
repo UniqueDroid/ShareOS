@@ -1,6 +1,13 @@
 # Fan curves of ShareOS (System → Hardware → Fan). The one place they are
 # defined: shareos-board regulates by them, the web interface shows them.
 # name  stops below (°C; 0 = never stops)  full from (°C)  half from (°C)
+# A line "<board id>:<name>" replaces the preset on that model (its sensor
+# measures something else).
 quiet    40 55 50
 balanced 0  50 45
 cool     0  45 42
+# DNS-1200-05: the air temperature (G751); balanced is D-Link's own curve
+# (fan off below 33 °C, half from 35, full from 39, back to half at 36)
+dns1200:quiet    38 45 42
+dns1200:balanced 35 39 36
+dns1200:cool     0  37 34
