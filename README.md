@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/logos/shareos-logo-stacked-dark.svg">
-    <img src="branding/logos/shareos-logo-stacked-light.svg" alt="ShareOS" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/header/shareos-header-dark.svg">
+    <img src="branding/header/shareos-header-light.svg" alt="ShareOS – Open NAS firmware for D-Link ShareCenter boxes." width="100%">
   </picture>
 </p>
 
