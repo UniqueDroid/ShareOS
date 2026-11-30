@@ -1,6 +1,6 @@
 # ShareOS
 
-Open NAS firmware for D-Link ShareCenter boxes. This folder holds the ShareOS logo as vector files and the rules for using it across the box UI, the website and the icons. Colour, type, spacing and radius values are in [`tokens.json`](tokens.json).
+A modern system for your D-Link NAS. This folder holds the ShareOS logo as vector files and the rules for using it across the box UI, the website and the icons. Colour, type, spacing and radius values are in [`tokens.json`](tokens.json).
 
 ## Starting point
 
