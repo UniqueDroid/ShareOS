@@ -152,6 +152,10 @@ Verdrahtung der Box (noch zu testen).
 | Flash | NAND 256 MiB mit zwei Bänken der D-Link-Firmware; Mainline-Linux hat keinen Treiber dafür |
 | Mikrocontroller | an ttyS1: OLED-Display, Uhr, Lüfter, Ausschalten, Zeitplan – noch nicht angesteuert |
 | Serielle Konsole | Stiftleiste JP3, 115200 8N1, 3,3 V |
+| Revision | H/W Ver A1 (P/N ENS120005M…A1G), auf dem Typenschild unten |
+| MAC-Adressen | zwei aufeinanderfolgende (eth0, eth1) auf dem kleinen Aufkleber unter dem Typenschild; D-Link speichert sie in seinen Einstellungen im Flash |
+
+![Typenschild der DNS-1200-05 (Seriennummer und MAC-Adressen unkenntlich gemacht)](images/hw-dns1200-label.jpg)
 
 **So startet sie.** Das U-Boot 1.1.1 der Box (Cavium-SDK) liest den Kernel aus
 dem Flash (eine Datei in einem JFFS2 oder eine rohe Partition mit `nand read`)

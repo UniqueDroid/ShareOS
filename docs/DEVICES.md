@@ -148,6 +148,10 @@ box's wiring for that (still to be tested).
 | Flash | NAND 256 MiB with two banks of D-Link's firmware; mainline Linux has no driver for it |
 | Microcontroller | on ttyS1: OLED display, clock, fan, power-off, schedule – not driven yet |
 | Serial console | header JP3, 115200 8N1, 3.3 V |
+| Revision | H/W Ver A1 (P/N ENS120005M…A1G), on the label underneath |
+| MAC addresses | two in a row (eth0, eth1) on the small sticker below the label; D-Link keeps them in its settings in the flash |
+
+![Label of the DNS-1200-05 (serial number and MAC addresses made unreadable)](images/hw-dns1200-label.jpg)
 
 **How it starts.** The box's U-Boot 1.1.1 (Cavium SDK) reads the kernel from
 the flash (a file in a JFFS2, or a raw partition with `nand read`) and starts
