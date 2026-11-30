@@ -133,11 +133,11 @@ the next release with the normal claiming.
 ## Cavium OCTEON: D-Link DNS-1200-05 (being added)
 
 A second platform next to the Kirkwood boxes: `make octeon`
-(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). The first image
-started on the box up to the login (28 Nov 2026): kernel, four cores, 1 GB,
-the first SATA controller, USB and all services. The network PHYs and the
-second PCIe port did not come up; `board/dlink/octeon/patches/linux/` sets the
-box's wiring for that (still to be tested).
+(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). It runs on
+the box from the RAM: kernel, four cores, 1 GB, both SATA controllers with all
+five bays, the first LAN port, USB, the sensors, the display, the fan and all
+services. `board/dlink/octeon/patches/linux/` holds what the kernel needs for
+this box: its wiring, and a driver that reads its flash.
 
 | | |
 |---|---|
@@ -145,7 +145,7 @@ box's wiring for that (still to be tested).
 | RAM | 1 GB (one DDR2 DIMM) |
 | Disks | 5 bays: 2× SiI3132 on PCIe (`sata_sil24`), one port through a SiI5723 |
 | Network | 2× Gigabit (Marvell 88E1112, SGMII) |
-| Flash | NAND 256 MiB with two banks of D-Link's firmware; mainline Linux has no driver for it |
+| Flash | NAND 256 MiB (ST/Numonyx, 2 KiB pages) with two banks of D-Link's firmware; read with ShareOS's own driver, mainline Linux has none |
 | Microcontroller | on ttyS1: OLED display, clock, fan, power-off, schedule – not driven yet |
 | Serial console | header JP3, 115200 8N1, 3.3 V |
 | Revision | H/W Ver A1 (P/N ENS120005M…A1G), on the label underneath |
@@ -200,10 +200,31 @@ the microcontroller that the system is up (that ends its "Welcome" screen);
 `shareos-board` keeps the host name and the address of each LAN port on the
 display current.
 
+**The flash** sits on the boot bus of the CPU behind a controller that
+mainline Linux has no driver for. ShareOS brings its own
+(`octeon_ndf`, kernel patch 0002): it turns the kernel's NAND operations into
+the programs of that controller, with the command words and timings of Cavium's
+SDK (`tests/test-octeon-ndf.sh` compares them). **It can only read** – it
+refuses every command that would program or erase, and all partitions are
+read-only. It has not run on the box yet; until it has, nothing loads it at
+boot:
+
+```
+modprobe octeon_ndf
+cat /proc/mtd
+```
+
+The nine partitions are D-Link's, in D-Link's order (`mtd0` to `mtd8`):
+`u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`, `kernel2-initrd2`,
+`cfg2`, `app2`, `other`. ECC is the kernel's software Hamming code, as in
+D-Link's kernel. The first four blocks show up as bad under D-Link's kernel
+(they hold the boot code with the CPU's own ECC) and should here too.
+
 **Not there yet:** volumes and errors on the display, the clock as a
 service, power-off,
-LEDs and disk power (D-Link's own GPIO driver), access to the flash (settings
-that survive a restart, updates, the real MAC address), system apps for
+LEDs and disk power (D-Link's own GPIO driver), writing to the flash and
+everything that needs it or the settings in it (settings that survive a
+restart, updates, the real MAC address), the second LAN port, system apps for
 MIPS64.
 
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
