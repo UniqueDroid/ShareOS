@@ -39,7 +39,8 @@ code{font-family:var(--mono);font-size:.86em;background:var(--panel2);border:1px
 .nav-brand{display:flex;align-items:center;gap:10px;color:var(--head);font:700 20px/1 var(--sans);letter-spacing:.01em}
 .nav-brand:hover{text-decoration:none}
 .nav-brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav-brand img{border-radius:8px}
+.nav-brand img{height:40px;width:auto}
+.foot .nav-brand img{height:34px}
 .nav-links{margin-left:auto;display:flex;align-items:center;gap:4px}
 .nav-links a{color:var(--muted);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px}
 .nav-links a:hover{color:var(--head);background:var(--panel);text-decoration:none}
