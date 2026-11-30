@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logos/shareos-logo-stacked-dark.svg">
+    <img src="branding/logos/shareos-logo-stacked-light.svg" alt="ShareOS" width="360">
+  </picture>
+</p>
+
 # ShareOS
 
 ShareOS is a free, open source alternative firmware for the D-Link
