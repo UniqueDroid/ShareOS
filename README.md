@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/header/shareos-header-dark.svg">
+    <img src="branding/header/shareos-header-light.svg" alt="ShareOS – A modern system for your D-Link NAS" width="100%">
+  </picture>
+</p>
+
 # ShareOS
 
 ShareOS is a free, open source alternative firmware for the D-Link

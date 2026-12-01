@@ -1,8 +1,10 @@
 /* ---------- layout ---------------------------------------------------------- */
 
-function brand() {
+// the logo: horizontal in the header, stacked (mark above the name) on the login pages
+function brand(stacked = false) {
 	if (!S.logo) return html`<h1 class="brand">SHAREOS</h1>`;
-	return html`<h1 style="margin:0"><img class="brandlogo" src="${effTheme() === 'light' ? 'logo-light.png' : 'logo-dark.png'}" alt="" style="filter:${logoFilter()}"><span class="sr">ShareOS</span></h1>`;
+	const file = (stacked ? 'logo-stacked-' : 'logo-') + (effTheme() === 'light' ? 'light' : 'dark') + '.svg';
+	return html`<h1 style="margin:0"><img class="brandlogo" src="${file}" alt="" style="filter:${logoFilter()}"><span class="sr">ShareOS</span></h1>`;
 }
 
 async function loadUiSettings() {
@@ -26,7 +28,7 @@ function renderLogin(msg = '') {
 	$('#root').innerHTML = html`
 	<div class="login">
 		<form class="panel" id="login-form" autocomplete="on">
-			${brand()}
+			${brand(true)}
 			<p class="prompt">Administration – please log in.</p>
 			<p class="prompt"><b>user@shareos</b>:~$ login<span class="cursor"></span></p>
 			<label class="f"><span>USER</span><input name="user" type="text" value="${S.user}" autocomplete="username" required></label>
@@ -79,7 +81,7 @@ function renderClaim() {
 	$('#root').innerHTML = html`
 	<div class="login">
 		<form class="panel" id="claim-form" autocomplete="off">
-			${brand()}
+			${brand(true)}
 			<p class="prompt">This box is not set up yet. Briefly press the USB button on the front of the box or the reset button (less than 5 seconds), then choose a password for root.</p>
 			<p class="note" id="claim-wait">Waiting for the USB or reset button …</p>
 			<label class="f"><span>NEW PASSWORD (MIN. 8 CHARACTERS)</span><input name="p1" type="password" autocomplete="new-password" minlength="8" required></label>
