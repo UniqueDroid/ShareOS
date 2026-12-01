@@ -531,6 +531,14 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz3. Kernel 6.18.66, buildroot 2026.08.2, Uploads (0.3.0-beta.20)
+
+1. Über SSH: `uname -r` → `6.18.66`; `curl --version | head -1` → `curl 8.23.0`; `rsync --version | head -1` → `3.5.2`.
+2. SMB von Windows und macOS (auch eine Freigabe mit *read only* und der persönliche Ordner), NFS und die Weboberfläche funktionieren wie bisher; Tailscale und OpenVPN (falls installiert) verbinden sich.
+3. *Files*: Eine Datei in eine Freigabe und in den persönlichen Ordner hochladen: Sie kommt vollständig an; über SSH zeigt `ls -l` in der Freigabe `-rw-rw-r--` und im persönlichen Ordner `-rw-------` (wie bisher). Einen großen Upload abbrechen: Im Ordner bleibt keine Datei `.shareos-part.*` zurück.
+4. Eine Textdatei mit einer App öffnen (z. B. Webpad), ändern, zweimal speichern: Der Inhalt ist gespeichert, Besitzer und Rechte der Datei bleiben (`ls -l` vorher und nachher).
+5. Eine Firmware-Datei (*System → Firmware → FILE*) und ein App-Paket (*Apps → Store* → *INSTALL PACKAGE*) hochladen: Beides wird wie bisher angenommen.
+
 ## 14zz2. Signierter App-Katalog auf der Box (0.3.0-beta.19)
 
 In 0.3.0-beta.16 bis beta.18 fehlte der Schlüssel `/etc/shareos/catalog.pub` in der Firmware: Jede App im Store und jede daraus installierte App trug den Hinweis *not signed by the ShareOS project*.
