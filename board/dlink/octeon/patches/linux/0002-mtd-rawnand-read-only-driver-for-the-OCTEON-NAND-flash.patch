@@ -1,0 +1,774 @@
+From: ShareOS <noreply@github.com>
+Subject: [PATCH] mtd: rawnand: read-only driver for the OCTEON boot-bus NAND
+ controller
+
+The D-Link DNS-1200-05 keeps its bootloader, the two banks of D-Link's
+firmware and its settings (with the MAC addresses) in a NAND flash on the
+boot bus of the OCTEON Plus CN5230. Mainline Linux has no driver for the
+controller of that flash ("NDF"); Cavium only wrote one for its own
+2.6 kernel.
+
+The controller runs small programs from a command FIFO and moves the data
+of a read into memory with its own DMA engine. This driver turns the
+instructions of the NAND core (->exec_op()) into such programs. The words
+of the FIFO, the timing parameters (ONFI mode 0) and the order of the
+commands follow Cavium's cvmx-nand.c from the OCTEON SDK (BSD licence, its
+notice is in the driver); for READ ID, READ STATUS, RESET, READ PARAMETER
+PAGE and a page read the driver writes the same words as that code
+(tests/test-octeon-ndf.sh).
+
+It only reads: programs with data to write, and with any command other
+than the read, identification, status and reset commands, are refused,
+the MTD device has no MTD_WRITEABLE, and the partitions in the device
+tree are read-only. ECC is the kernel's software Hamming code, as in the
+vendor's kernel (NAND_ECC_SOFT there).
+
+The device tree node holds the partitions of D-Link's firmware; it is
+removed on every board that is not a CN52XX reported as an EBH5200.
+
+Only built into ShareOS's kernel for its OCTEON boxes
+(board/dlink/octeon, BR2_GLOBAL_PATCH_DIR of shareos_octeon_defconfig).
+--- a/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
++++ b/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
+@@ -338,6 +338,74 @@
+ 			interrupts = <1 16>;
+ 		};
+ 
++		/*
++		 * ShareOS: the NAND flash of the D-Link DNS-1200-05 with the
++		 * partitions of D-Link's firmware (two banks). All of them
++		 * are read-only: the driver cannot write either.
++		 */
++		nand-controller@1070001000000 {
++			compatible = "cavium,octeon-5200-nand";
++			reg = <0x10700 0x01000000 0x0 0x40>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			nand@0 {
++				reg = <0>;
++
++				partitions {
++					compatible = "fixed-partitions";
++					#address-cells = <1>;
++					#size-cells = <1>;
++
++					partition@0 {
++						label = "u-boot";
++						reg = <0x0000000 0x00c0000>;
++						read-only;
++					};
++					partition@c0000 {
++						label = "imagecfg";
++						reg = <0x00c0000 0x0040000>;
++						read-only;
++					};
++					partition@100000 {
++						label = "kernel1-initrd1";
++						reg = <0x0100000 0x1e00000>;
++						read-only;
++					};
++					partition@1f00000 {
++						label = "cfg1";
++						reg = <0x1f00000 0x0a00000>;
++						read-only;
++					};
++					partition@2900000 {
++						label = "app1";
++						reg = <0x2900000 0x5000000>;
++						read-only;
++					};
++					partition@7900000 {
++						label = "kernel2-initrd2";
++						reg = <0x7900000 0x1e00000>;
++						read-only;
++					};
++					partition@9700000 {
++						label = "cfg2";
++						reg = <0x9700000 0x0a00000>;
++						read-only;
++					};
++					partition@a100000 {
++						label = "app2";
++						reg = <0xa100000 0x5000000>;
++						read-only;
++					};
++					partition@f100000 {
++						label = "other";
++						reg = <0xf100000 0x0f00000>;
++						read-only;
++					};
++				};
++			};
++		};
++
+ 		bootbus: bootbus@1180000000000 {
+ 			led0: led-display@4,0 {
+ 				compatible = "avago,hdsp-253x";
+--- a/arch/mips/cavium-octeon/octeon-platform.c
++++ b/arch/mips/cavium-octeon/octeon-platform.c
+@@ -1088,6 +1088,19 @@
+ 		;
+ 	}
+ 
++	/*
++	 * ShareOS: the NAND flash node describes the D-Link DNS-1200-05
++	 * (a CN52XX that is reported as an EBH5200).
++	 */
++	if (!OCTEON_IS_MODEL(OCTEON_CN52XX) ||
++	    octeon_bootinfo->board_type != CVMX_BOARD_TYPE_EBH5200) {
++		int ndf = fdt_node_offset_by_compatible(initial_boot_params, -1,
++							"cavium,octeon-5200-nand");
++
++		if (ndf >= 0)
++			fdt_nop_node(initial_boot_params, ndf);
++	}
++
+ #if IS_ENABLED(CONFIG_USB)
+ 	/* OHCI/UHCI USB */
+ 	alias_prop = fdt_getprop(initial_boot_params, aliases,
+--- a/drivers/mtd/nand/raw/Kconfig
++++ b/drivers/mtd/nand/raw/Kconfig
+@@ -364,6 +364,15 @@
+ 	  connected to GPIO pins, and commands and data are communicated
+ 	  via a memory mapped interface.
+ 
++config MTD_NAND_OCTEON_NDF
++	tristate "Cavium OCTEON CN52XX boot-bus NAND controller (read-only)"
++	depends on CAVIUM_OCTEON_SOC
++	select MTD_NAND_ECC_SW_HAMMING
++	help
++	  This enables reading the NAND flash on the boot bus of the Cavium
++	  OCTEON Plus CN52XX, as on the D-Link DNS-1200-05. The driver
++	  cannot program or erase the flash.
++
+ config MTD_NAND_PLATFORM
+ 	tristate "Generic NAND controller"
+ 	depends on HAS_IOMEM
+--- a/drivers/mtd/nand/raw/Makefile
++++ b/drivers/mtd/nand/raw/Makefile
+@@ -22,6 +22,7 @@
+ obj-$(CONFIG_MTD_NAND_OMAP2) 		+= omap2_nand.o
+ obj-$(CONFIG_MTD_NAND_OMAP_BCH_BUILD)	+= omap_elm.o
+ obj-$(CONFIG_MTD_NAND_MARVELL)		+= marvell_nand.o
++obj-$(CONFIG_MTD_NAND_OCTEON_NDF)		+= octeon_ndf.o
+ obj-$(CONFIG_MTD_NAND_PLATFORM)		+= plat_nand.o
+ obj-$(CONFIG_MTD_NAND_PASEMI)		+= pasemi_nand.o
+ obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
+--- /dev/null
++++ b/drivers/mtd/nand/raw/octeon_ndf.c
+@@ -0,0 +1,614 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Read-only driver for the NAND flash controller ("NDF") on the boot bus of
++ * the Cavium OCTEON Plus CN52XX.
++ *
++ * The controller executes small programs from a command FIFO (set timing,
++ * acquire the boot bus, chip enable, CLE, ALE, wait, read, ...) and moves
++ * the data that a read returns into memory with its own DMA engine. This
++ * driver translates the instructions of the NAND core (->exec_op()) into
++ * such programs.
++ *
++ * It cannot change the flash: programs that write data or that hold a
++ * command other than the read, identification, status and reset commands
++ * listed below are refused, and the MTD device is registered read-only.
++ *
++ * The words of the command FIFO, the timing parameters and the order of
++ * the commands of a read follow Cavium's cvmx-nand.c from the OCTEON SDK:
++ *
++ *   Copyright (c) 2003-2008 Cavium Networks (support@cavium.com). All rights
++ *   reserved.
++ *
++ *   Redistribution and use in source and binary forms, with or without
++ *   modification, are permitted provided that the following conditions are
++ *   met:
++ *
++ *       * Redistributions of source code must retain the above copyright
++ *         notice, this list of conditions and the following disclaimer.
++ *
++ *       * Redistributions in binary form must reproduce the above
++ *         copyright notice, this list of conditions and the following
++ *         disclaimer in the documentation and/or other materials provided
++ *         with the distribution.
++ *
++ *       * Neither the name of Cavium Networks nor the names of
++ *         its contributors may be used to endorse or promote products
++ *         derived from this software without specific prior written
++ *         permission.
++ *
++ *   TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED "AS IS"
++ *   AND WITH ALL FAULTS AND CAVIUM NETWORKS MAKES NO PROMISES,
++ *   REPRESENTATIONS OR WARRANTIES, EITHER EXPRESS, IMPLIED, STATUTORY, OR
++ *   OTHERWISE, WITH RESPECT TO THE SOFTWARE, INCLUDING ITS CONDITION, ITS
++ *   CONFORMITY TO ANY REPRESENTATION OR DESCRIPTION, OR THE EXISTENCE OF ANY
++ *   LATENT OR PATENT DEFECTS, AND CAVIUM SPECIFICALLY DISCLAIMS ALL IMPLIED
++ *   (IF ANY) WARRANTIES OF TITLE, MERCHANTABILITY, NONINFRINGEMENT, FITNESS
++ *   FOR A PARTICULAR PURPOSE, LACK OF VIRUSES, ACCURACY OR COMPLETENESS,
++ *   QUIET ENJOYMENT, QUIET POSSESSION OR CORRESPONDENCE TO DESCRIPTION. THE
++ *   ENTIRE RISK ARISING OUT OF USE OR PERFORMANCE OF THE SOFTWARE LIES WITH
++ *   YOU.
++ */
++
++#include <linux/bitfield.h>
++#include <linux/bits.h>
++#include <linux/delay.h>
++#include <linux/dma-mapping.h>
++#include <linux/iopoll.h>
++#include <linux/module.h>
++#include <linux/mtd/mtd.h>
++#include <linux/mtd/rawnand.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++
++#include <asm/octeon/octeon.h>
++#include <asm/octeon/cvmx-mio-defs.h>
++
++/* Registers of the controller; mainline only knows those of its DMA engine */
++#define NDF_CMD		CVMX_ADD_IO_SEG(0x0001070001000000ull)
++#define NDF_MISC	CVMX_ADD_IO_SEG(0x0001070001000008ull)
++#define NDF_INT		CVMX_ADD_IO_SEG(0x0001070001000020ull)
++#define NDF_INT_EN	CVMX_ADD_IO_SEG(0x0001070001000028ull)
++#define NDF_DRBELL	CVMX_ADD_IO_SEG(0x0001070001000030ull)
++#define NDF_ST_REG	CVMX_ADD_IO_SEG(0x0001070001000038ull)
++
++#define NDF_MISC_RST_FF		BIT_ULL(0)	/* reset the command FIFO */
++#define NDF_MISC_EX_DIS		BIT_ULL(1)	/* suspend the execution */
++#define NDF_MISC_BT_DIS		BIT_ULL(2)	/* boot state machines asleep */
++#define NDF_MISC_BT_DMA		BIT_ULL(3)	/* boot-time DMA */
++#define NDF_MISC_RD_CMD		BIT_ULL(4)	/* read the FIFO back */
++#define NDF_MISC_FR_BYT		GENMASK_ULL(17, 7) /* free bytes in the FIFO */
++
++#define NDF_ST_EXE_IDLE		BIT_ULL(15)	/* program done, FIFO empty */
++
++#define NDF_DMA_EN		BIT_ULL(63)
++#define NDF_DMA_SIZE		GENMASK_ULL(55, 36)	/* in 8 byte words, - 1 */
++#define NDF_DMA_ADR		GENMASK_ULL(35, 0)
++
++/* Opcodes of the command FIFO (bits 3:0 of a word) */
++#define NDF_OP_SET_TM_PAR	1
++#define NDF_OP_WAIT		2
++#define NDF_OP_CHIP		3
++#define NDF_OP_CLE		4
++#define NDF_OP_ALE		5
++#define NDF_OP_RD		9
++#define NDF_OP_BUS		15
++
++/*
++ * The wait, CLE, ALE and read commands name the timing parameters
++ * (1 to 7, set with SET_TM_PAR) that they use for their phases.
++ */
++#define NDF_TIM_WP	1	/* tWP, WE# pulse width */
++#define NDF_TIM_WH	2	/* tWH, WE# high hold time */
++#define NDF_TIM_CLH	3	/* tCLH, CLE hold time */
++#define NDF_TIM_ALS	4	/* tALS, ALE setup time */
++#define NDF_TIM_ALH	5	/* tALH, ALE hold time */
++#define NDF_TIM_RP	6	/* tRP, RE# pulse width */
++#define NDF_TIM_REH	7	/* tREH, RE# high hold time */
++
++#define NDF_WAIT(par)	(NDF_OP_WAIT | (u64)(par) << 8)
++#define NDF_WAIT_RB	BIT_ULL(4)	/* wait until the chip is ready */
++
++/* One page with its spare area is read in one piece: 4096 + 256 at most */
++#define NDF_BUF_SIZE	8192
++/* tm_par, bus, chip, wait; the instructions; chip, bus */
++#define NDF_MAX_WORDS	48
++#define NDF_TIMEOUT_US	1000000
++
++struct octeon_ndf {
++	struct device *dev;
++	struct nand_controller controller;
++	struct nand_chip chip;
++	struct device_node *np;	/* the chip's node, held while bound */
++	int cs;
++	u8 tim_par[8];
++	void *buf;
++	dma_addr_t buf_dma;
++	bool idle_warned;
++};
++
++struct octeon_ndf_prog {
++	u64 word[NDF_MAX_WORDS];
++	unsigned int nwords;
++	unsigned int dma_at;	/* start the DMA before this word */
++	unsigned int dma_len;
++};
++
++/*
++ * ONFI timing mode 0, the slowest one, in clocks of the controller. It is
++ * safe for every chip, and reading the 256 MiB of the D-Link DNS-1200-05
++ * takes well under a minute with it.
++ */
++static void octeon_ndf_set_timing(struct octeon_ndf *ndf)
++{
++	const unsigned int twp = 50, twh = 30, twc = 100, tclh = 20, tals = 50;
++	unsigned int clocks_us = DIV_ROUND_UP(octeon_get_io_clock_rate(),
++					      1000000);
++	unsigned int margin = 2 * clocks_us;
++	/* tWC is longer than tWP + tWH: stretch both halves of the cycle */
++	unsigned int adjust = ((twc - twh - twp) / 2 + 1) * clocks_us;
++
++	ndf->tim_par[NDF_TIM_WP] =
++		DIV_ROUND_UP(twp * clocks_us + margin + adjust, 1000);
++	ndf->tim_par[NDF_TIM_WH] =
++		DIV_ROUND_UP(max(twh, twc - twp) * clocks_us + margin + adjust,
++			     1000);
++	ndf->tim_par[NDF_TIM_CLH] = DIV_ROUND_UP(tclh * clocks_us + margin, 1000);
++	ndf->tim_par[NDF_TIM_ALS] = DIV_ROUND_UP(tals * clocks_us + margin, 1000);
++	ndf->tim_par[NDF_TIM_ALH] = ndf->tim_par[NDF_TIM_CLH];
++	ndf->tim_par[NDF_TIM_RP] = ndf->tim_par[NDF_TIM_WP];
++	ndf->tim_par[NDF_TIM_REH] = ndf->tim_par[NDF_TIM_WH];
++}
++
++static void octeon_ndf_reset_fifo(void)
++{
++	u64 misc = cvmx_read_csr(NDF_MISC);
++
++	misc &= ~(NDF_MISC_RD_CMD | NDF_MISC_BT_DMA | NDF_MISC_EX_DIS);
++	misc |= NDF_MISC_BT_DIS | NDF_MISC_RST_FF;
++	cvmx_write_csr(NDF_MISC, misc);
++	cvmx_read_csr(NDF_MISC);
++	udelay(1);
++	misc &= ~NDF_MISC_RST_FF;
++	cvmx_write_csr(NDF_MISC, misc);
++	cvmx_read_csr(NDF_MISC);
++	udelay(1);
++}
++
++static void octeon_ndf_hw_init(void)
++{
++	/* No boot mode any more, an empty FIFO, no DMA, no interrupts */
++	cvmx_write_csr(CVMX_MIO_NDF_DMA_CFG, 0);
++	octeon_ndf_reset_fifo();
++	cvmx_write_csr(NDF_INT, cvmx_read_csr(NDF_INT));
++	cvmx_write_csr(NDF_INT_EN, 0);
++	cvmx_write_csr(CVMX_MIO_NDF_DMA_INT,
++		       cvmx_read_csr(CVMX_MIO_NDF_DMA_INT));
++	cvmx_write_csr(CVMX_MIO_NDF_DMA_INT_EN, 0);
++}
++
++static void octeon_ndf_push(struct octeon_ndf_prog *prog, u64 word)
++{
++	if (!WARN_ON(prog->nwords >= NDF_MAX_WORDS))
++		prog->word[prog->nwords++] = word;
++}
++
++static void octeon_ndf_push_start(struct octeon_ndf *ndf,
++				  struct octeon_ndf_prog *prog)
++{
++	u64 word = NDF_OP_SET_TM_PAR;
++	int i;
++
++	for (i = 1; i < 8; i++)
++		word |= (u64)ndf->tim_par[i] << (8 * i);
++	octeon_ndf_push(prog, word);
++	/* acquire the boot bus */
++	octeon_ndf_push(prog, NDF_OP_BUS | 1 << 4);
++	/* chip enable, 8 bit wide */
++	octeon_ndf_push(prog, NDF_OP_CHIP | ndf->cs << 4 | BIT(7) | 1 << 8);
++	/* chip enable to command latch (tCS - tCLS) */
++	octeon_ndf_push(prog, NDF_WAIT(NDF_TIM_WP));
++}
++
++static void octeon_ndf_push_end(struct octeon_ndf_prog *prog)
++{
++	/* chip disable, release the boot bus */
++	octeon_ndf_push(prog, NDF_OP_CHIP);
++	octeon_ndf_push(prog, NDF_OP_BUS);
++}
++
++static void octeon_ndf_push_cle(struct octeon_ndf_prog *prog, u8 opcode)
++{
++	octeon_ndf_push(prog, NDF_OP_CLE | (u64)opcode << 8 |
++			0 << 16 | NDF_TIM_WP << 19 | NDF_TIM_CLH << 22);
++}
++
++static void octeon_ndf_push_ale(struct octeon_ndf_prog *prog,
++				const u8 *addrs, unsigned int naddrs)
++{
++	u64 lo = 0, hi = 0;
++	unsigned int i;
++
++	for (i = 0; i < naddrs; i++) {
++		if (i < 4)
++			lo |= (u64)addrs[i] << (8 * i);
++		else
++			hi |= (u64)addrs[i] << (8 * (i - 4));
++	}
++	octeon_ndf_push(prog, NDF_OP_ALE | naddrs << 8 |
++			NDF_TIM_ALS << 16 | NDF_TIM_WP << 19 |
++			NDF_TIM_WH << 22 | NDF_TIM_ALH << 25 | lo << 32);
++	/* five and more address cycles take a second word */
++	if (naddrs > 4)
++		octeon_ndf_push(prog, hi);
++}
++
++/*
++ * Wait for the chip: first until its busy signal is valid (tWB), then until
++ * the chip is ready.
++ */
++static void octeon_ndf_push_wait_ready(struct octeon_ndf_prog *prog)
++{
++	int i;
++
++	for (i = 0; i < 4; i++)
++		octeon_ndf_push(prog, NDF_WAIT(NDF_TIM_WH));
++	octeon_ndf_push(prog, NDF_WAIT(NDF_TIM_WH) | NDF_WAIT_RB);
++}
++
++static void octeon_ndf_push_read(struct octeon_ndf_prog *prog,
++				 unsigned int len)
++{
++	/* tRR between "ready" and the first read cycle */
++	octeon_ndf_push(prog, NDF_WAIT(NDF_TIM_ALS));
++	octeon_ndf_push(prog, NDF_WAIT(NDF_TIM_ALS));
++	/* the DMA engine moves whole 64 bit words */
++	prog->dma_len = round_up(len, 8);
++	octeon_ndf_push(prog, NDF_OP_RD | (u64)prog->dma_len << 4 |
++			0 << 20 | NDF_TIM_RP << 23 | NDF_TIM_REH << 26 |
++			0 << 29);
++	prog->dma_at = prog->nwords;
++}
++
++static void octeon_ndf_fail(struct octeon_ndf *ndf, const char *what)
++{
++	dev_err(ndf->dev,
++		"%s: MISC %#llx INT %#llx ST %#llx DMA %#llx\n", what,
++		(unsigned long long)cvmx_read_csr(NDF_MISC),
++		(unsigned long long)cvmx_read_csr(NDF_INT),
++		(unsigned long long)cvmx_read_csr(NDF_ST_REG),
++		(unsigned long long)cvmx_read_csr(CVMX_MIO_NDF_DMA_CFG));
++	/* leave the controller empty for the next program */
++	cvmx_write_csr(CVMX_MIO_NDF_DMA_CFG, 0);
++	octeon_ndf_reset_fifo();
++	cvmx_write_csr(NDF_INT, cvmx_read_csr(NDF_INT));
++}
++
++/* Hand a program to the controller and wait until it has run */
++static int octeon_ndf_run(struct octeon_ndf *ndf, struct octeon_ndf_prog *prog)
++{
++	unsigned int i, free;
++	u64 val;
++	int ret;
++
++	free = FIELD_GET(NDF_MISC_FR_BYT, cvmx_read_csr(NDF_MISC));
++	if (free < prog->nwords * 8) {
++		octeon_ndf_fail(ndf, "command FIFO not empty");
++		free = FIELD_GET(NDF_MISC_FR_BYT, cvmx_read_csr(NDF_MISC));
++		if (free < prog->nwords * 8)
++			return -EBUSY;
++	}
++
++	for (i = 0; i < prog->nwords; i++) {
++		if (prog->dma_len && i == prog->dma_at)
++			cvmx_write_csr(CVMX_MIO_NDF_DMA_CFG, NDF_DMA_EN |
++				FIELD_PREP(NDF_DMA_SIZE, prog->dma_len / 8 - 1) |
++				FIELD_PREP(NDF_DMA_ADR, ndf->buf_dma));
++		cvmx_write_csr(NDF_CMD, prog->word[i]);
++	}
++	cvmx_write_csr(NDF_DRBELL, 1);
++
++	if (prog->dma_len) {
++		ret = read_poll_timeout(cvmx_read_csr, val, !(val & NDF_DMA_EN),
++					20, NDF_TIMEOUT_US, false,
++					CVMX_MIO_NDF_DMA_CFG);
++		if (ret) {
++			octeon_ndf_fail(ndf, "read timed out");
++			return ret;
++		}
++		if (FIELD_GET(NDF_DMA_ADR, val) - ndf->buf_dma < prog->dma_len) {
++			octeon_ndf_fail(ndf, "short read");
++			return -EIO;
++		}
++	}
++
++	/*
++	 * The end of the program (chip disable, bus release). After a read
++	 * the data is there already; a controller that does not report "idle"
++	 * is only noted once and not waited for again.
++	 */
++	if (prog->dma_len && ndf->idle_warned)
++		return 0;
++	ret = read_poll_timeout(cvmx_read_csr, val, val & NDF_ST_EXE_IDLE,
++				20, prog->dma_len ? 20000 : NDF_TIMEOUT_US,
++				false, NDF_ST_REG);
++	if (ret && !ndf->idle_warned) {
++		ndf->idle_warned = true;
++		dev_warn(ndf->dev, "controller not idle after a program: ST %#llx\n",
++			 (unsigned long long)val);
++	}
++	return 0;
++}
++
++/* Only commands that leave the flash as it is */
++static bool octeon_ndf_opcode_ok(u8 opcode)
++{
++	switch (opcode) {
++	case NAND_CMD_READ0:
++	case NAND_CMD_READSTART:
++	case NAND_CMD_RNDOUT:
++	case NAND_CMD_RNDOUTSTART:
++	case NAND_CMD_READID:
++	case NAND_CMD_PARAM:
++	case NAND_CMD_STATUS:
++	case NAND_CMD_RESET:
++		return true;
++	}
++	return false;
++}
++
++static int octeon_ndf_check_op(const struct nand_operation *op)
++{
++	unsigned int i;
++
++	for (i = 0; i < op->ninstrs; i++) {
++		const struct nand_op_instr *instr = &op->instrs[i];
++
++		switch (instr->type) {
++		case NAND_OP_CMD_INSTR:
++			if (!octeon_ndf_opcode_ok(instr->ctx.cmd.opcode))
++				return -ENOTSUPP;
++			break;
++		case NAND_OP_ADDR_INSTR:
++			if (!instr->ctx.addr.naddrs ||
++			    instr->ctx.addr.naddrs > 8)
++				return -ENOTSUPP;
++			break;
++		case NAND_OP_DATA_IN_INSTR:
++			/* one read, at the end of the program */
++			if (i != op->ninstrs - 1 || !instr->ctx.data.len ||
++			    instr->ctx.data.len > NDF_BUF_SIZE)
++				return -ENOTSUPP;
++			break;
++		case NAND_OP_WAITRDY_INSTR:
++			break;
++		default:
++			/* NAND_OP_DATA_OUT_INSTR: this driver does not write */
++			return -ENOTSUPP;
++		}
++	}
++	return 0;
++}
++
++static int octeon_ndf_exec(struct octeon_ndf *ndf,
++			   const struct nand_operation *op)
++{
++	const struct nand_op_instr *instr, *data = NULL;
++	struct octeon_ndf_prog prog = {};
++	bool waited = false;
++	unsigned int i;
++	int ret;
++
++	octeon_ndf_push_start(ndf, &prog);
++	for (i = 0; i < op->ninstrs; i++) {
++		instr = &op->instrs[i];
++
++		switch (instr->type) {
++		case NAND_OP_CMD_INSTR:
++			octeon_ndf_push_cle(&prog, instr->ctx.cmd.opcode);
++			waited = false;
++			break;
++		case NAND_OP_ADDR_INSTR:
++			octeon_ndf_push_ale(&prog, instr->ctx.addr.addrs,
++					    instr->ctx.addr.naddrs);
++			waited = false;
++			break;
++		case NAND_OP_WAITRDY_INSTR:
++			octeon_ndf_push_wait_ready(&prog);
++			waited = true;
++			break;
++		case NAND_OP_DATA_IN_INSTR:
++			/* also covers tWHR after READ ID and READ STATUS */
++			if (!waited)
++				octeon_ndf_push_wait_ready(&prog);
++			octeon_ndf_push_read(&prog, instr->ctx.data.len);
++			data = instr;
++			break;
++		default:
++			return -ENOTSUPP;
++		}
++	}
++	octeon_ndf_push_end(&prog);
++
++	ret = octeon_ndf_run(ndf, &prog);
++	if (!ret && data)
++		memcpy(data->ctx.data.buf.in, ndf->buf, data->ctx.data.len);
++	return ret;
++}
++
++static int octeon_ndf_exec_op(struct nand_chip *chip,
++			      const struct nand_operation *op, bool check_only)
++{
++	struct octeon_ndf *ndf = nand_get_controller_data(chip);
++	int ret;
++
++	ret = octeon_ndf_check_op(op);
++	if (ret || check_only)
++		return ret;
++	return octeon_ndf_exec(ndf, op);
++}
++
++static int octeon_ndf_attach_chip(struct nand_chip *chip)
++{
++	/*
++	 * The controller has no ECC of its own outside the boot code; the
++	 * flash of the box is written with the kernel's software Hamming
++	 * code (3 bytes per 256, at the end of the spare area), also by the
++	 * vendor's firmware.
++	 */
++	chip->ecc.engine_type = NAND_ECC_ENGINE_TYPE_SOFT;
++	chip->ecc.algo = NAND_ECC_ALGO_HAMMING;
++	/* page and spare area in one program: the chip is not kept enabled */
++	chip->ecc.read_page_raw = nand_monolithic_read_page_raw;
++	return 0;
++}
++
++static const struct nand_controller_ops octeon_ndf_ops = {
++	.attach_chip = octeon_ndf_attach_chip,
++	.exec_op = octeon_ndf_exec_op,
++};
++
++/* True when a chip answers READ ID on the chip select */
++static bool octeon_ndf_chip_present(struct octeon_ndf *ndf, int cs)
++{
++	u8 addr = 0, id[8] = {};
++	struct nand_op_instr instrs[] = {
++		NAND_OP_CMD(NAND_CMD_READID, 0),
++		NAND_OP_ADDR(1, &addr, 0),
++		NAND_OP_8BIT_DATA_IN(sizeof(id), id, 0),
++	};
++	struct nand_operation op = NAND_OPERATION(cs, instrs);
++	union cvmx_mio_boot_reg_cfgx cfg;
++
++	/* an enabled region of the boot bus is not NAND flash */
++	cfg.u64 = cvmx_read_csr(CVMX_MIO_BOOT_REG_CFGX(cs));
++	if (cfg.s.en)
++		return false;
++
++	ndf->cs = cs;
++	if (octeon_ndf_exec(ndf, &op))
++		return false;
++	if (!memchr_inv(id, 0xff, 4) || !memchr_inv(id, 0x00, 4))
++		return false;
++	dev_info(ndf->dev, "chip select %d: NAND ID %*ph\n", cs,
++		 (int)sizeof(id), id);
++	return true;
++}
++
++static int octeon_ndf_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct octeon_ndf *ndf;
++	struct nand_chip *chip;
++	struct mtd_info *mtd;
++	u32 first = 0;
++	int i, cs, ret;
++
++	/* the controller came with pass 2 of the CN52XX */
++	if (!OCTEON_IS_MODEL(OCTEON_CN52XX) ||
++	    OCTEON_IS_MODEL(OCTEON_CN52XX_PASS1_X))
++		return -ENODEV;
++
++	ndf = devm_kzalloc(dev, sizeof(*ndf), GFP_KERNEL);
++	if (!ndf)
++		return -ENOMEM;
++	ndf->dev = dev;
++	platform_set_drvdata(pdev, ndf);
++
++	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(36));
++	if (ret)
++		return ret;
++	ndf->buf = dmam_alloc_coherent(dev, NDF_BUF_SIZE, &ndf->buf_dma,
++				       GFP_KERNEL);
++	if (!ndf->buf)
++		return -ENOMEM;
++	/* the DMA engine wants whole, aligned 64 bit words */
++	if (ndf->buf_dma & 7)
++		return -EINVAL;
++
++	octeon_ndf_set_timing(ndf);
++	octeon_ndf_hw_init();
++
++	/* the chip select from the device tree first, then the others */
++	ndf->np = of_get_next_available_child(dev->of_node, NULL);
++	if (ndf->np)
++		of_property_read_u32(ndf->np, "reg", &first);
++	first &= 7;
++	for (i = 0; i < 8; i++) {
++		cs = (first + i) & 7;
++		if (octeon_ndf_chip_present(ndf, cs))
++			break;
++	}
++	if (i == 8) {
++		dev_info(dev, "no NAND flash on the boot bus\n");
++		ret = -ENODEV;
++		goto err_put;
++	}
++
++	nand_controller_init(&ndf->controller);
++	ndf->controller.ops = &octeon_ndf_ops;
++
++	chip = &ndf->chip;
++	chip->controller = &ndf->controller;
++	nand_set_controller_data(chip, ndf);
++	nand_set_flash_node(chip, ndf->np);
++	chip->options |= NAND_NO_SUBPAGE_WRITE;
++
++	mtd = nand_to_mtd(chip);
++	mtd->dev.parent = dev;
++	/* the name the vendor's kernel and bootloader use (mtdparts=) */
++	mtd->name = "octeon_nand0";
++
++	ret = nand_scan(chip, 1);
++	if (ret)
++		goto err_put;
++
++	/*
++	 * A partial read would fetch the ECC bytes with a second program;
++	 * always read whole pages. And nothing may write.
++	 */
++	chip->options &= ~NAND_SUBPAGE_READ;
++	mtd->flags &= ~MTD_WRITEABLE;
++
++	ret = mtd_device_register(mtd, NULL, 0);
++	if (ret)
++		goto err_cleanup;
++	return 0;
++
++err_cleanup:
++	nand_cleanup(chip);
++err_put:
++	of_node_put(ndf->np);
++	return ret;
++}
++
++static void octeon_ndf_remove(struct platform_device *pdev)
++{
++	struct octeon_ndf *ndf = platform_get_drvdata(pdev);
++
++	WARN_ON(mtd_device_unregister(nand_to_mtd(&ndf->chip)));
++	nand_cleanup(&ndf->chip);
++	of_node_put(ndf->np);
++}
++
++static const struct of_device_id octeon_ndf_of_match[] = {
++	{ .compatible = "cavium,octeon-5200-nand" },
++	{}
++};
++/*
++ * No MODULE_DEVICE_TABLE() while the driver has not run on the box: the
++ * coldplug of mdev would load the module at every boot through its alias.
++ * "modprobe octeon_ndf" binds it.
++ */
++
++static struct platform_driver octeon_ndf_driver = {
++	.probe = octeon_ndf_probe,
++	.remove = octeon_ndf_remove,
++	.driver = {
++		.name = "octeon-ndf",
++		.of_match_table = octeon_ndf_of_match,
++	},
++};
++module_platform_driver(octeon_ndf_driver);
++
++MODULE_DESCRIPTION("Read-only NAND flash controller driver for Cavium OCTEON CN52XX");
++MODULE_LICENSE("GPL");
