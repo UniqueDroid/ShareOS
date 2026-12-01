@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# newest release that builds with the Go of buildroot 2026.08.1 (1.27.2);
-# 1.104.2 needs Go 1.27.3
+# built with the Go of buildroot 2026.08.2 (1.27.3); 1.104.2 builds with it
+# too now – raising it needs a new hash of the vendored tarball (sysapps build)
 SHAREOS_TAILSCALE_VERSION = v1.104.1
 SHAREOS_TAILSCALE_SITE = https://github.com/tailscale/tailscale.git
 SHAREOS_TAILSCALE_SITE_METHOD = git
