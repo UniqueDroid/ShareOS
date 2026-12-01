@@ -28,7 +28,6 @@ removed on every board that is not a CN52XX reported as an EBH5200.
 
 Only built into ShareOS's kernel for its OCTEON boxes
 (board/dlink/octeon, BR2_GLOBAL_PATCH_DIR of shareos_octeon_defconfig).
-
 --- a/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
 +++ b/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
 @@ -338,6 +338,74 @@
@@ -158,7 +157,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,610 @@
+@@ -0,0 +1,614 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Read-only driver for the NAND flash controller ("NDF") on the boot bus of
@@ -755,7 +754,11 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	{ .compatible = "cavium,octeon-5200-nand" },
 +	{}
 +};
-+MODULE_DEVICE_TABLE(of, octeon_ndf_of_match);
++/*
++ * No MODULE_DEVICE_TABLE() while the driver has not run on the box: the
++ * coldplug of mdev would load the module at every boot through its alias.
++ * "modprobe octeon_ndf" binds it.
++ */
 +
 +static struct platform_driver octeon_ndf_driver = {
 +	.probe = octeon_ndf_probe,

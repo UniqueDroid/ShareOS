@@ -67,8 +67,9 @@ CONFIG_ISO9660_FS=m
 CONFIG_UDF_FS=m
 # /proc/mtd exists (the scripts read it). The NAND flash on the OCTEON boot
 # bus has no driver in mainline; patch 0002 adds ShareOS's own, which can only
-# read. While it is being tested on the box it is a module that nothing loads
-# at boot ("modprobe octeon_ndf"); the partitions come from the device tree.
+# read. While it is being tested on the box it is a module without an alias,
+# so that mdev's coldplug does not load it at boot ("modprobe octeon_ndf");
+# the partitions come from the device tree.
 CONFIG_MTD=y
 CONFIG_MTD_OF_PARTS=y
 CONFIG_MTD_RAW_NAND=m

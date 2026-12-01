@@ -46,6 +46,9 @@ check "the next program runs after that" "[ \"\$(section 'status after the timeo
 check "only read commands are accepted" \
 	"[ \"\$(sed -n '/^static bool octeon_ndf_opcode_ok/,/^}/p' '$W/octeon_ndf.c' | grep -c 'case NAND_CMD_')\" = 8 ] && ! sed -n '/^static bool octeon_ndf_opcode_ok/,/^}/p' '$W/octeon_ndf.c' | grep -q 'ERASE\\|SEQIN\\|PAGEPROG\\|SET_FEATURES\\|RNDIN'"
 check "the MTD device is registered without MTD_WRITEABLE" "grep -q 'mtd->flags &= ~MTD_WRITEABLE;' '$W/octeon_ndf.c'"
+# mdev's coldplug (S10mdev) loads every module that has an alias for a device
+# of the box; the table comes back when the driver has run on the hardware
+check "not loaded at boot while untested: no module alias" "! grep -q '^MODULE_DEVICE_TABLE' '$W/octeon_ndf.c'"
 check "every partition in the device tree is read-only" \
 	"[ \"\$(grep -c '^+[[:space:]]*label = ' '$PATCH')\" = 9 ] && [ \"\$(grep -c '^+[[:space:]]*read-only;' '$PATCH')\" = 9 ]"
 
