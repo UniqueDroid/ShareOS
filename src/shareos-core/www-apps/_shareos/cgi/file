@@ -98,9 +98,10 @@ case "$REQUEST_METHOD" in
 			got=$(as_user "stat -c %s -- $part" 2>/dev/null)
 			# an upload is moved into place (no second copy of a large file);
 			# a saved document is copied over the old one: owner and rights stay
-			# (never through a link that took the document's place meanwhile)
+			# (a new document is created; never written through a link that
+			# took the document's place meanwhile, or into a device or folder)
 			if [ "$mode" = put ]; then fin="chmod $perm -- $part && mv -f -- $part $P"
-			else fin="[ -f $P ] && [ ! -L $P ] && cat -- $part > $P && rm -f -- $part"; fi
+			else fin="[ ! -L $P ] && { [ ! -e $P ] || [ -f $P ]; } && cat -- $part > $P && rm -f -- $part"; fi
 			if [ "$got" = "$len" ] && as_user "$fin"; then
 				reply '200 OK' "{\"ok\":true,\"size\":$len}"
 			fi

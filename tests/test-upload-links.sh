@@ -51,7 +51,9 @@ echo old > $D/doc.txt; chmod 640 $D/doc.txt
 ln -s $T/target $D/.doc.txt.part
 ticket app edit $D/doc.txt
 check "apps: saving a document works, its rights stay" "send $APPFILE PUT NEW | grep -q '\"ok\":true' && [ \"\$(cat $D/doc.txt)\" = NEW ] && [ \"\$(stat -c %a $D/doc.txt)\" = 640 ]"
-rm $D/doc.txt; ln -s $T/target $D/doc.txt
+ticket app edit $D/fresh.txt
+check "apps: saving a new document (create) works" "send $APPFILE PUT abc | grep -q '\"ok\":true' && [ \"\$(cat $D/fresh.txt)\" = abc ]"
+rm $D/doc.txt; ln -s $T/target $D/doc.txt; ticket app edit $D/doc.txt
 check "apps: saving refuses a link that took the document's place" "send $APPFILE PUT BAD | grep -q 'saving failed' && [ \"\$(cat $T/target)\" = secret ]"
 check "apps: no part stays behind" "[ -z \"\$(ls -A $D | grep shareos-part)\" ]"
 P=$T/ro; mkdir -p $P; chmod 555 $P
