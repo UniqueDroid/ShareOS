@@ -57,7 +57,7 @@ jobs:
           [ -d sarif-results ] || exit 0
           python3 tools/sarif-summary.py sarif-results --markdown >> "$GITHUB_STEP_SUMMARY"
           python3 tools/sarif-summary.py sarif-results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: codeql-sarif-${{ matrix.language }}
