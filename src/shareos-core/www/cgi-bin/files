@@ -41,12 +41,15 @@ case "$mode:$REQUEST_METHOD" in
 	put:POST|put:PUT)
 		len=${CONTENT_LENGTH:-0}
 		case "$len" in *[!0-9]*|'') reply '411 Length Required' '{"error":"length required"}' ;; esac
-		part=$(q "${path%/*}/.${path##*/}.part")
 		# personal folder private; in shares readable for the group (like SMB)
-		um=002; [ "$user" != root ] && case "$path" in /mnt/*/home/"$user"/*) um=077 ;; esac
-		if head -c "$len" | as_user "umask $um; cat > $part"; then
+		perm=664; [ "$user" != root ] && case "$path" in /mnt/*/home/"$user"/*) perm=600 ;; esac
+		# the part gets a new random name (mktemp, O_EXCL): a fixed name could be
+		# a link someone planted in the folder, and root would write through it
+		part=$(as_user "mktemp -p $(q "${path%/*}") .shareos-part.XXXXXX") || reply '500 Internal Server Error' '{"error":"upload failed (folder not writable?)"}'
+		part=$(q "$part")
+		if head -c "$len" | as_user "cat > $part"; then
 			got=$(as_user "stat -c %s -- $part" 2>/dev/null)
-			if [ "$got" = "$len" ] && as_user "mv -f -- $part $P"; then
+			if [ "$got" = "$len" ] && as_user "chmod $perm -- $part && mv -f -- $part $P"; then
 				reply '200 OK' '{"ok":true}'
 			fi
 		fi
