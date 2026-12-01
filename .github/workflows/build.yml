@@ -83,6 +83,8 @@ jobs:
         run: tests/test-mcu-alarm.sh
       - name: DNS-1200-05 microcontroller (dns1200-mcu against a simulated one)
         run: tests/test-dns1200-mcu.sh
+      - name: DNS-1200-05 NAND driver (command words as in Cavium's SDK, nothing that writes)
+        run: tests/test-octeon-ndf.sh
       - name: Uploads never write through links planted in a folder
         run: tests/test-upload-links.sh
       - name: Background file jobs of the plugin (progress of a copy, stopping it)

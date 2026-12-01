@@ -137,11 +137,12 @@ dem normalen Beanspruchen ins nächste Release.
 ## Cavium OCTEON: D-Link DNS-1200-05 (kommt hinzu)
 
 Eine zweite Plattform neben den Kirkwood-Boxen: `make octeon`
-(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). Das erste Image
-startete auf der Box bis zum Login (28.11.2026): Kernel, vier Kerne, 1 GB, der
-erste SATA-Controller, USB und alle Dienste. Die Netzwerk-PHYs und der zweite
-PCIe-Port kamen nicht hoch; `board/dlink/octeon/patches/linux/` setzt dafür die
-Verdrahtung der Box (noch zu testen).
+(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). Sie läuft auf
+der Box aus dem RAM: Kernel, vier Kerne, 1 GB, beide SATA-Controller mit allen
+fünf Schächten, der erste LAN-Port, USB, die Sensoren, das Display, der Lüfter
+und alle Dienste. `board/dlink/octeon/patches/linux/` enthält, was der Kernel
+für diese Box braucht: ihre Verdrahtung und einen Treiber, der ihren Flash
+liest.
 
 | | |
 |---|---|
@@ -149,7 +150,7 @@ Verdrahtung der Box (noch zu testen).
 | RAM | 1 GB (ein DDR2-DIMM) |
 | Platten | 5 Schächte: 2× SiI3132 an PCIe (`sata_sil24`), ein Port über einen SiI5723 |
 | Netzwerk | 2× Gigabit (Marvell 88E1112, SGMII) |
-| Flash | NAND 256 MiB mit zwei Bänken der D-Link-Firmware; Mainline-Linux hat keinen Treiber dafür |
+| Flash | NAND 256 MiB (ST/Numonyx, 2-KiB-Seiten) mit zwei Bänken der D-Link-Firmware; gelesen mit einem eigenen Treiber von ShareOS, Mainline-Linux hat keinen |
 | Mikrocontroller | an ttyS1: OLED-Display, Uhr, Lüfter, Ausschalten, Zeitplan – noch nicht angesteuert |
 | Serielle Konsole | Stiftleiste JP3, 115200 8N1, 3,3 V |
 | Revision | H/W Ver A1 (P/N ENS120005M…A1G), auf dem Typenschild unten |
@@ -206,10 +207,32 @@ Messwert heißt volle Drehzahl. Beim Start meldet S05board dem Mikrocontroller, 
 (das beendet seinen „Welcome“-Bildschirm); `shareos-board` hält Hostname und
 Adresse jedes LAN-Ports auf dem Display aktuell.
 
+**Der Flash** hängt am Boot-Bus der CPU hinter einem Controller, für den
+Mainline-Linux keinen Treiber hat. ShareOS bringt einen eigenen mit
+(`octeon_ndf`, Kernel-Patch 0002): Er übersetzt die NAND-Operationen des
+Kernels in die Programme dieses Controllers, mit den Befehlswörtern und
+Zeiten aus Caviums SDK (`tests/test-octeon-ndf.sh` vergleicht sie). **Er kann
+nur lesen** – jeden Befehl, der programmieren oder löschen würde, weist er ab,
+und alle Partitionen sind schreibgeschützt. Auf der Box ist er noch nicht
+gelaufen; bis dahin lädt ihn beim Start nichts:
+
+```
+modprobe octeon_ndf
+cat /proc/mtd
+```
+
+Die neun Partitionen sind die von D-Link, in D-Links Reihenfolge (`mtd0` bis
+`mtd8`): `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`,
+`kernel2-initrd2`, `cfg2`, `app2`, `other`. Die Fehlerkorrektur ist der
+Software-Hamming-Code des Kernels, wie in D-Links Kernel. Die ersten vier
+Blöcke erscheinen unter D-Links Kernel als defekt (sie enthalten den Bootcode
+mit der eigenen Fehlerkorrektur der CPU) und sollten es hier auch.
+
 **Noch nicht da:** Volumes und Fehler auf dem Display, die Uhr als Dienst,
-Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Zugriff auf
-den Flash (Einstellungen, die einen Neustart überleben, Updates, die echte
-MAC-Adresse), System-Apps für MIPS64.
+Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Schreiben
+in den Flash und alles, was das oder die Einstellungen darin braucht
+(Einstellungen, die einen Neustart überleben, Updates, die echte MAC-Adresse),
+der zweite LAN-Port, System-Apps für MIPS64.
 
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu
