@@ -11,6 +11,7 @@ pre-releases for test devices only.
 - **Uploads could overwrite system files through a planted link.** The file browser and the apps first wrote an upload to a fixed name next to the target (`.<name>.part`) – for an admin as root. Another account could put a link with that name into a share (for example through its Syncthing folder), and the next upload of an admin into that folder was written into the link's target, e.g. a system file. The part now gets a new random name that no link can take, and saving a document in an app refuses when a link has taken the document's place. The trash no longer changes owner and rights through a link either. Found in the monthly audit.
 - **Kernel 6.18.66** (from 6.18.58): about 100 fixes of the SMB server ksmbd – among them out-of-bounds reads, a use-after-free and an empty access list (DACL) that granted access instead of denying it – and fixes for NFS, btrfs and ext4.
 - **buildroot 2026.08.2** (from 2026.08.1): security fixes for curl 8.23.0, musl (regular expressions), expat, rsync 3.5.2 and zlib; Go 1.27.3 for the system apps.
+- System app *Tailscaled* 1.104.2 (from 1.104.1).
 - The weekly CVE report (workflow `cve-check`) covers the system apps as well and writes a short summary to the run's page.
 
 ## 0.3.0-beta.19
