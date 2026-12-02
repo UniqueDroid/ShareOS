@@ -22,7 +22,8 @@
 # A reading older than MAX_AGE seconds is not used (the MCU or the sensor does
 # not answer any more): after MISS_MAX cycles without a fresh value the fan
 # goes to full speed until readings come back. The web interface and
-# shareos-notify use the same age limit.
+# shareos-notify use the same age limit (and count a value as no older than
+# the uptime: the first one of a start is stored before the clock is set).
 #
 
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
@@ -160,9 +161,15 @@ read_temp() {
 		mcu-temp)
 			v=$(mcu_temp) && echo "$v" > $R/tmp/sys/temp1_input ;;
 	esac
-	# only a value written in the last MAX_AGE seconds counts
+	# only a value written in the last MAX_AGE seconds counts. /tmp is new at
+	# every start, so a value is never older than the uptime: the daemon stores
+	# its first reading before the clock is set, and by its date that one is
+	# years old until the next reading replaces it.
 	m=$(stat -c %Y $R/tmp/sys/temp1_input 2>/dev/null) || return 1
-	[ $(($(date +%s) - m)) -le $MAX_AGE ] || return 1
+	age=$(($(date +%s) - m))
+	up=$(cut -d. -f1 $R/proc/uptime 2>/dev/null)
+	case "$up" in ''|*[!0-9]*) ;; *) [ "$age" -gt "$up" ] && age=$up ;; esac
+	[ "$age" -le $MAX_AGE ] || return 1
 	cat $R/tmp/sys/temp1_input 2>/dev/null
 }
 
