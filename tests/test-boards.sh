@@ -206,5 +206,36 @@ echo 35000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
 SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "other boxes keep the general presets (35 °C, balanced -> half)" "[ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1)\" = 100 ] && [ ! -s $T/mcu.log ]"
 
+# --- DNS-1200-05: MAC addresses from D-Link's settings partition (shareos-mac-dlink)
+# stand-ins: mount puts the files of $T/cfg into the mount point, ip sets the address
+printf '#!/bin/sh\necho "modprobe $*" >> %s\n' $T/mac.log > $S/modprobe
+printf '#!/bin/sh\necho "mount $*" >> %s\n[ -e %s ] && exit 32\nfor d; do :; done\ncp %s/* "$d"/ 2>/dev/null\nexit 0\n' $T/mac.log $T/mount-fails $T/cfg > $S/mount
+printf '#!/bin/sh\necho "umount $*" >> %s\nrm -f "$1"/*\n' $T/mac.log > $S/umount
+printf '#!/bin/sh\necho "ip $*" >> %s\n[ "$1 $2 $3" = "link set dev" ] && echo "$6" > %s/sys/class/net/$4/address\nexit 0\n' $T/mac.log $SHAREOS_ROOT > $S/ip
+chmod 755 $S/modprobe $S/mount $S/umount $S/ip
+mac1200() {   # contents of mac_address, of mac_address2 ("-" = no file) -> exit code; addresses of the two ports
+	dns1200; mkdir -p $SHAREOS_ROOT/proc $SHAREOS_ROOT/sys/class/net/eth0 $SHAREOS_ROOT/sys/class/net/eth1
+	printf 'dev:    size   erasesize  name\nmtd3: 00a00000 00020000 "cfg1"\n' > $SHAREOS_ROOT/proc/mtd
+	echo 00:de:ad:10:75:02 > $SHAREOS_ROOT/sys/class/net/eth0/address; echo 00:de:ad:10:75:03 > $SHAREOS_ROOT/sys/class/net/eth1/address
+	rm -rf $T/cfg; mkdir $T/cfg; : > $T/mac.log; echo secret > $T/cfg/shadow
+	[ "$1" = - ] || printf '%s\n' "$1" > $T/cfg/mac_address
+	[ "$2" = - ] || printf '%s\n' "$2" > $T/cfg/mac_address2
+	sh $O/usr/sbin/shareos-mac-dlink 2>/dev/null; echo "$? $(cat $SHAREOS_ROOT/sys/class/net/eth0/address) $(cat $SHAREOS_ROOT/sys/class/net/eth1/address)"
+}
+check "DNS-1200-05 MAC: both files -> both ports" "[ \"\$(mac1200 02:11:22:33:44:7D 02:11:22:33:44:7E)\" = '0 02:11:22:33:44:7d 02:11:22:33:44:7e' ]"
+check "DNS-1200-05 MAC: mounted read-only from mtd:cfg1, unmounted again, nothing left behind" "grep -q '^mount -t jffs2 -o ro,noatime mtd:cfg1 ' $T/mac.log && grep -q '^umount ' $T/mac.log && [ ! -e $SHAREOS_ROOT/tmp/.dlink-cfg ]"
+check "DNS-1200-05 MAC: the flash driver is loaded first" "[ \"\$(sed -n 1p $T/mac.log)\" = 'modprobe octeon_ndf' ]"
+check "DNS-1200-05 MAC: text after the address is ignored" "[ \"\$(mac1200 '02:11:22:33:44:7d  eth0' -)\" = '0 02:11:22:33:44:7d 02:11:22:33:44:7e' ]"
+check "DNS-1200-05 MAC: no second file -> the next address, with carry" "[ \"\$(mac1200 02:11:22:33:ff:ff -)\" = '0 02:11:22:33:ff:ff 02:11:22:34:00:00' ]"
+check "DNS-1200-05 MAC: second file equal to the first -> the next address" "[ \"\$(mac1200 02:11:22:33:44:7d 02:11:22:33:44:7d)\" = '0 02:11:22:33:44:7d 02:11:22:33:44:7e' ]"
+for bad in - garbage 01:11:22:33:44:55 00:00:00:00:00:00 02:11:22:33:44 '02:11:22:33:44:7d:99'; do
+	check "DNS-1200-05 MAC: \"$bad\" as first address -> ports keep theirs" "[ \"\$(mac1200 '$bad' 02:11:22:33:44:7e)\" = '1 00:de:ad:10:75:02 00:de:ad:10:75:03' ]"
+done
+check "DNS-1200-05 MAC: cfg1 cannot be mounted -> ports keep theirs, no folder left" "touch $T/mount-fails; [ \"\$(mac1200 02:11:22:33:44:7d -)\" = '1 00:de:ad:10:75:02 00:de:ad:10:75:03' ] && [ ! -e $SHAREOS_ROOT/tmp/.dlink-cfg ]; r=\$?; rm -f $T/mount-fails; [ \$r = 0 ]"
+check "DNS-1200-05 MAC: no partition cfg1 -> nothing mounted" "dns1200; : > $T/mac.log; mkdir -p $SHAREOS_ROOT/proc; : > $SHAREOS_ROOT/proc/mtd; ! sh $O/usr/sbin/shareos-mac-dlink 2>/dev/null && ! grep -q '^mount' $T/mac.log"
+check "DNS-1200-05 MAC: only the two address files are read" "! grep -n 'cat\\|cp \\|ls ' $O/usr/sbin/shareos-mac-dlink | grep -v 'sys/class/net' | grep -q . && [ \"\$(grep -c '\\\$D/' $O/usr/sbin/shareos-mac-dlink)\" = 2 ]"
+check "S05board calls it for the DNS-1200-05 only" "grep -B1 'shareos-mac-dlink' $O/etc/init.d/S05board | grep -q 'BOARD_ID\" = dns1200'"
+rm $S/modprobe $S/mount $S/umount $S/ip
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

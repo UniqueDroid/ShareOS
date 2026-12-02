@@ -213,26 +213,28 @@ Mainline-Linux keinen Treiber hat. ShareOS bringt einen eigenen mit
 Kernels in die Programme dieses Controllers, mit den Befehlswörtern und
 Zeiten aus Caviums SDK (`tests/test-octeon-ndf.sh` vergleicht sie). **Er kann
 nur lesen** – jeden Befehl, der programmieren oder löschen würde, weist er ab,
-und alle Partitionen sind schreibgeschützt. Auf der Box ist er noch nicht
-gelaufen; bis dahin lädt ihn beim Start nichts:
-
-```
-modprobe octeon_ndf
-cat /proc/mtd
-```
+und alle Partitionen sind schreibgeschützt. Auf der Box liest er den Flash Byte
+für Byte wie D-Links Kernel (vier Partitionen mit einer Sicherung verglichen,
+keine ECC-Fehler).
 
 Die neun Partitionen sind die von D-Link, in D-Links Reihenfolge (`mtd0` bis
 `mtd8`): `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`,
 `kernel2-initrd2`, `cfg2`, `app2`, `other`. Die Fehlerkorrektur ist der
 Software-Hamming-Code des Kernels, wie in D-Links Kernel. Die ersten vier
-Blöcke erscheinen unter D-Links Kernel als defekt (sie enthalten den Bootcode
-mit der eigenen Fehlerkorrektur der CPU) und sollten es hier auch.
+Blöcke erscheinen als defekt, dort wie hier: Sie enthalten den Bootcode mit der
+eigenen Fehlerkorrektur der CPU.
+
+**Die MAC-Adressen** der beiden Ports stehen nicht im Bootloader (der kennt nur
+einen Platzhalter, der auf jeder Box gleich ist), sondern in D-Links
+Einstellungen: zwei Textdateien im JFFS2-Dateisystem von `cfg1`. Beim Start
+hängt `shareos-mac-dlink` diese Partition nur lesend ein, liest diese zwei
+Dateien – sonst nichts – und setzt die Adressen, bevor das Netzwerk startet;
+ohne die zweite Datei bekommt der zweite Port die nächste Adresse.
 
 **Noch nicht da:** Volumes und Fehler auf dem Display, die Uhr als Dienst,
 Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Schreiben
-in den Flash und alles, was das oder die Einstellungen darin braucht
-(Einstellungen, die einen Neustart überleben, Updates, die echte MAC-Adresse),
-der zweite LAN-Port, System-Apps für MIPS64.
+in den Flash und alles, was das braucht (Einstellungen, die einen Neustart
+überleben, Updates), der zweite LAN-Port, System-Apps für MIPS64.
 
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu

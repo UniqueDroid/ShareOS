@@ -206,25 +206,27 @@ mainline Linux has no driver for. ShareOS brings its own
 the programs of that controller, with the command words and timings of Cavium's
 SDK (`tests/test-octeon-ndf.sh` compares them). **It can only read** – it
 refuses every command that would program or erase, and all partitions are
-read-only. It has not run on the box yet; until it has, nothing loads it at
-boot:
-
-```
-modprobe octeon_ndf
-cat /proc/mtd
-```
+read-only. On the box it reads the flash byte for byte like D-Link's kernel
+(four partitions compared with a backup, no ECC errors).
 
 The nine partitions are D-Link's, in D-Link's order (`mtd0` to `mtd8`):
 `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`, `kernel2-initrd2`,
 `cfg2`, `app2`, `other`. ECC is the kernel's software Hamming code, as in
-D-Link's kernel. The first four blocks show up as bad under D-Link's kernel
-(they hold the boot code with the CPU's own ECC) and should here too.
+D-Link's kernel. The first four blocks show up as bad, there as here: they hold
+the boot code with the CPU's own ECC.
+
+**The MAC addresses** of the two ports are not in the bootloader (it only has
+a placeholder that is the same on every box) but in D-Link's settings: two
+text files in the JFFS2 file system of `cfg1`. At the start
+`shareos-mac-dlink` mounts that partition read-only, reads those two files –
+nothing else – and sets the addresses before the network comes up; without
+the second file the second port gets the next address.
 
 **Not there yet:** volumes and errors on the display, the clock as a
 service, power-off,
 LEDs and disk power (D-Link's own GPIO driver), writing to the flash and
-everything that needs it or the settings in it (settings that survive a
-restart, updates, the real MAC address), the second LAN port, system apps for
+everything that needs it (settings that survive a restart, updates), the
+second LAN port, system apps for
 MIPS64.
 
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
