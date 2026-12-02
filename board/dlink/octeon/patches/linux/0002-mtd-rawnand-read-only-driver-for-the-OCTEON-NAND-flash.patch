@@ -157,7 +157,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,614 @@
+@@ -0,0 +1,631 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Read-only driver for the NAND flash controller ("NDF") on the boot bus of
@@ -443,6 +443,29 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	cvmx_write_csr(NDF_INT, cvmx_read_csr(NDF_INT));
 +}
 +
++/*
++ * Wait until the bits of a register are all clear or one of them is set. A
++ * program takes well under a millisecond, and without high resolution timers
++ * a sleep takes a whole tick (10 ms at HZ=100): poll without sleeping first
++ * and sleep only for what takes longer (a chip that stays busy).
++ */
++static int octeon_ndf_wait(u64 reg, u64 mask, bool set,
++			   unsigned int timeout_us, u64 *valp)
++{
++	u64 val;
++	int ret;
++
++	ret = read_poll_timeout_atomic(cvmx_read_csr, val,
++				       !(val & mask) != set, 2, 2000, false,
++				       reg);
++	if (ret)
++		ret = read_poll_timeout(cvmx_read_csr, val,
++					!(val & mask) != set, 1000, timeout_us,
++					false, reg);
++	*valp = val;
++	return ret;
++}
++
 +/* Hand a program to the controller and wait until it has run */
 +static int octeon_ndf_run(struct octeon_ndf *ndf, struct octeon_ndf_prog *prog)
 +{
@@ -468,9 +491,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	cvmx_write_csr(NDF_DRBELL, 1);
 +
 +	if (prog->dma_len) {
-+		ret = read_poll_timeout(cvmx_read_csr, val, !(val & NDF_DMA_EN),
-+					20, NDF_TIMEOUT_US, false,
-+					CVMX_MIO_NDF_DMA_CFG);
++		ret = octeon_ndf_wait(CVMX_MIO_NDF_DMA_CFG, NDF_DMA_EN, false,
++				      NDF_TIMEOUT_US, &val);
 +		if (ret) {
 +			octeon_ndf_fail(ndf, "read timed out");
 +			return ret;
@@ -488,9 +510,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	 */
 +	if (prog->dma_len && ndf->idle_warned)
 +		return 0;
-+	ret = read_poll_timeout(cvmx_read_csr, val, val & NDF_ST_EXE_IDLE,
-+				20, prog->dma_len ? 20000 : NDF_TIMEOUT_US,
-+				false, NDF_ST_REG);
++	ret = octeon_ndf_wait(NDF_ST_REG, NDF_ST_EXE_IDLE, true,
++			      prog->dma_len ? 20000 : NDF_TIMEOUT_US, &val);
 +	if (ret && !ndf->idle_warned) {
 +		ndf->idle_warned = true;
 +		dev_warn(ndf->dev, "controller not idle after a program: ST %#llx\n",
@@ -754,11 +775,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	{ .compatible = "cavium,octeon-5200-nand" },
 +	{}
 +};
-+/*
-+ * No MODULE_DEVICE_TABLE() while the driver has not run on the box: the
-+ * coldplug of mdev would load the module at every boot through its alias.
-+ * "modprobe octeon_ndf" binds it.
-+ */
++MODULE_DEVICE_TABLE(of, octeon_ndf_of_match);
 +
 +static struct platform_driver octeon_ndf_driver = {
 +	.probe = octeon_ndf_probe,

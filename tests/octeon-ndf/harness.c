@@ -87,6 +87,7 @@ static void cvmx_write_csr(u64 a, u64 v)
 #define ENOTSUPP 524
 #define read_poll_timeout(op, val, cond, sleep, to, before, arg) \
 	({ (val) = op(arg); (cond) ? 0 : -ETIMEDOUT; })
+#define read_poll_timeout_atomic read_poll_timeout
 
 static u64 octeon_get_io_clock_rate(void)
 {

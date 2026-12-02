@@ -26,8 +26,11 @@ R=$T/root
 LOOPS=
 NOWATCH=
 WATCH=
+MON=
+EV=$T/events.log
 cleanup() {
 	[ -n "$WATCH" ] && kill $WATCH 2>/dev/null
+	[ -n "$MON" ] && kill $MON 2>/dev/null
 	# swap was switched on inside the chroot; switch it off there (the host sees other paths)
 	[ -d "$R/proc/self" ] && chroot "$R" /bin/sh -c 'for s in $(awk "NR>1 && /loop/ {print \$1}" /proc/swaps); do swapoff $s; done' 2>/dev/null
 	for m in $(grep " $R/" /proc/mounts | awk '{print $2}' | sort -r); do umount -l "$m" 2>/dev/null; done
@@ -78,13 +81,46 @@ set -- $LOOPS
 A=${1#/dev/} B=${2#/dev/} C=${3#/dev/}
 # qemu-user does not pass BLKRRPART on to the kernel, so the partitions sfdisk
 # writes inside the chroot would never show up; re-read them from the host
-( while :; do for l in $LOOPS; do partx -u "$l" 2>/dev/null; done; sleep 0.3; done ) &
+#
+# Evidence for the day a check fails because a new partition could not be
+# opened for a moment (seen three times on the CI machine, each time at another
+# step): what this loop added to or removed from the kernel's partitions, and
+# the kernel's block events, with the same clock (seconds since the start of
+# the machine). A failing check prints the last lines of it.
+now() { cut -d' ' -f1 /proc/uptime; }
+: > "$EV"
+( declare -A last
+while :; do
+	for l in $LOOPS; do
+		# what changed, and a state other than "all as it was" once per change
+		# (a disk without a partition table says so on every round)
+		m=$(partx -u -v "$l" 2>&1 | grep -iE 'added|removed|delet|fail|error' | tr '\n' ';')
+		[ "$m" = "${last[$l]:-}" ] && ! echo "$m" | grep -qiE 'added|removed|delet' && continue
+		last[$l]=$m
+		echo "[$(now)] partx $l: ${m:-ok}" >> "$EV"
+	done
+	sleep 0.3
+done ) &
 WATCH=$!
+if command -v udevadm >/dev/null 2>&1; then
+	udevadm monitor --kernel --subsystem-match=block >> "$EV" 2>/dev/null &
+	MON=$!
+fi
 echo "test disks: $A $B"
 
 run() { chroot "$R" /usr/bin/env SHAREOS_STORAGE_DISKS='loop[0-9]+' /bin/sh -c "$*" 2>&1; }
 pass=0; failed=0
-check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; failed=$((failed+1)); fi; }
+check() {
+	if eval "$2"; then
+		echo "PASS  $1"; pass=$((pass+1))
+	else
+		echo "FAIL  $1"; failed=$((failed+1))
+		echo "      at $(now) s; partitions: $(awk '/loop/ {printf "%s ", $4}' /proc/partitions) swaps: $(awk 'NR>1 {printf "%s ", $1}' /proc/swaps)"
+		echo "      last block events (partx loop of this test, kernel):"
+		tail -n 60 "$EV" | sed 's/^/        /'
+	fi
+	echo "[$(now)] check: $1" >> "$EV"
+}
 mounted() { grep -q " $R/mnt/$1 " /proc/mounts; }
 swapping() { run cat /proc/swaps | grep -q "^/dev/$1 "; }
 
