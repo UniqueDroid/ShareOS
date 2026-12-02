@@ -296,8 +296,11 @@ smb_reload() { ksmbd.control -r >/dev/null 2>&1 || { smb_stop; smb_start; }; }
 smb_announce() {   # 1 | 0
 	[ -d "${AVAHI_SMB%/*}" ] || return 0
 	if [ "$1" = 1 ]; then
-		[ -f $AVAHI_SMB ] && return 0
-		cat > $AVAHI_SMB <<'X'
+		# avahi runs as its own user and must be able to read the file: it
+		# got the umask of whoever called first and then stayed that way (seen
+		# with 0600 on a box), so also repair one that is already there
+		[ -f $AVAHI_SMB ] && [ "$(stat -c %a $AVAHI_SMB)" = 644 ] && return 0
+		[ -f $AVAHI_SMB ] || cat > $AVAHI_SMB <<'X'
 <?xml version="1.0" standalone='no'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
@@ -305,6 +308,7 @@ smb_announce() {   # 1 | 0
   <service><type>_smb._tcp</type><port>445</port></service>
 </service-group>
 X
+		chmod 644 $AVAHI_SMB
 	else
 		[ -f $AVAHI_SMB ] || return 0
 		rm -f $AVAHI_SMB
