@@ -47,6 +47,10 @@ start() {
 	mkdir -p /tmp/sys
 	board_env > /tmp/sys/board.env
 	set_mac
+	# DNS-1200-05: the addresses of both ports are in D-Link's settings in the flash
+	if [ "$BOARD_ID" = dns1200 ]; then
+		/usr/sbin/shareos-mac-dlink 2>/dev/null && echo -n "MAC from the flash, "
+	fi
 
 	mkdir -p /tmp/sys/power_led
 	echo none > /tmp/sys/power_led/trigger
