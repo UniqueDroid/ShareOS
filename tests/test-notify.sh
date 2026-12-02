@@ -106,6 +106,17 @@ check "stale temperature on a box with fan control: error" "N list | js \"any(x[
 touch "$R/tmp/sys/temp1_input"
 N check >/dev/null
 check "reading is back: resolved" "N list | js \"all(x['resolved'] for x in d['items'] if x['key']=='temp-sensor')\""
+# the first reading of a start is stored before the clock is set (the RTC is
+# read a moment later): its date is years old, but /tmp is not older than the uptime
+N delete all >/dev/null
+echo 32000 > "$R/tmp/sys/temp1_input"; touch -d '1970-01-01 01:00:16' "$R/tmp/sys/temp1_input"
+echo '27.31 20.11' > "$R/proc/uptime"
+N check >/dev/null
+check "reading from before the clock was set, 27 s after the start: no message" "N list | js \"not any(x['key']=='temp-sensor' for x in d['items'])\""
+echo '600.02 500.11' > "$R/proc/uptime"
+N check >/dev/null
+check "the same reading ten minutes after the start: error" "N list | js \"any(x['key']=='temp-sensor' and x['level']=='error' and not x.get('resolved') for x in d['items'])\""
+rm -f "$R/proc/uptime"
 echo 'BOARD_CONTROL="none"' > "$R/tmp/sys/board.env"; rm -f "$R/tmp/sys/temp1_input"
 N delete all >/dev/null; N check >/dev/null
 check "box without fan control and without a sensor: no message" "N list | js \"not any(x['key']=='temp-sensor' for x in d['items'])\""

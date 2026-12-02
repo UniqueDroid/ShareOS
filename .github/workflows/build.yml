@@ -85,6 +85,8 @@ jobs:
         run: tests/test-dns1200-mcu.sh
       - name: DNS-1200-05 NAND driver (command words as in Cavium's SDK, nothing that writes)
         run: tests/test-octeon-ndf.sh
+      - name: SMB announcement (avahi service file readable)
+        run: tests/test-smb-announce.sh
       - name: Background file jobs of the plugin (progress of a copy, stopping it)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-file-jobs.sh "$HOME/hostroot/bin"
       - name: Dynamic DNS (shareos-ddns, all providers with a fake curl)

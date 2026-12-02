@@ -336,9 +336,20 @@ function board_control() {
 	return m && m[2] != '' && m[2] != 'none' ? m[2] : null;
 }
 
+// seconds since the temperature was stored; null: there is none. /tmp is new
+// at every start, so a value is never older than the uptime: the first reading
+// of a start is stored before the clock is set (the RTC is read a moment
+// later) and by its date it is years old until the next one replaces it.
+function temp_age(f) {
+	let st = stat(f);
+	if (!st) return null;
+	let age = time() - st.mtime, up = match(readfile(ROOT + '/proc/uptime') ?? '', /^([0-9]+)/);
+	return up && age > +up[1] ? +up[1] : age;
+}
+
 function check_temp(n) {
-	let f = ROOT + '/tmp/sys/temp1_input', st = stat(f);
-	let t = st && time() - st.mtime <= TEMP_MAX_AGE ? +trim(readfile(f) ?? '0') / 1000 : 0, max = +(n.temp_max ?? 55);
+	let f = ROOT + '/tmp/sys/temp1_input', age = temp_age(f);
+	let t = age != null && age <= TEMP_MAX_AGE ? +trim(readfile(f) ?? '0') / 1000 : 0, max = +(n.temp_max ?? 55);
 	if (!(t > 0)) {
 		// a box with fan control that gives no reading: the MCU daemon or the
 		// sensor is gone, shareos-board has put the fan to full speed

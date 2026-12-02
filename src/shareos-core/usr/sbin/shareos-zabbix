@@ -171,8 +171,12 @@ function version() {
 
 function box_values() {
 	// a reading older than 90 s is not reported (MCU or sensor silent)
-	let ts = stat(ROOT + '/tmp/sys/temp1_input');
-	let t = ts && time() - ts.mtime <= 90 ? read_int(ROOT + '/tmp/sys/temp1_input') : null;
+	// (and none is older than the uptime: the first one of a start is stored
+	// before the clock is set)
+	let ts = stat(ROOT + '/tmp/sys/temp1_input'), age = ts ? time() - ts.mtime : null;
+	let up = match(readfile(ROOT + '/proc/uptime') ?? '', /^([0-9]+)/);
+	if (ts && up && age > +up[1]) age = +up[1];
+	let t = ts && age <= 90 ? read_int(ROOT + '/tmp/sys/temp1_input') : null;
 	return {
 		temperature: t == null ? null : t >= 1000 ? t / 1000.0 : t,
 		fan_rpm: read_int(ROOT + '/tmp/sys/fan1_input'),
