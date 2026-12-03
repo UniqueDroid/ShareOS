@@ -85,17 +85,23 @@ case "$REQUEST_METHOD" in
 		case "$len" in *[!0-9]*|'') reply '411 Length Required' '{"error":"length required"}' ;; esac
 		# "edit" is an app saving a document (limit); "put" an upload of any size
 		[ "$mode" = put ] || [ "$len" -le $MAX ] || reply '413 Payload Too Large' '{"error":"file too large (at most 64 MB)"}'
-		part=$(q "${path%/*}/.${path##*/}.part")
-		# write next to the file first, then copy over it: owner and rights stay
-		um=002; case "$path" in /mnt/*/home/"$user"/*) um=077 ;; esac
+		# write next to the file first, then copy over it: owner and rights stay.
+		# The part gets a new random name (mktemp, O_EXCL): a fixed name could be
+		# a link someone planted in the folder, and root would write through it.
+		perm=664; case "$path" in /mnt/*/home/"$user"/*) perm=600 ;; esac
+		part=$(as_user "mktemp -p $(q "${path%/*}") .shareos-part.XXXXXX") || reply '500 Internal Server Error' '{"error":"saving failed (folder not writable?)"}'
+		part=$(q "$part")
 		# stopped from outside (the web server ends a request that was cancelled
 		# or takes too long): the part does not stay
 		trap 'as_user "rm -f -- $part"; exit 1' TERM HUP INT
-		if head -c "$len" | as_user "umask $um; cat > $part"; then
+		if head -c "$len" | as_user "cat > $part"; then
 			got=$(as_user "stat -c %s -- $part" 2>/dev/null)
 			# an upload is moved into place (no second copy of a large file);
 			# a saved document is copied over the old one: owner and rights stay
-			if [ "$mode" = put ]; then fin="mv -f -- $part $P"; else fin="cat -- $part > $P && rm -f -- $part"; fi
+			# (a new document is created; never written through a link that
+			# took the document's place meanwhile, or into a device or folder)
+			if [ "$mode" = put ]; then fin="chmod $perm -- $part && mv -f -- $part $P"
+			else fin="[ ! -L $P ] && { [ ! -e $P ] || [ -f $P ]; } && cat -- $part > $P && rm -f -- $part"; fi
 			if [ "$got" = "$len" ] && as_user "$fin"; then
 				reply '200 OK' "{\"ok\":true,\"size\":$len}"
 			fi

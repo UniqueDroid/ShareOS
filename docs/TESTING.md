@@ -526,6 +526,14 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zz3. Kernel 6.18.66, buildroot 2026.08.2, uploads (0.3.0-beta.20)
+
+1. Over SSH: `uname -r` → `6.18.66`; `curl --version | head -1` → `curl 8.23.0`; `rsync --version | head -1` → `3.5.2`.
+2. SMB from Windows and macOS (also a share with *read only* and the personal folder), NFS and the web interface work as before; Tailscale and OpenVPN (if installed) connect.
+3. *Files*: upload a file into a share and into your personal folder: it arrives complete; over SSH `ls -l` shows `-rw-rw-r--` in the share and `-rw-------` in the personal folder (as before). Cancel a large upload: no file `.shareos-part.*` stays in the folder.
+4. Open a text file with an app (e.g. Webpad), change it, save twice: the content is saved, owner and rights of the file stay (`ls -l` before and after).
+5. Upload a firmware file (*System → Firmware → FILE*) and an app package (*Apps → Store* → *INSTALL PACKAGE*): both are accepted as before.
+
 ## 14zz2. Signed app catalog on the box (0.3.0-beta.19)
 
 In 0.3.0-beta.16 to beta.18 the key `/etc/shareos/catalog.pub` was missing from the firmware: every app in the store and every app installed from it was marked *not signed by the ShareOS project*.

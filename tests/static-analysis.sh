@@ -31,6 +31,10 @@ if command -v shellcheck >/dev/null; then
 	# BusyBox ash: "local" exists (SC3043)
 	# shellcheck disable=SC2086
 	shellcheck -s sh -e SC3043 -S error -f gcc $SH || fail=1
+	# warnings of a kind the scripts no longer have fail as well, so they do
+	# not come back: loops over ls output (SC2045)
+	# shellcheck disable=SC2086
+	shellcheck -s sh -e SC3043 -i SC2045 -S warning -f gcc $SH || fail=1
 	if [ $REPORT = 1 ]; then
 		echo "-- warnings (not failing):"
 		# shellcheck disable=SC2086

@@ -1,15 +1,18 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/header/shareos-header-dark.svg">
-    <img src="branding/header/shareos-header-light.svg" alt="ShareOS – A modern system for your D-Link NAS" width="100%">
+    <img src="branding/header/shareos-header-light.svg" alt="ShareOS – A modern system for your NAS" width="100%">
   </picture>
 </p>
 
 # ShareOS
 
-ShareOS is a free, open source alternative firmware for the D-Link
-DNS-320L, DNS-320 (rev A/B) and DNS-325 (later perhaps more, e.g. the
-DNS-327L).
+ShareOS is a free, open source alternative firmware for discontinued
+D-Link ShareCenter NAS boxes that have reached their end of support and
+no longer get firmware from the vendor: the DNS-320L, DNS-320 (rev A/B)
+and DNS-325 (later perhaps more, e.g. the DNS-327L). It is not meant
+for devices D-Link still sells or supports, and it is not a D-Link
+product – see [Trademarks and disclaimer](#trademarks-and-disclaimer).
 
 It is a fork of [Alt-F](http://sourceforge.net/projects/alt-f) by João
 Cardoso. All credit for the original design, the hardware support and
@@ -155,7 +158,7 @@ Version in brackets = first release with the feature.
 | Last release | 1.11 (last version listed for CVE-2024-3273); product end of life | 1.0 (Oct 2017); trunk r3935 (basis of ShareOS) | 0.3.0 betas (2026), updated continuously |
 | Linux kernel | 2.6.31 ¹ | 3.10.32 (0.1RC4, 2014), 4.4.86 (1.0), 4.14.268 (trunk) | **6.18 LTS** |
 | Boot loader | Marvell U-Boot 1.1.4 | stock U-Boot (unchanged) | stock U-Boot (unchanged, never written) |
-| Build system / toolchain | D-Link GPL sources, uClibc ¹ | buildroot 2009.08 fork, GCC 7.4, uClibc-ng 1.0.44 (trunk) | buildroot 2026.08.1 (`BR2_EXTERNAL`), GCC 15.3, musl 1.2.6 |
+| Build system / toolchain | D-Link GPL sources, uClibc ¹ | buildroot 2009.08 fork, GCC 7.4, uClibc-ng 1.0.44 (trunk) | buildroot 2026.08.2 (`BR2_EXTERNAL`), GCC 15.3, musl 1.2.6 |
 | System layout | own image formats | squashfs/jffs2, packages in the flash or on disk | squashfs in UBI + UBIFS overlay for settings and packages |
 | SMB | Samba 3.x, SMB1 ¹ | Samba 3.6.25: SMB1 and SMB2 (1.0); Samba 4.15 as an optional package | ksmbd (in the kernel): SMB 2.1/3 |
 | NFS | ¹ | nfs-utils | NFS v4 (nfs-utils 2.8) |
@@ -229,3 +232,20 @@ See [docs/BUILD.md](docs/BUILD.md). In short:
 make dns320l
 # -> output/dns320l/images/ShareOS-<version>-DNS-320L-rev-Ax.bin
 ```
+
+## Trademarks and disclaimer
+
+ShareOS is an independent, non-commercial open source project. It is
+**not affiliated with, endorsed by, sponsored by or supported by D-Link**.
+
+- *D-Link* and *ShareCenter* are trademarks or registered trademarks of
+  D-Link Corporation and its subsidiaries. Model names such as DNS-320L,
+  DNS-320, DNS-325 and DNS-1200-05 belong to their owner. They are used
+  here only to say which devices ShareOS runs on.
+- ShareOS is meant for devices that have reached their **end of support**
+  and no longer get firmware updates from the vendor. It is not a
+  replacement firmware for products D-Link currently sells or supports.
+- Installing ShareOS replaces the vendor's firmware. You do that at your
+  own risk; the software comes **without any warranty** (see
+  [LICENSE](LICENSE) and [COPYING](COPYING)). Do not ask D-Link for
+  support for a box that runs ShareOS.
