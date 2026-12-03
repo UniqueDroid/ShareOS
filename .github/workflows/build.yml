@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: ShellCheck, ESLint, dead code
@@ -31,7 +31,7 @@ jobs:
       - name: Report (warnings and complexity, informational)
         if: always()
         run: tests/static-analysis.sh --report > static-analysis-report.txt 2>&1 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: static-analysis-report
@@ -87,6 +87,8 @@ jobs:
         run: tests/test-octeon-ndf.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
+      - name: Uploads never write through links planted in a folder
+        run: tests/test-upload-links.sh
       - name: Background file jobs of the plugin (progress of a copy, stopping it)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-file-jobs.sh "$HOME/hostroot/bin"
       - name: Dynamic DNS (shareos-ddns, all providers with a fake curl)
@@ -141,7 +143,7 @@ jobs:
             libssl-dev libncurses-dev python3 qemu-user-static
 
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: dl
           key: dl-${{ hashFiles('configs/*_defconfig', 'Makefile', 'patches/**/*.hash') }}
@@ -195,7 +197,7 @@ jobs:
           fi
           ls -l artifacts
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.artifact }}
           path: artifacts/
@@ -265,7 +267,7 @@ jobs:
 
       # only "shareos-…": the devtest images of a platform that is being
       # added ("devtest-…") are not part of a release
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: shareos-*
           path: artifacts

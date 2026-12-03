@@ -97,7 +97,8 @@ mount_one() {   # dev name (sdc1, sdc)
 
 mount_disk() {   # disk: all its partitions, or the whole disk without partition table
 	d=$1; any=0
-	for p in $(ls -d $SYS/block/$d/$d* 2>/dev/null); do
+	for p in "$SYS/block/$d/$d"*; do
+		[ -e "$p" ] || continue
 		mount_one "${p##*/}" && any=1
 	done
 	[ $any = 1 ] || mount_one "$d"

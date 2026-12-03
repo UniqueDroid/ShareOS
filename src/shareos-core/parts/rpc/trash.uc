@@ -31,8 +31,10 @@ function trash_move(u, p, names) {
 		if (r.rc != 0) return { error: files_err(r) };
 		writefile(t + '/' + id + '.json', sprintf('%J', { name: n, path: p.rel, time: time(), user: u == 'root' ? 'root' : u,
 			type: st.type == 'directory' ? 'dir' : 'file', size: st.type == 'file' ? st.size : null }));
-		// the account owns its entry (it may empty its trash); in shares the group reads it
-		system(sprintf('chown %s %s 2>/dev/null; chmod %s %s', shq(acc_role(u) == 'admin' ? 'root' : u), shq(t + '/' + id + '.json'), p.root.share ? '664' : '600', shq(t + '/' + id + '.json')));
+		// the account owns its entry (it may empty its trash); in shares the group reads it.
+		// The trash is writable for the share's users: never follow a link put there meanwhile.
+		let j = shq(t + '/' + id + '.json');
+		system(sprintf('[ -L %s ] || { chown -h %s %s 2>/dev/null; chmod %s %s; }', j, shq(acc_role(u) == 'admin' ? 'root' : u), j, p.root.share ? '664' : '600', j));
 	}
 	return { ok: true, trash: true };
 }
