@@ -20,7 +20,12 @@ function board() { return memo('board', fstamp('/tmp/sys/board.env'), 0, board_r
 const TEMP_MAX_AGE = 90;
 function box_temp() {
 	let st = stat('/tmp/sys/temp1_input');
-	return st && time() - st.mtime <= TEMP_MAX_AGE ? read_int('/tmp/sys/temp1_input') : null;
+	if (!st) return null;
+	// never older than the uptime: the first reading of a start is stored
+	// before the clock is set and is years old by its date
+	let age = time() - st.mtime, up = match(readfile('/proc/uptime') ?? '', /^([0-9]+)/);
+	if (up && age > +up[1]) age = +up[1];
+	return age <= TEMP_MAX_AGE ? read_int('/tmp/sys/temp1_input') : null;
 }
 // Is the fan control of this box at work? control: how this model is cooled
 // (mcu | hwmon | mcu-temp; null: unknown box, nothing regulates), running:
