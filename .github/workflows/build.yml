@@ -85,6 +85,8 @@ jobs:
         run: tests/test-dns1200-mcu.sh
       - name: DNS-1200-05 NAND driver (command words as in Cavium's SDK, nothing that writes)
         run: tests/test-octeon-ndf.sh
+      - name: DNS-1200-05 mem= of the bootloader in megabytes
+        run: tests/test-octeon-mem.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
       - name: Uploads never write through links planted in a folder
