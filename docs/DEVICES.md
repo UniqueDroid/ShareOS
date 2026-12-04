@@ -187,6 +187,16 @@ addresses 8 and 9, no swapped PCIe reset lines and no lane swap on PCIe port 1
 (as in D-Link's own kernel; the reference board's behaviour comes back with
 `octeon_pcie_swapped_reset` on the command line).
 
+**The box's own start** (the fixed boot command of its U-Boot, no Ctrl+C)
+loads `uImage` from the JFFS2 of the active bank to 0x20000000 and `uRamdisk`
+behind it to 0x20e00000, and passes `mem=1024`. Cavium's bootloader means
+megabytes there; mainline Linux reads a number without a suffix as bytes.
+Kernel patch 0003 takes a plain number below 1 MiB from the bootloader as
+megabytes, like the kernels of Cavium's SDK (`tests/test-octeon-mem.sh`). The
+ramdisk 14 MiB behind the kernel means a kernel started this way has to stay
+below 14 MiB – the devtest image, with the whole system inside, is larger and
+can only be started by hand.
+
 **The image.** `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.elf` – the kernel
 with the whole system as its initramfs: nothing is installed, and settings are
 gone after a restart – the same file as `.uImage` (the wrapper D-Link's own
