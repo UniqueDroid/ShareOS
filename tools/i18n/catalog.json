@@ -1819,7 +1819,11 @@
 		"invalid drive",
 		"no move is running",
 		"the copy is still running",
-		"a move is running"
+		"a move is running",
+		"Cameras",
+		"MediaMTX or go2rtc, live view and recording",
+		"IP cameras",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back."
 	],
 	"patterns": [
 		[

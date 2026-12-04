@@ -1801,7 +1801,11 @@
 		"invalid drive": "unidad no válida",
 		"no move is running": "no hay ningún traslado en curso",
 		"the copy is still running": "la copia sigue en curso",
-		"a move is running": "hay un traslado en curso"
+		"a move is running": "hay un traslado en curso",
+		"Cameras": "Cámaras",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX o go2rtc, imagen en directo y grabación",
+		"IP cameras": "Cámaras IP",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Puede configurar las cámaras IP de la caja (direcciones, cuentas, grabación, cuánto tiempo se guardan las grabaciones) y obtener la cuenta de espectador para la imagen en directo: un servicio para toda la caja, por eso solo para administradores. La contraseña de una cámara entra y nunca vuelve a salir."
 	},
 	"patterns": [
 		[

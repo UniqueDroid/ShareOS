@@ -284,7 +284,11 @@ add_methods({
 					push(list, { name, label: s.label, desc: desc(name, s.desc), running: running(proc, names), essential: !!ESSENTIAL[name],
 						autostart: !(name in off) });
 				}
+				// a controller shared by several system apps (cameras) is listed once
+				let seen = {};
 				for (let s in sys_services()) {
+					if (seen[s.control]) continue;
+					seen[s.control] = true;
 					let t = SYS_SVC_TEXT[s.control];
 					push(list, { name: s.control, label: t?.label ?? s.name, desc: desc(s.control, t?.desc ?? s.id), running: running(t?.proc ?? s.proc, names),
 						essential: false, autostart: !(s.control in off), sysapp: s.id });

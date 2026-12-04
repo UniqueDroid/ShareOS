@@ -79,6 +79,9 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-autobrr $(TARGET_DIR)/usr/sbin/shareos-autobrr
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/autobrr $(TARGET_DIR)/etc/config/autobrr
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/autobrr $(TARGET_DIR)/www-apps/_shareos/cgi/autobrr
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-camera $(TARGET_DIR)/usr/sbin/shareos-camera
+	$(INSTALL) -D -m 0644 $(@D)/etc/config/camera $(TARGET_DIR)/etc/config/camera
+	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/camera $(TARGET_DIR)/www-apps/_shareos/cgi/camera
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/zabbix $(TARGET_DIR)/www-apps/_shareos/cgi/zabbix
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/tailscale $(TARGET_DIR)/etc/config/tailscale
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/tailscale $(TARGET_DIR)/www-apps/_shareos/cgi/tailscale

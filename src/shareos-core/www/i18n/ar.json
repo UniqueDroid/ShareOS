@@ -1801,7 +1801,11 @@
 		"invalid drive": "محرك غير صالح",
 		"no move is running": "لا يوجد نقل قيد التشغيل",
 		"the copy is still running": "النسخ ما زال قيد التشغيل",
-		"a move is running": "هناك نقل قيد التشغيل"
+		"a move is running": "هناك نقل قيد التشغيل",
+		"Cameras": "الكاميرات",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX أو go2rtc، بث مباشر وتسجيل",
+		"IP cameras": "كاميرات IP",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "يمكنه إعداد كاميرات IP في الجهاز (العناوين والحسابات والتسجيل ومدة الاحتفاظ بالتسجيلات) والحصول على حساب المشاهد للبث المباشر – خدمة واحدة للجهاز كله، لذا للمسؤولين فقط. كلمة مرور الكاميرا تدخل ولا تعود أبدًا."
 	},
 	"patterns": [
 		[

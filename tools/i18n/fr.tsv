@@ -2262,3 +2262,7 @@ E1815	disque non valide
 E1816	aucun déplacement en cours
 E1817	la copie est encore en cours
 E1818	un déplacement est en cours
+E1819	Caméras
+E1820	MediaMTX ou go2rtc, image en direct et enregistrement
+E1821	Caméras IP
+E1822	Peut configurer les caméras IP du boîtier (adresses, comptes, enregistrement, durée de conservation des enregistrements) et obtenir le compte spectateur pour l’image en direct – un service pour tout le boîtier, donc réservé aux administrateurs. Le mot de passe d’une caméra entre et ne ressort jamais.

@@ -2262,3 +2262,7 @@ E1815	unidade inválida
 E1816	nenhuma mudança em curso
 E1817	a cópia ainda está em curso
 E1818	há uma mudança em curso
+E1819	Câmaras
+E1820	MediaMTX ou go2rtc, imagem ao vivo e gravação
+E1821	Câmaras IP
+E1822	Pode configurar as câmaras IP da caixa (endereços, contas, gravação, quanto tempo as gravações ficam guardadas) e obter a conta de espectador para a imagem ao vivo – um serviço para toda a caixa, por isso só para administradores. A palavra-passe de uma câmara entra e nunca volta a sair.

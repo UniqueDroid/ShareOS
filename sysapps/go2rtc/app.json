@@ -1,0 +1,18 @@
+{
+	"id": "go2rtc",
+	"name": "go2rtc",
+	"version": "1.10.0",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "Kamera-Server für IP-Kameras (RTSP, z. B. TP-Link Tapo): leitet die Bilder unverändert an Browser (WebRTC, MSE, HLS) und Player (VLC, Home Assistant) weiter, ohne Aufnahme. Die Box rechnet kein Video um. Eingerichtet von Administratoren mit einer App mit der Berechtigung „camera“. Zugriff mit Passwort, von unterwegs über Tailscale oder VPN. Ist auch MediaMTX installiert, läuft nur eines von beiden.",
+		"en": "Camera server for IP cameras (RTSP, e.g. TP-Link Tapo): passes their pictures on unchanged to browsers (WebRTC, MSE, HLS) and players (VLC, Home Assistant), without recording. The box does not convert video. Set up by admins with an app with the permission “camera”. Access with a password; on the go through Tailscale or a VPN. With MediaMTX installed as well, only one of the two runs."
+	},
+	"type": "system",
+	"commands": [ "go2rtc" ],
+	"service": { "control": "camera", "delay": 10 },
+	"icon": "icon.svg",
+	"category": "media",
+	"license": "MIT",
+	"homepage": "https://github.com/AlexxIT/go2rtc",
+	"min_shareos": "0.3.0-beta.20"
+}

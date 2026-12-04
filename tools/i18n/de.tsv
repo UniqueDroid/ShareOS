@@ -2246,3 +2246,7 @@ E1815	ungültiges Laufwerk
 E1816	es läuft kein Umzug
 E1817	das Kopieren läuft noch
 E1818	ein Umzug läuft
+E1819	Kameras
+E1820	MediaMTX oder go2rtc, Live-Bild und Aufnahme
+E1821	IP-Kameras
+E1822	Darf die IP-Kameras der Box einrichten (Adressen, Konten, Aufnahme, wie lange Aufnahmen bleiben) und bekommt das Zuschauer-Konto für das Live-Bild – ein Dienst für die ganze Box, daher nur für Administratoren. Das Passwort einer Kamera geht hinein und kommt nie zurück.

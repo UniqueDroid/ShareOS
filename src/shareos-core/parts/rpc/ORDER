@@ -24,6 +24,7 @@ media.uc
 torrent.uc
 app-perms.uc
 app-services.uc
+camera.uc
 backup.uc
 notify.uc
 update.uc

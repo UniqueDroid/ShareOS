@@ -65,6 +65,8 @@ const SYS_SVC_TEXT = {
 	transmission: { label: 'Torrents (Transmission)', desc: 'one service per account' },
 	autobrr:      { label: 'Download automation (autobrr)', desc: 'autobrr, port 7474' },
 	zabbix:       { label: 'Monitoring (Zabbix agent)', desc: 'zabbix_agentd, active mode' },
+	// two system apps share this controller, only one of them runs
+	camera:       { label: 'Cameras', desc: 'MediaMTX or go2rtc, live view and recording', proc: [ 'mediamtx', 'go2rtc' ] },
 	// proc: the program to look for when the system app lists no command
 	dnsfilter:    { proc: 'AdGuardHome' }
 };
@@ -299,8 +301,14 @@ function proc_names() {
 	return n;
 }
 
+// proc: a program name, or a list of names of which one is enough
 function running(proc, names) {
-	return !!(names ?? proc_names())[proc];
+	names ??= proc_names();
+	if (type(proc) == 'array') {
+		for (let p in proc) if (names[p]) return true;
+		return false;
+	}
+	return !!names[proc];
 }
 
 // Is the process running after an action? A service that was just stopped can

@@ -1801,7 +1801,11 @@
 		"invalid drive": "ungültiges Laufwerk",
 		"no move is running": "es läuft kein Umzug",
 		"the copy is still running": "das Kopieren läuft noch",
-		"a move is running": "ein Umzug läuft"
+		"a move is running": "ein Umzug läuft",
+		"Cameras": "Kameras",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX oder go2rtc, Live-Bild und Aufnahme",
+		"IP cameras": "IP-Kameras",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Darf die IP-Kameras der Box einrichten (Adressen, Konten, Aufnahme, wie lange Aufnahmen bleiben) und bekommt das Zuschauer-Konto für das Live-Bild – ein Dienst für die ganze Box, daher nur für Administratoren. Das Passwort einer Kamera geht hinein und kommt nie zurück."
 	},
 	"patterns": [
 		[
