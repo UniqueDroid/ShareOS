@@ -206,6 +206,10 @@ if [ "$CHECK" = "--check" ]; then
 	t "widget status: old token denied after renew" "$(st "?token=$TOK")" "d['c']==403"
 	t "app manifest served as JSON" "$(curl -s -o /dev/null -w '{"c":%{http_code},"t":"%{content_type}"}' http://127.0.0.1:$PORT/manifest.json)" "d['c']==200 and d['t'].startswith('application/json')"
 	t "service worker and icons served" "$(curl -s -o /dev/null -w '{"s":%{http_code},' http://127.0.0.1:$PORT/sw.js; curl -s -o /dev/null -w '"i":%{http_code}}' http://127.0.0.1:$PORT/icon-512.png)" "d['s']==200 and d['i']==200"
+	# browsers refuse module scripts of another type (pdf.js comes as .mjs)
+	echo 'export {};' > "$R/www/mime-test.mjs"; printf '\0asm\1\0\0\0' > "$R/www/mime-test.wasm"
+	t ".mjs as JavaScript, .wasm as WebAssembly" "$(curl -s -o /dev/null -w '{"m":"%{content_type}",' http://127.0.0.1:$PORT/mime-test.mjs; curl -s -o /dev/null -w '"w":"%{content_type}"}' http://127.0.0.1:$PORT/mime-test.wasm)" "d['m'].startswith('text/javascript') and d['w'].startswith('application/wasm')"
+	rm -f "$R/www/mime-test.mjs" "$R/www/mime-test.wasm"
 	sed 's|^\thost=$(cat /proc/sys/kernel/hostname)|\thost=old-name|' "$R/usr/sbin/shareos-cert" > "$R/tmp/cert-old"
 	chroot "$R" /bin/sh /tmp/cert-old selfsigned >/dev/null 2>&1
 	t "self-signed certificate renewed after a name change" "$(chroot "$R" /usr/sbin/shareos-cert ensure | python3 -c 'import json,sys; print(json.dumps({"o":sys.stdin.read()}))')" "'renewed' in d['o']"

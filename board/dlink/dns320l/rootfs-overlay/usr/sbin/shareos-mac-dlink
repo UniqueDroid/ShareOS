@@ -43,7 +43,8 @@ set_one() {   # interface address
 	ip link set dev "$1" address "$2" 2>/dev/null
 }
 
-# the flash driver is a module; loading it takes the scan for bad blocks
+# the flash driver (built into the kernel of the DNS-1200-05, which starts its
+# system from the flash; modprobe then has nothing to do)
 modprobe octeon_ndf 2>/dev/null
 grep -q '"cfg1"$' "$R/proc/mtd" 2>/dev/null || { echo "no flash partition cfg1" >&2; exit 1; }
 

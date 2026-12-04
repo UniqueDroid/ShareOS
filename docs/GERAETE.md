@@ -201,18 +201,34 @@ Bootloader meint damit Megabyte; Mainline-Linux liest eine Zahl ohne Endung
 als Byte. Kernel-Patch 0003 nimmt eine bloße Zahl unter 1 MiB vom Bootloader
 als Megabyte, wie die Kernel aus Caviums SDK (`tests/test-octeon-mem.sh`).
 Weil die Ramdisk 14 MiB hinter dem Kernel liegt, muss ein so gestarteter
-Kernel unter 14 MiB bleiben – das Devtest-Image mit dem ganzen System darin
-ist größer und lässt sich nur von Hand starten.
+Kernel unter 14 MiB bleiben (D-Links eigener hat 13,1 MiB).
 
-**Das Image.** `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.elf` – der Kernel
-mit dem ganzen System als Initramfs: Es wird nichts installiert, und
-Einstellungen sind nach einem Neustart weg –, dieselbe Datei als `.uImage`
-(die Verpackung, die D-Links eigener Start benutzt) und `.uRamdisk`, ein leeres
-Initramfs in der Ramdisk-Verpackung, falls `bootoctlinux` eines verlangt. Sie
-kommen aus dem Artefakt `devtest-octeon` eines Builds und sind nie Teil eines
-Releases. Es ist ein
+**Wie ShareOS dort startet.** Wie D-Links Firmware: Der Kernel ist klein, das
+System ist ein squashfs in der Rohpartition einer Bank (`app1` oder `app2`, je
+80 MiB). Ein kleines Initramfs im Kernel (`board/dlink/octeon/initramfs/init`)
+sucht in beiden Bänken das System desselben Builds (die Datei
+`/etc/shareos-build-id`, eine zufällige Kennung pro Build in beiden), hängt es
+über den NAND-Treiber (dafür fest im Kernel) nur lesbar ein, legt ein tmpfs
+darüber und startet dessen `/sbin/init` – das System unter `/rom`, die
+beschreibbare Schicht unter `/overlay`, im RAM: Einstellungen sind nach einem
+Neustart weg. Ein System eines anderen Builds, auch D-Links, wird nie
+gestartet; ohne passendes startet die Box nach zehn Sekunden neu
+(`tests/test-octeon-init.sh`). Der Build bricht ab, wenn der Kernel nicht in
+D-Links Start passt.
+
+**Das Image.** Aus dem Artefakt `devtest-octeon` eines Builds, nie Teil eines
+Releases, mit den Namen `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`:
+`.uImage` (der Kernel in der Verpackung, die D-Links eigener Start benutzt),
+`.elf` (dasselbe ohne Verpackung), `.squashfs` (das System), `.uRamdisk` (ein
+leeres Initramfs in der Ramdisk-Verpackung: `bootoctlinux` verlangt eines) und
+für einen Test von der Konsole `.app1.img` – das squashfs und dahinter am
+nächsten Löschblock das uImage, in einem Zug nach `app1` geschrieben – mit den
+Werten für U-Boot (`nand read`, `crc32`) in `.app1.txt`. Es ist ein
 [Devtest-Image](#devtest-image-das-erste-image-für-ein-neues-modell):
 `root` / `shareos`.
+
+**D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
+Server: <https://ftp.dlink.ru/pub/NAS/>.
 
 **Schächte:** 1 und 2 sind `ata1`/`ata2` (erster SiI3132), 3 ist `ata3`
 (zweiter SiI3132), 4 und 5 sind `ata4.01`/`ata4.00` hinter dem
