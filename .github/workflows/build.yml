@@ -97,6 +97,8 @@ jobs:
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-file-jobs.sh "$HOME/hostroot/bin"
       - name: Dynamic DNS (shareos-ddns, all providers with a fake curl)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-ddns.sh "$HOME/hostroot/bin"
+      - name: WireGuard controller (endpoint and client, keys only in files, cleaned imports)
+        run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-wireguard.sh "$HOME/hostroot/bin"
       - name: Zabbix agent controller (settings, disk/RAID items)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-zabbix-items.sh "$HOME/hostroot/bin"
       - name: Camera controller (MediaMTX and go2rtc configuration, recordings)

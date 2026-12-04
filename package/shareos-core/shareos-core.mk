@@ -73,6 +73,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	# before 0.2.0-beta.9 every service had its own init script and removal hook
 	rm -rf $(TARGET_DIR)/etc/init.d/S93tailscale $(TARGET_DIR)/etc/init.d/S94vpn $(TARGET_DIR)/etc/init.d/S95transmission $(TARGET_DIR)/etc/init.d/S96dlna $(TARGET_DIR)/usr/lib/shareos/apphooks
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-vpn $(TARGET_DIR)/usr/sbin/shareos-vpn
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-wireguard $(TARGET_DIR)/usr/sbin/shareos-wireguard
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/vpn $(TARGET_DIR)/etc/config/vpn
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/vpn $(TARGET_DIR)/www-apps/_shareos/cgi/vpn
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-tailscale $(TARGET_DIR)/usr/sbin/shareos-tailscale

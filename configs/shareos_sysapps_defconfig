@@ -41,6 +41,8 @@ BR2_PACKAGE_NANO=y
 BR2_PACKAGE_BASH=y
 # OpenVPN (system app "openvpn", NetTunnel)
 BR2_PACKAGE_OPENVPN=y
+# WireGuard tool wg (system app "wireguard", NetTunnel); the module is in the firmware
+BR2_PACKAGE_WIREGUARD_TOOLS=y
 # Tailscale (system app "tailscale"): one binary, see package/shareos-tailscale
 BR2_PACKAGE_HOST_GO_BIN=y
 BR2_PACKAGE_SHAREOS_TAILSCALE=y
