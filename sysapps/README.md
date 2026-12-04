@@ -180,6 +180,7 @@ installed (ShareOS 0.3.0-beta.3+). [`sysapps/paperless`](paperless):
 |---|---|---|---|
 | `tailscaled` | `tailscale` | `shareos-tailscale` | app Tailscale (permission `tailscale`) |
 | `openvpn` | `vpn` | `shareos-vpn` | app NetTunnel (permission `vpn`) |
+| `wireguard` | `wireguard` | `shareos-wireguard` (the kernel module `wireguard.ko` is in the firmware) | app NetTunnel (permission `vpn`) |
 | `transmission-daemon` | `transmission` | `shareos-transmission` (one daemon per account) | app Transmission (permission `torrent`) |
 | `minidlna` | `dlna` | `shareos-dlna` | *Services → Media server* |
 | `ffmpeg` | `media` (`"boot": false`, only `stop-all`) | `shareos-media` | app MediaTranscoder (permission `media`) |
