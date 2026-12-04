@@ -7,6 +7,10 @@
 // autostart, full, user, pass}, remove {name}, connect {name}, disconnect;
 // server: server_status, server_log, server_set {enabled, port, proto, net,
 // host, lan}, device_add / device_profile / device_remove {name}.
+// WireGuard (shareos-wireguard): wg_status, wg_disconnect, wg_server_set
+// {enabled, port, net, host, lan}, wg_peer_add / wg_peer_config /
+// wg_peer_remove {name}, wg_import {name, text, full}, wg_set {name,
+// autostart, full}, wg_remove / wg_connect {name}.
 // The grant comes from the admin interface (one app, one account, 8 hours);
 // everything is checked and done by the rpcd object shareos.appvpn.
 // What all these CGIs share is in /usr/share/shareos/app-cgi.uc.
@@ -20,7 +24,12 @@ global.APP_CGI = {
 		connect: [ 'name' ],
 		server_status: [], server_log: [],
 		server_set: [ 'enabled', 'port', 'proto', 'net', 'host', 'lan' ],
-		device_add: [ 'name' ], device_profile: [ 'name' ], device_remove: [ 'name' ]
+		device_add: [ 'name' ], device_profile: [ 'name' ], device_remove: [ 'name' ],
+		wg_status: [], wg_disconnect: [],
+		wg_server_set: [ 'enabled', 'port', 'net', 'host', 'lan' ],
+		wg_peer_add: [ 'name' ], wg_peer_config: [ 'name' ], wg_peer_remove: [ 'name' ],
+		wg_import: [ 'name', 'text', 'full' ], wg_set: [ 'name', 'autostart', 'full' ],
+		wg_remove: [ 'name' ], wg_connect: [ 'name' ]
 	},
 	max: 300000
 };

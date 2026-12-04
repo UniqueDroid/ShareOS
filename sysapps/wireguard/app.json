@@ -1,0 +1,18 @@
+{
+	"id": "wireguard",
+	"name": "WireGuard",
+	"version": "1.0.20260223",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "WireGuard für die Box: Geräte verbinden sich mit der Box (z. B. für Backups von unterwegs), oder die Box verbindet sich mit einer Gegenstelle. Schnell, weil der Tunnel im Kernel läuft. Gesteuert mit der App „NetTunnel“ (nur Administratoren); Tunnel können beim Start der Box von selbst aufgebaut werden.",
+		"en": "WireGuard for the box: devices connect to the box (e.g. for backups from elsewhere), or the box connects to a remote endpoint. Fast, because the tunnel runs in the kernel. Controlled with the app “NetTunnel” (admins only); tunnels can come up by themselves when the box starts."
+	},
+	"type": "system",
+	"commands": [ "wg" ],
+	"service": { "control": "wireguard", "delay": 8 },
+	"icon": "icon.svg",
+	"category": "network",
+	"license": "GPL-2.0-only",
+	"homepage": "https://www.wireguard.com",
+	"min_shareos": "0.3.0-beta.20"
+}

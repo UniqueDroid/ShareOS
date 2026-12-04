@@ -367,6 +367,8 @@ function forward_on() {
 function forward_release() {
 	if (!stat(FORWARD_OURS)) return;
 	unlink(FORWARD_OURS);
+	// WireGuard (shareos-wireguard) still needs it: leave it on
+	if (stat('/tmp/shareos-forward/wireguard-box')) return;
 	writefile(FORWARD, '0');
 }
 

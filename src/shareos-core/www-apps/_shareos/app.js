@@ -119,6 +119,19 @@
  *   .server.status()   .server.set({enabled, port, proto, net, host, lan})
  *   .server.addDevice(name) {profile}   .server.profile(name)   .server.removeDevice(name)
  *   .server.log()                  devices connecting to the box (own CA)
+ *   .wg.status()                   WireGuard (system app "wireguard", ShareOS
+ *                                  0.3.0-beta.20+): {installed, kernel, server:
+ *                                  {enabled, running, port, net, host, lan,
+ *                                  public_key, devices: [{name, ip, online,
+ *                                  handshake, rx, tx, endpoint}]}, profiles:
+ *                                  [{name, endpoint, autostart, full,
+ *                                  full_possible, removed}], connection:
+ *                                  {running, profile, connected, endpoint, rx, tx}}
+ *   .wg.setServer({enabled, port, net, host, lan})   the box as an endpoint
+ *   .wg.addDevice(name) {ip, config}   .wg.config(name)   .wg.removeDevice(name)
+ *   .wg.importProfile(name, text, {full}) {removed, endpoint, full_possible}
+ *   .wg.set(name, {autostart, full})   .wg.remove(name)
+ *   .wg.connect(name)   .wg.disconnect()   the box connects to an endpoint
  * ShareOS.tailscale           remote access with Tailscale (system app
  *                             "tailscaled"), for apps with the permissions
  *                             "files" and "tailscale" – admin accounts only
@@ -618,6 +631,19 @@
 			addDevice: function (name) { return cgiCall('vpn', 'device_add', { name: name }); },
 			profile: function (name) { return cgiCall('vpn', 'device_profile', { name: name }); },
 			removeDevice: function (name) { return cgiCall('vpn', 'device_remove', { name: name }); }
+		},
+		/* WireGuard (system app "wireguard", ShareOS 0.3.0-beta.20+) */
+		wg: {
+			status: function () { return cgiCall('vpn', 'wg_status'); },
+			setServer: function (o) { return cgiCall('vpn', 'wg_server_set', o || {}); },
+			addDevice: function (name) { return cgiCall('vpn', 'wg_peer_add', { name: name }); },
+			config: function (name) { return cgiCall('vpn', 'wg_peer_config', { name: name }); },
+			removeDevice: function (name) { return cgiCall('vpn', 'wg_peer_remove', { name: name }); },
+			importProfile: function (name, text, o) { return cgiCall('vpn', 'wg_import', { name: name, text: text, full: !o || o.full !== false }); },
+			set: function (name, o) { var a = { name: name }; for (var k in (o || {})) a[k] = o[k]; return cgiCall('vpn', 'wg_set', a); },
+			remove: function (name) { return cgiCall('vpn', 'wg_remove', { name: name }); },
+			connect: function (name) { return cgiCall('vpn', 'wg_connect', { name: name }); },
+			disconnect: function () { return cgiCall('vpn', 'wg_disconnect'); }
 		}
 	} : null;
 	/* the box's autobrr (permissions "files" + "autobrr", admins) */
