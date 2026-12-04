@@ -25,3 +25,16 @@ RSYNC_DEPENDENCIES := $(filter-out openssl,$(RSYNC_DEPENDENCIES))
 # upsmon on the box and plain NUT clients – 4.4 MB of libraries less
 NUT_CONF_OPTS += --without-ssl
 NUT_DEPENDENCIES := $(filter-out openssl,$(NUT_DEPENDENCIES))
+
+# Cavium OCTEON boxes (DNS-1200-05): the system is a squashfs in a bank of the
+# flash (rootfs.squashfs); the kernel only carries a small initramfs that
+# mounts it. buildroot builds the kernel's initramfs from rootfs.cpio, so that
+# file is replaced by the small one (board/dlink/octeon/mk-initramfs.sh)
+# before linux-rebuild-with-initramfs takes it.
+ifeq ($(call qstrip,$(BR2_LINUX_KERNEL_DEFCONFIG)),cavium_octeon)
+define SHAREOS_OCTEON_SMALL_INITRAMFS
+	$(BR2_EXTERNAL_SHAREOS_PATH)/board/dlink/octeon/mk-initramfs.sh \
+		$(BASE_TARGET_DIR) $(BINARIES_DIR) $(HOST_DIR) $(BR2_EXTERNAL_SHAREOS_PATH)/board/dlink/octeon
+endef
+ROOTFS_CPIO_POST_GEN_HOOKS += SHAREOS_OCTEON_SMALL_INITRAMFS
+endif

@@ -1,0 +1,90 @@
+#!/bin/sh
+#
+# ShareOS – small initramfs of the Cavium OCTEON boxes (D-Link DNS-1200-05),
+# built into the kernel.
+#
+# D-Link's own start loads the kernel from a JFFS2 file of at most 14 MiB
+# (U-Boot puts uRamdisk at 0x20e00000, right behind it), so the system cannot
+# be the kernel's initramfs. Like D-Link's firmware it is a squashfs in the
+# raw partition of a bank (app1 or app2, 80 MiB each, written with nandwrite):
+#
+#   find the bank whose system belongs to this kernel (/etc/shareos-build-id
+#   is the same in both, written by one build), mount it read-only, put a
+#   tmpfs over it (overlayfs) and start its /sbin/init.
+#
+# A system of another build in the other bank (or D-Link's) is never used.
+# Without a matching system the box restarts after a message: when it was
+# started by D-Link's update as a trial (imagecfg state 3), U-Boot then
+# starts D-Link again.
+#
+# For tests the paths can be moved: SHAREOS_INIT_ROOT (instead of /),
+# SHAREOS_INIT_NOEXEC=1 (print the switch instead of doing it).
+R=${SHAREOS_INIT_ROOT:-}
+[ -n "$R" ] || export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+
+log() {
+	if [ -n "$R" ]; then echo "shareos-init: $*"; else echo "shareos-init: $*" > /dev/console; fi
+}
+
+fail() {
+	log "ERROR: $*"
+	log "restarting in 10 seconds"
+	[ -n "$SHAREOS_INIT_NOEXEC" ] && exit 1
+	sleep 10
+	sync
+	reboot -f
+}
+
+if [ -z "$R" ]; then
+	mount -t proc proc /proc
+	mount -t sysfs sysfs /sys
+	mount -t devtmpfs devtmpfs /dev 2>/dev/null
+fi
+
+want=$(cat "$R/etc/shareos-build-id" 2>/dev/null)
+[ -n "$want" ] || fail "no build id in the initramfs"
+
+# the device of a partition by its name in /proc/mtd (mtd4: … "app1")
+mtdblock() {
+	n=$(sed -n "s/^mtd\([0-9]*\):.*\"$1\"\$/\1/p" "$R/proc/mtd" 2>/dev/null)
+	[ -n "$n" ] && echo "$R/dev/mtdblock$n"
+}
+
+mkdir -p "$R/mnt/ro" "$R/mnt/rw" "$R/newroot"
+found=
+for bank in app1 app2; do
+	dev=$(mtdblock "$bank") || continue
+	# the device node may come a moment after the partition
+	i=0
+	while [ ! -e "$dev" ] && [ $i -lt 5 ]; do sleep 1; i=$((i + 1)); done
+	mount -t squashfs -o ro "$dev" "$R/mnt/ro" 2>/dev/null || continue
+	have=$(cat "$R/mnt/ro/etc/shareos-build-id" 2>/dev/null)
+	if [ "$have" = "$want" ]; then
+		found=$bank
+		break
+	fi
+	umount "$R/mnt/ro"
+done
+[ -n "$found" ] || fail "no system of this build ($want) in app1 or app2"
+log "system from $found ($dev)"
+
+mount -t tmpfs -o mode=0755 tmpfs "$R/mnt/rw" || fail "tmpfs failed"
+mkdir -p "$R/mnt/rw/upper" "$R/mnt/rw/work"
+mount -t overlay overlay \
+	-o "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R/newroot" \
+	|| fail "overlay mount failed"
+[ -x "$R/newroot/sbin/init" ] || fail "the system has no /sbin/init"
+
+# the same places as on the other boxes: the system read-only at /rom, the
+# writable layer at /overlay (here in RAM: nothing is kept over a restart)
+mkdir -p "$R/newroot/rom" "$R/newroot/overlay"
+mount --move "$R/mnt/ro" "$R/newroot/rom"
+mount --move "$R/mnt/rw" "$R/newroot/overlay"
+
+if [ -n "$SHAREOS_INIT_NOEXEC" ]; then
+	echo "switch_root $R/newroot /sbin/init"
+	exit 0
+fi
+umount /proc /sys
+mount --move /dev /newroot/dev 2>/dev/null || umount /dev
+exec switch_root /newroot /sbin/init
