@@ -1,12 +1,13 @@
 /* ---------- VPN client (OpenVPN system app, shareos-vpn) and status chips ---------- */
 
 const VPN = '/usr/sbin/shareos-vpn';
+const WIREGUARD = '/usr/sbin/shareos-wireguard';
 const TAILSCALE = '/usr/sbin/shareos-tailscale';
 const APPSTATUS = '/tmp/shareos-appstatus';
 const CHIP_STATES = { ok: 1, warn: 1, err: 1, info: 1 };
 
-function vpn_tool(args, input) {
-	let cmd = VPN + ' ' + join(' ', map(args, shq));
+function vpn_tool(args, input, tool) {
+	let cmd = (tool ?? VPN) + ' ' + join(' ', map(args, shq));
 	if (input != null) {
 		let f = '/tmp/.shareos-vpn-in.' + substr(new_token(), 0, 12);
 		system('umask 077; : > ' + shq(f));
@@ -224,6 +225,23 @@ function widget_status() {
 
 /* ========== methods (joined after the helpers of all parts, see build-parts.sh) ========== */
 
+// WireGuard (shareos-wireguard), the same permission "vpn": method -> command,
+// arguments that go in as JSON on stdin, and whether the name is the argument
+const WG_METHODS = {
+	wg_status: [ 'status' ], wg_disconnect: [ 'disconnect' ],
+	wg_server_set: [ 'server-set', [ 'enabled', 'port', 'net', 'host', 'lan' ] ],
+	wg_peer_add: [ 'peer-add', null, true ], wg_peer_config: [ 'peer-config', null, true ], wg_peer_remove: [ 'peer-remove', null, true ],
+	wg_import: [ 'import', [ 'text', 'full' ], true ], wg_set: [ 'set', [ 'autostart', 'full' ], true ],
+	wg_remove: [ 'remove', null, true ], wg_connect: [ 'connect', null, true ]
+};
+function wg_call(m, a) {
+	if (!app_grant_perm(a.grant, 'vpn')) return { error: 'no access' };
+	let d = WG_METHODS[m], args = [ d[0] ], input = null;
+	if (d[2]) push(args, a.name ?? '');
+	if (d[1]) { input = {}; for (let k in d[1]) if (a[k] != null) input[k] = a[k]; }
+	return vpn_tool(args, input, WIREGUARD);
+}
+
 add_methods({
 	// called only by /_shareos/cgi/vpn on the apps web server (as root, with
 	// the grant of an app with the permission "vpn"; admin accounts only)
@@ -340,7 +358,18 @@ add_methods({
 		},
 		device_add: { args: { grant: '', name: '' }, call: function(req) { return app_grant_perm(req.args.grant, 'vpn') ? vpn_tool([ 'device-add', req.args.name ?? '' ]) : { error: 'no access' }; } },
 		device_profile: { args: { grant: '', name: '' }, call: function(req) { return app_grant_perm(req.args.grant, 'vpn') ? vpn_tool([ 'device-profile', req.args.name ?? '' ]) : { error: 'no access' }; } },
-		device_remove: { args: { grant: '', name: '' }, call: function(req) { return app_grant_perm(req.args.grant, 'vpn') ? vpn_tool([ 'device-remove', req.args.name ?? '' ]) : { error: 'no access' }; } }
+		device_remove: { args: { grant: '', name: '' }, call: function(req) { return app_grant_perm(req.args.grant, 'vpn') ? vpn_tool([ 'device-remove', req.args.name ?? '' ]) : { error: 'no access' }; } },
+		// WireGuard: the box as an endpoint (server, peers) and as a client (profiles)
+		wg_status: { args: { grant: '' }, call: function(req) { return wg_call('wg_status', req.args); } },
+		wg_disconnect: { args: { grant: '' }, call: function(req) { return wg_call('wg_disconnect', req.args); } },
+		wg_server_set: { args: { grant: '', enabled: false, port: 0, net: '', host: '', lan: false }, call: function(req) { return wg_call('wg_server_set', req.args); } },
+		wg_peer_add: { args: { grant: '', name: '' }, call: function(req) { return wg_call('wg_peer_add', req.args); } },
+		wg_peer_config: { args: { grant: '', name: '' }, call: function(req) { return wg_call('wg_peer_config', req.args); } },
+		wg_peer_remove: { args: { grant: '', name: '' }, call: function(req) { return wg_call('wg_peer_remove', req.args); } },
+		wg_import: { args: { grant: '', name: '', text: '', full: true }, call: function(req) { return wg_call('wg_import', req.args); } },
+		wg_set: { args: { grant: '', name: '', autostart: false, full: true }, call: function(req) { return wg_call('wg_set', req.args); } },
+		wg_remove: { args: { grant: '', name: '' }, call: function(req) { return wg_call('wg_remove', req.args); } },
+		wg_connect: { args: { grant: '', name: '' }, call: function(req) { return wg_call('wg_connect', req.args); } }
 	},
 
 	// called only by /_shareos/cgi/syncthing on the apps web server (as root,

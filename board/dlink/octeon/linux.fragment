@@ -111,6 +111,9 @@ CONFIG_NFSD_V4=y
 CONFIG_SMB_SERVER=m
 CONFIG_CIFS=m
 CONFIG_TUN=y
+# WireGuard (system app "wireguard" brings the tool wg): a module, loaded
+# by shareos-wireguard when a tunnel starts
+CONFIG_WIREGUARD=m
 CONFIG_NETCONSOLE=y
 CONFIG_NETPOLL=y
 

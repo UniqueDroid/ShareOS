@@ -1,0 +1,499 @@
+#!/usr/bin/ucode -S
+//
+// shareos-wireguard – WireGuard on the box (system app "wireguard": the tool
+// wg; the kernel module wireguard.ko is part of the firmware)
+//
+//   shareos-wireguard status               server, devices, profiles, connection (JSON)
+//   shareos-wireguard server-set           stdin JSON {enabled, port, net, host, lan}
+//   shareos-wireguard peer-add <name>      a device that may connect to the box -> {config}
+//   shareos-wireguard peer-config <name>   its configuration again
+//   shareos-wireguard peer-remove <name>
+//   shareos-wireguard import <name>        stdin JSON {text, full}: a WireGuard configuration
+//                                          (wg-quick format) the box connects with
+//   shareos-wireguard set <name>           stdin JSON {autostart, full}
+//   shareos-wireguard remove <name>
+//   shareos-wireguard connect <name>       one outgoing connection at a time
+//   shareos-wireguard disconnect
+//   shareos-wireguard boot                 the server when on, the autostart profile
+//   shareos-wireguard stop-all             both off (system app removed)
+//
+// shareos-service: boot stop-all
+//
+// Two interfaces: "wg-box" – the box as an endpoint devices connect to (own
+// keys, a /24 for the tunnel, the box is .1, devices from .2) – and "wg-out"
+// – the box connects to a remote endpoint with an imported configuration.
+// A VPN changes the network of the whole box: only admins reach this (rpcd
+// shareos.appvpn checks it, permission "vpn" as for OpenVPN).
+//
+// Imported configurations are cleaned: nothing that runs programs
+// (PreUp/PostUp/PreDown/PostDown), no DNS, Table, SaveConfig or FwMark of the
+// box itself – only keys, addresses, MTU, port and the peers. "full": a peer
+// with AllowedIPs 0.0.0.0/0 takes all traffic of the box (the endpoint stays
+// reachable through the old route); off: only the networks of the peers.
+// Keys and configurations: /etc/shareos/vpn/wg (root only), settings in UCI
+// vpn (wg_server, wg_peer, wg_profile).
+//
+//   SHAREOS_ROOT=<dir>   fake root (tests); SHAREOS_WG_PATH: PATH for ip/wg/modprobe
+//
+import { readfile, writefile, unlink, stat, popen, chmod, mkdir } from 'fs';
+import { cursor } from 'uci';
+
+const ROOT = getenv('SHAREOS_ROOT') ?? '';
+const WG = ROOT + '/opt/shareos/bin/wg';
+const DIR = ROOT + '/etc/shareos/vpn/wg';
+const RUN = ROOT + '/tmp/shareos-wireguard';
+const PATHS = getenv('SHAREOS_WG_PATH') ?? '/usr/sbin:/usr/bin:/sbin:/bin:/opt/shareos/bin';
+const IF_BOX = 'wg-box', IF_OUT = 'wg-out';
+const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,39}$/;
+const PEER_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$/;
+const KEY_RE = /^[A-Za-z0-9+\/]{42}[AEIMQUYcgkosw480]=$/;
+const MAX = 65536;
+
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+function shq(s) { return "'" + replace('' + s, "'", "'\\''") + "'"; }
+function sh(cmd) {
+	let p = popen('PATH=' + shq(PATHS) + '; ' + cmd + ' 2>&1', 'r');
+	if (!p) return { rc: -1, out: '' };
+	let o = p.read('all') ?? '';
+	return { rc: p.close(), out: o };
+}
+function out(o) { print(sprintf('%J\n', o)); }
+function die(msg) { out({ error: msg }); exit(1); }
+function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
+function cfg() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
+function installed() { return stat(WG)?.type == 'file'; }
+function need_wg() { if (!installed()) die('WireGuard is not installed (system app "wireguard" in the store)'); }
+function wg(args) { return sh(shq(WG) + ' ' + args); }
+function private_dir_run() { sh('umask 077; mkdir -p ' + shq(RUN)); chmod(RUN, 0700); }
+function private_dir(d) { sh('umask 077; mkdir -p ' + shq(d ?? DIR)); chmod(DIR, 0700); if (d) chmod(d, 0700); }
+function write_secret(f, s) { writefile(f, s); chmod(f, 0600); }
+function sec(prefix, n) { return prefix + replace(lc(n), /[^a-z0-9]/g, '_'); }
+function rd(f) { return trim(readfile(f) ?? ''); }
+
+// the kernel module: part of the firmware, loaded when a tunnel starts
+function module_ok() {
+	if (stat(ROOT + '/sys/module/wireguard')) return true;
+	return sh('modprobe wireguard').rc == 0 || !!stat(ROOT + '/sys/module/wireguard');
+}
+
+function genkey(f) {
+	let r = wg('genkey');
+	let k = trim(r.out);
+	if (r.rc != 0 || !match(k, KEY_RE)) die('key could not be made: ' + k);
+	write_secret(f, k + '\n');
+	return k;
+}
+function pubkey(f) {
+	let r = sh(shq(WG) + ' pubkey < ' + shq(f));
+	let k = trim(r.out);
+	if (r.rc != 0 || !match(k, KEY_RE)) die('public key could not be made: ' + k);
+	return k;
+}
+function genpsk(f) {
+	let r = wg('genpsk');
+	let k = trim(r.out);
+	if (r.rc != 0 || !match(k, KEY_RE)) die('key could not be made: ' + k);
+	write_secret(f, k + '\n');
+	return k;
+}
+
+// interface addresses: eth0 address and prefix -> network
+function lan_of() {
+	let m = match(sh('ip -4 -o addr show dev eth0').out, /inet ([0-9.]+)\/([0-9]+)/);
+	if (!m) return null;
+	let ip = map(split(m[1], '.'), (x) => +x), bits = +m[2], net = [];
+	for (let i = 0; i < 4; i++) { let b = bits >= 8 ? 255 : (bits <= 0 ? 0 : (256 - (1 << (8 - bits)))); bits -= 8; push(net, ip[i] & b); }
+	return { ip: m[1], net: join('.', net), prefix: +m[2] };
+}
+
+// "wg show <if> dump": peers with handshake and bytes
+function dump(dev) {
+	let r = wg('show ' + shq(dev) + ' dump');
+	if (r.rc != 0) return null;
+	let lines = filter(split(trim(r.out), '\n'), (l) => l != ''), peers = {};
+	for (let i = 1; i < length(lines); i++) {
+		let f = split(lines[i], '\t');
+		if (length(f) < 8) continue;
+		peers[f[0]] = { endpoint: f[2] == '(none)' ? null : f[2], handshake: +f[4], rx: +f[5], tx: +f[6] };
+	}
+	return peers;
+}
+function link_up(dev) { return !!stat(ROOT + '/sys/class/net/' + dev); }
+
+// --- forwarding between a tunnel and the home network --------------------------------
+// Others use the same switch (the OpenVPN server of shareos-vpn, Tailscale as
+// subnet router): a user leaves a mark in /tmp/shareos-forward, and it is
+// switched off again only when it was off before and nobody needs it – also
+// not the OpenVPN server with "home network" (its own mark), which in turn
+// leaves it on while this mark is there.
+const FORWARD = ROOT + '/proc/sys/net/ipv4/ip_forward', FWD = ROOT + '/tmp/shareos-forward';
+function forward_need(who) {
+	mkdir(FWD);
+	if (trim(readfile(FORWARD) ?? '') != '1') { writefile(FWD + '/.was-off', '1\n'); writefile(FORWARD, '1'); }
+	writefile(FWD + '/' + who, '1\n');
+}
+function forward_release(who) {
+	if (!stat(FWD + '/' + who)) return;
+	unlink(FWD + '/' + who);
+	let left = filter(split(trim(sh('ls -A ' + shq(FWD)).out), '\n'), (x) => x != '' && x != '.was-off');
+	if (length(left) || stat(ROOT + '/tmp/shareos-vpn-server/forward-ours')) return;
+	let c = cfg();
+	if (c.get('vpn', 'server', 'enabled') == '1' && c.get('vpn', 'server', 'lan') == '1' && stat(ROOT + '/tmp/shareos-vpn-server/pid')) return;
+	if (stat(FWD + '/.was-off')) { unlink(FWD + '/.was-off'); writefile(FORWARD, '0'); }
+}
+
+// === the box as an endpoint ===========================================================
+function srv_get() {
+	let c = cfg(), g = (k, d) => c.get('vpn', 'wg_server', k) ?? d;
+	return { enabled: g('enabled', '0') == '1', port: +g('port', '51820'), net: g('net', '10.9.0.0'),
+		host: g('host', ''), lan: g('lan', '0') == '1' };
+}
+function net_prefix(net) { return substr(net, 0, rindex(net, '.')); }
+
+function srv_keys() {
+	private_dir(DIR + '/peers');
+	if (!stat(DIR + '/box.key')) genkey(DIR + '/box.key');
+	return pubkey(DIR + '/box.key');
+}
+
+function peers_cfg() {
+	let c = cfg(), list = [];
+	c.foreach('vpn', 'wg_peer', (x) => { if (x.name && x.ip) push(list, { name: x.name, ip: x.ip, pub: x.pub ?? '', created: +(x.created ?? 0), sec: x['.name'] }); });
+	return sort(list, (a, b) => lc(a.name) < lc(b.name) ? -1 : 1);
+}
+
+function srv_status() {
+	let st = srv_get(), running = link_up(IF_BOX), live = running ? (dump(IF_BOX) ?? {}) : {}, lan = lan_of(), now = time();
+	let devices = map(peers_cfg(), (p) => {
+		let l = live[p.pub] ?? {};
+		return { name: p.name, ip: p.ip, created: p.created, endpoint: l.endpoint ?? null, handshake: l.handshake ?? 0,
+			rx: l.rx ?? 0, tx: l.tx ?? 0, online: !!(l.handshake && now - l.handshake < 180) };
+	});
+	return { ...st, running, public_key: stat(DIR + '/box.key') && installed() ? pubkey(DIR + '/box.key') : null,
+		box_ip: lan?.ip ?? null, lan_net: lan ? lan.net + '/' + lan.prefix : null, devices,
+		online: length(filter(devices, (d) => d.online)) };
+}
+
+function srv_stop() {
+	if (link_up(IF_BOX)) sh('ip link del ' + IF_BOX);
+	forward_release('wireguard-box');
+}
+
+function srv_start() {
+	need_wg();
+	if (!module_ok()) die('this firmware has no WireGuard in the kernel – update ShareOS');
+	srv_keys();
+	srv_stop();
+	let st = srv_get(), p = net_prefix(st.net);
+	let cmds = [ 'ip link add ' + IF_BOX + ' type wireguard',
+		shq(WG) + ' set ' + IF_BOX + ' listen-port ' + st.port + ' private-key ' + shq(DIR + '/box.key') ];
+	for (let x in peers_cfg()) {
+		if (!match(x.pub, KEY_RE)) continue;
+		let psk = DIR + '/peers/' + x.name + '.psk';
+		push(cmds, shq(WG) + ' set ' + IF_BOX + ' peer ' + shq(x.pub) + (stat(psk) ? ' preshared-key ' + shq(psk) : '') + ' allowed-ips ' + shq(x.ip + '/32'));
+	}
+	push(cmds, 'ip addr add ' + p + '.1/24 dev ' + IF_BOX, 'ip link set ' + IF_BOX + ' up');
+	for (let c in cmds) {
+		let r = sh(c);
+		if (r.rc != 0) { sh('ip link del ' + IF_BOX); die('WireGuard did not start: ' + trim(r.out)); }
+	}
+	if (st.lan) forward_need('wireguard-box'); else forward_release('wireguard-box');
+}
+
+function cmd_server_set() {
+	let a = stdin_json(), c = cfg();
+	c.set('vpn', 'wg_server', 'wg_server');
+	if (a.port != null) { let p = int(+a.port); if (!(p >= 1 && p <= 65535)) die('invalid port'); c.set('vpn', 'wg_server', 'port', '' + p); }
+	if (a.net != null) {
+		let m = match(a.net, /^(10|172|192)\.([0-9]{1,3})\.([0-9]{1,3})\.0$/);
+		if (!m || +m[2] > 255 || +m[3] > 255) die('invalid VPN network (e.g. 10.9.0.0)');
+		let lan = lan_of();
+		if (lan && net_prefix(lan.net) == net_prefix(a.net)) die('the VPN network is the home network – choose another');
+		if (length(peers_cfg()) && a.net != srv_get().net) die('remove the devices before changing the VPN network');
+		c.set('vpn', 'wg_server', 'net', a.net);
+	}
+	if (a.host != null) {
+		if (a.host != '' && !match(a.host, /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/)) die('invalid address');
+		c.set('vpn', 'wg_server', 'host', a.host);
+	}
+	if (a.lan != null) c.set('vpn', 'wg_server', 'lan', a.lan ? '1' : '0');
+	if (a.enabled != null) c.set('vpn', 'wg_server', 'enabled', a.enabled ? '1' : '0');
+	c.commit('vpn');
+	if (srv_get().enabled) srv_start(); else srv_stop();
+	out(srv_status());
+}
+
+function peer_config(x) {
+	let st = srv_get(), lan = lan_of(), host = st.host || lan?.ip || '';
+	let allowed = st.net + '/24' + (st.lan && lan ? ', ' + lan.net + '/' + lan.prefix : '');
+	let psk = DIR + '/peers/' + x.name + '.psk';
+	return join('\n', [
+		'# ShareOS WireGuard – ' + x.name + ' (' + rd(ROOT + '/proc/sys/kernel/hostname') + ')',
+		'[Interface]',
+		'PrivateKey = ' + rd(DIR + '/peers/' + x.name + '.key'),
+		'Address = ' + x.ip + '/32',
+		'',
+		'[Peer]',
+		'PublicKey = ' + pubkey(DIR + '/box.key'),
+		...(stat(psk) ? [ 'PresharedKey = ' + rd(psk) ] : []),
+		'Endpoint = ' + host + ':' + st.port,
+		'AllowedIPs = ' + allowed,
+		'PersistentKeepalive = 25', '' ]);
+}
+
+function cmd_peer_add(n) {
+	if (!match(n ?? '', PEER_RE)) die('invalid device name (letters, digits, - _ .)');
+	need_wg();
+	let c = cfg(), list = peers_cfg();
+	for (let x in list) if (lc(x.name) == lc(n)) die('a device with this name exists');
+	srv_keys();
+	let p = net_prefix(srv_get().net), used = {}, ip = null;
+	for (let x in list) used[x.ip] = true;
+	for (let i = 2; i < 255 && !ip; i++) if (!used[p + '.' + i]) ip = p + '.' + i;
+	if (!ip) die('no address left in the VPN network');
+	let key = DIR + '/peers/' + n + '.key';
+	genkey(key);
+	genpsk(DIR + '/peers/' + n + '.psk');
+	let s = sec('wgp_', n);
+	c.set('vpn', s, 'wg_peer'); c.set('vpn', s, 'name', n); c.set('vpn', s, 'ip', ip);
+	c.set('vpn', s, 'pub', pubkey(key)); c.set('vpn', s, 'created', '' + time()); c.commit('vpn');
+	if (link_up(IF_BOX)) srv_start();
+	out({ ok: true, name: n, ip, config: peer_config({ name: n, ip }) });
+}
+
+function find_peer(n) {
+	for (let x in peers_cfg()) if (x.name == n) return x;
+	die('unknown device');
+}
+
+function cmd_peer_config(n) {
+	let x = find_peer(n);
+	need_wg();
+	out({ name: n, ip: x.ip, config: peer_config(x) });
+}
+
+function cmd_peer_remove(n) {
+	let x = find_peer(n), c = cfg();
+	if (link_up(IF_BOX) && match(x.pub, KEY_RE)) sh(shq(WG) + ' set ' + IF_BOX + ' peer ' + shq(x.pub) + ' remove');
+	unlink(DIR + '/peers/' + n + '.key'); unlink(DIR + '/peers/' + n + '.psk');
+	c.delete('vpn', x.sec); c.commit('vpn');
+	out(srv_status());
+}
+
+// === the box connects to a remote endpoint ============================================
+const IFACE_KEYS = { privatekey: 1, address: 1, listenport: 1, mtu: 1 };
+const PEER_KEYS = { publickey: 1, presharedkey: 1, endpoint: 1, allowedips: 1, persistentkeepalive: 1 };
+const SCRIPT_KEYS = { preup: 1, postup: 1, predown: 1, postdown: 1 };
+
+function clean(text) {
+	if (type(text) != 'string' || length(text) == 0) return { error: 'empty configuration' };
+	if (length(text) > MAX) return { error: 'configuration too big' };
+	let r = { iface: {}, peers: [], removed: [] }, cur = null, removed = {};
+	for (let l in split(replace(text, /\r/g, ''), '\n')) {
+		let t = trim(replace(l, /[#;].*$/, ''));
+		if (t == '') continue;
+		let h = match(t, /^\[([A-Za-z]+)\]$/);
+		if (h) {
+			let s = lc(h[1]);
+			if (s == 'interface') cur = r.iface;
+			else if (s == 'peer') { cur = {}; push(r.peers, cur); }
+			else return { error: 'unknown section [' + h[1] + ']' };
+			continue;
+		}
+		let kv = match(t, /^([A-Za-z]+)[ \t]*=[ \t]*(.*)$/);
+		if (!kv || !cur) return { error: 'cannot read the line "' + t + '"' };
+		let k = lc(kv[1]), v = trim(kv[2]);
+		let allowed = cur == r.iface ? IFACE_KEYS : PEER_KEYS;
+		if (SCRIPT_KEYS[k]) { removed[kv[1]] = 1; continue; }
+		if (!allowed[k]) { removed[kv[1]] = 1; continue; }
+		if (k == 'address' || k == 'allowedips') cur[k] = [ ...(cur[k] ?? []), ...filter(map(split(v, ','), (x) => trim(x)), (x) => x != '') ];
+		else cur[k] = v;
+	}
+	r.removed = sort(keys(removed));
+	let i = r.iface;
+	if (!match(i.privatekey ?? '', KEY_RE)) return { error: 'no valid PrivateKey in [Interface]' };
+	if (!length(i.address)) return { error: 'no Address in [Interface]' };
+	for (let a in i.address) if (!match(a, /^[0-9.]+\/[0-9]{1,2}$/) && !match(a, /^[0-9a-fA-F:]+\/[0-9]{1,3}$/)) return { error: 'invalid Address ' + a };
+	if (i.listenport != null && !(+i.listenport >= 1 && +i.listenport <= 65535)) return { error: 'invalid ListenPort' };
+	if (i.mtu != null && !(+i.mtu >= 1280 && +i.mtu <= 1500)) return { error: 'invalid MTU' };
+	if (!length(r.peers)) return { error: 'no [Peer] in the configuration' };
+	let full = false, endpoint = null;
+	for (let p in r.peers) {
+		if (!match(p.publickey ?? '', KEY_RE)) return { error: 'a [Peer] without a valid PublicKey' };
+		if (p.presharedkey != null && !match(p.presharedkey, KEY_RE)) return { error: 'invalid PresharedKey' };
+		if (p.endpoint != null && !match(p.endpoint, /^(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+):[0-9]{1,5}$/)) return { error: 'invalid Endpoint ' + p.endpoint };
+		if (p.persistentkeepalive != null && !match(p.persistentkeepalive, /^([0-9]{1,5}|off)$/)) return { error: 'invalid PersistentKeepalive' };
+		if (!length(p.allowedips)) return { error: 'a [Peer] without AllowedIPs' };
+		for (let a in p.allowedips) {
+			if (!match(a, /^[0-9.]+\/[0-9]{1,2}$/) && !match(a, /^[0-9a-fA-F:]+\/[0-9]{1,3}$/)) return { error: 'invalid AllowedIPs ' + a };
+			if (a == '0.0.0.0/0') full = true;
+		}
+		endpoint ??= p.endpoint;
+	}
+	if (!endpoint) return { error: 'no Endpoint: the box needs an address to connect to' };
+	return { ...r, full, endpoint };
+}
+
+function prof_file(n) { return DIR + '/client/' + n + '.json'; }
+function prof(c, n) {
+	let found = null;
+	c.foreach('vpn', 'wg_profile', (x) => { if (x.name == n) found = x; });
+	return found;
+}
+function profiles() {
+	let c = cfg(), list = [];
+	c.foreach('vpn', 'wg_profile', (x) => {
+		if (!x.name || !stat(prof_file(x.name))) return;
+		push(list, { name: x.name, endpoint: x.endpoint ?? '', autostart: x.autostart == '1', full: x.full != '0',
+			full_possible: x.full_possible == '1', removed: type(x.removed) == 'array' ? x.removed : [] });
+	});
+	return sort(list, (a, b) => lc(a.name) < lc(b.name) ? -1 : 1);
+}
+
+function out_status() {
+	let c = cfg(), active = c.get('vpn', 'wg_global', 'active') ?? '', up = link_up(IF_OUT);
+	let st = { running: up, profile: up ? active : null, endpoint: null, handshake: 0, rx: 0, tx: 0, connected: false };
+	if (!up) return st;
+	for (let k, v in (dump(IF_OUT) ?? {})) {
+		st.endpoint ??= v.endpoint; if (v.handshake > st.handshake) st.handshake = v.handshake; st.rx += v.rx; st.tx += v.tx;
+	}
+	st.connected = !!(st.handshake && time() - st.handshake < 180);
+	return st;
+}
+
+function cmd_disconnect(quiet) {
+	if (link_up(IF_OUT)) sh('ip link del ' + IF_OUT);
+	// the route to the endpoint past the tunnel (full)
+	let h = rd(RUN + '/endpoint-route');
+	if (h != '') { sh('ip route del ' + h); unlink(RUN + '/endpoint-route'); }
+	let c = cfg(); c.set('vpn', 'wg_global', 'wg_global'); c.set('vpn', 'wg_global', 'active', ''); c.commit('vpn');
+	if (!quiet) out(out_status());
+}
+
+function cmd_connect(n) {
+	need_wg();
+	let c = cfg(), x = prof(c, n);
+	if (!x || !stat(prof_file(n))) die('unknown profile');
+	if (!module_ok()) die('this firmware has no WireGuard in the kernel – update ShareOS');
+	let p = jparse(readfile(prof_file(n)) ?? '') ?? die('the stored profile is damaged');
+	cmd_disconnect(true);
+	private_dir_run();
+	write_secret(RUN + '/key', p.iface.privatekey + '\n');
+	let full = x.full != '0' && p.full;
+	let gw = match(sh('ip -4 route show default').out, /default via ([0-9.]+) dev ([A-Za-z0-9._-]+)/);
+	let cmds = [ 'ip link add ' + IF_OUT + ' type wireguard',
+		shq(WG) + ' set ' + IF_OUT + (p.iface.listenport ? ' listen-port ' + +p.iface.listenport : '') + ' private-key ' + shq(RUN + '/key') ];
+	let routes = [], i = 0;
+	for (let q in p.peers) {
+		let a = shq(WG) + ' set ' + IF_OUT + ' peer ' + shq(q.publickey);
+		if (q.presharedkey) { let f = RUN + '/psk' + i; write_secret(f, q.presharedkey + '\n'); a += ' preshared-key ' + shq(f); }
+		if (q.endpoint) a += ' endpoint ' + shq(q.endpoint);
+		if (q.persistentkeepalive) a += ' persistent-keepalive ' + shq(q.persistentkeepalive);
+		a += ' allowed-ips ' + shq(join(',', q.allowedips));
+		push(cmds, a);
+		for (let n4 in q.allowedips) if (match(n4, /^[0-9.]+\//)) push(routes, n4);
+		i++;
+	}
+	for (let a in p.iface.address) if (match(a, /^[0-9.]+\//) || stat(ROOT + '/proc/net/if_inet6')) push(cmds, 'ip addr add ' + shq(a) + ' dev ' + IF_OUT);
+	push(cmds, 'ip link set ' + IF_OUT + (p.iface.mtu ? ' mtu ' + +p.iface.mtu : '') + ' up');
+	for (let cmd in cmds) {
+		let r = sh(cmd);
+		if (r.rc != 0) { cmd_disconnect(true); die('WireGuard did not connect: ' + trim(r.out)); }
+	}
+	unlink(RUN + '/key');
+	for (let j = 0; j < i; j++) unlink(RUN + '/psk' + j);
+	if (full) {
+		// the endpoint keeps its way past the tunnel, then everything else through it
+		let ep = match(wg('show ' + IF_OUT + ' endpoints').out, /\t([0-9.]+):[0-9]+/);
+		if (ep && gw) {
+			let h = ep[1] + '/32 via ' + gw[1] + ' dev ' + gw[2];
+			sh('ip route add ' + h);
+			writefile(RUN + '/endpoint-route', h + '\n');
+		}
+		sh('ip route add 0.0.0.0/1 dev ' + IF_OUT);
+		sh('ip route add 128.0.0.0/1 dev ' + IF_OUT);
+	}
+	for (let r in routes) if (r != '0.0.0.0/0') sh('ip route add ' + shq(r) + ' dev ' + IF_OUT);
+	c.set('vpn', 'wg_global', 'wg_global'); c.set('vpn', 'wg_global', 'active', n); c.commit('vpn');
+	out(out_status());
+}
+
+function cmd_import(n) {
+	if (!match(n ?? '', NAME_RE) || match(n, /\.\./)) die('invalid name');
+	let a = stdin_json(), r = clean(a.text);
+	if (r.error) die(r.error);
+	let c = cfg();
+	if (prof(c, n)) die('a profile with this name exists');
+	private_dir(DIR + '/client');
+	write_secret(prof_file(n), sprintf('%J', { iface: r.iface, peers: r.peers, full: r.full }));
+	let s = sec('wgc_', n);
+	c.set('vpn', s, 'wg_profile'); c.set('vpn', s, 'name', n); c.set('vpn', s, 'endpoint', r.endpoint);
+	c.set('vpn', s, 'full_possible', r.full ? '1' : '0');
+	c.set('vpn', s, 'full', a.full === false ? '0' : '1'); c.set('vpn', s, 'autostart', '0');
+	if (length(r.removed)) c.set('vpn', s, 'removed', r.removed);
+	c.commit('vpn');
+	out({ ok: true, name: n, removed: r.removed, endpoint: r.endpoint, full_possible: r.full });
+}
+
+function cmd_set(n) {
+	let c = cfg(), x = prof(c, n), a = stdin_json();
+	if (!x) die('unknown profile');
+	let s = x['.name'];
+	if (a.full != null) c.set('vpn', s, 'full', a.full ? '1' : '0');
+	if (a.autostart != null) {
+		if (a.autostart) c.foreach('vpn', 'wg_profile', (y) => c.set('vpn', y['.name'], 'autostart', '0'));
+		c.set('vpn', s, 'autostart', a.autostart ? '1' : '0');
+	}
+	c.commit('vpn');
+	out({ ok: true, profiles: profiles() });
+}
+
+function cmd_remove(n) {
+	let c = cfg(), x = prof(c, n);
+	if (!x) die('unknown profile');
+	if ((c.get('vpn', 'wg_global', 'active') ?? '') == n && link_up(IF_OUT)) cmd_disconnect(true);
+	unlink(prof_file(n));
+	c.delete('vpn', x['.name']); c.commit('vpn');
+	out({ ok: true, profiles: profiles() });
+}
+
+// the module is in this firmware (built in or as wireguard.ko)
+function kernel_has() {
+	if (stat(ROOT + '/sys/module/wireguard')) return true;
+	return sh('grep -qs wireguard ' + ROOT + '/lib/modules/*/modules.dep ' + ROOT + '/lib/modules/*/modules.builtin').rc == 0;
+}
+
+function status_all() {
+	return { installed: installed(), kernel: kernel_has(),
+		server: srv_status(), profiles: profiles(), connection: out_status() };
+}
+
+let arg = ARGV[1];
+switch (ARGV[0]) {
+case 'status': out(status_all()); break;
+case 'server-set': cmd_server_set(); break;
+case 'peer-add': cmd_peer_add(arg); break;
+case 'peer-config': cmd_peer_config(arg); break;
+case 'peer-remove': cmd_peer_remove(arg); break;
+case 'import': cmd_import(arg); break;
+case 'set': cmd_set(arg); break;
+case 'remove': cmd_remove(arg); break;
+case 'connect': cmd_connect(arg); break;
+case 'disconnect': cmd_disconnect(false); break;
+case 'boot': {
+	let r = { server: false, profile: null };
+	if (installed() && srv_get().enabled) { srv_start(); r.server = true; }
+	let p = filter(profiles(), (x) => x.autostart)[0];
+	if (p && installed()) { cmd_connect(p.name); break; }
+	out(r);
+	break;
+}
+case 'stop-all':
+	srv_stop();
+	cmd_disconnect(false);
+	break;
+default:
+	print('usage: shareos-wireguard status|server-set|disconnect|boot|stop-all\n' +
+		'       shareos-wireguard peer-add|peer-config|peer-remove|import|set|remove|connect <name>\n');
+	exit(1);
+}
