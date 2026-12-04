@@ -196,7 +196,7 @@ D-Links Start passt.
 
 **Das Image.** Aus dem Artefakt `devtest-octeon` eines Builds, nie Teil eines
 Releases, mit den Namen `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`:
-`.uImage` (der Kernel in der Verpackung, die D-Links eigener Start benutzt),
+`.bin` (siehe unten), `.uImage` (der Kernel in der Verpackung, die D-Links eigener Start benutzt),
 `.elf` (dasselbe ohne Verpackung), `.squashfs` (das System), `.uRamdisk` (ein
 leeres Initramfs in der Ramdisk-Verpackung: `bootoctlinux` verlangt eines) und
 für einen Test von der Konsole `.app1.img` – das squashfs und dahinter am
@@ -204,6 +204,21 @@ nächsten Löschblock das uImage, in einem Zug nach `app1` geschrieben – mit d
 Werten für U-Boot (`nand read`, `crc32`) in `.app1.txt`. Es ist ein
 [Devtest-Image](#devtest-image-das-erste-image-für-ein-neues-modell):
 `root` / `shareos`.
+
+**Die Firmware-Datei** (`.bin`, `board/dlink/octeon/mk-fwbin.py`) ist für die
+eigene Weboberfläche der Box (*Management → Firmware Upgrade*) und aufgebaut wie
+D-Links Firmware-Dateien: ein Kopf von 0xa4 Byte (die Kennung `DNS-357-U`,
+Offset, Länge und Prüfsumme jedes Teils – das XOR seiner ganzen
+Little-Endian-32-Bit-Wörter – und der Versionstext), dahinter der Kernel
+(uImage), die Ramdisk (uRamdisk) und das System (squashfs). D-Links Updater
+schreibt die beiden Dateien ins JFFS2 und das squashfs in die Rohpartition der
+Bank, die **nicht** läuft, und lässt diese Bank einmal starten; ohne Bestätigung
+geht die Box von selbst zur anderen Bank zurück. Die Datei von ShareOS hat keinen
+Bootloader (Länge 0 und keine Version: der Updater schreibt U-Boot nur, wenn die
+Version abweicht), keine Mikrocontroller-Firmware (Länge 0, Schalter bei 0x78
+aus) und kein Skript. `tests/test-octeon-fwbin.sh` liest sie, wie der Updater es
+tut; mit `DLINK_BIN=<Datei>` prüft es D-Links eigene Dateien mit demselben Leser.
+Auf einer Box noch nicht ausprobiert.
 
 **D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
 Server: <https://ftp.dlink.ru/pub/NAS/>.

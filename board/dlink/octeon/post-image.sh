@@ -11,6 +11,11 @@
 #   …-devtest.squashfs  the system, for a bank's raw partition (app1/app2)
 #   …-devtest.uRamdisk  an empty initramfs in the ramdisk wrapper: bootoctlinux
 #                       insists on one at rd_start (D-Link's start passes it)
+#   …-devtest.bin       kernel, ramdisk and system in one firmware file for
+#                       the box's own web interface (Management -> Firmware
+#                       Upgrade), laid out like D-Link's (mk-fwbin.py): written
+#                       to the bank that is not running, started once from
+#                       there – without boot loader and microcontroller firmware
 #   …-devtest.app1.img  for a test from the console: the squashfs (padded to
 #                       whole erase blocks) and the uImage behind it, written
 #                       to app1 in one go; …-devtest.app1.txt has the values
@@ -84,6 +89,8 @@ echo "$MODELS" | while read -r name status; do
 		echo "post-image: the kernel (uImage) has $ui bytes, more than the $UIMAGE_MAX of D-Link's start"
 		exit 1
 	fi
+	python3 "$BOARD_DIR/mk-fwbin.py" --kernel "$out.uImage" --ramdisk "$out.uRamdisk" \
+		--system "$out.squashfs" --version "$VERSION" --out "$out.bin"
 
 	# console test: squashfs, then the uImage at the next erase block
 	koff=$(( (sq + ERASE_BLOCK - 1) / ERASE_BLOCK * ERASE_BLOCK ))
@@ -104,7 +111,7 @@ U-Boot:  nand read 0x20000000 $(printf '0x%x' $((APP1_FLASH + koff))) $(printf '
          crc32 0x20000000 $(printf '0x%x' "$ui")   -> $crc
 EOF
 
-	for f in "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
+	for f in "$out.bin" "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
 		(cd "$B" && sha256sum "$(basename "$f")" > "$(basename "$f").sha256")
 	done
 	echo "post-image: $(basename "$out"): uImage $ui bytes (max $UIMAGE_MAX), squashfs $sq bytes"
