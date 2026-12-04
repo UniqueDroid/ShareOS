@@ -1,0 +1,29 @@
+From: ShareOS <noreply@github.com>
+Subject: [PATCH] mimetypes: .mjs as JavaScript, .wasm as WebAssembly
+
+Browsers load a module script only with a JavaScript type ("strict MIME
+type checking"). Without "mjs" in the table, an ES module named *.mjs -
+pdf.js ships as pdf.min.mjs - came as application/octet-stream and the
+app that imports it did not start. "wasm" lets a page use
+WebAssembly.instantiateStreaming(), which also requires its type.
+
+diff --git a/mimetypes.h b/mimetypes.h
+index b01888f..511408f 100644
+--- a/mimetypes.h
++++ b/mimetypes.h
+@@ -29,6 +29,7 @@ static const struct mimetype uh_mime_types[] = {
+ 	{ "txt",     "text/plain" },
+ 	{ "log",     "text/plain" },
+ 	{ "js",      "text/javascript" },
++	{ "mjs",     "text/javascript" },
+ 	{ "css",     "text/css" },
+ 	{ "htm",     "text/html" },
+ 	{ "html",    "text/html" },
+@@ -47,6 +48,7 @@ static const struct mimetype uh_mime_types[] = {
+ 	{ "svg",     "image/svg+xml" },
+ 
+ 	{ "json",    "application/json" },
++	{ "wasm",    "application/wasm" },
+ 	{ "jsonp",   "application/javascript" },
+ 	{ "zip",     "application/zip" },
+ 	{ "pdf",     "application/pdf" },
