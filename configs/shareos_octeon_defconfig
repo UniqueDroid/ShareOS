@@ -2,9 +2,11 @@
 # Build: make octeon   (see Makefile / docs/BUILD.md)
 #
 # A model that is being added: the image is a devtest image (root keeps the
-# password "shareos", see board.sh) and never part of a release. The whole
-# system is an initramfs inside the kernel – the box's U-Boot loads one ELF
-# file and nothing is written to its flash by ShareOS (docs/DEVICES.md).
+# password "shareos", see board.sh) and never part of a release. The system is
+# a squashfs in a bank of the flash (app1/app2) like D-Link's; the kernel
+# carries a small initramfs that mounts it, so it stays below the 14 MiB that
+# D-Link's own start allows (docs/DEVICES.md). ShareOS itself writes nothing
+# to the flash.
 
 # --- Architecture: Cavium OCTEON Plus CN5230, MIPS64r2 big endian, no FPU ---
 BR2_mips64=y
@@ -77,10 +79,13 @@ BR2_PACKAGE_CA_CERTIFICATES=y
 BR2_PACKAGE_UACME=y
 
 # --- Images ---
-# The full system as an initramfs built into the kernel (xz, see
-# linux.fragment); post-image.sh makes the files for the box from vmlinux.
+# The system as a squashfs (xz) for app1/app2. rootfs.cpio is replaced by the
+# small initramfs of the kernel (external.mk, board/dlink/octeon/mk-initramfs.sh);
+# post-image.sh makes the files for the box from vmlinux.
 BR2_TARGET_ROOTFS_CPIO=y
 BR2_TARGET_ROOTFS_INITRAMFS=y
+BR2_TARGET_ROOTFS_SQUASHFS=y
+BR2_TARGET_ROOTFS_SQUASHFS4_XZ=y
 # BR2_TARGET_ROOTFS_TAR is not set
 
 # --- Host tools: mkimage for the uImage wrapper of the ELF file ---

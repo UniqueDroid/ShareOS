@@ -4,7 +4,8 @@
 # The box's U-Boot 1.1.1 (Cavium SDK) starts an ELF file with "bootoctlinux"
 # and passes no device tree: the kernel takes its built-in one for the board
 # type the bootloader reports (EBH5200) – see arch/mips/cavium-octeon/setup.c.
-# The whole system is the initramfs inside that ELF file.
+# The ELF file carries a small initramfs (board/dlink/octeon/initramfs/init)
+# that mounts the system, a squashfs in app1 or app2 of the NAND flash.
 
 # --- Size / boot ----------------------------------------------------------------
 CONFIG_BLK_DEV_INITRD=y
@@ -67,14 +68,15 @@ CONFIG_ISO9660_FS=m
 CONFIG_UDF_FS=m
 # /proc/mtd exists (the scripts read it). The NAND flash on the OCTEON boot
 # bus has no driver in mainline; patch 0002 adds ShareOS's own, which can only
-# read (checked against a backup of the box). A module: S05board loads it for
-# the MAC addresses, mdev's coldplug otherwise; the partitions come from the
+# read (checked against a backup of the box). Built in: the initramfs mounts
+# the system from it (mtdblock, read-only); the partitions come from the
 # device tree. JFFS2 to read D-Link's settings partition (never mounted for
 # writing – the driver could not write either).
 CONFIG_MTD=y
 CONFIG_MTD_OF_PARTS=y
-CONFIG_MTD_RAW_NAND=m
-CONFIG_MTD_NAND_OCTEON_NDF=m
+CONFIG_MTD_RAW_NAND=y
+CONFIG_MTD_NAND_OCTEON_NDF=y
+CONFIG_MTD_BLOCK_RO=y
 CONFIG_JFFS2_FS=y
 # CONFIG_MTD_BLOCK is not set
 # CONFIG_MTD_CFI is not set

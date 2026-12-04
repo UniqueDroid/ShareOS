@@ -38,9 +38,10 @@ Output in `output/dns320l/images/`:
 | `modules.tar.xz` | kernel modules (not part of the phase-1 image) |
 
 `make octeon` (`configs/shareos_octeon_defconfig`, MIPS64 big endian) writes
-`ShareOS-<ver>-DNS-1200-05-rev-Ax-devtest.elf`, `.uImage` and `.uRamdisk` to
-`output/octeon/images/`: the kernel with the whole system as its initramfs, for
-the `bootoctlinux` of that box's U-Boot – see
+`ShareOS-<ver>-DNS-1200-05-rev-Ax-devtest.uImage`, `.elf`, `.squashfs`,
+`.uRamdisk`, `.app1.img` and `.app1.txt` to `output/octeon/images/`: a small
+kernel for the `bootoctlinux` of that box's U-Boot and the system as a squashfs
+for a bank of its flash – see
 [DEVICES.md](DEVICES.md#cavium-octeon-d-link-dns-1200-05-being-added).
 
 System apps: `make sysapps-pack` runs a second buildroot in `output/sysapps`

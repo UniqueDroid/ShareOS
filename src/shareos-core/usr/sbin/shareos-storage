@@ -176,10 +176,15 @@ umount_volume() {
 	log "volume $1 unmounted"
 }
 
+# where mdadm looks for RAID members: disks only. "DEVICE partitions" (mdadm's
+# default) reads every block device, also the raw flash of a box that has
+# mtdblock devices (DNS-1200-05: the boot blocks answer with ECC errors).
+md_devices() { echo "/dev/sd*${SHAREOS_STORAGE_DISKS:+ /dev/loop*}"; }
+
 write_mdconf() {
 	{
 		echo "# written by shareos-storage"
-		echo "DEVICE partitions"
+		echo "DEVICE $(md_devices)"
 		echo "HOMEHOST <ignore>"
 		mdadm --detail --scan 2>/dev/null
 	} > $MDCONF
@@ -534,12 +539,13 @@ wait_members() {
 }
 
 cmd_boot() {
-	wait_members
-	if [ -s $MDCONF ]; then
-		mdadm --assemble --scan --config=$MDCONF >/dev/null 2>&1
-	else
-		mdadm --assemble --scan >/dev/null 2>&1
+	# an mdadm.conf of an older version still says "DEVICE partitions"
+	if [ -s $MDCONF ] && grep -q '^DEVICE partitions$' $MDCONF; then
+		sed -i "s|^DEVICE partitions\$|DEVICE $(md_devices)|" $MDCONF
 	fi
+	[ -s $MDCONF ] || { echo "DEVICE $(md_devices)"; echo "HOMEHOST <ignore>"; } > $MDCONF
+	wait_members
+	mdadm --assemble --scan --config=$MDCONF >/dev/null 2>&1
 	swap_on
 	rc=0
 	for n in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
