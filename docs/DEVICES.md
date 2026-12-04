@@ -173,16 +173,32 @@ megabytes there; mainline Linux reads a number without a suffix as bytes.
 Kernel patch 0003 takes a plain number below 1 MiB from the bootloader as
 megabytes, like the kernels of Cavium's SDK (`tests/test-octeon-mem.sh`). The
 ramdisk 14 MiB behind the kernel means a kernel started this way has to stay
-below 14 MiB – the devtest image, with the whole system inside, is larger and
-can only be started by hand.
+below 14 MiB (D-Link's own is 13.1 MiB).
 
-**The image.** `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.elf` – the kernel
-with the whole system as its initramfs: nothing is installed, and settings are
-gone after a restart – the same file as `.uImage` (the wrapper D-Link's own
-start uses) and `.uRamdisk`, an empty initramfs in the ramdisk wrapper in case
-`bootoctlinux` asks for one. They come from the artifact `devtest-octeon` of a
-build and are never part of a release. It is a [devtest image](#devtest-image-the-first-image-for-a-new-model):
+**How ShareOS starts there.** Like D-Link's firmware: the kernel is small and
+the system is a squashfs in the raw partition of a bank (`app1` or `app2`,
+80 MiB each). A small initramfs inside the kernel
+(`board/dlink/octeon/initramfs/init`) looks in both banks for the system of the same build (the file
+`/etc/shareos-build-id`, one random id per build in both), mounts it read-only
+through the NAND driver (built into the kernel for this), puts a tmpfs over it
+and starts its `/sbin/init` – the system at `/rom`, the writable layer at
+`/overlay`, in RAM: settings are gone after a restart. A system of another
+build, D-Link's included, is never started; without a matching one the box
+restarts after ten seconds (`tests/test-octeon-init.sh`). The build stops when
+the kernel would not fit D-Link's start.
+
+**The image.** From the artifact `devtest-octeon` of a build, never part of a
+release, named `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`: `.uImage` (the
+kernel in the wrapper D-Link's own start uses), `.elf` (the same without the
+wrapper), `.squashfs` (the system), `.uRamdisk` (an empty initramfs in the
+ramdisk wrapper: `bootoctlinux` insists on one), and for a test from the
+console `.app1.img` – the squashfs and the uImage behind it at the next erase
+block, written to `app1` in one go – with the values for U-Boot (`nand read`,
+`crc32`) in `.app1.txt`. It is a [devtest image](#devtest-image-the-first-image-for-a-new-model):
 `root` / `shareos`.
+
+**D-Link's firmware files** for the box (all versions) are on D-Link's server:
+<https://ftp.dlink.ru/pub/NAS/>.
 
 **Bays:** 1 and 2 are `ata1`/`ata2` (first SiI3132), 3 is `ata3` (second
 SiI3132), 4 and 5 are `ata4.01`/`ata4.00` behind the SiI5723 port multiplier;
