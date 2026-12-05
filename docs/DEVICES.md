@@ -106,9 +106,12 @@ touched.
 A model that is being added is built as a **devtest image** until it has been
 tested: status `devtest` in its `MODELS` line (files
 `ShareOS-<version>-<name>-devtest.bin` / `.sysupgrade.tar`) and
-`BOARD_DEVTEST=1` in its case of `board.sh`. Its testers get the files from the
-build of the pull request (Actions → artifact), never from a release – the
-release job refuses devtest files.
+`BOARD_DEVTEST=1` in its case of `board.sh`. Its testers get the files from a
+build (Actions → artifact `devtest-dns320l`, `devtest-octeon` for the OCTEON
+boxes), never from a release: the build keeps them out of the artifact
+`shareos-dns320l` the release job takes, and the release job refuses devtest
+files as well. Such a model can therefore be merged into `main` before it has
+been tested.
 
 On such a box:
 
