@@ -1,14 +1,18 @@
 #!/bin/sh
 #
-# DNS-1200-05: the read-only driver for the NAND flash controller of the
-# OCTEON CN52XX (kernel patch 0002 of board/dlink/octeon). Nothing emulates
-# that controller, so this checks what can be checked on the host: the words
-# the driver puts into the command FIFO for the operations of the NAND core,
-# and that it refuses everything that would change the flash.
+# DNS-1200-05: the driver for the NAND flash controller of the OCTEON CN52XX
+# (kernel patch 0002 of board/dlink/octeon). Nothing emulates that
+# controller, so this checks what can be checked on the host: the words the
+# driver puts into the command FIFO for the operations of the NAND core, that
+# it refuses to program or erase while its parameter "writes" is off, and
+# that it refuses every command it does not know.
 #
 # The expected words for READ ID, READ STATUS, RESET, READ PARAMETER PAGE and
 # the page reads are those of Cavium's cvmx-nand.c (OCTEON SDK, ONFI mode 0,
-# 600 MHz, chip select 1), taken from a run of that code.
+# 600 MHz, chip select 1), taken from a run of that code. Erase and page
+# program use the same CLE, ALE and wait words; their order and the WR word
+# (data bytes, tWP, tWH) follow cvmx_nand_block_erase() and
+# cvmx_nand_page_write(), checked one by one below.
 #
 #   tests/test-octeon-ndf.sh
 #
@@ -35,24 +39,42 @@ check "READ ID returns the bytes the DMA engine delivered" "section readid | gre
 check "a page read is one program: 18 words, one doorbell" \
 	"[ \"\$(section 'page 0' | grep -c '^CMD')\" = 18 ] && [ \"\$(section 'page 0' | grep -c '^DRBELL')\" = 1 ]"
 check "page and spare area are read in one piece (2112 bytes)" "section 'page 0' | grep -q '^DMA 0x0000000008000107 adr\$'"
-for op in erase program 'set features' 'cache read' 'two reads' 'read longer than the buffer'; do
+for op in 'erase while writes is off' 'program while writes is off'; do
+	check "$op: refused (EROFS), no word reaches the controller" \
+		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
+done
+check "erase: ERASE1, three row cycles, ERASE2, wait until ready, one doorbell" \
+	"section erase | grep -qx 'CMD 0x0000000000c86004' && section erase | grep -qx 'CMD 0x0001b2c30a8c0305' && section erase | grep -qx 'CMD 0x0000000000c8d004' && section erase | grep -qx 'CMD 0x0000000000000212' && [ \"\$(section erase | grep -c '^DRBELL')\" = 1 ] && ! section erase | grep -q '^DMA\\|refused'"
+check "program: SEQIN, five address cycles, WR of 2112 bytes (tWP 1, tWH 2), PAGEPROG, wait" \
+	"section program | grep -qx 'CMD 0x0000000000c88004' && section program | grep -qx 'CMD 0xb2c300000a8c0505' && section program | grep -qx 'CMD 0x0000000011008408' && section program | grep -qx 'CMD 0x0000000000c81004' && section program | grep -qx 'CMD 0x0000000000000212'"
+check "program: the DMA engine reads page and spare area from memory (RW set)" \
+	"section program | grep -qx 'DMA 0x000000000c000107 adr' && [ \"\$(section program | grep -n '^DMA' | cut -d: -f1)\" -lt \"\$(section program | grep -n '0x0000000011008408' | cut -d: -f1)\" ]"
+check "program of the spare area: 64 bytes at column 2048" \
+	"section 'program of the spare area' | grep -qx 'CMD 0xb2c308000a8c0505' && section 'program of the spare area' | grep -qx 'CMD 0x0000000011000408' && section 'program of the spare area' | grep -qx 'DMA 0x000000000c000007 adr'"
+for op in 'program, data not in whole words' 'program without PAGEPROG' 'data out alone' 'set features' 'cache read' 'two reads' 'read longer than the buffer'; do
 	check "$op: refused, no word reaches the controller" \
 		"section '$op' | grep -q '^refused: check -524, run -524\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
 done
 check "a read that never ends: error, FIFO reset, DMA off" \
 	"section timeout | grep -q '^dev_err read timed out\$' && section timeout | grep -q '^MISC 0x0000000000020005\$' && section timeout | grep -q '^DMA 0x0000000000000000 0\$' && section timeout | grep -q '^refused: check 0, run -110\$'"
+check "an erase that does not finish: error, FIFO reset" \
+	"section 'erase that never finishes' | grep -q '^dev_err program or erase timed out\$' && section 'erase that never finishes' | grep -q '^refused: check 0, run -110\$'"
 check "the next program runs after that" "[ \"\$(section 'status after the timeout' | grep -c '^CMD')\" = 15 ] && ! section 'status after the timeout' | grep -q refused"
-# no opcode of a write or erase command anywhere in the list the driver accepts
-check "only read commands are accepted" \
+# eight commands that only read, four that program or erase, nothing else
+check "only read commands are accepted without \"writes\"" \
 	"[ \"\$(sed -n '/^static bool octeon_ndf_opcode_ok/,/^}/p' '$W/octeon_ndf.c' | grep -c 'case NAND_CMD_')\" = 8 ] && ! sed -n '/^static bool octeon_ndf_opcode_ok/,/^}/p' '$W/octeon_ndf.c' | grep -q 'ERASE\\|SEQIN\\|PAGEPROG\\|SET_FEATURES\\|RNDIN'"
-check "the MTD device is registered without MTD_WRITEABLE" "grep -q 'mtd->flags &= ~MTD_WRITEABLE;' '$W/octeon_ndf.c'"
+check "programs and erases only with \"writes\": SEQIN, PAGEPROG, ERASE1, ERASE2" \
+	"[ \"\$(sed -n '/^static bool octeon_ndf_opcode_changes/,/^}/p' '$W/octeon_ndf.c' | grep -c 'case NAND_CMD_')\" = 4 ] && sed -n '/^static int octeon_ndf_check_op/,/^}/p' '$W/octeon_ndf.c' | grep -q 'if (!READ_ONCE(writes))'"
+check "\"writes\" is off when the module is loaded" "grep -qx 'static bool writes;' '$W/octeon_ndf.c' && grep -qx 'module_param(writes, bool, 0644);' '$W/octeon_ndf.c'"
+check "page and spare area are programmed in one piece" "grep -q 'chip->ecc.write_page_raw = nand_monolithic_write_page_raw;' '$W/octeon_ndf.c'"
 # it has read the flash of the box correctly (1 Dec 2026): mdev's coldplug may
 # load it through its alias
 check "loaded at boot: module alias for the device tree node" "grep -q '^MODULE_DEVICE_TABLE(of, octeon_ndf_of_match);' '$W/octeon_ndf.c'"
 # without high resolution timers a sleep is a whole tick: 10 ms per page
 check "waits for a program without sleeping first" "sed -n '/^static int octeon_ndf_wait/,/^}/p' '$W/octeon_ndf.c' | grep -q read_poll_timeout_atomic && [ \"\$(grep -c 'read_poll_timeout' '$W/octeon_ndf.c')\" = 2 ]"
-check "every partition in the device tree is read-only" \
-	"[ \"\$(grep -c '^+[[:space:]]*label = ' '$PATCH')\" = 9 ] && [ \"\$(grep -c '^+[[:space:]]*read-only;' '$PATCH')\" = 9 ]"
+# never written: the bootloader, D-Link's settings and logs
+check "u-boot, cfg1 and other are read-only in the device tree, nothing else" \
+	"[ \"\$(grep -c '^+[[:space:]]*label = ' '$PATCH')\" = 9 ] && [ \"\$(grep -c '^+[[:space:]]*read-only;' '$PATCH')\" = 3 ] && [ \"\$(grep -A2 '^+[[:space:]]*label = \"\\(u-boot\\|cfg1\\|other\\)\"' '$PATCH' | grep -c 'read-only')\" = 3 ]"
 
 echo "test-octeon-ndf: $pass passed, $fail failed"
 [ "$fail" = 0 ]

@@ -29,6 +29,7 @@ static unsigned char dma_buf[8192];
 #define DMA_BASE 0x10000000ull
 static u64 dma_cfg;
 static int stuck;	/* the read never finishes */
+static int busy;	/* the controller never gets idle */
 
 static u64 cvmx_read_csr(u64 a)
 {
@@ -37,7 +38,7 @@ static u64 cvmx_read_csr(u64 a)
 	if (a == CVMX_MIO_NDF_DMA_CFG)
 		return dma_cfg;
 	if (a == A_ST)
-		return 1ull << 15;	/* idle */
+		return busy ? 0 : 1ull << 15;	/* idle */
 	return 0;
 }
 
@@ -82,12 +83,16 @@ static void cvmx_write_csr(u64 a, u64 v)
 #define dev_err(dev, fmt, what, ...) printf("dev_err %s\n", what)
 #define dev_warn(dev, ...) printf("dev_warn\n")
 #define EBUSY 16
+#define EROFS 30
 #define EIO 5
 #define ETIMEDOUT 110
 #define ENOTSUPP 524
 #define read_poll_timeout(op, val, cond, sleep, to, before, arg) \
 	({ (val) = op(arg); (cond) ? 0 : -ETIMEDOUT; })
 #define read_poll_timeout_atomic read_poll_timeout
+#define READ_ONCE(x) (x)
+#define module_param(name, type, perm)
+#define MODULE_PARM_DESC(name, text)
 
 static u64 octeon_get_io_clock_rate(void)
 {
@@ -126,7 +131,12 @@ struct nand_operation {
 	unsigned int ninstrs;
 };
 
+#define NAND_CMD_NONE (-1)
 #define NAND_CMD_READ0 0x00
+#define NAND_CMD_PAGEPROG 0x10
+#define NAND_CMD_ERASE1 0x60
+#define NAND_CMD_SEQIN 0x80
+#define NAND_CMD_ERASE2 0xd0
 #define NAND_CMD_RNDOUT 0x05
 #define NAND_CMD_READSTART 0x30
 #define NAND_CMD_STATUS 0x70
@@ -185,7 +195,13 @@ int main(void)
 		CMD(0x60), ADDR(3, row), CMD(0xd0), RDY() };
 	struct nand_op_instr prog[] = {
 		CMD(0x80), ADDR(5, p1), DOUT(2112), CMD(0x10), RDY() };
-	struct nand_op_instr feat[] = { CMD(0xef), ADDR(1, a0), DOUT(4), RDY() };
+	struct nand_op_instr feat[] = { CMD(0xef), ADDR(1, a0), DOUT(8), RDY() };
+	struct nand_op_instr odd[] = {
+		CMD(0x80), ADDR(5, p1), DOUT(2111), CMD(0x10), RDY() };
+	struct nand_op_instr noend[] = { CMD(0x80), ADDR(5, p1), DOUT(2112), RDY() };
+	struct nand_op_instr dout[] = { DOUT(64) };
+	struct nand_op_instr spare[] = {
+		CMD(0x80), ADDR(5, oob), DOUT(64), CMD(0x10), RDY() };
 	struct nand_op_instr cache[] = { CMD(0x31), RDY(), DIN(2112) };
 	struct nand_op_instr two[] = { CMD(0x00), DIN(8), DIN(8) };
 	struct nand_op_instr big[] = { CMD(0x00), DIN(8200) };
@@ -211,9 +227,24 @@ int main(void)
 	RUN("spare area of page 0x1b2c3", ob);
 	RUN("data only", dat);
 
-	/* nothing that changes the flash, nothing the driver cannot do */
+	/* nothing that changes the flash while "writes" is off */
+	RUN("erase while writes is off", erase);
+	RUN("program while writes is off", prog);
+
+	/* the same with "writes": as cvmx_nand_block_erase() and _page_write() */
+	writes = true;
 	RUN("erase", erase);
 	RUN("program", prog);
+	RUN("program of the spare area", spare);
+	RUN("program, data not in whole words", odd);
+	RUN("program without PAGEPROG", noend);
+	RUN("data out alone", dout);
+	busy = 1;
+	RUN("erase that never finishes", erase);
+	busy = 0;
+	writes = false;
+
+	/* nothing the driver cannot do */
 	RUN("set features", feat);
 	RUN("cache read", cache);
 	RUN("two reads", two);
