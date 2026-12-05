@@ -245,6 +245,18 @@ aus) und kein Skript. `tests/test-octeon-fwbin.sh` liest sie, wie der Updater es
 tut; mit `DLINK_BIN=<Datei>` prüft es D-Links eigene Dateien mit demselben Leser.
 Auf einer Box noch nicht ausprobiert.
 
+**Installation über D-Links Weboberfläche** (am 5. Dezember 2026 auf einer
+Box ausprobiert, noch ein Devtest-Image): in D-Links Weboberfläche
+*ShareCenter Pro* unter *System Management → Firmware Upgrade* die `.bin` bei
+*File Path* auswählen und *Apply* klicken. D-Link prüft und schreibt sie und
+zeigt dann „Firmware update successful. Please wait for the ShareCenter Pro
+1200 to complete the reboot process before login.“ und „The ShareCenter Pro
+1200 is restarting“ mit einem Countdown von etwa 100 Sekunden: **Die Box
+startet von selbst neu**, direkt in ShareOS (Probestart der eben geschriebenen
+Bank). ShareOS ist dann unter derselben Adresse erreichbar; sein SSH-Schlüssel
+ist ein anderer als der von D-Link. Solange ShareOS diesen Start nicht
+bestätigt, geht der nächste Neustart zurück zu D-Link.
+
 **Welche Bank startet**, steht in den ersten Bytes von `imagecfg`: der Zustand
 von Bank 1 und Bank 2 (0 Standby, 1 Start, 2 Kernel-Prüfung, 3 Verifying),
 dahinter die Version des Bootloaders (`012.0`: Bank 2 startet). Ein Update

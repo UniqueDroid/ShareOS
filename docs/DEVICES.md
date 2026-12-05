@@ -237,6 +237,17 @@ and no script. `tests/test-octeon-fwbin.sh` reads it as the updater does; with
 `DLINK_BIN=<file>` it checks D-Link's own files with the same reader. Not yet
 tried on a box.
 
+**Installing it from D-Link's web interface** (tried on a box on 5 December
+2026, still a devtest image): in D-Link's *ShareCenter Pro* web interface,
+*System Management → Firmware Upgrade*, choose the `.bin` under *File Path*
+and click *Apply*. D-Link checks and writes it and then shows "Firmware update
+successful. Please wait for the ShareCenter Pro 1200 to complete the reboot
+process before login." and "The ShareCenter Pro 1200 is restarting" with a
+countdown of about 100 seconds: **it restarts by itself**, straight into
+ShareOS (trial start of the bank it just wrote). ShareOS is then reachable at
+the same address; its SSH host key differs from D-Link's. As long as ShareOS
+does not confirm that start, the next restart goes back to D-Link.
+
 **Which bank starts** is in the first bytes of `imagecfg`: the state of bank 1
 and of bank 2 (0 standby, 1 boot, 2 kernel check, 3 verifying), then the boot
 loader's version (`012.0`: bank 2 starts). An update writes the bank that is
@@ -247,7 +258,7 @@ interface have been up for a minute (`shareos-bank`, start script `S98bank`) –
 a ShareOS that does not come up falls back to the system that ran before. It
 confirms only the bank the system came from (`/overlay/shareos-bank`, written
 by the initramfs) and changes only the two state bytes of the one block; the
-flash driver may write just for that moment. `tests/test-octeon-bank.sh`
+flash driver may write just for that moment; it writes only into a block that reads back erased (`flash_erase` reports success even when the driver refused). `tests/test-octeon-bank.sh`
 checks it with a file as `imagecfg`. Not yet tried on a box.
 
 **D-Link's firmware files** for the box (all versions) are on D-Link's server:
