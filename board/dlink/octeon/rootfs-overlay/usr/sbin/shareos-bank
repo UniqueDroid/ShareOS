@@ -5,6 +5,9 @@
 #   shareos-bank status     imagecfg, the running bank, what is in the other one
 #   shareos-bank confirm    the running ShareOS bank keeps starting (after the
 #                           trial start of an installation or update)
+#   shareos-bank switch     start the other bank from the next start on (back to
+#                           D-Link, or to the previous ShareOS) – only when that
+#                           bank has a kernel and a system
 #   shareos-bank wait-confirm
 #                           confirm once network and web interface are up
 #                           (start script, in the background)
@@ -85,14 +88,38 @@ write_states() {
 	[ "$(imagecfg | cut -c1-2)" = "$1" ] || die "imagecfg reads back as $(imagecfg)"
 }
 
+# what the bank of an image holds: "shareos", "dlink" (a kernel that is not
+# ShareOS's) or nothing (no system in app, no kernel in the JFFS2)
+bank_content() {
+	n=$(($1 + 1))
+	k=$(mtd "kernel$n-initrd$n") || return 0
+	a=$(mtd "app$n") || return 0
+	[ "$(dd if="$a" bs=4 count=1 2>/dev/null)" = hsqs ] || return 0
+	m=$R/tmp/shareos-bank.mnt
+	mkdir -p "$m"
+	mount -t jffs2 -o ro "$(echo "$k" | sed 's|/mtd\([0-9]*\)$|/mtdblock\1|')" "$m" 2>/dev/null || { rmdir "$m"; return 0; }
+	name=
+	# the name in the uImage header (32 bytes at 32): ShareOS's start with "ShareOS"
+	[ -s "$m/uImage" ] && [ -s "$m/uRamdisk" ] && \
+		name=$(dd if="$m/uImage" bs=32 skip=1 count=1 2>/dev/null | tr -c '[:print:]' ' ')
+	umount "$m"; rmdir "$m"
+	case "$name" in
+		'') ;;
+		ShareOS*) echo shareos ;;
+		*) echo dlink ;;
+	esac
+}
+
 cmd_status() {
 	s=$(imagecfg) || s=
 	img=$(running_image "$s") || img=
 	sys=$(system_bank)
 	trial=false
 	case "$s" in [23]*|?[23]*) trial=true ;; esac
-	printf '{"imagecfg":"%s","running_image":%s,"system_bank":"%s","trial":%s,"writes":"%s"}\n' \
-		"$s" "${img:-null}" "$sys" "$trial" "$(cat "$PARAM" 2>/dev/null)"
+	other=
+	[ -n "$img" ] && other=$(bank_content $((1 - img)))
+	printf '{"imagecfg":"%s","running_image":%s,"system_bank":"%s","trial":%s,"other_bank":"%s","writes":"%s"}\n' \
+		"$s" "${img:-null}" "$sys" "$trial" "$other" "$(cat "$PARAM" 2>/dev/null)"
 }
 
 cmd_confirm() {
@@ -108,6 +135,17 @@ cmd_confirm() {
 	fi
 	write_states "$new"
 	say "start of bank $((img + 1)) confirmed (imagecfg $s -> $(imagecfg))"
+}
+
+cmd_switch() {
+	s=$(imagecfg) || die "imagecfg cannot be read"
+	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
+	o=$((1 - img))
+	what=$(bank_content $o)
+	[ -n "$what" ] || die "bank $((o + 1)) has no kernel or no system: not switched"
+	if [ "$o" = 0 ]; then new=10; else new=01; fi
+	write_states "$new"
+	say "bank $((o + 1)) ($what) starts from the next start on (imagecfg $s -> $(imagecfg))"
 }
 
 # network (an address on eth0) and the web interface (uhttpd) for at least
@@ -130,6 +168,7 @@ cmd_wait_confirm() {
 case "$1" in
 	status) cmd_status ;;
 	confirm) cmd_confirm ;;
+	switch) cmd_switch ;;
 	wait-confirm) cmd_wait_confirm ;;
-	*) echo "usage: shareos-bank status|confirm|wait-confirm" >&2; exit 2 ;;
+	*) echo "usage: shareos-bank status|confirm|switch|wait-confirm" >&2; exit 2 ;;
 esac

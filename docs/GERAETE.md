@@ -268,8 +268,12 @@ bestätigt erst, wenn Netzwerk und Weboberfläche eine Minute laufen
 fällt auf das System zurück, das vorher lief. Es bestätigt nur die Bank, aus
 der das System kam (`/overlay/shareos-bank`, vom Initramfs geschrieben), und
 ändert nur die zwei Zustands-Bytes des einen Blocks; der Flash-Treiber darf nur
-für diesen Moment schreiben. `tests/test-octeon-bank.sh` prüft es mit einer
-Datei als `imagecfg`. Auf einer Box noch nicht ausprobiert.
+für diesen Moment schreiben. `shareos-bank switch` lässt ab dem nächsten Start die andere Bank starten –
+zurück zu D-Link oder zum vorherigen ShareOS –, aber nur, wenn diese Bank einen
+Kernel in ihrem JFFS2 und ein squashfs in ihrer `app`-Partition hat
+(`shareos-bank status` nennt, was darin liegt: `dlink` oder `shareos`).
+`tests/test-octeon-bank.sh` prüft es mit einer Datei als `imagecfg`. Auf einer
+Box noch nicht ausprobiert.
 
 **D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
 Server: <https://ftp.dlink.ru/pub/NAS/>.
