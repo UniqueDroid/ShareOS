@@ -132,8 +132,11 @@ Ein Modell, das hinzukommt, wird bis zum Test als **Devtest-Image** gebaut:
 Status `devtest` in seiner `MODELS`-Zeile (Dateien
 `ShareOS-<version>-<name>-devtest.bin` / `.sysupgrade.tar`) und
 `BOARD_DEVTEST=1` in seinem Fall von `board.sh`. Seine Tester bekommen die
-Dateien aus dem Build des Pull Requests (Actions → Artefakt), nie aus einem
-Release – der Release-Job lehnt Devtest-Dateien ab.
+Dateien aus einem Build (Actions → Artefakt `devtest-dns320l`, für die
+OCTEON-Boxen `devtest-octeon`), nie aus einem Release: Der Build hält sie aus dem
+Artefakt `shareos-dns320l` heraus, das der Release-Job nimmt, und der
+Release-Job lehnt Devtest-Dateien zusätzlich ab. So ein Modell kann deshalb
+schon vor dem Test nach `main`.
 
 Auf so einer Box:
 
