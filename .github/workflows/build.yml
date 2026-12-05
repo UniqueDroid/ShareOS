@@ -89,6 +89,8 @@ jobs:
         run: tests/test-octeon-mem.sh
       - name: DNS-1200-05 start from a bank (initramfs takes only the system of its build)
         run: tests/test-octeon-init.sh
+      - name: DNS-1200-05 firmware file for D-Link's web interface (mk-fwbin.py)
+        run: tests/test-octeon-fwbin.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
       - name: Uploads never write through links planted in a folder

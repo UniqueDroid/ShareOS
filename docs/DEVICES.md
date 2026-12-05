@@ -188,7 +188,8 @@ restarts after ten seconds (`tests/test-octeon-init.sh`). The build stops when
 the kernel would not fit D-Link's start.
 
 **The image.** From the artifact `devtest-octeon` of a build, never part of a
-release, named `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`: `.uImage` (the
+release, named `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`: `.bin` (see
+below), `.uImage` (the
 kernel in the wrapper D-Link's own start uses), `.elf` (the same without the
 wrapper), `.squashfs` (the system), `.uRamdisk` (an empty initramfs in the
 ramdisk wrapper: `bootoctlinux` insists on one), and for a test from the
@@ -196,6 +197,21 @@ console `.app1.img` – the squashfs and the uImage behind it at the next erase
 block, written to `app1` in one go – with the values for U-Boot (`nand read`,
 `crc32`) in `.app1.txt`. It is a [devtest image](#devtest-image-the-first-image-for-a-new-model):
 `root` / `shareos`.
+
+**The firmware file** (`.bin`, `board/dlink/octeon/mk-fwbin.py`) is for the
+box's own web interface (*Management → Firmware Upgrade*) and laid out like
+D-Link's firmware files: a header of 0xa4 bytes (the identification
+`DNS-357-U`, offset, length and checksum of every part – the XOR of its whole
+little-endian 32-bit words – and the version text), then the kernel (uImage),
+the ramdisk (uRamdisk) and the system (squashfs). D-Link's updater writes the
+two files into the JFFS2 and the squashfs into the raw partition of the bank
+that is **not** running and lets that bank start once; without a confirmation
+the box goes back to the other bank by itself. ShareOS's file has no boot
+loader (length 0 and no version: the updater writes U-Boot only when the
+version differs), no microcontroller firmware (length 0, switch at 0x78 off)
+and no script. `tests/test-octeon-fwbin.sh` reads it as the updater does; with
+`DLINK_BIN=<file>` it checks D-Link's own files with the same reader. Not yet
+tried on a box.
 
 **D-Link's firmware files** for the box (all versions) are on D-Link's server:
 <https://ftp.dlink.ru/pub/NAS/>.
