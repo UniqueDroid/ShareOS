@@ -1,6 +1,5 @@
 From: ShareOS <noreply@github.com>
-Subject: [PATCH] mtd: rawnand: read-only driver for the OCTEON boot-bus NAND
- controller
+Subject: [PATCH] mtd: rawnand: driver for the OCTEON boot-bus NAND controller
 
 The D-Link DNS-1200-05 keeps its bootloader, the two banks of D-Link's
 firmware and its settings (with the MAC addresses) in a NAND flash on the
@@ -17,11 +16,15 @@ notice is in the driver); for READ ID, READ STATUS, RESET, READ PARAMETER
 PAGE and a page read the driver writes the same words as that code
 (tests/test-octeon-ndf.sh).
 
-It only reads: programs with data to write, and with any command other
-than the read, identification, status and reset commands, are refused,
-the MTD device has no MTD_WRITEABLE, and the partitions in the device
-tree are read-only. ECC is the kernel's software Hamming code, as in the
-vendor's kernel (NAND_ECC_SOFT there).
+It reads, and it programs and erases only when the module parameter
+"writes" is set (off by default; ShareOS sets it for the moment it updates
+a bank, confirms a start or keeps its settings): until then a program that
+would change the flash is refused. A page is programmed and a block erased
+with the commands and in the order of cvmx_nand_page_write() and
+cvmx_nand_block_erase(); page and spare area go in one program. The
+bootloader, D-Link's settings (cfg1) and its logs (other) stay read-only
+partitions in the device tree. ECC is the kernel's software Hamming code,
+as in the vendor's kernel (NAND_ECC_SOFT there).
 
 The device tree node holds the partitions of D-Link's firmware; it is
 removed on every board that is not a CN52XX reported as an EBH5200.
@@ -30,14 +33,14 @@ Only built into ShareOS's kernel for its OCTEON boxes
 (board/dlink/octeon, BR2_GLOBAL_PATCH_DIR of shareos_octeon_defconfig).
 --- a/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
 +++ b/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
-@@ -338,6 +338,74 @@
+@@ -338,6 +338,68 @@
  			interrupts = <1 16>;
  		};
  
 +		/*
 +		 * ShareOS: the NAND flash of the D-Link DNS-1200-05 with the
-+		 * partitions of D-Link's firmware (two banks). All of them
-+		 * are read-only: the driver cannot write either.
++		 * partitions of D-Link's firmware (two banks). Never written:
++		 * the bootloader, D-Link's settings (cfg1) and its logs.
 +		 */
 +		nand-controller@1070001000000 {
 +			compatible = "cavium,octeon-5200-nand";
@@ -61,12 +64,10 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +					partition@c0000 {
 +						label = "imagecfg";
 +						reg = <0x00c0000 0x0040000>;
-+						read-only;
 +					};
 +					partition@100000 {
 +						label = "kernel1-initrd1";
 +						reg = <0x0100000 0x1e00000>;
-+						read-only;
 +					};
 +					partition@1f00000 {
 +						label = "cfg1";
@@ -76,22 +77,18 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +					partition@2900000 {
 +						label = "app1";
 +						reg = <0x2900000 0x5000000>;
-+						read-only;
 +					};
 +					partition@7900000 {
 +						label = "kernel2-initrd2";
 +						reg = <0x7900000 0x1e00000>;
-+						read-only;
 +					};
 +					partition@9700000 {
 +						label = "cfg2";
 +						reg = <0x9700000 0x0a00000>;
-+						read-only;
 +					};
 +					partition@a100000 {
 +						label = "app2";
 +						reg = <0xa100000 0x5000000>;
-+						read-only;
 +					};
 +					partition@f100000 {
 +						label = "other";
@@ -134,13 +131,13 @@ Only built into ShareOS's kernel for its OCTEON boxes
  	  via a memory mapped interface.
  
 +config MTD_NAND_OCTEON_NDF
-+	tristate "Cavium OCTEON CN52XX boot-bus NAND controller (read-only)"
++	tristate "Cavium OCTEON CN52XX boot-bus NAND controller"
 +	depends on CAVIUM_OCTEON_SOC
 +	select MTD_NAND_ECC_SW_HAMMING
 +	help
-+	  This enables reading the NAND flash on the boot bus of the Cavium
-+	  OCTEON Plus CN52XX, as on the D-Link DNS-1200-05. The driver
-+	  cannot program or erase the flash.
++	  This enables the NAND flash on the boot bus of the Cavium OCTEON
++	  Plus CN52XX, as on the D-Link DNS-1200-05. It programs and erases
++	  only after its module parameter "writes" has been set.
 +
  config MTD_NAND_PLATFORM
  	tristate "Generic NAND controller"
@@ -157,24 +154,27 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,631 @@
+@@ -0,0 +1,720 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
-+ * Read-only driver for the NAND flash controller ("NDF") on the boot bus of
-+ * the Cavium OCTEON Plus CN52XX.
++ * Driver for the NAND flash controller ("NDF") on the boot bus of the Cavium
++ * OCTEON Plus CN52XX.
 + *
 + * The controller executes small programs from a command FIFO (set timing,
 + * acquire the boot bus, chip enable, CLE, ALE, wait, read, ...) and moves
 + * the data that a read returns into memory with its own DMA engine. This
 + * driver translates the instructions of the NAND core (->exec_op()) into
-+ * such programs.
++ * such programs, and moves the data of a page program from memory the same
++ * way.
 + *
-+ * It cannot change the flash: programs that write data or that hold a
-+ * command other than the read, identification, status and reset commands
-+ * listed below are refused, and the MTD device is registered read-only.
++ * It changes the flash only while the module parameter "writes" is set:
++ * until then a program with a command that programs or erases is refused.
++ * Programs with any other command than those listed below are always
++ * refused.
 + *
 + * The words of the command FIFO, the timing parameters and the order of
-+ * the commands of a read follow Cavium's cvmx-nand.c from the OCTEON SDK:
++ * the commands of a read, a page program and a block erase follow Cavium's
++ * cvmx-nand.c from the OCTEON SDK:
 + *
 + *   Copyright (c) 2003-2008 Cavium Networks (support@cavium.com). All rights
 + *   reserved.
@@ -241,6 +241,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +#define NDF_ST_EXE_IDLE		BIT_ULL(15)	/* program done, FIFO empty */
 +
 +#define NDF_DMA_EN		BIT_ULL(63)
++#define NDF_DMA_RW		BIT_ULL(62)	/* from memory to the flash */
 +#define NDF_DMA_SIZE		GENMASK_ULL(55, 36)	/* in 8 byte words, - 1 */
 +#define NDF_DMA_ADR		GENMASK_ULL(35, 0)
 +
@@ -250,6 +251,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +#define NDF_OP_CHIP		3
 +#define NDF_OP_CLE		4
 +#define NDF_OP_ALE		5
++#define NDF_OP_WR		8
 +#define NDF_OP_RD		9
 +#define NDF_OP_BUS		15
 +
@@ -291,7 +293,13 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	unsigned int nwords;
 +	unsigned int dma_at;	/* start the DMA before this word */
 +	unsigned int dma_len;
++	bool dma_write;		/* the DMA moves data to the flash */
++	bool changes;		/* programs or erases: must finish */
 +};
++
++static bool writes;
++module_param(writes, bool, 0644);
++MODULE_PARM_DESC(writes, "allow programming and erasing the flash (default: no)");
 +
 +/*
 + * ONFI timing mode 0, the slowest one, in clocks of the controller. It is
@@ -429,6 +437,21 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	prog->dma_at = prog->nwords;
 +}
 +
++/*
++ * The data of a page program, as cvmx_nand_page_write() sends it: one WR
++ * with tWP and tWH, right after the address cycles; the DMA engine reads it
++ * from memory.
++ */
++static void octeon_ndf_push_write(struct octeon_ndf_prog *prog,
++				  unsigned int len)
++{
++	prog->dma_len = len;
++	prog->dma_write = true;
++	prog->dma_at = prog->nwords;
++	octeon_ndf_push(prog, NDF_OP_WR | (u64)len << 4 |
++			NDF_TIM_WP << 24 | NDF_TIM_WH << 27);
++}
++
 +static void octeon_ndf_fail(struct octeon_ndf *ndf, const char *what)
 +{
 +	dev_err(ndf->dev,
@@ -484,6 +507,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	for (i = 0; i < prog->nwords; i++) {
 +		if (prog->dma_len && i == prog->dma_at)
 +			cvmx_write_csr(CVMX_MIO_NDF_DMA_CFG, NDF_DMA_EN |
++				(prog->dma_write ? NDF_DMA_RW : 0) |
 +				FIELD_PREP(NDF_DMA_SIZE, prog->dma_len / 8 - 1) |
 +				FIELD_PREP(NDF_DMA_ADR, ndf->buf_dma));
 +		cvmx_write_csr(NDF_CMD, prog->word[i]);
@@ -494,13 +518,28 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +		ret = octeon_ndf_wait(CVMX_MIO_NDF_DMA_CFG, NDF_DMA_EN, false,
 +				      NDF_TIMEOUT_US, &val);
 +		if (ret) {
-+			octeon_ndf_fail(ndf, "read timed out");
++			octeon_ndf_fail(ndf, prog->dma_write ? "write timed out" :
++					"read timed out");
 +			return ret;
 +		}
 +		if (FIELD_GET(NDF_DMA_ADR, val) - ndf->buf_dma < prog->dma_len) {
-+			octeon_ndf_fail(ndf, "short read");
++			octeon_ndf_fail(ndf, prog->dma_write ? "short write" :
++					"short read");
 +			return -EIO;
 +		}
++	}
++
++	/*
++	 * A program or an erase has to finish: the chip is busy until it
++	 * has, and the status the NAND core reads next only means something
++	 * then.
++	 */
++	if (prog->changes) {
++		ret = octeon_ndf_wait(NDF_ST_REG, NDF_ST_EXE_IDLE, true,
++				      NDF_TIMEOUT_US, &val);
++		if (ret)
++			octeon_ndf_fail(ndf, "program or erase timed out");
++		return ret;
 +	}
 +
 +	/*
@@ -520,7 +559,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	return 0;
 +}
 +
-+/* Only commands that leave the flash as it is */
++/* Commands that leave the flash as it is */
 +static bool octeon_ndf_opcode_ok(u8 opcode)
 +{
 +	switch (opcode) {
@@ -537,17 +576,43 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	return false;
 +}
 +
++/* Commands that program or erase: only with the parameter "writes" */
++static bool octeon_ndf_opcode_changes(u8 opcode)
++{
++	switch (opcode) {
++	case NAND_CMD_SEQIN:
++	case NAND_CMD_PAGEPROG:
++	case NAND_CMD_ERASE1:
++	case NAND_CMD_ERASE2:
++		return true;
++	}
++	return false;
++}
++
++static u8 octeon_ndf_opcode_at(const struct nand_operation *op, unsigned int i)
++{
++	if (i >= op->ninstrs || op->instrs[i].type != NAND_OP_CMD_INSTR)
++		return NAND_CMD_NONE;
++	return op->instrs[i].ctx.cmd.opcode;
++}
++
 +static int octeon_ndf_check_op(const struct nand_operation *op)
 +{
-+	unsigned int i;
++	unsigned int i, data = 0;
 +
 +	for (i = 0; i < op->ninstrs; i++) {
 +		const struct nand_op_instr *instr = &op->instrs[i];
++		u8 opcode;
 +
 +		switch (instr->type) {
 +		case NAND_OP_CMD_INSTR:
-+			if (!octeon_ndf_opcode_ok(instr->ctx.cmd.opcode))
++			opcode = instr->ctx.cmd.opcode;
++			if (octeon_ndf_opcode_changes(opcode)) {
++				if (!READ_ONCE(writes))
++					return -EROFS;
++			} else if (!octeon_ndf_opcode_ok(opcode)) {
 +				return -ENOTSUPP;
++			}
 +			break;
 +		case NAND_OP_ADDR_INSTR:
 +			if (!instr->ctx.addr.naddrs ||
@@ -556,14 +621,28 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +			break;
 +		case NAND_OP_DATA_IN_INSTR:
 +			/* one read, at the end of the program */
-+			if (i != op->ninstrs - 1 || !instr->ctx.data.len ||
++			if (data++ || i != op->ninstrs - 1 ||
++			    !instr->ctx.data.len ||
++			    instr->ctx.data.len > NDF_BUF_SIZE)
++				return -ENOTSUPP;
++			break;
++		case NAND_OP_DATA_OUT_INSTR:
++			/*
++			 * Only the data of a page program, as Cavium's code
++			 * sends it: SEQIN and its address cycles, the data in
++			 * whole 64 bit words, PAGEPROG.
++			 */
++			if (data++ || i < 2 ||
++			    octeon_ndf_opcode_at(op, 0) != NAND_CMD_SEQIN ||
++			    op->instrs[i - 1].type != NAND_OP_ADDR_INSTR ||
++			    octeon_ndf_opcode_at(op, i + 1) != NAND_CMD_PAGEPROG ||
++			    !instr->ctx.data.len || instr->ctx.data.len % 8 ||
 +			    instr->ctx.data.len > NDF_BUF_SIZE)
 +				return -ENOTSUPP;
 +			break;
 +		case NAND_OP_WAITRDY_INSTR:
 +			break;
 +		default:
-+			/* NAND_OP_DATA_OUT_INSTR: this driver does not write */
 +			return -ENOTSUPP;
 +		}
 +	}
@@ -586,6 +665,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +		switch (instr->type) {
 +		case NAND_OP_CMD_INSTR:
 +			octeon_ndf_push_cle(&prog, instr->ctx.cmd.opcode);
++			if (octeon_ndf_opcode_changes(instr->ctx.cmd.opcode))
++				prog.changes = true;
 +			waited = false;
 +			break;
 +		case NAND_OP_ADDR_INSTR:
@@ -603,6 +684,11 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +				octeon_ndf_push_wait_ready(&prog);
 +			octeon_ndf_push_read(&prog, instr->ctx.data.len);
 +			data = instr;
++			break;
++		case NAND_OP_DATA_OUT_INSTR:
++			memcpy(ndf->buf, instr->ctx.data.buf.out,
++			       instr->ctx.data.len);
++			octeon_ndf_push_write(&prog, instr->ctx.data.len);
 +			break;
 +		default:
 +			return -ENOTSUPP;
@@ -640,6 +726,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	chip->ecc.algo = NAND_ECC_ALGO_HAMMING;
 +	/* page and spare area in one program: the chip is not kept enabled */
 +	chip->ecc.read_page_raw = nand_monolithic_read_page_raw;
++	chip->ecc.write_page_raw = nand_monolithic_write_page_raw;
 +	return 0;
 +}
 +
@@ -745,10 +832,9 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +
 +	/*
 +	 * A partial read would fetch the ECC bytes with a second program;
-+	 * always read whole pages. And nothing may write.
++	 * always read whole pages.
 +	 */
 +	chip->options &= ~NAND_SUBPAGE_READ;
-+	mtd->flags &= ~MTD_WRITEABLE;
 +
 +	ret = mtd_device_register(mtd, NULL, 0);
 +	if (ret)
@@ -787,5 +873,5 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +};
 +module_platform_driver(octeon_ndf_driver);
 +
-+MODULE_DESCRIPTION("Read-only NAND flash controller driver for Cavium OCTEON CN52XX");
++MODULE_DESCRIPTION("NAND flash controller driver for Cavium OCTEON CN52XX");
 +MODULE_LICENSE("GPL");
