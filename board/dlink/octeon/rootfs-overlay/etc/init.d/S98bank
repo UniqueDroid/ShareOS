@@ -1,0 +1,12 @@
+#!/bin/sh
+#
+# DNS-1200-05: confirm the start of this bank once network and web interface
+# are up (shareos-bank). Until then – and if they never come up – the next
+# start goes back to the bank that ran before the last installation or
+# update (U-Boot's trial start, see shareos-bank).
+#
+case "$1" in
+	start)
+		start-stop-daemon -S -q -b -x /usr/sbin/shareos-bank -- wait-confirm
+		;;
+esac
