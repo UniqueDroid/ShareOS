@@ -266,7 +266,9 @@ that starts next). A second `switch` before the restart changes nothing.
 `tests/test-octeon-bank.sh` checks it with a file as `imagecfg`, with
 busybox' tools when the host has busybox (as on the box). Tried on a box:
 the installation through D-Link's web interface, the confirmation
-(`212.0` → `102.0`) and the restart into ShareOS.
+(`212.0` → `102.0`), the restart into ShareOS, `switch` back to D-Link
+(`102.0` → `012.0`, a second `switch` changes nothing) and D-Link starting
+and confirming bank 2 again.
 
 **D-Link's firmware files** for the box (all versions) are on D-Link's server:
 <https://ftp.dlink.ru/pub/NAS/>.

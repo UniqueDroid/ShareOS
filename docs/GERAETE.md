@@ -276,8 +276,9 @@ laufende Image und das, das als Nächstes startet). Ein zweites `switch` vor dem
 Neustart ändert nichts. `tests/test-octeon-bank.sh` prüft es mit einer Datei
 als `imagecfg`, mit den busybox-Werkzeugen, wenn der Host busybox hat (wie auf
 der Box). Auf einer Box ausprobiert: die Installation über D-Links
-Weboberfläche, die Bestätigung (`212.0` → `102.0`) und der Neustart in
-ShareOS.
+Weboberfläche, die Bestätigung (`212.0` → `102.0`), der Neustart in
+ShareOS, `switch` zurück zu D-Link (`102.0` → `012.0`, ein zweites `switch`
+ändert nichts) und D-Link, das Bank 2 wieder startet und bestätigt.
 
 **D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
 Server: <https://ftp.dlink.ru/pub/NAS/>.
