@@ -128,7 +128,8 @@ jobs:
       fail-fast: false
       matrix:
         # dns320l: the Kirkwood boxes, published with a release (artifact
-        #   "shareos-…", the only ones the job "release" takes).
+        #   "shareos-…", the only ones the job "release" takes); a model of
+        #   them that is being added goes to "devtest-dns320l" instead.
         # octeon: the Cavium OCTEON boxes (DNS-1200-05) that are being added –
         #   devtest images, kept as the artifact "devtest-octeon", never released.
         include:
@@ -189,7 +190,18 @@ jobs:
           mkdir -p artifacts
           cp output/${{ matrix.board }}/images/ShareOS-*.bin* output/${{ matrix.board }}/images/ShareOS-*.sha1 output/${{ matrix.board }}/images/ShareOS-*.sysupgrade.tar* artifacts/
           if [ -d output/sysapps/sapp ]; then cp output/sysapps/sapp/*.sapp output/sysapps/sapp/*.sapp.sha256 artifacts/; fi
-          ls -l artifacts
+          # a model that is being added (status "devtest" in post-image.sh):
+          # its files go to their own artifact, never into a release
+          mkdir -p artifacts-devtest
+          find artifacts -maxdepth 1 -name '*-devtest.*' -exec mv -t artifacts-devtest/ {} +
+          ls -l artifacts artifacts-devtest
+
+      - name: Upload devtest images of a model being added
+        if: matrix.board == 'dns320l' && hashFiles('artifacts-devtest/*') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: devtest-dns320l
+          path: artifacts-devtest/
 
       # a platform that is being added: an ELF file for the box's U-Boot and
       # the same in a uImage wrapper, all named …-devtest (post-image.sh)
