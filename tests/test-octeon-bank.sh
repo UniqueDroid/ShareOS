@@ -73,6 +73,12 @@ cat > "$F/umount" <<'S'
 rm -f "$1"/*
 S
 chmod 755 "$F"/*
+# the box runs busybox: its tr differs from GNU's (tr -c with a class), so
+# the script runs with busybox' tools when the host has busybox
+if command -v busybox >/dev/null; then
+	for c in tr cut sed; do ln -s "$(command -v busybox)" "$F/$c"; done
+	echo "(with busybox' tr, cut and sed)"
+fi
 export SHAREOS_ROOT=$R LOG=$W/log PATH="$F:$PATH" JFFS=$W/jffs
 # a bank: <n> <uImage name>, or <n> "" for no kernel; app with a squashfs
 mkbank() {
@@ -125,8 +131,12 @@ mkbank 2 "Linux-2.6.32.13-Cavium" 5 7
 check "status: the other bank holds D-Link" "run status | js \"d['running_image']==0 and d['other_bank']=='dlink'\""
 check "switch: bank 2 starts next (10 -> 01), only the state bytes" "run switch 2>/dev/null && [ \"\$(cfg)\" = 012.0 ] && cmp -s <(tail -c +3 $W/blk) <(head -c 3005 $R/dev/mtd1 | tail -c +3)"
 check "the kernel partition was mounted read-only" "grep -q '^mount -t jffs2 -o ro $R/dev/mtdblock5 ' $W/log"
+check "status after the switch: image 0 still runs, image 1 starts next" "run status | js \"d['imagecfg']=='012.0' and d['running_image']==0 and d['next_image']==1 and d['other_bank']=='dlink'\""
+: > "$W/log"
+check "switch again before the restart: nothing written, bank 2 stays" "run switch | grep -q 'starts from the next start on already' && [ \"\$(cfg)\" = 012.0 ] && ! grep -q flash_erase $W/log"
 mkcfg 10; mkbank 2 "ShareOS 0.0-20261205-abc" 5 7
 check "status: the other bank holds an older ShareOS" "run status | js \"d['other_bank']=='shareos'\""
+check "switch to an older ShareOS names it" "run switch 2>&1 | grep -q 'bank 2 (shareos) starts'"
 mkcfg 10; mkbank 2 "" 5 7
 check "other bank without a kernel: not switched" "! run switch 2>/dev/null && [ \"\$(cfg)\" = 102.0 ] && ! grep -q flash_erase $W/log"
 mkcfg 10; mkbank 2 "Linux" 5 7; printf 'xxxx' > "$R/dev/mtd7"

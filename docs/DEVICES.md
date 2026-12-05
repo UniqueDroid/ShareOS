@@ -261,8 +261,12 @@ by the initramfs) and changes only the two state bytes of the one block; the
 flash driver may write just for that moment; it writes only into a block that reads back erased (`flash_erase` reports success even when the driver refused). `shareos-bank switch` lets the other bank start from the next start on – back
 to D-Link, or to the previous ShareOS – but only when that bank has a kernel
 in its JFFS2 and a squashfs in its `app` partition (`shareos-bank status`
-names what it holds: `dlink` or `shareos`). `tests/test-octeon-bank.sh`
-checks it with a file as `imagecfg`. Not yet tried on a box.
+names what it holds: `dlink` or `shareos`, the image that runs and the one
+that starts next). A second `switch` before the restart changes nothing.
+`tests/test-octeon-bank.sh` checks it with a file as `imagecfg`, with
+busybox' tools when the host has busybox (as on the box). Tried on a box:
+the installation through D-Link's web interface, the confirmation
+(`212.0` → `102.0`) and the restart into ShareOS.
 
 **D-Link's firmware files** for the box (all versions) are on D-Link's server:
 <https://ftp.dlink.ru/pub/NAS/>.

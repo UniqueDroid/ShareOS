@@ -2,7 +2,8 @@
 #
 # shareos-bank – the two banks of the D-Link DNS-1200-05 (which one starts)
 #
-#   shareos-bank status     imagecfg, the running bank, what is in the other one
+#   shareos-bank status     imagecfg, the running image, the one that starts
+#                           next, what is in the other bank
 #   shareos-bank confirm    the running ShareOS bank keeps starting (after the
 #                           trial start of an installation or update)
 #   shareos-bank switch     start the other bank from the next start on (back to
@@ -53,20 +54,28 @@ imagecfg() {
 	dd if="$d" bs=8 count=1 2>/dev/null | tr -c '0-9.' '\n' | head -n 1
 }
 
-# the image that runs: the one in a trial start (2 or 3), else the one with 1
-running_image() {
-	s=$1; a=$(printf %s "$s" | cut -c1); b=$(printf %s "$s" | cut -c2)
-	case "$a$b" in
-		[23][01]) echo 0 ;;
-		[01][23]) echo 1 ;;
-		10) echo 0 ;;
-		01) echo 1 ;;
+# the image a state pair starts: the one in a trial start (2 or 3), else the
+# one with 1
+state_image() {
+	case "$(printf %s "$1" | cut -c1-2)" in
+		[23][01]|10) echo 0 ;;
+		[01][23]|01) echo 1 ;;
 		*) return 1 ;;
 	esac
 }
 
 # the bank the initramfs took the system from (app1 or app2)
 system_bank() { cat "$R/overlay/shareos-bank" 2>/dev/null; }
+
+# the image that runs: the one whose system the initramfs took (imagecfg
+# already names the next start after a switch), else from the states
+running_image() {
+	case "$(system_bank)" in
+		app1) echo 0 ;;
+		app2) echo 1 ;;
+		*) state_image "$1" ;;
+	esac
+}
 
 # write the first two bytes of imagecfg
 write_states() {
@@ -99,9 +108,11 @@ bank_content() {
 	mkdir -p "$m"
 	mount -t jffs2 -o ro "$(echo "$k" | sed 's|/mtd\([0-9]*\)$|/mtdblock\1|')" "$m" 2>/dev/null || { rmdir "$m"; return 0; }
 	name=
-	# the name in the uImage header (32 bytes at 32): ShareOS's start with "ShareOS"
+	# the name in the uImage header (32 bytes at 32, padded with NULs):
+	# ShareOS's start with "ShareOS" (busybox' tr -c with a class like
+	# [:print:] keeps almost nothing – only NULs are replaced)
 	[ -s "$m/uImage" ] && [ -s "$m/uRamdisk" ] && \
-		name=$(dd if="$m/uImage" bs=32 skip=1 count=1 2>/dev/null | tr -c '[:print:]' ' ')
+		name=$(dd if="$m/uImage" bs=32 skip=1 count=1 2>/dev/null | tr '\000' ' ')
 	umount "$m"; rmdir "$m"
 	case "$name" in
 		'') ;;
@@ -118,16 +129,17 @@ cmd_status() {
 	case "$s" in [23]*|?[23]*) trial=true ;; esac
 	other=
 	[ -n "$img" ] && other=$(bank_content $((1 - img)))
-	printf '{"imagecfg":"%s","running_image":%s,"system_bank":"%s","trial":%s,"other_bank":"%s","writes":"%s"}\n' \
-		"$s" "${img:-null}" "$sys" "$trial" "$other" "$(cat "$PARAM" 2>/dev/null)"
+	next=$(state_image "$s") || next=
+	printf '{"imagecfg":"%s","running_image":%s,"next_image":%s,"system_bank":"%s","trial":%s,"other_bank":"%s","writes":"%s"}\n' \
+		"$s" "${img:-null}" "${next:-null}" "$sys" "$trial" "$other" "$(cat "$PARAM" 2>/dev/null)"
 }
 
 cmd_confirm() {
 	s=$(imagecfg) || die "imagecfg cannot be read"
-	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
+	img=$(state_image "$s") || die "unknown state in imagecfg: $s"
 	sys=$(system_bank)
 	# image 0 runs the system of app1, image 1 that of app2
-	[ "$sys" = "app$((img + 1))" ] || die "image $img runs, but the system came from ${sys:-?}: not confirmed"
+	[ "$sys" = "app$((img + 1))" ] || die "image $img starts, but the system came from ${sys:-?}: not confirmed"
 	if [ "$img" = 0 ]; then new=10; else new=01; fi
 	if [ "$(printf %s "$s" | cut -c1-2)" = "$new" ]; then
 		echo "already confirmed ($s)"
@@ -141,9 +153,14 @@ cmd_switch() {
 	s=$(imagecfg) || die "imagecfg cannot be read"
 	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
 	o=$((1 - img))
+	if [ "$o" = 0 ]; then new=10; else new=01; fi
+	# switched before (no restart since): the other bank starts already
+	if [ "$(printf %s "$s" | cut -c1-2)" = "$new" ]; then
+		echo "bank $((o + 1)) starts from the next start on already ($s)"
+		return 0
+	fi
 	what=$(bank_content $o)
 	[ -n "$what" ] || die "bank $((o + 1)) has no kernel or no system: not switched"
-	if [ "$o" = 0 ]; then new=10; else new=01; fi
 	write_states "$new"
 	say "bank $((o + 1)) ($what) starts from the next start on (imagecfg $s -> $(imagecfg))"
 }

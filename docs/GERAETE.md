@@ -271,9 +271,13 @@ der das System kam (`/overlay/shareos-bank`, vom Initramfs geschrieben), und
 für diesen Moment schreiben. `shareos-bank switch` lässt ab dem nächsten Start die andere Bank starten –
 zurück zu D-Link oder zum vorherigen ShareOS –, aber nur, wenn diese Bank einen
 Kernel in ihrem JFFS2 und ein squashfs in ihrer `app`-Partition hat
-(`shareos-bank status` nennt, was darin liegt: `dlink` oder `shareos`).
-`tests/test-octeon-bank.sh` prüft es mit einer Datei als `imagecfg`. Auf einer
-Box noch nicht ausprobiert.
+(`shareos-bank status` nennt, was darin liegt: `dlink` oder `shareos`, das
+laufende Image und das, das als Nächstes startet). Ein zweites `switch` vor dem
+Neustart ändert nichts. `tests/test-octeon-bank.sh` prüft es mit einer Datei
+als `imagecfg`, mit den busybox-Werkzeugen, wenn der Host busybox hat (wie auf
+der Box). Auf einer Box ausprobiert: die Installation über D-Links
+Weboberfläche, die Bestätigung (`212.0` → `102.0`) und der Neustart in
+ShareOS.
 
 **D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
 Server: <https://ftp.dlink.ru/pub/NAS/>.
