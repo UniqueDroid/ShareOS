@@ -76,6 +76,10 @@ write_states() {
 	[ "$(wc -c < "$TMP.new")" -eq $BLOCK ] || die "imagecfg: wrong size"
 	echo Y > "$PARAM"
 	flash_erase "$d" 0 1 >/dev/null 2>&1 || die "erasing imagecfg failed"
+	# flash_erase reports success even when the driver refused (seen on
+	# the box): write only into a block that really is erased
+	nanddump -l $BLOCK -f "$TMP" "$d" >/dev/null 2>&1 || die "reading imagecfg failed"
+	[ "$(tr -d '\377' < "$TMP" | wc -c)" -eq 0 ] || die "imagecfg was not erased: nothing written"
 	nandwrite -p "$d" "$TMP.new" >/dev/null 2>&1 || die "writing imagecfg failed"
 	echo N > "$PARAM"
 	[ "$(imagecfg | cut -c1-2)" = "$1" ] || die "imagecfg reads back as $(imagecfg)"

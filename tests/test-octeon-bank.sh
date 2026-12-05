@@ -46,6 +46,8 @@ cat > "$F/flash_erase" <<'S'
 #!/bin/sh
 echo "flash_erase $* writes=$(cat $SHAREOS_ROOT/sys/module/octeon_ndf/parameters/writes)" >> "$LOG"
 [ -f "$LOG.failerase" ] && exit 1
+# as on the box: refused by the driver, but exit code 0
+[ -f "$LOG.silenterase" ] && exit 0
 head -c 131072 /dev/zero | tr '\0' '\377' | dd of="$1" conv=notrunc 2>/dev/null
 S
 cat > "$F/nandwrite" <<'S'
@@ -67,7 +69,7 @@ mkcfg 21; echo app1 > "$R/overlay/shareos-bank"
 check "trial start of bank 1 (21): image 0 runs" "run status | js \"d['running_image']==0 and d['trial']\""
 check "confirm: imagecfg 21 -> 10" "run confirm 2>/dev/null && [ \"\$(cfg)\" = 102.0 ]"
 check "only the two state bytes changed, the rest of the block is there" "cmp -s <(tail -c +3 $W/blk) <(head -c 3005 $R/dev/mtd1 | tail -c +3) && [ \"\$(tail -c +131073 $R/dev/mtd1 | tr -d '\\377' | wc -c)\" = 0 ]"
-check "one block read, erased and written" "grep -c . $W/log | grep -qx 3 && grep -q '^nanddump -l 131072 -f ' $W/log && grep -q '^flash_erase $R/dev/mtd1 0 1 ' $W/log && grep -q '^nandwrite -p $R/dev/mtd1 ' $W/log"
+check "one block read, erased, checked and written" "grep -c . $W/log | grep -qx 4 && grep -q '^nanddump -l 131072 -f ' $W/log && grep -q '^flash_erase $R/dev/mtd1 0 1 ' $W/log && grep -q '^nandwrite -p $R/dev/mtd1 ' $W/log"
 check "\"writes\" set only for erase and write, cleared afterwards" "grep -q '^nanddump .* writes=N\$' $W/log && grep -q '^flash_erase .* writes=Y\$' $W/log && grep -q '^nandwrite .* writes=Y\$' $W/log && [ \"\$(cat $R/sys/module/octeon_ndf/parameters/writes)\" = N ]"
 : > "$W/log"
 check "confirmed again: nothing written" "run confirm >/dev/null && ! grep -q flash_erase $W/log && [ \"\$(cfg)\" = 102.0 ]"
@@ -84,6 +86,10 @@ check "unknown state: not confirmed" "! run confirm 2>/dev/null && ! grep -q fla
 mkcfg 21; echo app1 > "$R/overlay/shareos-bank"; touch "$W/log.failerase"
 check "erase fails: error, \"writes\" cleared again" "! run confirm 2>/dev/null && [ \"\$(cat $R/sys/module/octeon_ndf/parameters/writes)\" = N ]"
 rm -f "$W/log.failerase"
+
+mkcfg 21; echo app1 > "$R/overlay/shareos-bank"; touch "$W/log.silenterase"
+check "erase refused but reported as success: nothing written, imagecfg as before" "! run confirm 2>/dev/null && ! grep -q nandwrite $W/log && [ \"\$(cfg)\" = 212.0 ] && [ \"\$(cat $R/sys/module/octeon_ndf/parameters/writes)\" = N ]"
+rm -f "$W/log.silenterase"
 
 mkcfg 21; rm "$R/sys/module/octeon_ndf/parameters/writes"
 check "driver without the parameter: refused, nothing erased" "! run confirm 2>/dev/null && ! grep -q flash_erase $W/log"
