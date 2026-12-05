@@ -277,11 +277,17 @@ Adresse jedes LAN-Ports auf dem Display aktuell.
 Mainline-Linux keinen Treiber hat. ShareOS bringt einen eigenen mit
 (`octeon_ndf`, Kernel-Patch 0002): Er übersetzt die NAND-Operationen des
 Kernels in die Programme dieses Controllers, mit den Befehlswörtern und
-Zeiten aus Caviums SDK (`tests/test-octeon-ndf.sh` vergleicht sie). **Er kann
-nur lesen** – jeden Befehl, der programmieren oder löschen würde, weist er ab,
-und alle Partitionen sind schreibgeschützt. Auf der Box liest er den Flash Byte
-für Byte wie D-Links Kernel (vier Partitionen mit einer Sicherung verglichen,
-keine ECC-Fehler).
+Zeiten aus Caviums SDK (`tests/test-octeon-ndf.sh` vergleicht sie). Auf der Box
+liest er den Flash Byte für Byte wie D-Links Kernel (vier Partitionen mit einer
+Sicherung verglichen, keine ECC-Fehler). **Programmieren und löschen kann er
+nur, solange sein Parameter `writes` gesetzt ist**
+(`/sys/module/octeon_ndf/parameters/writes`, bei jedem Start aus): Seite
+programmieren und Block löschen folgen Caviums `cvmx_nand_page_write()` und
+`cvmx_nand_block_erase()`, Seite und Ersatzbereich in einem Programm. Noch setzt
+ihn nichts in ShareOS; er ist die Grundlage für das Bestätigen eines Starts, die
+Einstellungen und das Update einer Bank. Bootloader (`u-boot`), D-Links
+Einstellungen (`cfg1`) und seine Protokolle (`other`) sind in jedem Fall
+schreibgeschützte Partitionen.
 
 Die neun Partitionen sind die von D-Link, in D-Links Reihenfolge (`mtd0` bis
 `mtd8`): `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`,

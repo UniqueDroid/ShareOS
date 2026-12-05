@@ -67,11 +67,13 @@ CONFIG_OVERLAY_FS=y
 CONFIG_ISO9660_FS=m
 CONFIG_UDF_FS=m
 # /proc/mtd exists (the scripts read it). The NAND flash on the OCTEON boot
-# bus has no driver in mainline; patch 0002 adds ShareOS's own, which can only
-# read (checked against a backup of the box). Built in: the initramfs mounts
-# the system from it (mtdblock, read-only); the partitions come from the
-# device tree. JFFS2 to read D-Link's settings partition (never mounted for
-# writing – the driver could not write either).
+# bus has no driver in mainline; patch 0002 adds ShareOS's own (reading
+# checked against a backup of the box). It programs and erases only while
+# its parameter "writes" is set (/sys/module/octeon_ndf/parameters/writes);
+# u-boot, cfg1 and other are read-only partitions in the device tree. Built
+# in: the initramfs mounts the system from it (mtdblock, read-only); the
+# partitions come from the device tree. JFFS2 for D-Link's settings partition
+# (only ever mounted read-only).
 CONFIG_MTD=y
 CONFIG_MTD_OF_PARTS=y
 CONFIG_MTD_RAW_NAND=y

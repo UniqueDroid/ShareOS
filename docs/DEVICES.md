@@ -270,10 +270,15 @@ display current.
 mainline Linux has no driver for. ShareOS brings its own
 (`octeon_ndf`, kernel patch 0002): it turns the kernel's NAND operations into
 the programs of that controller, with the command words and timings of Cavium's
-SDK (`tests/test-octeon-ndf.sh` compares them). **It can only read** – it
-refuses every command that would program or erase, and all partitions are
-read-only. On the box it reads the flash byte for byte like D-Link's kernel
-(four partitions compared with a backup, no ECC errors).
+SDK (`tests/test-octeon-ndf.sh` compares them). On the box it reads the flash
+byte for byte like D-Link's kernel (four partitions compared with a backup, no
+ECC errors). **It programs and erases only while its parameter `writes` is
+set** (`/sys/module/octeon_ndf/parameters/writes`, off at every start): page
+program and block erase follow Cavium's `cvmx_nand_page_write()` and
+`cvmx_nand_block_erase()`, page and spare area in one program. Nothing in
+ShareOS sets it yet; it is the base for confirming a start, keeping the
+settings and updating a bank. The bootloader (`u-boot`), D-Link's settings
+(`cfg1`) and its logs (`other`) are read-only partitions in any case.
 
 The nine partitions are D-Link's, in D-Link's order (`mtd0` to `mtd8`):
 `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`, `kernel2-initrd2`,
