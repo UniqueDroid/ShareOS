@@ -18,10 +18,13 @@ PAGE and a page read the driver writes the same words as that code
 
 It reads, and it programs and erases only when the module parameter
 "writes" is set (off by default; ShareOS sets it for the moment it updates
-a bank, confirms a start or keeps its settings): until then a program that
-would change the flash is refused. A page is programmed and a block erased
-with the commands and in the order of cvmx_nand_page_write() and
-cvmx_nand_block_erase(); page and spare area go in one program. The
+a bank or confirms a start): until then a program that would change the
+flash is refused. The one exception is the range the device tree names in
+"shareos,always-writable" – ShareOS keeps its settings there (cfg2, a
+JFFS2 file system that writes whenever a setting changes). A page is
+programmed and a block erased with the commands and in the order of
+cvmx_nand_page_write() and cvmx_nand_block_erase(); page and spare area go
+in one program. The
 bootloader, D-Link's settings (cfg1) and its logs (other) stay read-only
 partitions in the device tree. ECC is the kernel's software Hamming code,
 as in the vendor's kernel (NAND_ECC_SOFT there).
@@ -33,14 +36,15 @@ Only built into ShareOS's kernel for its OCTEON boxes
 (board/dlink/octeon, BR2_GLOBAL_PATCH_DIR of shareos_octeon_defconfig).
 --- a/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
 +++ b/arch/mips/boot/dts/cavium-octeon/octeon_3xxx.dts
-@@ -338,6 +338,68 @@
+@@ -338,6 +338,71 @@
  			interrupts = <1 16>;
  		};
  
 +		/*
 +		 * ShareOS: the NAND flash of the D-Link DNS-1200-05 with the
 +		 * partitions of D-Link's firmware (two banks). Never written:
-+		 * the bootloader, D-Link's settings (cfg1) and its logs.
++		 * the bootloader, D-Link's settings (cfg1) and its logs. cfg2,
++		 * empty under D-Link's firmware, holds ShareOS' settings.
 +		 */
 +		nand-controller@1070001000000 {
 +			compatible = "cavium,octeon-5200-nand";
@@ -50,6 +54,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +
 +			nand@0 {
 +				reg = <0>;
++				/* ShareOS' settings (JFFS2): written at any time */
++				shareos,always-writable = <0x9700000 0x0a00000>;
 +
 +				partitions {
 +					compatible = "fixed-partitions";
@@ -126,7 +132,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  	alias_prop = fdt_getprop(initial_boot_params, aliases,
 --- a/drivers/mtd/nand/raw/Kconfig
 +++ b/drivers/mtd/nand/raw/Kconfig
-@@ -364,6 +364,15 @@
+@@ -364,6 +364,16 @@
  	  connected to GPIO pins, and commands and data are communicated
  	  via a memory mapped interface.
  
@@ -137,7 +143,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	help
 +	  This enables the NAND flash on the boot bus of the Cavium OCTEON
 +	  Plus CN52XX, as on the D-Link DNS-1200-05. It programs and erases
-+	  only after its module parameter "writes" has been set.
++	  only after its module parameter "writes" has been set, or inside
++	  the range "shareos,always-writable" of the device tree.
 +
  config MTD_NAND_PLATFORM
  	tristate "Generic NAND controller"
@@ -154,7 +161,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,720 @@
+@@ -0,0 +1,758 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Driver for the NAND flash controller ("NDF") on the boot bus of the Cavium
@@ -168,7 +175,9 @@ Only built into ShareOS's kernel for its OCTEON boxes
 + * way.
 + *
 + * It changes the flash only while the module parameter "writes" is set:
-+ * until then a program with a command that programs or erases is refused.
++ * until then a program with a command that programs or erases is refused,
++ * unless its page lies in the range "shareos,always-writable" of the
++ * device tree (ShareOS' settings).
 + * Programs with any other command than those listed below are always
 + * refused.
 + *
@@ -286,6 +295,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	void *buf;
 +	dma_addr_t buf_dma;
 +	bool idle_warned;
++	/* pages that may be changed without "writes" (rw_first <= page < rw_end) */
++	u32 rw_first, rw_end;
 +};
 +
 +struct octeon_ndf_prog {
@@ -596,9 +607,21 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	return op->instrs[i].ctx.cmd.opcode;
 +}
 +
-+static int octeon_ndf_check_op(const struct nand_operation *op)
++/* the page of the last three address cycles (row address) */
++static u32 octeon_ndf_row(const struct nand_op_instr *instr)
++{
++	const u8 *a = instr->ctx.addr.addrs;
++	unsigned int n = instr->ctx.addr.naddrs;
++
++	return a[n - 3] | a[n - 2] << 8 | a[n - 1] << 16;
++}
++
++static int octeon_ndf_check_op(struct octeon_ndf *ndf,
++			       const struct nand_operation *op)
 +{
 +	unsigned int i, data = 0;
++	bool gated = false, placed = false;
++	u32 row;
 +
 +	for (i = 0; i < op->ninstrs; i++) {
 +		const struct nand_op_instr *instr = &op->instrs[i];
@@ -608,8 +631,9 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +		case NAND_OP_CMD_INSTR:
 +			opcode = instr->ctx.cmd.opcode;
 +			if (octeon_ndf_opcode_changes(opcode)) {
++				/* without "writes": only inside rw_first..rw_end */
 +				if (!READ_ONCE(writes))
-+					return -EROFS;
++					gated = true;
 +			} else if (!octeon_ndf_opcode_ok(opcode)) {
 +				return -ENOTSUPP;
 +			}
@@ -618,6 +642,13 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +			if (!instr->ctx.addr.naddrs ||
 +			    instr->ctx.addr.naddrs > 8)
 +				return -ENOTSUPP;
++			/* the page of an erase (3 cycles) or a program (5) */
++			if (gated && !placed && instr->ctx.addr.naddrs >= 3) {
++				row = octeon_ndf_row(instr);
++				if (row < ndf->rw_first || row >= ndf->rw_end)
++					return -EROFS;
++				placed = true;
++			}
 +			break;
 +		case NAND_OP_DATA_IN_INSTR:
 +			/* one read, at the end of the program */
@@ -646,6 +677,9 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +			return -ENOTSUPP;
 +		}
 +	}
++	/* a change without "writes" and without a page in the range */
++	if (gated && !placed)
++		return -EROFS;
 +	return 0;
 +}
 +
@@ -708,7 +742,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	struct octeon_ndf *ndf = nand_get_controller_data(chip);
 +	int ret;
 +
-+	ret = octeon_ndf_check_op(op);
++	ret = octeon_ndf_check_op(ndf, op);
 +	if (ret || check_only)
 +		return ret;
 +	return octeon_ndf_exec(ndf, op);
@@ -768,7 +802,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	struct octeon_ndf *ndf;
 +	struct nand_chip *chip;
 +	struct mtd_info *mtd;
-+	u32 first = 0;
++	u32 first = 0, rw[2];
 +	int i, cs, ret;
 +
 +	/* the controller came with pass 2 of the CN52XX */
@@ -835,6 +869,17 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	 * always read whole pages.
 +	 */
 +	chip->options &= ~NAND_SUBPAGE_READ;
++
++	/* the range that is written without "writes", in whole blocks */
++	if (ndf->np && !of_property_read_u32_array(ndf->np,
++			"shareos,always-writable", rw, 2) &&
++	    !(rw[0] % mtd->erasesize) && !(rw[1] % mtd->erasesize) &&
++	    rw[1] && (u64)rw[0] + rw[1] <= mtd->size) {
++		ndf->rw_first = rw[0] >> chip->page_shift;
++		ndf->rw_end = ndf->rw_first + (rw[1] >> chip->page_shift);
++		dev_info(dev, "writable without the parameter: 0x%x-0x%x\n",
++			 rw[0], rw[0] + rw[1]);
++	}
 +
 +	ret = mtd_device_register(mtd, NULL, 0);
 +	if (ret)

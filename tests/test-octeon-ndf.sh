@@ -43,6 +43,14 @@ for op in 'erase while writes is off' 'program while writes is off'; do
 	check "$op: refused (EROFS), no word reaches the controller" \
 		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
 done
+check "without writes, inside the range of the device tree: erase and program run (cfg2)" \
+	"section 'erase in the writable range' | grep -qx 'CMD 0x00012e400a8c0305' && section 'erase in the writable range' | grep -q '^DRBELL' && ! section 'erase in the writable range' | grep -q refused && section 'program in the writable range' | grep -qx 'CMD 0x41ff00000a8c0505' && ! section 'program in the writable range' | grep -q refused"
+for op in 'erase of the first page behind the range' 'erase outside the range' 'program outside the range' 'program without an address'; do
+	check "without writes, $op: refused (EROFS), no word reaches the controller" \
+		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
+done
+check "the range comes from the device tree, in whole blocks" \
+	"grep -q 'shareos,always-writable = <0x9700000 0x0a00000>;' $PATCH && grep -q 'of_property_read_u32_array(ndf->np,' $PATCH"
 check "erase: ERASE1, three row cycles, ERASE2, wait until ready, one doorbell" \
 	"section erase | grep -qx 'CMD 0x0000000000c86004' && section erase | grep -qx 'CMD 0x0001b2c30a8c0305' && section erase | grep -qx 'CMD 0x0000000000c8d004' && section erase | grep -qx 'CMD 0x0000000000000212' && [ \"\$(section erase | grep -c '^DRBELL')\" = 1 ] && ! section erase | grep -q '^DMA\\|refused'"
 check "program: SEQIN, five address cycles, WR of 2112 bytes (tWP 1, tWH 2), PAGEPROG, wait" \
