@@ -46,13 +46,15 @@ jobs:
       - name: Install host packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3 busybox-static
+          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3 busybox-static mtd-utils
       - name: Fetch buildroot (for pinned libubox version)
         run: make buildroot
       - name: Build ucode for the host (same commits as the firmware)
         run: tests/build-host-ucode.sh "$HOME/hostroot"
       - name: Updater tests
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-update.sh "$HOME/hostroot/bin/ucode"
+      - name: Updater on the DNS-1200-05 (writes the other bank, starts it once)
+        run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-update-bank.sh "$HOME/hostroot/bin/ucode"
       - name: Network tests
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-net.sh "$HOME/hostroot/bin/uci"
       - name: Model descriptions (board.sh, LEDs, fan backends)
@@ -93,6 +95,8 @@ jobs:
         run: tests/test-octeon-fwbin.sh
       - name: DNS-1200-05 banks (shareos-bank confirms a trial start; busybox tools as on the box)
         run: tests/test-octeon-bank.sh
+      - name: DNS-1200-05 update bundle (kernel partition as JFFS2, read like the boot loader)
+        run: tests/test-octeon-sysupgrade.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
       - name: Uploads never write through links planted in a folder

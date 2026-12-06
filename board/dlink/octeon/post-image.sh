@@ -20,6 +20,9 @@
 #                       whole erase blocks) and the uImage behind it, written
 #                       to app1 in one go; …-devtest.app1.txt has the values
 #                       for U-Boot (nand read, crc32)
+#   ….sysupgrade.tar    the update from ShareOS itself (shareos-update): the
+#                       kernel partition of a bank as JFFS2 and the system
+#                       (mk-sysupgrade.sh)
 #
 # D-Link's own start loads the uImage from the JFFS2 of a bank to 0x20000000
 # and uRamdisk to 0x20e00000: the uImage must not be larger than 14 MiB.
@@ -111,7 +114,10 @@ U-Boot:  nand read 0x20000000 $(printf '0x%x' $((APP1_FLASH + koff))) $(printf '
          crc32 0x20000000 $(printf '0x%x' "$ui")   -> $crc
 EOF
 
-	for f in "$out.bin" "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
+	MKFS_JFFS2="$HOST_DIR/sbin/mkfs.jffs2" "$BOARD_DIR/mk-sysupgrade.sh" "$out.uImage" "$out.uRamdisk" \
+		"$B/rootfs.squashfs" "$TARGET_DIR/etc/shareos-release" "$name" "$out.sysupgrade.tar"
+
+	for f in "$out.bin" "$out.sysupgrade.tar" "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
 		(cd "$B" && sha256sum "$(basename "$f")" > "$(basename "$f").sha256")
 	done
 	echo "post-image: $(basename "$out"): uImage $ui bytes (max $UIMAGE_MAX), squashfs $sq bytes"

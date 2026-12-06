@@ -153,6 +153,22 @@ check "other bank without a kernel: not switched" "! run switch 2>/dev/null && [
 mkcfg 10; mkbank 2 "Linux" 5 7; printf 'xxxx' > "$R/dev/mtd7"
 check "other bank without a squashfs: not switched" "! run switch 2>/dev/null && [ \"\$(cfg)\" = 102.0 ] && ! grep -q flash_erase $W/log"
 
+# trial start after an update wrote the other bank (shareos-update)
+mkcfg 10; echo app1 > "$R/overlay/shareos-bank"; mkbank 2 "ShareOS 0.0-20261206-new" 5 7
+check "trial: bank 2 with ShareOS starts once (10 -> 13), only the state bytes" "run trial 2>/dev/null && [ \"\$(cfg)\" = 132.0 ] && cmp -s <(tail -c +3 $W/blk) <(head -c 3005 $R/dev/mtd1 | tail -c +3)"
+mkcfg 01; echo app2 > "$R/overlay/shareos-bank"; mkbank 1 "ShareOS 0.0-20261206-new" 2 4
+check "trial: bank 1 from bank 2 (01 -> 31)" "run trial 2>/dev/null && [ \"\$(cfg)\" = 312.0 ]"
+mkcfg 10; echo app1 > "$R/overlay/shareos-bank"; mkbank 2 "Linux-2.6.32.13-Cavium" 5 7
+check "trial: refused when the other bank holds no ShareOS" "! run trial 2>/dev/null && [ \"\$(cfg)\" = 102.0 ] && ! grep -q flash_erase $W/log"
+
+# the outcome of an update for the web interface (/overlay/upgrade-result)
+mkcfg 12; echo app2 > "$R/overlay/shareos-bank"; echo '0.3.0 app2' > "$R/overlay/upgrade-pending"; rm -f "$R/overlay/upgrade-result"
+check "update started from its bank and confirmed: result ok, pending gone" "run confirm 2>/dev/null && [ \"\$(cat $R/overlay/upgrade-result)\" = 'ok 0.3.0' ] && [ ! -e $R/overlay/upgrade-pending ]"
+mkcfg 10; echo app1 > "$R/overlay/shareos-bank"; echo '0.3.0 app2' > "$R/overlay/upgrade-pending"; rm -f "$R/overlay/upgrade-result"
+printf '#!/bin/sh\nexit 1\n' > "$F/ip"; printf '#!/bin/sh\nexit 1\n' > "$F/pidof"; printf '#!/bin/sh\n:\n' > "$F/sleep"; chmod 755 "$F/ip" "$F/pidof" "$F/sleep"
+check "back on the old bank after an update: result failed, reported at once" "run wait-confirm 2>/dev/null; grep -q '^failed 0.3.0: the new system did not start' $R/overlay/upgrade-result && [ ! -e $R/overlay/upgrade-pending ]"
+rm -f "$F/ip" "$F/pidof" "$F/sleep" "$R/overlay/upgrade-result"
+
 check "start script confirms in the background" "grep -q 'start-stop-daemon -S -q -b -x /usr/sbin/shareos-bank -- wait-confirm' $TOP/board/dlink/octeon/rootfs-overlay/etc/init.d/S98bank"
 check "waits for network and web interface for a minute" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'pidof uhttpd' && sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ok -ge 12'"
 check "network: a global address on any port, not only eth0" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ip -4 addr show scope global' && ! grep -q 'addr show eth0' $B"
