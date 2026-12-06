@@ -70,6 +70,9 @@ log "system from $found ($dev)"
 
 mount -t tmpfs -o mode=0755 tmpfs "$R/mnt/rw" || fail "tmpfs failed"
 mkdir -p "$R/mnt/rw/upper" "$R/mnt/rw/work"
+# which bank the system came from: shareos-bank confirms a start only when
+# U-Boot ran the kernel of the same bank (/overlay/shareos-bank)
+echo "$found" > "$R/mnt/rw/shareos-bank"
 mount -t overlay overlay \
 	-o "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R/newroot" \
 	|| fail "overlay mount failed"

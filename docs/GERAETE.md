@@ -245,6 +245,46 @@ aus) und kein Skript. `tests/test-octeon-fwbin.sh` liest sie, wie der Updater es
 tut; mit `DLINK_BIN=<Datei>` prüft es D-Links eigene Dateien mit demselben Leser.
 Auf einer Box noch nicht ausprobiert.
 
+**Installation über D-Links Weboberfläche** (am 5. Dezember 2026 auf einer
+Box ausprobiert, noch ein Devtest-Image): in D-Links Weboberfläche
+*ShareCenter Pro* unter *System Management → Firmware Upgrade* die `.bin` bei
+*File Path* auswählen und *Apply* klicken. D-Link prüft und schreibt sie und
+zeigt dann „Firmware update successful. Please wait for the ShareCenter Pro
+1200 to complete the reboot process before login.“ und „The ShareCenter Pro
+1200 is restarting“ mit einem Countdown von etwa 100 Sekunden: **Die Box
+startet von selbst neu**, direkt in ShareOS (Probestart der eben geschriebenen
+Bank). ShareOS ist dann unter derselben Adresse erreichbar; sein SSH-Schlüssel
+ist ein anderer als der von D-Link. Solange ShareOS diesen Start nicht
+bestätigt, geht der nächste Neustart zurück zu D-Link.
+
+**Welche Bank startet**, steht in den ersten Bytes von `imagecfg`: der Zustand
+von Bank 1 und Bank 2 (0 Standby, 1 Start, 2 Kernel-Prüfung, 3 Verifying),
+dahinter die Version des Bootloaders (`012.0`: Bank 2 startet). Ein Update
+schreibt die Bank, die nicht läuft, und setzt sie auf 3; U-Boot startet sie
+einmal und setzt sie auf 2; bestätigt das System seinen Start nicht, geht der
+nächste Start zur anderen Bank zurück. D-Link bestätigt sofort. ShareOS
+bestätigt erst, wenn Netzwerk und Weboberfläche eine Minute laufen
+(`shareos-bank`, Startskript `S98bank`) – ein ShareOS, das nicht hochkommt,
+fällt auf das System zurück, das vorher lief. Es bestätigt nur die Bank, aus
+der das System kam (`/overlay/shareos-bank`, vom Initramfs geschrieben), und
+ändert nur die zwei Zustands-Bytes des einen Blocks; der Flash-Treiber darf nur
+für diesen Moment schreiben. Es schreibt nur in einen Block, der gelöscht
+zurückgelesen wird (`flash_erase` meldet Erfolg, auch wenn der Treiber
+abgelehnt hat); ein Signal (ein Neustart) unterbricht Löschen, Schreiben und
+Zurücklesen nicht, und es schreibt immer nur ein `shareos-bank` (eine
+Sperre). Als Netzwerk zählt eine globale IPv4-Adresse an irgendeinem Port.
+`shareos-bank switch` lässt ab dem nächsten Start die andere Bank starten –
+zurück zu D-Link oder zum vorherigen ShareOS –, aber nur, wenn diese Bank einen
+Kernel in ihrem JFFS2 und ein squashfs in ihrer `app`-Partition hat
+(`shareos-bank status` nennt, was darin liegt: `dlink` oder `shareos`, das
+laufende Image und das, das als Nächstes startet). Ein zweites `switch` vor dem
+Neustart ändert nichts. `tests/test-octeon-bank.sh` prüft es mit einer Datei
+als `imagecfg`, mit den busybox-Werkzeugen, wenn der Host busybox hat (wie auf
+der Box). Auf einer Box ausprobiert: die Installation über D-Links
+Weboberfläche, die Bestätigung (`212.0` → `102.0`), der Neustart in
+ShareOS, `switch` zurück zu D-Link (`102.0` → `012.0`, ein zweites `switch`
+ändert nichts) und D-Link, das Bank 2 wieder startet und bestätigt.
+
 **D-Links Firmware-Dateien** für die Box (alle Versionen) liegen auf D-Links
 Server: <https://ftp.dlink.ru/pub/NAS/>.
 

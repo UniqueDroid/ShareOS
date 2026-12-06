@@ -46,7 +46,7 @@ jobs:
       - name: Install host packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3
+          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3 busybox-static
       - name: Fetch buildroot (for pinned libubox version)
         run: make buildroot
       - name: Build ucode for the host (same commits as the firmware)
@@ -91,6 +91,8 @@ jobs:
         run: tests/test-octeon-init.sh
       - name: DNS-1200-05 firmware file for D-Link's web interface (mk-fwbin.py)
         run: tests/test-octeon-fwbin.sh
+      - name: DNS-1200-05 banks (shareos-bank confirms a trial start; busybox tools as on the box)
+        run: tests/test-octeon-bank.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
       - name: Uploads never write through links planted in a folder

@@ -93,10 +93,12 @@ echo "$out" | grep -q "switch_root $R/newroot /sbin/init" && ok "switches to the
 [ -d "$R/newroot/overlay/upper" ] && ok "writable layer at /overlay" || bad "/overlay"
 grep -q "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R.log" && ok "overlay of squashfs and tmpfs" || bad "overlay options"
 ! grep -q mtdblock7 "$R.log" && ok "app2 not touched" || bad "app2 mounted although app1 matched"
+[ "$(cat "$R/newroot/overlay/shareos-bank" 2>/dev/null)" = app1 ] && ok "records the bank: app1 (/overlay/shareos-bank)" || bad "bank not recorded for app1"
 
 box "$R" B A B; run "$R"
 [ $rc = 0 ] && echo "$out" | grep -q "system from app2" && ok "other build in app1: started from app2" || bad "app2: $rc $out"
 grep -q "umount $R/mnt/ro" "$R.log" && ok "the other build was unmounted again" || bad "no umount"
+[ "$(cat "$R/newroot/overlay/shareos-bank" 2>/dev/null)" = app2 ] && ok "records the bank: app2" || bad "bank not recorded for app2"
 
 box "$R" C A B; run "$R"
 [ $rc = 1 ] && echo "$out" | grep -q "no system of this build (C)" && ok "no matching build: restart" || bad "mismatch: $rc $out"
