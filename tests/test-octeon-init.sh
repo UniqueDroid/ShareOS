@@ -42,6 +42,10 @@ case "$t" in
 		low=$(echo "$o" | sed -n 's/.*lowerdir=\([^,]*\).*/\1/p')
 		cp -a "$low/." "$dst/" ;;
 	tmpfs) ;;
+	jffs2)
+		# mtd:cfg2: the files of <root>/dev/cfg2.d (an erased cfg2: none)
+		[ "$src" = mtd:cfg2 ] || { echo "jffs2 not by name: $src" >&2; exit 1; }
+		if [ -d "$SHAREOS_INIT_ROOT/dev/cfg2.d" ]; then cp -a "$SHAREOS_INIT_ROOT/dev/cfg2.d/." "$dst/"; fi ;;
 	*) exit 1 ;;
 esac
 EOF
@@ -63,8 +67,11 @@ mtd2: 01e00000 00020000 "kernel1-initrd1"
 mtd3: 00a00000 00020000 "cfg1"
 mtd4: 05000000 00020000 "app1"
 mtd5: 01e00000 00020000 "kernel2-initrd2"
+mtd6: 00040000 00020000 "cfg2"
 mtd7: 05000000 00020000 "app2"
 EOF
+	# cfg2 (two erase blocks): erased
+	head -c 262144 /dev/zero | tr '\0' '\377' > "$R/dev/mtdblock6"
 	local n=4 s
 	for s in "$3" "$4"; do
 		: > "$R/dev/mtdblock$n"
@@ -84,6 +91,17 @@ run() { # <dir> -> output, exit code in $rc
 	export STUB_LOG=$1.log; : > "$STUB_LOG"
 	out=$(PATH="$W/bin:$PATH" SHAREOS_INIT_ROOT=$1 SHAREOS_INIT_NOEXEC=1 sh "$INIT" 2>&1); rc=$?
 }
+# cfg2 as JFFS2: <dir> <block 0> <block 1> with "jffs2", "ff" or other data each; files in <dir>/dev/cfg2.d
+cfg2() {
+	local R=$1 b
+	: > "$R/dev/mtdblock6"
+	for b in "$2" "$3"; do
+		if [ "$b" = jffs2 ]; then printf '\031\205\040\003' >> "$R/dev/mtdblock6"; head -c 131068 /dev/zero >> "$R/dev/mtdblock6"
+		elif [ "$b" = ff ]; then head -c 131072 /dev/zero | tr '\0' '\377' >> "$R/dev/mtdblock6"
+		else printf 'D-Link' >> "$R/dev/mtdblock6"; head -c 131066 /dev/zero >> "$R/dev/mtdblock6"; fi
+	done
+	mkdir -p "$R/dev/cfg2.d"
+}
 
 R=$W/r
 box "$R" A A B; run "$R"
@@ -91,9 +109,24 @@ box "$R" A A B; run "$R"
 echo "$out" | grep -q "switch_root $R/newroot /sbin/init" && ok "switches to the overlay" || bad "switch: $out"
 [ "$(cat "$R/newroot/rom/etc/shareos-build-id" 2>/dev/null)" = A ] && ok "system read-only at /rom" || bad "/rom"
 [ -d "$R/newroot/overlay/upper" ] && ok "writable layer at /overlay" || bad "/overlay"
-grep -q "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R.log" && ok "overlay of squashfs and tmpfs" || bad "overlay options"
+grep -q "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R.log" && ok "overlay of the system and the settings" || bad "overlay options"
+grep -q "^mount -t jffs2 -o ro mtd:cfg2 $R/mnt/rw\$" "$R.log" && grep -q "^mount -t jffs2 mtd:cfg2 $R/mnt/rw\$" "$R.log" && ! grep -q "tmpfs" "$R.log" && ok "erased cfg2: looked at read-only, then the settings in it (JFFS2)" || bad "cfg2 not used: $(cat "$R.log")"
+[ -e "$R/newroot/overlay/.shareos-settings" ] && [ -e "$R/newroot/overlay/claim" ] && ok "new settings: marked as ShareOS', the box waits to be claimed" || bad "marker/claim missing"
 ! grep -q mtdblock7 "$R.log" && ok "app2 not touched" || bad "app2 mounted although app1 matched"
 [ "$(cat "$R/newroot/overlay/shareos-bank" 2>/dev/null)" = app1 ] && ok "records the bank: app1 (/overlay/shareos-bank)" || bad "bank not recorded for app1"
+
+# settings kept: ShareOS' JFFS2 in cfg2
+box "$R" A A B; cfg2 "$R" jffs2 jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper/etc"; echo x > "$R/dev/cfg2.d/upper/etc/hostname"; run "$R"
+[ $rc = 0 ] && [ "$(cat "$R/newroot/overlay/upper/etc/hostname" 2>/dev/null)" = x ] && ! [ -e "$R/newroot/overlay/claim" ] && ok "settings of an earlier start: used, not claimed again" || bad "kept settings: $rc $out"
+
+box "$R" A A B; cfg2 "$R" ff jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper"; : > "$R/dev/cfg2.d/factory-reset"; run "$R"
+[ $rc = 0 ] && ! [ -e "$R/newroot/overlay/factory-reset" ] && [ -e "$R/newroot/overlay/claim" ] && echo "$out" | grep -q "factory reset" && ok "factory reset: settings dropped, the box waits to be claimed" || bad "factory reset: $rc $out"
+
+box "$R" A A B; cfg2 "$R" jffs2 jffs2; mkdir -p "$R/dev/cfg2.d/dlink"; run "$R"
+[ $rc = 0 ] && echo "$out" | grep -q "not ShareOS'" && grep -q "^mount -t tmpfs" "$R.log" && ! grep -q "^mount -t jffs2 mtd:cfg2" "$R.log" && ok "JFFS2 in cfg2 with other files: only looked at, settings in RAM" || bad "foreign JFFS2: $rc $out $(cat "$R.log")"
+
+box "$R" A A B; cfg2 "$R" jffs2 other; run "$R"
+[ $rc = 0 ] && echo "$out" | grep -q "neither erased nor JFFS2" && ! grep -q "jffs2" "$R.log" && grep -q "^mount -t tmpfs" "$R.log" && ok "other data in cfg2: never mounted, settings in RAM" || bad "foreign data: $rc $out"
 
 box "$R" B A B; run "$R"
 [ $rc = 0 ] && echo "$out" | grep -q "system from app2" && ok "other build in app1: started from app2" || bad "app2: $rc $out"
@@ -117,7 +150,7 @@ box "$R" "" A A; run "$R"
 # must put it into the initramfs
 grep -q 'random/uuid > "$1/etc/shareos-build-id"' "$TOP/board/dlink/octeon/post-build.sh" && ok "post-build writes a new build id" || bad "post-build"
 grep -q '^copy etc/shareos-build-id' "$TOP/board/dlink/octeon/mk-initramfs.sh" && ok "mk-initramfs takes it from the target" || bad "mk-initramfs"
-for a in sh mount umount mkdir cat sed sleep sync reboot switch_root; do
+for a in sh mount umount mkdir cat sed sleep sync reboot switch_root dd rm; do
 	grep -q "\b$a\b" "$TOP/board/dlink/octeon/mk-initramfs.sh" || bad "applet $a missing in mk-initramfs.sh"
 done
 ok "all applets of init are in the initramfs"
