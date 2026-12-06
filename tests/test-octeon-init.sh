@@ -115,6 +115,11 @@ grep -q "^mount -t jffs2 -o ro mtd:cfg2 $R/mnt/rw\$" "$R.log" && grep -q "^mount
 ! grep -q mtdblock7 "$R.log" && ok "app2 not touched" || bad "app2 mounted although app1 matched"
 [ "$(cat "$R/newroot/overlay/shareos-bank" 2>/dev/null)" = app1 ] && ok "records the bank: app1 (/overlay/shareos-bank)" || bad "bank not recorded for app1"
 
+# /etc/dropbear: the system's link stays; missing (removed in the settings), it is created
+[ ! -L "$R/newroot/etc/dropbear" ] && [ -d "$R/newroot/etc/dropbear" ] && ok "missing /etc/dropbear: created" || bad "/etc/dropbear not created"
+box "$R" A A B; ln -s /var/run/dropbear "$R/dev/mtdblock4.d/etc/dropbear"; run "$R"
+[ "$(readlink "$R/newroot/etc/dropbear")" = /var/run/dropbear ] && ok "the link /etc/dropbear of the system: left to S50dropbear" || bad "link replaced"
+
 # settings kept: ShareOS' JFFS2 in cfg2
 box "$R" A A B; cfg2 "$R" jffs2 jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper/etc"; echo x > "$R/dev/cfg2.d/upper/etc/hostname"; run "$R"
 [ $rc = 0 ] && [ "$(cat "$R/newroot/overlay/upper/etc/hostname" 2>/dev/null)" = x ] && ! [ -e "$R/newroot/overlay/claim" ] && ok "settings of an earlier start: used, not claimed again" || bad "kept settings: $rc $out"

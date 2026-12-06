@@ -142,6 +142,12 @@ mount -t overlay overlay \
 	-o "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R/newroot" \
 	|| fail "overlay mount failed"
 [ -x "$R/newroot/sbin/init" ] || fail "the system has no /sbin/init"
+# SSH host keys live in /etc/dropbear: a link to /var/run in the system that
+# S50dropbear turns into a directory. A build without xattrs on cfg2 removed
+# the link and could not create the directory, so it is missing in the
+# settings: create it (dropbear closes every connection without it).
+[ -L "$R/newroot/etc/dropbear" ] || [ -d "$R/newroot/etc/dropbear" ] \
+	|| mkdir -p "$R/newroot/etc/dropbear"
 
 # the same places as on the other boxes: the system read-only at /rom, the
 # writable layer at /overlay
