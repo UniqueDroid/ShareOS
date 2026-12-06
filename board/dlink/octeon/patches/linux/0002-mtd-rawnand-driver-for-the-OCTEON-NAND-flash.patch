@@ -161,7 +161,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,778 @@
+@@ -0,0 +1,788 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Driver for the NAND flash controller ("NDF") on the boot bus of the Cavium
@@ -516,6 +516,16 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +		if (free < prog->nwords * 8)
 +			return -EBUSY;
 +	}
++
++	/*
++	 * The data of a write was just copied into the buffer: make it visible
++	 * to the DMA engine before the controller starts. OCTEON holds stores
++	 * in its write buffer (wmb() is SYNCW there) – without the barrier the
++	 * engine read what the buffer held before, e.g. the status bytes of
++	 * the last read (0xe0), and wrote those to the flash.
++	 */
++	if (prog->dma_write)
++		wmb();
 +
 +	for (i = 0; i < prog->nwords; i++) {
 +		if (prog->dma_len && i == prog->dma_at)

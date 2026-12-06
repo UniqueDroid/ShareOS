@@ -238,7 +238,12 @@ behält sie also. Diesen einen Bereich schreibt der Flash-Treiber jederzeit
 (Device-Tree: `shareos,always-writable`), alles andere nur, solange sein
 Parameter `writes` gesetzt ist – außer einer Defekt-Markierung: Ohne `writes`
 schreibt der Treiber nie eine, denn sie bleibt für immer, und jeder spätere
-Start, auch der von D-Link, sähe den Block als defekt. Das Initramfs nimmt
+Start, auch der von D-Link, sähe den Block als defekt. Vor jedem Schreiben
+setzt der Treiber eine Schreibbarriere (`wmb()`, SYNCW): OCTEON hält
+Schreibzugriffe in seinem Schreibpuffer, und ohne sie schrieb die DMA-Einheit,
+was vorher im Puffer stand – beim ersten Boxtest wurden so alle 80 Blöcke von
+`cfg2` „defekt“ (`e0` aus einer Statusabfrage in den ersten Ersatzbytes). Das
+Initramfs nimmt
 `cfg2` nur, wenn dort kein Block als defekt markiert ist, jeder
 Löschblock gelöscht oder JFFS2 ist und das JFFS2 leer ist oder ShareOS gehört
 (`.shareos-settings`); alles andere wird nie beschrieben, und die

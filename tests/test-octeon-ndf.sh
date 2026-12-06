@@ -35,6 +35,12 @@ cc -O1 -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-parameter -Wno-unu
 
 check "command words as expected (diff below)" "diff -u '$TOP/tests/octeon-ndf/words.expected' '$W/out'"
 section() { sed -n "/^== $1\$/,/^== /p" "$W/out" | sed '1d;/^== /d'; }
+for op in 'program' 'program of the spare area' 'program in the writable range' 'spare area in the writable range'; do
+	check "$op: the write barrier comes before the first word (the DMA engine must see the new data)" \
+		"[ \"\$(section '$op' | head -1)\" = WMB ]"
+done
+check "reads, erases and status: no write barrier" \
+	"! section 'page 0' | grep -q WMB && ! section 'erase' | grep -q WMB && ! section status | grep -q WMB"
 check "READ ID returns the bytes the DMA engine delivered" "section readid | grep -q '^id 20 da 10 95 44\$'"
 check "a page read is one program: 18 words, one doorbell" \
 	"[ \"\$(section 'page 0' | grep -c '^CMD')\" = 18 ] && [ \"\$(section 'page 0' | grep -c '^DRBELL')\" = 1 ]"

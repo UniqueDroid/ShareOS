@@ -42,6 +42,9 @@ static u64 cvmx_read_csr(u64 a)
 	return 0;
 }
 
+/* the write barrier before a DMA write (SYNCW on OCTEON) */
+#define wmb() printf("WMB\n")
+
 static void cvmx_write_csr(u64 a, u64 v)
 {
 	static const unsigned char id[8] = { 0x20, 0xda, 0x10, 0x95, 0x44 };

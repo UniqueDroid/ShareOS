@@ -230,7 +230,11 @@ them. The flash driver writes that one range at any time (device tree:
 `shareos,always-writable`); everything else only while its parameter `writes`
 is set – except a bad-block marker: without `writes` the driver never writes
 one, because a marker stays for good and every later start, D-Link's too,
-would see that block as bad. The initramfs uses `cfg2` only when no block of
+would see that block as bad. Before every write the driver issues a write
+barrier (`wmb()`, SYNCW): OCTEON keeps stores in its write buffer, and
+without it the DMA engine wrote what the buffer held before – on the first
+box test that made all 80 blocks of `cfg2` "bad" (`e0` from a status read in
+the first spare bytes). The initramfs uses `cfg2` only when no block of
 it is marked bad, every erase block is erased or JFFS2 and its JFFS2 is empty
 or ShareOS' own (`.shareos-settings`); anything else is never written and the
 settings stay in RAM with a warning.
