@@ -206,7 +206,9 @@ Kernel-Patch dieser Plattform korrigiert, was vom Referenzboard abweicht: PHYs
 (Marvell 88E1112) an den MDIO-Adressen 8 und 9, keine vertauschten
 PCIe-Reset-Leitungen und kein Lane-Swap an PCIe-Port 1 (wie in D-Links eigenem
 Kernel; das Verhalten des Referenzboards kommt mit `octeon_pcie_swapped_reset`
-in der Kommandozeile zurück).
+in der Kommandozeile zurück) und den 24-MHz-Referenztakt des USB-Blocks (aus
+D-Links SDK für diese Box; mit den 48 MHz des Referenzboards kam kein
+USB-Gerät hoch: „device descriptor read/64, error -71“).
 
 **Der Start der Box selbst** (der fest eingebaute Startbefehl ihres U-Boot,
 ohne Strg+C) lädt `uImage` aus dem JFFS2 der aktiven Bank nach 0x20000000 und
@@ -234,7 +236,10 @@ D-Links Start passt.
 leer lässt – als JFFS2-Dateisystem, das sich beide Bänke teilen; ein Update
 behält sie also. Diesen einen Bereich schreibt der Flash-Treiber jederzeit
 (Device-Tree: `shareos,always-writable`), alles andere nur, solange sein
-Parameter `writes` gesetzt ist. Das Initramfs nimmt `cfg2` nur, wenn jeder
+Parameter `writes` gesetzt ist – außer einer Defekt-Markierung: Ohne `writes`
+schreibt der Treiber nie eine, denn sie bleibt für immer, und jeder spätere
+Start, auch der von D-Link, sähe den Block als defekt. Das Initramfs nimmt
+`cfg2` nur, wenn dort kein Block als defekt markiert ist, jeder
 Löschblock gelöscht oder JFFS2 ist und das JFFS2 leer ist oder ShareOS gehört
 (`.shareos-settings`); alles andere wird nie beschrieben, und die
 Einstellungen bleiben mit einer Warnung im RAM. Eine neue
@@ -277,9 +282,10 @@ startet von selbst neu**, direkt in ShareOS (Probestart der eben geschriebenen
 Bank). ShareOS ist dann unter derselben Adresse erreichbar; sein SSH-Schlüssel
 ist ein anderer als der von D-Link. Solange ShareOS diesen Start nicht
 bestätigt, geht der nächste Neustart zurück zu D-Link. Ein neues ShareOS hat
-kein Passwort: die Reset-Taste etwa 5 Sekunden halten, bis das Display
-„Reboot System“ zeigt; die Box startet neu, und in den ersten 10 Minuten
-nach diesem Start lässt die Weboberfläche das root-Passwort wählen.
+kein Passwort: einen USB-Stick einstecken oder abziehen (ab 90 Sekunden nach
+dem Start) oder die Reset-Taste 6–7 Sekunden halten, bis das Display „Reboot
+System“ zeigt; dann lässt die Weboberfläche 2 Minuten lang das root-Passwort
+wählen.
 
 **Updates aus ShareOS** (die Firmware-Seite der Weboberfläche oder
 `shareos-update`) nehmen die `.sysupgrade.tar`: `kernel.jffs2` – die
@@ -350,11 +356,13 @@ Sekunden gehalten wird – `fa 21` für die Ein/Aus-Taste, `fa 22` für die
 Reset-Taste, auf der Box gesehen –, zeigt „Shutdown System“ oder „Reboot
 System“ und wartet dann, bis das System die Box über ihn ausschaltet oder neu
 startet; ein Neustart nur der CPU ließe diesen Text auf dem Display stehen.
-Die Ein/Aus-Taste halten fährt also herunter und schaltet aus; die
-Reset-Taste halten startet neu – auf einer neuen Box ist dann in den ersten
-10 Minuten des nächsten Starts das Fenster zum Beanspruchen offen
-(`/overlay/claim-at-boot`, S03claim), auf einer beanspruchten Box kommt
-vorher der Zugangs-Reset (Netzwerk, root-Passwort, Zertifikat). Nicht,
+Die Ein/Aus-Taste halten fährt also herunter und schaltet aus. Die
+Reset-Taste halten öffnet auf einer neuen Box sofort das Fenster zum
+Beanspruchen – ohne Neustart davor, also auch mit Einstellungen im RAM –, und
+der nächste Neustart läuft über den Mikrocontroller
+(`/tmp/.mcu-restart-pending`, `/sbin/reboot`); auf einer beanspruchten Box
+ist sie der Zugangs-Reset (Netzwerk, root-Passwort, Zertifikat), danach ein
+Neustart über den Mikrocontroller. Nicht,
 während Firmware geschrieben wird. Ein Werksreset geht über die
 Weboberfläche. Am Ende des Herunterfahrens schickt S05board DeviceShutdown
 oder MCUReset mit D-Links 30 Sekunden.

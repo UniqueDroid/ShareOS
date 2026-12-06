@@ -74,8 +74,8 @@ o=$(SHADOW=$T/shadow-locked btn usb "/dev/sdc1 /mnt/usb-A vfat"); check "new box
 # DNS-1200-05: events of its microcontroller (dns1200-mcu watch), one per line
 mcu() { printf '%s\n' "$@" > $T/mcu.ev; SHAREOS_BUTTONS_SHADOW=${SHADOW:-$T/shadow} SHAREOS_BUTTONS_CONF=$T/conf SHAREOS_BUTTONS_MCU=$T/mcu.ev SHAREOS_BUTTONS_DRY=1 \
 	"$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$TOP/src/shareos-core/usr/sbin/shareos-buttons" 2>&1; }
-o=$(SHADOW=$T/shadow-locked SHAREOS_UPDATE=/bin/false mcu reset); check "1200, new box: reset held – claim window at the next start, restart through the microcontroller" "echo \"\$o\" | grep -qx 'run: touch /overlay/claim-at-boot' && echo \"\$o\" | grep -qx 'run: touch /tmp/.mcu-restart && /sbin/poweroff'" "$o"
-o=$(SHAREOS_UPDATE=/bin/false mcu reset); check "1200, claimed box: reset held – access reset without its own reboot, then restart through the microcontroller" "echo \"\$o\" | grep -qx 'run: /usr/sbin/shareos-reset-access --yes --no-reboot' && echo \"\$o\" | grep -qx 'run: touch /tmp/.mcu-restart && /sbin/poweroff' && ! echo \"\$o\" | grep -q claim-at-boot" "$o"
+o=$(SHADOW=$T/shadow-locked SHAREOS_UPDATE=/bin/false mcu reset); check "1200, new box: reset held – claim window at once, the next reboot through the microcontroller, no restart now" "echo \"\$o\" | grep -qx 'run: mkdir -p /run/shareos && touch /run/shareos/claim-window /tmp/.mcu-restart-pending' && ! echo \"\$o\" | grep -q 'poweroff\|reset-access'" "$o"
+o=$(SHAREOS_UPDATE=/bin/false mcu reset); check "1200, claimed box: reset held – access reset without its own reboot, then restart through the microcontroller" "echo \"\$o\" | grep -qx 'run: /usr/sbin/shareos-reset-access --yes --no-reboot' && echo \"\$o\" | grep -qx 'run: touch /tmp/.mcu-restart && /sbin/poweroff' && ! echo \"\$o\" | grep -q claim-window" "$o"
 o=$(SHAREOS_UPDATE=$T/updater mcu reset); check "1200: reset held while firmware is being written – no restart" "! echo \"\$o\" | grep -q 'mcu-restart' && echo \"\$o\" | grep -q 'firmware is being written'" "$o"
 o=$(SHAREOS_UPDATE=/bin/false mcu power); check "1200: power held – shut down" "echo \"\$o\" | grep -qx 'run: /sbin/poweroff'" "$o"
 o=$(SHAREOS_UPDATE=$T/updater mcu power); check "1200: power held while firmware is being written – ignored" "! echo \"\$o\" | grep -q '^run:' && echo \"\$o\" | grep -q 'firmware is being written'" "$o"
@@ -90,6 +90,25 @@ $U set shareos.web.redirect=1; $U set shareos.web.cert=/mnt/x/own.crt; $U commit
 o=$(SHAREOS_UCI=$BIN/uci SHAREOS_ROOT=$R sh "$TOP/src/shareos-core/usr/sbin/shareos-reset-access" --yes --no-reboot 2>&1)
 check "access reset: network back to DHCP with fallback" "[ \"\$($U get network.lan.proto)\" = dhcp ] && [ -z \"\$($U get network.lan.ipaddr)\" ] && [ \"\$($U get network.lan.fallback)\" = 192.168.0.32 ]" "$o"
 check "access reset: http without redirect, own certificate dropped" "[ \"\$($U get shareos.web.redirect)\" = 0 ] && ! $U get shareos.web.cert >/dev/null 2>&1" "$o"
+# a USB device plugged in or removed opens the claim window of a new box (mdev)
+CU=$T/cu; mkdir -p $CU/etc $CU/proc $CU/bin; printf '#!/bin/sh\necho "logger $*" >> %s/log\n' "$CU" > $CU/bin/logger; chmod 755 $CU/bin/logger
+cu() { # <shadow hash> <uptime> <ACTION>
+	rm -rf $CU/run; : > $CU/log; echo "root:$1:19000:0:99999:7:::" > $CU/etc/shadow; echo "$2.17 10.00" > $CU/proc/uptime
+	ACTION=$3 PATH="$CU/bin:$PATH" SHAREOS_CLAIM_ROOT=$CU sh "$TOP/src/shareos-core/usr/sbin/shareos-claim-usb"
+}
+cu '!' 300 add; check "USB stick plugged into a new box: claim window" "[ -e $CU/run/shareos/claim-window ] && grep -q 'USB device plugged in' $CU/log" "$(cat $CU/log)"
+cu '!' 300 remove; check "USB stick removed from a new box: claim window" "[ -e $CU/run/shareos/claim-window ] && grep -q 'USB device removed' $CU/log"
+cu '$6$x$y' 300 add; check "USB stick on a claimed box: nothing" "[ ! -e $CU/run ]"
+cu '!' 30 add; check "USB device in the first 90 seconds of a start: nothing" "[ ! -e $CU/run ]"
+cu '!' 300 ''; check "coldplug (no ACTION): nothing" "[ ! -e $CU/run ]"
+check "mdev runs it for every USB device, before any other rule" "grep -q \"sed -i '1i -\\\$DEVTYPE=usb_device.*shareos-claim-usb'\" $TOP/board/dlink/dns320l/post-build.sh"
+
+# DNS-1200-05: after a held reset button the next reboot is a restart through the microcontroller
+RB=$T/rb; mkdir -p $RB/bin; printf '#!/bin/sh\necho "busybox $*"\n' > $RB/bin/busybox; chmod 755 $RB/bin/busybox
+sed -e "s|/tmp/|$RB/|g; s|/sbin/poweroff|echo poweroff|; s|/bin/busybox|$RB/bin/busybox|" "$TOP/board/dlink/dns320l/rootfs-overlay/sbin/reboot" > $RB/reboot
+o=$(sh $RB/reboot); check "reboot without a pending restart: a plain reboot" "[ \"\$o\" = 'busybox reboot' ] && [ ! -e $RB/.mcu-restart ]" "$o"
+: > $RB/.mcu-restart-pending; o=$(sh $RB/reboot); check "reboot after a held reset button: halt, the microcontroller restarts the box" "[ \"\$o\" = 'poweroff' ] && [ -e $RB/.mcu-restart ]" "$o"
+
 o=$(sh "$TOP/src/shareos-core/usr/sbin/shareos-reset-access" 2>&1); check "access reset needs --yes" "echo \"\$o\" | grep -q 'Nothing done'" "$o"
 
 echo; echo "$pass passed, $failed failed"

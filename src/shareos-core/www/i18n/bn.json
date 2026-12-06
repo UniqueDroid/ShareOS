@@ -1801,7 +1801,10 @@
 		"invalid drive": "অবৈধ ড্রাইভ",
 		"no move is running": "কোনো স্থানান্তর চলছে না",
 		"the copy is still running": "কপি এখনও চলছে",
-		"a move is running": "একটি স্থানান্তর চলছে"
+		"a move is running": "একটি স্থানান্তর চলছে",
+		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "এই বক্সটি এখনও সেট আপ করা হয়নি। একটি USB স্টিক লাগান বা খুলে ফেলুন, অথবা ডিসপ্লেতে “Reboot System” না দেখানো পর্যন্ত রিসেট বোতাম চেপে ধরে রাখুন, তারপর root-এর জন্য একটি পাসওয়ার্ড বেছে নিন।",
+		"Waiting for a USB stick or the reset button …": "একটি USB স্টিক বা রিসেট বোতামের জন্য অপেক্ষা …",
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB স্টিক বা রিসেট বোতাম শনাক্ত হয়েছে – এখন পাসওয়ার্ড বেছে নিন (আপনার হাতে ২ মিনিট)।"
 	},
 	"patterns": [
 		[

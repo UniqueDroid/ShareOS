@@ -182,6 +182,7 @@ int main(void)
 	static const u8 row_rw[] = { 0x40, 0x2e, 0x01 };	/* 0x12e40 */
 	static const u8 row_rw_end[] = { 0x00, 0x42, 0x01 };	/* 0x14200 */
 	static const u8 p_rw[] = { 0, 0, 0xff, 0x41, 0x01 };	/* 0x141ff */
+	static const u8 oob_rw[] = { 0x00, 0x08, 0xff, 0x41, 0x01 };
 	struct nand_op_instr id[] = { CMD(0x90), ADDR(1, a0), DIN(8) };
 	struct nand_op_instr id20[] = { CMD(0x90), ADDR(1, a20), DIN(4) };
 	struct nand_op_instr st[] = { CMD(0x70), DIN(1) };
@@ -204,6 +205,8 @@ int main(void)
 		CMD(0x60), ADDR(3, row_rw_end), CMD(0xd0), RDY() };
 	struct nand_op_instr prog_rw[] = {
 		CMD(0x80), ADDR(5, p_rw), DOUT(2112), CMD(0x10), RDY() };
+	struct nand_op_instr spare_rw[] = {
+		CMD(0x80), ADDR(5, oob_rw), DOUT(64), CMD(0x10), RDY() };
 	struct nand_op_instr noaddr[] = { CMD(0x10), RDY() };
 	struct nand_op_instr feat[] = { CMD(0xef), ADDR(1, a0), DOUT(8), RDY() };
 	struct nand_op_instr odd[] = {
@@ -217,6 +220,7 @@ int main(void)
 	struct nand_op_instr big[] = { CMD(0x00), DIN(8200) };
 
 	ndf.cs = 1;
+	ndf.page_size = 2048;
 	ndf.buf = dma_buf;
 	ndf.buf_dma = DMA_BASE;
 	octeon_ndf_set_timing(&ndf);
@@ -258,8 +262,17 @@ int main(void)
 	 * (cfg2 of the DNS-1200-05: pages 0x12e00 to 0x141ff) */
 	ndf.rw_first = 0x12e00;
 	ndf.rw_end = 0x14200;
+	memset(buf, 0xff, sizeof(buf));
 	RUN("erase in the writable range", erase_rw);
 	RUN("program in the writable range", prog_rw);
+	RUN("spare area in the writable range", spare_rw);
+	/* a bad-block marker: the first byte of the spare area */
+	buf[0] = 0;
+	RUN("bad-block marker in the writable range", spare_rw);
+	buf[0] = 0xff;
+	buf[2048] = 0;
+	RUN("page with a bad-block marker in the writable range", prog_rw);
+	buf[2048] = 0xff;
 	RUN("erase of the first page behind the range", erase_rw_end);
 	RUN("erase outside the range", erase);
 	RUN("program outside the range", prog);

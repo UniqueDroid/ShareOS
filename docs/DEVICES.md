@@ -199,7 +199,9 @@ built-in device tree for that, and `board.sh` knows the box by this
 what differs from Cavium's reference board: PHYs (Marvell 88E1112) at MDIO
 addresses 8 and 9, no swapped PCIe reset lines and no lane swap on PCIe port 1
 (as in D-Link's own kernel; the reference board's behaviour comes back with
-`octeon_pcie_swapped_reset` on the command line).
+`octeon_pcie_swapped_reset` on the command line), and the 24 MHz reference
+clock of the USB block (D-Link's SDK for this box; with the reference board's
+48 MHz no USB device came up: "device descriptor read/64, error -71").
 
 **The box's own start** (the fixed boot command of its U-Boot, no Ctrl+C)
 loads `uImage` from the JFFS2 of the active bank to 0x20000000 and `uRamdisk`
@@ -226,9 +228,12 @@ the kernel would not fit D-Link's start.
 empty – as a JFFS2 file system that both banks share, so an update keeps
 them. The flash driver writes that one range at any time (device tree:
 `shareos,always-writable`); everything else only while its parameter `writes`
-is set. The initramfs uses `cfg2` only when every erase block of it is erased
-or JFFS2 and its JFFS2 is empty or ShareOS' own (`.shareos-settings`);
-anything else is never written and the settings stay in RAM with a warning.
+is set – except a bad-block marker: without `writes` the driver never writes
+one, because a marker stays for good and every later start, D-Link's too,
+would see that block as bad. The initramfs uses `cfg2` only when no block of
+it is marked bad, every erase block is erased or JFFS2 and its JFFS2 is empty
+or ShareOS' own (`.shareos-settings`); anything else is never written and the
+settings stay in RAM with a warning.
 A new settings layer (first start, factory reset) makes the box wait to be
 claimed, like the other boxes.
 
@@ -267,10 +272,10 @@ countdown of about 100 seconds: **it restarts by itself**, straight into
 ShareOS (trial start of the bank it just wrote). ShareOS is then reachable at
 the same address; its SSH host key differs from D-Link's. As long as ShareOS
 does not confirm that start, the next restart goes back to D-Link. A new
-ShareOS has no password: hold the reset button for about 5 seconds until the
-display shows "Reboot System"; the box restarts, and for the first 10
-minutes after that start the web interface lets you choose the root
-password.
+ShareOS has no password: plug in or remove a USB stick (from 90 seconds after
+the start on), or hold the reset button for 6–7 seconds until the display
+shows "Reboot System"; then the web interface lets you choose the root
+password for 2 minutes.
 
 **Updates from ShareOS** (the firmware page of the web interface, or `shareos-update`) use the
 `.sysupgrade.tar`: `kernel.jffs2` – the kernel partition of a bank as D-Link's
@@ -339,11 +344,12 @@ button switches between its pages). It reports only a button held for about
 on the box –, shows "Shutdown System" or "Reboot System" and then waits until
 the system switches the box off or restarts it through it; a restart of the
 CPU alone would leave that text on the display. So the power button held
-shuts down and switches off; the reset button held restarts – on a new box
-the claim window is then open for the first 10 minutes of the next start
-(`/overlay/claim-at-boot`, S03claim), on a claimed box the access reset
-(network, root password, certificate) comes first. Not while firmware is
-being written. A factory reset is in the web interface. At the end of the
+shuts down and switches off. The reset button held opens the claim window at
+once on a new box – no restart before claiming, so it works with the
+settings in RAM too –, and the next reboot goes through the microcontroller
+(`/tmp/.mcu-restart-pending`, `/sbin/reboot`); on a claimed box it is the
+access reset (network, root password, certificate), then a restart through
+the microcontroller. Not while firmware is being written. A factory reset is in the web interface. At the end of the
 shutdown S05board sends DeviceShutdown or MCUReset with D-Link's 30 seconds.
 
 **Fan control** (*System → Hardware*) like D-Link's own: `shareos-board`

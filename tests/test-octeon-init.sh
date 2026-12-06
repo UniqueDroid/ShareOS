@@ -128,6 +128,10 @@ box "$R" A A B; cfg2 "$R" jffs2 jffs2; mkdir -p "$R/dev/cfg2.d/dlink"; run "$R"
 box "$R" A A B; cfg2 "$R" jffs2 other; run "$R"
 [ $rc = 0 ] && echo "$out" | grep -q "neither erased nor JFFS2" && ! grep -q "jffs2" "$R.log" && grep -q "^mount -t tmpfs" "$R.log" && ok "other data in cfg2: never mounted, settings in RAM" || bad "foreign data: $rc $out"
 
+box "$R" A A B; cfg2 "$R" ff ff; mkdir -p "$R/sys/class/mtd/mtd6"; echo 80 > "$R/sys/class/mtd/mtd6/bad_blocks"; run "$R"
+[ $rc = 0 ] && echo "$out" | grep -q "80 blocks marked bad" && ! grep -q "jffs2" "$R.log" && grep -q "^mount -t tmpfs" "$R.log" && ok "blocks of cfg2 marked bad: never mounted, settings in RAM" || bad "bad blocks: $rc $out"
+rm -rf "$R/sys"
+
 box "$R" B A B; run "$R"
 [ $rc = 0 ] && echo "$out" | grep -q "system from app2" && ok "other build in app1: started from app2" || bad "app2: $rc $out"
 grep -q "umount $R/mnt/ro" "$R.log" && ok "the other build was unmounted again" || bad "no umount"

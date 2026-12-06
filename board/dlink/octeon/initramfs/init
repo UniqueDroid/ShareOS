@@ -88,6 +88,10 @@ cfg2_ours_or_empty() {
 	[ -e "$d" ] || return 1
 	size=$(mtdsize cfg2)
 	[ -n "$size" ] || return 1
+	# a block marked bad stays so for every later start, also under D-Link
+	n=${d##*mtdblock}
+	bb=$(cat "$R/sys/class/mtd/mtd$n/bad_blocks" 2>/dev/null)
+	[ "${bb:-0}" = 0 ] || { log "cfg2: $bb blocks marked bad – not touched"; return 1; }
 	blocks=$((0x$size / 131072))
 	ff=$(printf '\377\377') jffs=$(printf '\031\205')
 	i=0

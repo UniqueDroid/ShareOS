@@ -29,7 +29,7 @@ years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
 > **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** ([Deutsch](docs/ENTWICKLUNG.md)).
 >
 > Testing and installing: [docs/TESTING.md](docs/TESTING.md) ([Deutsch](docs/TESTEN.md)).
-> **First sign-in:** `http://<box-IP>/` – a new box has no known password (0.3.0-beta.2+): press the **USB button** on the front (or the reset button briefly, under 5 s), then choose the password for **root** on the page (also for SSH). Older versions: user **root**, password **shareos**.
+> **First sign-in:** `http://<box-IP>/` – a new box has no known password (0.3.0-beta.2+): press the **USB button** on the front (or the reset button briefly, under 5 s; or plug in or remove a USB stick), then choose the password for **root** on the page (also for SSH). Older versions: user **root**, password **shareos**.
 > Translating the web interface: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 ![ShareOS web interface](docs/images/gui-uebersicht.png)
@@ -73,7 +73,7 @@ No serial console needed; the data on the disks is not touched. Details:
 
 1. From the [latest release](https://github.com/UniqueDroid/ShareOS/releases) download `ShareOS-<version>-DNS-1200-05-rev-Ax.bin`.
 2. In D-Link's web interface: **System Management → Firmware Upgrade**, choose the `.bin`, **Apply**. The box restarts by itself into ShareOS (same IP address).
-3. Hold the **reset button** for about 5 seconds until the display shows "Reboot System": the box restarts. Within 10 minutes after that start open `http://<box-IP>/`, choose the password for **root** and follow the setup wizard.
+3. Open `http://<box-IP>/`, then **plug in or remove a USB stick** (or hold the reset button for 6–7 seconds until the display shows "Reboot System"), choose the password for **root** and follow the setup wizard.
 
 > **D-Link's firmware stays in the second bank – until the first update.**
 > Until then, `shareos-bank switch` (SSH) and a restart bring D-Link back.

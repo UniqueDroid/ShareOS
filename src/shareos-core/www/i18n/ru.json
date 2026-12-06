@@ -1801,7 +1801,10 @@
 		"invalid drive": "недопустимый диск",
 		"no move is running": "перенос не выполняется",
 		"the copy is still running": "копирование ещё выполняется",
-		"a move is running": "выполняется перенос"
+		"a move is running": "выполняется перенос",
+		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "Это устройство ещё не настроено. Вставьте или извлеките USB-накопитель либо удерживайте кнопку сброса, пока на дисплее не появится «Reboot System», затем задайте пароль для root.",
+		"Waiting for a USB stick or the reset button …": "Ожидание USB-накопителя или кнопки сброса …",
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB-накопитель или кнопка сброса обнаружены – задайте пароль (у вас есть 2 минуты)."
 	},
 	"patterns": [
 		[

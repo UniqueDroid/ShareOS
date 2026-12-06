@@ -97,7 +97,11 @@ function renderClaim() {
 		try {
 			const r = await rpc('shareos.setup', 'claim_state', {}, ZERO_SID);
 			if (!r.unclaimed) { renderLogin(); return; }
-			$('#claim-wait').textContent = r.window ? 'Button detected – choose a password now (you have 2 minutes).' : 'Waiting for the USB or reset button …';
+			// DNS-1200-05: no USB button, its reset button only counts when held
+			if (r.stick) $('.prompt', f).textContent = 'This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.';
+			$('#claim-wait').textContent = r.stick
+				? (r.window ? 'USB stick or reset button detected – choose a password now (you have 2 minutes).' : 'Waiting for a USB stick or the reset button …')
+				: (r.window ? 'Button detected – choose a password now (you have 2 minutes).' : 'Waiting for the USB or reset button …');
 			btn.disabled = !r.window;
 		} catch (e) { }
 		timer = setTimeout(poll, 2000);

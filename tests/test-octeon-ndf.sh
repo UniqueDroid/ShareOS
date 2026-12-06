@@ -45,6 +45,12 @@ for op in 'erase while writes is off' 'program while writes is off'; do
 done
 check "without writes, inside the range of the device tree: erase and program run (cfg2)" \
 	"section 'erase in the writable range' | grep -qx 'CMD 0x00012e400a8c0305' && section 'erase in the writable range' | grep -q '^DRBELL' && ! section 'erase in the writable range' | grep -q refused && section 'program in the writable range' | grep -qx 'CMD 0x41ff00000a8c0505' && ! section 'program in the writable range' | grep -q refused"
+check "without writes, inside the range: the spare area without a marker is programmed" \
+	"section 'spare area in the writable range' | grep -qx 'CMD 0x41ff08000a8c0505' && ! section 'spare area in the writable range' | grep -q refused"
+for op in 'bad-block marker in the writable range' 'page with a bad-block marker in the writable range'; do
+	check "without writes, $op: refused (EROFS), no word reaches the controller" \
+		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
+done
 for op in 'erase of the first page behind the range' 'erase outside the range' 'program outside the range' 'program without an address'; do
 	check "without writes, $op: refused (EROFS), no word reaches the controller" \
 		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"

@@ -155,12 +155,6 @@ function default_password() {
 // could use that window, but only while a person stands at the box.
 const CLAIM_WINDOW = '/run/shareos/claim-window';
 const CLAIM_SECS = 120;
-// DNS-1200-05: its reset button held on a new box restarts it (the
-// microcontroller insists on that); S03claim then writes CLAIM_AT_BOOT and the
-// window is open for the first 10 minutes of that start (uptime: the clock
-// may still jump when the time is set)
-const CLAIM_AT_BOOT = '/run/shareos/claim-at-boot';
-const CLAIM_BOOT_SECS = 600;
 
 function root_locked() {
 	let line = filter(split(readfile('/etc/shadow') ?? '', '\n'), (l) => index(l, 'root:') == 0)[0];
@@ -170,8 +164,7 @@ function root_locked() {
 
 function claim_window() {
 	let st = stat(CLAIM_WINDOW);
-	if (st && time() - st.mtime < CLAIM_SECS) return true;
-	return !!stat(CLAIM_AT_BOOT) && +split(readfile('/proc/uptime') ?? '', ' ')[0] < CLAIM_BOOT_SECS;
+	return !!st && time() - st.mtime < CLAIM_SECS;
 }
 
 // lines of a text file and a field of a passwd-style line

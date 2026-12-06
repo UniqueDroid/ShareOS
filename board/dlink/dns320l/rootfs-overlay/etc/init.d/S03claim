@@ -17,13 +17,6 @@
 [ "$1" = start ] || exit 0
 grep -q 'shareos.netroot' /proc/cmdline 2>/dev/null && exit 0
 [ "$(shareos-boardinfo devtest 2>/dev/null)" = 1 ] && exit 0
-# DNS-1200-05: its reset button held on a new box restarts it (the
-# microcontroller insists on that); the claim window is then open for the
-# first minutes of this start (shareos.setup claim, /run/shareos/claim-at-boot)
-if [ -e /overlay/claim-at-boot ]; then
-	rm -f /overlay/claim-at-boot
-	grep -q '^root:[!*]' /etc/shadow && mkdir -p /run/shareos && : > /run/shareos/claim-at-boot
-fi
 [ -e /overlay/claim ] || exit 0
 [ "$(uci -q get shareos.setup.done)" = 1 ] && { rm -f /overlay/claim; exit 0; }
 

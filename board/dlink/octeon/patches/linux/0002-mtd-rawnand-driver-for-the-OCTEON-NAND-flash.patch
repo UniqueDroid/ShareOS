@@ -161,7 +161,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
  obj-$(CONFIG_MTD_NAND_ORION)		+= orion_nand.o
 --- /dev/null
 +++ b/drivers/mtd/nand/raw/octeon_ndf.c
-@@ -0,0 +1,758 @@
+@@ -0,0 +1,778 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Driver for the NAND flash controller ("NDF") on the boot bus of the Cavium
@@ -297,6 +297,8 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	bool idle_warned;
 +	/* pages that may be changed without "writes" (rw_first <= page < rw_end) */
 +	u32 rw_first, rw_end;
++	/* bytes per page (without the spare area); 0 until the chip is known */
++	u32 page_size;
 +};
 +
 +struct octeon_ndf_prog {
@@ -619,8 +621,9 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +static int octeon_ndf_check_op(struct octeon_ndf *ndf,
 +			       const struct nand_operation *op)
 +{
-+	unsigned int i, data = 0;
++	unsigned int i, data = 0, col = 0;
 +	bool gated = false, placed = false;
++	const u8 *out;
 +	u32 row;
 +
 +	for (i = 0; i < op->ninstrs; i++) {
@@ -642,6 +645,10 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +			if (!instr->ctx.addr.naddrs ||
 +			    instr->ctx.addr.naddrs > 8)
 +				return -ENOTSUPP;
++			/* the column of a program: the first two of five cycles */
++			if (instr->ctx.addr.naddrs == 5)
++				col = instr->ctx.addr.addrs[0] |
++				      instr->ctx.addr.addrs[1] << 8;
 +			/* the page of an erase (3 cycles) or a program (5) */
 +			if (gated && !placed && instr->ctx.addr.naddrs >= 3) {
 +				row = octeon_ndf_row(instr);
@@ -670,6 +677,18 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +			    !instr->ctx.data.len || instr->ctx.data.len % 8 ||
 +			    instr->ctx.data.len > NDF_BUF_SIZE)
 +				return -ENOTSUPP;
++			/*
++			 * Never a bad-block marker (the first byte of the
++			 * spare area other than 0xff) without "writes": JFFS2
++			 * marks a block it could not erase or write, and a
++			 * marker stays for good – every later start sees the
++			 * block as bad, D-Link's firmware too.
++			 */
++			out = instr->ctx.data.buf.out;
++			if (gated && ndf->page_size && col <= ndf->page_size &&
++			    col + instr->ctx.data.len > ndf->page_size &&
++			    out[ndf->page_size - col] != 0xff)
++				return -EROFS;
 +			break;
 +		case NAND_OP_WAITRDY_INSTR:
 +			break;
@@ -863,6 +882,7 @@ Only built into ShareOS's kernel for its OCTEON boxes
 +	ret = nand_scan(chip, 1);
 +	if (ret)
 +		goto err_put;
++	ndf->page_size = mtd->writesize;
 +
 +	/*
 +	 * A partial read would fetch the ECC bytes with a second program;
