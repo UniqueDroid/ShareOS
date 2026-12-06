@@ -159,5 +159,9 @@ for a in sh mount umount mkdir cat sed sleep sync reboot switch_root dd rm; do
 done
 ok "all applets of init are in the initramfs"
 
+# cfg2 (JFFS2) is the overlay's upper layer: it needs xattrs for opaque
+# directories, or mkdir over a whiteout (S50dropbear: /etc/dropbear) fails
+grep -q '^CONFIG_JFFS2_FS_XATTR=y' "$TOP/board/dlink/octeon/linux.fragment" && ok "JFFS2 with xattrs for the overlay" || bad "CONFIG_JFFS2_FS_XATTR missing"
+
 echo
 [ $fails = 0 ] && echo "test-octeon-init: all ok" || { echo "test-octeon-init: $fails failed"; exit 1; }
