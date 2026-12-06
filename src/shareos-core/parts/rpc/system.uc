@@ -402,6 +402,7 @@ add_methods({
 				let e = set_password(pw);
 				if (e) return { error: e };
 				unlink(CLAIM_WINDOW);
+				unlink(CLAIM_AT_BOOT);
 				unlink('/overlay/claim');
 				sh('logger -t shareos-claim "box claimed"');
 				return { ok: true };

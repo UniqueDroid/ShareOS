@@ -267,8 +267,10 @@ countdown of about 100 seconds: **it restarts by itself**, straight into
 ShareOS (trial start of the bank it just wrote). ShareOS is then reachable at
 the same address; its SSH host key differs from D-Link's. As long as ShareOS
 does not confirm that start, the next restart goes back to D-Link. A new
-ShareOS has no password: press the reset button briefly (or the function
-button), then choose the root password in the web interface.
+ShareOS has no password: hold the reset button for about 5 seconds until the
+display shows "Reboot System"; the box restarts, and for the first 10
+minutes after that start the web interface lets you choose the root
+password.
 
 **Updates from ShareOS** (the firmware page of the web interface, or `shareos-update`) use the
 `.sysupgrade.tar`: `kernel.jffs2` – the kernel partition of a bank as D-Link's
@@ -324,18 +326,25 @@ hot-plugging works in all five.
 `dns1200-mcu` speaks to it: `ready` (ends the "Welcome" screen, as D-Link
 does at the end of every start), `version`, `time` (its clock runs in UTC),
 `name <text>` and `ip <1|2> <address>` for the display, `fan off|half|full`,
-`listen` (everything it sends), `watch` (the buttons, one per line) and `off`
-(switch the box off, at the end of a shutdown). A button frame that arrives
+`listen` (everything it sends), `watch` (the buttons, one per line), `off`
+and `restart` (switch the box off, or off and on again, 30 seconds later – at
+the end of a shutdown, as D-Link does). A button frame that arrives
 while another command waits for its answer is kept for `watch`
 (`/tmp/dns1200-mcu.events`) instead of being lost.
 
-**Buttons and power** (`shareos-buttons` reads `dns1200-mcu watch`): the
-microcontroller only says "pressed" and "held". A short press of the reset
-button or the function button opens the claim window on a new box; holding
-the reset button is the access reset (network, root password, certificate);
-holding the power button shuts down – not while firmware is being written.
-A factory reset is in the web interface. On power-off S05board asks the
-microcontroller to switch the box off.
+**Buttons and power** (`shareos-buttons` reads `dns1200-mcu watch`): a short
+press and the display button stay with the microcontroller (the display
+button switches between its pages). It reports only a button held for about
+5 seconds – `fa 21` for the power button, `fa 22` for the reset button, seen
+on the box –, shows "Shutdown System" or "Reboot System" and then waits until
+the system switches the box off or restarts it through it; a restart of the
+CPU alone would leave that text on the display. So the power button held
+shuts down and switches off; the reset button held restarts – on a new box
+the claim window is then open for the first 10 minutes of the next start
+(`/overlay/claim-at-boot`, S03claim), on a claimed box the access reset
+(network, root password, certificate) comes first. Not while firmware is
+being written. A factory reset is in the web interface. At the end of the
+shutdown S05board sends DeviceShutdown or MCUReset with D-Link's 30 seconds.
 
 **Fan control** (*System → Hardware*) like D-Link's own: `shareos-board`
 announces the two sensors on I²C bus 1 (a G751 at 0x49 for the air, a W83L771

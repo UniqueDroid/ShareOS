@@ -277,8 +277,9 @@ startet von selbst neu**, direkt in ShareOS (Probestart der eben geschriebenen
 Bank). ShareOS ist dann unter derselben Adresse erreichbar; sein SSH-Schlüssel
 ist ein anderer als der von D-Link. Solange ShareOS diesen Start nicht
 bestätigt, geht der nächste Neustart zurück zu D-Link. Ein neues ShareOS hat
-kein Passwort: kurz die Reset-Taste (oder die Funktionstaste) drücken, dann in
-der Weboberfläche das root-Passwort wählen.
+kein Passwort: die Reset-Taste etwa 5 Sekunden halten, bis das Display
+„Reboot System“ zeigt; die Box startet neu, und in den ersten 10 Minuten
+nach diesem Start lässt die Weboberfläche das root-Passwort wählen.
 
 **Updates aus ShareOS** (die Firmware-Seite der Weboberfläche oder
 `shareos-update`) nehmen die `.sysupgrade.tar`: `kernel.jffs2` – die
@@ -337,17 +338,26 @@ Port-Multiplier SiI5723; Hotplug funktioniert in allen fünf.
 „Welcome“-Bildschirm, wie D-Link am Ende jedes Starts), `version`, `time`
 (seine Uhr läuft in UTC), `name <Text>` und `ip <1|2> <Adresse>` fürs Display,
 `fan off|half|full`, `listen` (alles, was er schickt), `watch` (die Tasten, eine
-pro Zeile) und `off` (die Box ausschalten, am Ende eines Herunterfahrens). Ein
+pro Zeile), `off` und `restart` (die Box 30 Sekunden später aus- bzw. aus-
+und wieder einschalten – am Ende eines Herunterfahrens, wie bei D-Link). Ein
 Tasten-Rahmen, der kommt, während ein anderer Befehl auf seine Antwort wartet,
 wird für `watch` aufbewahrt (`/tmp/dns1200-mcu.events`) statt verloren zu gehen.
 
-**Tasten und Ausschalten** (`shareos-buttons` liest `dns1200-mcu watch`): Der
-Mikrocontroller meldet nur „gedrückt“ und „gehalten“. Ein kurzer Druck auf die
-Reset- oder die Funktionstaste öffnet auf einer neuen Box das Fenster zum
-Beanspruchen; die Reset-Taste halten ist der Zugangs-Reset (Netzwerk,
-root-Passwort, Zertifikat); die Ein/Aus-Taste halten fährt herunter – nicht,
-während Firmware geschrieben wird. Ein Werksreset geht über die Weboberfläche.
-Beim Ausschalten bittet S05board den Mikrocontroller, die Box abzuschalten.
+**Tasten und Ausschalten** (`shareos-buttons` liest `dns1200-mcu watch`): Ein
+kurzer Druck und die Display-Taste bleiben beim Mikrocontroller (die
+Display-Taste schaltet seine Seiten um). Er meldet nur eine Taste, die etwa 5
+Sekunden gehalten wird – `fa 21` für die Ein/Aus-Taste, `fa 22` für die
+Reset-Taste, auf der Box gesehen –, zeigt „Shutdown System“ oder „Reboot
+System“ und wartet dann, bis das System die Box über ihn ausschaltet oder neu
+startet; ein Neustart nur der CPU ließe diesen Text auf dem Display stehen.
+Die Ein/Aus-Taste halten fährt also herunter und schaltet aus; die
+Reset-Taste halten startet neu – auf einer neuen Box ist dann in den ersten
+10 Minuten des nächsten Starts das Fenster zum Beanspruchen offen
+(`/overlay/claim-at-boot`, S03claim), auf einer beanspruchten Box kommt
+vorher der Zugangs-Reset (Netzwerk, root-Passwort, Zertifikat). Nicht,
+während Firmware geschrieben wird. Ein Werksreset geht über die
+Weboberfläche. Am Ende des Herunterfahrens schickt S05board DeviceShutdown
+oder MCUReset mit D-Links 30 Sekunden.
 
 **Lüfterregelung** (*System → Hardware*) wie bei D-Link: `shareos-board`
 meldet die beiden Sensoren an I²C-Bus 1 an (ein G751 an 0x49 für die Luft, ein

@@ -92,7 +92,8 @@ run fan max 2>/dev/null; check "fan max is refused" "1:" "$?:$(sent)"
 
 run shutdown 2>/dev/null; check "unknown command (shutdown): nothing sent" "2:" "$?:$(sent)"
 
-run off; check "off (DeviceShutdown)" "fa 03 03 01 01 00 fb|" "$(sent)"
+run off; check "off (DeviceShutdown 30)" "fa 03 03 01 01 1e fb|" "$(sent)"
+run restart; check "restart (MCUReset 30)" "fa 03 03 02 01 1e fb|" "$(sent)"
 
 # buttons: a press while another command talks is kept, not taken as its answer
 rm -f "$W/events"; echo 24 > "$W/button"

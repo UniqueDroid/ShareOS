@@ -929,15 +929,16 @@ afterwards.** Test the way back first.
 1. D-Link's web interface: *System Management → Firmware Upgrade* →
    `ShareOS-<version>-DNS-1200-05-rev-Ax.bin` → *Apply*. The box restarts
    by itself into ShareOS.
-2. `http://<box-IP>/`: press the reset button briefly, choose the root
-   password, follow the wizard.
+2. Hold the reset button until the display shows "Reboot System"; the box
+   restarts. Then `http://<box-IP>/`: choose the root password (within 10
+   minutes), follow the wizard.
 3. After a minute: `shareos-bank status` shows the running bank confirmed
    (state `1` for it, `0` for the other).
 4. Change a setting (e.g. the device name), restart: the setting is still
    there (`mount | grep overlay` shows `jffs2` on `mtd:cfg2`).
-5. `dns1200-mcu watch`, press the reset, function and power buttons briefly
-   and held: one line per event. Stop with Ctrl+C.
-6. Hold the power button: the box shuts down and switches itself off.
+5. `grep shareos-buttons /var/log/messages` shows the reset button of step 2.
+6. Hold the power button until the display shows "Shutdown System": the box
+   shuts down and switches itself off about 30 seconds later.
 7. Way back (only before the first update): `shareos-bank switch`, restart –
    D-Link starts and confirms its bank.
 8. Update: install ShareOS again as in step 1, then on the firmware page

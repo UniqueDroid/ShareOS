@@ -22,13 +22,16 @@
 //     pressed: shut down. (DNS-320L/320 rev B/327L: polled by shareos-board.)
 //
 //   DNS-1200-05 (BOARD_CONTROL=mcu1200): its buttons belong to the
-//   microcontroller, which only says "pressed" and "held" – read from
-//   "dns1200-mcu watch", one event per line:
-//     reset           a new box: claim window; otherwise nothing
-//     reset-push      (held) access reset, as above
-//     function-push   a new box: claim window; otherwise nothing
-//     power-push      (held) shut down; power (a short press): nothing
-//   A factory reset is in the web interface.
+//   microcontroller (read from "dns1200-mcu watch", one event per line). It
+//   reports only a button held for a few seconds, shows "Reboot System" or
+//   "Shutdown System" and then waits until it switches the box off or
+//   restarts it at the end of a shutdown (S05board, /tmp/.mcu-restart):
+//     reset   (held) a new box: restart, then the claim window is open for
+//             the first 10 minutes of the next start (/overlay/claim-at-boot,
+//             S03claim); otherwise the access reset, then restart
+//     power   (held) shut down and switch off
+//   A short press and the display button stay with the microcontroller; a
+//   factory reset is in the web interface.
 //
 // The durations come from the kernel's event timestamps.
 //   SHAREOS_BUTTONS_DEV=<file>  read events from this file (tests)
@@ -183,21 +186,32 @@ function power_off() {
 	}
 }
 
-// DNS-1200-05: the events of its microcontroller
+// DNS-1200-05: a restart through the microcontroller – it waits for one
+// after a held reset button ("Reboot System"); a reboot of the CPU alone
+// would leave it waiting. Not while firmware is being written.
+function mcu_restart() {
+	if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0) {
+		log('restart postponed: firmware is being written');
+		return;
+	}
+	run('touch /tmp/.mcu-restart && /sbin/poweroff');
+}
+
+// DNS-1200-05: the events of its microcontroller (only held buttons)
 function mcu_event(ev) {
-	if (ev == 'reset' || ev == 'function-push') {
+	if (ev == 'reset') {
 		if (unclaimed()) {
-			log(ev + ' button – box not claimed yet, claim window open for 2 minutes');
-			run('mkdir -p /run/shareos && touch /run/shareos/claim-window');
-		} else
-			log(ev + ' button – nothing to do');
-	} else if (ev == 'reset-push') {
-		log('reset button held – access reset');
-		run('/usr/sbin/shareos-reset-access --yes');
-	} else if (ev == 'power-push')
+			log('reset button held – box not claimed yet: restarting, the claim window is open for the first 10 minutes after the start');
+			run('touch /overlay/claim-at-boot');
+		} else {
+			log('reset button held – access reset');
+			run('/usr/sbin/shareos-reset-access --yes --no-reboot');
+		}
+		mcu_restart();
+	} else if (ev == 'power')
 		power_off();
-	else if (ev == 'power')
-		log('power button pressed – hold it to shut down');
+	else
+		log(ev + ' – nothing to do');
 }
 
 let mcu = getenv('SHAREOS_BUTTONS_MCU');

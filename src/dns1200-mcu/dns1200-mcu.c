@@ -8,10 +8,15 @@
  * button events are 7 bytes long.
  *
  * Besides commands that read something or can be undone right away it only
- * switches the box off (at the end of a shutdown). It does not reset the
- * microcontroller, set alarms or touch its firmware.
+ * switches the box off or restarts it (at the end of a shutdown, as D-Link's
+ * shutdown_cpu.sh does). It does not set alarms or touch its firmware.
  *
- * Buttons: the microcontroller sends a frame when one is pressed. Whichever
+ * Buttons (seen on the box): the microcontroller handles a short press and
+ * the display button itself and sends a frame only when the power button
+ * (0x21) or the reset button (0x22) is held for a few seconds; it then shows
+ * "Shutdown System" or "Reboot System" and waits until the system switches
+ * the box off or restarts it through it ("off", "restart") – a plain reboot
+ * of the CPU leaves that text on the display. Whichever
  * command reads the port at that moment keeps it in an event file
  * (/tmp/dns1200-mcu.events) instead of taking it as an answer; "watch"
  * prints them one per line (shareos-buttons reads that), so no press is
@@ -28,10 +33,14 @@
  *   dns1200-mcu fan <off|half|full> fan speed (shareos-board regulates it)
  *   dns1200-mcu listen [seconds]    print what the microcontroller sends
  *   dns1200-mcu watch               print button events, one per line, until
- *                                   ended (power, reset, power-push,
- *                                   reset-push, function-push)
- *   dns1200-mcu off                 switch the box off (DeviceShutdown; only
- *                                   at the end of a shutdown)
+ *                                   ended (power, reset; D-Link's table also
+ *                                   names power-push, reset-push and
+ *                                   function-push, never seen on the box)
+ *   dns1200-mcu off                 switch the box off in 30 s (DeviceShutdown;
+ *                                   only at the end of a shutdown)
+ *   dns1200-mcu restart             switch the box off and on again in 30 s
+ *                                   (MCUReset; only at the end of a shutdown
+ *                                   that halts, never before a reboot)
  *   -v                              print every frame sent and received
  *
  * Copyright (C) 2026 ShareOS contributors
@@ -227,6 +236,10 @@ static int send_frame(int fd, const unsigned char *f, int n, unsigned char *answ
 	}
 	return 0;
 }
+
+/* seconds until the microcontroller switches off or restarts, as D-Link
+ * passes them (its up_send_ctl accepts 0 to 30) */
+#define MCU_DELAY 30
 
 static int simple(int fd, unsigned char g, unsigned char c, unsigned char p,
 		  unsigned char l, unsigned char x, unsigned char *answer, int *alen)
@@ -428,7 +441,7 @@ static void usage(void)
 {
 	fprintf(stderr,
 		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d|none>\n"
-		"                        | fan <off|half|full> | listen [seconds] | watch | off\n");
+		"                        | fan <off|half|full> | listen [seconds] | watch | off | restart\n");
 	exit(2);
 }
 
@@ -474,8 +487,12 @@ int main(int argc, char **argv)
 	else if (!strcmp(argv[1], "fan") && argc == 3)
 		rc = cmd_fan(fd, argv[2]);
 	else if (!strcmp(argv[1], "off") && argc == 2)
-		/* DeviceShutdown (D-Link: shutdown_cpu.sh at the end of its shutdown) */
-		rc = simple(fd, 0x03, 0x03, 0x01, 0x01, 0x00, NULL, NULL) < 0;
+		/* DeviceShutdown 30 (D-Link: shutdown_cpu.sh at the end of its
+		 * shutdown, then poweroff); the last byte is a delay, at most 30 */
+		rc = simple(fd, 0x03, 0x03, 0x01, 0x01, MCU_DELAY, NULL, NULL) < 0;
+	else if (!strcmp(argv[1], "restart") && argc == 2)
+		/* MCUReset 30 (D-Link: "shutdown_cpu.sh reboot", then poweroff) */
+		rc = simple(fd, 0x03, 0x03, 0x02, 0x01, MCU_DELAY, NULL, NULL) < 0;
 	else if (!strcmp(argv[1], "listen") && argc <= 3)
 		rc = cmd_listen(fd, argc == 3 ? atoi(argv[2]) : 30);
 	else

@@ -69,7 +69,7 @@ check "a case with BOARD_DEVTEST=1 counts as devtest" "[ \"\$(sh -c '. $T/board-
 cl() { # model -> root hash after S03claim (fake /etc, /overlay)
 	box "$1"; mkdir -p $T/c/etc $T/c/overlay; : > $T/c/overlay/claim
 	h=$(openssl passwd -1 -salt abcdefgh shareos); echo "root:$h:19000:0:99999:7:::" > $T/c/shadow
-	sed -e "s|/proc/cmdline|$T/c/cmdline|; s|/overlay/claim|$T/c/overlay/claim|g; s|/etc/shadow|$T/c/shadow|g" $O/etc/init.d/S03claim > $T/c/S03claim
+	sed -e "s|/proc/cmdline|$T/c/cmdline|; s|/overlay/claim|$T/c/overlay/claim|g; s|/etc/shadow|$T/c/shadow|g; s|/run/shareos|$T/c/run|g" $O/etc/init.d/S03claim > $T/c/S03claim
 	printf '#!/bin/sh\nexec sh %s "$@"\n' $O/usr/sbin/shareos-boardinfo > $S/shareos-boardinfo
 	printf '#!/bin/sh\n[ "$1" = -P ] && { read -r p <&0; openssl passwd -1 -salt abcdefgh "$p"; }\n' > $S/mkpasswd; chmod 755 $S/*
 	: > $T/c/cmdline; sh $T/c/S03claim start; cut -d: -f2 $T/c/shadow
@@ -79,6 +79,11 @@ if command -v openssl >/dev/null; then
 	check "S03claim: the DNR-322L (devtest) keeps root / shareos" "case \"\$(cl 'D-Link DNR-322L-rev-Ax NAS')\" in '\$1\$'*) true ;; *) false ;; esac"
 	check "S03claim: an unknown model gets root locked too" "[ \"\$(cl 'Some other NAS')\" = '!' ]"
 	check "S03claim: a devtest box keeps root / shareos" "case \"\$(SHAREOS_BOARD_LIB=$T/board-devtest.sh cl 'Some other NAS')\" in '\$1\$'*) true ;; *) false ;; esac"
+	# DNS-1200-05: a held reset button on a new box – the claim window for this start
+	cl 'D-Link DNS-1200-05' >/dev/null; rm -rf $T/c/run; : > $T/c/overlay/claim-at-boot; sh $T/c/S03claim start
+	check "S03claim: claim-at-boot on a box that is not claimed opens the window of this start" "[ -e $T/c/run/claim-at-boot ] && [ ! -e $T/c/overlay/claim-at-boot ]"
+	rm -rf $T/c/run; : > $T/c/overlay/claim-at-boot; sed -i 's/^root:[^:]*:/root:x:/' $T/c/shadow; sh $T/c/S03claim start
+	check "S03claim: claim-at-boot on a claimed box opens nothing" "[ ! -e $T/c/run/claim-at-boot ] && [ ! -e $T/c/overlay/claim-at-boot ]"
 fi
 
 # --- shareos-deviceinfo: masked for public issues, --full on request

@@ -74,13 +74,12 @@ o=$(SHADOW=$T/shadow-locked btn usb "/dev/sdc1 /mnt/usb-A vfat"); check "new box
 # DNS-1200-05: events of its microcontroller (dns1200-mcu watch), one per line
 mcu() { printf '%s\n' "$@" > $T/mcu.ev; SHAREOS_BUTTONS_SHADOW=${SHADOW:-$T/shadow} SHAREOS_BUTTONS_CONF=$T/conf SHAREOS_BUTTONS_MCU=$T/mcu.ev SHAREOS_BUTTONS_DRY=1 \
 	"$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$TOP/src/shareos-core/usr/sbin/shareos-buttons" 2>&1; }
-o=$(SHADOW=$T/shadow-locked mcu reset); check "1200, new box: reset opens the claim window" "echo \"\$o\" | grep -qx 'run: mkdir -p /run/shareos && touch /run/shareos/claim-window'" "$o"
-o=$(SHADOW=$T/shadow-locked mcu function-push); check "1200, new box: the function button opens the claim window" "echo \"\$o\" | grep -qx 'run: mkdir -p /run/shareos && touch /run/shareos/claim-window'" "$o"
-o=$(mcu reset function-push power); check "1200, claimed box: reset, function button and a short power press do nothing" "! echo \"\$o\" | grep -q '^run:'" "$o"
-o=$(mcu reset-push); check "1200: reset held – access reset" "echo \"\$o\" | grep -qx 'run: /usr/sbin/shareos-reset-access --yes'" "$o"
-o=$(SHAREOS_UPDATE=/bin/false mcu power-push); check "1200: power held – shut down" "echo \"\$o\" | grep -qx 'run: /sbin/poweroff'" "$o"
-o=$(SHAREOS_UPDATE=$T/updater mcu power-push); check "1200: power held while firmware is being written – ignored" "! echo \"\$o\" | grep -q '^run:' && echo \"\$o\" | grep -q 'firmware is being written'" "$o"
-o=$(mcu alarm unknown); check "1200: other events ignored" "! echo \"\$o\" | grep -q '^run:'" "$o"
+o=$(SHADOW=$T/shadow-locked SHAREOS_UPDATE=/bin/false mcu reset); check "1200, new box: reset held – claim window at the next start, restart through the microcontroller" "echo \"\$o\" | grep -qx 'run: touch /overlay/claim-at-boot' && echo \"\$o\" | grep -qx 'run: touch /tmp/.mcu-restart && /sbin/poweroff'" "$o"
+o=$(SHAREOS_UPDATE=/bin/false mcu reset); check "1200, claimed box: reset held – access reset without its own reboot, then restart through the microcontroller" "echo \"\$o\" | grep -qx 'run: /usr/sbin/shareos-reset-access --yes --no-reboot' && echo \"\$o\" | grep -qx 'run: touch /tmp/.mcu-restart && /sbin/poweroff' && ! echo \"\$o\" | grep -q claim-at-boot" "$o"
+o=$(SHAREOS_UPDATE=$T/updater mcu reset); check "1200: reset held while firmware is being written – no restart" "! echo \"\$o\" | grep -q 'mcu-restart' && echo \"\$o\" | grep -q 'firmware is being written'" "$o"
+o=$(SHAREOS_UPDATE=/bin/false mcu power); check "1200: power held – shut down" "echo \"\$o\" | grep -qx 'run: /sbin/poweroff'" "$o"
+o=$(SHAREOS_UPDATE=$T/updater mcu power); check "1200: power held while firmware is being written – ignored" "! echo \"\$o\" | grep -q '^run:' && echo \"\$o\" | grep -q 'firmware is being written'" "$o"
+o=$(mcu alarm unknown power-push reset-push function-push); check "1200: other events ignored" "! echo \"\$o\" | grep -q '^run:'" "$o"
 
 # access reset on a fake root
 R=$T/root; mkdir -p "$R/etc/config"
