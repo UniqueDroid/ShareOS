@@ -28,7 +28,7 @@
 //     reset-push      (held) access reset, as above
 //     function-push   a new box: claim window; otherwise nothing
 //     power-push      (held) shut down; power (a short press): nothing
-//   A factory reset is in the web interface (System → General).
+//   A factory reset is in the web interface.
 //
 // The durations come from the kernel's event timestamps.
 //   SHAREOS_BUTTONS_DEV=<file>  read events from this file (tests)

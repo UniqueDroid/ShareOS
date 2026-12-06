@@ -9,8 +9,8 @@
 
 ShareOS is a free, open source alternative firmware for discontinued
 D-Link ShareCenter NAS boxes that have reached their end of support and
-no longer get firmware from the vendor: the DNS-320L, DNS-320 (rev A/B)
-and DNS-325 (later perhaps more, e.g. the DNS-327L). It is not meant
+no longer get firmware from the vendor: the DNS-320L, DNS-320 (rev A/B),
+DNS-325 and the five-bay DNS-1200-05 (later perhaps more, e.g. the DNS-327L). It is not meant
 for devices D-Link still sells or supports, and it is not a D-Link
 product – see [Trademarks and disclaimer](#trademarks-and-disclaimer).
 
@@ -38,6 +38,7 @@ years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
 
 **DNS-320L:** the main device, tested on hardware with every release; the white **DNS-320LW** (rev A2) is the same box and uses the DNS-320L files (tested with 0.2.0-beta.20).
 **More models** from 0.2.0-beta.3: DNS-320 rev B, DNS-325 rev A, DNS-320 rev A – built; the DNS-325 rev A1 boots from flash (from 0.2.0-beta.9) and its buttons work (from 0.2.0-beta.10), the DNS-320 rev A1 runs and has a first test report ([#185](https://github.com/UniqueDroid/ShareOS/issues/185)), the DNS-320 rev B is not tested yet; testers wanted: [docs/DEVICES.md](docs/DEVICES.md). A new model starts with a **devtest image** (root / `shareos`, no claiming) and the **device info** page `http://<box>/deviceinfo`, which collects what is needed to add it (0.3.0-beta.17).
+**DNS-1200-05** (ShareCenter Pro 1200, five bays, Cavium OCTEON) from 0.3.0-beta.20: installed through D-Link's own web interface, settings kept in its flash, updates from ShareOS into the second bank – tested on hardware; see [below](#install-on-the-dns-1200-05).
 
 ShareOS runs from flash on the DNS-320L (kernel, initramfs and the system in
 UBI with a persistent overlay for settings and packages). Test releases
@@ -64,6 +65,22 @@ Details and troubleshooting: [docs/SWITCHING.md](docs/SWITCHING.md) ([Deutsch](d
 6. Open `http://<box-IP>/` (or `http://<device-name>.local/`), press the **USB button** on the front (or the reset button briefly) to claim the box, choose the password for **root** and follow the setup wizard (versions before 0.3.0-beta.2: **root** / **shareos**); add your disks under **Storage** – the data stays.
 
 Updates afterwards: **System → Firmware** (from GitHub, or the `.sysupgrade.tar` as a file).
+
+## Install on the DNS-1200-05
+
+No serial console needed; the data on the disks is not touched. Details:
+[docs/DEVICES.md](docs/DEVICES.md#cavium-octeon-d-link-dns-1200-05).
+
+1. From the [latest release](https://github.com/UniqueDroid/ShareOS/releases) download `ShareOS-<version>-DNS-1200-05-rev-Ax.bin`.
+2. In D-Link's web interface: **System Management → Firmware Upgrade**, choose the `.bin`, **Apply**. The box restarts by itself into ShareOS (same IP address).
+3. Open `http://<box-IP>/`, press the **reset button** briefly to claim the box, choose the password for **root** and follow the setup wizard.
+
+> **D-Link's firmware stays in the second bank – until the first update.**
+> Until then, `shareos-bank switch` (SSH) and a restart bring D-Link back.
+> **The first update from ShareOS (System → Firmware) writes that second bank:
+> D-Link's firmware is gone from the flash afterwards.** Later updates switch
+> between two ShareOS versions; a new version that does not come up falls
+> back to the previous one by itself.
 
 ## Back to Alt-F (or the D-Link firmware)
 

@@ -925,6 +925,33 @@ Braucht ein Apps-Laufwerk, die System-Apps `autobrr` und `transmission-daemon` u
 6. System-App *tailscaled* entfernen und wieder installieren: Der Dienst hält an bzw. läuft gleich nach der Installation.
 7. Eine eigene System-App mit `"service": { "control": "gibtsnicht" }` hochladen: abgelehnt mit „this ShareOS has no service controller“.
 
+## 14ze. DNS-1200-05 (0.3.0-beta.20)
+
+Vor dem ersten Update aus ShareOS liegt D-Links Firmware noch in der zweiten
+Bank; **das erste Update schreibt diese Bank, D-Link ist danach weg.** Den
+Weg zurück also zuerst testen.
+
+1. D-Links Weboberfläche: *System Management → Firmware Upgrade* →
+   `ShareOS-<version>-DNS-1200-05-rev-Ax.bin` → *Apply*. Die Box startet
+   von selbst in ShareOS neu.
+2. `http://<Box-IP>/`: kurz die Reset-Taste drücken, das root-Passwort
+   wählen, dem Assistenten folgen.
+3. Nach einer Minute: `shareos-bank status` zeigt die laufende Bank
+   bestätigt (Zustand `1` für sie, `0` für die andere).
+4. Eine Einstellung ändern (z. B. den Gerätenamen), neu starten: Die
+   Einstellung ist noch da (`mount | grep overlay` zeigt `jffs2` auf
+   `mtd:cfg2`).
+5. `dns1200-mcu watch`, Reset-, Funktions- und Ein/Aus-Taste kurz und lang
+   drücken: eine Zeile pro Ereignis. Beenden mit Strg+C.
+6. Die Ein/Aus-Taste halten: Die Box fährt herunter und schaltet sich aus.
+7. Weg zurück (nur vor dem ersten Update): `shareos-bank switch`, neu
+   starten – D-Link startet und bestätigt seine Bank.
+8. Update: ShareOS wieder wie in Schritt 1 installieren, dann auf der
+   Firmware-Seite eine neuere `.sysupgrade.tar` installieren (von GitHub oder
+   als Datei). Die Box startet in die andere Bank neu; die Firmware-Seite
+   zeigt das Ergebnis, die Einstellungen bleiben. `shareos-bank status` zeigt
+   zwei ShareOS-Bänke.
+
 ## 15. Tasten
 
 - **Reset-Taste** (Loch hinten oder unten, je nach Modell), gedrückt halten und loslassen:
