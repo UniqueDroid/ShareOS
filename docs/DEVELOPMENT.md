@@ -323,6 +323,19 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 | 08:00 | 0.3.0-beta.9 released by Jan (review fixes, #158). The night before the ARM emulator tests ran on GitHub for the first time – six runs until they were green; `test-dnsfilter` stays a warning because AdGuard Home starts too irregularly under the emulator. |
 | 08:48 | **Source by area.** Jan had asked for this for a long time: two files of more than 6000 lines are hard to read for people. `app.js` and `shareos.uc` become one file per area (`parts/web`, `parts/rpc`), joined by the build. First a pure cut whose result is byte-identical, then pages, set-up and clicks of each area moved into its file; every page of the old and the new interface compared in the browser. |
 
+### Saturday, 05.12.2026
+
+| Time | What happened |
+|---|---|
+| – | **DNS-1200-05: ShareOS installed through D-Link's own web interface.** The firmware file in D-Link's format is accepted, written to the second bank and started; ShareOS confirms its start in `imagecfg`, and `shareos-bank switch` brings D-Link back – all on Jan's box, without the serial console. |
+
+### Sunday, 06.12.2026
+
+| Time | What happened |
+|---|---|
+| 09:55 | Bank switch after the review tested on the box (`212.0` → `102.0`), merged as #235. |
+| 10:30 | **The DNS-1200-05 gets normal release images**: settings in `cfg2` (JFFS2), updates from ShareOS into the other bank, buttons and power-off through the microcontroller, claiming with the reset button. |
+
 ## Notable problems solved
 
 - **The bootloader's 3 MB limit:** the kernel shrank from 4.2 to 2.4 MB, with drivers moved to modules. The initramfs is only 0.9 MB.

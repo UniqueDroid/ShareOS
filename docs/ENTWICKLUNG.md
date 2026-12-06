@@ -324,6 +324,19 @@ Die Chronik umfasst den ersten Monat, vom Start am Freitag, 16.10., bis zum 16.1
 | 08:00 | 0.3.0-beta.9 von Jan veröffentlicht (Korrekturen aus dem Review, #158). In der Nacht davor liefen die ARM-Emulator-Tests zum ersten Mal auf GitHub – sechs Läufe, bis sie grün waren; `test-dnsfilter` bleibt eine Warnung, weil AdGuard Home unter dem Emulator zu unregelmäßig startet. |
 | 08:48 | **Quelltext nach Bereichen.** Jan hatte das lange gefordert: Zwei Dateien mit über 6000 Zeilen sind für Menschen schwer zu lesen. `app.js` und `shareos.uc` werden zu einer Datei je Bereich (`parts/web`, `parts/rpc`), der Bau fügt sie zusammen. Zuerst ein reiner Schnitt, dessen Ergebnis byte-gleich ist, dann wandern Seiten, Setup und Klicks jedes Bereichs in seine Datei; jede Seite der alten und der neuen Oberfläche im Browser verglichen. |
 
+### Samstag, 05.12.2026
+
+| Zeit | Was passiert ist |
+|---|---|
+| – | **DNS-1200-05: ShareOS über D-Links eigene Weboberfläche installiert.** Die Firmware-Datei im D-Link-Format wird angenommen, in die zweite Bank geschrieben und gestartet; ShareOS bestätigt seinen Start in `imagecfg`, und `shareos-bank switch` holt D-Link zurück – alles auf Jans Box, ohne serielle Konsole. |
+
+### Sonntag, 06.12.2026
+
+| Zeit | Was passiert ist |
+|---|---|
+| 09:55 | Bankwechsel nach dem Review auf der Box getestet (`212.0` → `102.0`), als #235 gemergt. |
+| 10:30 | **Die DNS-1200-05 bekommt normale Release-Images**: Einstellungen in `cfg2` (JFFS2), Updates aus ShareOS in die andere Bank, Tasten und Ausschalten über den Mikrocontroller, Beanspruchen mit der Reset-Taste. |
+
 ## Bemerkenswerte Problemlösungen
 
 - **3-MB-Grenze des Bootloaders:** Der Kernel ist von 4,2 auf 2,4 MB geschrumpft, Treiber wurden in Module ausgelagert. Das Start-System umfasst nur 0,9 MB.

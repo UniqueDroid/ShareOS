@@ -28,7 +28,7 @@ copy() { # copy a path from the target, keeping symlinks
 
 copy bin/busybox
 # the applets init uses
-for a in sh mount umount mkdir cat sed sleep sync reboot switch_root echo; do
+for a in sh mount umount mkdir cat sed sleep sync reboot switch_root echo dd printf rm; do
 	ln -sf busybox "$R/bin/$a"
 done
 mkdir -p "$R/sbin"

@@ -15,11 +15,22 @@ cc -O2 -Wall -Wextra -Werror -o "$W/dns1200-mcu" "$TOP/src/dns1200-mcu/dns1200-m
 # the microcontroller: acknowledges every frame, answers clock and version
 # requests, logs what it got; "noack" in $W/mode makes it stay silent
 cat > "$W/sim.py" <<'EOF'
-import os, pty, sys, time, tty
+import os, pty, sys, threading, time, tty
 w = sys.argv[1]
 master, slave = pty.openpty()
 tty.setraw(slave)
 os.symlink(os.ttyname(slave), w + '/port')
+# a button pressed at the box: <w>/press holds the type byte (hex)
+def buttons():
+    while True:
+        try:
+            t = int(open(w + '/press').read(), 16)
+            os.unlink(w + '/press')
+            os.write(master, bytes([0xfa, t, 0, 0, 0, 0, 0xfb]))
+        except FileNotFoundError:
+            pass
+        time.sleep(0.05)
+threading.Thread(target=buttons, daemon=True).start()
 clock = {1: 0x42, 2: 0x27, 3: 0x17, 5: 0x28, 6: 0x11, 7: 0x26}
 buf = b''
 while True:
@@ -31,6 +42,10 @@ while True:
             l.write(f.hex(' ') + '\n')
         if os.path.exists(w + '/noack'):
             continue
+        # a button pressed just while a command waits for its acknowledgement
+        if os.path.exists(w + '/button'):
+            os.write(master, bytes([0xfa, int(open(w + '/button').read(), 16), 0, 0, 0, 0, 0xfb]))
+            os.unlink(w + '/button')
         os.write(master, bytes([0xfa, 0x30, 0, 0, 0, 0, 0xfb]))
         if f[1] == 0x01 and f[3] == 0x01:
             os.write(master, bytes([0xfa, 0x01, f[2], 0x01, 0, clock[f[2]], 0xfb]))
@@ -39,7 +54,7 @@ while True:
 EOF
 python3 "$W/sim.py" "$W" & SIM=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$W/port" ] && break; sleep 0.2; done
-export DNS1200_MCU_PORT="$W/port"
+export DNS1200_MCU_PORT="$W/port" DNS1200_MCU_EVENTS="$W/events"
 
 pass=0; failed=0
 check() { # name, expected, got
@@ -76,6 +91,24 @@ run fan off; check "fan off" "fa 02 00 00 00 00 fb|" "$(sent)"
 run fan max 2>/dev/null; check "fan max is refused" "1:" "$?:$(sent)"
 
 run shutdown 2>/dev/null; check "unknown command (shutdown): nothing sent" "2:" "$?:$(sent)"
+
+run off; check "off (DeviceShutdown 30)" "fa 03 03 01 01 1e fb|" "$(sent)"
+run restart; check "restart (MCUReset 30)" "fa 03 03 02 01 1e fb|" "$(sent)"
+
+# buttons: a press while another command talks is kept, not taken as its answer
+rm -f "$W/events"; echo 24 > "$W/button"
+run fan half; rc=$?
+check "button during a command: the command still gets its acknowledgement" "0:fa 02 00 01 00 00 fb|" "$rc:$(sent)"
+check "button during a command: kept for watch" "reset-push" "$(cat "$W/events" 2>/dev/null)"
+"$W/dns1200-mcu" watch > "$W/watch.out" & WATCH=$!
+sleep 1; echo 22 > "$W/press"; sleep 1; echo 25 > "$W/press"; sleep 1
+run fan full >/dev/null 2>&1; echo 23 > "$W/press"; sleep 1
+kill $WATCH 2>/dev/null; wait $WATCH 2>/dev/null
+check "watch: kept and new presses, one per line, in order" "reset-push|reset|function-push|power-push|" "$(tr '\n' '|' < "$W/watch.out")"
+check "watch: the event file is emptied" "" "$(cat "$W/events" 2>/dev/null)"
+check "watch: the fan command in between still worked" "fa 02 00 02 00 00 fb|" "$(sent)"
+echo 21 > "$W/press"; sleep 0.3
+out=$(run listen 1); check "listen: shows the press itself" "power: fa 21 00 00 00 00 fb" "$out"
 
 touch "$W/noack"
 run fan full 2>/dev/null; rc=$?

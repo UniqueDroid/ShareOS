@@ -9,8 +9,17 @@
 # raw partition of a bank (app1 or app2, 80 MiB each, written with nandwrite):
 #
 #   find the bank whose system belongs to this kernel (/etc/shareos-build-id
-#   is the same in both, written by one build), mount it read-only, put a
-#   tmpfs over it (overlayfs) and start its /sbin/init.
+#   is the same in both, written by one build), mount it read-only, put the
+#   settings over it (overlayfs) and start its /sbin/init.
+#
+# The settings live in cfg2 – the partition D-Link's firmware leaves empty –
+# as a JFFS2 file system, shared by both banks (an update keeps them). The
+# flash driver lets that partition be written at any time (device tree:
+# "shareos,always-writable"). cfg2 is only used when every erase block of
+# it is erased or JFFS2, and its JFFS2 is empty or ShareOS' own
+# (.shareos-settings); anything else is never touched and the settings stay
+# in RAM. A new settings layer (first start, factory reset) means a new box:
+# /overlay/claim (S03claim locks root until it is claimed).
 #
 # A system of another build in the other bank (or D-Link's) is never used.
 # Without a matching system the box restarts after a message: when it was
@@ -68,7 +77,63 @@ done
 [ -n "$found" ] || fail "no system of this build ($want) in app1 or app2"
 log "system from $found ($dev)"
 
-mount -t tmpfs -o mode=0755 tmpfs "$R/mnt/rw" || fail "tmpfs failed"
+# size of a partition in bytes (/proc/mtd: mtd6: 00a00000 00020000 "cfg2")
+mtdsize() {
+	sed -n "s/^mtd[0-9]*: \([0-9a-f]*\) [0-9a-f]* \"$1\"\$/\1/p" "$R/proc/mtd" 2>/dev/null
+}
+
+# cfg2 erased or JFFS2 in every erase block (first two bytes ff ff or 19 85)
+cfg2_ours_or_empty() {
+	d=$(mtdblock cfg2) || return 1
+	[ -e "$d" ] || return 1
+	size=$(mtdsize cfg2)
+	[ -n "$size" ] || return 1
+	# a block marked bad stays so for every later start, also under D-Link
+	n=${d##*mtdblock}
+	bb=$(cat "$R/sys/class/mtd/mtd$n/bad_blocks" 2>/dev/null)
+	[ "${bb:-0}" = 0 ] || { log "cfg2: $bb blocks marked bad – not touched"; return 1; }
+	blocks=$((0x$size / 131072))
+	ff=$(printf '\377\377') jffs=$(printf '\031\205')
+	i=0
+	while [ $i -lt "$blocks" ]; do
+		m=$(dd if="$d" bs=2 count=1 skip=$((i * 65536)) 2>/dev/null)
+		[ "$m" = "$ff" ] || [ "$m" = "$jffs" ] || { log "cfg2: block $i is neither erased nor JFFS2 – not touched"; return 1; }
+		i=$((i + 1))
+	done
+}
+
+# the settings: JFFS2 in cfg2, or RAM when that partition is not ours
+settings() {
+	cfg2_ours_or_empty || return 1
+	mount -t jffs2 -o ro mtd:cfg2 "$R/mnt/rw" 2>/dev/null || { log "cfg2: JFFS2 cannot be mounted"; return 1; }
+	new=
+	if [ ! -e "$R/mnt/rw/.shareos-settings" ]; then
+		for f in "$R/mnt/rw"/* "$R/mnt/rw"/.[!.]*; do
+			[ -e "$f" ] || [ -L "$f" ] || continue
+			log "cfg2: holds files that are not ShareOS' – not touched"
+			umount "$R/mnt/rw"
+			return 1
+		done
+		new=1
+	fi
+	umount "$R/mnt/rw"
+	mount -t jffs2 mtd:cfg2 "$R/mnt/rw" || { log "cfg2: JFFS2 cannot be mounted for writing"; return 1; }
+	[ -z "$new" ] || : > "$R/mnt/rw/.shareos-settings"
+	# /overlay/factory-reset (shareos-factory-reset): drop all settings
+	if [ -e "$R/mnt/rw/factory-reset" ]; then
+		log "factory reset: removing the settings"
+		rm -rf "$R/mnt/rw/upper" "$R/mnt/rw/work" "$R/mnt/rw/factory-reset"
+	fi
+}
+
+if settings; then
+	log "settings in cfg2 (JFFS2)"
+else
+	log "WARNING: settings are kept in RAM only (lost at the next start)"
+	mount -t tmpfs -o mode=0755 tmpfs "$R/mnt/rw" || fail "tmpfs failed"
+fi
+# a new settings layer: the box waits to be claimed (S03claim)
+[ -d "$R/mnt/rw/upper" ] || : > "$R/mnt/rw/claim"
 mkdir -p "$R/mnt/rw/upper" "$R/mnt/rw/work"
 # which bank the system came from: shareos-bank confirms a start only when
 # U-Boot ran the kernel of the same bank (/overlay/shareos-bank)
@@ -79,7 +144,7 @@ mount -t overlay overlay \
 [ -x "$R/newroot/sbin/init" ] || fail "the system has no /sbin/init"
 
 # the same places as on the other boxes: the system read-only at /rom, the
-# writable layer at /overlay (here in RAM: nothing is kept over a restart)
+# writable layer at /overlay
 mkdir -p "$R/newroot/rom" "$R/newroot/overlay"
 mount --move "$R/mnt/ro" "$R/newroot/rom"
 mount --move "$R/mnt/rw" "$R/newroot/overlay"

@@ -9,6 +9,10 @@
 #   shareos-bank switch     start the other bank from the next start on (back to
 #                           D-Link, or to the previous ShareOS) – only when that
 #                           bank has a kernel and a system
+#   shareos-bank trial      start the other bank once at the next start (after
+#                           shareos-update wrote ShareOS into it): it confirms
+#                           itself when it comes up, otherwise the start after
+#                           that goes back to this bank
 #   shareos-bank wait-confirm
 #                           confirm once network and web interface are up
 #                           (start script, in the background)
@@ -161,10 +165,12 @@ cmd_confirm() {
 	if [ "$img" = 0 ]; then new=10; else new=01; fi
 	if [ "$(printf %s "$s" | cut -c1-2)" = "$new" ]; then
 		echo "already confirmed ($s)"
+		pending_done
 		return 0
 	fi
 	write_states "$new"
 	say "start of bank $((img + 1)) confirmed (imagecfg $s -> $(imagecfg))"
+	pending_done
 }
 
 cmd_switch() {
@@ -186,7 +192,42 @@ cmd_switch() {
 
 # network (a global IPv4 address on any port, bridge or bond) and the web interface (uhttpd) for at least
 # a minute, at most 10 minutes after the start
+# an update (shareos-update) left /overlay/upgrade-pending: "<version> appN".
+# Running from that bank and confirmed: it worked; running from the other one
+# (not a trial start): the new system did not come up and the box went back.
+# The web interface shows /overlay/upgrade-result.
+PENDING=$R/overlay/upgrade-pending
+RESULT=$R/overlay/upgrade-result
+pending_done() {
+	[ -s "$PENDING" ] || return 0
+	read -r ver bank < "$PENDING"
+	if [ "$bank" = "$(system_bank)" ]; then
+		echo "ok $ver" > "$RESULT"
+		say "update to $ver: started from $bank and confirmed"
+	else
+		echo "failed $ver: the new system did not start – the previous one runs again" > "$RESULT"
+		say "update to $ver: $bank did not start, back to $(system_bank)"
+	fi
+	rm -f "$PENDING"
+	sync
+}
+
+cmd_trial() {
+	lock
+	s=$(imagecfg) || die "imagecfg cannot be read"
+	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
+	o=$((1 - img))
+	[ "$(bank_content $o)" = shareos ] || die "bank $((o + 1)) holds no ShareOS: no trial start"
+	# the other bank 3 (verifying), this one 1 – as D-Link's own update does
+	if [ "$o" = 0 ]; then new=31; else new=13; fi
+	write_states "$new"
+	say "bank $((o + 1)) starts once at the next start (imagecfg $s -> $(imagecfg))"
+}
+
 cmd_wait_confirm() {
+	# back on the bank that ran before an update: report it at once
+	s=$(imagecfg)
+	case "$s" in [23]*|?[23]*) ;; *) [ -s "$PENDING" ] && [ "$(sed -n 's/.* //p' "$PENDING")" != "$(system_bank)" ] && pending_done ;; esac
 	ok=0; i=0
 	while [ $i -lt 120 ]; do
 		if ip -4 addr show scope global 2>/dev/null | grep -q 'inet ' && pidof uhttpd >/dev/null; then
@@ -205,6 +246,7 @@ case "$1" in
 	status) cmd_status ;;
 	confirm) cmd_confirm ;;
 	switch) cmd_switch ;;
+	trial) cmd_trial ;;
 	wait-confirm) cmd_wait_confirm ;;
-	*) echo "usage: shareos-bank status|confirm|switch|wait-confirm" >&2; exit 2 ;;
+	*) echo "usage: shareos-bank status|confirm|switch|trial|wait-confirm" >&2; exit 2 ;;
 esac

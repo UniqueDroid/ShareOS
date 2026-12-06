@@ -21,10 +21,25 @@
 //   Power button, on boxes where it is a gpio-key (DNS-320 rev A, DNS-325):
 //     pressed: shut down. (DNS-320L/320 rev B/327L: polled by shareos-board.)
 //
+//   DNS-1200-05 (BOARD_CONTROL=mcu1200): its buttons belong to the
+//   microcontroller (read from "dns1200-mcu watch", one event per line). It
+//   reports only a button held for a few seconds, shows "Reboot System" or
+//   "Shutdown System" and then waits until it switches the box off or
+//   restarts it at the end of a shutdown (S05board, /tmp/.mcu-restart):
+//     reset   (held) a new box: the claim window opens at once; the next
+//             reboot goes through the microcontroller (/tmp/.mcu-restart-
+//             pending, /sbin/reboot); a claimed box: the access reset, then
+//             a restart through the microcontroller
+//     power   (held) shut down and switch off
+//   A short press and the display button stay with the microcontroller; a
+//   factory reset is in the web interface.
+//
 // The durations come from the kernel's event timestamps.
 //   SHAREOS_BUTTONS_DEV=<file>  read events from this file (tests)
 //   SHAREOS_BUTTONS_DRY=1       print the actions instead of running them
 //   SHAREOS_BUTTONS_CONF=<dir>  UCI config folder (tests)
+//   SHAREOS_BUTTONS_MCU=<file>  DNS-1200-05: read the events of "dns1200-mcu
+//                               watch" from this file (tests)
 //
 'use strict';
 
@@ -161,6 +176,59 @@ function usb_released(secs) {
 		usb_pressed();
 }
 
+// not while kernel or system are being written (a half-written kernel does
+// not start)
+function power_off() {
+	if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0)
+		log('power button ignored: firmware is being written');
+	else {
+		log('power button – shutting down');
+		run('/sbin/poweroff');
+	}
+}
+
+// DNS-1200-05: a restart through the microcontroller – it waits for one
+// after a held reset button ("Reboot System"); a reboot of the CPU alone
+// would leave it waiting. Not while firmware is being written.
+function mcu_restart() {
+	if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0) {
+		log('restart postponed: firmware is being written');
+		return;
+	}
+	run('touch /tmp/.mcu-restart && /sbin/poweroff');
+}
+
+// DNS-1200-05: the events of its microcontroller (only held buttons)
+function mcu_event(ev) {
+	if (ev == 'reset' && unclaimed()) {
+		// no restart now: claiming must not depend on settings that
+		// survive one; the display keeps "Reboot System" until the next
+		log('reset button held – box not claimed yet, claim window open for 2 minutes');
+		run('mkdir -p /run/shareos && touch /run/shareos/claim-window /tmp/.mcu-restart-pending');
+	} else if (ev == 'reset') {
+		log('reset button held – access reset');
+		run('/usr/sbin/shareos-reset-access --yes --no-reboot');
+		mcu_restart();
+	} else if (ev == 'power')
+		power_off();
+	else
+		log(ev + ' – nothing to do');
+}
+
+let mcu = getenv('SHAREOS_BUTTONS_MCU');
+if (mcu || match(readfile('/tmp/sys/board.env') ?? '', /BOARD_CONTROL="mcu1200"/)) {
+	let f = mcu ? open(mcu, 'r') : popen('exec /usr/sbin/dns1200-mcu watch', 'r');
+	if (!f) {
+		log('cannot read the buttons of the microcontroller');
+		exit(1);
+	}
+	let line;
+	while ((line = f.read('line')) != null && line != '')
+		mcu_event(trim(line));
+	f.close();
+	exit(0);
+}
+
 let evdev = find_dev();
 // test hook: print the device that was found
 if (getenv('SHAREOS_BUTTONS_FIND')) {
@@ -202,15 +270,7 @@ while (true) {
 		// acted on at release: the duration decides between copy and remove
 		if (value == 1) usb_at = t;
 		else if (usb_at != null) { usb_released(t - usb_at); usb_at = null; }
-	} else if (code == KEY_POWER && value == 1) {
-		// not while kernel or system are being written (a half-written kernel
-		// does not start)
-		if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0)
-			log('power button ignored: firmware is being written');
-		else {
-			log('power button – shutting down');
-			run('/sbin/poweroff');
-		}
-	}
+	} else if (code == KEY_POWER && value == 1)
+		power_off();
 }
 f.close();
