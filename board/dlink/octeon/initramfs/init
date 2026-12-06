@@ -135,6 +135,15 @@ fi
 # a new settings layer: the box waits to be claimed (S03claim)
 [ -d "$R/mnt/rw/upper" ] || : > "$R/mnt/rw/claim"
 mkdir -p "$R/mnt/rw/upper" "$R/mnt/rw/work"
+# /etc/dropbear (SSH host keys) is a directory of the system. Earlier builds
+# had a link there that S50dropbear replaced: on JFFS2 the overlay removes
+# the link but cannot put a directory in its place (no RENAME_EXCHANGE), and
+# the leftover hides the directory – dropbear then closes every connection.
+d=$R/mnt/rw/upper/etc/dropbear
+if { [ -e "$d" ] || [ -L "$d" ]; } && [ ! -d "$d" ]; then
+	rm -f "$d"
+	log "settings: leftover of /etc/dropbear removed"
+fi
 # which bank the system came from: shareos-bank confirms a start only when
 # U-Boot ran the kernel of the same bank (/overlay/shareos-bank)
 echo "$found" > "$R/mnt/rw/shareos-bank"
@@ -142,12 +151,6 @@ mount -t overlay overlay \
 	-o "lowerdir=$R/mnt/ro,upperdir=$R/mnt/rw/upper,workdir=$R/mnt/rw/work" "$R/newroot" \
 	|| fail "overlay mount failed"
 [ -x "$R/newroot/sbin/init" ] || fail "the system has no /sbin/init"
-# SSH host keys live in /etc/dropbear: a link to /var/run in the system that
-# S50dropbear turns into a directory. A build without xattrs on cfg2 removed
-# the link and could not create the directory, so it is missing in the
-# settings: create it (dropbear closes every connection without it).
-[ -L "$R/newroot/etc/dropbear" ] || [ -d "$R/newroot/etc/dropbear" ] \
-	|| mkdir -p "$R/newroot/etc/dropbear"
 
 # the same places as on the other boxes: the system read-only at /rom, the
 # writable layer at /overlay

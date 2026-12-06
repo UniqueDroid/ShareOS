@@ -115,10 +115,12 @@ grep -q "^mount -t jffs2 -o ro mtd:cfg2 $R/mnt/rw\$" "$R.log" && grep -q "^mount
 ! grep -q mtdblock7 "$R.log" && ok "app2 not touched" || bad "app2 mounted although app1 matched"
 [ "$(cat "$R/newroot/overlay/shareos-bank" 2>/dev/null)" = app1 ] && ok "records the bank: app1 (/overlay/shareos-bank)" || bad "bank not recorded for app1"
 
-# /etc/dropbear: the system's link stays; missing (removed in the settings), it is created
-[ ! -L "$R/newroot/etc/dropbear" ] && [ -d "$R/newroot/etc/dropbear" ] && ok "missing /etc/dropbear: created" || bad "/etc/dropbear not created"
-box "$R" A A B; ln -s /var/run/dropbear "$R/dev/mtdblock4.d/etc/dropbear"; run "$R"
-[ "$(readlink "$R/newroot/etc/dropbear")" = /var/run/dropbear ] && ok "the link /etc/dropbear of the system: left to S50dropbear" || bad "link replaced"
+# /etc/dropbear: a leftover in the settings (a whiteout on the box; any
+# non-directory here) is removed, a directory with the host keys stays
+box "$R" A A B; cfg2 "$R" jffs2 jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper/etc"; : > "$R/dev/cfg2.d/upper/etc/dropbear"; run "$R"
+[ $rc = 0 ] && [ ! -e "$R/newroot/overlay/upper/etc/dropbear" ] && echo "$out" | grep -q "leftover of /etc/dropbear removed" && ok "leftover of /etc/dropbear in the settings: removed" || bad "dropbear leftover: $rc $out"
+box "$R" A A B; cfg2 "$R" jffs2 jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper/etc/dropbear"; : > "$R/dev/cfg2.d/upper/etc/dropbear/key"; run "$R"
+[ -e "$R/newroot/overlay/upper/etc/dropbear/key" ] && ! echo "$out" | grep -q leftover && ok "host keys in the settings: kept" || bad "host keys lost"
 
 # settings kept: ShareOS' JFFS2 in cfg2
 box "$R" A A B; cfg2 "$R" jffs2 jffs2; : > "$R/dev/cfg2.d/.shareos-settings"; mkdir -p "$R/dev/cfg2.d/upper/etc"; echo x > "$R/dev/cfg2.d/upper/etc/hostname"; run "$R"
@@ -163,6 +165,8 @@ for a in sh mount umount mkdir cat sed sleep sync reboot switch_root dd rm; do
 	grep -q "\b$a\b" "$TOP/board/dlink/octeon/mk-initramfs.sh" || bad "applet $a missing in mk-initramfs.sh"
 done
 ok "all applets of init are in the initramfs"
+
+grep -q 'install -d -m 0700 "$1/etc/dropbear"' "$TOP/board/dlink/octeon/post-build.sh" && ok "post-build: /etc/dropbear a directory in the system" || bad "post-build dropbear"
 
 # cfg2 (JFFS2) is the overlay's upper layer: it needs xattrs for opaque
 # directories, or mkdir over a whiteout (S50dropbear: /etc/dropbear) fails

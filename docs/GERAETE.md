@@ -250,6 +250,15 @@ Löschblock gelöscht oder JFFS2 ist und das JFFS2 leer ist oder ShareOS gehört
 Einstellungen bleiben mit einer Warnung im RAM. Eine neue
 Einstellungsschicht (erster Start, Werksreset) lässt die Box wie die anderen
 auf das Beanspruchen warten.
+`cfg2` ist die obere Schicht des Overlays, und JFFS2 setzt ihr Grenzen: Es
+hat erweiterte Attribute (`CONFIG_JFFS2_FS_XATTR`), aber kein
+`RENAME_EXCHANGE` und kein `RENAME_WHITEOUT`. Das Overlay kann deshalb weder
+ein Verzeichnis anlegen, wo im System etwas gelöscht wurde, noch ein
+Verzeichnis des Systems entfernen, in dem noch Dateien liegen – beides
+scheitert mit „Invalid argument“. Dateien betrifft das nicht. Deshalb ist
+`/etc/dropbear` im System ein Verzeichnis (Buildroots Verknüpfung nach
+`/var/run` müsste sonst ersetzt werden), und das Initramfs entfernt den Rest,
+den ein früherer Build dort hinterlassen hat.
 
 **Die Dateien** eines Releases heißen `ShareOS-<version>-DNS-1200-05-rev-Ax.*`:
 `.bin` für die erste Installation über D-Links Weboberfläche und

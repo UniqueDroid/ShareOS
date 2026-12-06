@@ -240,6 +240,14 @@ or ShareOS' own (`.shareos-settings`); anything else is never written and the
 settings stay in RAM with a warning.
 A new settings layer (first start, factory reset) makes the box wait to be
 claimed, like the other boxes.
+`cfg2` is the upper layer of the overlay, and JFFS2 limits it: it has
+extended attributes (`CONFIG_JFFS2_FS_XATTR`), but no `RENAME_EXCHANGE` and
+no `RENAME_WHITEOUT`. The overlay can therefore not create a directory where
+the system has something that was removed, nor remove a directory of the
+system that still holds files – both fail with "Invalid argument". Files are
+not affected. `/etc/dropbear` is a directory in the system for this reason
+(Buildroot's link to `/var/run` would have to be replaced), and the
+initramfs removes the leftover an earlier build left there.
 
 **The files** of a release, named `ShareOS-<version>-DNS-1200-05-rev-Ax.*`:
 `.bin` for the first installation through D-Link's web interface and
