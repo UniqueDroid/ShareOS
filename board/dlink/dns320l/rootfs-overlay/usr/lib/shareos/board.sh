@@ -55,13 +55,14 @@ board_detect() {
 	fi
 	case "$model" in
 	*DNS-1200-05*)
-		# being added: fan control through the microcontroller on ttyS1; no
-		# LEDs, clock or power-off yet (they belong to the microcontroller too)
+		# fan, display, buttons and power-off through the microcontroller on
+		# ttyS1 (dns1200-mcu); no LEDs of its own (they belong to the
+		# microcontroller too)
 		BOARD_ID=dns1200 BOARD_NAME="D-Link DNS-1200-05 rev A" BOARD_FWNAME=DNS-1200-05-rev-Ax
 		# no /dev/rtc0 yet (the clock is the microcontroller's): the time comes from NTP
 		BOARD_SIG= BOARD_MODEL=DNS-1200-05 BOARD_CONTROL=mcu1200 BOARD_RTC=kernel
 		BOARD_LED_STATUS= BOARD_LED_USB= BOARD_LED_DISK1= BOARD_LED_DISK2=
-		BOARD_DEVTEST=1 ;;
+		BOARD_TESTED=1 ;;
 	*DNS-320L*)
 		BOARD_ID=dns320l BOARD_NAME="D-Link DNS-320L rev A" BOARD_FWNAME=DNS-320L-rev-Ax
 		BOARD_SIG=DNS320L BOARD_MODEL=DNS-320L BOARD_CONTROL=mcu BOARD_RTC=mcu

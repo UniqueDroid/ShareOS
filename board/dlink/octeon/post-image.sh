@@ -3,22 +3,22 @@
 # ShareOS post-image (Cavium OCTEON boxes: D-Link DNS-1200-05): the files the
 # box's U-Boot 1.1.1 (Cavium SDK) can start, laid out like D-Link's firmware.
 #
-#   …-devtest.uImage    the kernel (ELF file with the small initramfs that
+#   ….uImage            the kernel (ELF file with the small initramfs that
 #                       mounts the system) in the wrapper D-Link's own start
 #                       uses (type kernel, mips64, uncompressed): "bootoctlinux
 #                       <address>" checks that header before it reads the ELF
-#   …-devtest.elf       the same ELF file without the wrapper
-#   …-devtest.squashfs  the system, for a bank's raw partition (app1/app2)
-#   …-devtest.uRamdisk  an empty initramfs in the ramdisk wrapper: bootoctlinux
+#   ….elf               the same ELF file without the wrapper
+#   ….squashfs          the system, for a bank's raw partition (app1/app2)
+#   ….uRamdisk          an empty initramfs in the ramdisk wrapper: bootoctlinux
 #                       insists on one at rd_start (D-Link's start passes it)
-#   …-devtest.bin       kernel, ramdisk and system in one firmware file for
+#   ….bin               kernel, ramdisk and system in one firmware file for
 #                       the box's own web interface (Management -> Firmware
 #                       Upgrade), laid out like D-Link's (mk-fwbin.py): written
 #                       to the bank that is not running, started once from
 #                       there – without boot loader and microcontroller firmware
-#   …-devtest.app1.img  for a test from the console: the squashfs (padded to
+#   ….app1.img          for a test from the console: the squashfs (padded to
 #                       whole erase blocks) and the uImage behind it, written
-#                       to app1 in one go; …-devtest.app1.txt has the values
+#                       to app1 in one go; ….app1.txt has the values
 #                       for U-Boot (nand read, crc32)
 #   ….sysupgrade.tar    the update from ShareOS itself (shareos-update): the
 #                       kernel partition of a bank as JFFS2 and the system
@@ -28,9 +28,11 @@
 # and uRamdisk to 0x20e00000: the uImage must not be larger than 14 MiB.
 # U-Boot unpacks the ELF segments to 0x1100000.
 #
-# All models of this platform are being added: status "devtest" (BOARD_DEVTEST=1
-# in board.sh, root keeps the password "shareos"). The files are named
-# ShareOS-<version>-<name>-devtest.* and are never part of a release.
+# A model with status "devtest" is being added (BOARD_DEVTEST=1 in board.sh,
+# root keeps the password "shareos"): its files are named
+# ShareOS-<version>-<name>-devtest.* and are never part of a release. A
+# "release" model's files go into the release: .bin (first installation
+# through D-Link's web interface) and .sysupgrade.tar (updates).
 #
 set -euo pipefail
 
@@ -49,7 +51,7 @@ APP1_FLASH=$((0x2900000))
 
 #   firmware name        status
 MODELS="
-DNS-1200-05-rev-Ax   devtest
+DNS-1200-05-rev-Ax   release
 "
 
 [ -s "$B/vmlinux" ] || { echo "post-image: vmlinux missing"; exit 1; }

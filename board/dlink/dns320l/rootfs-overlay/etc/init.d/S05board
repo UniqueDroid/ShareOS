@@ -10,7 +10,8 @@
 #   told that the system is up – that ends its "Welcome" screen; shareos-board
 #   drives its fan and its display
 # - shareos-board: fan curve, temperature of kernel sensors, polled power button
-# - shareos-buttons: reset, USB and power buttons (gpio-keys events)
+# - shareos-buttons: reset, USB and power buttons (gpio-keys events; on the
+#   DNS-1200-05 the events of its microcontroller)
 #
 
 DAEMON=/usr/sbin/dns320l-daemon
@@ -136,6 +137,11 @@ stop() {
 		sync
 		"$DAEMON" -x DeviceShutdown 3 >/dev/null 2>&1
 		echo "power-off requested from MCU"
+	elif [ -f /tmp/.poweroff ] && [ "$BOARD_CONTROL" = mcu1200 ]; then
+		# DNS-1200-05: its microcontroller switches the box off (DeviceShutdown)
+		sync
+		dns1200-mcu off >/dev/null 2>&1
+		echo "power-off requested from the microcontroller"
 	else
 		echo "OK"
 	fi

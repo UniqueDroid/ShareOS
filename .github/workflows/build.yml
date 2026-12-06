@@ -133,18 +133,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # dns320l: the Kirkwood boxes, published with a release (artifact
-        #   "shareos-…", the only ones the job "release" takes); a model of
-        #   them that is being added goes to "devtest-dns320l" instead.
-        # octeon: the Cavium OCTEON boxes (DNS-1200-05) that are being added –
-        #   devtest images, kept as the artifact "devtest-octeon", never released.
+        # Both are published with a release (artifact "shareos-…", the only
+        # ones the job "release" takes); a model that is being added goes to
+        # "devtest-<board>" instead.
+        # dns320l: the Kirkwood boxes.
+        # octeon: the Cavium OCTEON boxes (DNS-1200-05); the files for a test
+        #   from the console go to "console-octeon", never into a release.
         include:
           - board: dns320l
             qemu: qemu-arm-static
             artifact: shareos-dns320l
           - board: octeon
             qemu: qemu-mips64-static
-            artifact: devtest-octeon
+            artifact: shareos-octeon
     steps:
       - uses: actions/checkout@v5
         with:
@@ -191,10 +192,11 @@ jobs:
         run: make sysapps-pack
 
       - name: Collect images
-        if: matrix.board == 'dns320l'
         run: |
           mkdir -p artifacts
-          cp output/${{ matrix.board }}/images/ShareOS-*.bin* output/${{ matrix.board }}/images/ShareOS-*.sha1 output/${{ matrix.board }}/images/ShareOS-*.sysupgrade.tar* artifacts/
+          I=output/${{ matrix.board }}/images
+          cp $I/ShareOS-*.bin* $I/ShareOS-*.sysupgrade.tar* artifacts/
+          if ls $I/ShareOS-*.sha1 >/dev/null 2>&1; then cp $I/ShareOS-*.sha1 artifacts/; fi
           if [ -d output/sysapps/sapp ]; then cp output/sysapps/sapp/*.sapp output/sysapps/sapp/*.sapp.sha256 artifacts/; fi
           # a model that is being added (status "devtest" in post-image.sh):
           # its files go to their own artifact, never into a release
@@ -203,25 +205,30 @@ jobs:
           ls -l artifacts artifacts-devtest
 
       - name: Upload devtest images of a model being added
-        if: matrix.board == 'dns320l' && hashFiles('artifacts-devtest/*') != ''
+        if: hashFiles('artifacts-devtest/*') != ''
         uses: actions/upload-artifact@v6
         with:
-          name: devtest-dns320l
+          name: devtest-${{ matrix.board }}
           path: artifacts-devtest/
 
-      # a platform that is being added: an ELF file for the box's U-Boot and
-      # the same in a uImage wrapper, all named …-devtest (post-image.sh)
-      - name: Collect devtest images
-        if: matrix.board != 'dns320l'
+      # DNS-1200-05: the kernel as ELF file and uImage, the system and app1
+      # image for a test from the console (U-Boot) – never released
+      - name: Collect console test files
+        if: matrix.board == 'octeon'
         run: |
-          mkdir -p artifacts
-          cp output/${{ matrix.board }}/images/ShareOS-*-devtest.* artifacts/
-          (cd artifacts && sha256sum -c ./*.sha256)
-          file artifacts/*.elf
-          if ls artifacts | grep -v -e '-devtest\.' ; then
-            echo "::error::files without -devtest in the name in a devtest artifact"; exit 1
-          fi
-          ls -l artifacts
+          mkdir -p artifacts-console
+          I=output/${{ matrix.board }}/images
+          for e in elf uImage uRamdisk squashfs app1.img app1.txt; do cp $I/ShareOS-*.$e $I/ShareOS-*.$e.sha256 artifacts-console/; done
+          (cd artifacts-console && sha256sum -c ./*.sha256)
+          file artifacts-console/*.elf
+          ls -l artifacts-console
+
+      - name: Upload console test files
+        if: matrix.board == 'octeon'
+        uses: actions/upload-artifact@v6
+        with:
+          name: console-octeon
+          path: artifacts-console/
 
       - uses: actions/upload-artifact@v6
         with:
@@ -291,8 +298,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # only "shareos-…": the devtest images of a platform that is being
-      # added ("devtest-…") are not part of a release
+      # only "shareos-…": the devtest images of a model that is being
+      # added ("devtest-…") and the console test files ("console-…") are
+      # not part of a release
       - uses: actions/download-artifact@v7
         with:
           pattern: shareos-*
@@ -304,7 +312,7 @@ jobs:
       - name: No devtest images
         run: |
           if ls artifacts/*-devtest.* >/dev/null 2>&1; then
-            echo "::error::devtest images in the build: $(cd artifacts && ls *-devtest.* | tr '\n' ' ') – set the model to 'release' in board/dlink/dns320l/post-image.sh and BOARD_DEVTEST=0 in board.sh when it is tested, or take it out"
+            echo "::error::devtest images in the build: $(cd artifacts && ls *-devtest.* | tr '\n' ' ') – set the model to 'release' in board/dlink/<platform>/post-image.sh and drop BOARD_DEVTEST=1 in board.sh when it is tested, or take it out"
             exit 1
           fi
 

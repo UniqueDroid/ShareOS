@@ -21,10 +21,21 @@
 //   Power button, on boxes where it is a gpio-key (DNS-320 rev A, DNS-325):
 //     pressed: shut down. (DNS-320L/320 rev B/327L: polled by shareos-board.)
 //
+//   DNS-1200-05 (BOARD_CONTROL=mcu1200): its buttons belong to the
+//   microcontroller, which only says "pressed" and "held" – read from
+//   "dns1200-mcu watch", one event per line:
+//     reset           a new box: claim window; otherwise nothing
+//     reset-push      (held) access reset, as above
+//     function-push   a new box: claim window; otherwise nothing
+//     power-push      (held) shut down; power (a short press): nothing
+//   A factory reset is in the web interface (System → General).
+//
 // The durations come from the kernel's event timestamps.
 //   SHAREOS_BUTTONS_DEV=<file>  read events from this file (tests)
 //   SHAREOS_BUTTONS_DRY=1       print the actions instead of running them
 //   SHAREOS_BUTTONS_CONF=<dir>  UCI config folder (tests)
+//   SHAREOS_BUTTONS_MCU=<file>  DNS-1200-05: read the events of "dns1200-mcu
+//                               watch" from this file (tests)
 //
 'use strict';
 
@@ -161,6 +172,48 @@ function usb_released(secs) {
 		usb_pressed();
 }
 
+// not while kernel or system are being written (a half-written kernel does
+// not start)
+function power_off() {
+	if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0)
+		log('power button ignored: firmware is being written');
+	else {
+		log('power button – shutting down');
+		run('/sbin/poweroff');
+	}
+}
+
+// DNS-1200-05: the events of its microcontroller
+function mcu_event(ev) {
+	if (ev == 'reset' || ev == 'function-push') {
+		if (unclaimed()) {
+			log(ev + ' button – box not claimed yet, claim window open for 2 minutes');
+			run('mkdir -p /run/shareos && touch /run/shareos/claim-window');
+		} else
+			log(ev + ' button – nothing to do');
+	} else if (ev == 'reset-push') {
+		log('reset button held – access reset');
+		run('/usr/sbin/shareos-reset-access --yes');
+	} else if (ev == 'power-push')
+		power_off();
+	else if (ev == 'power')
+		log('power button pressed – hold it to shut down');
+}
+
+let mcu = getenv('SHAREOS_BUTTONS_MCU');
+if (mcu || match(readfile('/tmp/sys/board.env') ?? '', /BOARD_CONTROL="mcu1200"/)) {
+	let f = mcu ? open(mcu, 'r') : popen('exec /usr/sbin/dns1200-mcu watch', 'r');
+	if (!f) {
+		log('cannot read the buttons of the microcontroller');
+		exit(1);
+	}
+	let line;
+	while ((line = f.read('line')) != null && line != '')
+		mcu_event(trim(line));
+	f.close();
+	exit(0);
+}
+
 let evdev = find_dev();
 // test hook: print the device that was found
 if (getenv('SHAREOS_BUTTONS_FIND')) {
@@ -202,15 +255,7 @@ while (true) {
 		// acted on at release: the duration decides between copy and remove
 		if (value == 1) usb_at = t;
 		else if (usb_at != null) { usb_released(t - usb_at); usb_at = null; }
-	} else if (code == KEY_POWER && value == 1) {
-		// not while kernel or system are being written (a half-written kernel
-		// does not start)
-		if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0)
-			log('power button ignored: firmware is being written');
-		else {
-			log('power button – shutting down');
-			run('/sbin/poweroff');
-		}
-	}
+	} else if (code == KEY_POWER && value == 1)
+		power_off();
 }
 f.close();
