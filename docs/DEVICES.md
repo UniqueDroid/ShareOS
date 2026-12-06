@@ -258,7 +258,12 @@ interface have been up for a minute (`shareos-bank`, start script `S98bank`) –
 a ShareOS that does not come up falls back to the system that ran before. It
 confirms only the bank the system came from (`/overlay/shareos-bank`, written
 by the initramfs) and changes only the two state bytes of the one block; the
-flash driver may write just for that moment; it writes only into a block that reads back erased (`flash_erase` reports success even when the driver refused). `shareos-bank switch` lets the other bank start from the next start on – back
+flash driver may write just for that moment. It writes only into a block
+that reads back erased (`flash_erase` reports success even when the driver
+refused); a signal (a reboot) does not interrupt erase, write and read-back,
+and only one `shareos-bank` writes at a time (a lock). It counts the network
+as up with a global IPv4 address on any port. `shareos-bank switch` lets the
+other bank start from the next start on – back
 to D-Link, or to the previous ShareOS – but only when that bank has a kernel
 in its JFFS2 and a squashfs in its `app` partition (`shareos-bank status`
 names what it holds: `dlink` or `shareos`, the image that runs and the one

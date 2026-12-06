@@ -77,15 +77,31 @@ running_image() {
 	esac
 }
 
+# clear "writes" and the copies of the block (on every exit of write_states)
+cleanup() { echo N > "$PARAM"; rm -f "$TMP" "$TMP.new"; }
+
+# one writer at a time (wait-confirm runs in the background for up to 10
+# minutes, a switch by hand may come meanwhile); the caller reads imagecfg
+# only after taking it
+lock() {
+	exec 9> "$R/tmp/shareos-bank.lock"
+	flock -n 9 || die "busy: another shareos-bank is writing imagecfg"
+}
+
 # write the first two bytes of imagecfg
 write_states() {
 	d=$(mtd imagecfg) || die "no imagecfg partition"
 	[ -w "$PARAM" ] || die "the flash driver cannot write (no parameter \"writes\")"
-	trap 'echo N > "$PARAM"; rm -f "$TMP" "$TMP.new"' EXIT INT TERM
+	trap cleanup EXIT
+	# a signal before the erase stops; erase, write and read-back are not
+	# interrupted (a trap that only cleans up would let the script go on
+	# without its copy of the block and leave imagecfg erased)
+	trap 'exit 1' INT TERM
 	nanddump -l $BLOCK -f "$TMP" "$d" >/dev/null 2>&1 || die "reading imagecfg failed"
 	[ "$(wc -c < "$TMP")" -eq $BLOCK ] || die "imagecfg: short read"
 	{ printf %s "$1"; tail -c +3 "$TMP"; } > "$TMP.new"
 	[ "$(wc -c < "$TMP.new")" -eq $BLOCK ] || die "imagecfg: wrong size"
+	trap '' INT TERM
 	echo Y > "$PARAM"
 	flash_erase "$d" 0 1 >/dev/null 2>&1 || die "erasing imagecfg failed"
 	# flash_erase reports success even when the driver refused (seen on
@@ -95,6 +111,7 @@ write_states() {
 	nandwrite -p "$d" "$TMP.new" >/dev/null 2>&1 || die "writing imagecfg failed"
 	echo N > "$PARAM"
 	[ "$(imagecfg | cut -c1-2)" = "$1" ] || die "imagecfg reads back as $(imagecfg)"
+	trap 'exit 1' INT TERM
 }
 
 # what the bank of an image holds: "shareos", "dlink" (a kernel that is not
@@ -135,6 +152,7 @@ cmd_status() {
 }
 
 cmd_confirm() {
+	lock
 	s=$(imagecfg) || die "imagecfg cannot be read"
 	img=$(state_image "$s") || die "unknown state in imagecfg: $s"
 	sys=$(system_bank)
@@ -150,6 +168,7 @@ cmd_confirm() {
 }
 
 cmd_switch() {
+	lock
 	s=$(imagecfg) || die "imagecfg cannot be read"
 	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
 	o=$((1 - img))
@@ -165,12 +184,12 @@ cmd_switch() {
 	say "bank $((o + 1)) ($what) starts from the next start on (imagecfg $s -> $(imagecfg))"
 }
 
-# network (an address on eth0) and the web interface (uhttpd) for at least
+# network (a global IPv4 address on any port, bridge or bond) and the web interface (uhttpd) for at least
 # a minute, at most 10 minutes after the start
 cmd_wait_confirm() {
 	ok=0; i=0
 	while [ $i -lt 120 ]; do
-		if ip -4 addr show eth0 2>/dev/null | grep -q 'inet ' && pidof uhttpd >/dev/null; then
+		if ip -4 addr show scope global 2>/dev/null | grep -q 'inet ' && pidof uhttpd >/dev/null; then
 			ok=$((ok + 1))
 			[ $ok -ge 12 ] && { cmd_confirm; return; }
 		else

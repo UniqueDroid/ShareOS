@@ -50,6 +50,8 @@ echo "flash_erase $* writes=$(cat $SHAREOS_ROOT/sys/module/octeon_ndf/parameters
 [ -f "$LOG.failerase" ] && exit 1
 # as on the box: refused by the driver, but exit code 0
 [ -f "$LOG.silenterase" ] && exit 0
+# a reboot during the write: busybox init sends TERM to shareos-bank
+[ -f "$LOG.termerase" ] && { kill -TERM "$PPID"; sleep 1; }
 head -c 131072 /dev/zero | tr '\0' '\377' | dd of="$1" conv=notrunc 2>/dev/null
 S
 cat > "$F/nandwrite" <<'S'
@@ -122,6 +124,15 @@ mkcfg 21; echo app1 > "$R/overlay/shareos-bank"; touch "$W/log.silenterase"
 check "erase refused but reported as success: nothing written, imagecfg as before" "! run confirm 2>/dev/null && ! grep -q nandwrite $W/log && [ \"\$(cfg)\" = 212.0 ] && [ \"\$(cat $R/sys/module/octeon_ndf/parameters/writes)\" = N ]"
 rm -f "$W/log.silenterase"
 
+mkcfg 21; echo app1 > "$R/overlay/shareos-bank"; touch "$W/log.termerase"
+check "TERM during the erase: erase, write and read-back still finish" "run confirm 2>/dev/null; [ \"\$(cfg)\" = 102.0 ] && [ \"\$(cat $R/sys/module/octeon_ndf/parameters/writes)\" = N ] && [ -z \"\$(ls $R/tmp | grep '^shareos-bank\\.[0-9]')\" ]"
+rm -f "$W/log.termerase"
+
+mkcfg 21; echo app1 > "$R/overlay/shareos-bank"
+( flock 9; sleep 3 ) 9>"$R/tmp/shareos-bank.lock" & holder=$!; sleep 0.5
+check "another shareos-bank holds the lock: busy, nothing written" "! run confirm 2>/dev/null && [ \"\$(cfg)\" = 212.0 ] && ! grep -q flash_erase $W/log"
+wait $holder
+
 mkcfg 21; rm "$R/sys/module/octeon_ndf/parameters/writes"
 check "driver without the parameter: refused, nothing erased" "! run confirm 2>/dev/null && ! grep -q flash_erase $W/log"
 
@@ -144,6 +155,7 @@ check "other bank without a squashfs: not switched" "! run switch 2>/dev/null &&
 
 check "start script confirms in the background" "grep -q 'start-stop-daemon -S -q -b -x /usr/sbin/shareos-bank -- wait-confirm' $TOP/board/dlink/octeon/rootfs-overlay/etc/init.d/S98bank"
 check "waits for network and web interface for a minute" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'pidof uhttpd' && sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ok -ge 12'"
+check "network: a global address on any port, not only eth0" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ip -4 addr show scope global' && ! grep -q 'addr show eth0' $B"
 check "mtd-utils in the OCTEON build" "grep -qx 'BR2_PACKAGE_MTD=y' $TOP/configs/shareos_octeon_defconfig"
 
 echo
