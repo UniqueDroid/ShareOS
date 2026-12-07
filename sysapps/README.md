@@ -30,7 +30,8 @@ as the Kirkwood configuration):
 
 Only system apps with programs get a `.mips64` package (the others are the same
 for every box); one whose programs Buildroot cannot build for MIPS64 is left
-out (ipp-usb of "printer" needs cgo, which Go does not have on MIPS64).
+out: ipp-usb of "printer" needs cgo, which Go does not have on MIPS64, and
+autobrr and Syncthing use modernc.org/sqlite, which has no MIPS64 big endian.
 
 Per app, `sysapps/<id>/` holds
 
