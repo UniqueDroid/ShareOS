@@ -106,7 +106,9 @@
 //   { "schema": 1, "apps": [ { "id", "name", "publisher", "description",
 //     "category", "icon_url", "homepage", "type",
 //     "versions": [ { "version", "date", "prerelease", "url", "sha256",
-//                     "size", "min_shareos", "notes_url" } ] } ] }
+//                     "size", "min_shareos", "notes_url", "arch" } ] } ] }
+//   "arch" (system apps): "armv5", "mips64" or "any"; versions for another
+//   processor are left out
 //
 'use strict';
 
@@ -243,6 +245,43 @@ const BIG_SYSAPP = 2 * 1048576;     // services (FFmpeg, Transmission, MiniDLNA,
 // up to this size
 const FLASH_SYSAPP = 8 * 1048576;
 function sys_limit(a) { return a?.flash === true ? FLASH_SYSAPP : BIG_SYSAPP; }
+
+// The processor a program is built for, from its ELF header: "armv5" (the
+// Kirkwood boxes), "mips64" (OCTEON, big endian); null when it is no program.
+// A system app built for another processor would not start on the box.
+function elf_arch(path) {
+	let h = readfile(path, 20);
+	if (length(h ?? '') < 20 || substr(h, 0, 4) != '\x7fELF') return null;
+	let cls = ord(h, 4), le = ord(h, 5) == 1;
+	let m = le ? ord(h, 19) * 256 + ord(h, 18) : ord(h, 18) * 256 + ord(h, 19);
+	if (m == 40 && cls == 1 && le) return 'armv5';
+	if (m == 8 && cls == 2 && !le) return 'mips64';
+	return sprintf('elf-%d-%d-%d', cls, le ? 1 : 2, m);
+}
+let box_arch_v = null;
+function box_arch() {
+	box_arch_v ??= elf_arch(ROOT + '/bin/busybox') ?? elf_arch('/bin/busybox') ?? 'armv5';
+	return box_arch_v;
+}
+// a catalog version of a system app carries "arch" (ShareOS 0.3.0-beta.21+):
+// the processor or "any" (no programs); system apps of older releases have
+// none and were all built for the Kirkwood boxes
+function arch_ok(kind, arch) {
+	if (kind != 'system' || arch == 'any') return true;
+	return (arch ?? 'armv5') == box_arch();
+}
+// the programs and libraries of an unpacked system app: built for this box?
+function sys_arch_error(dir, a) {
+	if (a.arch != null && !arch_ok('system', a.arch))
+		return 'built for ' + a.arch + ', this box is ' + box_arch();
+	for (let sub in [ 'bin', 'lib' ]) {
+		for (let n in lsdir(dir + '/' + sub) ?? []) {
+			let e = elf_arch(dir + '/' + sub + '/' + n);
+			if (e && e != box_arch()) return sub + '/' + n + ' is built for ' + e + ', this box is ' + box_arch();
+		}
+	}
+	return null;
+}
 function disk_sys() {
 	let area = conf().c.get('storage', 'global', 'apps');
 	if (!area || index(readfile('/proc/mounts') ?? '', ' /mnt/' + area + ' ') < 0 && !getenv('SHAREOS_ROOT')) return null;
@@ -520,7 +559,8 @@ function merge(catalogs, channel) {
 		for (let a in cat.apps) {
 			if (type(a) != 'object' || !match(a.id ?? '', ID_RE) || type(a.versions) != 'array') continue;
 			let vs = filter(a.versions, (v) => type(v) == 'object' && vparse(v.version) && match(v.url ?? '', URL_RE)
-				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease));
+				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease)
+				&& arch_ok(a.type, v.arch));
 			vs = sort(vs, (x, y) => -vcmp(x.version, y.version));
 			if (!length(vs)) continue;
 			let i = inst[a.id];
@@ -854,6 +894,8 @@ function install_file(file, verified, source, sha) {
 	if (a.error) { capture('rm -rf ' + shq(tmp)); return a; }
 	capture(sprintf('chown -R 0:0 %s; chmod -R u=rwX,go=rX %s', shq(tmp), shq(tmp)));
 	let sys = (a.type ?? 'webapp') == 'system';
+	let ae = sys ? sys_arch_error(tmp, a) : null;
+	if (ae) { capture('rm -rf ' + shq(tmp)); return { error: ae }; }
 	let base = sys ? SYS : APPS, dst = base + '/' + a.id;
 	if (!sys) set_rev(tmp);   // new file times and a new address, see app_rev()
 	let on_disk = null;
