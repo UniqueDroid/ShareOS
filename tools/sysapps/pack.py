@@ -5,7 +5,8 @@ Pack the system apps (sysapps/<id>/) as .sapp from a buildroot target.
     tools/sysapps/pack.py <target-dir> <out-dir> [id ...]
 
 <target-dir>  output/sysapps/target (make sysapps)
-<out-dir>     gets <id>-<version>.sapp and .sapp.sha256
+<out-dir>     gets <id>-<version>.sapp, .sapp.sha256 and .sapp.arch (the
+              processor of its programs, "any" without programs)
 
 Package layout (tar.gz, reproducible: sorted, owner 0, fixed time):
     app.json  icon.svg  bin/<program>  lib/<library>  share/<folder>/…
@@ -67,6 +68,22 @@ def libs_for(progs, target, firmware):
     return have
 
 
+def elf_arch(path):
+    """the processor a program or library is built for (as shareos-apps names
+    it), None when the file is no ELF file"""
+    with open(path, 'rb') as f:
+        h = f.read(20)
+    if len(h) < 20 or h[:4] != b'\x7fELF':
+        return None
+    cls, le = h[4], h[5] == 1
+    m = int.from_bytes(h[18:20], 'little' if le else 'big')
+    if m == 40 and cls == 1 and le:
+        return 'armv5'
+    if m == 8 and cls == 2 and not le:
+        return 'mips64'
+    return 'elf-%d-%d-%d' % (cls, 1 if le else 2, m)
+
+
 def build(rid, target, firmware, out):
     rdir = os.path.join(RECIPES, rid)
     a = json.load(open(os.path.join(rdir, 'app.json'), encoding='utf-8'))
@@ -96,6 +113,14 @@ def build(rid, target, firmware, out):
                 files['share/%s/%s' % (os.path.basename(s), os.path.relpath(p, base))] = os.path.realpath(p)
     if a.get('icon'):
         files[a['icon']] = os.path.join(rdir, a['icon'])
+    # the processor of its programs: the box refuses a package for another one,
+    # the catalog offers it only to boxes with that processor ("any": none)
+    archs = {elf_arch(p) for n, p in files.items() if n.startswith(('bin/', 'lib/'))} - {None}
+    if len(archs) > 1:
+        raise SystemExit('%s: programs for several processors: %s' % (rid, ', '.join(sorted(archs))))
+    arch = archs.pop() if archs else 'any'
+    if arch != 'any':
+        a['arch'] = arch
 
     buf = io.BytesIO()
     dirs = sorted({os.path.dirname(n) for n in files if '/' in n} |
@@ -122,6 +147,7 @@ def build(rid, target, firmware, out):
     open(os.path.join(out, name), 'wb').write(data)
     sha = hashlib.sha256(data).hexdigest()
     open(os.path.join(out, name + '.sha256'), 'w').write('%s  %s\n' % (sha, name))
+    open(os.path.join(out, name + '.arch'), 'w').write(arch + '\n')
     print('%s  %s  %d bytes  (%s)' % (name, sha, len(data), ', '.join(sorted(n for n in files if not n.startswith('share/')))))
 
 
