@@ -2262,3 +2262,6 @@ E1815	unidade inválida
 E1816	nenhuma mudança em curso
 E1817	a cópia ainda está em curso
 E1818	há uma mudança em curso
+E1819	Esta caixa ainda não está configurada. Ligue ou retire uma pen USB, ou mantenha premido o botão de reset até o ecrã mostrar “Reboot System”; depois escolha uma palavra-passe para root.
+E1820	A aguardar uma pen USB ou o botão de reset …
+E1821	Pen USB ou botão de reset detetado – escolha agora uma palavra-passe (tem 2 minutos).

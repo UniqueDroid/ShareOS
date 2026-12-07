@@ -1801,7 +1801,10 @@
 		"invalid drive": "无效的驱动器",
 		"no move is running": "没有正在进行的迁移",
 		"the copy is still running": "复制仍在进行",
-		"a move is running": "迁移正在进行"
+		"a move is running": "迁移正在进行",
+		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "此设备尚未设置。请插入或拔出一个 U 盘，或按住复位按钮直到显示屏显示“Reboot System”，然后为 root 设置密码。",
+		"Waiting for a USB stick or the reset button …": "正在等待 U 盘或复位按钮 …",
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "已检测到 U 盘或复位按钮 – 请现在设置密码（限时 2 分钟）。"
 	},
 	"patterns": [
 		[

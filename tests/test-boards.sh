@@ -44,7 +44,7 @@ check "unknown box: id unknown, no firmware name" "[ \"\$(info id)\" = unknown ]
 box ""; rm $SHAREOS_ROOT/proc/device-tree/model
 printf 'system type\t\t: EBH5200 (CN5230p2.0-600-SCP)\nprocessor\t\t: 0\n' > $SHAREOS_ROOT/proc/cpuinfo
 check "dns1200: detected from the system type EBH5200" "[ \"\$(info id)\" = dns1200 ] && [ \"\$(info fwname)\" = DNS-1200-05-rev-Ax ] && [ \"\$(info control)\" = mcu1200 ]"
-check "dns1200: a model that is being added (devtest)" "[ \"\$(info devtest)\" = 1 ] && [ \"\$(info tested)\" = 0 ]"
+check "dns1200: released (no devtest: claimed with a button, a root password of its own), tested on the box" "[ \"\$(info devtest)\" = 0 ] && [ \"\$(info tested)\" = 1 ]"
 printf 'system type\t\t: UBNT_E100 (CN5020p1.1-500-SCP)\n' > $SHAREOS_ROOT/proc/cpuinfo
 check "another OCTEON board stays unknown and is no devtest" "[ \"\$(info id)\" = unknown ] && [ \"\$(info devtest)\" = 0 ]"
 box "D-Link DNS-320L-rev-Ax NAS"

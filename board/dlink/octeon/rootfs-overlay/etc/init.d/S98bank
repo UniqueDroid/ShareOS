@@ -7,6 +7,11 @@
 #
 case "$1" in
 	start)
+		# the flash driver writes only cfg2 unless an update is writing
+		# (shareos-update sets and clears "writes"; a killed update would
+		# leave it set – after a restart it is off anyway)
+		/usr/sbin/shareos-update busy >/dev/null 2>&1 \
+			|| echo N > /sys/module/octeon_ndf/parameters/writes 2>/dev/null
 		start-stop-daemon -S -q -b -x /usr/sbin/shareos-bank -- wait-confirm
 		;;
 esac

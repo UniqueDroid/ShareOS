@@ -386,7 +386,10 @@ add_methods({
 	'shareos.setup': {
 		// public (also before login): is this box still waiting to be claimed?
 		claim_state: {
-			call: function() { return { unclaimed: root_locked(), window: claim_window(), seconds: CLAIM_SECS }; }
+			// stick: the box has no USB button (DNS-1200-05): a USB stick
+			// plugged in or removed, or its reset button held
+			call: function() { return { unclaimed: root_locked(), window: claim_window(), seconds: CLAIM_SECS,
+				stick: board().control == 'mcu1200' }; }
 		},
 
 		// public: first password of a new box; only while root is locked and

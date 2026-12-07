@@ -35,6 +35,12 @@ cc -O1 -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-parameter -Wno-unu
 
 check "command words as expected (diff below)" "diff -u '$TOP/tests/octeon-ndf/words.expected' '$W/out'"
 section() { sed -n "/^== $1\$/,/^== /p" "$W/out" | sed '1d;/^== /d'; }
+for op in 'program' 'program of the spare area' 'program in the writable range' 'spare area in the writable range'; do
+	check "$op: the write barrier comes before the first word (the DMA engine must see the new data)" \
+		"[ \"\$(section '$op' | head -1)\" = WMB ]"
+done
+check "reads, erases and status: no write barrier" \
+	"! section 'page 0' | grep -q WMB && ! section 'erase' | grep -q WMB && ! section status | grep -q WMB"
 check "READ ID returns the bytes the DMA engine delivered" "section readid | grep -q '^id 20 da 10 95 44\$'"
 check "a page read is one program: 18 words, one doorbell" \
 	"[ \"\$(section 'page 0' | grep -c '^CMD')\" = 18 ] && [ \"\$(section 'page 0' | grep -c '^DRBELL')\" = 1 ]"
@@ -43,6 +49,20 @@ for op in 'erase while writes is off' 'program while writes is off'; do
 	check "$op: refused (EROFS), no word reaches the controller" \
 		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
 done
+check "without writes, inside the range of the device tree: erase and program run (cfg2)" \
+	"section 'erase in the writable range' | grep -qx 'CMD 0x00012e400a8c0305' && section 'erase in the writable range' | grep -q '^DRBELL' && ! section 'erase in the writable range' | grep -q refused && section 'program in the writable range' | grep -qx 'CMD 0x41ff00000a8c0505' && ! section 'program in the writable range' | grep -q refused"
+check "without writes, inside the range: the spare area without a marker is programmed" \
+	"section 'spare area in the writable range' | grep -qx 'CMD 0x41ff08000a8c0505' && ! section 'spare area in the writable range' | grep -q refused"
+for op in 'bad-block marker in the writable range' 'page with a bad-block marker in the writable range'; do
+	check "without writes, $op: refused (EROFS), no word reaches the controller" \
+		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
+done
+for op in 'erase of the first page behind the range' 'erase outside the range' 'program outside the range' 'program without an address'; do
+	check "without writes, $op: refused (EROFS), no word reaches the controller" \
+		"section '$op' | grep -q '^refused: check -30, run -30\$' && ! section '$op' | grep -q '^CMD\\|^DRBELL\\|^DMA'"
+done
+check "the range comes from the device tree, in whole blocks" \
+	"grep -q 'shareos,always-writable = <0x9700000 0x0a00000>;' $PATCH && grep -q 'of_property_read_u32_array(ndf->np,' $PATCH"
 check "erase: ERASE1, three row cycles, ERASE2, wait until ready, one doorbell" \
 	"section erase | grep -qx 'CMD 0x0000000000c86004' && section erase | grep -qx 'CMD 0x0001b2c30a8c0305' && section erase | grep -qx 'CMD 0x0000000000c8d004' && section erase | grep -qx 'CMD 0x0000000000000212' && [ \"\$(section erase | grep -c '^DRBELL')\" = 1 ] && ! section erase | grep -q '^DMA\\|refused'"
 check "program: SEQIN, five address cycles, WR of 2112 bytes (tWP 1, tWH 2), PAGEPROG, wait" \

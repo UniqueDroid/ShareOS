@@ -1801,7 +1801,10 @@
 		"invalid drive": "disque non valide",
 		"no move is running": "aucun déplacement en cours",
 		"the copy is still running": "la copie est encore en cours",
-		"a move is running": "un déplacement est en cours"
+		"a move is running": "un déplacement est en cours",
+		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "Cette box n’est pas encore configurée. Branchez ou retirez une clé USB, ou maintenez le bouton reset jusqu’à ce que l’écran affiche « Reboot System », puis choisissez un mot de passe pour root.",
+		"Waiting for a USB stick or the reset button …": "En attente d’une clé USB ou du bouton reset …",
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "Clé USB ou bouton reset détecté – choisissez maintenant un mot de passe (2 minutes)."
 	},
 	"patterns": [
 		[

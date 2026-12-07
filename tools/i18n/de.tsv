@@ -2246,3 +2246,6 @@ E1815	ungültiges Laufwerk
 E1816	es läuft kein Umzug
 E1817	das Kopieren läuft noch
 E1818	ein Umzug läuft
+E1819	Diese Box ist noch nicht eingerichtet. Stecke einen USB-Stick ein oder ziehe ihn ab, oder halte die Reset-Taste, bis das Display „Reboot System“ zeigt; wähle dann ein Passwort für root.
+E1820	Warte auf einen USB-Stick oder die Reset-Taste …
+E1821	USB-Stick oder Reset-Taste erkannt – jetzt Passwort festlegen (2 Minuten Zeit).

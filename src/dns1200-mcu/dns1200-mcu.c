@@ -7,9 +7,20 @@
  * acknowledged with "FA 30 .. FB"; answers (clock values, version) and
  * button events are 7 bytes long.
  *
- * This first version knows only commands that read something or can be
- * undone right away. It does not switch the box off, reset the
- * microcontroller, set alarms or touch its firmware.
+ * Besides commands that read something or can be undone right away it only
+ * switches the box off or restarts it (at the end of a shutdown, as D-Link's
+ * shutdown_cpu.sh does). It does not set alarms or touch its firmware.
+ *
+ * Buttons (seen on the box): the microcontroller handles a short press and
+ * the display button itself and sends a frame only when the power button
+ * (0x21) or the reset button (0x22) is held for a few seconds; it then shows
+ * "Shutdown System" or "Reboot System" and waits until the system switches
+ * the box off or restarts it through it ("off", "restart") – a plain reboot
+ * of the CPU leaves that text on the display. Whichever
+ * command reads the port at that moment keeps it in an event file
+ * (/tmp/dns1200-mcu.events) instead of taking it as an answer; "watch"
+ * prints them one per line (shareos-buttons reads that), so no press is
+ * lost while another command talks to the microcontroller.
  *
  *   dns1200-mcu ready               tell it the system is up (ends the
  *                                   "Welcome" screen; D-Link sends it at the
@@ -21,6 +32,15 @@
  *   dns1200-mcu ip <1|2> none       the port has no address
  *   dns1200-mcu fan <off|half|full> fan speed (shareos-board regulates it)
  *   dns1200-mcu listen [seconds]    print what the microcontroller sends
+ *   dns1200-mcu watch               print button events, one per line, until
+ *                                   ended (power, reset; D-Link's table also
+ *                                   names power-push, reset-push and
+ *                                   function-push, never seen on the box)
+ *   dns1200-mcu off                 switch the box off in 30 s (DeviceShutdown;
+ *                                   only at the end of a shutdown)
+ *   dns1200-mcu restart             switch the box off and on again in 30 s
+ *                                   (MCUReset; only at the end of a shutdown
+ *                                   that halts, never before a reboot)
  *   -v                              print every frame sent and received
  *
  * Copyright (C) 2026 ShareOS contributors
@@ -29,6 +49,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,6 +61,7 @@
 
 #define PORT      "/dev/ttyS1"
 #define LOCKFILE  "/tmp/dns1200-mcu.lock"
+#define EVENTS    "/tmp/dns1200-mcu.events"
 #define F_START   0xFA
 #define F_END     0xFB
 #define ACK       0x30
@@ -48,6 +70,8 @@
 #define NAME_MAX_LEN 20
 
 static int verbose;
+/* listen: frames of buttons are returned like any other; else they are kept */
+static int raw_events;
 
 static long now_ms(void)
 {
@@ -97,8 +121,45 @@ static int open_port(void)
 		close(fd);
 		return -1;
 	}
-	tcflush(fd, TCIOFLUSH);
+	/* what is still waiting is read, not thrown away: a button frame in it
+	 * is kept for "watch", anything else (a late answer) dropped */
+	tcflush(fd, TCOFLUSH);
 	return fd;
+}
+
+static int read_frame(int fd, unsigned char *f, int size, int ms);
+
+static void drain(int fd)
+{
+	unsigned char f[32];
+
+	while (read_frame(fd, f, sizeof(f), 50))
+		;
+}
+
+static const char *event_name(unsigned char t);
+
+/* frames the microcontroller sends on its own: alarm and buttons */
+static int is_event(const unsigned char *f, int n)
+{
+	return n >= 3 && f[1] >= 0x20 && f[1] <= 0x25;
+}
+
+static const char *events_file(void)
+{
+	/* DNS1200_MCU_EVENTS: only for tests/test-dns1200-mcu.sh */
+	return getenv("DNS1200_MCU_EVENTS") ? getenv("DNS1200_MCU_EVENTS") : EVENTS;
+}
+
+/* keep a button frame for "watch" (called with the port's lock held) */
+static void keep_event(const unsigned char *f)
+{
+	FILE *e = fopen(events_file(), "a");
+
+	if (!e)
+		return;
+	fprintf(e, "%s\n", event_name(f[1]));
+	fclose(e);
 }
 
 /* Read one frame (FA .. FB) within ms milliseconds; returns its length or 0. */
@@ -117,6 +178,11 @@ static int read_frame(int fd, unsigned char *f, int size, int ms)
 			f[n++] = c;
 		if (c == F_END && n >= 2) {
 			dump("<", f, n);
+			if (!raw_events && is_event(f, n)) {
+				keep_event(f);
+				n = 0;
+				continue;
+			}
 			return n;
 		}
 		if (n == size)
@@ -171,6 +237,10 @@ static int send_frame(int fd, const unsigned char *f, int n, unsigned char *answ
 	}
 	return 0;
 }
+
+/* seconds until the microcontroller switches off or restarts, as D-Link
+ * passes them (its up_send_ctl accepts 0 to 30) */
+#define MCU_DELAY 30
 
 static int simple(int fd, unsigned char g, unsigned char c, unsigned char p,
 		  unsigned char l, unsigned char x, unsigned char *answer, int *alen)
@@ -334,11 +404,56 @@ static int cmd_listen(int fd, int seconds)
 	return 0;
 }
 
+/*
+ * Print the kept button events, one per line, until killed. The port is read
+ * a short moment at a time under the lock, so the other commands (fan,
+ * display) still get their turn; what they read meanwhile is kept too.
+ */
+static int cmd_watch(int lock)
+{
+	unsigned char f[32];
+	char line[64];
+	FILE *e;
+	int fd;
+
+	fd = open_port();
+	if (fd < 0)
+		return 1;
+	/* a reader that is gone is noticed by the write, not by a signal */
+	signal(SIGPIPE, SIG_IGN);
+	for (;;) {
+		if (lock >= 0 && flock(lock, LOCK_EX) < 0)
+			return 1;
+		read_frame(fd, f, sizeof(f), 300);
+		e = fopen(events_file(), "r");
+		if (e) {
+			while (fgets(line, sizeof(line), e))
+				fputs(line, stdout);
+			fclose(e);
+			/* the events are removed only once they were handed on:
+			 * without a reader they stay for the next watcher */
+			if (fflush(stdout) == EOF || ferror(stdout)) {
+				if (lock >= 0)
+					flock(lock, LOCK_UN);
+				return 1;
+			}
+			unlink(events_file());
+		}
+		if (lock >= 0)
+			flock(lock, LOCK_UN);
+		/* shareos-buttons (the reader) has ended, e.g. S05board restart */
+		if (getppid() == 1)
+			return 1;
+		usleep(150000);
+	}
+	return 0;
+}
+
 static void usage(void)
 {
 	fprintf(stderr,
 		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d|none>\n"
-		"                        | fan <off|half|full> | listen [seconds]\n");
+		"                        | fan <off|half|full> | listen [seconds] | watch | off | restart\n");
 	exit(2);
 }
 
@@ -361,9 +476,15 @@ int main(int argc, char **argv)
 		perror(LOCKFILE);
 		return 1;
 	}
+	if (!strcmp(argv[1], "watch") && argc == 2)
+		return cmd_watch(lock);
+	if (!strcmp(argv[1], "listen"))
+		raw_events = 1;
 	fd = open_port();
 	if (fd < 0)
 		return 1;
+	if (!raw_events)
+		drain(fd);
 
 	if (!strcmp(argv[1], "ready") && argc == 2)
 		rc = simple(fd, 0x03, 0x01, 0x00, 0x00, 0x00, NULL, NULL) < 0;
@@ -377,6 +498,13 @@ int main(int argc, char **argv)
 		rc = cmd_ip(fd, argv[2], argv[3]);
 	else if (!strcmp(argv[1], "fan") && argc == 3)
 		rc = cmd_fan(fd, argv[2]);
+	else if (!strcmp(argv[1], "off") && argc == 2)
+		/* DeviceShutdown 30 (D-Link: shutdown_cpu.sh at the end of its
+		 * shutdown, then poweroff); the last byte is a delay, at most 30 */
+		rc = simple(fd, 0x03, 0x03, 0x01, 0x01, MCU_DELAY, NULL, NULL) < 0;
+	else if (!strcmp(argv[1], "restart") && argc == 2)
+		/* MCUReset 30 (D-Link: "shutdown_cpu.sh reboot", then poweroff) */
+		rc = simple(fd, 0x03, 0x03, 0x02, 0x01, MCU_DELAY, NULL, NULL) < 0;
 	else if (!strcmp(argv[1], "listen") && argc <= 3)
 		rc = cmd_listen(fd, argc == 3 ? atoi(argv[2]) : 30);
 	else
