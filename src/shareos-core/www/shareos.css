@@ -377,11 +377,14 @@ select.app-display{min-height:28px;padding:0 8px}
    choice of the view on the login page */
 .sos.desk{padding:0;height:100vh;overflow:hidden}
 .sos.desk>.wrap{max-width:none;height:100%}
-.viewpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.viewpick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vseg{display:inline-flex;gap:4px;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.vbtn{display:flex;align-items:center;justify-content:center;width:44px;height:40px;padding:0;border-radius:7px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
 .vbtn svg{width:22px;height:22px}
-.vbtn:hover{border-color:var(--dim);color:var(--text)}
+.vbtn:hover{color:var(--text)}
 .vbtn.on{border-color:var(--accent);color:var(--accent);background:var(--ph);box-shadow:var(--glow)}
+.vname{font-size:13px;color:var(--muted)}
+.vname b{color:var(--text);font-weight:600}
 
 /* --- style "Glass" (Appearance -> Style; class .glass on #app) ------------------------
    Same elements, sizes and radii as the classic style – only the material changes:
