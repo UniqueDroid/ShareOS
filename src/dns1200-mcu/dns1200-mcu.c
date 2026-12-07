@@ -49,6 +49,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -418,6 +419,8 @@ static int cmd_watch(int lock)
 	fd = open_port();
 	if (fd < 0)
 		return 1;
+	/* a reader that is gone is noticed by the write, not by a signal */
+	signal(SIGPIPE, SIG_IGN);
 	for (;;) {
 		if (lock >= 0 && flock(lock, LOCK_EX) < 0)
 			return 1;
@@ -427,11 +430,20 @@ static int cmd_watch(int lock)
 			while (fgets(line, sizeof(line), e))
 				fputs(line, stdout);
 			fclose(e);
+			/* the events are removed only once they were handed on:
+			 * without a reader they stay for the next watcher */
+			if (fflush(stdout) == EOF || ferror(stdout)) {
+				if (lock >= 0)
+					flock(lock, LOCK_UN);
+				return 1;
+			}
 			unlink(events_file());
-			fflush(stdout);
 		}
 		if (lock >= 0)
 			flock(lock, LOCK_UN);
+		/* shareos-buttons (the reader) has ended, e.g. S05board restart */
+		if (getppid() == 1)
+			return 1;
 		usleep(150000);
 	}
 	return 0;

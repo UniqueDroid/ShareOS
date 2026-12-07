@@ -222,11 +222,23 @@ if (mcu || match(readfile('/tmp/sys/board.env') ?? '', /BOARD_CONTROL="mcu1200"/
 		log('cannot read the buttons of the microcontroller');
 		exit(1);
 	}
-	let line;
-	while ((line = f.read('line')) != null && line != '')
-		mcu_event(trim(line));
-	f.close();
-	exit(0);
+	// the watcher ends on a port or lock error: start it again, or the held
+	// buttons would stop working until the next start
+	for (;;) {
+		let line;
+		while ((line = f.read('line')) != null && line != '')
+			mcu_event(trim(line));
+		f.close();
+		if (mcu)
+			exit(0);
+		log('dns1200-mcu watch ended – starting it again in 5 s');
+		sleep(5000);
+		f = popen('exec /usr/sbin/dns1200-mcu watch', 'r');
+		if (!f) {
+			log('cannot read the buttons of the microcontroller');
+			exit(1);
+		}
+	}
 }
 
 let evdev = find_dev();

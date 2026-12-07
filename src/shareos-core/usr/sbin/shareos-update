@@ -610,7 +610,9 @@ function flash_part(s, file, name) {
 	let back = file + '.readback';
 	r = capture([ 'nanddump', '-q', '-l', '' + st.size, '-f', back, mtd.dev ]);
 	if (r.rc != 0 || capture([ 'cmp', '-n', '' + st.size, file, back ]).rc != 0)
-		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
+		fail(s, name + ': read-back differs after writing – ' + (banked()
+			? 'the running system is untouched, try the update again'
+			: 'DO NOT REBOOT, flash again'));
 	unlink(back);
 }
 

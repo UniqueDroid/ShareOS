@@ -169,6 +169,7 @@ printf '#!/bin/sh\nexit 1\n' > "$F/ip"; printf '#!/bin/sh\nexit 1\n' > "$F/pidof
 check "back on the old bank after an update: result failed, reported at once" "run wait-confirm 2>/dev/null; grep -q '^failed 0.3.0: the new system did not start' $R/overlay/upgrade-result && [ ! -e $R/overlay/upgrade-pending ]"
 rm -f "$F/ip" "$F/pidof" "$F/sleep" "$R/overlay/upgrade-result"
 
+check "start script closes the flash writes unless an update writes" "grep -q 'shareos-update busy' $TOP/board/dlink/octeon/rootfs-overlay/etc/init.d/S98bank && grep -q 'echo N > /sys/module/octeon_ndf/parameters/writes' $TOP/board/dlink/octeon/rootfs-overlay/etc/init.d/S98bank"
 check "start script confirms in the background" "grep -q 'start-stop-daemon -S -q -b -x /usr/sbin/shareos-bank -- wait-confirm' $TOP/board/dlink/octeon/rootfs-overlay/etc/init.d/S98bank"
 check "waits for network and web interface for a minute" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'pidof uhttpd' && sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ok -ge 12'"
 check "network: a global address on any port, not only eth0" "sed -n '/^cmd_wait_confirm/,/^}/p' $B | grep -q 'ip -4 addr show scope global' && ! grep -q 'addr show eth0' $B"
