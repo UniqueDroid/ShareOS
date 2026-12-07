@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## 0.3.0-beta.21
+
+- **Login: a smaller choice of the view.** With the desktop view installed, the login page offered *Classic* and *Desktop* as two large tiles. They are now two icons side by side, with the name of the chosen view after them ("View: Desktop"); the logo and the form stay as they were. `tests/ui-desktop.js`.
+
 ## 0.3.0-beta.20
 
 - **New logo.** The web interface, the website and all icons use the vector logo from `branding/`: the header shows the horizontal logo, the login and first-access pages the stacked one, and the browser icon is the simplified mark. Logo and browser icon still take on the accent colour. `tools/branding-export.sh` copies the logos and renders the PNG icons (app icon, apple-touch, maskable, favicon) again after a change in `branding/`.
