@@ -35,9 +35,12 @@ function renderLogin(msg = '') {
 			<label class="f"><span>PASSWORD</span><input name="pass" type="password" autocomplete="current-password" required autofocus></label>
 			<label class="chk"><input name="keep" type="checkbox">Stay logged in (7 days)</label>
 			<p class="err" id="login-err">${msg}</p>
-			${deskOn() ? html`<div class="viewpick" role="radiogroup" aria-label="View">
-				<button class="vbtn${view === 'classic' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'classic'}" data-view="classic">${svg(I.classic)}<span>Classic</span></button>
-				<button class="vbtn${view === 'desktop' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'desktop'}" data-view="desktop">${svg(I.desk)}<span>Desktop</span></button>
+			${deskOn() ? html`<div class="viewpick">
+				<span class="vseg" role="radiogroup" aria-label="View">
+					<button class="vbtn${view === 'classic' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'classic'}" data-view="classic" aria-label="Classic" title="Classic">${svg(I.classic)}</button>
+					<button class="vbtn${view === 'desktop' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'desktop'}" data-view="desktop" aria-label="Desktop" title="Desktop">${svg(I.desk)}</button>
+				</span>
+				<span class="vname"><span>View</span>: <b data-vname="classic"${view === 'classic' ? '' : raw(' hidden')}>Classic</b><b data-vname="desktop"${view === 'desktop' ? '' : raw(' hidden')}>Desktop</b></span>
 			</div>` : ''}
 			<button class="btn primary" type="submit" style="min-height:44px">Log in</button>
 			<p class="note" id="login-hint"${S.defaultPw ? '' : raw(' hidden')}>First sign-in: user root, password shareos – then set your own password.</p>
@@ -54,6 +57,7 @@ function renderLogin(msg = '') {
 		if (!b) return;
 		view = b.dataset.view;
 		$('#login-form').querySelectorAll('[data-view]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+		$('#login-form').querySelectorAll('[data-vname]').forEach((x) => { x.hidden = x.dataset.vname !== view; });
 	});
 	$('#login-form').addEventListener('submit', async (e) => {
 		e.preventDefault();
@@ -97,7 +101,11 @@ function renderClaim() {
 		try {
 			const r = await rpc('shareos.setup', 'claim_state', {}, ZERO_SID);
 			if (!r.unclaimed) { renderLogin(); return; }
-			$('#claim-wait').textContent = r.window ? 'Button detected – choose a password now (you have 2 minutes).' : 'Waiting for the USB or reset button …';
+			// DNS-1200-05: no USB button, its reset button only counts when held
+			if (r.stick) $('.prompt', f).textContent = 'This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.';
+			$('#claim-wait').textContent = r.stick
+				? (r.window ? 'USB stick or reset button detected – choose a password now (you have 2 minutes).' : 'Waiting for a USB stick or the reset button …')
+				: (r.window ? 'Button detected – choose a password now (you have 2 minutes).' : 'Waiting for the USB or reset button …');
 			btn.disabled = !r.window;
 		} catch (e) { }
 		timer = setTimeout(poll, 2000);

@@ -2262,7 +2262,10 @@ E1815	unidade inválida
 E1816	nenhuma mudança em curso
 E1817	a cópia ainda está em curso
 E1818	há uma mudança em curso
-E1819	Câmaras
-E1820	MediaMTX ou go2rtc, imagem ao vivo e gravação
-E1821	Câmaras IP
-E1822	Pode configurar as câmaras IP da caixa (endereços, contas, gravação, quanto tempo as gravações ficam guardadas) e obter a conta de espectador para a imagem ao vivo – um serviço para toda a caixa, por isso só para administradores. A palavra-passe de uma câmara entra e nunca volta a sair.
+E1819	Esta caixa ainda não está configurada. Ligue ou retire uma pen USB, ou mantenha premido o botão de reset até o ecrã mostrar “Reboot System”; depois escolha uma palavra-passe para root.
+E1820	A aguardar uma pen USB ou o botão de reset …
+E1821	Pen USB ou botão de reset detetado – escolha agora uma palavra-passe (tem 2 minutos).
+E1822	Câmaras
+E1823	MediaMTX ou go2rtc, imagem ao vivo e gravação
+E1824	Câmaras IP
+E1825	Pode configurar as câmaras IP da caixa (endereços, contas, gravação, quanto tempo as gravações ficam guardadas) e obter a conta de espectador para a imagem ao vivo – um serviço para toda a caixa, por isso só para administradores. A palavra-passe de uma câmara entra e nunca volta a sair.

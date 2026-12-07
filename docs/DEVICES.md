@@ -15,7 +15,8 @@ temperature sensor, buttons, LEDs, power-off) is described per model in
 | DNS-320 rev B | `ShareOS-<ver>-DNS-320-rev-Bx.*` | 128 MB | built, **testers wanted** |
 | DNS-325 rev A | `ShareOS-<ver>-DNS-325-rev-Ax.*` | 256 MB | **partly tested** (rev A1, see below), more testers wanted |
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **partly tested** (rev A1 with 0.3.0-beta.9: installed, web interface; temperature and fan control with the fix of 0.3.0-beta.11, [#163](https://github.com/UniqueDroid/ShareOS/issues/163)), more testers wanted – up to 0.2.0-beta.16 it restarts in a loop after flashing (initramfs address, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); use 0.2.0-beta.17 or newer |
-| DNR-322L | – | 128 MB | planned |
+| DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **devtest image** (root / shareos, device info, see below) from the build of the pull request, **not tried on hardware** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – the board of the DNS-320 rev A as a video recorder; system partition 70 MB, the NUUO partition is left alone. Front (D-Link manual): power button, power and disk LEDs and a USB port for a UPS – **no USB button** – once it is released, a new box is claimed with a short press (under 5 s) of the reset button on the back; the devtest image needs no claiming. There is no USB LED: the first installation and rescue mode blink the **power LED** (fast while installing, slowly in rescue mode). There is a second version, the DNR-322L **rev B** (case like a DNS-320L, a magnifier button on the front). Its board is not known yet – probably the one of the DNS-320L. This build is for rev A only (the rev is on the label underneath): **do not flash it on a rev B**. A boot log of a rev B (serial console or Alt-F's `dmesg`) would show what it needs. A first test needs a serial console at hand (see below) |
+| DNS-1200-05 rev A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **partly tested** (rev A1 with 0.3.0-beta.20: installation through D-Link's web interface, claiming, settings and SSH across restarts, USB, buttons and power-off, way back to D-Link). The update from ShareOS into the other bank is not tried on a box yet – it removes D-Link's firmware. See [below](#cavium-octeon-d-link-dns-1200-05) |
 | DNS-327L | – | 512 MB | planned (own kernel and flash layout) |
 
 Not possible: DNS-323, DNS-321, DNS-343 (64 MB RAM, 8 MB flash).
@@ -48,7 +49,28 @@ of the fix for 0.2.0-beta.9).
 | LEDs | `dns320l:*` | `dns325:*` | `dns320:*` |
 | D-Link signature | `DNS320L` / `DNS320B` | `DNS-325` | `DNS323D1` |
 
-One kernel serves all four: post-image appends the model's device tree to the
+The DNR-322L rev A is the DNS-320 rev A in every row; its signature is
+`DNR-322`, and its flash is laid out differently (`image` 70 MB, then
+`nuuo package` 30 MB, `mini firmware`, `config`, `my-dlink` where the
+DNS-320L has them).
+
+**A model nobody has started yet:** if the kernel starts but cannot find its
+initramfs (the address the stock U-Boot copies it to, last column of `MODELS`
+in `post-image.sh`), it panics and restarts in a loop – U-Boot only falls
+back to the D-Link rescue system when the kernel *image* is damaged, not
+when the kernel fails later. Such a loop is ended through a serial console
+(start from RAM, flash again). So the first test of a model wants a serial
+console at hand; that is how the DNS-325 and the DNS-320 rev A were sorted
+out ([#96](https://github.com/UniqueDroid/ShareOS/issues/96)).
+What goes wrong there is known by now: the unpacked ShareOS kernel is 9.3 MB
+and reaches from 0x8000 past 0x800000, the address Alt-F puts its initramfs
+at (its kernel ends at 0x4d9200). U-Boot of the 3.4 series (DNS-325, DNS-320
+rev A, DNR-322L) copies the initramfs to the address in its header, so
+0x800000 lands inside the kernel; these models get 0x1000000. Starting the
+build from RAM over TFTP takes the same path as starting from flash and tests
+the address without writing anything.
+
+One kernel serves all of them: post-image appends the model's device tree to the
 kernel (the stock U-Boot passes none) and writes a `.bin` with the model's
 signature. Initramfs and system are the same; the box finds its model in the
 device tree at boot (`shareos-boardinfo`).
@@ -106,9 +128,12 @@ touched.
 A model that is being added is built as a **devtest image** until it has been
 tested: status `devtest` in its `MODELS` line (files
 `ShareOS-<version>-<name>-devtest.bin` / `.sysupgrade.tar`) and
-`BOARD_DEVTEST=1` in its case of `board.sh`. Its testers get the files from the
-build of the pull request (Actions → artifact), never from a release – the
-release job refuses devtest files.
+`BOARD_DEVTEST=1` in its case of `board.sh`. Its testers get the files from a
+build (Actions → artifact `devtest-dns320l`, `devtest-octeon` for the OCTEON
+boxes), never from a release: the build keeps them out of the artifact
+`shareos-dns320l` the release job takes, and the release job refuses devtest
+files as well. Such a model can therefore be merged into `main` before it has
+been tested.
 
 On such a box:
 
@@ -130,14 +155,25 @@ On such a box:
 When the model works: status `release`, `BOARD_DEVTEST=0`, and it goes into
 the next release with the normal claiming.
 
-## Cavium OCTEON: D-Link DNS-1200-05 (being added)
+## Cavium OCTEON: D-Link DNS-1200-05
 
 A second platform next to the Kirkwood boxes: `make octeon`
-(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). It runs on
-the box from the RAM: kernel, four cores, 1 GB, both SATA controllers with all
-five bays, the first LAN port, USB, the sensors, the display, the fan and all
-services. `board/dlink/octeon/patches/linux/` holds what the kernel needs for
-this box: its wiring, and a driver that reads its flash.
+(`configs/shareos_octeon_defconfig`, `board/dlink/octeon/`). Installed from
+D-Link's own web interface, it runs from the flash like D-Link's firmware:
+kernel, four cores, 1 GB, both SATA controllers with all five bays, the first
+LAN port, USB, the sensors, the display, the fan, the buttons and all
+services; its settings stay over a restart and it updates itself from the
+releases. `board/dlink/octeon/patches/linux/` holds what the kernel needs for
+this box: its wiring, and a driver for its flash.
+
+> **Read this before the first update from ShareOS.** The box has two banks.
+> The installation through D-Link's web interface puts ShareOS into one of
+> them and keeps D-Link's firmware in the other: until then
+> `shareos-bank switch` (see below) brings D-Link back. **The first update
+> from ShareOS writes the other bank – D-Link's firmware is gone from the
+> flash afterwards.** The way back is then D-Link's firmware file through
+> the console only. ShareOS updates after that switch between two ShareOS
+> versions, like D-Link's own updates.
 
 | | |
 |---|---|
@@ -146,7 +182,7 @@ this box: its wiring, and a driver that reads its flash.
 | Disks | 5 bays: 2× SiI3132 on PCIe (`sata_sil24`), one port through a SiI5723 |
 | Network | 2× Gigabit (Marvell 88E1112, SGMII) |
 | Flash | NAND 256 MiB (ST/Numonyx, 2 KiB pages) with two banks of D-Link's firmware; read with ShareOS's own driver, mainline Linux has none |
-| Microcontroller | on ttyS1: OLED display, clock, fan, power-off, schedule – not driven yet |
+| Microcontroller | on ttyS1: OLED display, fan, buttons and power-off driven by ShareOS; its clock and schedule not yet |
 | Serial console | header JP3, 115200 8N1, 3.3 V |
 | Revision | H/W Ver A1 (P/N ENS120005M…A1G), on the label underneath |
 | MAC addresses | two in a row (eth0, eth1) on the small sticker below the label; D-Link keeps them in its settings in the flash |
@@ -164,7 +200,9 @@ built-in device tree for that, and `board.sh` knows the box by this
 what differs from Cavium's reference board: PHYs (Marvell 88E1112) at MDIO
 addresses 8 and 9, no swapped PCIe reset lines and no lane swap on PCIe port 1
 (as in D-Link's own kernel; the reference board's behaviour comes back with
-`octeon_pcie_swapped_reset` on the command line).
+`octeon_pcie_swapped_reset` on the command line), and the 24 MHz reference
+clock of the USB block (D-Link's SDK for this box; with the reference board's
+48 MHz no USB device came up: "device descriptor read/64, error -71").
 
 **The box's own start** (the fixed boot command of its U-Boot, no Ctrl+C)
 loads `uImage` from the JFFS2 of the active bank to 0x20000000 and `uRamdisk`
@@ -180,22 +218,119 @@ the system is a squashfs in the raw partition of a bank (`app1` or `app2`,
 80 MiB each). A small initramfs inside the kernel
 (`board/dlink/octeon/initramfs/init`) looks in both banks for the system of the same build (the file
 `/etc/shareos-build-id`, one random id per build in both), mounts it read-only
-through the NAND driver (built into the kernel for this), puts a tmpfs over it
-and starts its `/sbin/init` – the system at `/rom`, the writable layer at
-`/overlay`, in RAM: settings are gone after a restart. A system of another
+through the NAND driver (built into the kernel for this), puts the settings
+over it and starts its `/sbin/init` – the system at `/rom`, the writable layer
+at `/overlay`. A system of another
 build, D-Link's included, is never started; without a matching one the box
 restarts after ten seconds (`tests/test-octeon-init.sh`). The build stops when
 the kernel would not fit D-Link's start.
 
-**The image.** From the artifact `devtest-octeon` of a build, never part of a
-release, named `ShareOS-<version>-DNS-1200-05-rev-Ax-devtest.*`: `.uImage` (the
-kernel in the wrapper D-Link's own start uses), `.elf` (the same without the
-wrapper), `.squashfs` (the system), `.uRamdisk` (an empty initramfs in the
-ramdisk wrapper: `bootoctlinux` insists on one), and for a test from the
-console `.app1.img` – the squashfs and the uImage behind it at the next erase
-block, written to `app1` in one go – with the values for U-Boot (`nand read`,
-`crc32`) in `.app1.txt`. It is a [devtest image](#devtest-image-the-first-image-for-a-new-model):
-`root` / `shareos`.
+**The settings** live in `cfg2` – the partition D-Link's firmware leaves
+empty – as a JFFS2 file system that both banks share, so an update keeps
+them. The flash driver writes that one range at any time (device tree:
+`shareos,always-writable`); everything else only while its parameter `writes`
+is set – except a bad-block marker: without `writes` the driver never writes
+one, because a marker stays for good and every later start, D-Link's too,
+would see that block as bad. Before every write the driver issues a write
+barrier (`wmb()`, SYNCW): OCTEON keeps stores in its write buffer, and
+without it the DMA engine wrote what the buffer held before – on the first
+box test that made all 80 blocks of `cfg2` "bad" (`e0` from a status read in
+the first spare bytes). The initramfs uses `cfg2` only when no block of
+it is marked bad, every erase block is erased or JFFS2 and its JFFS2 is empty
+or ShareOS' own (`.shareos-settings`); anything else is never written and the
+settings stay in RAM with a warning.
+A new settings layer (first start, factory reset) makes the box wait to be
+claimed, like the other boxes.
+`cfg2` is the upper layer of the overlay, and JFFS2 limits it: it has
+extended attributes (`CONFIG_JFFS2_FS_XATTR`), but no `RENAME_EXCHANGE` and
+no `RENAME_WHITEOUT`. The overlay can therefore not create a directory where
+the system has something that was removed, nor remove a directory of the
+system that still holds files – both fail with "Invalid argument". Files are
+not affected. `/etc/dropbear` is a directory in the system for this reason
+(Buildroot's link to `/var/run` would have to be replaced), and the
+initramfs removes the leftover an earlier build left there.
+
+**The files** of a release, named `ShareOS-<version>-DNS-1200-05-rev-Ax.*`:
+`.bin` for the first installation through D-Link's web interface and
+`.sysupgrade.tar` for updates from ShareOS (both signed). The artifact
+`console-octeon` of a build has the files for a test from the console:
+`.uImage` (the kernel in the wrapper D-Link's own start uses), `.elf` (the
+same without the wrapper), `.squashfs` (the system), `.uRamdisk` (an empty
+initramfs in the ramdisk wrapper: `bootoctlinux` insists on one), and
+`.app1.img` – the squashfs and the uImage behind it at the next erase block,
+written to `app1` in one go – with the values for U-Boot (`nand read`,
+`crc32`) in `.app1.txt`.
+
+**The firmware file** (`.bin`, `board/dlink/octeon/mk-fwbin.py`) is for the
+box's own web interface (*Management → Firmware Upgrade*) and laid out like
+D-Link's firmware files: a header of 0xa4 bytes (the identification
+`DNS-357-U`, offset, length and checksum of every part – the XOR of its whole
+little-endian 32-bit words – and the version text), then the kernel (uImage),
+the ramdisk (uRamdisk) and the system (squashfs). D-Link's updater writes the
+two files into the JFFS2 and the squashfs into the raw partition of the bank
+that is **not** running and lets that bank start once; without a confirmation
+the box goes back to the other bank by itself. ShareOS's file has no boot
+loader (length 0 and no version: the updater writes U-Boot only when the
+version differs), no microcontroller firmware (length 0, switch at 0x78 off)
+and no script. `tests/test-octeon-fwbin.sh` reads it as the updater does; with
+`DLINK_BIN=<file>` it checks D-Link's own files with the same reader.
+
+**Installing it from D-Link's web interface** (tried on a box on 5 and 6
+December 2026): in D-Link's *ShareCenter Pro* web interface,
+*System Management → Firmware Upgrade*, choose the `.bin` under *File Path*
+and click *Apply*. D-Link checks and writes it and then shows "Firmware update
+successful. Please wait for the ShareCenter Pro 1200 to complete the reboot
+process before login." and "The ShareCenter Pro 1200 is restarting" with a
+countdown of about 100 seconds: **it restarts by itself**, straight into
+ShareOS (trial start of the bank it just wrote). ShareOS is then reachable at
+the same address; its SSH host key differs from D-Link's. As long as ShareOS
+does not confirm that start, the next restart goes back to D-Link. A new
+ShareOS has no password: plug in or remove a USB stick (from 90 seconds after
+the start on), or hold the reset button for 6–7 seconds until the display
+shows "Reboot System"; then the web interface lets you choose the root
+password for 2 minutes.
+
+**Updates from ShareOS** (the firmware page of the web interface, or `shareos-update`) use the
+`.sysupgrade.tar`: `kernel.jffs2` – the kernel partition of a bank as D-Link's
+boot loader reads it (JFFS2, big endian, `uImage` and `uRamdisk`
+uncompressed; `board/dlink/octeon/mk-sysupgrade.sh`) – and `rootfs.squashfs`.
+The updater writes the bank that is not running: each partition erased
+completely (no node of an earlier kernel left beside the new one), written
+and read back, with the driver's `writes` set only for that. Then
+`shareos-bank trial` lets that bank start once (its state 3, the running one
+1, as D-Link's own update does). The new system confirms itself when it is
+up; otherwise the start after that goes back to the bank that ran before. The
+firmware page shows the outcome after the restart (`/overlay/upgrade-result`).
+The updater refuses while the running start is not confirmed yet – the other
+bank is the way back then (`tests/test-update-bank.sh`,
+`tests/test-octeon-sysupgrade.sh`).
+
+**Which bank starts** is in the first bytes of `imagecfg`: the state of bank 1
+and of bank 2 (0 standby, 1 boot, 2 kernel check, 3 verifying), then the boot
+loader's version (`012.0`: bank 2 starts). An update writes the bank that is
+not running and sets it to 3; U-Boot starts it once and sets it to 2; unless
+the system then confirms its start, the next start goes back to the other bank.
+D-Link confirms at once. ShareOS confirms only once its network and web
+interface have been up for a minute (`shareos-bank`, start script `S98bank`) –
+a ShareOS that does not come up falls back to the system that ran before. It
+confirms only the bank the system came from (`/overlay/shareos-bank`, written
+by the initramfs) and changes only the two state bytes of the one block; the
+flash driver may write just for that moment. It writes only into a block
+that reads back erased (`flash_erase` reports success even when the driver
+refused); a signal (a reboot) does not interrupt erase, write and read-back,
+and only one `shareos-bank` writes at a time (a lock). It counts the network
+as up with a global IPv4 address on any port. `shareos-bank switch` lets the
+other bank start from the next start on – back
+to D-Link, or to the previous ShareOS – but only when that bank has a kernel
+in its JFFS2 and a squashfs in its `app` partition (`shareos-bank status`
+names what it holds: `dlink` or `shareos`, the image that runs and the one
+that starts next). A second `switch` before the restart changes nothing.
+`tests/test-octeon-bank.sh` checks it with a file as `imagecfg`, with
+busybox' tools when the host has busybox (as on the box). Tried on a box:
+the installation through D-Link's web interface, the confirmation
+(`212.0` → `102.0`), the restart into ShareOS, `switch` back to D-Link
+(`102.0` → `012.0`, a second `switch` changes nothing) and D-Link starting
+and confirming bank 2 again.
 
 **D-Link's firmware files** for the box (all versions) are on D-Link's server:
 <https://ftp.dlink.ru/pub/NAS/>.
@@ -206,10 +341,29 @@ hot-plugging works in all five.
 
 **The microcontroller** (display, clock, fans, buttons, power-off) sits on
 `/dev/ttyS1` at 19200 8N1; its frames start with `0xFA` and end with `0xFB`.
-`dns1200-mcu` speaks to it for tests – only commands that read something or can
-be undone: `ready` (ends the "Welcome" screen, as D-Link does at the end of every start), `version`, `time` (its clock runs in UTC), `name <text>` and
-`ip <1|2> <address>` for the display, `fan off|half|full`, `listen` (buttons).
-It does not switch the box off.
+`dns1200-mcu` speaks to it: `ready` (ends the "Welcome" screen, as D-Link
+does at the end of every start), `version`, `time` (its clock runs in UTC),
+`name <text>` and `ip <1|2> <address>` for the display, `fan off|half|full`,
+`listen` (everything it sends), `watch` (the buttons, one per line), `off`
+and `restart` (switch the box off, or off and on again, 30 seconds later – at
+the end of a shutdown, as D-Link does). A button frame that arrives
+while another command waits for its answer is kept for `watch`
+(`/tmp/dns1200-mcu.events`) instead of being lost.
+
+**Buttons and power** (`shareos-buttons` reads `dns1200-mcu watch`): a short
+press and the display button stay with the microcontroller (the display
+button switches between its pages). It reports only a button held for about
+5 seconds – `fa 21` for the power button, `fa 22` for the reset button, seen
+on the box –, shows "Shutdown System" or "Reboot System" and then waits until
+the system switches the box off or restarts it through it; a restart of the
+CPU alone would leave that text on the display. So the power button held
+shuts down and switches off. The reset button held opens the claim window at
+once on a new box – no restart before claiming, so it works with the
+settings in RAM too –, and the next reboot goes through the microcontroller
+(`/tmp/.mcu-restart-pending`, `/sbin/reboot`); on a claimed box it is the
+access reset (network, root password, certificate), then a restart through
+the microcontroller. Not while firmware is being written. A factory reset is in the web interface. At the end of the
+shutdown S05board sends DeviceShutdown or MCUReset with D-Link's 30 seconds.
 
 **Fan control** (*System → Hardware*) like D-Link's own: `shareos-board`
 announces the two sensors on I²C bus 1 (a G751 at 0x49 for the air, a W83L771
@@ -230,10 +384,16 @@ display current.
 mainline Linux has no driver for. ShareOS brings its own
 (`octeon_ndf`, kernel patch 0002): it turns the kernel's NAND operations into
 the programs of that controller, with the command words and timings of Cavium's
-SDK (`tests/test-octeon-ndf.sh` compares them). **It can only read** – it
-refuses every command that would program or erase, and all partitions are
-read-only. On the box it reads the flash byte for byte like D-Link's kernel
-(four partitions compared with a backup, no ECC errors).
+SDK (`tests/test-octeon-ndf.sh` compares them). On the box it reads the flash
+byte for byte like D-Link's kernel (four partitions compared with a backup, no
+ECC errors). **It programs and erases only while its parameter `writes` is
+set** (`/sys/module/octeon_ndf/parameters/writes`, off at every start): page
+program and block erase follow Cavium's `cvmx_nand_page_write()` and
+`cvmx_nand_block_erase()`, page and spare area in one program.
+`shareos-bank` sets it to confirm a start, `shareos-update` to write a bank;
+`cfg2` (the settings) is written without it. The bootloader (`u-boot`),
+D-Link's settings (`cfg1`) and its logs (`other`) are read-only partitions in
+any case.
 
 The nine partitions are D-Link's, in D-Link's order (`mtd0` to `mtd8`):
 `u-boot`, `imagecfg`, `kernel1-initrd1`, `cfg1`, `app1`, `kernel2-initrd2`,

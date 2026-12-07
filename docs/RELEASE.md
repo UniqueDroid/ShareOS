@@ -2,7 +2,11 @@
 
 1. Everything for the release is merged into `main` (CI green). Models with
    the status `devtest` (see [DEVICES.md](DEVICES.md#devtest-image-the-first-image-for-a-new-model))
-   stop the release job – set them to `release` when tested, or take them out.
+   stay out of the release on their own (artifact `devtest-dns320l` /
+   `devtest-octeon`); set them to `release` once they are tested. The
+   release takes the artifacts `shareos-dns320l` and `shareos-octeon`; the
+   DNS-1200-05's files for a console test are in `console-octeon`, never in
+   the release.
 2. **Docs are up to date in the same merge:**
    - `CHANGELOG.md`: section `## <version>` with the changes (it is attached to the GitHub release automatically)
    - `README.md`: status and feature list

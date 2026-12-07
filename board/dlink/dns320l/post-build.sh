@@ -90,6 +90,10 @@ done
 # (shareos-usb ignores the internal SATA disks)
 grep -q shareos-usb "$TARGET_DIR/etc/mdev.conf" || \
 	printf 'sd[a-z][0-9]*\troot:disk 660 */usr/sbin/shareos-usb hotplug\n' >> "$TARGET_DIR/etc/mdev.conf"
+# a USB device plugged in or removed opens the claim window of a new box;
+# first in the file and with "-": mdev stops at the first rule that matches
+grep -q shareos-claim-usb "$TARGET_DIR/etc/mdev.conf" || \
+	sed -i '1i -$DEVTYPE=usb_device\troot:root 660 */usr/sbin/shareos-claim-usb' "$TARGET_DIR/etc/mdev.conf"
 # USB printers (usblp, /dev/usb/lpN): the printer service follows them
 grep -q shareos-printer "$TARGET_DIR/etc/mdev.conf" || \
 	printf 'lp[0-9]*\troot:lp 660 */usr/sbin/shareos-printer hotplug\n' >> "$TARGET_DIR/etc/mdev.conf"

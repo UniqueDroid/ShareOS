@@ -3,26 +3,36 @@
 # ShareOS post-image (Cavium OCTEON boxes: D-Link DNS-1200-05): the files the
 # box's U-Boot 1.1.1 (Cavium SDK) can start, laid out like D-Link's firmware.
 #
-#   …-devtest.uImage    the kernel (ELF file with the small initramfs that
+#   ….uImage            the kernel (ELF file with the small initramfs that
 #                       mounts the system) in the wrapper D-Link's own start
 #                       uses (type kernel, mips64, uncompressed): "bootoctlinux
 #                       <address>" checks that header before it reads the ELF
-#   …-devtest.elf       the same ELF file without the wrapper
-#   …-devtest.squashfs  the system, for a bank's raw partition (app1/app2)
-#   …-devtest.uRamdisk  an empty initramfs in the ramdisk wrapper: bootoctlinux
+#   ….elf               the same ELF file without the wrapper
+#   ….squashfs          the system, for a bank's raw partition (app1/app2)
+#   ….uRamdisk          an empty initramfs in the ramdisk wrapper: bootoctlinux
 #                       insists on one at rd_start (D-Link's start passes it)
-#   …-devtest.app1.img  for a test from the console: the squashfs (padded to
+#   ….bin               kernel, ramdisk and system in one firmware file for
+#                       the box's own web interface (Management -> Firmware
+#                       Upgrade), laid out like D-Link's (mk-fwbin.py): written
+#                       to the bank that is not running, started once from
+#                       there – without boot loader and microcontroller firmware
+#   ….app1.img          for a test from the console: the squashfs (padded to
 #                       whole erase blocks) and the uImage behind it, written
-#                       to app1 in one go; …-devtest.app1.txt has the values
+#                       to app1 in one go; ….app1.txt has the values
 #                       for U-Boot (nand read, crc32)
+#   ….sysupgrade.tar    the update from ShareOS itself (shareos-update): the
+#                       kernel partition of a bank as JFFS2 and the system
+#                       (mk-sysupgrade.sh)
 #
 # D-Link's own start loads the uImage from the JFFS2 of a bank to 0x20000000
 # and uRamdisk to 0x20e00000: the uImage must not be larger than 14 MiB.
 # U-Boot unpacks the ELF segments to 0x1100000.
 #
-# All models of this platform are being added: status "devtest" (BOARD_DEVTEST=1
-# in board.sh, root keeps the password "shareos"). The files are named
-# ShareOS-<version>-<name>-devtest.* and are never part of a release.
+# A model with status "devtest" is being added (BOARD_DEVTEST=1 in board.sh,
+# root keeps the password "shareos"): its files are named
+# ShareOS-<version>-<name>-devtest.* and are never part of a release. A
+# "release" model's files go into the release: .bin (first installation
+# through D-Link's web interface) and .sysupgrade.tar (updates).
 #
 set -euo pipefail
 
@@ -41,7 +51,7 @@ APP1_FLASH=$((0x2900000))
 
 #   firmware name        status
 MODELS="
-DNS-1200-05-rev-Ax   devtest
+DNS-1200-05-rev-Ax   release
 "
 
 [ -s "$B/vmlinux" ] || { echo "post-image: vmlinux missing"; exit 1; }
@@ -84,6 +94,8 @@ echo "$MODELS" | while read -r name status; do
 		echo "post-image: the kernel (uImage) has $ui bytes, more than the $UIMAGE_MAX of D-Link's start"
 		exit 1
 	fi
+	python3 "$BOARD_DIR/mk-fwbin.py" --kernel "$out.uImage" --ramdisk "$out.uRamdisk" \
+		--system "$out.squashfs" --version "$VERSION" --out "$out.bin"
 
 	# console test: squashfs, then the uImage at the next erase block
 	koff=$(( (sq + ERASE_BLOCK - 1) / ERASE_BLOCK * ERASE_BLOCK ))
@@ -104,7 +116,10 @@ U-Boot:  nand read 0x20000000 $(printf '0x%x' $((APP1_FLASH + koff))) $(printf '
          crc32 0x20000000 $(printf '0x%x' "$ui")   -> $crc
 EOF
 
-	for f in "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
+	MKFS_JFFS2="$HOST_DIR/sbin/mkfs.jffs2" "$BOARD_DIR/mk-sysupgrade.sh" "$out.uImage" "$out.uRamdisk" \
+		"$B/rootfs.squashfs" "$TARGET_DIR/etc/shareos-release" "$name" "$out.sysupgrade.tar"
+
+	for f in "$out.bin" "$out.sysupgrade.tar" "$out.elf" "$out.uImage" "$out.uRamdisk" "$out.squashfs" "$out.app1.img" "$out.app1.txt"; do
 		(cd "$B" && sha256sum "$(basename "$f")" > "$(basename "$f").sha256")
 	done
 	echo "post-image: $(basename "$out"): uImage $ui bytes (max $UIMAGE_MAX), squashfs $sq bytes"

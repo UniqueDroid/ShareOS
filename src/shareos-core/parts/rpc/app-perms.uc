@@ -5,6 +5,7 @@ function sys_volumes() {
 	let mounts = readfile('/proc/mounts') ?? '', fst = {}, mps = [ '/overlay' ];
 	for (let line in split(mounts, '\n')) {
 		let f = split(line, ' ');
+		if (length(f) > 2 && f[1] == '/overlay') fst['/overlay'] = f[2];
 		if (length(f) > 2 && match(f[1], /^\/mnt\/[A-Za-z0-9._-]+$/) && !fst[f[1]]) { push(mps, f[1]); fst[f[1]] = f[2]; }
 	}
 	let list = [];
@@ -12,7 +13,7 @@ function sys_volumes() {
 		let f = split(trim(line), /\s+/);
 		if (length(f) < 6 || !match(f[1], /^[0-9]+$/)) continue;
 		let mp = f[5];
-		push(list, { name: mp == '/overlay' ? 'flash' : substr(mp, 5), mount: mp, fs: mp == '/overlay' ? 'ubifs' : (fst[mp] ?? ''),
+		push(list, { name: mp == '/overlay' ? 'flash' : substr(mp, 5), mount: mp, fs: fst[mp] ?? (mp == '/overlay' ? 'ubifs' : ''),
 			usb: index(mp, '/mnt/usb-') == 0, size: +f[1] * 1024, used: +f[2] * 1024, avail: +f[3] * 1024 });
 	}
 	return list;

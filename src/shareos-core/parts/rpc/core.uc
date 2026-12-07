@@ -265,7 +265,8 @@ function dns() {
 
 function boot_mode() {
 	let mounts = readfile('/proc/mounts') ?? '';
-	if (match(mounts, / \/overlay ubifs /)) return 'flash';
+	// UBIFS on the Marvell boxes, JFFS2 in cfg2 on the DNS-1200-05
+	if (match(mounts, / \/overlay (ubifs|jffs2) /)) return 'flash';
 	if (match(readfile('/proc/cmdline') ?? '', /shareos\.netroot=/)) return 'netroot';
 	return 'ram';
 }

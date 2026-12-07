@@ -26,6 +26,15 @@
 // UBI volume 'rootfs' on the next boot (it is in use while running).
 // Settings and packages in /overlay stay.
 //
+// The DNS-1200-05 (two banks, like D-Link's firmware): its bundle carries
+// kernel.jffs2 (the kernel's JFFS2 with uImage and uRamdisk), rootfs.squashfs,
+// shareos-release and SHA256SUMS. apply writes the bank that is not running –
+// each partition erased completely, written and read back – and lets it start
+// once (shareos-bank trial); the new system confirms itself once it is up,
+// otherwise the next start goes back to the running bank. The settings (cfg2)
+// are shared by both banks. Whatever was in the other bank (D-Link's firmware
+// after the first installation) is gone afterwards.
+//
 // Safety checks:
 //   - signature of the bundle (<bundle>.sig of the release) against the public
 //     keys of the project in /etc/shareos (release.pub, release-reserve.pub;
@@ -76,6 +85,10 @@ const BOARDS = {                    // fwname -> string in the device-tree model
 };
 const ROOTFS_MAX = 48 * 1048576;    // fallback when the UBI volume size is unknown
 const PARTS = [ 'uImage', 'urootfs', 'rootfs.squashfs' ];
+// DNS-1200-05: a box with D-Link's two banks (imagecfg in /proc/mtd)
+const BANK_PARTS = [ 'kernel.jffs2', 'rootfs.squashfs' ];
+const BANK = getenv('SHAREOS_BANK') ?? '/usr/sbin/shareos-bank';
+const WRITES = ROOT + '/sys/module/octeon_ndf/parameters/writes';
 
 function shq(s) {
 	return "'" + replace(s, "'", "'\\''") + "'";
@@ -107,6 +120,18 @@ function board_env() {
 		if (m) b[m[1]] = m[2];
 	}
 	return b;
+}
+
+// a box with two banks (DNS-1200-05): D-Link's imagecfg is in /proc/mtd
+function banked() {
+	return match(readfile(ROOT + '/proc/mtd') ?? '', /"imagecfg"/) != null;
+}
+
+// the text that names the board: the device-tree model, on the OCTEON box
+// (no device tree from its boot loader) the name board.sh found
+function board_text() {
+	let model = trim(replace(readfile(ROOT + '/proc/device-tree/model') ?? '', '\0', ''));
+	return model != '' ? model : (board_env().NAME ?? '');
 }
 
 // firmware name of this box (release files ShareOS-<version>-<fwname>.…)
@@ -195,7 +220,16 @@ function out(o) {
 	return o;
 }
 
+// the flash driver of the DNS-1200-05 writes a bank only while "writes" is set
+let writes_on = false;
+function writes(on) {
+	if (on || writes_on)
+		writefile(WRITES, on ? 'Y\n' : 'N\n');
+	writes_on = on;
+}
+
 function fail(s, msg) {
+	writes(false);
 	s.state = 'error';
 	s.error = msg;
 	save_state(s);
@@ -370,6 +404,15 @@ function check_uimage(s, file, label) {
 		fail(s, sprintf('%s is %d bytes, the stock U-Boot only loads %d', label, st.size, UBOOT_MAX));
 }
 
+function mtd_by_name(name) {
+	for (let line in split(readfile(ROOT + '/proc/mtd') ?? '', '\n')) {
+		let m = match(line, /^(mtd[0-9]+): ([0-9a-f]+) [0-9a-f]+ "([^"]+)"/);
+		if (m && m[3] == name)
+			return { dev: ROOT + '/dev/' + m[1], size: hex(m[2]) };
+	}
+	return null;
+}
+
 function verify_image(s, dir, rel) {
 	let fwname = box_fwname();
 
@@ -396,23 +439,37 @@ function verify_image(s, dir, rel) {
 
 	// checksums of the parts
 	let sums = readfile(x + '/SHA256SUMS') ?? '';
-	for (let p in PARTS)
+	let bank = banked();
+	for (let p in (bank ? BANK_PARTS : PARTS))
 		if (!match(sums, regexp('[0-9a-f]{64}  ' + replace(p, '.', '\\.') + '(\n|$)')))
 			fail(s, 'SHA256SUMS does not cover ' + p);
 	r = capture([ 'sh', '-c', 'cd ' + shq(x) + ' && sha256sum -c SHA256SUMS' ]);
 	if (r.rc != 0)
 		fail(s, 'bundle is damaged (SHA256SUMS): ' + trim(r.out));
 
-	check_uimage(s, x + '/uImage', 'kernel');
-	check_uimage(s, x + '/urootfs', 'initramfs');
-
 	let sq = stat(x + '/rootfs.squashfs');
 	if (!sq || readfile(x + '/rootfs.squashfs', 4) != 'hsqs')
 		fail(s, 'rootfs.squashfs is not a squashfs image');
-	let vol = rootfs_volume();
-	let max = vol?.size || ROOTFS_MAX;
-	if (sq.size > max)
-		fail(s, sprintf('rootfs is %d bytes, the UBI volume holds %d', sq.size, max));
+	if (bank) {
+		// JFFS2, big endian: magic 0x1985 at the start; both fit the bank
+		let k = stat(x + '/kernel.jffs2');
+		if (!k || readfile(x + '/kernel.jffs2', 2) != '\x19\x85')
+			fail(s, 'kernel.jffs2 is not a JFFS2 image');
+		let kp = mtd_by_name('kernel1-initrd1'), ap = mtd_by_name('app1');
+		if (!kp || !ap)
+			fail(s, 'the banks of this box are not in /proc/mtd');
+		if (k.size > kp.size)
+			fail(s, sprintf('kernel.jffs2 is %d bytes, a bank holds %d', k.size, kp.size));
+		if (sq.size > ap.size)
+			fail(s, sprintf('rootfs is %d bytes, a bank holds %d', sq.size, ap.size));
+	} else {
+		check_uimage(s, x + '/uImage', 'kernel');
+		check_uimage(s, x + '/urootfs', 'initramfs');
+		let vol = rootfs_volume();
+		let max = vol?.size || ROOTFS_MAX;
+		if (sq.size > max)
+			fail(s, sprintf('rootfs is %d bytes, the UBI volume holds %d', sq.size, max));
+	}
 
 	s.bundle = { version: info.SHAREOS_VERSION, rootfs: sq.size };
 	return true;
@@ -528,15 +585,6 @@ function cmd_local(file, sha, sig) {
 	return out(s);
 }
 
-function mtd_by_name(name) {
-	for (let line in split(readfile(ROOT + '/proc/mtd') ?? '', '\n')) {
-		let m = match(line, /^(mtd[0-9]+): ([0-9a-f]+) [0-9a-f]+ "([^"]+)"/);
-		if (m && m[3] == name)
-			return { dev: ROOT + '/dev/' + m[1], size: hex(m[2]) };
-	}
-	return null;
-}
-
 function flash_part(s, file, name) {
 	let mtd = mtd_by_name(name);
 	let st = stat(file);
@@ -562,7 +610,9 @@ function flash_part(s, file, name) {
 	let back = file + '.readback';
 	r = capture([ 'nanddump', '-q', '-l', '' + st.size, '-f', back, mtd.dev ]);
 	if (r.rc != 0 || capture([ 'cmp', '-n', '' + st.size, file, back ]).rc != 0)
-		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
+		fail(s, name + ': read-back differs after writing – ' + (banked()
+			? 'the running system is untouched, try the update again'
+			: 'DO NOT REBOOT, flash again'));
 	unlink(back);
 }
 
@@ -573,6 +623,51 @@ function mounted_on(dir) {
 			return f[2];
 	}
 	return null;
+}
+
+// DNS-1200-05: write the bank that is not running and let it start once
+function apply_bank(s, dir) {
+	let st = jparse(capture([ BANK, 'status' ]).out);
+	if (type(st) != 'object' || !(st.running_image in [ 0, 1 ]))
+		fail(s, 'the running bank is not known (shareos-bank status)');
+	// the other bank holds the system that ran before: keep it while this
+	// one has not shown that it starts
+	if (st.trial)
+		fail(s, 'this start is not confirmed yet – wait a minute and try again');
+	let n = 2 - st.running_image;           // the other bank: 1 or 2
+
+	s.state = 'flashing';
+	s.step = 'check bundle';
+	save_state(s);
+	verify_image(s, dir, s.release);
+	let x = dir + '/x';
+
+	writes(true);
+	flash_part(s, x + '/kernel.jffs2', 'kernel' + n + '-initrd' + n);
+	flash_part(s, x + '/rootfs.squashfs', 'app' + n);
+	writes(false);
+	system('sync');
+
+	s.step = 'start bank ' + n + ' once';
+	save_state(s);
+	let r = capture([ BANK, 'trial' ]);
+	if (r.rc != 0)
+		fail(s, 'bank ' + n + ' is written, but the start of it could not be set: ' + trim(r.out));
+	// shareos-bank reports the outcome after the next start (confirmed or back)
+	writefile(ROOT + '/overlay/upgrade-pending', (s.bundle?.version ?? s.release.tag) + ' app' + n + '\n');
+	unlink(ROOT + '/overlay/upgrade-result');
+	system('sync');
+
+	delete s.step;
+	s.state = 'flashed';
+	s.flashed = { tag: s.release.tag, time: time(), bank: n };
+	if (signing())
+		writefile(INSTALLED, sprintf('%J\n', { version: s.release.version, tag: s.release.tag,
+			signature: s.release.signature == 'valid' ? 'valid' : 'none', time: time() }));
+	else
+		unlink(INSTALLED);
+	save_state(s);
+	return out(s);
 }
 
 function cmd_apply(tag, unsigned) {
@@ -594,10 +689,13 @@ function cmd_apply(tag, unsigned) {
 		}
 	}
 
-	let model = trim(replace(readfile(ROOT + '/proc/device-tree/model') ?? '', '\0', ''));
+	let model = board_text();
 	let board_model = box_model();
 	if (!board_model || index(model, board_model) < 0)
 		fail(s, 'refusing to flash: unexpected board "' + model + '"');
+
+	if (banked())
+		return apply_bank(s, dir);
 
 	// the system is replaced on the next boot from /overlay/upgrade
 	if (mounted_on('/overlay') != 'ubifs')
@@ -668,7 +766,7 @@ function cmd_status() {
 	let res = trim(readfile(ROOT + '/overlay/upgrade-result') ?? '');
 	if (res != '')
 		s.last_upgrade = res;
-	if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs'))
+	if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs') || stat(ROOT + '/overlay/upgrade-pending'))
 		s.pending_reboot = true;
 	return out(s);
 }
