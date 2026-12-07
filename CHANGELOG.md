@@ -7,6 +7,7 @@ pre-releases for test devices only.
 ## 0.3.0-beta.21
 
 - **Login: a smaller choice of the view.** With the desktop view installed, the login page offered *Classic* and *Desktop* as two large tiles. They are now two icons side by side, with the name of the chosen view after them ("View: Desktop"); the logo and the form stay as they were. `tests/ui-desktop.js`.
+- **Login: no shell prompt.** The line `user@shareos:~$ login` with the blinking cursor under the greeting is gone; it was decoration only.
 
 ## 0.3.0-beta.20
 
