@@ -101,6 +101,8 @@ jobs:
         run: tests/test-smb-announce.sh
       - name: Uploads never write through links planted in a folder
         run: tests/test-upload-links.sh
+      - name: System apps only for the box's processor (catalog, upload)
+        run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-sysapp-arch.sh "$HOME/hostroot/bin"
       - name: Background file jobs of the plugin (progress of a copy, stopping it)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-file-jobs.sh "$HOME/hostroot/bin"
       - name: Dynamic DNS (shareos-ddns, all providers with a fake curl)
@@ -199,7 +201,7 @@ jobs:
           I=output/${{ matrix.board }}/images
           cp $I/ShareOS-*.bin* $I/ShareOS-*.sysupgrade.tar* artifacts/
           if ls $I/ShareOS-*.sha1 >/dev/null 2>&1; then cp $I/ShareOS-*.sha1 artifacts/; fi
-          if [ -d output/sysapps/sapp ]; then cp output/sysapps/sapp/*.sapp output/sysapps/sapp/*.sapp.sha256 artifacts/; fi
+          if [ -d output/sysapps/sapp ]; then cp output/sysapps/sapp/*.sapp output/sysapps/sapp/*.sapp.sha256 output/sysapps/sapp/*.sapp.arch artifacts/; fi
           # a model that is being added (status "devtest" in post-image.sh):
           # its files go to their own artifact, never into a release
           mkdir -p artifacts-devtest

@@ -1,0 +1,98 @@
+#!/bin/bash
+#
+# Tests the processor check of system apps on the build host: pack.py reads
+# the processor from the ELF header of the programs and writes it into app.json
+# and <package>.arch ("any" without programs); shareos-apps offers a system app
+# from the catalog only to boxes with that processor (versions without "arch",
+# from releases before it, count as Kirkwood) and refuses a package whose
+# programs are built for another one. The box's own processor comes from its
+# /bin/busybox; here a fake ELF header for the Kirkwood boxes and the OCTEON.
+#
+#   tests/test-sysapp-arch.sh [dir with ucode]   (LD_LIBRARY_PATH for its libraries)
+#
+set -u
+TOP=$(cd "$(dirname "$0")/.." && pwd)
+UC=${1:+$1/}ucode
+APPS=$TOP/src/shareos-core/usr/sbin/shareos-apps
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+pass=0 fail=0
+ok() { echo "PASS  $1"; pass=$((pass + 1)); }
+bad() { echo "FAIL  $1"; fail=$((fail + 1)); }
+
+# 20 bytes of an ELF header: class, data (1 little, 2 big endian), machine
+elf() {	# file class data machine
+	python3 - "$@" <<'EOF'
+import sys
+f, cls, data, m = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+h = b'\x7fELF' + bytes([cls, data, 1]) + bytes(9) + (2).to_bytes(2, 'little' if data == 1 else 'big') + m.to_bytes(2, 'little' if data == 1 else 'big')
+open(f, 'wb').write(h + bytes(44))
+EOF
+}
+
+# pack.py: the processor of a file
+arch_of() { (cd "$TOP/tools/sysapps" && python3 -c "import sys, pack; print(pack.elf_arch(sys.argv[1]))" "$1"); }
+elf "$T/arm" 1 1 40; elf "$T/mips" 2 2 8; elf "$T/x86" 2 1 62; printf '#!/bin/sh\n' > "$T/sh"
+[ "$(arch_of "$T/arm")" = armv5 ] && ok "pack.py: ARM 32 bit little endian is armv5" || bad "pack.py armv5: $(arch_of "$T/arm")"
+[ "$(arch_of "$T/mips")" = mips64 ] && ok "pack.py: MIPS 64 bit big endian is mips64" || bad "pack.py mips64: $(arch_of "$T/mips")"
+[ "$(arch_of "$T/x86")" = elf-2-1-62 ] && ok "pack.py: another processor named by its header" || bad "pack.py other: $(arch_of "$T/x86")"
+[ "$(arch_of "$T/sh")" = None ] && ok "pack.py: a script is no program" || bad "pack.py script: $(arch_of "$T/sh")"
+
+# a box: its busybox, the store's catalog with system apps for both processors
+box() {	# root class data machine
+	rm -rf "$1"; mkdir -p "$1/bin" "$1/etc/config" "$1/tmp/shareos-apps" "$1/www-apps" "$1/opt/shareos/sysapps"
+	elf "$1/bin/busybox" "$2" "$3" "$4"
+	printf "config store 'store'\n\toption channel 'beta'\n" > "$1/etc/config/apps"
+	S=$(printf '%064d' 0)
+	cat > "$1/tmp/shareos-apps/catalogs.json" <<EOF
+[ { "url": "https://example.org/index.json", "signed": true, "apps": [
+  { "id": "htop", "type": "system", "versions": [
+    { "version": "3.4.1", "url": "https://example.org/htop-3.4.1-mips64.sapp", "sha256": "$S", "arch": "mips64" },
+    { "version": "3.4.0", "url": "https://example.org/htop-3.4.0.sapp", "sha256": "$S", "arch": "armv5" },
+    { "version": "3.3.0", "url": "https://example.org/htop-3.3.0.sapp", "sha256": "$S" } ] },
+  { "id": "desktop", "type": "system", "versions": [
+    { "version": "1.1.0", "url": "https://example.org/desktop-1.1.0.sapp", "sha256": "$S", "arch": "any" },
+    { "version": "1.0.0", "url": "https://example.org/desktop-1.0.0.sapp", "sha256": "$S" } ] },
+  { "id": "notes", "type": "webapp", "versions": [
+    { "version": "2.0.0", "url": "https://example.org/notes-2.0.0.sapp", "sha256": "$S" } ] } ] } ]
+EOF
+}
+versions() {	# root id -> versions offered
+	SHAREOS_ROOT=$1 "$UC" "$APPS" cached | python3 -c "
+import json, sys
+a = [x for x in json.load(sys.stdin)['apps'] if x['id'] == sys.argv[1]]
+print(','.join(v['version'] for v in a[0]['versions']) if a else '-')" "$2"
+}
+
+K=$T/kirkwood; box "$K" 1 1 40
+O=$T/octeon; box "$O" 2 2 8
+[ "$(versions "$K" htop)" = 3.4.0,3.3.0 ] && ok "Kirkwood: its system app and the versions without arch" || bad "Kirkwood htop: $(versions "$K" htop)"
+[ "$(versions "$O" htop)" = 3.4.1 ] && ok "OCTEON: only the version for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
+[ "$(versions "$O" desktop)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON desktop: $(versions "$O" desktop)"
+[ "$(versions "$K" desktop)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood desktop: $(versions "$K" desktop)"
+[ "$(versions "$O" notes)" = 2.0.0 ] && ok "web apps: on every box" || bad "OCTEON notes: $(versions "$O" notes)"
+
+# packages: an uploaded system app with programs for the other processor
+pkg() {	# out id arch-in-app.json prog-class prog-data prog-machine
+	local d=$T/pkg-$2; rm -rf "$d"; mkdir -p "$d/bin"
+	elf "$d/bin/$2" "$4" "$5" "$6"
+	local arch=""; [ -n "$3" ] && arch=", \"arch\": \"$3\""
+	printf '{ "id": "%s", "name": "%s", "version": "1.0.0", "type": "system", "commands": [ "%s" ]%s }\n' "$2" "$2" "$2" "$arch" > "$d/app.json"
+	tar -C "$d" -cf - app.json bin | gzip -c > "$1"
+}
+install() { SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2" 2>&1; }
+
+pkg "$T/a.sapp" tool-a armv5 1 1 40
+r=$(install "$O" "$T/a.sapp")
+case "$r" in *"built for armv5, this box is mips64"*) ok "OCTEON: a package for armv5 refused";; *) bad "OCTEON armv5 package: $r";; esac
+[ ! -e "$O/opt/shareos/sysapps/tool-a" ] && [ -z "$(ls -A "$O/www-apps")" ] && ok "refused: nothing left behind" || bad "refused package left files"
+pkg "$T/b.sapp" tool-b "" 1 1 40
+r=$(install "$O" "$T/b.sapp")
+case "$r" in *"bin/tool-b is built for armv5, this box is mips64"*) ok "OCTEON: a package without arch, its programs checked";; *) bad "OCTEON package without arch: $r";; esac
+pkg "$T/c.sapp" tool-c "" 2 2 8
+r=$(install "$K" "$T/c.sapp")
+case "$r" in *"is built for mips64, this box is armv5"*) ok "Kirkwood: a program for mips64 refused";; *) bad "Kirkwood mips64 package: $r";; esac
+
+echo
+echo "$pass passed, $fail failed"
+[ "$fail" = 0 ]

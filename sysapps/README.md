@@ -19,7 +19,7 @@ They are built with the firmware's toolchain (`configs/shareos_sysapps_defconfig
 and packed as `.sapp` like the web apps:
 
     make dns320l          # once – makes the toolchain
-    make sysapps-pack     # → output/sysapps/sapp/<id>-<version>.sapp (+ .sha256)
+    make sysapps-pack     # → output/sysapps/sapp/<id>-<version>.sapp (+ .sha256, .arch)
 
 Per app, `sysapps/<id>/` holds
 
@@ -41,9 +41,20 @@ has to work when the apps drive fails says `"flash": true` in its `app.json`
 (ShareOS 0.2.0-beta.15+): it stays on the flash up to 8 MB (the Zabbix agent,
 which reports exactly such a failure).
 
-**In the store:** CI attaches the `.sapp` files to every ShareOS release;
-the catalog of ShareOS-Apps lists them from there (metadata from
-`sysapps/<id>/app.json` at the release tag).
+**Processor** (ShareOS 0.3.0-beta.21+): `pack.py` reads the processor of the
+programs and libraries from their ELF headers and writes it into the packed
+`app.json` as `"arch"` – `armv5` (the Kirkwood boxes) or `mips64` (OCTEON,
+DNS-1200-05) – and into `<package>.arch` (`any` for a package without
+programs). The box refuses a system app whose programs are built for another
+processor (also a package without `"arch"`: it reads the ELF headers itself),
+and the store offers a system app only for the box's processor; versions
+without `"arch"`, from older releases, count as `armv5`. For now only the
+Kirkwood toolchain builds system apps.
+
+**In the store:** CI attaches the `.sapp` files (with `.sha256` and `.arch`) to
+every ShareOS release; the catalog of ShareOS-Apps lists them from there
+(metadata from `sysapps/<id>/app.json` at the release tag, the processor from
+`.arch`).
 
 ## Example 1: a program (no service)
 
