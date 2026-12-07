@@ -80,7 +80,12 @@ fi
 set -- $LOOPS
 A=${1#/dev/} B=${2#/dev/} C=${3#/dev/}
 # qemu-user does not pass BLKRRPART on to the kernel, so the partitions sfdisk
-# writes inside the chroot would never show up; re-read them from the host
+# writes inside the chroot would never show up; re-read them from the host –
+# only when the table on the disk differs from the kernel's partitions:
+# "partx -u" (util-linux 2.39) removes and adds every partition each time,
+# even an unchanged one, so on every round each partition that is not in use
+# was gone for a moment, and a step that opened it just then failed ("did not
+# appear", a mount or an adopt that found nothing).
 #
 # Evidence for the day a check fails because a new partition could not be
 # opened for a moment (seen three times on the CI machine, each time at another
@@ -92,6 +97,10 @@ now() { cut -d' ' -f1 /proc/uptime; }
 ( declare -A last
 while :; do
 	for l in $LOOPS; do
+		n=${l#/dev/}
+		disk=$(partx -g -o NR,START,SECTORS "$l" 2>/dev/null | awk '{print $1 ":" $2 ":" $3}' | sort)
+		kern=$(for p in /sys/block/$n/${n}p*; do [ -e "$p/partition" ] && echo "$(cat "$p/partition"):$(cat "$p/start"):$(cat "$p/size")"; done | sort)
+		[ "$disk" = "$kern" ] && continue
 		# what changed, and a state other than "all as it was" once per change
 		# (a disk without a partition table says so on every round)
 		m=$(partx -u -v "$l" 2>&1 | grep -iE 'added|removed|delet|fail|error' | tr '\n' ';')
