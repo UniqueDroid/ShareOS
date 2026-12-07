@@ -38,6 +38,28 @@ elf "$T/arm" 1 1 40; elf "$T/mips" 2 2 8; elf "$T/x86" 2 1 62; printf '#!/bin/sh
 [ "$(arch_of "$T/x86")" = elf-2-1-62 ] && ok "pack.py: another processor named by its header" || bad "pack.py other: $(arch_of "$T/x86")"
 [ "$(arch_of "$T/sh")" = None ] && ok "pack.py: a script is no program" || bad "pack.py script: $(arch_of "$T/sh")"
 
+# packing for the OCTEON boxes: <id>-<version>.mips64.sapp, only packages with
+# programs, a system app whose program was not built is left out
+mkdir -p "$T/fw/lib" "$T/tgt/usr/bin" "$T/tgt/usr/share/terminfo/x"; echo t > "$T/tgt/usr/share/terminfo/x/xterm"
+HV=$(python3 -c "import json; print(json.load(open('$TOP/sysapps/htop/app.json'))['version'])")
+elf "$T/tgt/usr/bin/htop" 2 2 8
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop desktop nano 2>&1)
+[ -f "$T/out/htop-$HV.mips64.sapp" ] && [ "$(cat "$T/out/htop-$HV.mips64.sapp.arch")" = mips64 ] && grep -q "htop-$HV.mips64.sapp" "$T/out/htop-$HV.mips64.sapp.sha256" && ok "octeon: htop-$HV.mips64.sapp with .arch mips64" || bad "octeon package: $o $(ls "$T/out")"
+[ "$(tar -xzOf "$T/out/htop-$HV.mips64.sapp" app.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("arch"))')" = mips64 ] && ok "octeon: arch mips64 in the packed app.json" || bad "octeon: arch in app.json"
+echo "$o" | grep -q "desktop: no programs" && ! ls "$T/out" | grep -q '^desktop' && ok "octeon: a system app without programs left to the Kirkwood build" || bad "octeon desktop: $o"
+echo "$o" | grep -q "nano: usr/bin/nano not built for octeon" && ! ls "$T/out" | grep -q '^nano' && ok "octeon: a program not built for MIPS64 – no package" || bad "octeon nano: $o"
+rm -rf "$T/out"; elf "$T/tgt/usr/bin/htop" 1 1 40
+o=$(cd "$T" && FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop 2>&1)
+[ -f "$T/out/htop-$HV.sapp" ] && [ "$(cat "$T/out/htop-$HV.sapp.arch")" = armv5 ] && ok "Kirkwood: htop-$HV.sapp, the name older boxes know" || bad "Kirkwood package: $o $(ls "$T/out")"
+elf "$T/tgt/usr/bin/htop" 1 1 40
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out2" htop 2>&1)
+echo "$o" | grep -q "programs for armv5, octeon needs mips64" && ok "octeon: a program of the wrong toolchain refused" || bad "octeon wrong toolchain: $o"
+
+# both system app configurations build the same programs
+m='# --- nothing else of a system ---'
+diff <(sed -n "/^$m/,\$p" "$TOP/configs/shareos_sysapps_defconfig") <(sed -n "/^$m/,\$p" "$TOP/configs/shareos_sysapps_octeon_defconfig") >/dev/null \
+	&& ok "shareos_sysapps_octeon_defconfig: the same programs as shareos_sysapps_defconfig" || bad "the two system app configurations differ below \"$m\""
+
 # a box: its busybox, the store's catalog with system apps for both processors
 box() {	# root class data machine
 	rm -rf "$1"; mkdir -p "$1/bin" "$1/etc/config" "$1/tmp/shareos-apps" "$1/www-apps" "$1/opt/shareos/sysapps"

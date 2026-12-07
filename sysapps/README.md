@@ -21,6 +21,17 @@ and packed as `.sapp` like the web apps:
     make dns320l          # once – makes the toolchain
     make sysapps-pack     # → output/sysapps/sapp/<id>-<version>.sapp (+ .sha256, .arch)
 
+For the OCTEON boxes (DNS-1200-05, MIPS64) the same programs are built with
+their toolchain (`configs/shareos_sysapps_octeon_defconfig`, the same packages
+as the Kirkwood configuration):
+
+    make octeon                # once – makes the toolchain
+    make sysapps_octeon-pack   # → output/sysapps_octeon/sapp/<id>-<version>.mips64.sapp
+
+Only system apps with programs get a `.mips64` package (the others are the same
+for every box); one whose programs Buildroot cannot build for MIPS64 is left
+out (ipp-usb of "printer" needs cgo, which Go does not have on MIPS64).
+
 Per app, `sysapps/<id>/` holds
 
 - `app.json` – the manifest (`"type": "system"`, `"commands"`, for services
@@ -48,8 +59,7 @@ DNS-1200-05) – and into `<package>.arch` (`any` for a package without
 programs). The box refuses a system app whose programs are built for another
 processor (also a package without `"arch"`: it reads the ELF headers itself),
 and the store offers a system app only for the box's processor; versions
-without `"arch"`, from older releases, count as `armv5`. For now only the
-Kirkwood toolchain builds system apps.
+without `"arch"`, from older releases, count as `armv5`.
 
 **In the store:** CI attaches the `.sapp` files (with `.sha256` and `.arch`) to
 every ShareOS release; the catalog of ShareOS-Apps lists them from there

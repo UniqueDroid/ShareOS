@@ -14,6 +14,9 @@ SHAREOS_AUTOBRR_GOMOD = github.com/autobrr/autobrr
 # modules through the Go module proxy (see shareos-tailscale); SQLite is pure
 # Go (modernc), so no cgo
 SHAREOS_AUTOBRR_GO_ENV = GOPROXY=https://proxy.golang.org,direct CGO_ENABLED=0
+# the OCTEON boxes have no FPU: no floating-point instructions (else the
+# kernel emulates each one)
+SHAREOS_AUTOBRR_GO_ENV += $(if $(BR2_MIPS_SOFT_FLOAT),GOMIPS64=softfloat)
 SHAREOS_AUTOBRR_BUILD_TARGETS = cmd/autobrr
 SHAREOS_AUTOBRR_LDFLAGS = -s -w -X main.version=$(patsubst v%,%,$(SHAREOS_AUTOBRR_VERSION))
 

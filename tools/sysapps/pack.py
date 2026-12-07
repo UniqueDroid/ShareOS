@@ -7,6 +7,9 @@ Pack the system apps (sysapps/<id>/) as .sapp from a buildroot target.
 <target-dir>  output/sysapps/target (make sysapps)
 <out-dir>     gets <id>-<version>.sapp, .sapp.sha256 and .sapp.arch (the
               processor of its programs, "any" without programs)
+SAPP_PLATFORM=octeon: for the OCTEON boxes (FIRMWARE_TARGET output/octeon/
+target): <id>-<version>.mips64.sapp, only packages with programs, a system
+app whose programs are missing in <target-dir> is left out.
 
 Package layout (tar.gz, reproducible: sorted, owner 0, fixed time):
     app.json  icon.svg  bin/<program>  lib/<library>  share/<folder>/…
@@ -23,22 +26,33 @@ LIB_DIRS = ('lib', 'usr/lib')
 
 
 def needed(path):
-    """DT_NEEDED entries of a 32-bit little-endian ELF file (ARM)."""
+    """DT_NEEDED entries of an ELF file: 32-bit little endian (ARM) or 64-bit
+    big endian (MIPS64); other kinds are read the same way"""
     with open(path, 'rb') as f:
         d = f.read()
-    if d[:4] != b'\x7fELF' or d[4] != 1 or d[5] != 1:
-        raise SystemExit('%s: not a 32-bit little-endian ELF file' % path)
-    shoff, = struct.unpack_from('<I', d, 0x20)
-    shentsize, shnum = struct.unpack_from('<HH', d, 0x2e)
-    secs = [struct.unpack_from('<IIIIIIIIII', d, shoff + i * shentsize) for i in range(shnum)]
-    dyn = [s for s in secs if s[1] == 6]          # SHT_DYNAMIC
+    if d[:4] != b'\x7fELF' or d[4] not in (1, 2) or d[5] not in (1, 2):
+        raise SystemExit('%s: not an ELF file' % path)
+    e = '<' if d[5] == 1 else '>'
+    if d[4] == 1:                                  # ELF32
+        shoff, = struct.unpack_from(e + 'I', d, 0x20)
+        shentsize, shnum = struct.unpack_from(e + 'HH', d, 0x2e)
+        sec, dyn_ent = e + 'IIIIIIIIII', e + 'iI'
+        typ, off_i, size_i, link_i = 1, 4, 5, 6
+    else:                                          # ELF64
+        shoff, = struct.unpack_from(e + 'Q', d, 0x28)
+        shentsize, shnum = struct.unpack_from(e + 'HH', d, 0x3a)
+        sec, dyn_ent = e + 'IIQQQQIIQQ', e + 'qQ'
+        typ, off_i, size_i, link_i = 1, 4, 5, 6
+    secs = [struct.unpack_from(sec, d, shoff + i * shentsize) for i in range(shnum)]
+    dyn = [s for s in secs if s[typ] == 6]         # SHT_DYNAMIC
     if not dyn:
         return []
-    _, _, _, _, off, size, link, _, _, _ = dyn[0]
-    stroff = secs[link][4]
+    off, size, link = dyn[0][off_i], dyn[0][size_i], dyn[0][link_i]
+    stroff = secs[link][off_i]
+    step = struct.calcsize(dyn_ent)
     out = []
-    for i in range(0, size, 8):
-        tag, val = struct.unpack_from('<iI', d, off + i)
+    for i in range(0, size, step):
+        tag, val = struct.unpack_from(dyn_ent, d, off + i)
         if tag == 0: break
         if tag == 1:                               # DT_NEEDED
             end = d.index(b'\0', stroff + val)
@@ -68,6 +82,14 @@ def libs_for(progs, target, firmware):
     return have
 
 
+# SAPP_PLATFORM: another platform than the Kirkwood boxes (octeon); its
+# packages are named <id>-<version>.<arch>.sapp
+PLATFORM = os.environ.get('SAPP_PLATFORM', '')
+PLATFORM_ARCH = {'octeon': 'mips64'}
+if PLATFORM and PLATFORM not in PLATFORM_ARCH:
+    raise SystemExit('SAPP_PLATFORM: unknown platform %s' % PLATFORM)
+
+
 def elf_arch(path):
     """the processor a program or library is built for (as shareos-apps names
     it), None when the file is no ELF file"""
@@ -95,6 +117,10 @@ def build(rid, target, firmware, out):
     for b in spec.get('bin', []):
         p = os.path.join(target, b)
         if not os.path.isfile(p):
+            if PLATFORM:
+                # a program Buildroot cannot build for this platform: no package
+                print('%s: %s not built for %s – left out' % (rid, b, PLATFORM))
+                return
             raise SystemExit('%s: %s missing – is its package enabled in configs/shareos_sysapps_defconfig?' % (rid, b))
         files['bin/' + os.path.basename(b)] = os.path.realpath(p)
         progs.append(os.path.realpath(p))
@@ -119,6 +145,12 @@ def build(rid, target, firmware, out):
     if len(archs) > 1:
         raise SystemExit('%s: programs for several processors: %s' % (rid, ', '.join(sorted(archs))))
     arch = archs.pop() if archs else 'any'
+    if PLATFORM and arch == 'any':
+        # the same for every box: the Kirkwood build packs it
+        print('%s: no programs – packed by the Kirkwood build' % rid)
+        return
+    if PLATFORM and arch != PLATFORM_ARCH[PLATFORM]:
+        raise SystemExit('%s: programs for %s, %s needs %s' % (rid, arch, PLATFORM, PLATFORM_ARCH[PLATFORM]))
     if arch != 'any':
         a['arch'] = arch
 
@@ -142,7 +174,8 @@ def build(rid, target, firmware, out):
             exe = n.startswith('bin/') or n.startswith('lib/')
             tar.addfile(ti(n, len(data), 0o755 if exe else 0o644), io.BytesIO(data))
     data = gzip.compress(buf.getvalue(), compresslevel=9, mtime=0)
-    name = '%s-%s.sapp' % (rid, a['version'])
+    # the Kirkwood boxes' packages keep the name boxes before 0.3.0-beta.21 know
+    name = '%s-%s.sapp' % (rid, a['version']) if arch in ('armv5', 'any') else '%s-%s.%s.sapp' % (rid, a['version'], arch)
     os.makedirs(out, exist_ok=True)
     open(os.path.join(out, name), 'wb').write(data)
     sha = hashlib.sha256(data).hexdigest()
