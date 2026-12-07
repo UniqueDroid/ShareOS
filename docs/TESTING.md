@@ -935,7 +935,9 @@ afterwards.** Test the way back first.
 3. After a minute: `shareos-bank status` shows the running bank confirmed
    (state `1` for it, `0` for the other).
 4. Change a setting (e.g. the device name), restart: the setting is still
-   there (`mount | grep overlay` shows `jffs2` on `mtd:cfg2`).
+   there (`mount | grep overlay` shows `jffs2` on `mtd:cfg2`). SSH works
+   before and after the restart, with the same host key (`/etc/dropbear` is a
+   directory).
 5. Factory reset in the web interface, then claim with the reset button held
    until the display shows "Reboot System": the page lets you choose the
    password at once; the next `reboot` goes through the microcontroller (off,

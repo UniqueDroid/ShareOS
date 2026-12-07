@@ -942,7 +942,8 @@ Weg zurück also zuerst testen.
    bestätigt (Zustand `1` für sie, `0` für die andere).
 4. Eine Einstellung ändern (z. B. den Gerätenamen), neu starten: Die
    Einstellung ist noch da (`mount | grep overlay` zeigt `jffs2` auf
-   `mtd:cfg2`).
+   `mtd:cfg2`). SSH geht vor und nach dem Neustart, mit demselben
+   Host-Schlüssel (`/etc/dropbear` ist ein Verzeichnis).
 5. Werksreset in der Weboberfläche, dann mit der Reset-Taste beanspruchen
    (halten, bis das Display „Reboot System“ zeigt): Die Seite lässt sofort
    das Passwort wählen; der nächste `reboot` läuft über den Mikrocontroller
