@@ -73,10 +73,14 @@ fi
 # failure the display waits 12 cycles, so the fan control keeps its pace)
 shown_name= shown_ip1= shown_ip2= shown_bays=----- display_wait=0 fan_failed=
 # the bays 1 (top) … 5 on the display: a disk whose path in /sys/block runs
-# through ataN is in bay N (ata1 = bay 1 measured on the box, the others in
-# the order of the ports); USB disks have no ata port
+# through ataN is in bay N, for the four SATA ports of the two SiI3132
+# (ata1 = bay 1 measured on the box, ata2–ata4 in the order of the ports).
+# ata5 is the CompactFlash slot (pata_octeon_cf), not a bay; the fifth bay
+# hangs behind a port multiplier and is not known yet – it stays empty.
+# USB disks have no ata port.
 bays() {
 	for n in 1 2 3 4 5; do
+		[ "$n" -le 4 ] || { printf 0; continue; }
 		on=0
 		for d in "$R"/sys/block/sd*; do
 			case "$(readlink "$d" 2>/dev/null)" in */ata$n/*) on=1; break ;; esac

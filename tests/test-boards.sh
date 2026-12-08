@@ -201,8 +201,9 @@ check "DNS-1200-05: cable pulled -> port 1 shown as disconnected although it kee
 mkdir -p $SHAREOS_ROOT/sys/block; rm -f $SHAREOS_ROOT/sys/block/sd*
 ln -s ../devices/pci0000:01/0000:01:00.0/ata1/host0/target0:0:0/0:0:0:0/block/sda $SHAREOS_ROOT/sys/block/sda
 ln -s ../devices/platform/usb/1-1/1-1:1.0/host6/target6:0:0/6:0:0:0/block/sdb $SHAREOS_ROOT/sys/block/sdb
+ln -s ../devices/platform/1d040000.compact-flash/ata5/host4/target4:0:0/4:0:0:0/block/sdd $SHAREOS_ROOT/sys/block/sdd
 : > $T/mcu.log
-check "DNS-1200-05: display bays: bay 1 with a disk, 2–5 empty, the USB disk in none" "SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board; [ \"\$(grep '^disk' $T/mcu.log | tr '\\n' ' ')\" = 'disk 1 1 disk 2 0 disk 3 0 disk 4 0 disk 5 0 ' ]"
+check "DNS-1200-05: display bays: bay 1 with a disk, 2–5 empty, the USB disk and a CompactFlash card (ata5) in none" "SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board; [ \"\$(grep '^disk' $T/mcu.log | tr '\\n' ' ')\" = 'disk 1 1 disk 2 0 disk 3 0 disk 4 0 disk 5 0 ' ]"
 ln -s ../devices/pci0000:02/0000:02:00.0/ata4/host3/target3:0:0/3:0:0:0/block/sdc $SHAREOS_ROOT/sys/block/sdc
 : > $T/mcu.log
 check "DNS-1200-05: display bays sent again only when they change (twice: once each)" "SHAREOS_BOARD_ONCE=2 sh $O/usr/sbin/shareos-board; [ \"\$(grep '^disk' $T/mcu.log | tr '\\n' ' ')\" = 'disk 1 1 disk 2 0 disk 3 0 disk 4 1 disk 5 0 ' ]"

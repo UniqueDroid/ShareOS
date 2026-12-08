@@ -535,7 +535,7 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 
 1. Mit einer Platte in Schacht 1: Nach dem Start ist auf dem Display das oberste Kästchen der Schacht-Spalte gefüllt, die anderen vier sind leer (wie unter D-Links Firmware).
 2. `box 'dns1200-mcu disk 3 1'` füllt das dritte Kästchen, `box 'dns1200-mcu disk 3 0'` leert es wieder (innerhalb von 10 s zeigt shareos-board wieder den echten Stand).
-3. Wenn mehr Platten da sind: eine in einen anderen Schacht stecken (Box aus), starten – ihr Kästchen ist gefüllt. Schacht notieren und `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` ausgeben (ata1 = Schacht 1 ist gemessen, ata2–ata5 der Reihe nach angenommen).
+3. Wenn mehr Platten da sind: eine in einen anderen Schacht stecken (Box aus), starten – ihr Kästchen ist gefüllt. Schacht notieren und `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` ausgeben (ata1 = Schacht 1 ist gemessen, ata2–ata4 der Reihe nach angenommen; ata5 ist der CompactFlash-Steckplatz; Schacht 5 ist noch unbekannt).
 
 ## 14zz6. System-Apps auf dem DNS-1200-05 (0.3.0-beta.21)
 

@@ -6,7 +6,7 @@ pre-releases for test devices only.
 
 ## 0.3.0-beta.22
 
-- **DNS-1200-05: the bays on the display.** The column of five boxes on the display stayed empty under ShareOS. `shareos-board` now tells the microcontroller which bays hold a disk (HDDExist, new `dns1200-mcu disk <1-5> <0|1>`), at the start and when it changes. A disk behind `ata1` is in bay 1, measured on the box; `ata2`–`ata5` are taken in order and still need a check with more disks. `tests/test-boards.sh`, `tests/test-dns1200-mcu.sh`.
+- **DNS-1200-05: the bays on the display.** The column of five boxes on the display stayed empty under ShareOS. `shareos-board` now tells the microcontroller which bays hold a disk (HDDExist, new `dns1200-mcu disk <1-5> <0|1>`), at the start and when it changes. A disk behind `ata1` is in bay 1, measured on the box; `ata2`–`ata4` (the other SATA ports) are taken in order and still need a check with more disks. `ata5` is the CompactFlash slot, not a bay; the fifth bay hangs behind a port multiplier and stays empty until it is measured. `tests/test-boards.sh`, `tests/test-dns1200-mcu.sh`.
 
 ## 0.3.0-beta.21
 

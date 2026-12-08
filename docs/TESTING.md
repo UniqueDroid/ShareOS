@@ -530,7 +530,7 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 
 1. With a disk in bay 1: after the start the top box of the bay column on the display is filled, the other four are empty (as under D-Link's firmware).
 2. `box 'dns1200-mcu disk 3 1'` fills the third box, `box 'dns1200-mcu disk 3 0'` empties it again (within 10 s shareos-board shows the real state again).
-3. If there are more disks: put one into another bay (box switched off), start – its box is filled. Note which bay, and `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` (ata1 = bay 1 is measured, ata2–ata5 are assumed in order).
+3. If there are more disks: put one into another bay (box switched off), start – its box is filled. Note which bay, and `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` (ata1 = bay 1 is measured, ata2–ata4 are assumed in order; ata5 is the CompactFlash slot; bay 5 is not known yet).
 
 ## 14zz6. System apps on the DNS-1200-05 (0.3.0-beta.21)
 
