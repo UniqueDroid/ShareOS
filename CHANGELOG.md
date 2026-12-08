@@ -9,6 +9,7 @@ pre-releases for test devices only.
 - **A release is published only when the whole build passed.** The job that signs and attaches the images now waits for the static analysis, the backend tests and both firmware builds with their tests; before, it ran when one firmware build had failed and published the images of the other. `docs/RELEASE.md`.
 - **System apps only for the box's processor.** The system apps (nano, Tailscale, Syncthing …) are built for the Kirkwood boxes only, and nothing kept the DNS-1200-05 (MIPS64) from installing them – their programs would not have started. `pack.py` now writes the processor of a package's programs into its `app.json` and into `<package>.arch`, which the release attaches; the store offers a system app only for the box's processor (versions of older releases count as Kirkwood), and the box refuses an uploaded or downloaded system app whose programs are built for another processor, reading their ELF headers itself. System apps without programs work everywhere. `tests/test-sysapp-arch.sh`.
 - **Login: a smaller choice of the view.** With the desktop view installed, the login page offered *Classic* and *Desktop* as two large tiles. They are now two icons side by side, with the name of the chosen view after them ("View: Desktop"); the logo and the form stay as they were. `tests/ui-desktop.js`.
+- **Login: no shell prompt.** The line `user@shareos:~$ login` with the blinking cursor under the greeting is gone; it was decoration only.
 
 ## 0.3.0-beta.20
 
