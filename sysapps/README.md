@@ -52,8 +52,9 @@ to the apps drive (`/mnt/<drive>/.shareos/sysapps/<id>`, linked from
 has to work when the apps drive fails says `"flash": true` in its `app.json`
 (ShareOS 0.2.0-beta.15+): it stays on the flash up to 8 MB (the Zabbix agent,
 which reports exactly such a failure). On the DNS-1200-05 the flash holds only
-the settings (10 MiB): every system app goes to the apps drive there, and
-without one the box refuses it (ShareOS 0.3.0-beta.21+).
+the settings (10 MiB): every system app goes to the apps drive there (the web apps
+too, mounted over `/www-apps`), and without one the box refuses it (ShareOS
+0.3.0-beta.21+).
 
 **Processor** (ShareOS 0.3.0-beta.21+): `pack.py` reads the processor of the
 programs and libraries from their ELF headers and writes it into the packed

@@ -117,7 +117,17 @@ pkg() {	# out id arch-in-app.json prog-class prog-data prog-machine
 	printf '{ "id": "%s", "name": "%s", "version": "1.0.0", "type": "system", "commands": [ "%s" ]%s }\n' "$2" "$2" "$2" "$arch" > "$d/app.json"
 	tar -C "$d" -cf - app.json bin | gzip -c > "$1"
 }
-install() { SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2" 2>&1; }
+wpkg() {	# out id: a web app
+	local d=$T/wpkg-$2; rm -rf "$d"; mkdir -p "$d"
+	printf '{ "id": "%s", "name": "%s", "version": "1.0.0", "type": "webapp" }\n' "$2" "$2" > "$d/app.json"
+	echo '<!doctype html><title>x</title>' > "$d/index.html"
+	tar -C "$d" -cf - app.json index.html | gzip -c > "$1"
+}
+# mount --bind <dir> <root>/www-apps: a link instead, and the line in proc/mounts
+mkdir -p "$T/fakebin"
+printf '#!/bin/sh\n[ "$1" = --bind ] || exit 1\nrmdir "$3" && ln -s "$2" "$3" && echo "/dev/sda1 /www-apps ext4 rw 0 0" >> "${3%%/www-apps}/proc/mounts"\n' > "$T/fakebin/mount"
+chmod 755 "$T/fakebin/mount"
+install() { PATH=$T/fakebin:$PATH SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2" 2>&1; }
 
 pkg "$T/a.sapp" tool-a armv5 1 1 40
 r=$(install "$O" "$T/a.sapp")
@@ -135,12 +145,25 @@ mkdir -p "$O/proc"; echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mou
 pkg "$T/d.sapp" tool-d mips64 2 2 8
 r=$(install "$O" "$T/d.sapp")
 case "$r" in *"need an apps drive on this box"*) ok "OCTEON without apps drive: a system app refused";; *) bad "OCTEON without drive: $r";; esac
+wpkg "$T/w.sapp" notes-w
+r=$(install "$O" "$T/w.sapp")
+case "$r" in *"need an apps drive on this box"*) ok "OCTEON without apps drive: a web app refused too";; *) bad "OCTEON web app without drive: $r";; esac
 [ ! -e "$O/opt/shareos/sysapps/tool-d" ] && [ -z "$(ls -A "$O/www-apps")" ] && [ -z "$(ls -A "$O/tmp/shareos-apps" | grep -v '\.json$')" ] \
 	&& ok "refused: nothing in the flash, nothing left in RAM" || bad "OCTEON without drive left files: $(ls -A "$O/www-apps" "$O/tmp/shareos-apps")"
 printf "config global 'global'\n\toption apps 'vol1'\n" > "$O/etc/config/storage"; mkdir -p "$O/mnt/vol1/.shareos"
 r=$(install "$O" "$T/d.sapp")
 [ -L "$O/opt/shareos/sysapps/tool-d" ] && [ -d "$O/mnt/vol1/.shareos/sysapps/tool-d/bin" ] \
 	&& ok "OCTEON with apps drive: a small system app goes to the drive too" || bad "OCTEON with drive: $r $(ls -la "$O/opt/shareos/sysapps" 2>&1)"
+mkdir -p "$O/www-apps/older"; echo '{}' > "$O/www-apps/older/app.json"; echo x > "$O/www-apps/index.html"
+r=$(install "$O" "$T/w.sapp")
+[ "$(readlink "$O/www-apps")" = "$O/mnt/vol1/.shareos/www-apps" ] && [ -f "$O/mnt/vol1/.shareos/www-apps/notes-w/index.html" ] \
+	&& ok "OCTEON: web apps on the apps drive, mounted over /www-apps" || bad "OCTEON web app with drive: $r $(ls -la "$O/www-apps" "$O/mnt/vol1/.shareos" 2>&1)"
+[ -f "$O/mnt/vol1/.shareos/www-apps/older/app.json" ] && [ -f "$O/mnt/vol1/.shareos/www-apps/index.html" ] \
+	&& ok "OCTEON: web apps in the flash moved to the drive first" || bad "OCTEON flash web apps: $(ls -A "$O/mnt/vol1/.shareos/www-apps")"
+r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$O "$UC" "$APPS" webapps-mount 2>&1)
+[ "$(grep -c ' /www-apps ' "$O/proc/mounts")" = 1 ] && ok "OCTEON: mounted once (webapps-mount again: nothing)" || bad "OCTEON webapps-mount twice: $r $(cat "$O/proc/mounts")"
+r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$K "$UC" "$APPS" webapps-mount 2>&1)
+[ ! -L "$K/www-apps" ] && ok "Kirkwood: web apps stay in the flash" || bad "Kirkwood webapps-mount: $r"
 
 echo
 echo "$pass passed, $fail failed"

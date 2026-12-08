@@ -315,6 +315,22 @@ function sys_area_perms(ds) {
 	let base = substr(ds, 0, rindex(ds, '/'));
 	capture(sprintf('chmod 711 %s && mkdir -p %s && chmod 755 %s', shq(base), shq(ds), shq(ds)));
 }
+// There the web apps live on the apps drive too: its folder .shareos/www-apps
+// is mounted over /www-apps (the web server, the jobs and the paths stay the
+// same). Web apps still in the flash (installed before) are moved over first.
+// At the start of the apps web server, when the apps drive is mounted and
+// before a web app is installed; false: no apps drive (or the mount failed).
+function webapps_mount() {
+	if (!small_flash() || index(readfile(ROOT + '/proc/mounts') ?? '', ' /www-apps ') >= 0) return true;
+	let ds = disk_sys();
+	if (!ds) return false;
+	let d = substr(ds, 0, rindex(ds, '/')) + '/www-apps';
+	mkdir(APPS);
+	let r = capture(sprintf('mkdir -p %s && chmod 755 %s && for e in %s/* %s/.[!.]*; do [ -e "$e" ] || continue; '
+		+ '[ -e %s/"${e##*/}" ] || cp -a "$e" %s/ || exit 1; rm -rf "$e"; done && mount --bind %s %s',
+		shq(d), shq(d), shq(APPS), shq(APPS), shq(d), shq(d), shq(d), shq(APPS)));
+	return r.rc == 0;
+}
 function du_bytes(dir) { return 1024 * +(match(capture('du -sk ' + shq(dir)).out, /^([0-9]+)/)?.[1] ?? 0); }
 // the folder a link in /opt/shareos/sysapps points to (only inside an apps area)
 function sys_target(link) {
@@ -922,7 +938,7 @@ function install_file(file, verified, source, sha) {
 	capture(sprintf('chown -R 0:0 %s; chmod -R u=rwX,go=rX %s', shq(tmp), shq(tmp)));
 	let sys = (a.type ?? 'webapp') == 'system';
 	let ae = sys ? sys_arch_error(tmp, a) : null;
-	if (!ae && sys && !ds && small) ae = 'system apps need an apps drive on this box – its flash only holds the settings (Storage)';
+	if (!ae && small && (!ds || !(sys || webapps_mount()))) ae = 'apps need an apps drive on this box – its flash only holds the settings (Storage)';
 	if (ae) { capture('rm -rf ' + shq(tmp)); return { error: ae }; }
 	let base = sys ? SYS : APPS, dst = base + '/' + a.id;
 	if (!sys) set_rev(tmp);   // new file times and a new address, see app_rev()
@@ -939,7 +955,8 @@ function install_file(file, verified, source, sha) {
 			tmp = t2;
 		}
 	} else if (ds || small) {
-		// web apps live on the flash
+		// web apps live in /www-apps: on the flash, on the DNS-1200-05 the apps
+		// drive mounted there
 		let t2 = APPS + '/.new-' + time();
 		let r2 = capture(sprintf('rm -rf %s; mv %s %s', shq(t2), shq(tmp), shq(t2)));
 		if (r2.rc != 0) { capture('rm -rf ' + shq(tmp) + ' ' + shq(t2)); return { error: 'installing failed: ' + trim(r2.out) }; }
@@ -1250,7 +1267,9 @@ switch (ARGV[0]) {
 case 'catalog': cmd_catalog(); break;
 case 'cached': cmd_cached(); break;
 case 'list': out({ apps: installed() }); break;
+case 'webapps-mount': out(webapps_mount() ? { ok: true } : { error: 'no apps drive' }); break;
 case 'fix-perms': {
+	webapps_mount();
 	// web apps installed by an older version: file times and address, see app_rev()
 	for (let id in lsdir(APPS) ?? []) {
 		let d = APPS + '/' + id;
@@ -1285,6 +1304,6 @@ case 'run-job': cmd_run_job(ARGV[1], ARGV[2]); break;
 case 'job-log': cmd_job_log(ARGV[1], ARGV[2]); break;
 case 'notify': cmd_notify(ARGV[1], ARGV[2], ARGV[3], ARGV[4], ARGV[5], ARGV[6]); break;
 default:
-	warn('usage: shareos-apps catalog | cached | list | install <id> [version] | install-file <file> | remove <id> | status | run-job <id> <job> | job-log <id> <job> | notify <id> send|clear … | services list|boot|stop | modules [migrate]\n');
+	warn('usage: shareos-apps catalog | cached | list | install <id> [version] | install-file <file> | remove <id> | status | run-job <id> <job> | job-log <id> <job> | notify <id> send|clear … | services list|boot|stop | modules [migrate] | fix-perms | webapps-mount\n');
 	exit(2);
 }

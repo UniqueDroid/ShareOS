@@ -436,8 +436,9 @@ in den Flash und alles, was das braucht (Einstellungen, die einen Neustart
 (`<id>-<version>.mips64.sapp`); noch nicht da sind *Printer* (braucht cgo),
 *autobrr* und *Syncthing* (ihr SQLite gibt es nicht für MIPS64 Big Endian) –
 der Store bietet sie nicht an, auch keine Web-Apps, die sie brauchen. Sie
-kommen immer aufs Apps-Laufwerk: Im Flash liegen nur die Einstellungen
-(`cfg2`, 10 MiB). Ohne Apps-Laufwerk lehnt die Box eine System-App ab.
+kommen immer aufs Apps-Laufwerk, die Web-Apps auch (`.shareos/www-apps`, über
+`/www-apps` eingehängt): Im Flash liegen nur die Einstellungen (`cfg2`,
+10 MiB). Ohne Apps-Laufwerk lehnt die Box die Installation von Apps ab.
 
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu
