@@ -137,7 +137,7 @@ const MAX_PKG = 64 * 1048576;       // download / upload
 const MAX_FILES = 40 * 1048576;     // unpacked
 const ID_RE = /^[a-z][a-z0-9-]{1,31}$/;
 const JOB_RE = /^[a-z][a-z0-9-]{0,23}$/;
-const PERMISSIONS = { cron: 1, notify: 1, embed: 1, files: 1, torrent: 1, media: 1, vpn: 1, status: 1, tailscale: 1, autobrr: 1, zabbix: 1, syncthing: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1, vault: 1 };
+const PERMISSIONS = { cron: 1, notify: 1, embed: 1, files: 1, torrent: 1, media: 1, vpn: 1, status: 1, tailscale: 1, autobrr: 1, zabbix: 1, syncthing: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1, vault: 1, camera: 1 };
 const MAX_JOBS = 5;
 const MAX_REQUIRES = 5;
 const MAX_LOG = 65536;
@@ -397,8 +397,9 @@ function check_jobs(a, dir) {
 	// "sysinfo" (the box's values), "netcheck" (checks from the box), "docker"
 	// (Docker hosts of the homelab), "tuya" (smart-home devices): admins only, checked when used
 	// "zabbix": the box's Zabbix agent (admins only, checked when used)
+	// "camera": the box's IP cameras, MediaMTX or go2rtc (admins only, checked when used)
 	// "vault": unlock and lock the account's vault shares (set: admins only)
-	for (let p in [ 'sysinfo', 'netcheck', 'docker', 'tuya', 'zabbix', 'vault' ])
+	for (let p in [ 'sysinfo', 'netcheck', 'docker', 'tuya', 'zabbix', 'vault', 'camera' ])
 		if (index(perms, p) >= 0 && index(perms, 'files') < 0) return 'the permission "' + p + '" needs "files"';
 	if (a.jobs == null) return null;
 	if (type(a.jobs) != 'array' || length(a.jobs) > MAX_JOBS) return 'invalid jobs (at most ' + MAX_JOBS + ')';

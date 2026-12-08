@@ -1804,7 +1804,11 @@
 		"a move is running": "выполняется перенос",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "Это устройство ещё не настроено. Вставьте или извлеките USB-накопитель либо удерживайте кнопку сброса, пока на дисплее не появится «Reboot System», затем задайте пароль для root.",
 		"Waiting for a USB stick or the reset button …": "Ожидание USB-накопителя или кнопки сброса …",
-		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB-накопитель или кнопка сброса обнаружены – задайте пароль (у вас есть 2 минуты)."
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB-накопитель или кнопка сброса обнаружены – задайте пароль (у вас есть 2 минуты).",
+		"Cameras": "Камеры",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX или go2rtc, живое изображение и запись",
+		"IP cameras": "IP-камеры",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Может настраивать IP-камеры устройства (адреса, учётные записи, запись, срок хранения записей) и получать учётную запись зрителя для живого изображения – одна служба на всё устройство, поэтому только для администраторов. Пароль камеры передаётся внутрь и никогда не возвращается."
 	},
 	"patterns": [
 		[

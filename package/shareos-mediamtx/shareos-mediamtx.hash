@@ -1,0 +1,4 @@
+# Locally calculated (git tag v1.22.1 with the Go modules vendored by buildroot, Go 1.27.3)
+sha256  10b5b7da3c44f6ab6b3ec2761ca7eb3b2b67d98e8c7171acea6a7674c1bd7365  shareos-mediamtx-v1.22.1-git4-go2.tar.gz
+# hls.js v1.7.4, the hash MediaMTX checks (internal/servers/hls/hlsjsdownloader/HASH)
+sha256  933978ce8ec55b80216c2447b22d5c22c388a086612b88ee8382b3f70bd80165  release.zip

@@ -2265,3 +2265,7 @@ E1818	un déplacement est en cours
 E1819	Cette box n’est pas encore configurée. Branchez ou retirez une clé USB, ou maintenez le bouton reset jusqu’à ce que l’écran affiche « Reboot System », puis choisissez un mot de passe pour root.
 E1820	En attente d’une clé USB ou du bouton reset …
 E1821	Clé USB ou bouton reset détecté – choisissez maintenant un mot de passe (2 minutes).
+E1822	Caméras
+E1823	MediaMTX ou go2rtc, image en direct et enregistrement
+E1824	Caméras IP
+E1825	Peut configurer les caméras IP du boîtier (adresses, comptes, enregistrement, durée de conservation des enregistrements) et obtenir le compte spectateur pour l’image en direct – un service pour tout le boîtier, donc réservé aux administrateurs. Le mot de passe d’une caméra entre et ne ressort jamais.

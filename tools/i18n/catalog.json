@@ -1822,7 +1822,11 @@
 		"a move is running",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.",
 		"Waiting for a USB stick or the reset button …",
-		"USB stick or reset button detected – choose a password now (you have 2 minutes)."
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).",
+		"Cameras",
+		"MediaMTX or go2rtc, live view and recording",
+		"IP cameras",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back."
 	],
 	"patterns": [
 		[
