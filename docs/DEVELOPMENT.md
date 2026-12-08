@@ -336,6 +336,24 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 | 09:55 | Bank switch after the review tested on the box (`212.0` → `102.0`), merged as #235. |
 | 10:30 | **The DNS-1200-05 gets normal release images**: settings in `cfg2` (JFFS2), updates from ShareOS into the other bank, buttons and power-off through the microcontroller, claiming with the reset button. |
 
+### Monday, 07.12.2026
+
+| Time | What happened |
+|---|---|
+| – | Release `v0.3.0-beta.20`, the first with the DNS-1200-05. |
+| – | Login: the view is chosen with two small icons instead of two tiles (#237); the shell prompt line is gone (#238). |
+| – | **IP cameras** (#226) as a pull request: MediaMTX and go2rtc as system apps, live view and recording without a cloud (#239). |
+| – | System apps are built for the Kirkwood boxes only – the box now reads the processor of their programs and refuses a package for another one (#240). |
+| – | `test-storage` failed now and then: the test's own loop device watcher ran `partx -u` on every pass, which removes and adds every partition – fixed (#241). The release now waits for every job (#243). |
+
+### Tuesday, 08.12.2026
+
+| Time | What happened |
+|---|---|
+| – | **System apps for the DNS-1200-05**: a second build with the OCTEON toolchain (`.mips64.sapp`), AdGuard Home from AdGuard's own MIPS64 build, Go programs without floating-point instructions. autobrr and Syncthing stay out (their SQLite has no MIPS64 big endian), the printer too (cgo). A new CI step starts every program once in the emulator (#242). |
+| – | Reviews: older boxes would have seen the MIPS64 packages as a second copy of each version – the catalog keeps them under `packages`, which only new boxes read (#242, ShareOS-Apps #72). Cameras: go2rtc's stream API closed for the viewer account, recordings only into a folder the box creates (#239). |
+| – | The DNS-1200-05's flash holds only 10 MiB of settings: system apps and web apps go to the apps drive there (#242, #245). *Cloud* takes rclone's 32-bit MIPS build, the kernel runs 32-bit programs (#244). |
+
 ## Notable problems solved
 
 - **The bootloader's 3 MB limit:** the kernel shrank from 4.2 to 2.4 MB, with drivers moved to modules. The initramfs is only 0.9 MB.
