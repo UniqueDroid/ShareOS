@@ -65,7 +65,11 @@ without `"arch"`, from older releases, count as `armv5`.
 **In the store:** CI attaches the `.sapp` files (with `.sha256` and `.arch`) to
 every ShareOS release; the catalog of ShareOS-Apps lists them from there
 (metadata from `sysapps/<id>/app.json` at the release tag, the processor from
-`.arch`).
+`.arch`). A version carries the Kirkwood (or `any`) package in `url`, `sha256`
+and `size`, and the packages for other processors in
+`"packages": { "mips64": { "url", "sha256", "size" } }` – boxes before
+0.3.0-beta.21 read only `url`, so they never get a package for another
+processor.
 
 ## Example 1: a program (no service)
 

@@ -9,7 +9,7 @@ Pack the system apps (sysapps/<id>/) as .sapp from a buildroot target.
               processor of its programs, "any" without programs)
 SAPP_PLATFORM=octeon: for the OCTEON boxes (FIRMWARE_TARGET output/octeon/
 target): <id>-<version>.mips64.sapp, only packages with programs, a system
-app whose programs are missing in <target-dir> is left out.
+app in PLATFORM_SKIP (programs Buildroot cannot build there) is left out.
 
 Package layout (tar.gz, reproducible: sorted, owner 0, fixed time):
     app.json  icon.svg  bin/<program>  lib/<library>  share/<folder>/…
@@ -37,12 +37,11 @@ def needed(path):
         shoff, = struct.unpack_from(e + 'I', d, 0x20)
         shentsize, shnum = struct.unpack_from(e + 'HH', d, 0x2e)
         sec, dyn_ent = e + 'IIIIIIIIII', e + 'iI'
-        typ, off_i, size_i, link_i = 1, 4, 5, 6
     else:                                          # ELF64
         shoff, = struct.unpack_from(e + 'Q', d, 0x28)
         shentsize, shnum = struct.unpack_from(e + 'HH', d, 0x3a)
         sec, dyn_ent = e + 'IIQQQQIIQQ', e + 'qQ'
-        typ, off_i, size_i, link_i = 1, 4, 5, 6
+    typ, off_i, size_i, link_i = 1, 4, 5, 6        # sh_type, sh_offset, sh_size, sh_link
     secs = [struct.unpack_from(sec, d, shoff + i * shentsize) for i in range(shnum)]
     dyn = [s for s in secs if s[typ] == 6]         # SHT_DYNAMIC
     if not dyn:
@@ -86,6 +85,9 @@ def libs_for(progs, target, firmware):
 # packages are named <id>-<version>.<arch>.sapp
 PLATFORM = os.environ.get('SAPP_PLATFORM', '')
 PLATFORM_ARCH = {'octeon': 'mips64'}
+# system apps whose programs Buildroot cannot build for a platform (see
+# sysapps/README.md): left out; any other missing program stops the build
+PLATFORM_SKIP = {'octeon': {'printer', 'autobrr', 'syncthing'}}
 if PLATFORM and PLATFORM not in PLATFORM_ARCH:
     raise SystemExit('SAPP_PLATFORM: unknown platform %s' % PLATFORM)
 
@@ -117,11 +119,10 @@ def build(rid, target, firmware, out):
     for b in spec.get('bin', []):
         p = os.path.join(target, b)
         if not os.path.isfile(p):
-            if PLATFORM:
-                # a program Buildroot cannot build for this platform: no package
+            if PLATFORM and rid in PLATFORM_SKIP[PLATFORM]:
                 print('%s: %s not built for %s – left out' % (rid, b, PLATFORM))
                 return
-            raise SystemExit('%s: %s missing – is its package enabled in configs/shareos_sysapps_defconfig?' % (rid, b))
+            raise SystemExit('%s: %s missing – is its package enabled in the configuration?' % (rid, b))
         files['bin/' + os.path.basename(b)] = os.path.realpath(p)
         progs.append(os.path.realpath(p))
     for c in a.get('commands', []):

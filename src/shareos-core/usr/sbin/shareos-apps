@@ -106,9 +106,13 @@
 //   { "schema": 1, "apps": [ { "id", "name", "publisher", "description",
 //     "category", "icon_url", "homepage", "type",
 //     "versions": [ { "version", "date", "prerelease", "url", "sha256",
-//                     "size", "min_shareos", "notes_url", "arch" } ] } ] }
-//   "arch" (system apps): "armv5", "mips64" or "any"; versions for another
-//   processor are left out
+//                     "size", "min_shareos", "notes_url", "arch",
+//                     "packages": { "<arch>": { "url", "sha256", "size" } } } ] } ] }
+//   System apps (ShareOS 0.3.0-beta.21+): "arch" is the processor of the
+//   package in "url" – "armv5" (Kirkwood boxes) or "any" (no programs);
+//   "packages" holds the same version for other processors ("mips64"). Boxes
+//   before read neither, so they only ever take "url". A version without a
+//   package for the box's processor is left out.
 //
 'use strict';
 
@@ -269,6 +273,15 @@ function box_arch() {
 function arch_ok(kind, arch) {
 	if (kind != 'system' || arch == 'any') return true;
 	return (arch ?? 'armv5') == box_arch();
+}
+// a catalog version as this box installs it: the version itself, or with the
+// package for its processor from "packages"; null when there is none
+function for_box(kind, v) {
+	if (type(v) != 'object') return null;
+	if (arch_ok(kind, v.arch)) return v;
+	let p = type(v.packages) == 'object' ? v.packages[box_arch()] : null;
+	if (type(p) != 'object') return null;
+	return { ...v, url: p.url, sha256: p.sha256, size: p.size, arch: box_arch() };
 }
 // the programs and libraries of an unpacked system app: built for this box?
 function sys_arch_error(dir, a) {
@@ -558,9 +571,8 @@ function merge(catalogs, channel) {
 	for (let cat in catalogs) {
 		for (let a in cat.apps) {
 			if (type(a) != 'object' || !match(a.id ?? '', ID_RE) || type(a.versions) != 'array') continue;
-			let vs = filter(a.versions, (v) => type(v) == 'object' && vparse(v.version) && match(v.url ?? '', URL_RE)
-				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease)
-				&& arch_ok(a.type, v.arch));
+			let vs = filter(map(a.versions, (v) => for_box(a.type, v)), (v) => v && vparse(v.version) && match(v.url ?? '', URL_RE)
+				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease));
 			vs = sort(vs, (x, y) => -vcmp(x.version, y.version));
 			if (!length(vs)) continue;
 			let i = inst[a.id];
@@ -589,7 +601,7 @@ function trust_installed(cats) {
 		for (let i in inst) {
 			if (i.verified || i.source != cat.url) continue;
 			let a = filter(cat.apps ?? [], (x) => type(x) == 'object' && x.id == i.id)[0];
-			let v = filter(a?.versions ?? [], (x) => type(x) == 'object' && x.version == i.version)[0];
+			let v = for_box(a?.type, filter(a?.versions ?? [], (x) => type(x) == 'object' && x.version == i.version)[0]);
 			c ??= conf().c;
 			let sum = c.get('apps', sect(i.id), 'sha256');
 			if (!v || (sum && sum != v.sha256)) continue;

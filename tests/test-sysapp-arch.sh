@@ -43,11 +43,13 @@ elf "$T/arm" 1 1 40; elf "$T/mips" 2 2 8; elf "$T/x86" 2 1 62; printf '#!/bin/sh
 mkdir -p "$T/fw/lib" "$T/tgt/usr/bin" "$T/tgt/usr/share/terminfo/x"; echo t > "$T/tgt/usr/share/terminfo/x/xterm"
 HV=$(python3 -c "import json; print(json.load(open('$TOP/sysapps/htop/app.json'))['version'])")
 elf "$T/tgt/usr/bin/htop" 2 2 8
-o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop desktop nano 2>&1)
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop desktop syncthing 2>&1)
 [ -f "$T/out/htop-$HV.mips64.sapp" ] && [ "$(cat "$T/out/htop-$HV.mips64.sapp.arch")" = mips64 ] && grep -q "htop-$HV.mips64.sapp" "$T/out/htop-$HV.mips64.sapp.sha256" && ok "octeon: htop-$HV.mips64.sapp with .arch mips64" || bad "octeon package: $o $(ls "$T/out")"
 [ "$(tar -xzOf "$T/out/htop-$HV.mips64.sapp" app.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("arch"))')" = mips64 ] && ok "octeon: arch mips64 in the packed app.json" || bad "octeon: arch in app.json"
 echo "$o" | grep -q "desktop: no programs" && ! ls "$T/out" | grep -q '^desktop' && ok "octeon: a system app without programs left to the Kirkwood build" || bad "octeon desktop: $o"
-echo "$o" | grep -q "nano: usr/bin/nano not built for octeon" && ! ls "$T/out" | grep -q '^nano' && ok "octeon: a program not built for MIPS64 – no package" || bad "octeon nano: $o"
+echo "$o" | grep -q "syncthing: usr/bin/syncthing not built for octeon" && ! ls "$T/out" | grep -q '^syncthing' && ok "octeon: a system app Buildroot cannot build for MIPS64 – no package" || bad "octeon syncthing: $o"
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" nano 2>&1) \
+	&& bad "octeon nano: packed without its program" || { echo "$o" | grep -q "nano: usr/bin/nano missing" && ok "octeon: any other missing program stops the build" || bad "octeon nano: $o"; }
 rm -rf "$T/out"; elf "$T/tgt/usr/bin/htop" 1 1 40
 o=$(cd "$T" && FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop 2>&1)
 [ -f "$T/out/htop-$HV.sapp" ] && [ "$(cat "$T/out/htop-$HV.sapp.arch")" = armv5 ] && ok "Kirkwood: htop-$HV.sapp, the name older boxes know" || bad "Kirkwood package: $o $(ls "$T/out")"
@@ -69,7 +71,10 @@ box() {	# root class data machine
 	cat > "$1/tmp/shareos-apps/catalogs.json" <<EOF
 [ { "url": "https://example.org/index.json", "signed": true, "apps": [
   { "id": "htop", "type": "system", "versions": [
-    { "version": "3.4.1", "url": "https://example.org/htop-3.4.1-mips64.sapp", "sha256": "$S", "arch": "mips64" },
+    { "version": "3.4.2", "arch": "armv5",
+      "packages": { "mips64": { "url": "https://example.org/htop-3.4.2.mips64.sapp", "sha256": "$S" } } },
+    { "version": "3.4.1", "url": "https://example.org/htop-3.4.1.sapp", "sha256": "$S", "arch": "armv5",
+      "packages": { "mips64": { "url": "https://example.org/htop-3.4.1.mips64.sapp", "sha256": "$S", "size": 7 } } },
     { "version": "3.4.0", "url": "https://example.org/htop-3.4.0.sapp", "sha256": "$S", "arch": "armv5" },
     { "version": "3.3.0", "url": "https://example.org/htop-3.3.0.sapp", "sha256": "$S" } ] },
   { "id": "desktop", "type": "system", "versions": [
@@ -79,17 +84,21 @@ box() {	# root class data machine
     { "version": "2.0.0", "url": "https://example.org/notes-2.0.0.sapp", "sha256": "$S" } ] } ] } ]
 EOF
 }
-versions() {	# root id -> versions offered
+versions() {	# root id [field] -> versions offered (or that field of each)
 	SHAREOS_ROOT=$1 "$UC" "$APPS" cached | python3 -c "
 import json, sys
 a = [x for x in json.load(sys.stdin)['apps'] if x['id'] == sys.argv[1]]
-print(','.join(v['version'] for v in a[0]['versions']) if a else '-')" "$2"
+print(','.join(str(v.get(sys.argv[2])) for v in a[0]['versions']) if a else '-')" "$2" "${3:-version}"
 }
 
 K=$T/kirkwood; box "$K" 1 1 40
 O=$T/octeon; box "$O" 2 2 8
-[ "$(versions "$K" htop)" = 3.4.0,3.3.0 ] && ok "Kirkwood: its system app and the versions without arch" || bad "Kirkwood htop: $(versions "$K" htop)"
-[ "$(versions "$O" htop)" = 3.4.1 ] && ok "OCTEON: only the version for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
+[ "$(versions "$K" htop)" = 3.4.1,3.4.0,3.3.0 ] && ok "Kirkwood: its system app and the versions without arch" || bad "Kirkwood htop: $(versions "$K" htop)"
+[ "$(versions "$K" htop url)" = https://example.org/htop-3.4.1.sapp,https://example.org/htop-3.4.0.sapp,https://example.org/htop-3.3.0.sapp ] \
+	&& ok "Kirkwood: the package in url, never one of packages" || bad "Kirkwood htop url: $(versions "$K" htop url)"
+[ "$(versions "$O" htop)" = 3.4.2,3.4.1 ] && ok "OCTEON: only the versions with a package for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
+[ "$(versions "$O" htop url)" = https://example.org/htop-3.4.2.mips64.sapp,https://example.org/htop-3.4.1.mips64.sapp ] && [ "$(versions "$O" htop arch)" = mips64,mips64 ] && [ "$(versions "$O" htop size)" = None,7 ] \
+	&& ok "OCTEON: url, sha256 and size of its package from packages" || bad "OCTEON htop url: $(versions "$O" htop url) $(versions "$O" htop arch) $(versions "$O" htop size)"
 [ "$(versions "$O" desktop)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON desktop: $(versions "$O" desktop)"
 [ "$(versions "$K" desktop)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood desktop: $(versions "$K" desktop)"
 [ "$(versions "$O" notes)" = 2.0.0 ] && ok "web apps: on every box" || bad "OCTEON notes: $(versions "$O" notes)"

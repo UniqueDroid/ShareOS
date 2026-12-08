@@ -1,3 +1,9 @@
+# Go programs of the system apps: on the OCTEON boxes (no FPU) without
+# floating-point instructions (else the kernel emulates each one) – Buildroot
+# sets GOARM, but nothing for MIPS64. Every shareos-* Go package appends this
+# to its _GO_ENV.
+SHAREOS_GO_ARCH_ENV = $(if $(BR2_MIPS_SOFT_FLOAT),GOMIPS64=softfloat)
+
 include $(sort $(wildcard $(BR2_EXTERNAL_SHAREOS_PATH)/package/*/*.mk))
 
 # libwebsockets is only there for ttyd (System -> Terminal):
