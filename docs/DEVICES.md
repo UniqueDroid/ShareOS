@@ -412,8 +412,14 @@ the second file the second port gets the next address.
 service, power-off,
 LEDs and disk power (D-Link's own GPIO driver), writing to the flash and
 everything that needs it (settings that survive a restart, updates), the
-second LAN port, system apps for
-MIPS64.
+second LAN port.
+
+**System apps** (0.3.0-beta.21): the release carries them built for MIPS64
+(`<id>-<version>.mips64.sapp`); not there yet are *Printer* (needs cgo),
+*autobrr* and *Syncthing* (their SQLite has no MIPS64 big endian) – the store
+does not offer them, nor web apps that need them. They always go to the apps
+drive: the flash holds only the settings (`cfg2`, 10 MiB). Without an apps
+drive the box refuses a system app.
 
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
 environment has never been saved), the firmware of the microcontroller is never

@@ -197,6 +197,11 @@ jobs:
         if: matrix.board == 'octeon'
         run: make sysapps_octeon-pack
 
+      - name: System apps start in the emulator (every program, with the firmware's libraries)
+        run: |
+          d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
+          tests/test-sysapp-run.sh ${{ matrix.qemu }} output/${{ matrix.board }}/target "$d"
+
       - name: Collect images
         run: |
           mkdir -p artifacts

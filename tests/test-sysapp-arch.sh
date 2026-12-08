@@ -80,6 +80,10 @@ box() {	# root class data machine
   { "id": "desktop", "type": "system", "versions": [
     { "version": "1.1.0", "url": "https://example.org/desktop-1.1.0.sapp", "sha256": "$S", "arch": "any" },
     { "version": "1.0.0", "url": "https://example.org/desktop-1.0.0.sapp", "sha256": "$S" } ] },
+  { "id": "armonly", "type": "system", "versions": [
+    { "version": "1.0.0", "url": "https://example.org/armonly-1.0.0.sapp", "sha256": "$S", "arch": "armv5" } ] },
+  { "id": "armonly-ui", "type": "webapp", "versions": [
+    { "version": "1.0.0", "url": "https://example.org/armonly-ui-1.0.0.sapp", "sha256": "$S", "requires": [ "armonly" ] } ] },
   { "id": "notes", "type": "webapp", "versions": [
     { "version": "2.0.0", "url": "https://example.org/notes-2.0.0.sapp", "sha256": "$S" } ] } ] } ]
 EOF
@@ -102,6 +106,8 @@ O=$T/octeon; box "$O" 2 2 8
 [ "$(versions "$O" desktop)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON desktop: $(versions "$O" desktop)"
 [ "$(versions "$K" desktop)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood desktop: $(versions "$K" desktop)"
 [ "$(versions "$O" notes)" = 2.0.0 ] && ok "web apps: on every box" || bad "OCTEON notes: $(versions "$O" notes)"
+[ "$(versions "$K" armonly-ui)" = 1.0.0 ] && [ "$(versions "$O" armonly-ui)" = - ] \
+	&& ok "a web app whose system app is not there for the processor: not offered" || bad "armonly-ui: Kirkwood $(versions "$K" armonly-ui), OCTEON $(versions "$O" armonly-ui)"
 
 # packages: an uploaded system app with programs for the other processor
 pkg() {	# out id arch-in-app.json prog-class prog-data prog-machine
@@ -123,6 +129,18 @@ case "$r" in *"bin/tool-b is built for armv5, this box is mips64"*) ok "OCTEON: 
 pkg "$T/c.sapp" tool-c "" 2 2 8
 r=$(install "$K" "$T/c.sapp")
 case "$r" in *"is built for mips64, this box is armv5"*) ok "Kirkwood: a program for mips64 refused";; *) bad "Kirkwood mips64 package: $r";; esac
+
+# the DNS-1200-05: its flash only holds the settings (JFFS2 under /overlay)
+mkdir -p "$O/proc"; echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mounts"
+pkg "$T/d.sapp" tool-d mips64 2 2 8
+r=$(install "$O" "$T/d.sapp")
+case "$r" in *"need an apps drive on this box"*) ok "OCTEON without apps drive: a system app refused";; *) bad "OCTEON without drive: $r";; esac
+[ ! -e "$O/opt/shareos/sysapps/tool-d" ] && [ -z "$(ls -A "$O/www-apps")" ] && [ -z "$(ls -A "$O/tmp/shareos-apps" | grep -v '\.json$')" ] \
+	&& ok "refused: nothing in the flash, nothing left in RAM" || bad "OCTEON without drive left files: $(ls -A "$O/www-apps" "$O/tmp/shareos-apps")"
+printf "config global 'global'\n\toption apps 'vol1'\n" > "$O/etc/config/storage"; mkdir -p "$O/mnt/vol1/.shareos"
+r=$(install "$O" "$T/d.sapp")
+[ -L "$O/opt/shareos/sysapps/tool-d" ] && [ -d "$O/mnt/vol1/.shareos/sysapps/tool-d/bin" ] \
+	&& ok "OCTEON with apps drive: a small system app goes to the drive too" || bad "OCTEON with drive: $r $(ls -la "$O/opt/shareos/sysapps" 2>&1)"
 
 echo
 echo "$pass passed, $fail failed"

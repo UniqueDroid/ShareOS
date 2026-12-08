@@ -248,7 +248,12 @@ const BIG_SYSAPP = 2 * 1048576;     // services (FFmpeg, Transmission, MiniDLNA,
 // apps drive fails (the Zabbix agent reports exactly that) stays on the flash
 // up to this size
 const FLASH_SYSAPP = 8 * 1048576;
-function sys_limit(a) { return a?.flash === true ? FLASH_SYSAPP : BIG_SYSAPP; }
+// The OCTEON boxes (DNS-1200-05) have no flash for apps: their writable layer
+// is the settings partition (cfg2, 10 MiB of JFFS2 under /overlay). There every
+// system app goes to the apps drive, whatever its size – without one it is
+// refused – and nothing is unpacked into the settings first.
+function small_flash() { return index(readfile(ROOT + '/proc/mounts') ?? '', ' /overlay jffs2 ') >= 0; }
+function sys_limit(a) { return small_flash() ? -1 : a?.flash === true ? FLASH_SYSAPP : BIG_SYSAPP; }
 
 // The processor a program is built for, from its ELF header: "armv5" (the
 // Kirkwood boxes), "mips64" (OCTEON, big endian); null when it is no program.
@@ -584,6 +589,12 @@ function merge(catalogs, channel) {
 				compatible: !too_old(vs[0].min_shareos) });
 		}
 	}
+	// a web app that needs a system app this box cannot get (not built for its
+	// processor, e.g. autobrr on the DNS-1200-05) is not offered
+	let have = {};
+	for (let a in apps) have[a.id] = true;
+	for (let id in keys(inst)) have[id] = true;
+	apps = filter(apps, (a) => a.installed || a.type == 'system' || type(a.requires) != 'array' || length(filter(a.requires, (r) => !have[r])) == 0);
 	return sort(apps, (x, y) => lc(x.name) < lc(y.name) ? -1 : 1);
 }
 
@@ -894,10 +905,13 @@ function install_file(file, verified, source, sha) {
 	let err = check_tar(file);
 	if (err) return { error: err };
 	mkdir(APPS);
-	// unpacked on the apps drive when there is one (a large system app never touches the flash)
-	let ds = disk_sys();
+	// unpacked on the apps drive when there is one (a large system app never
+	// touches the flash); without one on a box with only the settings in the
+	// flash: in RAM
+	let ds = disk_sys(), small = small_flash();
 	sys_area_perms(ds);
-	let tmp = (ds ?? APPS) + '/.new-' + time();
+	if (!ds && small) mkdir(ST);
+	let tmp = (ds ?? (small ? ST : APPS)) + '/.new-' + time();
 	capture('rm -rf ' + shq(tmp));
 	mkdir(tmp);
 	let r = capture(sprintf('gunzip -c %s | tar -xf - -C %s', shq(file), shq(tmp)));
@@ -907,6 +921,7 @@ function install_file(file, verified, source, sha) {
 	capture(sprintf('chown -R 0:0 %s; chmod -R u=rwX,go=rX %s', shq(tmp), shq(tmp)));
 	let sys = (a.type ?? 'webapp') == 'system';
 	let ae = sys ? sys_arch_error(tmp, a) : null;
+	if (!ae && sys && !ds && small) ae = 'system apps need an apps drive on this box – its flash only holds the settings (Storage)';
 	if (ae) { capture('rm -rf ' + shq(tmp)); return { error: ae }; }
 	let base = sys ? SYS : APPS, dst = base + '/' + a.id;
 	if (!sys) set_rev(tmp);   // new file times and a new address, see app_rev()
@@ -922,7 +937,7 @@ function install_file(file, verified, source, sha) {
 			if (r2.rc != 0) { capture('rm -rf ' + shq(tmp) + ' ' + shq(t2)); return { error: 'installing failed: ' + trim(r2.out) }; }
 			tmp = t2;
 		}
-	} else if (ds) {
+	} else if (ds || small) {
 		// web apps live on the flash
 		let t2 = APPS + '/.new-' + time();
 		let r2 = capture(sprintf('rm -rf %s; mv %s %s', shq(t2), shq(tmp), shq(t2)));

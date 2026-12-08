@@ -430,7 +430,14 @@ ohne die zweite Datei bekommt der zweite Port die nächste Adresse.
 **Noch nicht da:** Volumes und Fehler auf dem Display, die Uhr als Dienst,
 Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Schreiben
 in den Flash und alles, was das braucht (Einstellungen, die einen Neustart
-überleben, Updates), der zweite LAN-Port, System-Apps für MIPS64.
+überleben, Updates), der zweite LAN-Port.
+
+**System-Apps** (0.3.0-beta.21): Das Release enthält sie für MIPS64 gebaut
+(`<id>-<version>.mips64.sapp`); noch nicht da sind *Printer* (braucht cgo),
+*autobrr* und *Syncthing* (ihr SQLite gibt es nicht für MIPS64 Big Endian) –
+der Store bietet sie nicht an, auch keine Web-Apps, die sie brauchen. Sie
+kommen immer aufs Apps-Laufwerk: Im Flash liegen nur die Einstellungen
+(`cfg2`, 10 MiB). Ohne Apps-Laufwerk lehnt die Box eine System-App ab.
 
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu
