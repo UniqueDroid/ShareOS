@@ -85,6 +85,10 @@ run ip 2 none; check "ip: port 2 without address (SysIP2Dis)" "fa 04 02 08 00 00
 run ip 3 10.0.0.1 2>/dev/null; check "ip: port 3 is refused" "1:" "$?:$(sent)"
 run ip 1 10.0.0.256 2>/dev/null; check "ip: bad address is refused" "1:" "$?:$(sent)"
 
+run disk 1 1; check "disk: bay 1 with a disk (HDDExist, bay 0)" "fa 04 03 00 01 01 fb|" "$(sent)"
+run disk 5 0; check "disk: bay 5 empty" "fa 04 03 04 01 00 fb|" "$(sent)"
+run disk 6 1 2>/dev/null; check "disk: bay 6 is refused" "1:" "$?:$(sent)"
+run disk 1 2 2>/dev/null; check "disk: only 0 or 1" "1:" "$?:$(sent)"
 run fan half; check "fan half" "fa 02 00 01 00 00 fb|" "$(sent)"
 run fan full; check "fan full" "fa 02 00 02 00 00 fb|" "$(sent)"
 run fan off; check "fan off" "fa 02 00 00 00 00 fb|" "$(sent)"

@@ -531,6 +531,12 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz7. Schächte auf dem Display des DNS-1200-05 (0.3.0-beta.21)
+
+1. Mit einer Platte in Schacht 1: Nach dem Start ist auf dem Display das oberste Kästchen der Schacht-Spalte gefüllt, die anderen vier sind leer (wie unter D-Links Firmware).
+2. `box 'dns1200-mcu disk 3 1'` füllt das dritte Kästchen, `box 'dns1200-mcu disk 3 0'` leert es wieder (innerhalb von 10 s zeigt shareos-board wieder den echten Stand).
+3. Wenn mehr Platten da sind: eine in einen anderen Schacht stecken (Box aus), starten – ihr Kästchen ist gefüllt. Schacht notieren und `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` ausgeben (ata1 = Schacht 1 ist gemessen, ata2–ata5 der Reihe nach angenommen).
+
 ## 14zz6. System-Apps auf dem DNS-1200-05 (0.3.0-beta.21)
 
 1. Ohne Apps-Laufwerk: Apps → Store → System-Apps → **htop** installieren → abgelehnt (`… need an apps drive on this box …`); `df -k /overlay` zeigt denselben freien Platz wie vorher.
