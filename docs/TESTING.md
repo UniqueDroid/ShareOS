@@ -526,6 +526,12 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zz7. Bays on the display of the DNS-1200-05 (0.3.0-beta.22)
+
+1. With a disk in bay 1: after the start the top box of the bay column on the display is filled, the other four are empty (as under D-Link's firmware).
+2. `box 'dns1200-mcu disk 3 1'` fills the third box, `box 'dns1200-mcu disk 3 0'` empties it again (within 10 s shareos-board shows the real state again).
+3. If there are more disks: put one into another bay (box switched off), start – its box is filled. Note which bay, and `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` (ata1 = bay 1 is measured, ata2–ata4 are assumed in order; ata5 is the CompactFlash slot; bay 5 is not known yet).
+
 ## 14zz6. System apps on the DNS-1200-05 (0.3.0-beta.21)
 
 1. Without an apps drive: Apps → Store → system apps → install **htop** → refused (`… need an apps drive on this box …`); `df -k /overlay` shows the same free space as before.

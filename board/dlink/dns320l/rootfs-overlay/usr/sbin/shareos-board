@@ -71,7 +71,23 @@ fi
 # LAN port; they are sent again when they change (DHCP, settings, cable)
 # (a microcontroller that does not answer costs 3 s per command: after a
 # failure the display waits 12 cycles, so the fan control keeps its pace)
-shown_name= shown_ip1= shown_ip2= display_wait=0 fan_failed=
+shown_name= shown_ip1= shown_ip2= shown_bays=----- display_wait=0 fan_failed=
+# the bays 1 (top) … 5 on the display: a disk whose path in /sys/block runs
+# through ataN is in bay N, for the four SATA ports of the two SiI3132
+# (ata1 = bay 1 measured on the box, ata2–ata4 in the order of the ports).
+# ata5 is the CompactFlash slot (pata_octeon_cf), not a bay; the fifth bay
+# hangs behind a port multiplier and is not known yet – it stays empty.
+# USB disks have no ata port.
+bays() {
+	for n in 1 2 3 4 5; do
+		[ "$n" -le 4 ] || { printf 0; continue; }
+		on=0
+		for d in "$R"/sys/block/sd*; do
+			case "$(readlink "$d" 2>/dev/null)" in */ata$n/*) on=1; break ;; esac
+		done
+		printf %s "$on"
+	done
+}
 display_sync() {
 	[ "$BOARD_CONTROL" = mcu1200 ] || return 0
 	if [ "$display_wait" -gt 0 ]; then display_wait=$((display_wait - 1)); return 0; fi
@@ -91,6 +107,14 @@ display_sync() {
 			if dns1200-mcu ip "$port" "$a" >/dev/null 2>&1; then eval "shown_ip$port=\$a"
 			else display_wait=12; return 0; fi
 		fi
+	done
+	b=$(bays)
+	for n in 1 2 3 4 5; do
+		on=$(echo "$b" | cut -c"$n") old=$(echo "$shown_bays" | cut -c"$n")
+		[ "$on" != "$old" ] || continue
+		if dns1200-mcu disk "$n" "$on" >/dev/null 2>&1; then
+			shown_bays=$(echo "$shown_bays" | sed "s/./$on/$n")
+		else display_wait=12; return 0; fi
 	done
 }
 
