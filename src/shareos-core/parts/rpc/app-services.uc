@@ -39,8 +39,8 @@ function ts_tool(args, input) {
 }
 
 // grant of an app with the permission p (and "files"); vpn, tailscale,
-// autobrr, sysinfo, netcheck, docker, tuya, notify: admin accounts only
-const ADMIN_PERMS = { vpn: 1, tailscale: 1, autobrr: 1, zabbix: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1, notify: 1 };
+// autobrr, sysinfo, netcheck, docker, tuya, notify, camera: admin accounts only
+const ADMIN_PERMS = { vpn: 1, tailscale: 1, autobrr: 1, zabbix: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1, notify: 1, camera: 1 };
 function app_grant_perm(grant, p) {
 	let g = app_grant_user(grant);
 	if (!g || index(g.app.permissions ?? [], p) < 0) return null;

@@ -177,6 +177,40 @@
  *                                  20, 30 or 60; resolves to the new status,
  *                                  rejects with the reason of a wrong value
  *   .restart()   .log()            {log}: the last lines of the agent's log
+ * ShareOS.camera              the box's IP cameras (system app "mediamtx" or
+ *                             "go2rtc", only one runs), for apps with the
+ *                             permissions "files" and "camera" – admin
+ *                             accounts only (ShareOS 0.3.0-beta.21+, null
+ *                             otherwise). The box relays the cameras' RTSP
+ *                             streams without converting them:
+ *   .status()                      {installed {mediamtx, go2rtc}, backend,
+ *                                  chosen, enabled, running, record_supported,
+ *                                  folder, folder_ok, keep_days, keep_gb, tls,
+ *                                  ports, max, cameras [{id, name, url, sub_url,
+ *                                  user, password (true/false – never sent
+ *                                  back), record, ready, viewers}]} – ready and
+ *                                  viewers null with go2rtc (it does not tell)
+ *   .set({enabled, backend, folder, keep_days, keep_gb})   backend "auto",
+ *                                  "mediamtx" or "go2rtc"; folder: recordings,
+ *                                  /mnt/<volume>/… inside a share (MediaMTX
+ *                                  only); keep_days 1–365; keep_gb 0 = no size
+ *                                  limit; resolves to the new status
+ *   .saveCamera({id, name, url, sub_url, user, password, record})   without
+ *                                  id a new camera (at most 8), with id a
+ *                                  change; url/sub_url rtsp://host[:port]/path
+ *                                  (the account in user/password, not in the
+ *                                  address); password "" removes it; resolves
+ *                                  to the status with the camera's id
+ *   .removeCamera(id)
+ *   .access()                      {backend, running, host, tls, user
+ *                                  ("viewer"), password, cameras {<id>: MediaMTX
+ *                                  {rtsp, whep, hls, sub, recorded} | go2rtc
+ *                                  {rtsp, webrtc, mse, hls, snapshot, sub}},
+ *                                  playback (MediaMTX with recordings)} – the
+ *                                  viewer account works from private networks
+ *                                  only (home, Tailscale, VPN)
+ *   .resetViewer()                 a new password for "viewer"
+ *   .restart()   .log()            {log}: the last lines of the log
  * ShareOS.sysinfo             the box's values, for apps with the permissions
  *                             "files" and "sysinfo" – admin accounts only
  *                             (ShareOS 0.2.0-beta.11+):
@@ -678,6 +712,25 @@
 			return cgiCall('zabbix', 'set', a);
 		}
 	} : null;
+	/* the box's IP cameras (permissions "files" + "camera", admins) */
+	var camera = fs ? {
+		status: function () { return cgiCall('camera', 'status'); },
+		log: function () { return cgiCall('camera', 'log'); },
+		restart: function () { return cgiCall('camera', 'restart'); },
+		access: function () { return cgiCall('camera', 'access'); },
+		resetViewer: function () { return cgiCall('camera', 'viewer_reset'); },
+		set: function (o) {
+			var a = {}; o = o || {};
+			['enabled', 'backend', 'folder', 'keep_days', 'keep_gb'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+			return cgiCall('camera', 'set', a);
+		},
+		saveCamera: function (o) {
+			var a = {}; o = o || {};
+			['id', 'name', 'url', 'sub_url', 'user', 'password', 'record'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+			return cgiCall('camera', 'cam_set', a);
+		},
+		removeCamera: function (id) { return cgiCall('camera', 'cam_remove', { id: id }); }
+	} : null;
 	/* checks from the box (permissions "files" + "netcheck", admins) */
 	var netcheck = fs ? {
 		check: function (list) { return cgiCall('netcheck', 'check', { checks: list }).then(function (j) { return j.results; }); },
@@ -884,6 +937,7 @@
 		tailscale: tailscale,
 		autobrr: autobrr,
 		zabbix: zabbix,
+		camera: camera,
 		sysinfo: sysinfo,
 		netcheck: netcheck,
 		docker: docker,

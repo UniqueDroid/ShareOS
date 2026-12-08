@@ -1804,7 +1804,11 @@
 		"a move is running": "迁移正在进行",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "此设备尚未设置。请插入或拔出一个 U 盘，或按住复位按钮直到显示屏显示“Reboot System”，然后为 root 设置密码。",
 		"Waiting for a USB stick or the reset button …": "正在等待 U 盘或复位按钮 …",
-		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "已检测到 U 盘或复位按钮 – 请现在设置密码（限时 2 分钟）。"
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "已检测到 U 盘或复位按钮 – 请现在设置密码（限时 2 分钟）。",
+		"Cameras": "摄像头",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX 或 go2rtc，实时画面和录像",
+		"IP cameras": "IP 摄像头",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "可以设置本设备的 IP 摄像头（地址、账户、录像、录像保留时长）并获取观看实时画面的观看者账户——整台设备共用一个服务，因此仅限管理员。摄像头的密码只进不出。"
 	},
 	"patterns": [
 		[

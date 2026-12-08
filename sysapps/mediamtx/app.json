@@ -1,0 +1,18 @@
+{
+	"id": "mediamtx",
+	"name": "MediaMTX",
+	"version": "1.22.1",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "Kamera-Server für IP-Kameras (RTSP, z. B. TP-Link Tapo): leitet die Bilder unverändert an Browser (WebRTC, HLS) und Player (VLC, Home Assistant) weiter und nimmt sie auf Wunsch in einem Ordner einer Freigabe auf, mit automatischem Löschen nach Tagen oder Größe. Die Box rechnet kein Video um. Eingerichtet von Administratoren mit einer App mit der Berechtigung „camera“. Zugriff nur aus dem eigenen Netz, von unterwegs über Tailscale oder VPN.",
+		"en": "Camera server for IP cameras (RTSP, e.g. TP-Link Tapo): passes their pictures on unchanged to browsers (WebRTC, HLS) and players (VLC, Home Assistant) and, if wanted, records them into a folder of a share, deleted automatically after days or by size. The box does not convert video. Set up by admins with an app with the permission “camera”. Reachable from the own network only; on the go through Tailscale or a VPN."
+	},
+	"type": "system",
+	"commands": [ "mediamtx" ],
+	"service": { "control": "camera", "delay": 10 },
+	"icon": "icon.svg",
+	"category": "media",
+	"license": "MIT",
+	"homepage": "https://github.com/bluenviron/mediamtx",
+	"min_shareos": "0.3.0-beta.21"
+}

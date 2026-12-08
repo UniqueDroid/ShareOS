@@ -534,6 +534,22 @@ Needs the DNS-1200-05 with an apps drive and internet.
 2. Apps → Store → system apps → install **Cloud**, then in *Cloud* install rclone. Over SSH: `rclone version | head -1` → `rclone v1.75.2`; `head -c 6 $(readlink -f /usr/bin/rclone) | od -An -tx1` → `7f 45 4c 46 01 02` (a 32-bit MIPS program).
 3. Set up a cloud target and copy a test file there and back; the file arrives unchanged (`sha256sum` before and after).
 
+## 14zz4. IP cameras: MediaMTX and go2rtc (0.3.0-beta.21, #226)
+
+Needs an apps drive, a share for the recordings (e.g. `Cameras`) and an IP camera with RTSP (Tapo: an account under *Advanced settings → Camera account* in the Tapo app; streams `stream1` HD, `stream2` SD). There is no web app yet: the steps use `shareos-camera` over SSH. The aim is to measure both programs on the 256 MB box before one is chosen.
+
+1. Apps → Store → system apps → install **MediaMTX** and **go2rtc**. Services → Status lists *Cameras* once.
+2. Add the camera (address of your camera, without the account in it):
+   `echo '{"name":"Front door","url":"rtsp://192.168.1.60:554/stream1","sub_url":"rtsp://192.168.1.60:554/stream2","user":"<camera account>","password":"<its password>","record":true}' | shareos-camera cam-set`
+   → `"id": "front-door"`. `ls -l /etc/shareos/camera` shows `front-door.pw` as `-rw-------` root.
+3. Switch on with recordings into the share – into a folder that does not exist yet, the box creates it for the camera service: `echo '{"enabled":true,"folder":"/mnt/<volume>/Cameras/Recordings","keep_days":7}' | shareos-camera set` → `"backend": "mediamtx"`, `"running": true`. `ps | grep [m]ediamtx` runs as `camera`; `ps | grep [m]ediamtx | grep -c <its password>` → `0`. `ls -la /mnt/<volume>/Cameras/Recordings` belongs to `camera` and holds `.shareos-camera`. An existing folder is refused: `echo '{"folder":"/mnt/<volume>/Cameras"}' | shareos-camera set` → `choose a new folder …`.
+4. `shareos-camera access` shows the viewer account (`viewer` and a password) and the addresses. VLC on the PC: open `rtsp://<box>:8554/front-door`, sign in as `viewer` – the picture runs. With a wrong password: refused.
+5. After 10 minutes: `ls -l /mnt/<volume>/Cameras/Recordings/front-door/` holds a `.mp4` of about 10 minutes; over SMB the file opens in VLC.
+6. **Measure MediaMTX** (VLC playing, recording on): `grep VmRSS /proc/$(cat /tmp/shareos-camera/pid)/status` and `top -b -n 3 -d 5 | grep [m]ediamtx` (CPU). Note both values, then also with the VLC window closed.
+7. **Measure go2rtc:** `echo '{"backend":"go2rtc"}' | shareos-camera set` → `"backend": "go2rtc"`, `"record_supported": false`. Same VLC address (`rtsp://<box>:8554/front-door`, `viewer`): the picture runs. `curl -sk -u viewer:<password> -X DELETE 'https://<box>:1985/api/streams?src=front-door'` → `404` (go2rtc's stream API is closed); the picture keeps running. Note VmRSS and CPU as in step 6.
+8. Size limit: `echo '{"backend":"auto","keep_gb":1}' | shareos-camera set`; `grep shareos-camera /etc/crontabs/root` shows the job every 10 minutes. `shareos-camera prune` → `"removed"` and the folder stays below 1 GB.
+9. Restart the box: the camera service runs again (`shareos-camera status`: `"running": true`). Switch off: `echo '{"enabled":false}' | shareos-camera set` → stopped, also after a restart.
+
 ## 14zz3. Kernel 6.18.66, buildroot 2026.08.2, uploads (0.3.0-beta.20)
 
 1. Over SSH: `uname -r` → `6.18.66`; `curl --version | head -1` → `curl 8.23.0`; `rsync --version | head -1` → `3.5.2`.

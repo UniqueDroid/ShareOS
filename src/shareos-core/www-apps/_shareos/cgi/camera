@@ -1,0 +1,26 @@
+#!/usr/bin/ucode -S
+// ShareOS app platform: the box's IP cameras (system app "mediamtx" or
+// "go2rtc"), for apps with the permissions "files" and "camera" – admin
+// accounts only (one camera service for the whole box)
+//   POST /_shareos/cgi/camera?g=<grant>   body: {"op": "status", …}
+// ops: status, log, restart, access, viewer_reset,
+//      set {enabled, backend, folder, keep_days, keep_gb},
+//      cam_set {id, name, url, sub_url, user, password, record}, cam_remove {id}
+// The grant comes from the admin interface (one app, one account, 8 hours);
+// everything is checked and done by the rpcd object shareos.appcamera. A
+// camera's password goes in and is never sent back (status: password true/false).
+// What all these CGIs share is in /usr/share/shareos/app-cgi.uc.
+global.APP_CGI = {
+	object: 'shareos.appcamera',
+	ops: {
+		status: [], log: [], restart: [], access: [], viewer_reset: [],
+		set: [ 'enabled', 'backend', 'folder', 'keep_days', 'keep_gb' ],
+		cam_set: [ 'id', 'name', 'url', 'sub_url', 'user', 'password', 'record' ],
+		cam_remove: [ 'id' ]
+	},
+	max: 16384,
+	// a change restarts the camera service: that can take a while
+	timeout: 60,
+	no_answer: [ '400 Bad Request', 'invalid values' ]
+};
+include('/usr/share/shareos/app-cgi.uc');
