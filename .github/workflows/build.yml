@@ -293,9 +293,11 @@ jobs:
   # which only this job may use – the build above also runs for pull requests
   # and never sees it. The boxes check the signature against
   # src/shareos-core/etc/shareos/release.pub (shareos-update).
+  # Only when every job above passed: a failed test or a missing image
+  # publishes nothing (Re-run failed jobs, then this job runs).
   release:
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
-    needs: firmware
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    needs: [static-analysis, backend-tests, firmware]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: release
