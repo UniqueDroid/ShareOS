@@ -377,7 +377,25 @@ jobs:
         # pinned to a commit (a tag can be moved), here v2.6.2
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
-          files: artifacts/*
           prerelease: ${{ contains(github.ref_name, '-') }}
           body_path: notes.md
           append_body: true
+
+      # One file after the other, each tried up to five times: the action sent
+      # all ~150 at once, and GitHub's secondary rate limit stopped 9 of them
+      # in 0.3.0-beta.21 (among them the DNS-320L's .sysupgrade.tar).
+      - name: Attach the files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in artifacts/*; do
+            n=0
+            until gh release upload "$GITHUB_REF_NAME" "$f" --clobber -R "$GITHUB_REPOSITORY"; do
+              n=$((n + 1))
+              [ "$n" -lt 5 ] || { echo "::error::$f could not be attached"; exit 1; }
+              sleep $((n * 30))
+            done
+          done
+          have=$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+          want=$(ls artifacts | wc -l)
+          [ "$have" -ge "$want" ] || { echo "::error::$have of $want files on the release"; exit 1; }
