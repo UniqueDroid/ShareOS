@@ -28,10 +28,12 @@ CONFIG_KALLSYMS=y
 # the kernel's .config in /proc/config.gz: asked for with the device info
 CONFIG_IKCONFIG=y
 CONFIG_IKCONFIG_PROC=y
-# OCTEON Plus CN5230: four cores; the 64-bit system needs no 32-bit programs
+# OCTEON Plus CN5230: four cores
 CONFIG_NR_CPUS=4
 # CONFIG_CAVIUM_CN63XXP1 is not set
-# CONFIG_MIPS32_O32 is not set
+# 32-bit programs (o32): rclone (Cloud) has no mips64 build, its linux-mips
+# build runs on the 64-bit kernel with this
+CONFIG_MIPS32_O32=y
 # CONFIG_MIPS32_N32 is not set
 # CONFIG_OCTEON_ILM is not set
 # used when the bootloader passes no console (it does: console=ttyS0,115200)

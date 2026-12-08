@@ -40,6 +40,13 @@
 PATH=${SHAREOS_TEST_PATH:+$SHAREOS_TEST_PATH:}/usr/sbin:/usr/bin:/sbin:/bin
 VERSION=${SHAREOS_RCLONE_VERSION:-1.75.2}
 DL=${SHAREOS_RCLONE_URL:-https://github.com/rclone/rclone/releases/download}
+# rclone's own build for the box's processor: linux-arm (ARMv5) on the Kirkwood
+# boxes; on the OCTEON boxes linux-mips – rclone builds no mips64, and their
+# kernel runs 32-bit programs (CONFIG_MIPS32_O32); both without FPU
+case $(uname -m) in
+	mips*) RARCH=mips ;;
+	*) RARCH=arm ;;
+esac
 ST=/tmp/shareos-cloud
 SYSCONF=/etc/shareos/cloud/rclone.conf
 NAME_RE='^[a-z][a-z0-9_]{0,31}$'
@@ -93,7 +100,7 @@ cmd_install() {
 	mkdir -p $ST
 	echo "state=installing" > $ST/install
 	t=$ad/tmp/rclone.$$; rm -rf "$t"; mkdir -p "$t"
-	zip=rclone-v$VERSION-linux-arm.zip
+	zip=rclone-v$VERSION-linux-$RARCH.zip
 	if ! curl -fsSL --retry 2 -o "$t/$zip" "$DL/v$VERSION/$zip" || ! curl -fsSL -o "$t/SHA256SUMS" "$DL/v$VERSION/SHA256SUMS"; then
 		rm -rf "$t"; echo "state=error" > $ST/install; echo "error=download failed" >> $ST/install; die "download failed"
 	fi
@@ -104,7 +111,7 @@ cmd_install() {
 	fi
 	(cd "$t" && unzip -q "$zip") || { rm -rf "$t"; printf 'state=error\nerror=unzip failed\n' > $ST/install; die "unzip failed"; }
 	mkdir -p "$ad/bin"
-	install -m 0755 "$t"/rclone-v$VERSION-linux-arm/rclone "$ad/bin/rclone.new" && mv "$ad/bin/rclone.new" "$ad/bin/rclone"
+	install -m 0755 "$t"/rclone-v$VERSION-linux-$RARCH/rclone "$ad/bin/rclone.new" && mv "$ad/bin/rclone.new" "$ad/bin/rclone"
 	rm -rf "$t"
 	v=$("$ad/bin/rclone" version 2>/dev/null | head -1)
 	[ -n "$v" ] || { printf 'state=error\nerror=rclone does not run on this box\n' > $ST/install; die "rclone does not run"; }

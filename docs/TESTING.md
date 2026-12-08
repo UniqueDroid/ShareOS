@@ -533,6 +533,14 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 3. The store lists neither *autobrr*, *Syncthing* nor *Printer*, nor the web apps *autobrr* and *Syncthing* that need them.
 4. On a DNS-320L nothing changed: small system apps (e.g. htop) stay in `/opt/shareos/sysapps/` as folders.
 
+## 14zz5. Cloud on the DNS-1200-05 (0.3.0-beta.21)
+
+Needs the DNS-1200-05 with an apps drive and internet.
+
+1. Over SSH: `zcat /proc/config.gz | grep MIPS32_O32` → `CONFIG_MIPS32_O32=y`.
+2. Apps → Store → system apps → install **Cloud**, then in *Cloud* install rclone. Over SSH: `rclone version | head -1` → `rclone v1.75.2`; `head -c 6 $(readlink -f /usr/bin/rclone) | od -An -tx1` → `7f 45 4c 46 01 02` (a 32-bit MIPS program).
+3. Set up a cloud target and copy a test file there and back; the file arrives unchanged (`sha256sum` before and after).
+
 ## 14zz4. IP cameras: MediaMTX and go2rtc (0.3.0-beta.21, #226)
 
 Needs an apps drive, a share for the recordings (e.g. `Cameras`) and an IP camera with RTSP (Tapo: an account under *Advanced settings → Camera account* in the Tapo app; streams `stream1` HD, `stream2` SD). There is no web app yet: the steps use `shareos-camera` over SSH. The aim is to measure both programs on the 256 MB box before one is chosen.
