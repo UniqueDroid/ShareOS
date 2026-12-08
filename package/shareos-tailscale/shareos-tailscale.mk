@@ -17,6 +17,7 @@ SHAREOS_TAILSCALE_GOMOD = tailscale.com
 # modules through the Go module proxy (buildroot fetches each from its own
 # repository, which fails behind restricted proxies)
 SHAREOS_TAILSCALE_GO_ENV = GOPROXY=https://proxy.golang.org,direct
+SHAREOS_TAILSCALE_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_TAILSCALE_BUILD_TARGETS = cmd/tailscaled
 # "tailscale" is the same binary (ts_include_cli); left out: what a NAS in a
 # home does not use, so it fits the flash and the 256 MB – also netstack and

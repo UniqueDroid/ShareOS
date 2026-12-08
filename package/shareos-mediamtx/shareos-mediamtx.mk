@@ -16,6 +16,7 @@ SHAREOS_MEDIAMTX_LICENSE_FILES = LICENSE
 SHAREOS_MEDIAMTX_GOMOD = github.com/bluenviron/mediamtx
 # modules through the Go module proxy (see shareos-tailscale); pure Go
 SHAREOS_MEDIAMTX_GO_ENV = GOPROXY=https://proxy.golang.org,direct CGO_ENABLED=0
+SHAREOS_MEDIAMTX_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_MEDIAMTX_BIN_NAME = mediamtx
 # without the Raspberry Pi camera and its embedded helper programs
 # (patches/shareos-mediamtx)

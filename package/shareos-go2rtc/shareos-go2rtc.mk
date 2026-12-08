@@ -15,6 +15,7 @@ SHAREOS_GO2RTC_LICENSE_FILES = LICENSE
 SHAREOS_GO2RTC_GOMOD = github.com/AlexxIT/go2rtc
 # modules through the Go module proxy (see shareos-tailscale); pure Go
 SHAREOS_GO2RTC_GO_ENV = GOPROXY=https://proxy.golang.org,direct CGO_ENABLED=0
+SHAREOS_GO2RTC_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_GO2RTC_BIN_NAME = go2rtc
 SHAREOS_GO2RTC_LDFLAGS = -s -w
 

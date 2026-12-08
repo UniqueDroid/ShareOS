@@ -195,13 +195,24 @@ jobs:
         if: matrix.board == 'dns320l'
         run: make sysapps-pack
 
+      - name: Build system apps for MIPS64 (.mips64.sapp, with this toolchain)
+        if: matrix.board == 'octeon'
+        run: make sysapps_octeon-pack
+
+      - name: System apps start in the emulator (every program, with the firmware's libraries)
+        run: |
+          d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
+          tests/test-sysapp-run.sh ${{ matrix.qemu }} output/${{ matrix.board }}/target "$d"
+
       - name: Collect images
         run: |
           mkdir -p artifacts
           I=output/${{ matrix.board }}/images
           cp $I/ShareOS-*.bin* $I/ShareOS-*.sysupgrade.tar* artifacts/
           if ls $I/ShareOS-*.sha1 >/dev/null 2>&1; then cp $I/ShareOS-*.sha1 artifacts/; fi
-          if [ -d output/sysapps/sapp ]; then cp output/sysapps/sapp/*.sapp output/sysapps/sapp/*.sapp.sha256 output/sysapps/sapp/*.sapp.arch artifacts/; fi
+          for d in output/sysapps/sapp output/sysapps_octeon/sapp; do
+            if [ -d $d ]; then cp $d/*.sapp $d/*.sapp.sha256 $d/*.sapp.arch artifacts/; fi
+          done
           # a model that is being added (status "devtest" in post-image.sh):
           # its files go to their own artifact, never into a release
           mkdir -p artifacts-devtest

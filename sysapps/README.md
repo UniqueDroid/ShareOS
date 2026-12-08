@@ -21,6 +21,18 @@ and packed as `.sapp` like the web apps:
     make dns320l          # once – makes the toolchain
     make sysapps-pack     # → output/sysapps/sapp/<id>-<version>.sapp (+ .sha256, .arch)
 
+For the OCTEON boxes (DNS-1200-05, MIPS64) the same programs are built with
+their toolchain (`configs/shareos_sysapps_octeon_defconfig`, the same packages
+as the Kirkwood configuration):
+
+    make octeon                # once – makes the toolchain
+    make sysapps_octeon-pack   # → output/sysapps_octeon/sapp/<id>-<version>.mips64.sapp
+
+Only system apps with programs get a `.mips64` package (the others are the same
+for every box); one whose programs Buildroot cannot build for MIPS64 is left
+out: ipp-usb of "printer" needs cgo, which Go does not have on MIPS64, and
+autobrr and Syncthing use modernc.org/sqlite, which has no MIPS64 big endian.
+
 Per app, `sysapps/<id>/` holds
 
 - `app.json` – the manifest (`"type": "system"`, `"commands"`, for services
@@ -39,7 +51,9 @@ to the apps drive (`/mnt/<drive>/.shareos/sysapps/<id>`, linked from
 `/opt/shareos/sysapps/<id>`), small ones stay on the flash. A system app that
 has to work when the apps drive fails says `"flash": true` in its `app.json`
 (ShareOS 0.2.0-beta.15+): it stays on the flash up to 8 MB (the Zabbix agent,
-which reports exactly such a failure).
+which reports exactly such a failure). On the DNS-1200-05 the flash holds only
+the settings (10 MiB): every system app goes to the apps drive there, and
+without one the box refuses it (ShareOS 0.3.0-beta.21+).
 
 **Processor** (ShareOS 0.3.0-beta.21+): `pack.py` reads the processor of the
 programs and libraries from their ELF headers and writes it into the packed
@@ -48,13 +62,16 @@ DNS-1200-05) – and into `<package>.arch` (`any` for a package without
 programs). The box refuses a system app whose programs are built for another
 processor (also a package without `"arch"`: it reads the ELF headers itself),
 and the store offers a system app only for the box's processor; versions
-without `"arch"`, from older releases, count as `armv5`. For now only the
-Kirkwood toolchain builds system apps.
+without `"arch"`, from older releases, count as `armv5`.
 
 **In the store:** CI attaches the `.sapp` files (with `.sha256` and `.arch`) to
 every ShareOS release; the catalog of ShareOS-Apps lists them from there
 (metadata from `sysapps/<id>/app.json` at the release tag, the processor from
-`.arch`).
+`.arch`). A version carries the Kirkwood (or `any`) package in `url`, `sha256`
+and `size`, and the packages for other processors in
+`"packages": { "mips64": { "url", "sha256", "size" } }` – boxes before
+0.3.0-beta.21 read only `url`, so they never get a package for another
+processor.
 
 ## Example 1: a program (no service)
 

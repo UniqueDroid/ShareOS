@@ -1,9 +1,10 @@
 config BR2_PACKAGE_SHAREOS_ADGUARDHOME
 	bool "shareos-adguardhome"
-	depends on BR2_arm
+	depends on BR2_arm || (BR2_mips64 && BR2_MIPS_SOFT_FLOAT)
 	help
 	  AdGuard Home for the system app "dnsfilter" (DNS filter module):
-	  the official static linux_armv5 build, checked with its
+	  the official static build for the processor (linux_armv5, or
+	  linux_mips64_softfloat on the OCTEON boxes), checked with its
 	  SHA-256 – nothing is compiled.
 
 	  https://github.com/AdguardTeam/AdGuardHome

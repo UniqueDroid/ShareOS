@@ -526,6 +526,13 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zz6. System apps on the DNS-1200-05 (0.3.0-beta.21)
+
+1. Without an apps drive: Apps → Store → system apps → install **htop** → refused (`… need an apps drive on this box …`); `df -k /overlay` shows the same free space as before.
+2. Set up an apps drive (Storage), install **htop** and **Tailscale**: `ls -l /opt/shareos/sysapps/` shows both as links to `/mnt/<volume>/.shareos/sysapps/…`; `htop` runs over SSH; Tailscale signs in.
+3. The store lists neither *autobrr*, *Syncthing* nor *Printer*, nor the web apps *autobrr* and *Syncthing* that need them.
+4. On a DNS-320L nothing changed: small system apps (e.g. htop) stay in `/opt/shareos/sysapps/` as folders.
+
 ## 14zz4. IP cameras: MediaMTX and go2rtc (0.3.0-beta.21, #226)
 
 Needs an apps drive, a share for the recordings (e.g. `Cameras`) and an IP camera with RTSP (Tapo: an account under *Advanced settings → Camera account* in the Tapo app; streams `stream1` HD, `stream2` SD). There is no web app yet: the steps use `shareos-camera` over SSH. The aim is to measure both programs on the 256 MB box before one is chosen.
