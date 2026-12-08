@@ -5,6 +5,7 @@
 #   make dns320l-menuconfig change buildroot options of that board
 #   make dns320l-linux-menuconfig
 #   make sysapps-pack       build the system apps (nano, htop …) as .sapp
+#   make sysapps_octeon-pack  the same for the OCTEON boxes (<id>-<version>.mips64.sapp)
 #   make clean              remove build output (keeps downloads)
 #
 # Variables:
@@ -21,9 +22,9 @@ BR    := $(TOP)/buildroot/buildroot-$(BR_VERSION)
 DL    ?= $(if $(BR2_DL_DIR),$(BR2_DL_DIR),$(TOP)/dl)
 BOARDS := dns320l octeon
 # not a board: native programs packed as system apps (see tools/sysapps)
-EXTRA := sysapps
+EXTRA := sysapps sysapps_octeon
 
-.PHONY: all clean distclean $(BOARDS) sysapps sysapps-pack buildroot
+.PHONY: all clean distclean $(BOARDS) sysapps sysapps-pack sysapps_octeon sysapps_octeon-pack buildroot
 
 all: $(BOARDS)
 
@@ -52,6 +53,13 @@ $(foreach b,$(BOARDS) $(EXTRA),$(eval $(call board_rules,$(b))))
 # system apps (.sapp) for the app store: needs the toolchain of make dns320l
 sysapps-pack: sysapps
 	python3 $(TOP)/tools/sysapps/pack.py $(sysapps_O)/target $(sysapps_O)/sapp
+
+# the same programs for the OCTEON boxes: needs the toolchain of make octeon;
+# only packages with programs (those without are the same for every box), a
+# system app whose programs Buildroot cannot build for MIPS64 is left out
+sysapps_octeon-pack: sysapps_octeon
+	FIRMWARE_TARGET=$(TOP)/output/octeon/target SAPP_PLATFORM=octeon \
+		python3 $(TOP)/tools/sysapps/pack.py $(sysapps_octeon_O)/target $(sysapps_octeon_O)/sapp
 
 clean:
 	rm -rf $(TOP)/output

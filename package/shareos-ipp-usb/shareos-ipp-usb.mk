@@ -12,6 +12,7 @@ SHAREOS_IPP_USB_LICENSE_FILES = LICENSE
 SHAREOS_IPP_USB_GOMOD = github.com/OpenPrinting/ipp-usb
 SHAREOS_IPP_USB_DEPENDENCIES = libusb host-pkgconf
 SHAREOS_IPP_USB_GO_ENV = GOPROXY=https://proxy.golang.org,direct
+SHAREOS_IPP_USB_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_IPP_USB_BUILD_TARGETS = .
 # no symbol tables: about a third smaller
 SHAREOS_IPP_USB_LDFLAGS = -s -w

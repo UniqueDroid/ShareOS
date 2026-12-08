@@ -531,6 +531,13 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz6. System-Apps auf dem DNS-1200-05 (0.3.0-beta.21)
+
+1. Ohne Apps-Laufwerk: Apps → Store → System-Apps → **htop** installieren → abgelehnt (`… need an apps drive on this box …`); `df -k /overlay` zeigt denselben freien Platz wie vorher.
+2. Apps-Laufwerk einrichten (Storage), **htop** und **Tailscale** installieren: `ls -l /opt/shareos/sysapps/` zeigt beide als Links nach `/mnt/<Volume>/.shareos/sysapps/…`; `htop` läuft über SSH; Tailscale meldet sich an.
+3. Der Store zeigt weder *autobrr*, *Syncthing* noch *Printer*, auch nicht die Web-Apps *autobrr* und *Syncthing*, die sie brauchen.
+4. Auf einem DNS-320L hat sich nichts geändert: kleine System-Apps (z. B. htop) liegen als Ordner in `/opt/shareos/sysapps/`.
+
 ## 14zz5. Cloud auf dem DNS-1200-05 (0.3.0-beta.21)
 
 Braucht den DNS-1200-05 mit Apps-Laufwerk und Internet.

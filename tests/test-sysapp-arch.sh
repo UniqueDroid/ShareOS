@@ -38,6 +38,30 @@ elf "$T/arm" 1 1 40; elf "$T/mips" 2 2 8; elf "$T/x86" 2 1 62; printf '#!/bin/sh
 [ "$(arch_of "$T/x86")" = elf-2-1-62 ] && ok "pack.py: another processor named by its header" || bad "pack.py other: $(arch_of "$T/x86")"
 [ "$(arch_of "$T/sh")" = None ] && ok "pack.py: a script is no program" || bad "pack.py script: $(arch_of "$T/sh")"
 
+# packing for the OCTEON boxes: <id>-<version>.mips64.sapp, only packages with
+# programs, a system app whose program was not built is left out
+mkdir -p "$T/fw/lib" "$T/tgt/usr/bin" "$T/tgt/usr/share/terminfo/x"; echo t > "$T/tgt/usr/share/terminfo/x/xterm"
+HV=$(python3 -c "import json; print(json.load(open('$TOP/sysapps/htop/app.json'))['version'])")
+elf "$T/tgt/usr/bin/htop" 2 2 8
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop desktop syncthing 2>&1)
+[ -f "$T/out/htop-$HV.mips64.sapp" ] && [ "$(cat "$T/out/htop-$HV.mips64.sapp.arch")" = mips64 ] && grep -q "htop-$HV.mips64.sapp" "$T/out/htop-$HV.mips64.sapp.sha256" && ok "octeon: htop-$HV.mips64.sapp with .arch mips64" || bad "octeon package: $o $(ls "$T/out")"
+[ "$(tar -xzOf "$T/out/htop-$HV.mips64.sapp" app.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("arch"))')" = mips64 ] && ok "octeon: arch mips64 in the packed app.json" || bad "octeon: arch in app.json"
+echo "$o" | grep -q "desktop: no programs" && ! ls "$T/out" | grep -q '^desktop' && ok "octeon: a system app without programs left to the Kirkwood build" || bad "octeon desktop: $o"
+echo "$o" | grep -q "syncthing: usr/bin/syncthing not built for octeon" && ! ls "$T/out" | grep -q '^syncthing' && ok "octeon: a system app Buildroot cannot build for MIPS64 – no package" || bad "octeon syncthing: $o"
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" nano 2>&1) \
+	&& bad "octeon nano: packed without its program" || { echo "$o" | grep -q "nano: usr/bin/nano missing" && ok "octeon: any other missing program stops the build" || bad "octeon nano: $o"; }
+rm -rf "$T/out"; elf "$T/tgt/usr/bin/htop" 1 1 40
+o=$(cd "$T" && FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop 2>&1)
+[ -f "$T/out/htop-$HV.sapp" ] && [ "$(cat "$T/out/htop-$HV.sapp.arch")" = armv5 ] && ok "Kirkwood: htop-$HV.sapp, the name older boxes know" || bad "Kirkwood package: $o $(ls "$T/out")"
+elf "$T/tgt/usr/bin/htop" 1 1 40
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out2" htop 2>&1)
+echo "$o" | grep -q "programs for armv5, octeon needs mips64" && ok "octeon: a program of the wrong toolchain refused" || bad "octeon wrong toolchain: $o"
+
+# both system app configurations build the same programs
+m='# --- nothing else of a system ---'
+diff <(sed -n "/^$m/,\$p" "$TOP/configs/shareos_sysapps_defconfig") <(sed -n "/^$m/,\$p" "$TOP/configs/shareos_sysapps_octeon_defconfig") >/dev/null \
+	&& ok "shareos_sysapps_octeon_defconfig: the same programs as shareos_sysapps_defconfig" || bad "the two system app configurations differ below \"$m\""
+
 # a box: its busybox, the store's catalog with system apps for both processors
 box() {	# root class data machine
 	rm -rf "$1"; mkdir -p "$1/bin" "$1/etc/config" "$1/tmp/shareos-apps" "$1/www-apps" "$1/opt/shareos/sysapps"
@@ -47,30 +71,43 @@ box() {	# root class data machine
 	cat > "$1/tmp/shareos-apps/catalogs.json" <<EOF
 [ { "url": "https://example.org/index.json", "signed": true, "apps": [
   { "id": "htop", "type": "system", "versions": [
-    { "version": "3.4.1", "url": "https://example.org/htop-3.4.1-mips64.sapp", "sha256": "$S", "arch": "mips64" },
+    { "version": "3.4.2", "arch": "armv5",
+      "packages": { "mips64": { "url": "https://example.org/htop-3.4.2.mips64.sapp", "sha256": "$S" } } },
+    { "version": "3.4.1", "url": "https://example.org/htop-3.4.1.sapp", "sha256": "$S", "arch": "armv5",
+      "packages": { "mips64": { "url": "https://example.org/htop-3.4.1.mips64.sapp", "sha256": "$S", "size": 7 } } },
     { "version": "3.4.0", "url": "https://example.org/htop-3.4.0.sapp", "sha256": "$S", "arch": "armv5" },
     { "version": "3.3.0", "url": "https://example.org/htop-3.3.0.sapp", "sha256": "$S" } ] },
   { "id": "desktop", "type": "system", "versions": [
     { "version": "1.1.0", "url": "https://example.org/desktop-1.1.0.sapp", "sha256": "$S", "arch": "any" },
     { "version": "1.0.0", "url": "https://example.org/desktop-1.0.0.sapp", "sha256": "$S" } ] },
+  { "id": "armonly", "type": "system", "versions": [
+    { "version": "1.0.0", "url": "https://example.org/armonly-1.0.0.sapp", "sha256": "$S", "arch": "armv5" } ] },
+  { "id": "armonly-ui", "type": "webapp", "versions": [
+    { "version": "1.0.0", "url": "https://example.org/armonly-ui-1.0.0.sapp", "sha256": "$S", "requires": [ "armonly" ] } ] },
   { "id": "notes", "type": "webapp", "versions": [
     { "version": "2.0.0", "url": "https://example.org/notes-2.0.0.sapp", "sha256": "$S" } ] } ] } ]
 EOF
 }
-versions() {	# root id -> versions offered
+versions() {	# root id [field] -> versions offered (or that field of each)
 	SHAREOS_ROOT=$1 "$UC" "$APPS" cached | python3 -c "
 import json, sys
 a = [x for x in json.load(sys.stdin)['apps'] if x['id'] == sys.argv[1]]
-print(','.join(v['version'] for v in a[0]['versions']) if a else '-')" "$2"
+print(','.join(str(v.get(sys.argv[2])) for v in a[0]['versions']) if a else '-')" "$2" "${3:-version}"
 }
 
 K=$T/kirkwood; box "$K" 1 1 40
 O=$T/octeon; box "$O" 2 2 8
-[ "$(versions "$K" htop)" = 3.4.0,3.3.0 ] && ok "Kirkwood: its system app and the versions without arch" || bad "Kirkwood htop: $(versions "$K" htop)"
-[ "$(versions "$O" htop)" = 3.4.1 ] && ok "OCTEON: only the version for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
+[ "$(versions "$K" htop)" = 3.4.1,3.4.0,3.3.0 ] && ok "Kirkwood: its system app and the versions without arch" || bad "Kirkwood htop: $(versions "$K" htop)"
+[ "$(versions "$K" htop url)" = https://example.org/htop-3.4.1.sapp,https://example.org/htop-3.4.0.sapp,https://example.org/htop-3.3.0.sapp ] \
+	&& ok "Kirkwood: the package in url, never one of packages" || bad "Kirkwood htop url: $(versions "$K" htop url)"
+[ "$(versions "$O" htop)" = 3.4.2,3.4.1 ] && ok "OCTEON: only the versions with a package for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
+[ "$(versions "$O" htop url)" = https://example.org/htop-3.4.2.mips64.sapp,https://example.org/htop-3.4.1.mips64.sapp ] && [ "$(versions "$O" htop arch)" = mips64,mips64 ] && [ "$(versions "$O" htop size)" = None,7 ] \
+	&& ok "OCTEON: url, sha256 and size of its package from packages" || bad "OCTEON htop url: $(versions "$O" htop url) $(versions "$O" htop arch) $(versions "$O" htop size)"
 [ "$(versions "$O" desktop)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON desktop: $(versions "$O" desktop)"
 [ "$(versions "$K" desktop)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood desktop: $(versions "$K" desktop)"
 [ "$(versions "$O" notes)" = 2.0.0 ] && ok "web apps: on every box" || bad "OCTEON notes: $(versions "$O" notes)"
+[ "$(versions "$K" armonly-ui)" = 1.0.0 ] && [ "$(versions "$O" armonly-ui)" = - ] \
+	&& ok "a web app whose system app is not there for the processor: not offered" || bad "armonly-ui: Kirkwood $(versions "$K" armonly-ui), OCTEON $(versions "$O" armonly-ui)"
 
 # packages: an uploaded system app with programs for the other processor
 pkg() {	# out id arch-in-app.json prog-class prog-data prog-machine
@@ -92,6 +129,18 @@ case "$r" in *"bin/tool-b is built for armv5, this box is mips64"*) ok "OCTEON: 
 pkg "$T/c.sapp" tool-c "" 2 2 8
 r=$(install "$K" "$T/c.sapp")
 case "$r" in *"is built for mips64, this box is armv5"*) ok "Kirkwood: a program for mips64 refused";; *) bad "Kirkwood mips64 package: $r";; esac
+
+# the DNS-1200-05: its flash only holds the settings (JFFS2 under /overlay)
+mkdir -p "$O/proc"; echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mounts"
+pkg "$T/d.sapp" tool-d mips64 2 2 8
+r=$(install "$O" "$T/d.sapp")
+case "$r" in *"need an apps drive on this box"*) ok "OCTEON without apps drive: a system app refused";; *) bad "OCTEON without drive: $r";; esac
+[ ! -e "$O/opt/shareos/sysapps/tool-d" ] && [ -z "$(ls -A "$O/www-apps")" ] && [ -z "$(ls -A "$O/tmp/shareos-apps" | grep -v '\.json$')" ] \
+	&& ok "refused: nothing in the flash, nothing left in RAM" || bad "OCTEON without drive left files: $(ls -A "$O/www-apps" "$O/tmp/shareos-apps")"
+printf "config global 'global'\n\toption apps 'vol1'\n" > "$O/etc/config/storage"; mkdir -p "$O/mnt/vol1/.shareos"
+r=$(install "$O" "$T/d.sapp")
+[ -L "$O/opt/shareos/sysapps/tool-d" ] && [ -d "$O/mnt/vol1/.shareos/sysapps/tool-d/bin" ] \
+	&& ok "OCTEON with apps drive: a small system app goes to the drive too" || bad "OCTEON with drive: $r $(ls -la "$O/opt/shareos/sysapps" 2>&1)"
 
 echo
 echo "$pass passed, $fail failed"
