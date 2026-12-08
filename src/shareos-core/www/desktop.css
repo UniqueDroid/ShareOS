@@ -95,6 +95,11 @@
 .dk-pop{position:absolute;top:64px;z-index:91000;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);user-select:text}
 .dk-start{left:12px;width:min(580px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;padding:16px}
 .dk-menu{right:60px;width:260px;padding:8px}
+.dk-ctx{top:auto;position:fixed;width:230px;padding:6px}
+.dk-ctx .dk-mi{padding:7px 10px}
+.dk-ctx .dk-mh{padding:4px 10px 8px}
+.dk-ctx .dk-mi img{width:16px;height:16px;flex:none;border-radius:4px}
+.dk-msep{height:1px;margin:5px 6px;background:var(--line)}
 .dk-q{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:14px}
 .dk-q svg{width:16px;height:16px;flex:none;color:var(--accent)}
 .dk-q input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:13px}

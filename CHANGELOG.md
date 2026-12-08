@@ -6,6 +6,7 @@ pre-releases for test devices only.
 
 ## 0.3.0-beta.22
 
+- **Desktop: a right-click menu of its own.** A right click on the desktop showed the browser's menu. The desktop now has its own: arrange icons, refresh, wallpaper, appearance, light/dark, task manager, terminal and control panel (a plain user: settings), classic view; on an icon: open. It opens at the pointer and stays inside the window; Escape or a click elsewhere closes it. In windows, fields and the bar the browser's menu stays (copy, paste, menus of the apps). `tests/ui-desktop.js`.
 - **DNS-1200-05: the bays on the display.** The column of five boxes on the display stayed empty under ShareOS. `shareos-board` now tells the microcontroller which bays hold a disk (HDDExist, new `dns1200-mcu disk <1-5> <0|1>`), at the start and when it changes. A disk behind `ata1` is in bay 1, measured on the box; `ata2`–`ata4` (the other SATA ports) are taken in order and still need a check with more disks. `ata5` is the CompactFlash slot, not a bay; the fifth bay hangs behind a port multiplier and stays empty until it is measured. `tests/test-boards.sh`, `tests/test-dns1200-mcu.sh`.
 
 ## 0.3.0-beta.21

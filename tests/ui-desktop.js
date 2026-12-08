@@ -3,7 +3,7 @@
 // drawn into them – no page in a frame; parts of an area as a bar, links open
 // the right window, several areas at once), web apps and the terminal as
 // windows, moving, snapping, resizing, maximising, minimising, control panel,
-// start menu search, wallpaper, theme, layout saved per account, switching
+// start menu search, wallpaper, theme, the right-click menu, layout saved per account, switching
 // views (the classic page is unchanged), plain users, module removed.
 //
 //   node tests/ui-desktop.js        (needs playwright and python3)
@@ -218,6 +218,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	await sleep(400);
 	check('theme: from the settings window to the desktop', !(await p.$eval('#app', (e) => e.classList.contains('light'))));
 	check('theme: settings window shows the new choice', await p.inputValue(win('system') + ' #opt-theme') === 'dark');
+
+	// right click: the desktop's own menu on the desktop and its icons, the browser's in windows
+	const rclick = (sel, x, y) => p.evaluate(([sel, x, y]) => {
+		const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
+		document.querySelector(sel).dispatchEvent(ev);
+		return ev.defaultPrevented;
+	}, [sel, x, y]);
+	check('right click on the desktop: own menu instead of the browser\'s', await rclick('#dk-icons', 700, 500) && await p.locator('#dk-ctx:not([hidden])').count() === 1);
+	const cm = await p.$$eval('#dk-ctx .dk-mi', (l) => l.map((b) => b.dataset.dk || 'open:' + b.dataset.open));
+	check('desktop menu: icons, wallpaper, look, tools, classic view', ['icons', 'refresh', 'wall', 'look', 'theme', 'open:task', 'open:term', 'open:panel', 'classic'].every((k) => cm.includes(k)), cm.join(','));
+	const cr = await rect('#dk-ctx');
+	check('desktop menu: at the pointer', Math.abs(cr.x - 700) < 2 && Math.abs(cr.y - 500) < 2, JSON.stringify(cr));
+	await shot('03b-context-menu');
+	await p.keyboard.press('Escape');
+	check('desktop menu: Escape closes it', await p.locator('#dk-ctx[hidden]').count() === 1);
+	check('desktop menu: near the corner it stays inside the window', await rclick('#dk-icons', 1435, 895) && (await rect('#dk-ctx')).x + (await rect('#dk-ctx')).w <= 1440 && (await rect('#dk-ctx')).y + (await rect('#dk-ctx')).h <= 900);
+	await p.keyboard.press('Escape');
+	check('right click in a window: the browser\'s menu', !(await rclick(win('system') + ' .dk-view', 600, 400)) && await p.locator('#dk-ctx[hidden]').count() === 1);
+	check('right click on an icon: its menu', await rclick('.dk-ico[data-open="logs"]', 60, 300) && await p.locator('#dk-ctx [data-open="logs"]').count() === 1);
+	await p.click('#dk-ctx [data-open="logs"]');
+	await p.waitForSelector(win('logs'));
+	check('icon menu: Open opens its window, the menu closes', await p.locator(win('logs')).count() === 1 && await p.locator('#dk-ctx[hidden]').count() === 1);
+	await p.click(win('logs') + ' [data-w=close]');
+	await rclick('#dk-icons', 700, 500);
+	await p.click('#dk-ctx [data-dk=icons]');
+	check('desktop menu: arrange icons puts them back in order, menu closed', await p.locator('#dk-ctx[hidden]').count() === 1 && (await rect('.dk-ico[data-open="files"]')).x < 20);
 
 	// web apps: a window of the desktop, not a browser window
 	await p.click('.dk-ico[data-open="app:webpad"]');
