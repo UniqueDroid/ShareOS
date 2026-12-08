@@ -271,7 +271,7 @@ function appActions(a, upd) {
 }
 
 // permissions an app can ask for (app.json "permissions")
-const PERM_TAG = { cron: 'Scheduled tasks', embed: 'Shown in ShareOS', files: 'Access to files', torrent: 'Own torrents (Transmission)', syncthing: 'Sync folders (Syncthing)', media: 'Convert media (FFmpeg)', vpn: 'VPN of the box (OpenVPN)', tailscale: 'Remote access (Tailscale)', autobrr: 'Download automation (autobrr)', zabbix: 'Monitoring (Zabbix agent)', sysinfo: 'Box values', netcheck: 'Network checks', docker: 'Docker hosts', tuya: 'Smart home (Tuya)', vault: 'Vault shares', module: 'Module · own tab', notify: 'Send notifications', status: 'Header indicator', internet: 'Uses the internet', system: 'System app · terminal' };
+const PERM_TAG = { cron: 'Scheduled tasks', embed: 'Shown in ShareOS', files: 'Access to files', torrent: 'Own torrents (Transmission)', syncthing: 'Sync folders (Syncthing)', media: 'Convert media (FFmpeg)', vpn: 'VPN of the box (OpenVPN)', tailscale: 'Remote access (Tailscale)', autobrr: 'Download automation (autobrr)', zabbix: 'Monitoring (Zabbix agent)', sysinfo: 'Box values', netcheck: 'Network checks', docker: 'Docker hosts', tuya: 'Smart home (Tuya)', camera: 'IP cameras', vault: 'Vault shares', module: 'Module · own tab', notify: 'Send notifications', status: 'Header indicator', internet: 'Uses the internet', system: 'System app · terminal' };
 // permissions plus "internet" (manifest field: the app loads data from the internet – not a restriction, shown for transparency)
 // and "system" for system apps (programs for the terminal)
 const appPerms = (x) => [...(x?.module ? ['module'] : x?.type === 'system' ? ['system'] : []), ...(x?.permissions || []), ...(x?.internet ? ['internet'] : [])];
@@ -290,6 +290,7 @@ const PERM_TXT = { module: 'Switches on an area of ShareOS with its own tab. The
 	netcheck: 'May check from the box whether devices and services on the network are reachable (ping, port, HTTP/HTTPS) – administrators only.',
 	docker: 'May manage the Docker hosts the administrator adds and there view, start, stop and restart containers and read their logs (Docker API) – administrators only.',
 	tuya: 'May find Tuya devices on the home network from the box, read their state and switch them (locally, without the cloud) – administrators only.',
+	camera: 'May set up the box\'s IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera\'s password goes in and never comes back.',
 	vault: 'May unlock the user\'s vault shares (after the user enters their password) and lock them; for admins it can also choose which shares are vaults.',
 	notify: 'May send messages through the box\'s notifications (web interface, e-mail, push) – at most 20 an hour, with the app\'s name in front; in the browser for administrators only.',
 	status: 'May show a short state at the top of the ShareOS interface (e.g. “connected”) – only to the user who opened the app; it disappears by itself after at most 10 minutes.',

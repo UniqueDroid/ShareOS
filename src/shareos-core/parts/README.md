@@ -78,6 +78,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |
 | `app-perms.uc` | permissions of apps: appsys, appnet, appvault, appnotify, appdocker, apptuya | 214 |
 | `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 418 |
+| `camera.uc` | shareos.appcamera (IP cameras, permission "camera") | 60 |
 | `backup.uc` | shareos.backup, recovery | 336 |
 | `notify.uc` | shareos.notify, status, widget | 110 |
 | `update.uc` | shareos.update | 140 |

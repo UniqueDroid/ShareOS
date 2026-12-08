@@ -24,8 +24,13 @@ CRT=$(uci -q get shareos.web.cert || echo /etc/ssl/shareos/server.crt)
 KEY=$(uci -q get shareos.web.key || echo /etc/ssl/shareos/server.key)
 
 die() { echo "shareos-cert: $*" >&2; exit 1; }
-# other users of the certificate: AdGuard Home (module "dnsfilter")
-others() { [ -x /usr/sbin/shareos-dnsfilter ] && [ -e /tmp/shareos-dnsfilter/pid ] && ( /usr/sbin/shareos-dnsfilter reload-cert >/dev/null 2>&1 & ); return 0; }
+# other users of the certificate: AdGuard Home (module "dnsfilter") and the
+# camera relay (a copy in /tmp/shareos-camera, taken at its start)
+others() {
+	[ -x /usr/sbin/shareos-dnsfilter ] && [ -e /tmp/shareos-dnsfilter/pid ] && ( /usr/sbin/shareos-dnsfilter reload-cert >/dev/null 2>&1 & )
+	[ -x /usr/sbin/shareos-camera ] && [ -e /tmp/shareos-camera/pid ] && ( /usr/sbin/shareos-camera restart >/dev/null 2>&1 & )
+	return 0
+}
 
 # mbedtls programs are installed with or without a prefix depending on the version
 prog() { for p in "mbedtls_$1" "$1"; do command -v "$p" >/dev/null && { echo "$p"; return; }; done; die "mbedtls program $1 missing"; }

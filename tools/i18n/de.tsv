@@ -2249,3 +2249,7 @@ E1818	ein Umzug läuft
 E1819	Diese Box ist noch nicht eingerichtet. Stecke einen USB-Stick ein oder ziehe ihn ab, oder halte die Reset-Taste, bis das Display „Reboot System“ zeigt; wähle dann ein Passwort für root.
 E1820	Warte auf einen USB-Stick oder die Reset-Taste …
 E1821	USB-Stick oder Reset-Taste erkannt – jetzt Passwort festlegen (2 Minuten Zeit).
+E1822	Kameras
+E1823	MediaMTX oder go2rtc, Live-Bild und Aufnahme
+E1824	IP-Kameras
+E1825	Darf die IP-Kameras der Box einrichten (Adressen, Konten, Aufnahme, wie lange Aufnahmen bleiben) und bekommt das Zuschauer-Konto für das Live-Bild – ein Dienst für die ganze Box, daher nur für Administratoren. Das Passwort einer Kamera geht hinein und kommt nie zurück.

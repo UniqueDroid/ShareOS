@@ -1804,7 +1804,11 @@
 		"a move is running": "hay un traslado en curso",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "Esta caja aún no está configurada. Conecta o retira una memoria USB, o mantén pulsado el botón de reset hasta que la pantalla muestre “Reboot System”; después elige una contraseña para root.",
 		"Waiting for a USB stick or the reset button …": "Esperando una memoria USB o el botón de reset …",
-		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "Memoria USB o botón de reset detectado: elige ahora una contraseña (tienes 2 minutos)."
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "Memoria USB o botón de reset detectado: elige ahora una contraseña (tienes 2 minutos).",
+		"Cameras": "Cámaras",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX o go2rtc, imagen en directo y grabación",
+		"IP cameras": "Cámaras IP",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Puede configurar las cámaras IP de la caja (direcciones, cuentas, grabación, cuánto tiempo se guardan las grabaciones) y obtener la cuenta de espectador para la imagen en directo: un servicio para toda la caja, por eso solo para administradores. La contraseña de una cámara entra y nunca vuelve a salir."
 	},
 	"patterns": [
 		[

@@ -13,7 +13,8 @@
 # every hour/6h/day/week at its time); every 10 minutes the checks of
 # shareos-notify; SMART self-tests (storage.global.smart_test); the power
 # schedule (shareos.power, shareos-power); SMART values for the Zabbix agent
-# (zabbix.main.disk_interval, shareos-zabbix collect); DynDNS (shareos.ddns,
+# (zabbix.main.disk_interval, shareos-zabbix collect); the size limit of
+# camera recordings (camera.main.keep_gb, shareos-camera prune); DynDNS (shareos.ddns,
 # every 5 minutes), the renewal of the web certificate (own CA or Let's
 # Encrypt, daily) and every minute the vault shares that ran out. Areas
 # switched off under System -> Appearance
@@ -84,6 +85,10 @@ entries() {
 			60) echo "7 * * * * /usr/sbin/shareos-zabbix collect >/dev/null 2>&1" ;;
 			*) echo "*/30 * * * * /usr/sbin/shareos-zabbix collect >/dev/null 2>&1" ;;
 		esac
+	fi
+	# cameras (shareos-camera): recordings over the size limit, every 10 minutes
+	if [ "$(uci -q get camera.main.enabled)" = 1 ] && [ "$(uci -q get camera.main.keep_gb)" -gt 0 ] 2>/dev/null; then
+		echo "*/10 * * * * /usr/sbin/shareos-camera prune >/dev/null 2>&1"
 	fi
 	# snapshots: every hour / 6 hours / day / week (Sunday) at the job's time
 	for j in $(uci -q show snapshots | sed -n "s/^snapshots\.\([^.=]*\)=job$/\1/p"); do

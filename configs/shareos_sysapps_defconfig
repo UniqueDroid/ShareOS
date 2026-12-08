@@ -60,6 +60,11 @@ BR2_PACKAGE_SHAREOS_ADGUARDHOME=y
 # scanners (driverless), p910nd (port 9100, raw) for older ones, see
 # package/shareos-ipp-usb
 BR2_PACKAGE_SHAREOS_IPP_USB=y
+# cameras (system apps "mediamtx" and "go2rtc", issue #226): relays for IP
+# cameras without transcoding, see package/shareos-mediamtx and
+# package/shareos-go2rtc; both packaged until one is chosen on the box
+BR2_PACKAGE_SHAREOS_MEDIAMTX=y
+BR2_PACKAGE_SHAREOS_GO2RTC=y
 BR2_PACKAGE_P910ND=y
 # UPS (system app "nut"): Network UPS Tools with the USB drivers of most
 # UPSs (usbhid-ups: APC, Eaton, CyberPower …; nutdrv_qx/blazer_usb: Megatec)

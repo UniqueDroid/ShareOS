@@ -1804,7 +1804,11 @@
 		"a move is running": "एक स्थानांतरण चल रहा है",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.": "यह बॉक्स अभी सेट अप नहीं है। एक USB स्टिक लगाएँ या निकालें, या रीसेट बटन तब तक दबाए रखें जब तक डिस्प्ले पर “Reboot System” न दिखे, फिर root के लिए पासवर्ड चुनें।",
 		"Waiting for a USB stick or the reset button …": "USB स्टिक या रीसेट बटन की प्रतीक्षा …",
-		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB स्टिक या रीसेट बटन मिल गया – अब पासवर्ड चुनें (आपके पास 2 मिनट हैं)।"
+		"USB stick or reset button detected – choose a password now (you have 2 minutes).": "USB स्टिक या रीसेट बटन मिल गया – अब पासवर्ड चुनें (आपके पास 2 मिनट हैं)।",
+		"Cameras": "कैमरे",
+		"MediaMTX or go2rtc, live view and recording": "MediaMTX या go2rtc, लाइव दृश्य और रिकॉर्डिंग",
+		"IP cameras": "IP कैमरे",
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "बॉक्स के IP कैमरे सेट कर सकता है (पते, खाते, रिकॉर्डिंग, रिकॉर्डिंग कितने समय तक रहें) और लाइव दृश्य के लिए दर्शक खाता पा सकता है – पूरे बॉक्स के लिए एक सेवा, इसलिए केवल व्यवस्थापकों के लिए। कैमरे का पासवर्ड अंदर जाता है और कभी वापस नहीं आता।"
 	},
 	"patterns": [
 		[
