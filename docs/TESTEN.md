@@ -531,6 +531,14 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz5. Cloud auf dem DNS-1200-05 (0.3.0-beta.21)
+
+Braucht den DNS-1200-05 mit Apps-Laufwerk und Internet.
+
+1. Über SSH: `zcat /proc/config.gz | grep MIPS32_O32` → `CONFIG_MIPS32_O32=y`.
+2. Apps → Store → System-Apps → **Cloud** installieren, dann in *Cloud* rclone installieren. Über SSH: `rclone version | head -1` → `rclone v1.75.2`; `head -c 6 $(readlink -f /usr/bin/rclone) | od -An -tx1` → `7f 45 4c 46 01 02` (32-Bit-MIPS-Programm).
+3. Ein Cloud-Ziel einrichten und eine Testdatei hin und zurück kopieren; sie kommt unverändert an (`sha256sum` vorher und nachher).
+
 ## 14zz3. Kernel 6.18.66, buildroot 2026.08.2, Uploads (0.3.0-beta.20)
 
 1. Über SSH: `uname -r` → `6.18.66`; `curl --version | head -1` → `curl 8.23.0`; `rsync --version | head -1` → `3.5.2`.

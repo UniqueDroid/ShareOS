@@ -172,5 +172,8 @@ grep -q 'install -d -m 0700 "$1/etc/dropbear"' "$TOP/board/dlink/octeon/post-bui
 # directories, or mkdir over a whiteout (S50dropbear: /etc/dropbear) fails
 grep -q '^CONFIG_JFFS2_FS_XATTR=y' "$TOP/board/dlink/octeon/linux.fragment" && ok "JFFS2 with xattrs for the overlay" || bad "CONFIG_JFFS2_FS_XATTR missing"
 
+# rclone (Cloud) for the OCTEON boxes is rclone's 32-bit linux-mips build
+grep -q '^CONFIG_MIPS32_O32=y' "$TOP/board/dlink/octeon/linux.fragment" && ok "kernel runs 32-bit programs (rclone linux-mips)" || bad "CONFIG_MIPS32_O32 missing"
+
 echo
 [ $fails = 0 ] && echo "test-octeon-init: all ok" || { echo "test-octeon-init: $fails failed"; exit 1; }
