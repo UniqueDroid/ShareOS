@@ -353,6 +353,7 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 | – | **System apps for the DNS-1200-05**: a second build with the OCTEON toolchain (`.mips64.sapp`), AdGuard Home from AdGuard's own MIPS64 build, Go programs without floating-point instructions. autobrr and Syncthing stay out (their SQLite has no MIPS64 big endian), the printer too (cgo). A new CI step starts every program once in the emulator (#242). |
 | – | Reviews: older boxes would have seen the MIPS64 packages as a second copy of each version – the catalog keeps them under `packages`, which only new boxes read (#242, ShareOS-Apps #72). Cameras: go2rtc's stream API closed for the viewer account, recordings only into a folder the box creates (#239). |
 | – | The DNS-1200-05's flash holds only 10 MiB of settings: system apps and web apps go to the apps drive there (#242, #245). *Cloud* takes rclone's 32-bit MIPS build, the kernel runs 32-bit programs (#244). |
+| evening | **Release `v0.3.0-beta.21`.** GitHub's rate limit kept 9 of ~150 files from the release (among them the DNS-320L's update); they were attached by hand from the same build, and the release job now uploads one file after the other (#248). On the DNS-1200-05, flashed through D-Link's web interface into the same bank: *Cloud* and system apps such as nano installed and running. |
 
 ## Notable problems solved
 
