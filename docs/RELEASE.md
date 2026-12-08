@@ -19,6 +19,10 @@
    75 minutes); the job `release` then signs the `.sysupgrade.tar` and `.bin`
    files and attaches them with their `.sig` and checksums. Boxes see the
    release on their next check (every 6 hours) or with *Check now*.
+   The job `release` runs only when every other job passed (static analysis,
+   backend tests, both firmware builds with their tests). If one fails, the
+   release stays without images: fix the cause, or *Re-run failed jobs* once
+   if it was not the release's fault – then `release` runs.
 
 ## Signing
 

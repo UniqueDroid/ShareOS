@@ -30,7 +30,6 @@ function renderLogin(msg = '') {
 		<form class="panel" id="login-form" autocomplete="on">
 			${brand(true)}
 			<p class="prompt">Administration – please log in.</p>
-			<p class="prompt"><b>user@shareos</b>:~$ login<span class="cursor"></span></p>
 			<label class="f"><span>USER</span><input name="user" type="text" value="${S.user}" autocomplete="username" required></label>
 			<label class="f"><span>PASSWORD</span><input name="pass" type="password" autocomplete="current-password" required autofocus></label>
 			<label class="chk"><input name="keep" type="checkbox">Stay logged in (7 days)</label>
