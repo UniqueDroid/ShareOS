@@ -30,6 +30,8 @@ stop() {
 	rm -f $PID
 	# the supervisor stops its uhttpd on TERM; one still running is ended here
 	sleep 1; pgrep -f 'uhttpd .*-h /www-apps' >/dev/null && pkill -f 'uhttpd .*-h /www-apps'
+	# DNS-1200-05: the apps drive mounted over /www-apps (shareos-apps), again at start
+	grep -q ' /www-apps ' /proc/mounts && umount /www-apps
 	return 0
 }
 

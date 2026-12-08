@@ -160,6 +160,9 @@ mount_volume() {
 			|| { log "volume $n: mount failed"; return 1; }
 	fi
 	log "volume $n mounted ($dev)"
+	# DNS-1200-05: its web apps over /www-apps (nothing elsewhere)
+	[ "$(uci -q get storage.global.apps)" = "$n" ] && [ -x /usr/sbin/shareos-apps ] && /usr/sbin/shareos-apps webapps-mount >/dev/null 2>&1
+	return 0
 }
 
 # umount_volume <name> [lazy]. A volume that is still in use is not unmounted
@@ -167,6 +170,8 @@ mount_volume() {
 umount_volume() {
 	is_mounted /mnt/$1 || return 0
 	sync
+	# DNS-1200-05: the web apps of the apps drive, mounted over /www-apps
+	[ "$(uci -q get storage.global.apps)" = "$1" ] && grep -q ' /www-apps ' /proc/mounts && { umount /www-apps 2>/dev/null || umount -l /www-apps; }
 	if ! umount /mnt/$1 2>/dev/null; then
 		[ "$2" = lazy ] || return 1
 		umount -l /mnt/$1 || return 1

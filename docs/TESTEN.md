@@ -536,7 +536,8 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 1. Ohne Apps-Laufwerk: Apps → Store → System-Apps → **htop** installieren → abgelehnt (`… need an apps drive on this box …`); `df -k /overlay` zeigt denselben freien Platz wie vorher.
 2. Apps-Laufwerk einrichten (Storage), **htop** und **Tailscale** installieren: `ls -l /opt/shareos/sysapps/` zeigt beide als Links nach `/mnt/<Volume>/.shareos/sysapps/…`; `htop` läuft über SSH; Tailscale meldet sich an.
 3. Der Store zeigt weder *autobrr*, *Syncthing* noch *Printer*, auch nicht die Web-Apps *autobrr* und *Syncthing*, die sie brauchen.
-4. Auf einem DNS-320L hat sich nichts geändert: kleine System-Apps (z. B. htop) liegen als Ordner in `/opt/shareos/sysapps/`.
+4. Web-Apps: Ohne Apps-Laufwerk wird auch ihre Installation (z. B. Webpad) abgelehnt. Mit Apps-Laufwerk: `grep www-apps /proc/mounts` zeigt `/www-apps`; `ls /mnt/<Volume>/.shareos/www-apps/` enthält die Web-Apps (auch die vorher installierten, aus dem Flash verschoben); die App öffnet sich. Nach einem Neustart ebenso.
+5. Auf einem DNS-320L hat sich nichts geändert: kleine System-Apps (z. B. htop) liegen als Ordner in `/opt/shareos/sysapps/`, Web-Apps in `/www-apps` (`grep www-apps /proc/mounts` → nichts).
 
 ## 14zz5. Cloud auf dem DNS-1200-05 (0.3.0-beta.21)
 

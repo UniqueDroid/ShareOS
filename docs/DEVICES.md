@@ -418,8 +418,9 @@ second LAN port.
 (`<id>-<version>.mips64.sapp`); not there yet are *Printer* (needs cgo),
 *autobrr* and *Syncthing* (their SQLite has no MIPS64 big endian) – the store
 does not offer them, nor web apps that need them. They always go to the apps
-drive: the flash holds only the settings (`cfg2`, 10 MiB). Without an apps
-drive the box refuses a system app.
+drive, and so do the web apps (`.shareos/www-apps`, mounted over `/www-apps`):
+the flash holds only the settings (`cfg2`, 10 MiB). Without an apps drive the
+box refuses to install apps.
 
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
 environment has never been saved), the firmware of the microcontroller is never
