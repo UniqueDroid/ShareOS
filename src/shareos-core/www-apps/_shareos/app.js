@@ -180,7 +180,7 @@
  * ShareOS.camera              the box's IP cameras (system app "mediamtx" or
  *                             "go2rtc", only one runs), for apps with the
  *                             permissions "files" and "camera" – admin
- *                             accounts only (ShareOS 0.3.0-beta.20+, null
+ *                             accounts only (ShareOS 0.3.0-beta.21+, null
  *                             otherwise). The box relays the cameras' RTSP
  *                             streams without converting them:
  *   .status()                      {installed {mediamtx, go2rtc}, backend,
@@ -188,7 +188,8 @@
  *                                  folder, folder_ok, keep_days, keep_gb, tls,
  *                                  ports, max, cameras [{id, name, url, sub_url,
  *                                  user, password (true/false – never sent
- *                                  back), record, ready, viewers}]}
+ *                                  back), record, ready, viewers}]} – ready and
+ *                                  viewers null with go2rtc (it does not tell)
  *   .set({enabled, backend, folder, keep_days, keep_gb})   backend "auto",
  *                                  "mediamtx" or "go2rtc"; folder: recordings,
  *                                  /mnt/<volume>/… inside a share (MediaMTX

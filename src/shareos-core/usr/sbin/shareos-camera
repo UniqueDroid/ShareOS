@@ -37,7 +37,7 @@
 //
 //   SHAREOS_ROOT=<dir>  fake root (tests); SHAREOS_CAMERA_PATH: PATH for the tools
 //
-import { readfile, writefile, unlink, stat, popen, chmod, lsdir } from 'fs';
+import { readfile, writefile, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
 import { cursor } from 'uci';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
@@ -60,7 +60,7 @@ const BACKENDS = {
 		probe: 'http://127.0.0.1:9997/v3/paths/list',
 		ports: { rtsp: 8554, hls: 8888, webrtc: 8889, webrtc_udp: 8189, playback: 9996 } },
 	go2rtc: { bin: ROOT + '/opt/shareos/bin/go2rtc', mem: '32MiB', record: false,
-		probe: 'http://127.0.0.1:1984/api/streams',
+		probe: 'http://127.0.0.1:1984/api',
 		ports: { rtsp: 8554, web: 1984, web_tls: 1985, webrtc: 8555 } }
 };
 
@@ -122,10 +122,26 @@ function cameras() {
 	return l;
 }
 function mounted(vol) { return index(readfile(ROOT + '/proc/mounts') ?? '', ' /mnt/' + vol + ' ') >= 0; }
-// the recordings folder, when it is set and its volume is there
+// no symbolic link on the way to the recordings folder: a user of the share
+// could point one at a folder of the system, which root would then hand over
+const MARK = '.shareos-camera';
+function folder_real(f) {
+	let p = ROOT;
+	for (let part in split(substr(f, 1), '/')) {
+		p += '/' + part;
+		let s = lstat(p);
+		if (!s) return true;			// the rest is created by start()
+		if (s.type != 'directory') return false;
+	}
+	return true;
+}
+// the recordings folder, when it is set, its volume is there and it is (or
+// will be) the camera service's own: created by this program, which marks it
+// – an existing folder of a share is never taken over
 function folder_ok(f) {
 	let m = match(f ?? '', VOL_RE);
-	return !!(m && match(f, FOLDER_RE) && mounted(m[1]));
+	if (!(m && match(f, FOLDER_RE) && mounted(m[1]) && folder_real(f))) return false;
+	return !stat(ROOT + f) || !!stat(ROOT + f + '/' + MARK);
 }
 
 function private_dir() { sh('umask 077; mkdir -p ' + shq(DIR)); chmod(DIR, 0700); }
@@ -226,8 +242,11 @@ function go2rtc_conf(c, cams, pw, tls) {
 			listen: tls ? '127.0.0.1:1984' : ':1984',
 			username: 'viewer', password: pw, local_auth: false, origin: '*',
 			tls_listen: tls ? ':1985' : '', tls_cert: tls ? RUN + '/tls.crt' : '', tls_key: tls ? RUN + '/tls.key' : '',
-			// no web interface, no config editor, no restart or exit
-			allow_paths: [ '/api', '/api/ws', '/api/webrtc', '/api/streams', '/api/frame.jpeg', '/api/frame.mp4',
+			// no web interface, no config editor, no restart or exit – and no
+			// /api/streams: besides the list it adds, changes and deletes streams
+			// and pushes one to any address (PUT, PATCH, DELETE, POST ?dst=) for
+			// everyone with the viewer password
+			allow_paths: [ '/api', '/api/ws', '/api/webrtc', '/api/frame.jpeg', '/api/frame.mp4',
 				'/api/stream.mp4', '/api/stream.m3u8', '/api/hls/playlist.m3u8', '/api/hls/init.mp4',
 				'/api/hls/segment.m4s', '/api/hls/segment.ts' ]
 		},
@@ -273,8 +292,10 @@ function start() {
 		sh(sprintf('umask 077; cp %s %s/tls.key && cp %s %s/tls.crt && chown %s %s/tls.key %s/tls.crt',
 			shq(tls.key), shq(RUN), shq(tls.crt), shq(RUN), USER, shq(RUN), shq(RUN)));
 	}
-	if (folder_ok(c.folder))
-		sh(sprintf('mkdir -p %s && chown %s:%s %s && chmod 755 %s', shq(ROOT + c.folder), USER, USER, shq(ROOT + c.folder), shq(ROOT + c.folder)));
+	if (folder_ok(c.folder) && !stat(ROOT + c.folder)) {
+		let f = shq(ROOT + c.folder);
+		sh(sprintf('mkdir -p %s && : > %s/%s && chown -h %s:%s %s && chmod 755 %s', f, f, MARK, USER, USER, f, f));
+	}
 	let pw = viewer_pw();
 	let o = b == 'mediamtx' ? mediamtx_conf(c, cams, pw, !!tls) : go2rtc_conf(c, cams, pw, !!tls);
 	// JSON is YAML: both programs read it as their configuration
@@ -296,32 +317,23 @@ function start() {
 	return b;
 }
 
-// is the camera's stream there (MediaMTX: path available; go2rtc: a connected producer)
+// is the camera's stream there (MediaMTX: path available). go2rtc tells it only
+// through /api/streams, which is not opened (see go2rtc_conf): unknown (null)
 function live() {
 	let b = backend(), r = {};
-	if (!b || !pid()) return r;
+	if (b != 'mediamtx' || !pid()) return r;
 	let a = curl(BACKENDS[b].probe), j = jparse(a.body);
 	if (a.status != 200 || type(j) != 'object') return r;
-	if (b == 'mediamtx') {
-		for (let p in (type(j.items) == 'array' ? j.items : []))
-			if (type(p) == 'object') r[p.name] = { ready: !!(p.available ?? p.ready), readers: p.readerCount ?? length(p.readers ?? []) };
-	} else {
-		// a producer is listed with its address from the start; connected, it
-		// has a remote address and media
-		for (let n in keys(j)) {
-			let ready = false;
-			for (let p in (j[n]?.producers ?? [])) if (p?.remote_addr || length(p?.medias ?? [])) ready = true;
-			r[n] = { ready, readers: length(j[n]?.consumers ?? []) };
-		}
-	}
+	for (let p in (type(j.items) == 'array' ? j.items : []))
+		if (type(p) == 'object') r[p.name] = { ready: !!(p.available ?? p.ready), readers: p.readerCount ?? length(p.readers ?? []) };
 	return r;
 }
 
 function status() {
 	let c = conf(), b = backend(c), lv = live(), cams = cameras();
 	for (let cam in cams) {
-		cam.ready = lv[cam.id]?.ready ?? false;
-		cam.viewers = lv[cam.id]?.readers ?? 0;
+		cam.ready = b == 'go2rtc' ? null : lv[cam.id]?.ready ?? false;
+		cam.viewers = b == 'go2rtc' ? null : lv[cam.id]?.readers ?? 0;
 	}
 	return { installed: { mediamtx: installed('mediamtx'), go2rtc: installed('go2rtc') },
 		backend: b, chosen: c.backend || null, enabled: c.enabled, running: !!pid(),
@@ -346,6 +358,8 @@ function cmd_set() {
 	if (a.folder != null && a.folder !== '') {
 		if (!text_ok(a.folder, 200) || !match(a.folder, FOLDER_RE)) die('the folder must be inside a share (/mnt/<volume>/…)');
 		if (!mounted(match(a.folder, VOL_RE)[1])) die('the volume of this folder is not mounted');
+		if (!folder_real(a.folder)) die('the folder must not be a link or lie behind one');
+		if (!folder_ok(a.folder)) die('choose a new folder for the recordings – the box creates it for the camera service');
 	}
 	if (a.keep_days != null && !(type(a.keep_days) == 'int' && a.keep_days >= 1 && a.keep_days <= 365)) die('keep_days: 1 … 365');
 	if (a.keep_gb != null && !(type(a.keep_gb) == 'int' && a.keep_gb >= 0 && a.keep_gb <= 100000)) die('keep_gb: 0 … 100000');
