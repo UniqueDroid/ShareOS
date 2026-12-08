@@ -228,6 +228,10 @@ jobs:
 
       # DNS-1200-05: the kernel as ELF file and uImage, the system and app1
       # image for a test from the console (U-Boot) – never released
+      - name: Kernel runs 32-bit programs (rclone linux-mips for Cloud)
+        if: matrix.board == 'octeon'
+        run: grep -H '^CONFIG_MIPS32_O32=y' output/octeon/build/linux-*/.config
+
       - name: Collect console test files
         if: matrix.board == 'octeon'
         run: |

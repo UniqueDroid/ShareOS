@@ -539,6 +539,14 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 4. Web-Apps: Ohne Apps-Laufwerk wird auch ihre Installation (z. B. Webpad) abgelehnt. Mit Apps-Laufwerk: `grep www-apps /proc/mounts` zeigt `/www-apps`; `ls /mnt/<Volume>/.shareos/www-apps/` enthält die Web-Apps (auch die vorher installierten, aus dem Flash verschoben); die App öffnet sich. Nach einem Neustart ebenso.
 5. Auf einem DNS-320L hat sich nichts geändert: kleine System-Apps (z. B. htop) liegen als Ordner in `/opt/shareos/sysapps/`, Web-Apps in `/www-apps` (`grep www-apps /proc/mounts` → nichts).
 
+## 14zz5. Cloud auf dem DNS-1200-05 (0.3.0-beta.21)
+
+Braucht den DNS-1200-05 mit Apps-Laufwerk und Internet.
+
+1. Über SSH: `zcat /proc/config.gz | grep MIPS32_O32` → `CONFIG_MIPS32_O32=y`.
+2. Apps → Store → System-Apps → **Cloud** installieren, dann in *Cloud* rclone installieren. Über SSH: `rclone version | head -1` → `rclone v1.75.2`; `head -c 6 $(readlink -f /usr/bin/rclone) | od -An -tx1` → `7f 45 4c 46 01 02` (32-Bit-MIPS-Programm).
+3. Ein Cloud-Ziel einrichten und eine Testdatei hin und zurück kopieren; sie kommt unverändert an (`sha256sum` vorher und nachher).
+
 ## 14zz4. IP-Kameras: MediaMTX und go2rtc (0.3.0-beta.21, #226)
 
 Braucht ein Apps-Laufwerk, eine Freigabe für die Aufnahmen (z. B. `Cameras`) und eine IP-Kamera mit RTSP (Tapo: ein Konto unter *Erweiterte Einstellungen → Kamerakonto* in der Tapo-App; Streams `stream1` HD, `stream2` SD). Eine Web-App gibt es noch nicht: Die Schritte nutzen `shareos-camera` über SSH. Ziel ist, beide Programme auf der Box mit 256 MB zu messen, bevor eines gewählt wird.
