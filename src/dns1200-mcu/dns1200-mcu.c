@@ -30,6 +30,8 @@
  *   dns1200-mcu name <text>         host name on the display
  *   dns1200-mcu ip <1|2> <a.b.c.d>  IP address of LAN port 1 or 2 on the display
  *   dns1200-mcu ip <1|2> none       the port has no address
+ *   dns1200-mcu disk <1-5> <0|1>    bay 1 (top) … 5 on the display: empty or
+ *                                   with a disk (HDDExist; shareos-board)
  *   dns1200-mcu fan <off|half|full> fan speed (shareos-board regulates it)
  *   dns1200-mcu listen [seconds]    print what the microcontroller sends
  *   dns1200-mcu watch               print button events, one per line, until
@@ -352,6 +354,17 @@ static int cmd_ip(int fd, const char *port, const char *ip)
 	return send_frame(fd, f, sizeof(f), NULL, NULL) < 0;
 }
 
+static int cmd_disk(int fd, const char *bay, const char *on)
+{
+	/* HDDExist: FA 04 03 <bay 0-4> 01 <0|1> FB */
+	if (strlen(bay) != 1 || bay[0] < '1' || bay[0] > '5' ||
+	    (strcmp(on, "0") && strcmp(on, "1"))) {
+		fprintf(stderr, "disk: bay 1-5, 0 or 1\n");
+		return 1;
+	}
+	return simple(fd, 0x04, 0x03, bay[0] - '1', 0x01, on[0] - '0', NULL, NULL) < 0;
+}
+
 static int cmd_fan(int fd, const char *speed)
 {
 	unsigned char p;
@@ -453,7 +466,8 @@ static void usage(void)
 {
 	fprintf(stderr,
 		"usage: dns1200-mcu [-v] ready | version | time | name <text> | ip <1|2> <a.b.c.d|none>\n"
-		"                        | fan <off|half|full> | listen [seconds] | watch | off | restart\n");
+		"                        | disk <1-5> <0|1> | fan <off|half|full> | listen [seconds] | watch\n"
+		"                        | off | restart\n");
 	exit(2);
 }
 
@@ -496,6 +510,8 @@ int main(int argc, char **argv)
 		rc = cmd_name(fd, argv[2]);
 	else if (!strcmp(argv[1], "ip") && argc == 4)
 		rc = cmd_ip(fd, argv[2], argv[3]);
+	else if (!strcmp(argv[1], "disk") && argc == 4)
+		rc = cmd_disk(fd, argv[2], argv[3]);
 	else if (!strcmp(argv[1], "fan") && argc == 3)
 		rc = cmd_fan(fd, argv[2]);
 	else if (!strcmp(argv[1], "off") && argc == 2)
