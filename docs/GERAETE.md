@@ -438,7 +438,7 @@ Updates kamen mit 0.3.0-beta.20.
 (`<id>-<version>.mips64.sapp`); noch nicht da sind *Printer* (braucht cgo),
 *autobrr* und *Syncthing* (ihr SQLite gibt es nicht für MIPS64 Big Endian) –
 der Store bietet sie nicht an, auch keine Web-Apps, die sie brauchen. Sie
-kommen immer aufs Apps-Laufwerk, ab 0.3.0-beta.22 auch die Web-Apps
+kommen immer aufs Apps-Laufwerk, auch die Web-Apps
 (`.shareos/www-apps`, über `/www-apps` eingehängt): Im Flash liegen nur die
 Einstellungen (`cfg2`, 10 MiB). Ohne Apps-Laufwerk lehnt die Box ihre
 Installation ab. Auf einer rev A1 geprüft: *Cloud* und System-Apps wie nano

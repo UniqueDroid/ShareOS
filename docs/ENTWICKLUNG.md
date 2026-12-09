@@ -356,6 +356,14 @@ Die Chronik umfasst den ersten Monat, vom Start am Freitag, 16.10., bis zum 16.1
 | – | Im Flash der DNS-1200-05 sind nur 10 MiB für Einstellungen: System-Apps und Web-Apps kommen dort aufs Apps-Laufwerk (#242, #245). *Cloud* nimmt rclones 32-Bit-MIPS-Build, der Kernel führt 32-Bit-Programme aus (#244). |
 | abends | **Release `v0.3.0-beta.21`.** GitHubs Anfragelimit ließ 9 von rund 150 Dateien nicht ans Release (darunter das Update des DNS-320L); sie wurden aus demselben Build von Hand angehängt, und der Release-Job lädt jetzt eine Datei nach der anderen hoch (#248). Auf der DNS-1200-05, über D-Links Weboberfläche in dieselbe Bank geflasht: *Cloud* und System-Apps wie nano installiert und laufen. |
 
+### Mittwoch, 09.12.2026
+
+| Zeit | Was passiert ist |
+|---|---|
+| – | **Desktop:** Ein Rechtsklick auf den Desktop oder ein Symbol öffnet ein eigenes Menü statt dem des Browsers – Symbole anordnen, Hintergrund, Darstellung, Werkzeuge, klassische Ansicht; Pfeiltasten, Rückfrage vor dem Anordnen (#249, #251). |
+| – | **DNS-1200-05:** die Schächte auf dem Display – `ata1`–`ata4` sind die SATA-Anschlüsse, `ata5` ist der CompactFlash-Steckplatz (aus dem Startprotokoll), der fünfte Schacht hängt hinter einem Port-Multiplier und bleibt vorerst leer (#247). Geräteseite auf den neuen Stand gebracht (#251). |
+| – | Release-Job: eine Datei nach der anderen, damit GitHubs Anfragelimit keine Dateien mehr vom Release fernhalten kann (#248). |
+
 ## Bemerkenswerte Problemlösungen
 
 - **3-MB-Grenze des Bootloaders:** Der Kernel ist von 4,2 auf 2,4 MB geschrumpft, Treiber wurden in Module ausgelagert. Das Start-System umfasst nur 0,9 MB.
