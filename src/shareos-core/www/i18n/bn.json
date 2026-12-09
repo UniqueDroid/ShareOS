@@ -1810,7 +1810,9 @@
 		"IP cameras": "IP ক্যামেরা",
 		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "বক্সের IP ক্যামেরা সেট আপ করতে পারে (ঠিকানা, অ্যাকাউন্ট, রেকর্ডিং, রেকর্ডিং কতদিন থাকবে) এবং লাইভ ছবির জন্য দর্শক অ্যাকাউন্ট পেতে পারে – পুরো বক্সের জন্য একটি পরিষেবা, তাই শুধু প্রশাসকদের জন্য। ক্যামেরার পাসওয়ার্ড ভিতরে যায় এবং কখনো ফেরত আসে না।",
 		"Arrange icons": "আইকন সাজান",
-		"Desktop menu": "ডেস্কটপ মেনু"
+		"Desktop menu": "ডেস্কটপ মেনু",
+		"Arrange the icons?": "আইকন সাজাবেন?",
+		"The icons go back to their default places; windows stay where they are.": "আইকনগুলো তাদের ডিফল্ট জায়গায় ফিরে যাবে; উইন্ডোগুলো যেখানে আছে সেখানেই থাকবে।"
 	},
 	"patterns": [
 		[

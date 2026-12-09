@@ -2271,3 +2271,5 @@ E1824	Cámaras IP
 E1825	Puede configurar las cámaras IP de la caja (direcciones, cuentas, grabación, cuánto tiempo se guardan las grabaciones) y obtener la cuenta de espectador para la imagen en directo: un servicio para toda la caja, por eso solo para administradores. La contraseña de una cámara entra y nunca vuelve a salir.
 E1826	Organizar iconos
 E1827	Menú del escritorio
+E1828	¿Organizar los iconos?
+E1829	Los iconos vuelven a su lugar predeterminado; las ventanas se quedan donde están.

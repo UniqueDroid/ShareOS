@@ -427,18 +427,22 @@ hängt `shareos-mac-dlink` diese Partition nur lesend ein, liest diese zwei
 Dateien – sonst nichts – und setzt die Adressen, bevor das Netzwerk startet;
 ohne die zweite Datei bekommt der zweite Port die nächste Adresse.
 
-**Noch nicht da:** Volumes und Fehler auf dem Display, die Uhr als Dienst,
-Ausschalten, LEDs und Plattenstrom (D-Links eigener GPIO-Treiber), Schreiben
-in den Flash und alles, was das braucht (Einstellungen, die einen Neustart
-überleben, Updates), der zweite LAN-Port.
+**Noch nicht da:** Volumes und Fehler auf dem Display, der fünfte Schacht auf
+dem Display (0.3.0-beta.22 zeigt die Schächte 1–4), die Uhr als Dienst, LEDs
+und Plattenstrom (D-Links eigener GPIO-Treiber), der zweite LAN-Port (das
+Display zeigt seine Adresse, ShareOS richtet ihn noch nicht ein). Ausschalten,
+Schreiben in den Flash, Einstellungen, die einen Neustart überleben, und
+Updates kamen mit 0.3.0-beta.20.
 
 **System-Apps** (0.3.0-beta.21): Das Release enthält sie für MIPS64 gebaut
 (`<id>-<version>.mips64.sapp`); noch nicht da sind *Printer* (braucht cgo),
 *autobrr* und *Syncthing* (ihr SQLite gibt es nicht für MIPS64 Big Endian) –
 der Store bietet sie nicht an, auch keine Web-Apps, die sie brauchen. Sie
-kommen immer aufs Apps-Laufwerk, die Web-Apps auch (`.shareos/www-apps`, über
-`/www-apps` eingehängt): Im Flash liegen nur die Einstellungen (`cfg2`,
-10 MiB). Ohne Apps-Laufwerk lehnt die Box die Installation von Apps ab.
+kommen immer aufs Apps-Laufwerk, ab 0.3.0-beta.22 auch die Web-Apps
+(`.shareos/www-apps`, über `/www-apps` eingehängt): Im Flash liegen nur die
+Einstellungen (`cfg2`, 10 MiB). Ohne Apps-Laufwerk lehnt die Box ihre
+Installation ab. Auf einer rev A1 geprüft: *Cloud* und System-Apps wie nano
+installiert und laufen.
 
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu

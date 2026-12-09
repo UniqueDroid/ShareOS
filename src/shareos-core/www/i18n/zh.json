@@ -1810,7 +1810,9 @@
 		"IP cameras": "IP 摄像头",
 		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "可以设置本设备的 IP 摄像头（地址、账户、录像、录像保留时长）并获取观看实时画面的观看者账户——整台设备共用一个服务，因此仅限管理员。摄像头的密码只进不出。",
 		"Arrange icons": "排列图标",
-		"Desktop menu": "桌面菜单"
+		"Desktop menu": "桌面菜单",
+		"Arrange the icons?": "排列图标？",
+		"The icons go back to their default places; windows stay where they are.": "图标将回到默认位置；窗口保持原位。"
 	},
 	"patterns": [
 		[
