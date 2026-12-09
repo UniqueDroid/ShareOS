@@ -355,6 +355,14 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 | – | The DNS-1200-05's flash holds only 10 MiB of settings: system apps and web apps go to the apps drive there (#242, #245). *Cloud* takes rclone's 32-bit MIPS build, the kernel runs 32-bit programs (#244). |
 | evening | **Release `v0.3.0-beta.21`.** GitHub's rate limit kept 9 of ~150 files from the release (among them the DNS-320L's update); they were attached by hand from the same build, and the release job now uploads one file after the other (#248). On the DNS-1200-05, flashed through D-Link's web interface into the same bank: *Cloud* and system apps such as nano installed and running. |
 
+### Wednesday, 09.12.2026
+
+| Time | What happened |
+|---|---|
+| – | **Desktop:** a right click on the desktop or an icon opens a menu of its own instead of the browser's – arrange icons, wallpaper, appearance, tools, classic view; arrow keys, a question before arranging (#249, #251). |
+| – | **DNS-1200-05:** the bays on the display – `ata1`–`ata4` are the SATA ports, `ata5` is the CompactFlash slot (from the boot log), the fifth bay hangs behind a port multiplier and stays empty for now (#247). Device page brought up to date (#251). |
+| – | Release job: one file after the other, so GitHub's rate limit cannot keep files from the release again (#248). |
+
 ## Notable problems solved
 
 - **The bootloader's 3 MB limit:** the kernel shrank from 4.2 to 2.4 MB, with drivers moved to modules. The initramfs is only 0.9 MB.

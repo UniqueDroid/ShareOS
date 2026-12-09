@@ -418,7 +418,7 @@ settings that survive a restart and updates came with 0.3.0-beta.20.
 (`<id>-<version>.mips64.sapp`); not there yet are *Printer* (needs cgo),
 *autobrr* and *Syncthing* (their SQLite has no MIPS64 big endian) – the store
 does not offer them, nor web apps that need them. They always go to the apps
-drive, and from 0.3.0-beta.22 so do the web apps (`.shareos/www-apps`,
+drive, and so do the web apps (`.shareos/www-apps`,
 mounted over `/www-apps`): the flash holds only the settings (`cfg2`, 10 MiB).
 Without an apps drive the box refuses to install them. Tested on a rev A1:
 *Cloud* and system apps such as nano installed and running.
