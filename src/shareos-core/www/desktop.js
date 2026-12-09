@@ -729,7 +729,10 @@ async function dkClick(e) {
 	if (k === 'menu') { dkMenuToggle(); return; }
 	if (k === 'notes') { dkOpenPage(routeOf('#/system/notifications')); return; }
 	dkPopsClose();
-	if (k === 'icons') { D.icons = {}; dkIcons(); dkSave(); return; }
+	if (k === 'icons') {
+		if (!await confirmDlg('Arrange the icons?', 'The icons go back to their default places; windows stay where they are.', 'Arrange icons')) return;
+		D.icons = {}; dkIcons(); dkSave(); return;
+	}
 	if (k === 'refresh') { await dkLoadApps(); dkIcons(); return; }
 	if (k === 'classic') setView('classic');
 	else if (k === 'logout') { await logout(); deskStop(); location.reload(); }
@@ -745,8 +748,18 @@ async function dkClick(e) {
 }
 
 function dkKey(e) {
+	const c = $('#dk-ctx');
+	// the right-click menu: up and down move between its entries (round)
+	if (!c.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+		const b = [...c.querySelectorAll('.dk-mi')], i = b.indexOf(document.activeElement), down = e.key === 'ArrowDown';
+		b[i < 0 ? (down ? 0 : b.length - 1) : (i + (down ? 1 : b.length - 1)) % b.length]?.focus();
+		e.preventDefault();
+		return;
+	}
 	if (e.key !== 'Escape') return;
-	if (!$('#dk-start').hidden || !$('#dk-menu').hidden || !$('#dk-ctx').hidden) { dkPopsClose(); e.preventDefault(); }
+	const back = !c.hidden && dkCtxFrom;
+	if (!$('#dk-start').hidden || !$('#dk-menu').hidden || !c.hidden) { dkPopsClose(); e.preventDefault(); }
+	if (back && back.isConnected) back.focus();
 }
 
 // messages of the web apps in the windows: an app that closes itself (it handed
@@ -841,6 +854,7 @@ function dkMenuToggle() {
 
 /* ---------- right click: the desktop's own menu ----------------------------------------------- */
 
+let dkCtxFrom = null;		// the icon the menu was opened on: focus goes back there
 // on the desktop and its icons; inside windows, popups and the bar the menu
 // of the browser stays (copy, paste, the own menus of the apps)
 function dkCtx(e) {
@@ -858,7 +872,8 @@ function dkCtx(e) {
 		c.innerHTML = html`<div class="dk-mh"><b>${it.title}</b></div>${mi('', it.app ? appIcon(it.app, appSrv()) : dkIco(it.ico), 'Open', it.id)}`.s;
 	} else {
 		const user = isUser();
-		const list = [mi('icons', dkIco('start'), 'Arrange icons'), mi('refresh', dkIco('reload'), 'Refresh'), sep,
+		// Refresh reloads the apps for the icons – a plain user has none
+		const list = [mi('icons', dkIco('start'), 'Arrange icons'), ...(user ? [] : [mi('refresh', dkIco('reload'), 'Refresh')]), sep,
 			mi('wall', dkIco('image'), 'Wallpaper'), mi('look', dkIco('look'), 'Appearance'), mi('theme', svg(I.moon), 'Toggle light/dark'), sep,
 			...(user ? [mi('', dkIco('settings'), 'Settings', 'settings')]
 				: [mi('', dkIco('task'), 'Task manager', 'task'), mi('', dkIco('term'), 'Terminal', 'term'), mi('', dkIco('panel'), 'Control panel', 'panel')]), sep,
@@ -866,6 +881,7 @@ function dkCtx(e) {
 		c.innerHTML = html`<div>${list}</div>`.s;
 	}
 	c.hidden = false;
+	dkCtxFrom = ico || null;
 	// at the pointer (the menu key: at the element), always inside the window
 	const r = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : (() => { const b = (ico || e.target).getBoundingClientRect(); return { x: b.left + 10, y: b.top + 10 }; })();
 	c.style.left = Math.max(4, Math.min(r.x, innerWidth - c.offsetWidth - 4)) + 'px';

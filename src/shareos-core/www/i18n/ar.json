@@ -1810,7 +1810,9 @@
 		"IP cameras": "كاميرات IP",
 		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "يمكنه إعداد كاميرات IP في الجهاز (العناوين والحسابات والتسجيل ومدة الاحتفاظ بالتسجيلات) والحصول على حساب المشاهد للبث المباشر – خدمة واحدة للجهاز كله، لذا للمسؤولين فقط. كلمة مرور الكاميرا تدخل ولا تعود أبدًا.",
 		"Arrange icons": "ترتيب الأيقونات",
-		"Desktop menu": "قائمة سطح المكتب"
+		"Desktop menu": "قائمة سطح المكتب",
+		"Arrange the icons?": "ترتيب الأيقونات؟",
+		"The icons go back to their default places; windows stay where they are.": "تعود الأيقونات إلى أماكنها الافتراضية؛ وتبقى النوافذ في مكانها."
 	},
 	"patterns": [
 		[
