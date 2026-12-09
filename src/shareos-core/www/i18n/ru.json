@@ -1810,7 +1810,9 @@
 		"IP cameras": "IP-камеры",
 		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Может настраивать IP-камеры устройства (адреса, учётные записи, запись, срок хранения записей) и получать учётную запись зрителя для живого изображения – одна служба на всё устройство, поэтому только для администраторов. Пароль камеры передаётся внутрь и никогда не возвращается.",
 		"Arrange icons": "Упорядочить значки",
-		"Desktop menu": "Меню рабочего стола"
+		"Desktop menu": "Меню рабочего стола",
+		"Arrange the icons?": "Упорядочить значки?",
+		"The icons go back to their default places; windows stay where they are.": "Значки вернутся на стандартные места; окна останутся на своих местах."
 	},
 	"patterns": [
 		[

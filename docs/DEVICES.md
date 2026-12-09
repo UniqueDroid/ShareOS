@@ -408,19 +408,20 @@ text files in the JFFS2 file system of `cfg1`. At the start
 nothing else – and sets the addresses before the network comes up; without
 the second file the second port gets the next address.
 
-**Not there yet:** volumes and errors on the display, the clock as a
-service, power-off,
-LEDs and disk power (D-Link's own GPIO driver), writing to the flash and
-everything that needs it (settings that survive a restart, updates), the
-second LAN port.
+**Not there yet:** volumes and errors on the display, the fifth bay on the
+display (0.3.0-beta.22 shows bays 1–4), the clock as a service, LEDs and disk
+power (D-Link's own GPIO driver), the second LAN port (the display shows its
+address, ShareOS does not set it up yet). Power-off, writing to the flash,
+settings that survive a restart and updates came with 0.3.0-beta.20.
 
 **System apps** (0.3.0-beta.21): the release carries them built for MIPS64
 (`<id>-<version>.mips64.sapp`); not there yet are *Printer* (needs cgo),
 *autobrr* and *Syncthing* (their SQLite has no MIPS64 big endian) – the store
 does not offer them, nor web apps that need them. They always go to the apps
-drive, and so do the web apps (`.shareos/www-apps`, mounted over `/www-apps`):
-the flash holds only the settings (`cfg2`, 10 MiB). Without an apps drive the
-box refuses to install apps.
+drive, and from 0.3.0-beta.22 so do the web apps (`.shareos/www-apps`,
+mounted over `/www-apps`): the flash holds only the settings (`cfg2`, 10 MiB).
+Without an apps drive the box refuses to install them. Tested on a rev A1:
+*Cloud* and system apps such as nano installed and running.
 
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
 environment has never been saved), the firmware of the microcontroller is never

@@ -1810,7 +1810,9 @@
 		"IP cameras": "Caméras IP",
 		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Peut configurer les caméras IP du boîtier (adresses, comptes, enregistrement, durée de conservation des enregistrements) et obtenir le compte spectateur pour l’image en direct – un service pour tout le boîtier, donc réservé aux administrateurs. Le mot de passe d’une caméra entre et ne ressort jamais.",
 		"Arrange icons": "Réorganiser les icônes",
-		"Desktop menu": "Menu du bureau"
+		"Desktop menu": "Menu du bureau",
+		"Arrange the icons?": "Réorganiser les icônes ?",
+		"The icons go back to their default places; windows stay where they are.": "Les icônes reprennent leur place par défaut ; les fenêtres restent où elles sont."
 	},
 	"patterns": [
 		[
