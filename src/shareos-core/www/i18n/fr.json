@@ -1808,7 +1808,9 @@
 		"Cameras": "Caméras",
 		"MediaMTX or go2rtc, live view and recording": "MediaMTX ou go2rtc, image en direct et enregistrement",
 		"IP cameras": "Caméras IP",
-		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Peut configurer les caméras IP du boîtier (adresses, comptes, enregistrement, durée de conservation des enregistrements) et obtenir le compte spectateur pour l’image en direct – un service pour tout le boîtier, donc réservé aux administrateurs. Le mot de passe d’une caméra entre et ne ressort jamais."
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "Peut configurer les caméras IP du boîtier (adresses, comptes, enregistrement, durée de conservation des enregistrements) et obtenir le compte spectateur pour l’image en direct – un service pour tout le boîtier, donc réservé aux administrateurs. Le mot de passe d’une caméra entre et ne ressort jamais.",
+		"Arrange icons": "Réorganiser les icônes",
+		"Desktop menu": "Menu du bureau"
 	},
 	"patterns": [
 		[

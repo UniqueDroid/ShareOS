@@ -15,6 +15,8 @@
  *   windows of their own kind (ttyd / the app in its sandboxed frame).
  *   Move, resize, snap to a half or maximise, minimise to the bar.
  * - control panel: categories that open the settings in their windows
+ * - right click on the desktop or an icon: a menu of the desktop instead of
+ *   the one of the browser (windows, fields and the bar keep that one)
  * - layout per account on the box (shareos.me desk_get / desk_set): window
  *   places, open windows, icon places, wallpaper (an image on the box)
  */
@@ -171,6 +173,7 @@ async function deskRun() {
 		<div class="dk-wins" id="dk-wins"></div>
 		<div class="dk-pop dk-start" id="dk-start" role="dialog" aria-label="Start menu" hidden></div>
 		<div class="dk-pop dk-menu" id="dk-menu" role="dialog" aria-label="User menu" hidden></div>
+		<div class="dk-pop dk-ctx" id="dk-ctx" role="menu" aria-label="Desktop menu" hidden></div>
 	</div>`.s;
 	const sig = { signal: D.ac.signal };
 	const dk = $('#dk');
@@ -179,6 +182,7 @@ async function deskRun() {
 	dk.addEventListener('dblclick', (e) => { const t = e.target.closest('.dk-wt'); if (t && !e.target.closest('button')) dkMax(dkWin(t.closest('.dk-win').dataset.id)); }, sig);
 	dk.addEventListener('input', (e) => { if (e.target.id === 'dk-q') dkStartList(); if (e.target.id === 'dk-pq') dkPanelDraw(); }, sig);
 	dk.addEventListener('keydown', dkKey, sig);
+	dk.addEventListener('contextmenu', dkCtx, sig);
 	window.addEventListener('resize', () => { dkIcons(); D.wins.forEach(dkPlace); }, sig);
 	window.addEventListener('message', dkMsg, sig);
 	// the keyboard reaches a window without a click: it comes to the front as well
@@ -725,6 +729,8 @@ async function dkClick(e) {
 	if (k === 'menu') { dkMenuToggle(); return; }
 	if (k === 'notes') { dkOpenPage(routeOf('#/system/notifications')); return; }
 	dkPopsClose();
+	if (k === 'icons') { D.icons = {}; dkIcons(); dkSave(); return; }
+	if (k === 'refresh') { await dkLoadApps(); dkIcons(); return; }
 	if (k === 'classic') setView('classic');
 	else if (k === 'logout') { await logout(); deskStop(); location.reload(); }
 	else if (k === 'wall') dkWallDlg();
@@ -740,7 +746,7 @@ async function dkClick(e) {
 
 function dkKey(e) {
 	if (e.key !== 'Escape') return;
-	if (!$('#dk-start').hidden || !$('#dk-menu').hidden) { dkPopsClose(); e.preventDefault(); }
+	if (!$('#dk-start').hidden || !$('#dk-menu').hidden || !$('#dk-ctx').hidden) { dkPopsClose(); e.preventDefault(); }
 }
 
 // messages of the web apps in the windows: an app that closes itself (it handed
@@ -767,9 +773,10 @@ function deskLook() {
 /* ---------- start menu and account menu --------------------------------------------------- */
 
 function dkPopsClose() {
-	const s = $('#dk-start'), m = $('#dk-menu');
+	const s = $('#dk-start'), m = $('#dk-menu'), c = $('#dk-ctx');
 	if (s) s.hidden = true;
 	if (m) m.hidden = true;
+	if (c) c.hidden = true;
 	$('[data-dk=start]')?.setAttribute('aria-expanded', 'false');
 	$('#dk-av')?.setAttribute('aria-expanded', 'false');
 }
@@ -830,6 +837,40 @@ function dkMenuToggle() {
 	m.hidden = false;
 	$('#dk-av').setAttribute('aria-expanded', 'true');
 	$('button', m).focus();
+}
+
+/* ---------- right click: the desktop's own menu ----------------------------------------------- */
+
+// on the desktop and its icons; inside windows, popups and the bar the menu
+// of the browser stays (copy, paste, the own menus of the apps)
+function dkCtx(e) {
+	if (e.target.closest('.dk-win, .dk-pop, .dk-bar, input, textarea, [contenteditable]')) return;
+	e.preventDefault();
+	dkPopsClose();
+	const c = $('#dk-ctx'), ico = e.target.closest('.dk-ico');
+	const mi = (k, icon, t, open) => open
+		? html`<button class="dk-mi" type="button" role="menuitem" data-open="${open}">${icon}<span>${t}</span></button>`
+		: html`<button class="dk-mi" type="button" role="menuitem" data-dk="${k}">${icon}<span>${t}</span></button>`;
+	const sep = html`<div class="dk-msep" role="separator"></div>`;
+	if (ico) {
+		const it = dkFind(ico.dataset.open);
+		if (!it) return;
+		c.innerHTML = html`<div class="dk-mh"><b>${it.title}</b></div>${mi('', it.app ? appIcon(it.app, appSrv()) : dkIco(it.ico), 'Open', it.id)}`.s;
+	} else {
+		const user = isUser();
+		const list = [mi('icons', dkIco('start'), 'Arrange icons'), mi('refresh', dkIco('reload'), 'Refresh'), sep,
+			mi('wall', dkIco('image'), 'Wallpaper'), mi('look', dkIco('look'), 'Appearance'), mi('theme', svg(I.moon), 'Toggle light/dark'), sep,
+			...(user ? [mi('', dkIco('settings'), 'Settings', 'settings')]
+				: [mi('', dkIco('task'), 'Task manager', 'task'), mi('', dkIco('term'), 'Terminal', 'term'), mi('', dkIco('panel'), 'Control panel', 'panel')]), sep,
+			mi('classic', svg(I.classic), 'Classic view')];
+		c.innerHTML = html`<div>${list}</div>`.s;
+	}
+	c.hidden = false;
+	// at the pointer (the menu key: at the element), always inside the window
+	const r = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : (() => { const b = (ico || e.target).getBoundingClientRect(); return { x: b.left + 10, y: b.top + 10 }; })();
+	c.style.left = Math.max(4, Math.min(r.x, innerWidth - c.offsetWidth - 4)) + 'px';
+	c.style.top = Math.max(4, Math.min(r.y, innerHeight - c.offsetHeight - 4)) + 'px';
+	$('button', c)?.focus();
 }
 
 /* ---------- control panel ----------------------------------------------------------------- */

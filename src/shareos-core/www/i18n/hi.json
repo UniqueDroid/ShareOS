@@ -1808,7 +1808,9 @@
 		"Cameras": "कैमरे",
 		"MediaMTX or go2rtc, live view and recording": "MediaMTX या go2rtc, लाइव दृश्य और रिकॉर्डिंग",
 		"IP cameras": "IP कैमरे",
-		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "बॉक्स के IP कैमरे सेट कर सकता है (पते, खाते, रिकॉर्डिंग, रिकॉर्डिंग कितने समय तक रहें) और लाइव दृश्य के लिए दर्शक खाता पा सकता है – पूरे बॉक्स के लिए एक सेवा, इसलिए केवल व्यवस्थापकों के लिए। कैमरे का पासवर्ड अंदर जाता है और कभी वापस नहीं आता।"
+		"May set up the box's IP cameras (addresses, accounts, recording, how long recordings are kept) and get the viewer account for the live view – one service for the whole box, so administrators only. A camera's password goes in and never comes back.": "बॉक्स के IP कैमरे सेट कर सकता है (पते, खाते, रिकॉर्डिंग, रिकॉर्डिंग कितने समय तक रहें) और लाइव दृश्य के लिए दर्शक खाता पा सकता है – पूरे बॉक्स के लिए एक सेवा, इसलिए केवल व्यवस्थापकों के लिए। कैमरे का पासवर्ड अंदर जाता है और कभी वापस नहीं आता।",
+		"Arrange icons": "आइकन व्यवस्थित करें",
+		"Desktop menu": "डेस्कटॉप मेनू"
 	},
 	"patterns": [
 		[
