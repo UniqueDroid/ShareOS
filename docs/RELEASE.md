@@ -11,7 +11,7 @@
    - `CHANGELOG.md`: section `## <version>` with the changes (it is attached to the GitHub release automatically)
    - `README.md`: status and feature list
    - `docs/TESTEN.md` / `docs/TESTING.md`: test steps for new functions
-   - `docs/ENTWICKLUNG.md` / `docs/DEVELOPMENT.md`: timeline, screenshots
+   - `docs/ENTWICKLUNG.md` / `docs/DEVELOPMENT.md`: screenshots when the interface changed. Their timeline covers the first month only (16 Oct – 16 Nov 2026) and is not continued – later changes are in the CHANGELOG
 3. On GitHub: *Releases → Draft a new release*, tag `v<version>` (new) on `main`,
    tick **pre-release** for test versions, publish. A short text is enough –
    the CHANGELOG section is appended by the build.
