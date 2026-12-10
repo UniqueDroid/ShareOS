@@ -139,7 +139,7 @@ function homeTakenByShare(u) {
 	return !!u.home && (S.shares?.shares || []).some((x) => x.name === u.name && x.smb);
 }
 const HOME_TAKEN_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">Over SMB a share of the same name opens instead of this personal folder – create that share again under another name.</div>`;
-const SHARE_TAKES_HOME_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">Over SMB this share hides the personal folder of the account of the same name – create it again under another name to free that address.</div>`;
+const SHARE_TAKES_HOME_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">This share has the same name as an account, so over SMB it opens in place of that account’s personal folder. The personal folder and its files are not touched – to reach it again, delete this share and create it under another name.</div>`;
 
 // the drive of an account's personal folder is gone or not mounted
 function homeGone(u) {
