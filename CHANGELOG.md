@@ -4,6 +4,14 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## 0.3.0-beta.23
+
+Bugfix release.
+
+- **A share with "-" in its name was never saved** ([#253](https://github.com/UniqueDroid/ShareOS/issues/253)). uci takes such a section name in `set` but drops it at the commit without an error, so the interface said "saved" while nothing reached `/etc/config/shares` or `/etc/exports`. Names of shares and volumes now allow a–z, 0–9 and `_` only (the form says so before saving, the box checks it too), and the box reports an error when a share was not stored.
+- **Clearer note on a share that hides a personal folder** ([#254](https://github.com/UniqueDroid/ShareOS/issues/254)). Every account with a personal folder has a hidden SMB share `\\box\<account>` (#183); a share with the same name takes that address. The amber note now says why, that the personal folder and its files are not touched, and how to reach it again.
+- **Error messages of the box in every language.** The interface showed the box's own error messages ("this is the name of an account with a personal folder – choose another name", "invalid port" …) in English whatever the language; about 240 of them were missing from the translations. They are now in all nine languages, messages with a value ("not found: <name>") as patterns. `tests/check-i18n-coverage.js` now checks the error messages of the rpc plugin too, so a new one without a translation fails CI.
+
 ## 0.3.0-beta.22
 
 - **Desktop: a right-click menu of its own.** A right click on the desktop showed the browser's menu. The desktop now has its own: arrange icons, refresh, wallpaper, appearance, light/dark, task manager, terminal and control panel (a plain user: settings), classic view; on an icon: open. It opens at the pointer and stays inside the window, the arrow keys move between its entries; Escape (back to the icon), a click elsewhere or an entry closes it. *Arrange icons* asks first, *Refresh* is for admins (a plain user has no apps to reload). In windows, fields and the bar the browser's menu stays (copy, paste, menus of the apps). `tests/ui-desktop.js`.

@@ -1812,7 +1812,232 @@
 		"Arrange icons": "ترتيب الأيقونات",
 		"Desktop menu": "قائمة سطح المكتب",
 		"Arrange the icons?": "ترتيب الأيقونات؟",
-		"The icons go back to their default places; windows stay where they are.": "تعود الأيقونات إلى أماكنها الافتراضية؛ وتبقى النوافذ في مكانها."
+		"The icons go back to their default places; windows stay where they are.": "تعود الأيقونات إلى أماكنها الافتراضية؛ وتبقى النوافذ في مكانها.",
+		"not a vault": "ليست خزنة",
+		"only accounts with an SMB password can unlock a vault": "لا يمكن فتح الخزنة إلا للحسابات التي لها كلمة مرور SMB",
+		"no access to this share": "لا وصول إلى هذه المشاركة",
+		"too many wrong passwords – try again in 10 minutes": "كلمات مرور خاطئة كثيرة – حاول مجددًا بعد 10 دقائق",
+		"wrong password": "كلمة مرور خاطئة",
+		"invalid time (1–480 minutes)": "وقت غير صالح (1–480 دقيقة)",
+		"unknown share": "مشاركة غير معروفة",
+		"a vault needs SMB": "الخزنة تحتاج إلى SMB",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "الخزنة تحتاج إلى قرص بصلاحيات Linux ‏(ext4 أو Btrfs)",
+		"invalid role": "دور غير صالح",
+		"invalid name": "اسم غير صالح",
+		"you cannot delete your own account": "لا يمكنك حذف حسابك الخاص",
+		"this name is reserved": "هذا الاسم محجوز",
+		"unknown volume": "وحدة تخزين غير معروفة",
+		"this is the name of an account with a personal folder – choose another name": "هذا اسم حساب له مجلد شخصي – اختر اسمًا آخر",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "المجلد \"home\" يحوي المجلدات الشخصية – لا يمكن مشاركة إلا المجلد الشخصي لحساب (home/<الحساب>) أو مجلد بداخله",
+		"invalid description": "وصف غير صالح",
+		"the share could not be saved": "تعذّر حفظ المشاركة",
+		"unknown user": "مستخدم غير معروف",
+		"invalid workgroup": "مجموعة عمل غير صالحة",
+		"invalid signal": "إشارة غير صالحة",
+		"invalid process": "عملية غير صالحة",
+		"no such process": "العملية غير موجودة",
+		"kernel threads cannot be ended": "لا يمكن إنهاء خيوط النواة",
+		"failed": "فشل",
+		"admins only": "للمسؤولين فقط",
+		"invalid address (http://host:2375 or https://host:2376)": "عنوان غير صالح (http://host:2375 أو https://host:2376)",
+		"at most 16 hosts": "16 مضيفًا كحد أقصى",
+		"unknown host": "مضيف غير معروف",
+		"the DNS filter is not installed (system app dnsfilter)": "مرشّح DNS غير مثبّت (تطبيق النظام dnsfilter)",
+		"cannot start": "تعذّر البدء",
+		"invalid app id": "معرّف تطبيق غير صالح",
+		"invalid version": "إصدار غير صالح",
+		"no uploaded package": "لا توجد حزمة مرفوعة",
+		"unknown app": "تطبيق غير معروف",
+		"invalid display": "عرض غير صالح",
+		"invalid users": "مستخدمون غير صالحين",
+		"invalid app or job": "تطبيق أو مهمة غير صالحة",
+		"unknown job": "مهمة غير معروفة",
+		"invalid schedule (cron time, at most every 5 minutes)": "جدول غير صالح (وقت cron، مرة كل 5 دقائق على الأكثر)",
+		"invalid sources": "مصادر غير صالحة",
+		"invalid text (1–24 characters)": "نص غير صالح (1–24 حرفًا)",
+		"invalid state (ok, warn, err, info)": "حالة غير صالحة (ok، warn، err، info)",
+		"invalid ttl (10–600 seconds)": "TTL غير صالح (10–600 ثانية)",
+		"wrong password or damaged file": "كلمة مرور خاطئة أو ملف تالف",
+		"encryption failed": "فشل التشفير",
+		"the password needs at least 6 characters": "تحتاج كلمة المرور إلى 6 أحرف على الأقل",
+		"not a ShareOS settings backup": "ليست نسخة احتياطية لإعدادات ShareOS",
+		"damaged backup": "نسخة احتياطية تالفة",
+		"firmware is being written – wait until it has finished": "تتم كتابة البرنامج الثابت – انتظر حتى ينتهي",
+		"not in recovery mode": "ليس في وضع الاسترداد",
+		"no apps to install": "لا توجد تطبيقات للتثبيت",
+		"Cloud is not installed (system app cloud)": "Cloud غير مثبّت (تطبيق النظام cloud)",
+		"no sign-in for this type": "لا يوجد تسجيل دخول لهذا النوع",
+		"no sign-in address": "لا يوجد عنوان تسجيل دخول",
+		"invalid address": "عنوان غير صالح",
+		"this name is taken": "هذا الاسم مستخدم",
+		"invalid mode": "وضع غير صالح",
+		"unknown connection": "اتصال غير معروف",
+		"invalid remote folder": "مجلد بعيد غير صالح",
+		"this folder is not allowed for this job": "هذا المجلد غير مسموح لهذه المهمة",
+		"invalid schedule": "جدول غير صالح",
+		"invalid bandwidth limit (e.g. 2M)": "حد نطاق ترددي غير صالح (مثل 2M)",
+		"paste an rclone.conf section starting with [name]": "الصق قسمًا من rclone.conf يبدأ بـ [name]",
+		"unknown type": "نوع غير معروف",
+		"no apps area – set up a volume first (Storage)": "لا توجد منطقة تطبيقات – أعدّ وحدة تخزين أولًا (Storage)",
+		"updater returned no result": "لم يُرجع برنامج التحديث أي نتيجة",
+		"no such printer": "الطابعة غير موجودة",
+		"invalid driver": "برنامج تشغيل غير صالح",
+		"invalid shutdown": "إيقاف تشغيل غير صالح",
+		"percent: 10 … 90": "النسبة المئوية: 10 … 90",
+		"minutes: 1 … 120": "الدقائق: 1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "كلمة المرور: 6 … 64 من الأحرف والأرقام و . _ -",
+		"the network needs a password": "الشبكة تحتاج إلى كلمة مرور",
+		"the operation was interrupted": "تمت مقاطعة العملية",
+		"unknown folder": "مجلد غير معروف",
+		"invalid path": "مسار غير صالح",
+		"not found": "غير موجود",
+		"not a folder": "ليس مجلدًا",
+		"nothing selected": "لم يتم تحديد شيء",
+		"a folder cannot be moved into itself": "لا يمكن نقل مجلد إلى داخل نفسه",
+		"not in the trash": "ليس في سلة المحذوفات",
+		"invalid entry": "إدخال غير صالح",
+		"invalid value": "قيمة غير صالحة",
+		"not a file": "ليس ملفًا",
+		"app not available": "التطبيق غير متاح",
+		"the app does not open this file type": "لا يفتح التطبيق هذا النوع من الملفات",
+		"the app has no access to files": "ليس للتطبيق وصول إلى الملفات",
+		"the app needs more permissions than the opening app": "يحتاج التطبيق إلى صلاحيات أكثر من التطبيق الذي يفتحه",
+		"no session": "لا توجد جلسة",
+		"login failed": "فشل تسجيل الدخول",
+		"session not bound": "الجلسة غير مرتبطة",
+		"Paperless is not installed (system app paperless)": "Paperless غير مثبّت (تطبيق النظام paperless)",
+		"you have no personal folder": "ليس لديك مجلد شخصي",
+		"Paperless is not set up on this box": "لم يتم إعداد Paperless على هذا الجهاز",
+		"invalid token": "رمز غير صالح",
+		"token needed": "الرمز مطلوب",
+		"invalid theme": "سمة غير صالحة",
+		"invalid accent": "لون تمييز غير صالح",
+		"invalid style": "نمط غير صالح",
+		"invalid apps": "تطبيقات غير صالحة",
+		"not installed": "غير مثبّت",
+		"invalid desk": "سطح مكتب غير صالح",
+		"too large": "كبير جدًا",
+		"cannot save": "تعذّر الحفظ",
+		"the current password is wrong": "كلمة المرور الحالية خاطئة",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg غير مثبّت (تطبيق النظام \"ffmpeg\" في المتجر)",
+		"not a media file": "ليس ملف وسائط",
+		"invalid file": "ملف غير صالح",
+		"invalid folder": "مجلد غير صالح",
+		"the media server is switched off": "خادم الوسائط متوقف",
+		"too many jobs waiting": "مهام كثيرة جدًا في الانتظار",
+		"invalid time": "وقت غير صالح",
+		"invalid format": "تنسيق غير صالح",
+		"no such audio track": "المسار الصوتي غير موجود",
+		"invalid bitrate": "معدل بت غير صالح",
+		"invalid action": "إجراء غير صالح",
+		"output file exists": "ملف الإخراج موجود",
+		"invalid job": "مهمة غير صالحة",
+		"confirm must be true": "يجب أن تكون confirm بقيمة true",
+		"confirm required": "التأكيد مطلوب",
+		"a network change is still waiting for confirmation": "لا يزال تغيير في الشبكة بانتظار التأكيد",
+		"invalid IP address": "عنوان IP غير صالح",
+		"invalid subnet mask": "قناع شبكة فرعية غير صالح",
+		"the IP address is the network or broadcast address": "عنوان IP هو عنوان الشبكة أو عنوان البث",
+		"invalid gateway": "بوابة غير صالحة",
+		"the gateway is not in the same network": "البوابة ليست في الشبكة نفسها",
+		"at most 3 DNS servers": "3 خوادم DNS كحد أقصى",
+		"invalid id": "معرّف غير صالح",
+		"invalid mail server": "خادم بريد غير صالح",
+		"invalid encryption": "تشفير غير صالح",
+		"invalid port": "منفذ غير صالح",
+		"invalid sender address": "عنوان مرسل غير صالح",
+		"invalid level": "مستوى غير صالح",
+		"invalid push service": "خدمة إشعارات غير صالحة",
+		"invalid chat ID": "معرّف دردشة غير صالح",
+		"invalid push address": "عنوان إشعارات غير صالح",
+		"temperature limit: 40 … 70 °C": "حد درجة الحرارة: 40 … 70 °C",
+		"full limit: 50 … 99 %": "حد الامتلاء: 50 … 99 %",
+		"invalid characters": "أحرف غير صالحة",
+		"disabled": "معطّل",
+		"denied": "مرفوض",
+		"invalid URL (http://… or https://…)": "عنوان URL غير صالح (http://… أو https://…)",
+		"interval 1–60 minutes": "الفاصل 1–60 دقيقة",
+		"the user has no personal folder": "ليس للمستخدم مجلد شخصي",
+		"choose a share for a shared inbox": "اختر مشاركة لصندوق وارد مشترك",
+		"token needed (Paperless → profile → API token)": "الرمز مطلوب (Paperless ← الملف الشخصي ← رمز API)",
+		"unknown inbox": "صندوق وارد غير معروف",
+		"invalid inbox": "صندوق وارد غير صالح",
+		"name already in use": "الاسم مستخدم بالفعل",
+		"unknown source": "مصدر غير معروف",
+		"unknown target drive": "قرص هدف غير معروف",
+		"invalid interval": "فاصل غير صالح",
+		"invalid number to keep": "عدد غير صالح للاحتفاظ",
+		"keep at least one snapshot": "احتفظ بلقطة واحدة على الأقل",
+		"invalid exclusions": "استثناءات غير صالحة",
+		"unknown disk": "قرص غير معروف",
+		"invalid test": "اختبار غير صالح",
+		"invalid swap size": "حجم swap غير صالح",
+		"invalid file system": "نظام ملفات غير صالح",
+		"two different disks are needed": "يلزم قرصان مختلفان",
+		"USB drives are formatted with usb_format": "تُهيّأ أقراص USB باستخدام usb_format",
+		"no disks given": "لم يتم تحديد أقراص",
+		"invalid name or disk": "اسم أو قرص غير صالح",
+		"unknown layout": "تخطيط غير معروف",
+		"not a mirror": "ليس مرآة",
+		"invalid disk": "قرص غير صالح",
+		"USB drives cannot be part of a mirror": "لا يمكن أن تكون أقراص USB جزءًا من مرآة",
+		"invalid partition": "قسم غير صالح",
+		"adopt failed": "فشل الاعتماد",
+		"unknown action": "إجراء غير معروف",
+		"eject failed": "فشل الإخراج",
+		"terminal did not start": "لم تبدأ الطرفية",
+		"invalid hostname": "اسم مضيف غير صالح",
+		"unknown service": "خدمة غير معروفة",
+		"this service is always started": "تبدأ هذه الخدمة دائمًا",
+		"unknown preset": "إعداد مسبق غير معروف",
+		"invalid status LED mode": "وضع غير صالح لمؤشر الحالة",
+		"invalid power LED mode": "وضع غير صالح لمؤشر الطاقة",
+		"invalid disk LED mode": "وضع غير صالح لمؤشر القرص",
+		"already claimed": "تم الاستحواذ عليه بالفعل",
+		"press the USB or reset button first": "اضغط زر USB أو زر إعادة الضبط أولًا",
+		"choose your own password": "اختر كلمة مرور خاصة بك",
+		"unknown time zone": "منطقة زمنية غير معروفة",
+		"at most 5 servers": "5 خوادم كحد أقصى",
+		"no answer from the time servers": "لا رد من خوادم الوقت",
+		"setting the clock failed": "فشل ضبط الساعة",
+		"not local": "ليس محليًا",
+		"cannot make a password": "تعذّر إنشاء كلمة مرور",
+		"the peer port must be a number": "يجب أن يكون منفذ النظراء رقمًا",
+		"tag missing": "الوسم مفقود",
+		"invalid language": "لغة غير صالحة",
+		"invalid host name": "اسم مضيف غير صالح",
+		"shareos-ddns failed": "فشل shareos-ddns",
+		"invalid provider": "مزوّد غير صالح",
+		"invalid URL": "عنوان URL غير صالح",
+		"no host names": "لا توجد أسماء مضيفين",
+		"invalid request": "طلب غير صالح",
+		"invalid e-mail address": "عنوان بريد إلكتروني غير صالح",
+		"file too large": "الملف كبير جدًا",
+		"no room for temporary files": "لا مساحة للملفات المؤقتة",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "اسم غير صالح (a-z و0-9 و_، يبدأ بحرف)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "اسم غير صالح (a-z و0-9 و_، 16 كحد أقصى)",
+		"invalid folder (letters, digits, space . _ - and /)": "مجلد غير صالح (أحرف وأرقام ومسافة و . _ - و /)",
+		"this folder belongs to the apps and cannot be shared": "هذا المجلد خاص بالتطبيقات ولا يمكن مشاركته",
+		"a vault is shared over SMB only, without guests and NFS": "تتم مشاركة الخزنة عبر SMB فقط، دون ضيوف ودون NFS",
+		"a vault needs at least one user or group": "تحتاج الخزنة إلى مستخدم أو مجموعة واحدة على الأقل",
+		"this process keeps ShareOS running": "هذه العملية تُبقي ShareOS قيد التشغيل",
+		"certificate and CA keys need an encrypted backup": "مفاتيح الشهادة والمرجع المصدِّق تحتاج إلى نسخة احتياطية مشفّرة",
+		"the job is already running": "المهمة قيد التشغيل بالفعل",
+		"invalid name (a-z, 0-9 and _)": "اسم غير صالح (a-z و0-9 و_)",
+		"upload needs write and create": "يحتاج الرفع إلى الكتابة والإنشاء",
+		"job still running": "المهمة ما زالت قيد التشغيل",
+		"a storage job is already running": "مهمة تخزين قيد التشغيل بالفعل",
+		"gateway and IP address are the same": "البوابة وعنوان IP متطابقان",
+		"URL and token needed": "عنوان URL والرمز مطلوبان",
+		"the snapshot is running – stop it first": "اللقطة قيد التشغيل – أوقفها أولًا",
+		"already running": "قيد التشغيل بالفعل",
+		"a storage job is running": "مهمة تخزين قيد التشغيل",
+		"not a USB drive": "ليس قرص USB",
+		"no USB drive": "لا يوجد قرص USB",
+		"this service cannot be stopped from the web interface": "لا يمكن إيقاف هذه الخدمة من واجهة الويب",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "درجات حرارة غير صالحة (0 أو 25 <= إيقاف < نصف < كامل <= 70)",
+		"the ports must be between 1024 and 65535": "يجب أن تكون المنافذ بين 1024 و65535",
+		"HTTP and HTTPS need two different ports": "يحتاج HTTP وHTTPS إلى منفذين مختلفين"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"يُحذف الحساب؛ وتسقط صلاحياته على المشاركات.$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"القرص الهدف ($1) لا يدعم الروابط الصلبة – استخدم ext4 أو Btrfs"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"هذه الصفحة مفتوحة عبر $1. بدون تحذير الشهادة:"
 		],
@@ -2068,6 +2297,10 @@
 			"رُفضت الكتابة: لوحة غير متوقعة \"$1\""
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"المنفذ $1 تستخدمه خدمة في الجهاز"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"النقر على «إعداد» يمسح $1 بالكامل."
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"سحب كلمة مرور الوصول عن بُعد من «$1»؟"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"مصدر غير صالح (https://… فقط): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · المساحة الحرة على المحرك الجديد: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"كلمة المرور قصيرة جدًا (الحد الأدنى $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: لم يعد يعمل عند التشغيل"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"إزالة من المفضّلة: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"مستخدم أو مجموعة غير معروفة $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"الشهادات الصادرة: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"وقت غير صالح $1 (HH:MM)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: أحد القرصين مفقود ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"تعيين كمفضّل: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"عميل NFS غير صالح $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"خادم DNS غير صالح $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"مستلم غير صالح: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"اسم مضيف غير صالح: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"الملفات المرفوعة: $1."
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"قفل الخزنة „$1“ الآن؟"
+		],
+		[
+			"^not a media file: (.+)$",
+			"ليس ملف وسائط: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"المجلد غير موجود: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"تم قفل الخزنة „$1“."
 		],
 		[
+			"^already exists: (.+)$",
+			"موجود بالفعل: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"خادم غير صالح: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"الأحدث · مستقر"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"فشل التحقق: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"ليس مجلدًا: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"مفتوحة حتى $1"
+		],
+		[
+			"^not found: (.+)$",
+			"غير موجود: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1 في الانتظار"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"غير صالح: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"القناة $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"(عند $1 ساعة)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"فشل: $1"
 		],
 		[
 			"^UPDATE (\\S+)$",

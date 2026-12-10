@@ -1812,7 +1812,232 @@
 		"Arrange icons": "Упорядочить значки",
 		"Desktop menu": "Меню рабочего стола",
 		"Arrange the icons?": "Упорядочить значки?",
-		"The icons go back to their default places; windows stay where they are.": "Значки вернутся на стандартные места; окна останутся на своих местах."
+		"The icons go back to their default places; windows stay where they are.": "Значки вернутся на стандартные места; окна останутся на своих местах.",
+		"not a vault": "это не сейф",
+		"only accounts with an SMB password can unlock a vault": "разблокировать сейф могут только учётные записи с паролем SMB",
+		"no access to this share": "нет доступа к этой общей папке",
+		"too many wrong passwords – try again in 10 minutes": "слишком много неверных паролей – повторите через 10 минут",
+		"wrong password": "неверный пароль",
+		"invalid time (1–480 minutes)": "недопустимое время (1–480 минут)",
+		"unknown share": "неизвестная общая папка",
+		"a vault needs SMB": "сейфу нужен SMB",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "сейфу нужен накопитель с правами Linux (ext4 или Btrfs)",
+		"invalid role": "недопустимая роль",
+		"invalid name": "недопустимое имя",
+		"you cannot delete your own account": "нельзя удалить собственную учётную запись",
+		"this name is reserved": "это имя зарезервировано",
+		"unknown volume": "неизвестный том",
+		"this is the name of an account with a personal folder – choose another name": "это имя учётной записи с личной папкой – выберите другое имя",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "папка «home» содержит личные папки – открыть общий доступ можно только к личной папке учётной записи (home/<учётная запись>) или к папке в ней",
+		"invalid description": "недопустимое описание",
+		"the share could not be saved": "не удалось сохранить общую папку",
+		"unknown user": "неизвестный пользователь",
+		"invalid workgroup": "недопустимая рабочая группа",
+		"invalid signal": "недопустимый сигнал",
+		"invalid process": "недопустимый процесс",
+		"no such process": "процесс не найден",
+		"kernel threads cannot be ended": "потоки ядра нельзя завершить",
+		"failed": "ошибка",
+		"admins only": "только для администраторов",
+		"invalid address (http://host:2375 or https://host:2376)": "недопустимый адрес (http://host:2375 или https://host:2376)",
+		"at most 16 hosts": "не более 16 хостов",
+		"unknown host": "неизвестный хост",
+		"the DNS filter is not installed (system app dnsfilter)": "DNS-фильтр не установлен (системное приложение dnsfilter)",
+		"cannot start": "не удаётся запустить",
+		"invalid app id": "недопустимый ID приложения",
+		"invalid version": "недопустимая версия",
+		"no uploaded package": "нет загруженного пакета",
+		"unknown app": "неизвестное приложение",
+		"invalid display": "недопустимое отображение",
+		"invalid users": "недопустимые пользователи",
+		"invalid app or job": "недопустимое приложение или задание",
+		"unknown job": "неизвестное задание",
+		"invalid schedule (cron time, at most every 5 minutes)": "недопустимое расписание (время cron, не чаще чем раз в 5 минут)",
+		"invalid sources": "недопустимые источники",
+		"invalid text (1–24 characters)": "недопустимый текст (1–24 символа)",
+		"invalid state (ok, warn, err, info)": "недопустимое состояние (ok, warn, err, info)",
+		"invalid ttl (10–600 seconds)": "недопустимый TTL (10–600 секунд)",
+		"wrong password or damaged file": "неверный пароль или повреждённый файл",
+		"encryption failed": "ошибка шифрования",
+		"the password needs at least 6 characters": "пароль должен содержать не менее 6 символов",
+		"not a ShareOS settings backup": "это не резервная копия настроек ShareOS",
+		"damaged backup": "повреждённая резервная копия",
+		"firmware is being written – wait until it has finished": "идёт запись прошивки – дождитесь окончания",
+		"not in recovery mode": "не в режиме восстановления",
+		"no apps to install": "нет приложений для установки",
+		"Cloud is not installed (system app cloud)": "Cloud не установлен (системное приложение cloud)",
+		"no sign-in for this type": "для этого типа нет входа",
+		"no sign-in address": "нет адреса для входа",
+		"invalid address": "недопустимый адрес",
+		"this name is taken": "это имя занято",
+		"invalid mode": "недопустимый режим",
+		"unknown connection": "неизвестное подключение",
+		"invalid remote folder": "недопустимая удалённая папка",
+		"this folder is not allowed for this job": "эта папка не разрешена для этого задания",
+		"invalid schedule": "недопустимое расписание",
+		"invalid bandwidth limit (e.g. 2M)": "недопустимое ограничение скорости (например, 2M)",
+		"paste an rclone.conf section starting with [name]": "вставьте раздел rclone.conf, начинающийся с [name]",
+		"unknown type": "неизвестный тип",
+		"no apps area – set up a volume first (Storage)": "нет области приложений – сначала настройте том (Storage)",
+		"updater returned no result": "программа обновления не вернула результат",
+		"no such printer": "принтер не найден",
+		"invalid driver": "недопустимый драйвер",
+		"invalid shutdown": "недопустимое выключение",
+		"percent: 10 … 90": "процент: 10 … 90",
+		"minutes: 1 … 120": "минуты: 1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "пароль: 6 … 64 буквы, цифры, . _ -",
+		"the network needs a password": "для сети нужен пароль",
+		"the operation was interrupted": "операция была прервана",
+		"unknown folder": "неизвестная папка",
+		"invalid path": "недопустимый путь",
+		"not found": "не найдено",
+		"not a folder": "это не папка",
+		"nothing selected": "ничего не выбрано",
+		"a folder cannot be moved into itself": "папку нельзя переместить в саму себя",
+		"not in the trash": "нет в корзине",
+		"invalid entry": "недопустимая запись",
+		"invalid value": "недопустимое значение",
+		"not a file": "это не файл",
+		"app not available": "приложение недоступно",
+		"the app does not open this file type": "приложение не открывает файлы этого типа",
+		"the app has no access to files": "у приложения нет доступа к файлам",
+		"the app needs more permissions than the opening app": "приложению нужно больше прав, чем у открывающего приложения",
+		"no session": "нет сеанса",
+		"login failed": "ошибка входа",
+		"session not bound": "сеанс не привязан",
+		"Paperless is not installed (system app paperless)": "Paperless не установлен (системное приложение paperless)",
+		"you have no personal folder": "у вас нет личной папки",
+		"Paperless is not set up on this box": "Paperless не настроен на этом устройстве",
+		"invalid token": "недопустимый токен",
+		"token needed": "нужен токен",
+		"invalid theme": "недопустимая тема",
+		"invalid accent": "недопустимый акцентный цвет",
+		"invalid style": "недопустимый стиль",
+		"invalid apps": "недопустимые приложения",
+		"not installed": "не установлено",
+		"invalid desk": "недопустимый рабочий стол",
+		"too large": "слишком большой",
+		"cannot save": "не удаётся сохранить",
+		"the current password is wrong": "текущий пароль неверен",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg не установлен (системное приложение «ffmpeg» в магазине)",
+		"not a media file": "это не медиафайл",
+		"invalid file": "недопустимый файл",
+		"invalid folder": "недопустимая папка",
+		"the media server is switched off": "медиасервер выключен",
+		"too many jobs waiting": "слишком много ожидающих заданий",
+		"invalid time": "недопустимое время",
+		"invalid format": "недопустимый формат",
+		"no such audio track": "звуковая дорожка не найдена",
+		"invalid bitrate": "недопустимый битрейт",
+		"invalid action": "недопустимое действие",
+		"output file exists": "выходной файл уже существует",
+		"invalid job": "недопустимое задание",
+		"confirm must be true": "confirm должен быть true",
+		"confirm required": "требуется подтверждение",
+		"a network change is still waiting for confirmation": "изменение сети ещё ожидает подтверждения",
+		"invalid IP address": "недопустимый IP-адрес",
+		"invalid subnet mask": "недопустимая маска подсети",
+		"the IP address is the network or broadcast address": "IP-адрес совпадает с адресом сети или широковещательным адресом",
+		"invalid gateway": "недопустимый шлюз",
+		"the gateway is not in the same network": "шлюз находится не в той же сети",
+		"at most 3 DNS servers": "не более 3 DNS-серверов",
+		"invalid id": "недопустимый ID",
+		"invalid mail server": "недопустимый почтовый сервер",
+		"invalid encryption": "недопустимое шифрование",
+		"invalid port": "недопустимый порт",
+		"invalid sender address": "недопустимый адрес отправителя",
+		"invalid level": "недопустимый уровень",
+		"invalid push service": "недопустимая push-служба",
+		"invalid chat ID": "недопустимый ID чата",
+		"invalid push address": "недопустимый push-адрес",
+		"temperature limit: 40 … 70 °C": "предел температуры: 40 … 70 °C",
+		"full limit: 50 … 99 %": "порог заполнения: 50 … 99 %",
+		"invalid characters": "недопустимые символы",
+		"disabled": "отключено",
+		"denied": "отказано",
+		"invalid URL (http://… or https://…)": "недопустимый URL (http://… или https://…)",
+		"interval 1–60 minutes": "интервал 1–60 минут",
+		"the user has no personal folder": "у пользователя нет личной папки",
+		"choose a share for a shared inbox": "выберите общую папку для общей папки входящих",
+		"token needed (Paperless → profile → API token)": "нужен токен (Paperless → профиль → API-токен)",
+		"unknown inbox": "неизвестная папка входящих",
+		"invalid inbox": "недопустимая папка входящих",
+		"name already in use": "имя уже используется",
+		"unknown source": "неизвестный источник",
+		"unknown target drive": "неизвестный целевой накопитель",
+		"invalid interval": "недопустимый интервал",
+		"invalid number to keep": "недопустимое число сохраняемых",
+		"keep at least one snapshot": "сохраните хотя бы один снимок",
+		"invalid exclusions": "недопустимые исключения",
+		"unknown disk": "неизвестный диск",
+		"invalid test": "недопустимый тест",
+		"invalid swap size": "недопустимый размер swap",
+		"invalid file system": "недопустимая файловая система",
+		"two different disks are needed": "нужны два разных диска",
+		"USB drives are formatted with usb_format": "USB-накопители форматируются через usb_format",
+		"no disks given": "диски не указаны",
+		"invalid name or disk": "недопустимое имя или диск",
+		"unknown layout": "неизвестная схема",
+		"not a mirror": "это не зеркало",
+		"invalid disk": "недопустимый диск",
+		"USB drives cannot be part of a mirror": "USB-накопители не могут входить в зеркало",
+		"invalid partition": "недопустимый раздел",
+		"adopt failed": "не удалось принять",
+		"unknown action": "неизвестное действие",
+		"eject failed": "не удалось извлечь",
+		"terminal did not start": "терминал не запустился",
+		"invalid hostname": "недопустимое имя хоста",
+		"unknown service": "неизвестная служба",
+		"this service is always started": "эта служба запускается всегда",
+		"unknown preset": "неизвестный пресет",
+		"invalid status LED mode": "недопустимый режим индикатора состояния",
+		"invalid power LED mode": "недопустимый режим индикатора питания",
+		"invalid disk LED mode": "недопустимый режим индикатора диска",
+		"already claimed": "уже занято",
+		"press the USB or reset button first": "сначала нажмите кнопку USB или сброса",
+		"choose your own password": "выберите собственный пароль",
+		"unknown time zone": "неизвестный часовой пояс",
+		"at most 5 servers": "не более 5 серверов",
+		"no answer from the time servers": "нет ответа от серверов времени",
+		"setting the clock failed": "не удалось установить часы",
+		"not local": "не локальный",
+		"cannot make a password": "не удаётся создать пароль",
+		"the peer port must be a number": "порт пиров должен быть числом",
+		"tag missing": "нет тега",
+		"invalid language": "недопустимый язык",
+		"invalid host name": "недопустимое имя хоста",
+		"shareos-ddns failed": "ошибка shareos-ddns",
+		"invalid provider": "недопустимый провайдер",
+		"invalid URL": "недопустимый URL",
+		"no host names": "нет имён хостов",
+		"invalid request": "недопустимый запрос",
+		"invalid e-mail address": "недопустимый адрес эл. почты",
+		"file too large": "файл слишком большой",
+		"no room for temporary files": "нет места для временных файлов",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "недопустимое имя (a-z, 0-9 и _, начинается с буквы)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "недопустимое имя (a-z, 0-9 и _, не более 16)",
+		"invalid folder (letters, digits, space . _ - and /)": "недопустимая папка (буквы, цифры, пробел . _ - и /)",
+		"this folder belongs to the apps and cannot be shared": "эта папка принадлежит приложениям, к ней нельзя открыть общий доступ",
+		"a vault is shared over SMB only, without guests and NFS": "сейф доступен только по SMB, без гостей и NFS",
+		"a vault needs at least one user or group": "сейфу нужен хотя бы один пользователь или группа",
+		"this process keeps ShareOS running": "этот процесс поддерживает работу ShareOS",
+		"certificate and CA keys need an encrypted backup": "ключам сертификата и ЦС нужна зашифрованная резервная копия",
+		"the job is already running": "задание уже выполняется",
+		"invalid name (a-z, 0-9 and _)": "недопустимое имя (a-z, 0-9 и _)",
+		"upload needs write and create": "для загрузки нужны права на запись и создание",
+		"job still running": "задание ещё выполняется",
+		"a storage job is already running": "задание хранилища уже выполняется",
+		"gateway and IP address are the same": "шлюз и IP-адрес совпадают",
+		"URL and token needed": "нужны URL и токен",
+		"the snapshot is running – stop it first": "снимок выполняется – сначала остановите его",
+		"already running": "уже выполняется",
+		"a storage job is running": "выполняется задание хранилища",
+		"not a USB drive": "это не USB-накопитель",
+		"no USB drive": "нет USB-накопителя",
+		"this service cannot be stopped from the web interface": "эту службу нельзя остановить из веб-интерфейса",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "недопустимые температуры (0 или 25 <= выкл. < половина < максимум <= 70)",
+		"the ports must be between 1024 and 65535": "порты должны быть в диапазоне 1024–65535",
+		"HTTP and HTTPS need two different ports": "HTTP и HTTPS нужны два разных порта"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"Учётная запись удаляется; её права на общие папки пропадают.$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"целевой накопитель ($1) не поддерживает жёсткие ссылки – используйте ext4 или Btrfs"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"Эта страница открыта через $1. Без предупреждения о сертификате:"
 		],
@@ -2068,6 +2297,10 @@
 			"запись отклонена: неожиданная плата «$1»"
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"порт $1 занят службой устройства"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"Нажатие «Настроить» полностью стирает $1."
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"Отозвать пароль удалённого доступа пользователя «$1»?"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"недопустимый источник (только https://…): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · свободно на новом диске: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"пароль слишком короткий (мин. $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: больше не запускается при включении"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"Убрать из избранного: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"неизвестный пользователь или группа $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"Выпущенные сертификаты: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"недопустимое время $1 (ЧЧ:ММ)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: нет одного диска ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"Добавить в избранное: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"недопустимый NFS-клиент $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"недопустимый DNS-сервер $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"недопустимый получатель: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"недопустимое имя хоста: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"Загружено файлов: $1."
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"Заблокировать сейф «$1» сейчас?"
+		],
+		[
+			"^not a media file: (.+)$",
+			"это не медиафайл: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"папка не найдена: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"Сейф «$1» заблокирован."
 		],
 		[
+			"^already exists: (.+)$",
+			"уже существует: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"недопустимый сервер: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"Последняя · Стабильная"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"Проверка не удалась: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"это не папка: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"открыт до $1"
+		],
+		[
+			"^not found: (.+)$",
+			"не найдено: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"ожидают: $1"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"недопустимо: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"Канал $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"(при $1 ч)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"ошибка: $1"
 		],
 		[
 			"^UPDATE (\\S+)$",

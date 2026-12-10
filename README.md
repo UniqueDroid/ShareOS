@@ -166,7 +166,7 @@ Version in brackets = first release with the feature.
 - Desktop view (module from the store, 0.3.0-beta.5): the interface as a desktop in the browser – icons, start menu with search, windows to move, resize and snap, bar with CPU/RAM/network and messages, control panel with categories, own wallpaper from the box; layout per account; a right-click menu of its own on the desktop and its icons (0.3.0-beta.22); the classic view stays
 - FAV APPS: favourite apps per account as an icon bar above the overview status, the installed apps and in *My ShareOS* (with names or icons only, 0.2.0-beta.10)
 - *My ShareOS*: tab *Settings* with look and password, storage as a table per drive with own use, limit and free space (0.2.0-beta.11)
-- 10 languages: English, German, Chinese, Hindi, Spanish, French, Arabic (right to left), Bengali, Portuguese, Russian (beta.7; more: [docs/TRANSLATING.md](docs/TRANSLATING.md))
+- 10 languages: English, German, Chinese, Hindi, Spanish, French, Arabic (right to left), Bengali, Portuguese, Russian (beta.7; more: [docs/TRANSLATING.md](docs/TRANSLATING.md)); the box's error messages translated too (0.3.0-beta.23)
 - Time: time zone, NTP on/off with own servers (e.g. the router), sync now, set the clock by hand; the battery clock follows (beta.7)
 - SSH/SFTP (Dropbear), rescue system in the initramfs (SSH after pressing the USB button, flash tools)
 

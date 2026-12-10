@@ -1812,7 +1812,232 @@
 		"Arrange icons": "আইকন সাজান",
 		"Desktop menu": "ডেস্কটপ মেনু",
 		"Arrange the icons?": "আইকন সাজাবেন?",
-		"The icons go back to their default places; windows stay where they are.": "আইকনগুলো তাদের ডিফল্ট জায়গায় ফিরে যাবে; উইন্ডোগুলো যেখানে আছে সেখানেই থাকবে।"
+		"The icons go back to their default places; windows stay where they are.": "আইকনগুলো তাদের ডিফল্ট জায়গায় ফিরে যাবে; উইন্ডোগুলো যেখানে আছে সেখানেই থাকবে।",
+		"not a vault": "এটি সিন্দুক নয়",
+		"only accounts with an SMB password can unlock a vault": "শুধু SMB পাসওয়ার্ড থাকা অ্যাকাউন্টই সিন্দুক খুলতে পারে",
+		"no access to this share": "এই শেয়ারে কোনো অ্যাক্সেস নেই",
+		"too many wrong passwords – try again in 10 minutes": "অনেকবার ভুল পাসওয়ার্ড – ১০ মিনিট পরে আবার চেষ্টা করুন",
+		"wrong password": "ভুল পাসওয়ার্ড",
+		"invalid time (1–480 minutes)": "অবৈধ সময় (১–৪৮০ মিনিট)",
+		"unknown share": "অজানা শেয়ার",
+		"a vault needs SMB": "সিন্দুকের জন্য SMB দরকার",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "সিন্দুকের জন্য Linux অনুমতিসহ ড্রাইভ দরকার (ext4 বা Btrfs)",
+		"invalid role": "অবৈধ ভূমিকা",
+		"invalid name": "অবৈধ নাম",
+		"you cannot delete your own account": "আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না",
+		"this name is reserved": "এই নামটি সংরক্ষিত",
+		"unknown volume": "অজানা ভলিউম",
+		"this is the name of an account with a personal folder – choose another name": "এটি ব্যক্তিগত ফোল্ডারসহ একটি অ্যাকাউন্টের নাম – অন্য নাম বেছে নিন",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "\"home\" ফোল্ডারে ব্যক্তিগত ফোল্ডারগুলো থাকে – শুধু কোনো অ্যাকাউন্টের ব্যক্তিগত ফোল্ডার (home/<অ্যাকাউন্ট>) বা তার ভেতরের ফোল্ডার শেয়ার করা যায়",
+		"invalid description": "অবৈধ বিবরণ",
+		"the share could not be saved": "শেয়ারটি সংরক্ষণ করা যায়নি",
+		"unknown user": "অজানা ব্যবহারকারী",
+		"invalid workgroup": "অবৈধ ওয়ার্কগ্রুপ",
+		"invalid signal": "অবৈধ সংকেত",
+		"invalid process": "অবৈধ প্রসেস",
+		"no such process": "এমন কোনো প্রসেস নেই",
+		"kernel threads cannot be ended": "কার্নেল থ্রেড বন্ধ করা যায় না",
+		"failed": "ব্যর্থ",
+		"admins only": "শুধু অ্যাডমিনদের জন্য",
+		"invalid address (http://host:2375 or https://host:2376)": "অবৈধ ঠিকানা (http://host:2375 বা https://host:2376)",
+		"at most 16 hosts": "সর্বোচ্চ ১৬টি হোস্ট",
+		"unknown host": "অজানা হোস্ট",
+		"the DNS filter is not installed (system app dnsfilter)": "DNS ফিল্টার ইনস্টল করা নেই (সিস্টেম অ্যাপ dnsfilter)",
+		"cannot start": "চালু করা যাচ্ছে না",
+		"invalid app id": "অবৈধ অ্যাপ আইডি",
+		"invalid version": "অবৈধ সংস্করণ",
+		"no uploaded package": "কোনো আপলোড করা প্যাকেজ নেই",
+		"unknown app": "অজানা অ্যাপ",
+		"invalid display": "অবৈধ প্রদর্শন",
+		"invalid users": "অবৈধ ব্যবহারকারী",
+		"invalid app or job": "অবৈধ অ্যাপ বা কাজ",
+		"unknown job": "অজানা কাজ",
+		"invalid schedule (cron time, at most every 5 minutes)": "অবৈধ সময়সূচি (cron সময়, সর্বোচ্চ প্রতি ৫ মিনিটে)",
+		"invalid sources": "অবৈধ উৎস",
+		"invalid text (1–24 characters)": "অবৈধ লেখা (১–২৪ অক্ষর)",
+		"invalid state (ok, warn, err, info)": "অবৈধ অবস্থা (ok, warn, err, info)",
+		"invalid ttl (10–600 seconds)": "অবৈধ TTL (১০–৬০০ সেকেন্ড)",
+		"wrong password or damaged file": "ভুল পাসওয়ার্ড বা ক্ষতিগ্রস্ত ফাইল",
+		"encryption failed": "এনক্রিপশন ব্যর্থ",
+		"the password needs at least 6 characters": "পাসওয়ার্ডে অন্তত ৬টি অক্ষর দরকার",
+		"not a ShareOS settings backup": "এটি ShareOS সেটিংসের ব্যাকআপ নয়",
+		"damaged backup": "ক্ষতিগ্রস্ত ব্যাকআপ",
+		"firmware is being written – wait until it has finished": "ফার্মওয়্যার লেখা হচ্ছে – শেষ হওয়া পর্যন্ত অপেক্ষা করুন",
+		"not in recovery mode": "রিকভারি মোডে নেই",
+		"no apps to install": "ইনস্টল করার মতো কোনো অ্যাপ নেই",
+		"Cloud is not installed (system app cloud)": "Cloud ইনস্টল করা নেই (সিস্টেম অ্যাপ cloud)",
+		"no sign-in for this type": "এই ধরনের জন্য সাইন-ইন নেই",
+		"no sign-in address": "সাইন-ইন ঠিকানা নেই",
+		"invalid address": "অবৈধ ঠিকানা",
+		"this name is taken": "এই নামটি ইতিমধ্যে নেওয়া",
+		"invalid mode": "অবৈধ মোড",
+		"unknown connection": "অজানা সংযোগ",
+		"invalid remote folder": "অবৈধ রিমোট ফোল্ডার",
+		"this folder is not allowed for this job": "এই কাজের জন্য এই ফোল্ডারটি অনুমোদিত নয়",
+		"invalid schedule": "অবৈধ সময়সূচি",
+		"invalid bandwidth limit (e.g. 2M)": "অবৈধ ব্যান্ডউইথ সীমা (যেমন 2M)",
+		"paste an rclone.conf section starting with [name]": "[name] দিয়ে শুরু হওয়া একটি rclone.conf অংশ পেস্ট করুন",
+		"unknown type": "অজানা ধরন",
+		"no apps area – set up a volume first (Storage)": "অ্যাপ এলাকা নেই – আগে একটি ভলিউম সেট আপ করুন (Storage)",
+		"updater returned no result": "আপডেটার কোনো ফল দেয়নি",
+		"no such printer": "এমন কোনো প্রিন্টার নেই",
+		"invalid driver": "অবৈধ ড্রাইভার",
+		"invalid shutdown": "অবৈধ শাটডাউন",
+		"percent: 10 … 90": "শতাংশ: ১০ … ৯০",
+		"minutes: 1 … 120": "মিনিট: ১ … ১২০",
+		"password: 6 … 64 letters, digits, . _ -": "পাসওয়ার্ড: ৬ … ৬৪টি অক্ষর, অঙ্ক, . _ -",
+		"the network needs a password": "নেটওয়ার্কের জন্য পাসওয়ার্ড দরকার",
+		"the operation was interrupted": "কাজটি বাধাপ্রাপ্ত হয়েছে",
+		"unknown folder": "অজানা ফোল্ডার",
+		"invalid path": "অবৈধ পথ",
+		"not found": "পাওয়া যায়নি",
+		"not a folder": "এটি ফোল্ডার নয়",
+		"nothing selected": "কিছুই নির্বাচন করা হয়নি",
+		"a folder cannot be moved into itself": "কোনো ফোল্ডারকে তার নিজের ভেতরে সরানো যায় না",
+		"not in the trash": "রিসাইকেল বিনে নেই",
+		"invalid entry": "অবৈধ এন্ট্রি",
+		"invalid value": "অবৈধ মান",
+		"not a file": "এটি ফাইল নয়",
+		"app not available": "অ্যাপ উপলব্ধ নয়",
+		"the app does not open this file type": "অ্যাপটি এই ধরনের ফাইল খোলে না",
+		"the app has no access to files": "অ্যাপটির ফাইলে অ্যাক্সেস নেই",
+		"the app needs more permissions than the opening app": "অ্যাপটির খোলার অ্যাপের চেয়ে বেশি অনুমতি দরকার",
+		"no session": "কোনো সেশন নেই",
+		"login failed": "লগইন ব্যর্থ",
+		"session not bound": "সেশন যুক্ত নয়",
+		"Paperless is not installed (system app paperless)": "Paperless ইনস্টল করা নেই (সিস্টেম অ্যাপ paperless)",
+		"you have no personal folder": "আপনার কোনো ব্যক্তিগত ফোল্ডার নেই",
+		"Paperless is not set up on this box": "এই বক্সে Paperless সেট আপ করা নেই",
+		"invalid token": "অবৈধ টোকেন",
+		"token needed": "টোকেন দরকার",
+		"invalid theme": "অবৈধ থিম",
+		"invalid accent": "অবৈধ অ্যাকসেন্ট রং",
+		"invalid style": "অবৈধ শৈলী",
+		"invalid apps": "অবৈধ অ্যাপ",
+		"not installed": "ইনস্টল করা নেই",
+		"invalid desk": "অবৈধ ডেস্কটপ",
+		"too large": "খুব বড়",
+		"cannot save": "সংরক্ষণ করা যাচ্ছে না",
+		"the current password is wrong": "বর্তমান পাসওয়ার্ড ভুল",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ \"ffmpeg\")",
+		"not a media file": "এটি মিডিয়া ফাইল নয়",
+		"invalid file": "অবৈধ ফাইল",
+		"invalid folder": "অবৈধ ফোল্ডার",
+		"the media server is switched off": "মিডিয়া সার্ভার বন্ধ আছে",
+		"too many jobs waiting": "অনেক বেশি কাজ অপেক্ষায় আছে",
+		"invalid time": "অবৈধ সময়",
+		"invalid format": "অবৈধ ফরম্যাট",
+		"no such audio track": "এমন কোনো অডিও ট্র্যাক নেই",
+		"invalid bitrate": "অবৈধ বিটরেট",
+		"invalid action": "অবৈধ কাজ",
+		"output file exists": "আউটপুট ফাইল আগে থেকেই আছে",
+		"invalid job": "অবৈধ কাজ",
+		"confirm must be true": "confirm অবশ্যই true হতে হবে",
+		"confirm required": "নিশ্চিতকরণ দরকার",
+		"a network change is still waiting for confirmation": "একটি নেটওয়ার্ক পরিবর্তন এখনও নিশ্চিতকরণের অপেক্ষায়",
+		"invalid IP address": "অবৈধ IP ঠিকানা",
+		"invalid subnet mask": "অবৈধ সাবনেট মাস্ক",
+		"the IP address is the network or broadcast address": "IP ঠিকানাটি নেটওয়ার্ক বা ব্রডকাস্ট ঠিকানা",
+		"invalid gateway": "অবৈধ গেটওয়ে",
+		"the gateway is not in the same network": "গেটওয়ে একই নেটওয়ার্কে নেই",
+		"at most 3 DNS servers": "সর্বোচ্চ ৩টি DNS সার্ভার",
+		"invalid id": "অবৈধ আইডি",
+		"invalid mail server": "অবৈধ মেইল সার্ভার",
+		"invalid encryption": "অবৈধ এনক্রিপশন",
+		"invalid port": "অবৈধ পোর্ট",
+		"invalid sender address": "অবৈধ প্রেরকের ঠিকানা",
+		"invalid level": "অবৈধ স্তর",
+		"invalid push service": "অবৈধ পুশ সার্ভিস",
+		"invalid chat ID": "অবৈধ চ্যাট আইডি",
+		"invalid push address": "অবৈধ পুশ ঠিকানা",
+		"temperature limit: 40 … 70 °C": "তাপমাত্রার সীমা: ৪০ … ৭০ °C",
+		"full limit: 50 … 99 %": "ভর্তির সীমা: ৫০ … ৯৯ %",
+		"invalid characters": "অবৈধ অক্ষর",
+		"disabled": "নিষ্ক্রিয়",
+		"denied": "প্রত্যাখ্যাত",
+		"invalid URL (http://… or https://…)": "অবৈধ URL (http://… বা https://…)",
+		"interval 1–60 minutes": "ব্যবধান ১–৬০ মিনিট",
+		"the user has no personal folder": "ব্যবহারকারীর কোনো ব্যক্তিগত ফোল্ডার নেই",
+		"choose a share for a shared inbox": "শেয়ার করা ইনবক্সের জন্য একটি শেয়ার বেছে নিন",
+		"token needed (Paperless → profile → API token)": "টোকেন দরকার (Paperless → প্রোফাইল → API টোকেন)",
+		"unknown inbox": "অজানা ইনবক্স",
+		"invalid inbox": "অবৈধ ইনবক্স",
+		"name already in use": "নামটি ইতিমধ্যে ব্যবহৃত",
+		"unknown source": "অজানা উৎস",
+		"unknown target drive": "অজানা লক্ষ্য ড্রাইভ",
+		"invalid interval": "অবৈধ ব্যবধান",
+		"invalid number to keep": "রাখার জন্য অবৈধ সংখ্যা",
+		"keep at least one snapshot": "অন্তত একটি স্ন্যাপশট রাখুন",
+		"invalid exclusions": "অবৈধ বাদ দেওয়া তালিকা",
+		"unknown disk": "অজানা ডিস্ক",
+		"invalid test": "অবৈধ পরীক্ষা",
+		"invalid swap size": "অবৈধ সোয়াপ আকার",
+		"invalid file system": "অবৈধ ফাইল সিস্টেম",
+		"two different disks are needed": "দুটি আলাদা ডিস্ক দরকার",
+		"USB drives are formatted with usb_format": "USB ড্রাইভ usb_format দিয়ে ফরম্যাট করা হয়",
+		"no disks given": "কোনো ডিস্ক দেওয়া হয়নি",
+		"invalid name or disk": "অবৈধ নাম বা ডিস্ক",
+		"unknown layout": "অজানা বিন্যাস",
+		"not a mirror": "এটি মিরর নয়",
+		"invalid disk": "অবৈধ ডিস্ক",
+		"USB drives cannot be part of a mirror": "USB ড্রাইভ মিররের অংশ হতে পারে না",
+		"invalid partition": "অবৈধ পার্টিশন",
+		"adopt failed": "গ্রহণ ব্যর্থ",
+		"unknown action": "অজানা কাজ",
+		"eject failed": "বের করা ব্যর্থ",
+		"terminal did not start": "টার্মিনাল চালু হয়নি",
+		"invalid hostname": "অবৈধ হোস্টনেম",
+		"unknown service": "অজানা সার্ভিস",
+		"this service is always started": "এই সার্ভিসটি সবসময় চালু হয়",
+		"unknown preset": "অজানা প্রিসেট",
+		"invalid status LED mode": "অবৈধ স্ট্যাটাস LED মোড",
+		"invalid power LED mode": "অবৈধ পাওয়ার LED মোড",
+		"invalid disk LED mode": "অবৈধ ডিস্ক LED মোড",
+		"already claimed": "ইতিমধ্যে দাবি করা হয়েছে",
+		"press the USB or reset button first": "আগে USB বা রিসেট বোতাম চাপুন",
+		"choose your own password": "নিজের একটি পাসওয়ার্ড বেছে নিন",
+		"unknown time zone": "অজানা সময় অঞ্চল",
+		"at most 5 servers": "সর্বোচ্চ ৫টি সার্ভার",
+		"no answer from the time servers": "টাইম সার্ভার থেকে কোনো উত্তর নেই",
+		"setting the clock failed": "ঘড়ি সেট করা ব্যর্থ",
+		"not local": "লোকাল নয়",
+		"cannot make a password": "পাসওয়ার্ড তৈরি করা যাচ্ছে না",
+		"the peer port must be a number": "পিয়ার পোর্ট অবশ্যই সংখ্যা হতে হবে",
+		"tag missing": "ট্যাগ নেই",
+		"invalid language": "অবৈধ ভাষা",
+		"invalid host name": "অবৈধ হোস্ট নাম",
+		"shareos-ddns failed": "shareos-ddns ব্যর্থ",
+		"invalid provider": "অবৈধ প্রদানকারী",
+		"invalid URL": "অবৈধ URL",
+		"no host names": "কোনো হোস্ট নাম নেই",
+		"invalid request": "অবৈধ অনুরোধ",
+		"invalid e-mail address": "অবৈধ ই-মেইল ঠিকানা",
+		"file too large": "ফাইলটি খুব বড়",
+		"no room for temporary files": "অস্থায়ী ফাইলের জন্য জায়গা নেই",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "অবৈধ নাম (a-z, 0-9 ও _, অক্ষর দিয়ে শুরু)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "অবৈধ নাম (a-z, 0-9 ও _, সর্বোচ্চ ১৬)",
+		"invalid folder (letters, digits, space . _ - and /)": "অবৈধ ফোল্ডার (অক্ষর, অঙ্ক, স্পেস . _ - ও /)",
+		"this folder belongs to the apps and cannot be shared": "এই ফোল্ডারটি অ্যাপগুলোর, তাই শেয়ার করা যায় না",
+		"a vault is shared over SMB only, without guests and NFS": "সিন্দুক শুধু SMB-তে শেয়ার হয়, অতিথি ও NFS ছাড়া",
+		"a vault needs at least one user or group": "সিন্দুকের জন্য অন্তত একজন ব্যবহারকারী বা গ্রুপ দরকার",
+		"this process keeps ShareOS running": "এই প্রসেসটি ShareOS চালু রাখে",
+		"certificate and CA keys need an encrypted backup": "সার্টিফিকেট ও CA কী-এর জন্য এনক্রিপ্ট করা ব্যাকআপ দরকার",
+		"the job is already running": "কাজটি ইতিমধ্যে চলছে",
+		"invalid name (a-z, 0-9 and _)": "অবৈধ নাম (a-z, 0-9 ও _)",
+		"upload needs write and create": "আপলোডের জন্য লেখা ও তৈরি করার অনুমতি দরকার",
+		"job still running": "কাজটি এখনও চলছে",
+		"a storage job is already running": "একটি স্টোরেজ কাজ ইতিমধ্যে চলছে",
+		"gateway and IP address are the same": "গেটওয়ে ও IP ঠিকানা একই",
+		"URL and token needed": "URL ও টোকেন দরকার",
+		"the snapshot is running – stop it first": "স্ন্যাপশট চলছে – আগে এটি থামান",
+		"already running": "ইতিমধ্যে চলছে",
+		"a storage job is running": "একটি স্টোরেজ কাজ চলছে",
+		"not a USB drive": "এটি USB ড্রাইভ নয়",
+		"no USB drive": "কোনো USB ড্রাইভ নেই",
+		"this service cannot be stopped from the web interface": "এই সার্ভিসটি ওয়েব ইন্টারফেস থেকে থামানো যায় না",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "অবৈধ তাপমাত্রা (0 বা 25 <= বন্ধ < অর্ধেক < পূর্ণ <= 70)",
+		"the ports must be between 1024 and 65535": "পোর্টগুলো ১০২৪ থেকে ৬৫৫৩৫-এর মধ্যে হতে হবে",
+		"HTTP and HTTPS need two different ports": "HTTP ও HTTPS-এর জন্য দুটি আলাদা পোর্ট দরকার"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"অ্যাকাউন্টটি সরানো হয়; এর শেয়ার অনুমতি বাতিল হয়।$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"লক্ষ্য ড্রাইভে ($1) হার্ড লিংক নেই – ext4 বা Btrfs ব্যবহার করুন"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"এই পেজ $1 দিয়ে খোলা হয়েছে। সার্টিফিকেট সতর্কতা ছাড়া:"
 		],
@@ -2068,6 +2297,10 @@
 			"লেখা হয়নি: অপ্রত্যাশিত বোর্ড \"$1\""
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"পোর্ট $1 বক্সের একটি সার্ভিস ব্যবহার করছে"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"\"সেট আপ\"-এ ক্লিক করলে $1 পুরোপুরি মুছে যায়।"
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"“$1”-এর রিমোট পাসওয়ার্ড প্রত্যাহার করবেন?"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"অবৈধ উৎস (শুধু https://…): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · নতুন ড্রাইভে খালি: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"পাসওয়ার্ড খুব ছোট (ন্যূনতম $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: চালুর সময় আর শুরু হয় না"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"প্রিয় থেকে সরান: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"অজানা ব্যবহারকারী বা গ্রুপ $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"জারি করা সার্টিফিকেট: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"অবৈধ সময় $1 (HH:MM)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: একটি ডিস্ক নেই ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"প্রিয় হিসেবে চিহ্নিত করুন: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"অবৈধ NFS ক্লায়েন্ট $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"অবৈধ DNS সার্ভার $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"অবৈধ প্রাপক: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"অবৈধ হোস্ট নাম: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"$1টি ফাইল আপলোড হয়েছে।"
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"সিন্দুক „$1“ এখনই লক করবেন?"
+		],
+		[
+			"^not a media file: (.+)$",
+			"মিডিয়া ফাইল নয়: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"ফোল্ডার পাওয়া যায়নি: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"সিন্দুক „$1“ লক করা হয়েছে।"
 		],
 		[
+			"^already exists: (.+)$",
+			"আগে থেকেই আছে: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"অবৈধ সার্ভার: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"সর্বশেষ · স্থিতিশীল"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"যাচাই ব্যর্থ: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"ফোল্ডার নয়: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"$1 পর্যন্ত খোলা"
+		],
+		[
+			"^not found: (.+)$",
+			"পাওয়া যায়নি: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1টি অপেক্ষায়"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"অবৈধ: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"চ্যানেল $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"($1 ঘণ্টায়)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"$1 ব্যর্থ"
 		],
 		[
 			"^UPDATE (\\S+)$",

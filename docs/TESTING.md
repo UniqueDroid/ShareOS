@@ -526,6 +526,16 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zz8. Share names and translated error messages (0.3.0-beta.23, #253, #254)
+
+Interface in German (or another language that is not English).
+
+1. *Shares → Shares → New share*, name `test-share` → the form refuses to save and names the allowed characters (a–z, 0–9 and _). `test_share` saves; over SSH `uci show shares.test_share` shows the share, `cat /etc/exports` lists it when NFS is on.
+2. A user with a personal folder (e.g. `jan1`): a new share named `jan1` is refused with a message **in the interface's language** (German: „das ist der Name eines Kontos mit persönlichem Ordner – wähle einen anderen Namen“), not in English.
+3. Another message of the box: *System → Time*, time server `bad_server!` → *Save* → the message is in the interface's language (German: „Zeit: ungültiger Server: bad_server!“).
+4. A share that already has the name of an account (e.g. the account got its personal folder later): the amber note under the share says that it opens over SMB in place of the account's personal folder, that the folder is not touched, and to delete the share and create it under another name.
+5. Delete `test_share` again.
+
 ## 14zz7. Bays on the display of the DNS-1200-05 (0.3.0-beta.22)
 
 1. With a disk in bay 1: after the start the top box of the bay column on the display is filled, the other four are empty (as under D-Link's firmware).

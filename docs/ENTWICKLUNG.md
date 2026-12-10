@@ -363,6 +363,14 @@ Die Chronik umfasst den ersten Monat, vom Start am Freitag, 16.10., bis zum 16.1
 | – | **Desktop:** Ein Rechtsklick auf den Desktop oder ein Symbol öffnet ein eigenes Menü statt dem des Browsers – Symbole anordnen, Hintergrund, Darstellung, Werkzeuge, klassische Ansicht; Pfeiltasten, Rückfrage vor dem Anordnen (#249, #251). |
 | – | **DNS-1200-05:** die Schächte auf dem Display – `ata1`–`ata4` sind die SATA-Anschlüsse, `ata5` ist der CompactFlash-Steckplatz (aus dem Startprotokoll), der fünfte Schacht hängt hinter einem Port-Multiplier und bleibt vorerst leer (#247). Geräteseite auf den neuen Stand gebracht (#251). |
 | – | Release-Job: eine Datei nach der anderen, damit GitHubs Anfragelimit keine Dateien mehr vom Release fernhalten kann (#248). |
+| abends | **Release `v0.3.0-beta.22`.** |
+
+### Donnerstag, 10.12.2026
+
+| Zeit | Was passiert ist |
+|---|---|
+| – | Ein externer Tester auf einer DNS-320L: Eine Freigabe namens `my-share` zeigte „gespeichert“, wurde aber nie geschrieben – uci verwirft Abschnittsnamen mit „-“ ohne Fehler. Namen von Freigaben und Volumes erlauben jetzt a–z, 0–9 und `_`, und die Box meldet eine Freigabe, die sie nicht speichern konnte (#253, #255). Der Hinweis auf eine Freigabe, die einen persönlichen Ordner verdeckt, sagt jetzt, warum und wie man ihn zurückbekommt (#254). |
+| – | Auf der Box kam die Ablehnung in einer deutschen Oberfläche auf Englisch: rund 240 Fehlermeldungen der Box fehlten in den Übersetzungen. Sie sind jetzt in allen neun Sprachen, und der Coverage-Check schlägt bei einer neuen ohne Übersetzung fehl. Bugfix-Release `v0.3.0-beta.23`. |
 
 ## Bemerkenswerte Problemlösungen
 

@@ -2273,3 +2273,246 @@ E1826	Organizar ícones
 E1827	Menu da área de trabalho
 E1828	Organizar os ícones?
 E1829	Os ícones voltam aos seus lugares padrão; as janelas ficam onde estão.
+E1830	não é um cofre
+E1831	só contas com palavra-passe SMB podem desbloquear um cofre
+E1832	sem acesso a esta partilha
+E1833	demasiadas palavras-passe erradas – tente de novo dentro de 10 minutos
+E1834	palavra-passe errada
+E1835	tempo inválido (1–480 minutos)
+E1836	partilha desconhecida
+E1837	um cofre precisa de SMB
+E1838	um cofre precisa de uma unidade com permissões Linux (ext4 ou Btrfs)
+E1839	função inválida
+E1840	nome inválido
+E1841	não pode eliminar a sua própria conta
+E1842	este nome está reservado
+E1843	volume desconhecido
+E1844	é o nome de uma conta com pasta pessoal – escolha outro nome
+E1845	a pasta "home" contém as pastas pessoais – só se pode partilhar a pasta pessoal de uma conta (home/<conta>) ou uma pasta dentro dela
+E1846	descrição inválida
+E1847	não foi possível guardar a partilha
+E1848	utilizador desconhecido
+E1849	grupo de trabalho inválido
+E1850	sinal inválido
+E1851	processo inválido
+E1852	o processo não existe
+E1853	as threads do kernel não podem ser terminadas
+E1854	falhou
+E1855	só administradores
+E1856	endereço inválido (http://host:2375 ou https://host:2376)
+E1857	no máximo 16 anfitriões
+E1858	anfitrião desconhecido
+E1859	o filtro DNS não está instalado (app de sistema dnsfilter)
+E1860	não é possível iniciar
+E1861	ID de app inválido
+E1862	versão inválida
+E1863	nenhum pacote carregado
+E1864	app desconhecida
+E1865	visualização inválida
+E1866	utilizadores inválidos
+E1867	app ou tarefa inválida
+E1868	tarefa desconhecida
+E1869	agendamento inválido (hora cron, no máximo a cada 5 minutos)
+E1870	fontes inválidas
+E1871	texto inválido (1–24 caracteres)
+E1872	estado inválido (ok, warn, err, info)
+E1873	TTL inválido (10–600 segundos)
+E1874	palavra-passe errada ou ficheiro danificado
+E1875	a encriptação falhou
+E1876	a palavra-passe precisa de pelo menos 6 caracteres
+E1877	não é uma cópia de segurança de definições do ShareOS
+E1878	cópia de segurança danificada
+E1879	o firmware está a ser escrito – aguarde até terminar
+E1880	não está em modo de recuperação
+E1881	nenhuma app para instalar
+E1882	o Cloud não está instalado (app de sistema cloud)
+E1883	sem início de sessão para este tipo
+E1884	sem endereço de início de sessão
+E1885	endereço inválido
+E1886	este nome já está em uso
+E1887	modo inválido
+E1888	ligação desconhecida
+E1889	pasta remota inválida
+E1890	esta pasta não é permitida para esta tarefa
+E1891	agendamento inválido
+E1892	limite de largura de banda inválido (p. ex. 2M)
+E1893	cole uma secção de rclone.conf que comece por [name]
+E1894	tipo desconhecido
+E1895	sem área de apps – configure primeiro um volume (Storage)
+E1896	o atualizador não devolveu resultado
+E1897	a impressora não existe
+E1898	controlador inválido
+E1899	encerramento inválido
+E1900	percentagem: 10 … 90
+E1901	minutos: 1 … 120
+E1902	palavra-passe: 6 … 64 letras, dígitos, . _ -
+E1903	a rede precisa de uma palavra-passe
+E1904	a operação foi interrompida
+E1905	pasta desconhecida
+E1906	caminho inválido
+E1907	não encontrado
+E1908	não é uma pasta
+E1909	nada selecionado
+E1910	uma pasta não pode ser movida para dentro de si própria
+E1911	não está na lixeira
+E1912	entrada inválida
+E1913	valor inválido
+E1914	não é um ficheiro
+E1915	app não disponível
+E1916	a app não abre este tipo de ficheiro
+E1917	a app não tem acesso a ficheiros
+E1918	a app precisa de mais permissões do que a app que a abre
+E1919	sem sessão
+E1920	o início de sessão falhou
+E1921	sessão não associada
+E1922	o Paperless não está instalado (app de sistema paperless)
+E1923	não tem pasta pessoal
+E1924	o Paperless não está configurado nesta box
+E1925	token inválido
+E1926	é necessário um token
+E1927	tema inválido
+E1928	cor de destaque inválida
+E1929	estilo inválido
+E1930	apps inválidas
+E1931	não instalado
+E1932	ambiente de trabalho inválido
+E1933	demasiado grande
+E1934	não é possível guardar
+E1935	a palavra-passe atual está errada
+E1936	o ffmpeg não está instalado (app de sistema "ffmpeg" na loja)
+E1937	não é um ficheiro multimédia
+E1938	ficheiro inválido
+E1939	pasta inválida
+E1940	o servidor multimédia está desligado
+E1941	demasiadas tarefas em espera
+E1942	hora inválida
+E1943	formato inválido
+E1944	a faixa de áudio não existe
+E1945	taxa de bits inválida
+E1946	ação inválida
+E1947	o ficheiro de saída já existe
+E1948	tarefa inválida
+E1949	confirm tem de ser true
+E1950	é necessária confirmação
+E1951	uma alteração de rede ainda aguarda confirmação
+E1952	endereço IP inválido
+E1953	máscara de sub-rede inválida
+E1954	o endereço IP é o endereço de rede ou de difusão
+E1955	gateway inválido
+E1956	o gateway não está na mesma rede
+E1957	no máximo 3 servidores DNS
+E1958	ID inválido
+E1959	servidor de correio inválido
+E1960	encriptação inválida
+E1961	porta inválida
+E1962	endereço de remetente inválido
+E1963	nível inválido
+E1964	serviço push inválido
+E1965	ID de chat inválido
+E1966	endereço push inválido
+E1967	limite de temperatura: 40 … 70 °C
+E1968	limite de ocupação: 50 … 99 %
+E1969	caracteres inválidos
+E1970	desativado
+E1971	negado
+E1972	URL inválido (http://… ou https://…)
+E1973	intervalo 1–60 minutos
+E1974	o utilizador não tem pasta pessoal
+E1975	escolha uma partilha para uma caixa partilhada
+E1976	é necessário um token (Paperless → perfil → token de API)
+E1977	caixa desconhecida
+E1978	caixa inválida
+E1979	nome já em uso
+E1980	fonte desconhecida
+E1981	unidade de destino desconhecida
+E1982	intervalo inválido
+E1983	número a manter inválido
+E1984	mantenha pelo menos um instantâneo
+E1985	exclusões inválidas
+E1986	disco desconhecido
+E1987	teste inválido
+E1988	tamanho de swap inválido
+E1989	sistema de ficheiros inválido
+E1990	são necessários dois discos diferentes
+E1991	as unidades USB são formatadas com usb_format
+E1992	nenhum disco indicado
+E1993	nome ou disco inválido
+E1994	disposição desconhecida
+E1995	não é um espelho
+E1996	disco inválido
+E1997	as unidades USB não podem fazer parte de um espelho
+E1998	partição inválida
+E1999	a adoção falhou
+E2000	ação desconhecida
+E2001	a ejeção falhou
+E2002	o terminal não iniciou
+E2003	nome de anfitrião inválido
+E2004	serviço desconhecido
+E2005	este serviço é sempre iniciado
+E2006	predefinição desconhecida
+E2007	modo de LED de estado inválido
+E2008	modo de LED de energia inválido
+E2009	modo de LED de disco inválido
+E2010	já reclamado
+E2011	prima primeiro o botão USB ou de reset
+E2012	escolha a sua própria palavra-passe
+E2013	fuso horário desconhecido
+E2014	no máximo 5 servidores
+E2015	sem resposta dos servidores de hora
+E2016	falhou o acerto do relógio
+E2017	não local
+E2018	não é possível criar uma palavra-passe
+E2019	a porta de pares tem de ser um número
+E2020	falta a etiqueta
+E2021	idioma inválido
+E2022	nome de anfitrião inválido
+E2023	shareos-ddns falhou
+E2024	fornecedor inválido
+E2025	URL inválido
+E2026	nenhum nome de anfitrião
+E2027	pedido inválido
+E2028	endereço de e-mail inválido
+E2029	ficheiro demasiado grande
+E2030	sem espaço para ficheiros temporários
+P401	cliente NFS inválido $1
+P402	fonte inválida (só https://…): $1
+P403	inválido: $1
+P404	já existe: $1
+P405	não encontrado: $1
+P406	não é uma pasta: $1
+P407	não é um ficheiro multimédia: $1
+P408	pasta não encontrada: $1
+P409	servidor DNS inválido $1
+P410	destinatário inválido: $1
+P411	a unidade de destino ($1) não suporta ligações físicas – use ext4 ou Btrfs
+P412	$1 falhou
+P413	hora inválida $1 (HH:MM)
+P414	palavra-passe demasiado curta (mín. $1)
+P415	servidor inválido: $1
+P416	nome de anfitrião inválido: $1
+E2031	nome inválido (a-z, 0-9 e _, a começar por uma letra)
+E2032	nome inválido (a-z, 0-9 e _, máx. 16)
+E2033	pasta inválida (letras, dígitos, espaço . _ - e /)
+E2034	esta pasta pertence às apps e não pode ser partilhada
+E2035	um cofre só é partilhado por SMB, sem convidados nem NFS
+E2036	um cofre precisa de pelo menos um utilizador ou grupo
+E2037	este processo mantém o ShareOS a funcionar
+E2038	as chaves do certificado e da CA precisam de uma cópia encriptada
+E2039	a tarefa já está em execução
+E2040	nome inválido (a-z, 0-9 e _)
+E2041	o carregamento precisa de escrever e criar
+E2042	tarefa ainda em execução
+E2043	já está em execução uma tarefa de armazenamento
+E2044	o gateway e o endereço IP são iguais
+E2045	são necessários URL e token
+E2046	o instantâneo está em execução – pare-o primeiro
+E2047	já em execução
+E2048	está em execução uma tarefa de armazenamento
+E2049	não é uma unidade USB
+E2050	nenhuma unidade USB
+E2051	este serviço não pode ser parado a partir da interface web
+E2052	temperaturas inválidas (0 ou 25 <= desligado < metade < máximo <= 70)
+E2053	as portas têm de estar entre 1024 e 65535
+E2054	HTTP e HTTPS precisam de duas portas diferentes
+P417	utilizador ou grupo desconhecido $1
+P418	a porta $1 é usada por um serviço da box

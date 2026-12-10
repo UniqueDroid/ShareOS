@@ -362,6 +362,14 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 | – | **Desktop:** a right click on the desktop or an icon opens a menu of its own instead of the browser's – arrange icons, wallpaper, appearance, tools, classic view; arrow keys, a question before arranging (#249, #251). |
 | – | **DNS-1200-05:** the bays on the display – `ata1`–`ata4` are the SATA ports, `ata5` is the CompactFlash slot (from the boot log), the fifth bay hangs behind a port multiplier and stays empty for now (#247). Device page brought up to date (#251). |
 | – | Release job: one file after the other, so GitHub's rate limit cannot keep files from the release again (#248). |
+| evening | **Release `v0.3.0-beta.22`.** |
+
+### Thursday, 10.12.2026
+
+| Time | What happened |
+|---|---|
+| – | An outside tester on a DNS-320L: a share named `my-share` showed "saved" but was never written – uci drops section names with "-" without an error. Names of shares and volumes now allow a–z, 0–9 and `_`, and the box reports a share it could not store (#253, #255). The note on a share that hides a personal folder says now why and how to get it back (#254). |
+| – | On the box the refusal came in English in a German interface: about 240 error messages of the box were missing from the translations. They are now in all nine languages, and the coverage check fails on a new one without a translation. Bugfix release `v0.3.0-beta.23`. |
 
 ## Notable problems solved
 

@@ -531,6 +531,16 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz8. Freigabenamen und übersetzte Fehlermeldungen (0.3.0-beta.23, #253, #254)
+
+Oberfläche auf Deutsch (oder einer anderen Sprache als Englisch).
+
+1. *Freigaben → Freigaben → Neue Freigabe*, Name `test-share` → das Formular speichert nicht und nennt die erlaubten Zeichen (a–z, 0–9 und _). `test_share` wird gespeichert; per SSH zeigt `uci show shares.test_share` die Freigabe, `cat /etc/exports` listet sie, wenn NFS an ist.
+2. Ein Benutzer mit persönlichem Ordner (z. B. `jan1`): Eine neue Freigabe namens `jan1` wird mit einer Meldung **in der Sprache der Oberfläche** abgelehnt („das ist der Name eines Kontos mit persönlichem Ordner – wähle einen anderen Namen“), nicht auf Englisch.
+3. Eine andere Meldung der Box: *System → Zeit*, Zeitserver `bad_server!` → *Speichern* → die Meldung ist in der Sprache der Oberfläche („Zeit: ungültiger Server: bad_server!“).
+4. Eine Freigabe, die schon so heißt wie ein Konto (z. B. weil das Konto den persönlichen Ordner später bekommen hat): Der gelbe Hinweis unter der Freigabe sagt, dass sie sich über SMB statt des persönlichen Ordners öffnet, dass der Ordner unberührt bleibt und dass man die Freigabe löschen und unter anderem Namen neu anlegen soll.
+5. `test_share` wieder löschen.
+
 ## 14zz7. Schächte auf dem Display des DNS-1200-05 (0.3.0-beta.22)
 
 1. Mit einer Platte in Schacht 1: Nach dem Start ist auf dem Display das oberste Kästchen der Schacht-Spalte gefüllt, die anderen vier sind leer (wie unter D-Links Firmware).

@@ -59,12 +59,17 @@ is how messages of the box (`the signature does not match this file`) are
 translated wherever the interface shows them behind a prefix. Names and
 numbers stay as they are.
 
+Error messages of the rpc plugin (`error: '…'` in `src/shareos-core/parts/rpc`)
+are shown as they come, so each needs an entry of its own too: a whole
+message in `exact`, a message with a value (`'not found: ' + name`) as a
+pattern. Words translated one by one do not count for them.
+
 Checks (also in CI):
 - `python3 tests/check-i18n.py` – every language built from the current
   catalog, placeholders kept, regular expressions valid, no pattern hidden by
   an earlier one;
 - `node tests/check-i18n-coverage.js --list` – no German text in the sources,
-  and every English text has a translation (pieces that only exist inside a
+  and every English text – the rpc plugin's error messages included – has a translation (pieces that only exist inside a
   longer text at runtime, and names that are the same in every language, are
   listed in `tests/i18n-pieces.json`).
 

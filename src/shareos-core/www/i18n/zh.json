@@ -1812,7 +1812,232 @@
 		"Arrange icons": "排列图标",
 		"Desktop menu": "桌面菜单",
 		"Arrange the icons?": "排列图标？",
-		"The icons go back to their default places; windows stay where they are.": "图标将回到默认位置；窗口保持原位。"
+		"The icons go back to their default places; windows stay where they are.": "图标将回到默认位置；窗口保持原位。",
+		"not a vault": "不是保险箱",
+		"only accounts with an SMB password can unlock a vault": "只有设置了 SMB 密码的账户才能解锁保险箱",
+		"no access to this share": "无权访问此共享",
+		"too many wrong passwords – try again in 10 minutes": "密码错误次数过多——请 10 分钟后再试",
+		"wrong password": "密码错误",
+		"invalid time (1–480 minutes)": "无效时间（1–480 分钟）",
+		"unknown share": "未知共享",
+		"a vault needs SMB": "保险箱需要 SMB",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "保险箱需要支持 Linux 权限的驱动器（ext4 或 Btrfs）",
+		"invalid role": "无效角色",
+		"invalid name": "无效名称",
+		"you cannot delete your own account": "不能删除你自己的账户",
+		"this name is reserved": "此名称已保留",
+		"unknown volume": "未知卷",
+		"this is the name of an account with a personal folder – choose another name": "这是一个带个人文件夹的账户名称——请换一个名称",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "文件夹“home”存放个人文件夹——只能共享某个账户的个人文件夹（home/<账户>）或其中的文件夹",
+		"invalid description": "无效描述",
+		"the share could not be saved": "无法保存共享",
+		"unknown user": "未知用户",
+		"invalid workgroup": "无效工作组",
+		"invalid signal": "无效信号",
+		"invalid process": "无效进程",
+		"no such process": "进程不存在",
+		"kernel threads cannot be ended": "无法结束内核线程",
+		"failed": "失败",
+		"admins only": "仅限管理员",
+		"invalid address (http://host:2375 or https://host:2376)": "无效地址（http://host:2375 或 https://host:2376）",
+		"at most 16 hosts": "最多 16 个主机",
+		"unknown host": "未知主机",
+		"the DNS filter is not installed (system app dnsfilter)": "未安装 DNS 过滤器（系统应用 dnsfilter）",
+		"cannot start": "无法启动",
+		"invalid app id": "无效的应用 ID",
+		"invalid version": "无效版本",
+		"no uploaded package": "没有已上传的软件包",
+		"unknown app": "未知应用",
+		"invalid display": "无效显示方式",
+		"invalid users": "无效用户",
+		"invalid app or job": "无效的应用或任务",
+		"unknown job": "未知任务",
+		"invalid schedule (cron time, at most every 5 minutes)": "无效计划（cron 时间，最多每 5 分钟一次）",
+		"invalid sources": "无效来源",
+		"invalid text (1–24 characters)": "无效文本（1–24 个字符）",
+		"invalid state (ok, warn, err, info)": "无效状态（ok、warn、err、info）",
+		"invalid ttl (10–600 seconds)": "无效 TTL（10–600 秒）",
+		"wrong password or damaged file": "密码错误或文件已损坏",
+		"encryption failed": "加密失败",
+		"the password needs at least 6 characters": "密码至少需要 6 个字符",
+		"not a ShareOS settings backup": "不是 ShareOS 设置备份",
+		"damaged backup": "备份已损坏",
+		"firmware is being written – wait until it has finished": "正在写入固件——请等待完成",
+		"not in recovery mode": "不在恢复模式",
+		"no apps to install": "没有要安装的应用",
+		"Cloud is not installed (system app cloud)": "未安装 Cloud（系统应用 cloud）",
+		"no sign-in for this type": "此类型无需登录",
+		"no sign-in address": "没有登录地址",
+		"invalid address": "无效地址",
+		"this name is taken": "此名称已被占用",
+		"invalid mode": "无效模式",
+		"unknown connection": "未知连接",
+		"invalid remote folder": "无效的远程文件夹",
+		"this folder is not allowed for this job": "此任务不允许使用该文件夹",
+		"invalid schedule": "无效计划",
+		"invalid bandwidth limit (e.g. 2M)": "无效的带宽限制（例如 2M）",
+		"paste an rclone.conf section starting with [name]": "请粘贴以 [name] 开头的 rclone.conf 段落",
+		"unknown type": "未知类型",
+		"no apps area – set up a volume first (Storage)": "没有应用区域——请先设置一个卷（Storage）",
+		"updater returned no result": "更新程序未返回结果",
+		"no such printer": "打印机不存在",
+		"invalid driver": "无效驱动程序",
+		"invalid shutdown": "无效的关机设置",
+		"percent: 10 … 90": "百分比：10 … 90",
+		"minutes: 1 … 120": "分钟：1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "密码：6 … 64 个字母、数字、. _ -",
+		"the network needs a password": "该网络需要密码",
+		"the operation was interrupted": "操作已中断",
+		"unknown folder": "未知文件夹",
+		"invalid path": "无效路径",
+		"not found": "未找到",
+		"not a folder": "不是文件夹",
+		"nothing selected": "未选择任何内容",
+		"a folder cannot be moved into itself": "文件夹不能移动到其自身中",
+		"not in the trash": "不在回收站中",
+		"invalid entry": "无效条目",
+		"invalid value": "无效值",
+		"not a file": "不是文件",
+		"app not available": "应用不可用",
+		"the app does not open this file type": "该应用无法打开此类文件",
+		"the app has no access to files": "该应用无权访问文件",
+		"the app needs more permissions than the opening app": "该应用需要的权限多于打开它的应用",
+		"no session": "没有会话",
+		"login failed": "登录失败",
+		"session not bound": "会话未绑定",
+		"Paperless is not installed (system app paperless)": "未安装 Paperless（系统应用 paperless）",
+		"you have no personal folder": "你没有个人文件夹",
+		"Paperless is not set up on this box": "此设备上尚未设置 Paperless",
+		"invalid token": "无效令牌",
+		"token needed": "需要令牌",
+		"invalid theme": "无效主题",
+		"invalid accent": "无效强调色",
+		"invalid style": "无效样式",
+		"invalid apps": "无效应用",
+		"not installed": "未安装",
+		"invalid desk": "无效桌面",
+		"too large": "过大",
+		"cannot save": "无法保存",
+		"the current password is wrong": "当前密码错误",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "未安装 ffmpeg（商店中的系统应用“ffmpeg”）",
+		"not a media file": "不是媒体文件",
+		"invalid file": "无效文件",
+		"invalid folder": "无效文件夹",
+		"the media server is switched off": "媒体服务器已关闭",
+		"too many jobs waiting": "等待中的任务过多",
+		"invalid time": "无效时间",
+		"invalid format": "无效格式",
+		"no such audio track": "音轨不存在",
+		"invalid bitrate": "无效比特率",
+		"invalid action": "无效操作",
+		"output file exists": "输出文件已存在",
+		"invalid job": "无效任务",
+		"confirm must be true": "confirm 必须为 true",
+		"confirm required": "需要确认",
+		"a network change is still waiting for confirmation": "仍有网络更改在等待确认",
+		"invalid IP address": "无效 IP 地址",
+		"invalid subnet mask": "无效子网掩码",
+		"the IP address is the network or broadcast address": "该 IP 地址是网络地址或广播地址",
+		"invalid gateway": "无效网关",
+		"the gateway is not in the same network": "网关不在同一网络中",
+		"at most 3 DNS servers": "最多 3 个 DNS 服务器",
+		"invalid id": "无效 ID",
+		"invalid mail server": "无效邮件服务器",
+		"invalid encryption": "无效加密方式",
+		"invalid port": "无效端口",
+		"invalid sender address": "无效发件人地址",
+		"invalid level": "无效级别",
+		"invalid push service": "无效推送服务",
+		"invalid chat ID": "无效聊天 ID",
+		"invalid push address": "无效推送地址",
+		"temperature limit: 40 … 70 °C": "温度上限：40 … 70 °C",
+		"full limit: 50 … 99 %": "占用上限：50 … 99 %",
+		"invalid characters": "无效字符",
+		"disabled": "已禁用",
+		"denied": "已拒绝",
+		"invalid URL (http://… or https://…)": "无效 URL（http://… 或 https://…）",
+		"interval 1–60 minutes": "间隔 1–60 分钟",
+		"the user has no personal folder": "该用户没有个人文件夹",
+		"choose a share for a shared inbox": "请为共享收件箱选择一个共享",
+		"token needed (Paperless → profile → API token)": "需要令牌（Paperless → 个人资料 → API 令牌）",
+		"unknown inbox": "未知收件箱",
+		"invalid inbox": "无效收件箱",
+		"name already in use": "名称已被使用",
+		"unknown source": "未知来源",
+		"unknown target drive": "未知目标驱动器",
+		"invalid interval": "无效间隔",
+		"invalid number to keep": "无效的保留数量",
+		"keep at least one snapshot": "至少保留一个快照",
+		"invalid exclusions": "无效排除项",
+		"unknown disk": "未知磁盘",
+		"invalid test": "无效测试",
+		"invalid swap size": "无效交换空间大小",
+		"invalid file system": "无效文件系统",
+		"two different disks are needed": "需要两块不同的磁盘",
+		"USB drives are formatted with usb_format": "USB 驱动器请用 usb_format 格式化",
+		"no disks given": "未指定磁盘",
+		"invalid name or disk": "无效名称或磁盘",
+		"unknown layout": "未知布局",
+		"not a mirror": "不是镜像",
+		"invalid disk": "无效磁盘",
+		"USB drives cannot be part of a mirror": "USB 驱动器不能作为镜像的一部分",
+		"invalid partition": "无效分区",
+		"adopt failed": "接管失败",
+		"unknown action": "未知操作",
+		"eject failed": "弹出失败",
+		"terminal did not start": "终端未启动",
+		"invalid hostname": "无效主机名",
+		"unknown service": "未知服务",
+		"this service is always started": "此服务始终启动",
+		"unknown preset": "未知预设",
+		"invalid status LED mode": "无效的状态 LED 模式",
+		"invalid power LED mode": "无效的电源 LED 模式",
+		"invalid disk LED mode": "无效的磁盘 LED 模式",
+		"already claimed": "已被认领",
+		"press the USB or reset button first": "请先按 USB 键或复位键",
+		"choose your own password": "请设置你自己的密码",
+		"unknown time zone": "未知时区",
+		"at most 5 servers": "最多 5 个服务器",
+		"no answer from the time servers": "时间服务器无响应",
+		"setting the clock failed": "设置时钟失败",
+		"not local": "非本地",
+		"cannot make a password": "无法生成密码",
+		"the peer port must be a number": "对等端口必须是数字",
+		"tag missing": "缺少标签",
+		"invalid language": "无效语言",
+		"invalid host name": "无效主机名",
+		"shareos-ddns failed": "shareos-ddns 失败",
+		"invalid provider": "无效服务商",
+		"invalid URL": "无效 URL",
+		"no host names": "没有主机名",
+		"invalid request": "无效请求",
+		"invalid e-mail address": "无效电子邮件地址",
+		"file too large": "文件过大",
+		"no room for temporary files": "没有空间存放临时文件",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "无效名称（a-z、0-9 和 _，以字母开头）",
+		"invalid name (a-z, 0-9 and _, max. 16)": "无效名称（a-z、0-9 和 _，最多 16 个）",
+		"invalid folder (letters, digits, space . _ - and /)": "无效文件夹（字母、数字、空格 . _ - 和 /）",
+		"this folder belongs to the apps and cannot be shared": "此文件夹属于应用，不能共享",
+		"a vault is shared over SMB only, without guests and NFS": "保险箱仅通过 SMB 共享，不允许访客和 NFS",
+		"a vault needs at least one user or group": "保险箱至少需要一个用户或组",
+		"this process keeps ShareOS running": "此进程维持 ShareOS 运行",
+		"certificate and CA keys need an encrypted backup": "证书和 CA 密钥需要加密备份",
+		"the job is already running": "任务已在运行",
+		"invalid name (a-z, 0-9 and _)": "无效名称（a-z、0-9 和 _）",
+		"upload needs write and create": "上传需要写入和创建权限",
+		"job still running": "任务仍在运行",
+		"a storage job is already running": "已有存储任务在运行",
+		"gateway and IP address are the same": "网关与 IP 地址相同",
+		"URL and token needed": "需要 URL 和令牌",
+		"the snapshot is running – stop it first": "快照正在运行——请先停止它",
+		"already running": "已在运行",
+		"a storage job is running": "存储任务正在运行",
+		"not a USB drive": "不是 USB 驱动器",
+		"no USB drive": "没有 USB 驱动器",
+		"this service cannot be stopped from the web interface": "无法从网页界面停止此服务",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "无效温度（0 或 25 <= 关 < 半速 < 全速 <= 70）",
+		"the ports must be between 1024 and 65535": "端口必须在 1024 到 65535 之间",
+		"HTTP and HTTPS need two different ports": "HTTP 和 HTTPS 需要两个不同的端口"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"账户将被删除；其共享权限也会失效。$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"目标驱动器（$1）不支持硬链接——请使用 ext4 或 Btrfs"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"本页通过 $1 打开。无证书警告的地址："
 		],
@@ -2068,6 +2297,10 @@
 			"拒绝写入：意外的主板“$1”"
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"端口 $1 已被本设备的服务占用"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"点击“设置”会完全清除 $1。"
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"撤销“$1”的远程访问密码？"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"无效来源（仅限 https://…）：$1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · 新驱动器可用：$2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"密码太短（至少 $1）"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1：开机时不再启动"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"从收藏中移除：$1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"未知用户或组 $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"已签发的证书：$1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"无效时间 $1（HH:MM）"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1：缺少一块硬盘 ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"标为收藏：$1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"无效 NFS 客户端 $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"无效 DNS 服务器 $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"无效收件人：$1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"无效主机名：$1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"已上传 $1 个文件。"
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"立即锁定保险箱“$1”？"
+		],
+		[
+			"^not a media file: (.+)$",
+			"不是媒体文件：$1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"未找到文件夹：$1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"保险箱“$1”已锁定。"
 		],
 		[
+			"^already exists: (.+)$",
+			"已存在：$1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"无效服务器：$1"
+		],
+		[
 			"^Latest · Stable$",
 			"最新 · 稳定版"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"检查失败：$1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"不是文件夹：$1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"开放至 $1"
+		],
+		[
+			"^not found: (.+)$",
+			"未找到：$1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1 个等待中"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"无效：$1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"渠道 $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"（$1 小时时）"
+		],
+		[
+			"^([a-z]+) failed$",
+			"$1 失败"
 		],
 		[
 			"^UPDATE (\\S+)$",
