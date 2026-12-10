@@ -130,7 +130,7 @@ E129	Spiegel (RAID 1)
 E130	Einzelnes Laufwerk
 E131	SMART noch nicht gelesen
 E132	schläft (SMART beim nächsten Aufwachen)
-E133	no SMART data
+E133	keine SMART-Daten
 E134	SMART OK
 E135	SMART WARNUNG
 E136	SMART FEHLER
@@ -2257,3 +2257,246 @@ E1826	Symbole anordnen
 E1827	Desktop-Menü
 E1828	Symbole anordnen?
 E1829	Die Symbole gehen zurück an ihre Standardplätze; Fenster bleiben, wo sie sind.
+E1830	kein Tresor
+E1831	nur Konten mit SMB-Passwort können einen Tresor entsperren
+E1832	kein Zugriff auf diese Freigabe
+E1833	zu viele falsche Passwörter – versuche es in 10 Minuten erneut
+E1834	falsches Passwort
+E1835	ungültige Zeit (1–480 Minuten)
+E1836	unbekannte Freigabe
+E1837	ein Tresor braucht SMB
+E1838	ein Tresor braucht ein Laufwerk mit Linux-Rechten (ext4 oder Btrfs)
+E1839	ungültige Rolle
+E1840	ungültiger Name
+E1841	du kannst dein eigenes Konto nicht löschen
+E1842	dieser Name ist reserviert
+E1843	unbekanntes Volume
+E1844	das ist der Name eines Kontos mit persönlichem Ordner – wähle einen anderen Namen
+E1845	der Ordner „home“ enthält die persönlichen Ordner – freigeben lässt sich nur der persönliche Ordner eines Kontos (home/<Konto>) oder ein Ordner darin
+E1846	ungültige Beschreibung
+E1847	die Freigabe konnte nicht gespeichert werden
+E1848	unbekannter Benutzer
+E1849	ungültige Arbeitsgruppe
+E1850	ungültiges Signal
+E1851	ungültiger Prozess
+E1852	Prozess nicht gefunden
+E1853	Kernel-Threads lassen sich nicht beenden
+E1854	fehlgeschlagen
+E1855	nur für Admins
+E1856	ungültige Adresse (http://host:2375 oder https://host:2376)
+E1857	höchstens 16 Hosts
+E1858	unbekannter Host
+E1859	der DNS-Filter ist nicht installiert (System-App dnsfilter)
+E1860	Start nicht möglich
+E1861	ungültige App-ID
+E1862	ungültige Version
+E1863	kein hochgeladenes Paket
+E1864	unbekannte App
+E1865	ungültige Anzeige
+E1866	ungültige Benutzer
+E1867	ungültige App oder ungültiger Auftrag
+E1868	unbekannter Auftrag
+E1869	ungültiger Zeitplan (Cron-Zeit, höchstens alle 5 Minuten)
+E1870	ungültige Quellen
+E1871	ungültiger Text (1–24 Zeichen)
+E1872	ungültiger Zustand (ok, warn, err, info)
+E1873	ungültige TTL (10–600 Sekunden)
+E1874	falsches Passwort oder beschädigte Datei
+E1875	Verschlüsselung fehlgeschlagen
+E1876	das Passwort braucht mindestens 6 Zeichen
+E1877	keine ShareOS-Einstellungssicherung
+E1878	beschädigte Sicherung
+E1879	die Firmware wird geschrieben – warte, bis das fertig ist
+E1880	nicht im Wiederherstellungsmodus
+E1881	keine Apps zu installieren
+E1882	Cloud ist nicht installiert (System-App cloud)
+E1883	keine Anmeldung für diesen Typ
+E1884	keine Anmeldeadresse
+E1885	ungültige Adresse
+E1886	dieser Name ist vergeben
+E1887	ungültiger Modus
+E1888	unbekannte Verbindung
+E1889	ungültiger entfernter Ordner
+E1890	dieser Ordner ist für diesen Auftrag nicht erlaubt
+E1891	ungültiger Zeitplan
+E1892	ungültige Bandbreitengrenze (z. B. 2M)
+E1893	füge einen rclone.conf-Abschnitt ein, der mit [name] beginnt
+E1894	unbekannter Typ
+E1895	kein App-Bereich – richte zuerst ein Volume ein (Storage)
+E1896	der Updater hat kein Ergebnis geliefert
+E1897	Drucker nicht gefunden
+E1898	ungültiger Treiber
+E1899	ungültiges Herunterfahren
+E1900	Prozent: 10 … 90
+E1901	Minuten: 1 … 120
+E1902	Passwort: 6 … 64 Buchstaben, Ziffern, . _ -
+E1903	das Netzwerk braucht ein Passwort
+E1904	der Vorgang wurde unterbrochen
+E1905	unbekannter Ordner
+E1906	ungültiger Pfad
+E1907	nicht gefunden
+E1908	kein Ordner
+E1909	nichts ausgewählt
+E1910	ein Ordner lässt sich nicht in sich selbst verschieben
+E1911	nicht im Papierkorb
+E1912	ungültiger Eintrag
+E1913	ungültiger Wert
+E1914	keine Datei
+E1915	App nicht verfügbar
+E1916	die App öffnet diesen Dateityp nicht
+E1917	die App hat keinen Zugriff auf Dateien
+E1918	die App braucht mehr Rechte als die öffnende App
+E1919	keine Sitzung
+E1920	Anmeldung fehlgeschlagen
+E1921	Sitzung nicht gebunden
+E1922	Paperless ist nicht installiert (System-App paperless)
+E1923	du hast keinen persönlichen Ordner
+E1924	Paperless ist auf dieser Box nicht eingerichtet
+E1925	ungültiges Token
+E1926	Token nötig
+E1927	ungültiges Design
+E1928	ungültige Akzentfarbe
+E1929	ungültiger Stil
+E1930	ungültige Apps
+E1931	nicht installiert
+E1932	ungültiger Desktop
+E1933	zu groß
+E1934	Speichern nicht möglich
+E1935	das aktuelle Passwort ist falsch
+E1936	ffmpeg ist nicht installiert (System-App „ffmpeg“ im Store)
+E1937	keine Mediendatei
+E1938	ungültige Datei
+E1939	ungültiger Ordner
+E1940	der Medienserver ist ausgeschaltet
+E1941	zu viele wartende Aufträge
+E1942	ungültige Zeit
+E1943	ungültiges Format
+E1944	Tonspur nicht gefunden
+E1945	ungültige Bitrate
+E1946	ungültige Aktion
+E1947	Ausgabedatei existiert bereits
+E1948	ungültiger Auftrag
+E1949	confirm muss true sein
+E1950	Bestätigung nötig
+E1951	eine Netzwerkänderung wartet noch auf Bestätigung
+E1952	ungültige IP-Adresse
+E1953	ungültige Subnetzmaske
+E1954	die IP-Adresse ist die Netz- oder Broadcast-Adresse
+E1955	ungültiges Gateway
+E1956	das Gateway liegt nicht im selben Netz
+E1957	höchstens 3 DNS-Server
+E1958	ungültige ID
+E1959	ungültiger Mailserver
+E1960	ungültige Verschlüsselung
+E1961	ungültiger Port
+E1962	ungültige Absenderadresse
+E1963	ungültige Stufe
+E1964	ungültiger Push-Dienst
+E1965	ungültige Chat-ID
+E1966	ungültige Push-Adresse
+E1967	Temperaturgrenze: 40 … 70 °C
+E1968	Füllgrenze: 50 … 99 %
+E1969	ungültige Zeichen
+E1970	ausgeschaltet
+E1971	verweigert
+E1972	ungültige URL (http://… oder https://…)
+E1973	Intervall 1–60 Minuten
+E1974	der Benutzer hat keinen persönlichen Ordner
+E1975	wähle eine Freigabe für einen gemeinsamen Eingang
+E1976	Token nötig (Paperless → Profil → API-Token)
+E1977	unbekannter Eingang
+E1978	ungültiger Eingang
+E1979	Name bereits vergeben
+E1980	unbekannte Quelle
+E1981	unbekanntes Ziellaufwerk
+E1982	ungültiges Intervall
+E1983	ungültige Anzahl zum Behalten
+E1984	behalte mindestens einen Snapshot
+E1985	ungültige Ausschlüsse
+E1986	unbekannte Festplatte
+E1987	ungültiger Test
+E1988	ungültige Swap-Größe
+E1989	ungültiges Dateisystem
+E1990	es werden zwei verschiedene Festplatten gebraucht
+E1991	USB-Laufwerke werden mit usb_format formatiert
+E1992	keine Festplatten angegeben
+E1993	ungültiger Name oder ungültige Festplatte
+E1994	unbekannte Aufteilung
+E1995	kein Spiegel
+E1996	ungültige Festplatte
+E1997	USB-Laufwerke können nicht Teil eines Spiegels sein
+E1998	ungültige Partition
+E1999	Übernehmen fehlgeschlagen
+E2000	unbekannte Aktion
+E2001	Auswerfen fehlgeschlagen
+E2002	das Terminal ist nicht gestartet
+E2003	ungültiger Hostname
+E2004	unbekannter Dienst
+E2005	dieser Dienst wird immer gestartet
+E2006	unbekannte Vorgabe
+E2007	ungültiger Modus der Status-LED
+E2008	ungültiger Modus der Power-LED
+E2009	ungültiger Modus der Festplatten-LED
+E2010	bereits übernommen
+E2011	drücke zuerst die USB- oder Reset-Taste
+E2012	wähle ein eigenes Passwort
+E2013	unbekannte Zeitzone
+E2014	höchstens 5 Server
+E2015	keine Antwort von den Zeitservern
+E2016	Stellen der Uhr fehlgeschlagen
+E2017	nicht lokal
+E2018	Passwort lässt sich nicht erzeugen
+E2019	der Peer-Port muss eine Zahl sein
+E2020	Tag fehlt
+E2021	ungültige Sprache
+E2022	ungültiger Hostname
+E2023	shareos-ddns fehlgeschlagen
+E2024	ungültiger Anbieter
+E2025	ungültige URL
+E2026	keine Hostnamen
+E2027	ungültige Anfrage
+E2028	ungültige E-Mail-Adresse
+E2029	Datei zu groß
+E2030	kein Platz für temporäre Dateien
+P401	ungültiger NFS-Client $1
+P402	ungültige Quelle (nur https://…): $1
+P403	ungültig: $1
+P404	existiert bereits: $1
+P405	nicht gefunden: $1
+P406	kein Ordner: $1
+P407	keine Mediendatei: $1
+P408	Ordner nicht gefunden: $1
+P409	ungültiger DNS-Server $1
+P410	ungültiger Empfänger: $1
+P411	das Ziellaufwerk ($1) kennt keine Hardlinks – nimm ext4 oder Btrfs
+P412	$1 fehlgeschlagen
+P413	ungültige Zeit $1 (HH:MM)
+P414	Passwort zu kurz (mind. $1)
+P415	ungültiger Server: $1
+P416	ungültiger Hostname: $1
+E2031	ungültiger Name (a–z, 0–9 und _, beginnt mit einem Buchstaben)
+E2032	ungültiger Name (a–z, 0–9 und _, max. 16)
+E2033	ungültiger Ordner (Buchstaben, Ziffern, Leerzeichen . _ - und /)
+E2034	dieser Ordner gehört den Apps und lässt sich nicht freigeben
+E2035	ein Tresor wird nur über SMB freigegeben, ohne Gäste und NFS
+E2036	ein Tresor braucht mindestens einen Benutzer oder eine Gruppe
+E2037	dieser Prozess hält ShareOS am Laufen
+E2038	Zertifikat- und CA-Schlüssel brauchen eine verschlüsselte Sicherung
+E2039	der Auftrag läuft bereits
+E2040	ungültiger Name (a–z, 0–9 und _)
+E2041	Hochladen braucht Schreiben und Anlegen
+E2042	Auftrag läuft noch
+E2043	ein Speicherauftrag läuft bereits
+E2044	Gateway und IP-Adresse sind gleich
+E2045	URL und Token nötig
+E2046	der Snapshot läuft – halte ihn zuerst an
+E2047	läuft bereits
+E2048	ein Speicherauftrag läuft
+E2049	kein USB-Laufwerk
+E2050	kein USB-Laufwerk vorhanden
+E2051	dieser Dienst lässt sich nicht über die Weboberfläche stoppen
+E2052	ungültige Temperaturen (0 oder 25 <= aus < halb < voll <= 70)
+E2053	die Ports müssen zwischen 1024 und 65535 liegen
+E2054	HTTP und HTTPS brauchen zwei verschiedene Ports
+P417	unbekannter Benutzer oder unbekannte Gruppe $1
+P418	Port $1 wird von einem Dienst der Box benutzt

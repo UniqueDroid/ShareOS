@@ -2273,3 +2273,246 @@ E1826	Réorganiser les icônes
 E1827	Menu du bureau
 E1828	Réorganiser les icônes ?
 E1829	Les icônes reprennent leur place par défaut ; les fenêtres restent où elles sont.
+E1830	ce n’est pas un coffre
+E1831	seuls les comptes avec un mot de passe SMB peuvent déverrouiller un coffre
+E1832	pas d’accès à ce partage
+E1833	trop de mots de passe erronés – réessayez dans 10 minutes
+E1834	mot de passe erroné
+E1835	durée invalide (1–480 minutes)
+E1836	partage inconnu
+E1837	un coffre a besoin de SMB
+E1838	un coffre a besoin d’un disque avec des droits Linux (ext4 ou Btrfs)
+E1839	rôle invalide
+E1840	nom invalide
+E1841	vous ne pouvez pas supprimer votre propre compte
+E1842	ce nom est réservé
+E1843	volume inconnu
+E1844	c’est le nom d’un compte avec un dossier personnel – choisissez un autre nom
+E1845	le dossier « home » contient les dossiers personnels – seul le dossier personnel d’un compte (home/<compte>) ou un dossier qu’il contient peut être partagé
+E1846	description invalide
+E1847	le partage n’a pas pu être enregistré
+E1848	utilisateur inconnu
+E1849	groupe de travail invalide
+E1850	signal invalide
+E1851	processus invalide
+E1852	processus introuvable
+E1853	les threads du noyau ne peuvent pas être arrêtés
+E1854	échec
+E1855	réservé aux administrateurs
+E1856	adresse invalide (http://host:2375 ou https://host:2376)
+E1857	16 hôtes au maximum
+E1858	hôte inconnu
+E1859	le filtre DNS n’est pas installé (app système dnsfilter)
+E1860	démarrage impossible
+E1861	identifiant d’app invalide
+E1862	version invalide
+E1863	aucun paquet téléversé
+E1864	app inconnue
+E1865	affichage invalide
+E1866	utilisateurs invalides
+E1867	app ou tâche invalide
+E1868	tâche inconnue
+E1869	planification invalide (heure cron, au plus toutes les 5 minutes)
+E1870	sources invalides
+E1871	texte invalide (1–24 caractères)
+E1872	état invalide (ok, warn, err, info)
+E1873	TTL invalide (10–600 secondes)
+E1874	mot de passe erroné ou fichier endommagé
+E1875	échec du chiffrement
+E1876	le mot de passe doit comporter au moins 6 caractères
+E1877	ce n’est pas une sauvegarde des réglages ShareOS
+E1878	sauvegarde endommagée
+E1879	le firmware est en cours d’écriture – attendez la fin
+E1880	pas en mode de récupération
+E1881	aucune app à installer
+E1882	Cloud n’est pas installé (app système cloud)
+E1883	pas de connexion pour ce type
+E1884	pas d’adresse de connexion
+E1885	adresse invalide
+E1886	ce nom est déjà pris
+E1887	mode invalide
+E1888	connexion inconnue
+E1889	dossier distant invalide
+E1890	ce dossier n’est pas autorisé pour cette tâche
+E1891	planification invalide
+E1892	limite de bande passante invalide (p. ex. 2M)
+E1893	collez une section de rclone.conf commençant par [name]
+E1894	type inconnu
+E1895	pas de zone d’apps – configurez d’abord un volume (Storage)
+E1896	le programme de mise à jour n’a renvoyé aucun résultat
+E1897	imprimante introuvable
+E1898	pilote invalide
+E1899	arrêt invalide
+E1900	pourcentage : 10 … 90
+E1901	minutes : 1 … 120
+E1902	mot de passe : 6 … 64 lettres, chiffres, . _ -
+E1903	le réseau a besoin d’un mot de passe
+E1904	l’opération a été interrompue
+E1905	dossier inconnu
+E1906	chemin invalide
+E1907	introuvable
+E1908	ce n’est pas un dossier
+E1909	rien n’est sélectionné
+E1910	un dossier ne peut pas être déplacé dans lui-même
+E1911	pas dans la corbeille
+E1912	entrée invalide
+E1913	valeur invalide
+E1914	ce n’est pas un fichier
+E1915	app non disponible
+E1916	l’app n’ouvre pas ce type de fichier
+E1917	l’app n’a pas accès aux fichiers
+E1918	l’app a besoin de plus de droits que l’app qui l’ouvre
+E1919	pas de session
+E1920	échec de la connexion
+E1921	session non liée
+E1922	Paperless n’est pas installé (app système paperless)
+E1923	vous n’avez pas de dossier personnel
+E1924	Paperless n’est pas configuré sur cette box
+E1925	jeton invalide
+E1926	jeton requis
+E1927	thème invalide
+E1928	couleur d’accent invalide
+E1929	style invalide
+E1930	apps invalides
+E1931	non installé
+E1932	bureau invalide
+E1933	trop volumineux
+E1934	enregistrement impossible
+E1935	le mot de passe actuel est erroné
+E1936	ffmpeg n’est pas installé (app système « ffmpeg » dans la boutique)
+E1937	ce n’est pas un fichier multimédia
+E1938	fichier invalide
+E1939	dossier invalide
+E1940	le serveur multimédia est désactivé
+E1941	trop de tâches en attente
+E1942	heure invalide
+E1943	format invalide
+E1944	piste audio introuvable
+E1945	débit invalide
+E1946	action invalide
+E1947	le fichier de sortie existe déjà
+E1948	tâche invalide
+E1949	confirm doit valoir true
+E1950	confirmation requise
+E1951	une modification réseau attend encore une confirmation
+E1952	adresse IP invalide
+E1953	masque de sous-réseau invalide
+E1954	l’adresse IP est l’adresse du réseau ou de diffusion
+E1955	passerelle invalide
+E1956	la passerelle n’est pas dans le même réseau
+E1957	3 serveurs DNS au maximum
+E1958	identifiant invalide
+E1959	serveur de messagerie invalide
+E1960	chiffrement invalide
+E1961	port invalide
+E1962	adresse d’expéditeur invalide
+E1963	niveau invalide
+E1964	service push invalide
+E1965	identifiant de chat invalide
+E1966	adresse push invalide
+E1967	limite de température : 40 … 70 °C
+E1968	seuil de remplissage : 50 … 99 %
+E1969	caractères invalides
+E1970	désactivé
+E1971	refusé
+E1972	URL invalide (http://… ou https://…)
+E1973	intervalle 1–60 minutes
+E1974	l’utilisateur n’a pas de dossier personnel
+E1975	choisissez un partage pour une boîte partagée
+E1976	jeton requis (Paperless → profil → jeton d’API)
+E1977	boîte inconnue
+E1978	boîte invalide
+E1979	nom déjà utilisé
+E1980	source inconnue
+E1981	disque cible inconnu
+E1982	intervalle invalide
+E1983	nombre à conserver invalide
+E1984	conservez au moins un instantané
+E1985	exclusions invalides
+E1986	disque inconnu
+E1987	test invalide
+E1988	taille de swap invalide
+E1989	système de fichiers invalide
+E1990	deux disques différents sont nécessaires
+E1991	les disques USB se formatent avec usb_format
+E1992	aucun disque indiqué
+E1993	nom ou disque invalide
+E1994	disposition inconnue
+E1995	ce n’est pas un miroir
+E1996	disque invalide
+E1997	les disques USB ne peuvent pas faire partie d’un miroir
+E1998	partition invalide
+E1999	échec de la reprise
+E2000	action inconnue
+E2001	échec de l’éjection
+E2002	le terminal n’a pas démarré
+E2003	nom d’hôte invalide
+E2004	service inconnu
+E2005	ce service est toujours démarré
+E2006	préréglage inconnu
+E2007	mode de LED d’état invalide
+E2008	mode de LED d’alimentation invalide
+E2009	mode de LED de disque invalide
+E2010	déjà revendiqué
+E2011	appuyez d’abord sur le bouton USB ou reset
+E2012	choisissez votre propre mot de passe
+E2013	fuseau horaire inconnu
+E2014	5 serveurs au maximum
+E2015	pas de réponse des serveurs de temps
+E2016	échec du réglage de l’horloge
+E2017	non local
+E2018	impossible de créer un mot de passe
+E2019	le port pair doit être un nombre
+E2020	étiquette manquante
+E2021	langue invalide
+E2022	nom d’hôte invalide
+E2023	échec de shareos-ddns
+E2024	fournisseur invalide
+E2025	URL invalide
+E2026	aucun nom d’hôte
+E2027	requête invalide
+E2028	adresse e-mail invalide
+E2029	fichier trop volumineux
+E2030	pas de place pour les fichiers temporaires
+P401	client NFS invalide $1
+P402	source invalide (https://… uniquement) : $1
+P403	invalide : $1
+P404	existe déjà : $1
+P405	introuvable : $1
+P406	ce n’est pas un dossier : $1
+P407	ce n’est pas un fichier multimédia : $1
+P408	dossier introuvable : $1
+P409	serveur DNS invalide $1
+P410	destinataire invalide : $1
+P411	le disque cible ($1) ne gère pas les liens physiques – utilisez ext4 ou Btrfs
+P412	échec : $1
+P413	heure invalide $1 (HH:MM)
+P414	mot de passe trop court (min. $1)
+P415	serveur invalide : $1
+P416	nom d’hôte invalide : $1
+E2031	nom invalide (a-z, 0-9 et _, commençant par une lettre)
+E2032	nom invalide (a-z, 0-9 et _, 16 max.)
+E2033	dossier invalide (lettres, chiffres, espace . _ - et /)
+E2034	ce dossier appartient aux apps et ne peut pas être partagé
+E2035	un coffre n’est partagé qu’en SMB, sans invités ni NFS
+E2036	un coffre a besoin d’au moins un utilisateur ou groupe
+E2037	ce processus fait tourner ShareOS
+E2038	les clés du certificat et de l’AC nécessitent une sauvegarde chiffrée
+E2039	la tâche est déjà en cours
+E2040	nom invalide (a-z, 0-9 et _)
+E2041	le téléversement nécessite écriture et création
+E2042	tâche encore en cours
+E2043	une tâche de stockage est déjà en cours
+E2044	la passerelle et l’adresse IP sont identiques
+E2045	URL et jeton requis
+E2046	l’instantané est en cours – arrêtez-le d’abord
+E2047	déjà en cours
+E2048	une tâche de stockage est en cours
+E2049	ce n’est pas un disque USB
+E2050	aucun disque USB
+E2051	ce service ne peut pas être arrêté depuis l’interface web
+E2052	températures invalides (0 ou 25 <= arrêt < moitié < plein <= 70)
+E2053	les ports doivent être compris entre 1024 et 65535
+E2054	HTTP et HTTPS ont besoin de deux ports différents
+P417	utilisateur ou groupe inconnu $1
+P418	le port $1 est utilisé par un service de la box

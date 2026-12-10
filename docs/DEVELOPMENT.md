@@ -322,46 +322,25 @@ The timeline covers the first month, from the start on Friday, 16 Oct to 16 Nov 
 |---|---|
 | 08:00 | 0.3.0-beta.9 released by Jan (review fixes, #158). The night before the ARM emulator tests ran on GitHub for the first time – six runs until they were green; `test-dnsfilter` stays a warning because AdGuard Home starts too irregularly under the emulator. |
 | 08:48 | **Source by area.** Jan had asked for this for a long time: two files of more than 6000 lines are hard to read for people. `app.js` and `shareos.uc` become one file per area (`parts/web`, `parts/rpc`), joined by the build. First a pure cut whose result is byte-identical, then pages, set-up and clicks of each area moved into its file; every page of the old and the new interface compared in the browser. |
+| 12:14 | App CGIs: one shared file instead of ten copies (#160). |
+| 20:24 | Device control no longer starts twice; a restart the box refuses is shown as refused (#161). |
+| 21:49 | **Signed releases**: nothing from GitHub is installed without a valid signature (#162) – 0.3.0-beta.10. |
 
-### Saturday, 05.12.2026
-
-| Time | What happened |
-|---|---|
-| – | **DNS-1200-05: ShareOS installed through D-Link's own web interface.** The firmware file in D-Link's format is accepted, written to the second bank and started; ShareOS confirms its start in `imagecfg`, and `shareos-bank switch` brings D-Link back – all on Jan's box, without the serial console. |
-
-### Sunday, 06.12.2026
+### Sunday, 15.11.2026
 
 | Time | What happened |
 |---|---|
-| 09:55 | Bank switch after the review tested on the box (`212.0` → `102.0`), merged as #235. |
-| 10:30 | **The DNS-1200-05 gets normal release images**: settings in `cfg2` (JFFS2), updates from ShareOS into the other bank, buttons and power-off through the microcontroller, claiming with the reset button. |
+| 11:39 | DNS-320 rev A: the temperature is read through one open port; the rev A1 counts as partly tested (#165). |
+| 13:01 | First installation: a download from GitHub must be signed too (#164). |
+| 15:09 | DNS filter: waits for its PID file after the start; the tests say what failed (#167). |
+| 16:51 | A reserve key for releases, kept offline (#166) – 0.3.0-beta.11. |
+| 23:34 | Tuya's local key goes to `shareos-tuya` on standard input instead of the command line (#168); the firmware page shows a seal for signed versions (#169); the DNS filter can be paused for a while (#170); the website shows the features up to beta.11 (#171); a new file system that fails to be made or mounted is tried once more (#172) – 0.3.0-beta.12. |
 
-### Monday, 07.12.2026
-
-| Time | What happened |
-|---|---|
-| – | Release `v0.3.0-beta.20`, the first with the DNS-1200-05. |
-| – | Login: the view is chosen with two small icons instead of two tiles (#237); the shell prompt line is gone (#238). |
-| – | **IP cameras** (#226) as a pull request: MediaMTX and go2rtc as system apps, live view and recording without a cloud (#239). |
-| – | System apps are built for the Kirkwood boxes only – the box now reads the processor of their programs and refuses a package for another one (#240). |
-| – | `test-storage` failed now and then: the test's own loop device watcher ran `partx -u` on every pass, which removes and adds every partition – fixed (#241). The release now waits for every job (#243). |
-
-### Tuesday, 08.12.2026
+### Monday, 16.11.2026
 
 | Time | What happened |
 |---|---|
-| – | **System apps for the DNS-1200-05**: a second build with the OCTEON toolchain (`.mips64.sapp`), AdGuard Home from AdGuard's own MIPS64 build, Go programs without floating-point instructions. autobrr and Syncthing stay out (their SQLite has no MIPS64 big endian), the printer too (cgo). A new CI step starts every program once in the emulator (#242). |
-| – | Reviews: older boxes would have seen the MIPS64 packages as a second copy of each version – the catalog keeps them under `packages`, which only new boxes read (#242, ShareOS-Apps #72). Cameras: go2rtc's stream API closed for the viewer account, recordings only into a folder the box creates (#239). |
-| – | The DNS-1200-05's flash holds only 10 MiB of settings: system apps and web apps go to the apps drive there (#242, #245). *Cloud* takes rclone's 32-bit MIPS build, the kernel runs 32-bit programs (#244). |
-| evening | **Release `v0.3.0-beta.21`.** GitHub's rate limit kept 9 of ~150 files from the release (among them the DNS-320L's update); they were attached by hand from the same build, and the release job now uploads one file after the other (#248). On the DNS-1200-05, flashed through D-Link's web interface into the same bank: *Cloud* and system apps such as nano installed and running. |
-
-### Wednesday, 09.12.2026
-
-| Time | What happened |
-|---|---|
-| – | **Desktop:** a right click on the desktop or an icon opens a menu of its own instead of the browser's – arrange icons, wallpaper, appearance, tools, classic view; arrow keys, a question before arranging (#249, #251). |
-| – | **DNS-1200-05:** the bays on the display – `ata1`–`ata4` are the SATA ports, `ata5` is the CompactFlash slot (from the boot log), the fifth bay hangs behind a port multiplier and stays empty for now (#247). Device page brought up to date (#251). |
-| – | Release job: one file after the other, so GitHub's rate limit cannot keep files from the release again (#248). |
+| 20:27 | VPN server: forwarding is only switched off when the server switched it on; label on the overview (#173). End of the first month. |
 
 ## Notable problems solved
 

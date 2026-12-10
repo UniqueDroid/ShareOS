@@ -2273,3 +2273,246 @@ E1826	Organizar iconos
 E1827	Menú del escritorio
 E1828	¿Organizar los iconos?
 E1829	Los iconos vuelven a su lugar predeterminado; las ventanas se quedan donde están.
+E1830	no es una caja fuerte
+E1831	solo las cuentas con contraseña SMB pueden desbloquear una caja fuerte
+E1832	sin acceso a este recurso compartido
+E1833	demasiadas contraseñas incorrectas: inténtalo de nuevo en 10 minutos
+E1834	contraseña incorrecta
+E1835	tiempo no válido (1–480 minutos)
+E1836	recurso compartido desconocido
+E1837	una caja fuerte necesita SMB
+E1838	una caja fuerte necesita una unidad con permisos de Linux (ext4 o Btrfs)
+E1839	rol no válido
+E1840	nombre no válido
+E1841	no puedes eliminar tu propia cuenta
+E1842	este nombre está reservado
+E1843	volumen desconocido
+E1844	es el nombre de una cuenta con carpeta personal: elige otro nombre
+E1845	la carpeta «home» contiene las carpetas personales: solo se puede compartir la carpeta personal de una cuenta (home/<cuenta>) o una carpeta dentro de ella
+E1846	descripción no válida
+E1847	no se pudo guardar el recurso compartido
+E1848	usuario desconocido
+E1849	grupo de trabajo no válido
+E1850	señal no válida
+E1851	proceso no válido
+E1852	el proceso no existe
+E1853	los hilos del kernel no se pueden terminar
+E1854	error
+E1855	solo administradores
+E1856	dirección no válida (http://host:2375 o https://host:2376)
+E1857	16 hosts como máximo
+E1858	host desconocido
+E1859	el filtro DNS no está instalado (app del sistema dnsfilter)
+E1860	no se puede iniciar
+E1861	ID de app no válido
+E1862	versión no válida
+E1863	no hay ningún paquete subido
+E1864	app desconocida
+E1865	visualización no válida
+E1866	usuarios no válidos
+E1867	app o tarea no válida
+E1868	tarea desconocida
+E1869	programación no válida (hora cron, como mucho cada 5 minutos)
+E1870	fuentes no válidas
+E1871	texto no válido (1–24 caracteres)
+E1872	estado no válido (ok, warn, err, info)
+E1873	TTL no válido (10–600 segundos)
+E1874	contraseña incorrecta o archivo dañado
+E1875	error al cifrar
+E1876	la contraseña necesita al menos 6 caracteres
+E1877	no es una copia de seguridad de ajustes de ShareOS
+E1878	copia de seguridad dañada
+E1879	se está escribiendo el firmware: espera a que termine
+E1880	no está en modo de recuperación
+E1881	no hay apps que instalar
+E1882	Cloud no está instalado (app del sistema cloud)
+E1883	no hay inicio de sesión para este tipo
+E1884	no hay dirección de inicio de sesión
+E1885	dirección no válida
+E1886	este nombre ya está en uso
+E1887	modo no válido
+E1888	conexión desconocida
+E1889	carpeta remota no válida
+E1890	esta carpeta no está permitida para esta tarea
+E1891	programación no válida
+E1892	límite de ancho de banda no válido (p. ej. 2M)
+E1893	pega una sección de rclone.conf que empiece por [name]
+E1894	tipo desconocido
+E1895	no hay área de apps: configura primero un volumen (Storage)
+E1896	el actualizador no devolvió ningún resultado
+E1897	la impresora no existe
+E1898	controlador no válido
+E1899	apagado no válido
+E1900	porcentaje: 10 … 90
+E1901	minutos: 1 … 120
+E1902	contraseña: 6 … 64 letras, dígitos, . _ -
+E1903	la red necesita una contraseña
+E1904	la operación se interrumpió
+E1905	carpeta desconocida
+E1906	ruta no válida
+E1907	no encontrado
+E1908	no es una carpeta
+E1909	no hay nada seleccionado
+E1910	una carpeta no se puede mover dentro de sí misma
+E1911	no está en la papelera
+E1912	entrada no válida
+E1913	valor no válido
+E1914	no es un archivo
+E1915	app no disponible
+E1916	la app no abre este tipo de archivo
+E1917	la app no tiene acceso a los archivos
+E1918	la app necesita más permisos que la app que la abre
+E1919	no hay sesión
+E1920	error al iniciar sesión
+E1921	sesión no vinculada
+E1922	Paperless no está instalado (app del sistema paperless)
+E1923	no tienes carpeta personal
+E1924	Paperless no está configurado en este equipo
+E1925	token no válido
+E1926	se necesita un token
+E1927	tema no válido
+E1928	color de acento no válido
+E1929	estilo no válido
+E1930	apps no válidas
+E1931	no instalado
+E1932	escritorio no válido
+E1933	demasiado grande
+E1934	no se puede guardar
+E1935	la contraseña actual es incorrecta
+E1936	ffmpeg no está instalado (app del sistema «ffmpeg» en la tienda)
+E1937	no es un archivo multimedia
+E1938	archivo no válido
+E1939	carpeta no válida
+E1940	el servidor multimedia está desactivado
+E1941	demasiadas tareas en espera
+E1942	hora no válida
+E1943	formato no válido
+E1944	la pista de audio no existe
+E1945	tasa de bits no válida
+E1946	acción no válida
+E1947	el archivo de salida ya existe
+E1948	tarea no válida
+E1949	confirm debe ser true
+E1950	se necesita confirmación
+E1951	un cambio de red aún espera confirmación
+E1952	dirección IP no válida
+E1953	máscara de subred no válida
+E1954	la dirección IP es la de red o de difusión
+E1955	puerta de enlace no válida
+E1956	la puerta de enlace no está en la misma red
+E1957	3 servidores DNS como máximo
+E1958	ID no válido
+E1959	servidor de correo no válido
+E1960	cifrado no válido
+E1961	puerto no válido
+E1962	dirección de remitente no válida
+E1963	nivel no válido
+E1964	servicio push no válido
+E1965	ID de chat no válido
+E1966	dirección push no válida
+E1967	límite de temperatura: 40 … 70 °C
+E1968	límite de llenado: 50 … 99 %
+E1969	caracteres no válidos
+E1970	desactivado
+E1971	denegado
+E1972	URL no válida (http://… o https://…)
+E1973	intervalo 1–60 minutos
+E1974	el usuario no tiene carpeta personal
+E1975	elige un recurso compartido para una bandeja compartida
+E1976	se necesita un token (Paperless → perfil → token de API)
+E1977	bandeja desconocida
+E1978	bandeja no válida
+E1979	nombre ya en uso
+E1980	fuente desconocida
+E1981	unidad de destino desconocida
+E1982	intervalo no válido
+E1983	número a conservar no válido
+E1984	conserva al menos una instantánea
+E1985	exclusiones no válidas
+E1986	disco desconocido
+E1987	prueba no válida
+E1988	tamaño de swap no válido
+E1989	sistema de archivos no válido
+E1990	se necesitan dos discos distintos
+E1991	las unidades USB se formatean con usb_format
+E1992	no se indicaron discos
+E1993	nombre o disco no válido
+E1994	disposición desconocida
+E1995	no es un espejo
+E1996	disco no válido
+E1997	las unidades USB no pueden formar parte de un espejo
+E1998	partición no válida
+E1999	error al adoptar
+E2000	acción desconocida
+E2001	error al expulsar
+E2002	el terminal no se inició
+E2003	nombre de host no válido
+E2004	servicio desconocido
+E2005	este servicio se inicia siempre
+E2006	preajuste desconocido
+E2007	modo de LED de estado no válido
+E2008	modo de LED de encendido no válido
+E2009	modo de LED de disco no válido
+E2010	ya reclamado
+E2011	pulsa primero el botón USB o de reinicio
+E2012	elige tu propia contraseña
+E2013	zona horaria desconocida
+E2014	5 servidores como máximo
+E2015	sin respuesta de los servidores de hora
+E2016	error al ajustar el reloj
+E2017	no es local
+E2018	no se puede crear una contraseña
+E2019	el puerto de pares debe ser un número
+E2020	falta la etiqueta
+E2021	idioma no válido
+E2022	nombre de host no válido
+E2023	shareos-ddns falló
+E2024	proveedor no válido
+E2025	URL no válida
+E2026	no hay nombres de host
+E2027	solicitud no válida
+E2028	dirección de correo no válida
+E2029	archivo demasiado grande
+E2030	no hay espacio para archivos temporales
+P401	cliente NFS no válido $1
+P402	fuente no válida (solo https://…): $1
+P403	no válido: $1
+P404	ya existe: $1
+P405	no encontrado: $1
+P406	no es una carpeta: $1
+P407	no es un archivo multimedia: $1
+P408	carpeta no encontrada: $1
+P409	servidor DNS no válido $1
+P410	destinatario no válido: $1
+P411	la unidad de destino ($1) no admite enlaces duros: usa ext4 o Btrfs
+P412	$1: error
+P413	hora no válida $1 (HH:MM)
+P414	contraseña demasiado corta (mín. $1)
+P415	servidor no válido: $1
+P416	nombre de host no válido: $1
+E2031	nombre no válido (a-z, 0-9 y _, empezando por una letra)
+E2032	nombre no válido (a-z, 0-9 y _, máx. 16)
+E2033	carpeta no válida (letras, dígitos, espacio . _ - y /)
+E2034	esta carpeta pertenece a las apps y no se puede compartir
+E2035	una caja fuerte se comparte solo por SMB, sin invitados ni NFS
+E2036	una caja fuerte necesita al menos un usuario o grupo
+E2037	este proceso mantiene ShareOS en marcha
+E2038	las claves del certificado y de la CA necesitan una copia cifrada
+E2039	la tarea ya está en marcha
+E2040	nombre no válido (a-z, 0-9 y _)
+E2041	subir necesita escribir y crear
+E2042	la tarea sigue en marcha
+E2043	ya hay una tarea de almacenamiento en marcha
+E2044	la puerta de enlace y la dirección IP son iguales
+E2045	se necesitan URL y token
+E2046	la instantánea está en marcha: detenla primero
+E2047	ya está en marcha
+E2048	hay una tarea de almacenamiento en marcha
+E2049	no es una unidad USB
+E2050	no hay ninguna unidad USB
+E2051	este servicio no se puede detener desde la interfaz web
+E2052	temperaturas no válidas (0 o 25 <= apagado < medio < máximo <= 70)
+E2053	los puertos deben estar entre 1024 y 65535
+E2054	HTTP y HTTPS necesitan dos puertos distintos
+P417	usuario o grupo desconocido $1
+P418	el puerto $1 lo usa un servicio del equipo

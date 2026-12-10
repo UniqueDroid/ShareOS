@@ -102,6 +102,55 @@ for (const f of FILES) {
 		add(t, lineOf(m.index));
 	}
 }
+// error messages of the rpc plugin (src/shareos-core/parts/rpc): the web
+// interface shows them as they come ("Share: <message>"), so they need an
+// entry too. "error: 'text'", "error: 'text ' + value" (value = X) and the
+// texts of "a ? 'x' : 'y'" / "a || 'x'"; constants used there count as well.
+const RPC = path.join(__dirname, '..', 'src/shareos-core/parts/rpc');
+const rpcFound = new Map();
+{
+	const consts = {}, srcs = {};
+	for (const f of fs.readdirSync(RPC).filter((x) => x.endsWith('.uc'))) {
+		srcs[f] = fs.readFileSync(path.join(RPC, f), 'utf8');
+		for (const m of srcs[f].matchAll(/^const ([A-Z][A-Z0-9_]*) = '([^'\n]*)';/gm)) consts[m[1]] = m[2];
+	}
+	// the expression after "error:" up to the end of the value, split into
+	// alternatives (? : || ??) and those into operands (+), outside strings and brackets
+	const pieces = (src, i) => {
+		const alts = [[]];
+		let depth = 0, cur = '';
+		const push = () => { alts[alts.length - 1].push(cur.trim()); cur = ''; };
+		while (i < src.length) {
+			const c = src[i];
+			if (c === "'") { let j = i + 1; while (j < src.length && src[j] !== "'" && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1; cur += src.slice(i, j + 1); i = j + 1; continue; }
+			if ('([{'.includes(c)) depth++;
+			if (')]}'.includes(c)) { if (!depth) break; depth--; }
+			if (!depth && (c === ',' || c === ';' || c === '\n')) break;
+			if (!depth && c === '+') { push(); i++; continue; }
+			const two = src.slice(i, i + 2);
+			if (!depth && (two === '||' || two === '??')) { push(); alts.push([]); i += 2; continue; }
+			if (!depth && (c === '?' || (c === ':' && src[i + 1] !== ':'))) { push(); alts.push([]); i++; continue; }
+			cur += c; i++;
+		}
+		push();
+		return alts;
+	};
+	for (const [f, src] of Object.entries(srcs)) {
+		for (const m of src.matchAll(/\berror:\s*/g)) {
+			for (const ops of pieces(src, m.index + m[0].length)) {
+				if (ops.some((o) => /[=!]=|^\//.test(o))) continue;            // a comparison or a regular expression
+				let t = '', lit = false;
+				for (const o of ops) {
+					const q = /^'((?:\\.|[^'\\])*)'$/.exec(o);
+					if (q) { t += q[1]; lit = true; } else if (consts[o] != null) { t += consts[o]; lit = true; } else if (o) t += 'X';
+				}
+				if (!lit || !/[A-Za-z]{2}/.test(t)) continue;
+				t = t.replace(/X+/g, 'X');
+				if (!rpcFound.has(t)) rpcFound.set(t, 'parts/rpc/' + f + ':' + src.slice(0, m.index).split('\n').length);
+			}
+		}
+	}
+}
 // English pieces that only exist inside a longer text at runtime, and names
 // that are the same in every language (checked by hand)
 const PIECES = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-pieces.json'), 'utf8')));
@@ -112,7 +161,14 @@ for (const [t, where] of found) {
 	const ok = ['5', '1.2 MB', 'photos'].some((x) => { const s = t.replace(/\bX\b/g, x); return translate(s) !== s || translate(s + ' x') !== s + ' x'; });
 	if (!ok) missing.push([where, t]);
 }
+for (const [t, where] of rpcFound) {
+	if (PIECES.has(t)) continue;
+	// a message is shown whole: it needs an entry of its own or a pattern (single words translated are not enough)
+	const known = (s) => exact[s] != null || patterns.some(([re]) => re.test(s));
+	const ok = !/X/.test(t) ? known(t) : ['5', 'photos'].some((x) => known(t.replace(/X/g, x)));
+	if (!ok) missing.push([where, t]);
+}
 for (const [w, t] of german) console.log(`${w}: German text: ${t}`);
 if (process.argv.includes('--list')) for (const [w, t] of missing) console.log(`${w}: no translation: ${t}`);
-console.error(`${german.length} German texts in the source, ${missing.length} texts without translation (of ${found.size} candidates)`);
+console.error(`${german.length} German texts in the source, ${missing.length} texts without translation (of ${found.size + rpcFound.size} candidates)`);
 process.exit(german.length || missing.length ? 1 : 0);

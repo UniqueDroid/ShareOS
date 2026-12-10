@@ -134,7 +134,7 @@
 		"Single drive": "Einzelnes Laufwerk",
 		"SMART not read yet": "SMART noch nicht gelesen",
 		"asleep (SMART on next wake-up)": "schläft (SMART beim nächsten Aufwachen)",
-		"no SMART data": "no SMART data",
+		"no SMART data": "keine SMART-Daten",
 		"SMART OK": "SMART OK",
 		"SMART WARNING": "SMART WARNUNG",
 		"SMART FAILED": "SMART FEHLER",
@@ -1812,7 +1812,232 @@
 		"Arrange icons": "Symbole anordnen",
 		"Desktop menu": "Desktop-Menü",
 		"Arrange the icons?": "Symbole anordnen?",
-		"The icons go back to their default places; windows stay where they are.": "Die Symbole gehen zurück an ihre Standardplätze; Fenster bleiben, wo sie sind."
+		"The icons go back to their default places; windows stay where they are.": "Die Symbole gehen zurück an ihre Standardplätze; Fenster bleiben, wo sie sind.",
+		"not a vault": "kein Tresor",
+		"only accounts with an SMB password can unlock a vault": "nur Konten mit SMB-Passwort können einen Tresor entsperren",
+		"no access to this share": "kein Zugriff auf diese Freigabe",
+		"too many wrong passwords – try again in 10 minutes": "zu viele falsche Passwörter – versuche es in 10 Minuten erneut",
+		"wrong password": "falsches Passwort",
+		"invalid time (1–480 minutes)": "ungültige Zeit (1–480 Minuten)",
+		"unknown share": "unbekannte Freigabe",
+		"a vault needs SMB": "ein Tresor braucht SMB",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "ein Tresor braucht ein Laufwerk mit Linux-Rechten (ext4 oder Btrfs)",
+		"invalid role": "ungültige Rolle",
+		"invalid name": "ungültiger Name",
+		"you cannot delete your own account": "du kannst dein eigenes Konto nicht löschen",
+		"this name is reserved": "dieser Name ist reserviert",
+		"unknown volume": "unbekanntes Volume",
+		"this is the name of an account with a personal folder – choose another name": "das ist der Name eines Kontos mit persönlichem Ordner – wähle einen anderen Namen",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "der Ordner „home“ enthält die persönlichen Ordner – freigeben lässt sich nur der persönliche Ordner eines Kontos (home/<Konto>) oder ein Ordner darin",
+		"invalid description": "ungültige Beschreibung",
+		"the share could not be saved": "die Freigabe konnte nicht gespeichert werden",
+		"unknown user": "unbekannter Benutzer",
+		"invalid workgroup": "ungültige Arbeitsgruppe",
+		"invalid signal": "ungültiges Signal",
+		"invalid process": "ungültiger Prozess",
+		"no such process": "Prozess nicht gefunden",
+		"kernel threads cannot be ended": "Kernel-Threads lassen sich nicht beenden",
+		"failed": "fehlgeschlagen",
+		"admins only": "nur für Admins",
+		"invalid address (http://host:2375 or https://host:2376)": "ungültige Adresse (http://host:2375 oder https://host:2376)",
+		"at most 16 hosts": "höchstens 16 Hosts",
+		"unknown host": "unbekannter Host",
+		"the DNS filter is not installed (system app dnsfilter)": "der DNS-Filter ist nicht installiert (System-App dnsfilter)",
+		"cannot start": "Start nicht möglich",
+		"invalid app id": "ungültige App-ID",
+		"invalid version": "ungültige Version",
+		"no uploaded package": "kein hochgeladenes Paket",
+		"unknown app": "unbekannte App",
+		"invalid display": "ungültige Anzeige",
+		"invalid users": "ungültige Benutzer",
+		"invalid app or job": "ungültige App oder ungültiger Auftrag",
+		"unknown job": "unbekannter Auftrag",
+		"invalid schedule (cron time, at most every 5 minutes)": "ungültiger Zeitplan (Cron-Zeit, höchstens alle 5 Minuten)",
+		"invalid sources": "ungültige Quellen",
+		"invalid text (1–24 characters)": "ungültiger Text (1–24 Zeichen)",
+		"invalid state (ok, warn, err, info)": "ungültiger Zustand (ok, warn, err, info)",
+		"invalid ttl (10–600 seconds)": "ungültige TTL (10–600 Sekunden)",
+		"wrong password or damaged file": "falsches Passwort oder beschädigte Datei",
+		"encryption failed": "Verschlüsselung fehlgeschlagen",
+		"the password needs at least 6 characters": "das Passwort braucht mindestens 6 Zeichen",
+		"not a ShareOS settings backup": "keine ShareOS-Einstellungssicherung",
+		"damaged backup": "beschädigte Sicherung",
+		"firmware is being written – wait until it has finished": "die Firmware wird geschrieben – warte, bis das fertig ist",
+		"not in recovery mode": "nicht im Wiederherstellungsmodus",
+		"no apps to install": "keine Apps zu installieren",
+		"Cloud is not installed (system app cloud)": "Cloud ist nicht installiert (System-App cloud)",
+		"no sign-in for this type": "keine Anmeldung für diesen Typ",
+		"no sign-in address": "keine Anmeldeadresse",
+		"invalid address": "ungültige Adresse",
+		"this name is taken": "dieser Name ist vergeben",
+		"invalid mode": "ungültiger Modus",
+		"unknown connection": "unbekannte Verbindung",
+		"invalid remote folder": "ungültiger entfernter Ordner",
+		"this folder is not allowed for this job": "dieser Ordner ist für diesen Auftrag nicht erlaubt",
+		"invalid schedule": "ungültiger Zeitplan",
+		"invalid bandwidth limit (e.g. 2M)": "ungültige Bandbreitengrenze (z. B. 2M)",
+		"paste an rclone.conf section starting with [name]": "füge einen rclone.conf-Abschnitt ein, der mit [name] beginnt",
+		"unknown type": "unbekannter Typ",
+		"no apps area – set up a volume first (Storage)": "kein App-Bereich – richte zuerst ein Volume ein (Storage)",
+		"updater returned no result": "der Updater hat kein Ergebnis geliefert",
+		"no such printer": "Drucker nicht gefunden",
+		"invalid driver": "ungültiger Treiber",
+		"invalid shutdown": "ungültiges Herunterfahren",
+		"percent: 10 … 90": "Prozent: 10 … 90",
+		"minutes: 1 … 120": "Minuten: 1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "Passwort: 6 … 64 Buchstaben, Ziffern, . _ -",
+		"the network needs a password": "das Netzwerk braucht ein Passwort",
+		"the operation was interrupted": "der Vorgang wurde unterbrochen",
+		"unknown folder": "unbekannter Ordner",
+		"invalid path": "ungültiger Pfad",
+		"not found": "nicht gefunden",
+		"not a folder": "kein Ordner",
+		"nothing selected": "nichts ausgewählt",
+		"a folder cannot be moved into itself": "ein Ordner lässt sich nicht in sich selbst verschieben",
+		"not in the trash": "nicht im Papierkorb",
+		"invalid entry": "ungültiger Eintrag",
+		"invalid value": "ungültiger Wert",
+		"not a file": "keine Datei",
+		"app not available": "App nicht verfügbar",
+		"the app does not open this file type": "die App öffnet diesen Dateityp nicht",
+		"the app has no access to files": "die App hat keinen Zugriff auf Dateien",
+		"the app needs more permissions than the opening app": "die App braucht mehr Rechte als die öffnende App",
+		"no session": "keine Sitzung",
+		"login failed": "Anmeldung fehlgeschlagen",
+		"session not bound": "Sitzung nicht gebunden",
+		"Paperless is not installed (system app paperless)": "Paperless ist nicht installiert (System-App paperless)",
+		"you have no personal folder": "du hast keinen persönlichen Ordner",
+		"Paperless is not set up on this box": "Paperless ist auf dieser Box nicht eingerichtet",
+		"invalid token": "ungültiges Token",
+		"token needed": "Token nötig",
+		"invalid theme": "ungültiges Design",
+		"invalid accent": "ungültige Akzentfarbe",
+		"invalid style": "ungültiger Stil",
+		"invalid apps": "ungültige Apps",
+		"not installed": "nicht installiert",
+		"invalid desk": "ungültiger Desktop",
+		"too large": "zu groß",
+		"cannot save": "Speichern nicht möglich",
+		"the current password is wrong": "das aktuelle Passwort ist falsch",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg ist nicht installiert (System-App „ffmpeg“ im Store)",
+		"not a media file": "keine Mediendatei",
+		"invalid file": "ungültige Datei",
+		"invalid folder": "ungültiger Ordner",
+		"the media server is switched off": "der Medienserver ist ausgeschaltet",
+		"too many jobs waiting": "zu viele wartende Aufträge",
+		"invalid time": "ungültige Zeit",
+		"invalid format": "ungültiges Format",
+		"no such audio track": "Tonspur nicht gefunden",
+		"invalid bitrate": "ungültige Bitrate",
+		"invalid action": "ungültige Aktion",
+		"output file exists": "Ausgabedatei existiert bereits",
+		"invalid job": "ungültiger Auftrag",
+		"confirm must be true": "confirm muss true sein",
+		"confirm required": "Bestätigung nötig",
+		"a network change is still waiting for confirmation": "eine Netzwerkänderung wartet noch auf Bestätigung",
+		"invalid IP address": "ungültige IP-Adresse",
+		"invalid subnet mask": "ungültige Subnetzmaske",
+		"the IP address is the network or broadcast address": "die IP-Adresse ist die Netz- oder Broadcast-Adresse",
+		"invalid gateway": "ungültiges Gateway",
+		"the gateway is not in the same network": "das Gateway liegt nicht im selben Netz",
+		"at most 3 DNS servers": "höchstens 3 DNS-Server",
+		"invalid id": "ungültige ID",
+		"invalid mail server": "ungültiger Mailserver",
+		"invalid encryption": "ungültige Verschlüsselung",
+		"invalid port": "ungültiger Port",
+		"invalid sender address": "ungültige Absenderadresse",
+		"invalid level": "ungültige Stufe",
+		"invalid push service": "ungültiger Push-Dienst",
+		"invalid chat ID": "ungültige Chat-ID",
+		"invalid push address": "ungültige Push-Adresse",
+		"temperature limit: 40 … 70 °C": "Temperaturgrenze: 40 … 70 °C",
+		"full limit: 50 … 99 %": "Füllgrenze: 50 … 99 %",
+		"invalid characters": "ungültige Zeichen",
+		"disabled": "ausgeschaltet",
+		"denied": "verweigert",
+		"invalid URL (http://… or https://…)": "ungültige URL (http://… oder https://…)",
+		"interval 1–60 minutes": "Intervall 1–60 Minuten",
+		"the user has no personal folder": "der Benutzer hat keinen persönlichen Ordner",
+		"choose a share for a shared inbox": "wähle eine Freigabe für einen gemeinsamen Eingang",
+		"token needed (Paperless → profile → API token)": "Token nötig (Paperless → Profil → API-Token)",
+		"unknown inbox": "unbekannter Eingang",
+		"invalid inbox": "ungültiger Eingang",
+		"name already in use": "Name bereits vergeben",
+		"unknown source": "unbekannte Quelle",
+		"unknown target drive": "unbekanntes Ziellaufwerk",
+		"invalid interval": "ungültiges Intervall",
+		"invalid number to keep": "ungültige Anzahl zum Behalten",
+		"keep at least one snapshot": "behalte mindestens einen Snapshot",
+		"invalid exclusions": "ungültige Ausschlüsse",
+		"unknown disk": "unbekannte Festplatte",
+		"invalid test": "ungültiger Test",
+		"invalid swap size": "ungültige Swap-Größe",
+		"invalid file system": "ungültiges Dateisystem",
+		"two different disks are needed": "es werden zwei verschiedene Festplatten gebraucht",
+		"USB drives are formatted with usb_format": "USB-Laufwerke werden mit usb_format formatiert",
+		"no disks given": "keine Festplatten angegeben",
+		"invalid name or disk": "ungültiger Name oder ungültige Festplatte",
+		"unknown layout": "unbekannte Aufteilung",
+		"not a mirror": "kein Spiegel",
+		"invalid disk": "ungültige Festplatte",
+		"USB drives cannot be part of a mirror": "USB-Laufwerke können nicht Teil eines Spiegels sein",
+		"invalid partition": "ungültige Partition",
+		"adopt failed": "Übernehmen fehlgeschlagen",
+		"unknown action": "unbekannte Aktion",
+		"eject failed": "Auswerfen fehlgeschlagen",
+		"terminal did not start": "das Terminal ist nicht gestartet",
+		"invalid hostname": "ungültiger Hostname",
+		"unknown service": "unbekannter Dienst",
+		"this service is always started": "dieser Dienst wird immer gestartet",
+		"unknown preset": "unbekannte Vorgabe",
+		"invalid status LED mode": "ungültiger Modus der Status-LED",
+		"invalid power LED mode": "ungültiger Modus der Power-LED",
+		"invalid disk LED mode": "ungültiger Modus der Festplatten-LED",
+		"already claimed": "bereits übernommen",
+		"press the USB or reset button first": "drücke zuerst die USB- oder Reset-Taste",
+		"choose your own password": "wähle ein eigenes Passwort",
+		"unknown time zone": "unbekannte Zeitzone",
+		"at most 5 servers": "höchstens 5 Server",
+		"no answer from the time servers": "keine Antwort von den Zeitservern",
+		"setting the clock failed": "Stellen der Uhr fehlgeschlagen",
+		"not local": "nicht lokal",
+		"cannot make a password": "Passwort lässt sich nicht erzeugen",
+		"the peer port must be a number": "der Peer-Port muss eine Zahl sein",
+		"tag missing": "Tag fehlt",
+		"invalid language": "ungültige Sprache",
+		"invalid host name": "ungültiger Hostname",
+		"shareos-ddns failed": "shareos-ddns fehlgeschlagen",
+		"invalid provider": "ungültiger Anbieter",
+		"invalid URL": "ungültige URL",
+		"no host names": "keine Hostnamen",
+		"invalid request": "ungültige Anfrage",
+		"invalid e-mail address": "ungültige E-Mail-Adresse",
+		"file too large": "Datei zu groß",
+		"no room for temporary files": "kein Platz für temporäre Dateien",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "ungültiger Name (a–z, 0–9 und _, beginnt mit einem Buchstaben)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "ungültiger Name (a–z, 0–9 und _, max. 16)",
+		"invalid folder (letters, digits, space . _ - and /)": "ungültiger Ordner (Buchstaben, Ziffern, Leerzeichen . _ - und /)",
+		"this folder belongs to the apps and cannot be shared": "dieser Ordner gehört den Apps und lässt sich nicht freigeben",
+		"a vault is shared over SMB only, without guests and NFS": "ein Tresor wird nur über SMB freigegeben, ohne Gäste und NFS",
+		"a vault needs at least one user or group": "ein Tresor braucht mindestens einen Benutzer oder eine Gruppe",
+		"this process keeps ShareOS running": "dieser Prozess hält ShareOS am Laufen",
+		"certificate and CA keys need an encrypted backup": "Zertifikat- und CA-Schlüssel brauchen eine verschlüsselte Sicherung",
+		"the job is already running": "der Auftrag läuft bereits",
+		"invalid name (a-z, 0-9 and _)": "ungültiger Name (a–z, 0–9 und _)",
+		"upload needs write and create": "Hochladen braucht Schreiben und Anlegen",
+		"job still running": "Auftrag läuft noch",
+		"a storage job is already running": "ein Speicherauftrag läuft bereits",
+		"gateway and IP address are the same": "Gateway und IP-Adresse sind gleich",
+		"URL and token needed": "URL und Token nötig",
+		"the snapshot is running – stop it first": "der Snapshot läuft – halte ihn zuerst an",
+		"already running": "läuft bereits",
+		"a storage job is running": "ein Speicherauftrag läuft",
+		"not a USB drive": "kein USB-Laufwerk",
+		"no USB drive": "kein USB-Laufwerk vorhanden",
+		"this service cannot be stopped from the web interface": "dieser Dienst lässt sich nicht über die Weboberfläche stoppen",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "ungültige Temperaturen (0 oder 25 <= aus < halb < voll <= 70)",
+		"the ports must be between 1024 and 65535": "die Ports müssen zwischen 1024 und 65535 liegen",
+		"HTTP and HTTPS need two different ports": "HTTP und HTTPS brauchen zwei verschiedene Ports"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"Das Konto wird entfernt; Rechte an Freigaben entfallen.$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"das Ziellaufwerk ($1) kennt keine Hardlinks – nimm ext4 oder Btrfs"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"Diese Seite ist über $1 geöffnet. Ohne Zertifikatswarnung:"
 		],
@@ -2068,6 +2297,10 @@
 			"es wird nicht geschrieben: unerwartetes Gerät „$1“"
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"Port $1 wird von einem Dienst der Box benutzt"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"Beim Klick auf „Einrichten“ werden $1 vollständig gelöscht."
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"Fernzugriff-Passwort von „$1“ entziehen?"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"ungültige Quelle (nur https://…): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · frei auf dem neuen Laufwerk: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"Passwort zu kurz (mind. $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: startet nicht mehr beim Einschalten"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"Aus den Favoriten nehmen: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"unbekannter Benutzer oder unbekannte Gruppe $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"Ausgestellte Zertifikate: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"ungültige Zeit $1 (HH:MM)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: eine Platte fehlt ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"Als Favorit markieren: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"ungültiger NFS-Client $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"ungültiger DNS-Server $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"ungültiger Empfänger: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"ungültiger Hostname: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"$1 Datei(en) hochgeladen."
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"Tresor „$1“ jetzt sperren?"
+		],
+		[
+			"^not a media file: (.+)$",
+			"keine Mediendatei: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"Ordner nicht gefunden: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"Tresor „$1“ gesperrt."
 		],
 		[
+			"^already exists: (.+)$",
+			"existiert bereits: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"ungültiger Server: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"Neueste · Stabil"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"Prüfen fehlgeschlagen: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"kein Ordner: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"offen bis $1"
+		],
+		[
+			"^not found: (.+)$",
+			"nicht gefunden: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1 wartend"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"ungültig: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"Kanal $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"(bei $1 h)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"$1 fehlgeschlagen"
 		],
 		[
 			"^UPDATE (\\S+)$",

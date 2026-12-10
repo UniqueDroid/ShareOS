@@ -1812,7 +1812,232 @@
 		"Arrange icons": "Organizar iconos",
 		"Desktop menu": "Menú del escritorio",
 		"Arrange the icons?": "¿Organizar los iconos?",
-		"The icons go back to their default places; windows stay where they are.": "Los iconos vuelven a su lugar predeterminado; las ventanas se quedan donde están."
+		"The icons go back to their default places; windows stay where they are.": "Los iconos vuelven a su lugar predeterminado; las ventanas se quedan donde están.",
+		"not a vault": "no es una caja fuerte",
+		"only accounts with an SMB password can unlock a vault": "solo las cuentas con contraseña SMB pueden desbloquear una caja fuerte",
+		"no access to this share": "sin acceso a este recurso compartido",
+		"too many wrong passwords – try again in 10 minutes": "demasiadas contraseñas incorrectas: inténtalo de nuevo en 10 minutos",
+		"wrong password": "contraseña incorrecta",
+		"invalid time (1–480 minutes)": "tiempo no válido (1–480 minutos)",
+		"unknown share": "recurso compartido desconocido",
+		"a vault needs SMB": "una caja fuerte necesita SMB",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "una caja fuerte necesita una unidad con permisos de Linux (ext4 o Btrfs)",
+		"invalid role": "rol no válido",
+		"invalid name": "nombre no válido",
+		"you cannot delete your own account": "no puedes eliminar tu propia cuenta",
+		"this name is reserved": "este nombre está reservado",
+		"unknown volume": "volumen desconocido",
+		"this is the name of an account with a personal folder – choose another name": "es el nombre de una cuenta con carpeta personal: elige otro nombre",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "la carpeta «home» contiene las carpetas personales: solo se puede compartir la carpeta personal de una cuenta (home/<cuenta>) o una carpeta dentro de ella",
+		"invalid description": "descripción no válida",
+		"the share could not be saved": "no se pudo guardar el recurso compartido",
+		"unknown user": "usuario desconocido",
+		"invalid workgroup": "grupo de trabajo no válido",
+		"invalid signal": "señal no válida",
+		"invalid process": "proceso no válido",
+		"no such process": "el proceso no existe",
+		"kernel threads cannot be ended": "los hilos del kernel no se pueden terminar",
+		"failed": "error",
+		"admins only": "solo administradores",
+		"invalid address (http://host:2375 or https://host:2376)": "dirección no válida (http://host:2375 o https://host:2376)",
+		"at most 16 hosts": "16 hosts como máximo",
+		"unknown host": "host desconocido",
+		"the DNS filter is not installed (system app dnsfilter)": "el filtro DNS no está instalado (app del sistema dnsfilter)",
+		"cannot start": "no se puede iniciar",
+		"invalid app id": "ID de app no válido",
+		"invalid version": "versión no válida",
+		"no uploaded package": "no hay ningún paquete subido",
+		"unknown app": "app desconocida",
+		"invalid display": "visualización no válida",
+		"invalid users": "usuarios no válidos",
+		"invalid app or job": "app o tarea no válida",
+		"unknown job": "tarea desconocida",
+		"invalid schedule (cron time, at most every 5 minutes)": "programación no válida (hora cron, como mucho cada 5 minutos)",
+		"invalid sources": "fuentes no válidas",
+		"invalid text (1–24 characters)": "texto no válido (1–24 caracteres)",
+		"invalid state (ok, warn, err, info)": "estado no válido (ok, warn, err, info)",
+		"invalid ttl (10–600 seconds)": "TTL no válido (10–600 segundos)",
+		"wrong password or damaged file": "contraseña incorrecta o archivo dañado",
+		"encryption failed": "error al cifrar",
+		"the password needs at least 6 characters": "la contraseña necesita al menos 6 caracteres",
+		"not a ShareOS settings backup": "no es una copia de seguridad de ajustes de ShareOS",
+		"damaged backup": "copia de seguridad dañada",
+		"firmware is being written – wait until it has finished": "se está escribiendo el firmware: espera a que termine",
+		"not in recovery mode": "no está en modo de recuperación",
+		"no apps to install": "no hay apps que instalar",
+		"Cloud is not installed (system app cloud)": "Cloud no está instalado (app del sistema cloud)",
+		"no sign-in for this type": "no hay inicio de sesión para este tipo",
+		"no sign-in address": "no hay dirección de inicio de sesión",
+		"invalid address": "dirección no válida",
+		"this name is taken": "este nombre ya está en uso",
+		"invalid mode": "modo no válido",
+		"unknown connection": "conexión desconocida",
+		"invalid remote folder": "carpeta remota no válida",
+		"this folder is not allowed for this job": "esta carpeta no está permitida para esta tarea",
+		"invalid schedule": "programación no válida",
+		"invalid bandwidth limit (e.g. 2M)": "límite de ancho de banda no válido (p. ej. 2M)",
+		"paste an rclone.conf section starting with [name]": "pega una sección de rclone.conf que empiece por [name]",
+		"unknown type": "tipo desconocido",
+		"no apps area – set up a volume first (Storage)": "no hay área de apps: configura primero un volumen (Storage)",
+		"updater returned no result": "el actualizador no devolvió ningún resultado",
+		"no such printer": "la impresora no existe",
+		"invalid driver": "controlador no válido",
+		"invalid shutdown": "apagado no válido",
+		"percent: 10 … 90": "porcentaje: 10 … 90",
+		"minutes: 1 … 120": "minutos: 1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "contraseña: 6 … 64 letras, dígitos, . _ -",
+		"the network needs a password": "la red necesita una contraseña",
+		"the operation was interrupted": "la operación se interrumpió",
+		"unknown folder": "carpeta desconocida",
+		"invalid path": "ruta no válida",
+		"not found": "no encontrado",
+		"not a folder": "no es una carpeta",
+		"nothing selected": "no hay nada seleccionado",
+		"a folder cannot be moved into itself": "una carpeta no se puede mover dentro de sí misma",
+		"not in the trash": "no está en la papelera",
+		"invalid entry": "entrada no válida",
+		"invalid value": "valor no válido",
+		"not a file": "no es un archivo",
+		"app not available": "app no disponible",
+		"the app does not open this file type": "la app no abre este tipo de archivo",
+		"the app has no access to files": "la app no tiene acceso a los archivos",
+		"the app needs more permissions than the opening app": "la app necesita más permisos que la app que la abre",
+		"no session": "no hay sesión",
+		"login failed": "error al iniciar sesión",
+		"session not bound": "sesión no vinculada",
+		"Paperless is not installed (system app paperless)": "Paperless no está instalado (app del sistema paperless)",
+		"you have no personal folder": "no tienes carpeta personal",
+		"Paperless is not set up on this box": "Paperless no está configurado en este equipo",
+		"invalid token": "token no válido",
+		"token needed": "se necesita un token",
+		"invalid theme": "tema no válido",
+		"invalid accent": "color de acento no válido",
+		"invalid style": "estilo no válido",
+		"invalid apps": "apps no válidas",
+		"not installed": "no instalado",
+		"invalid desk": "escritorio no válido",
+		"too large": "demasiado grande",
+		"cannot save": "no se puede guardar",
+		"the current password is wrong": "la contraseña actual es incorrecta",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg no está instalado (app del sistema «ffmpeg» en la tienda)",
+		"not a media file": "no es un archivo multimedia",
+		"invalid file": "archivo no válido",
+		"invalid folder": "carpeta no válida",
+		"the media server is switched off": "el servidor multimedia está desactivado",
+		"too many jobs waiting": "demasiadas tareas en espera",
+		"invalid time": "hora no válida",
+		"invalid format": "formato no válido",
+		"no such audio track": "la pista de audio no existe",
+		"invalid bitrate": "tasa de bits no válida",
+		"invalid action": "acción no válida",
+		"output file exists": "el archivo de salida ya existe",
+		"invalid job": "tarea no válida",
+		"confirm must be true": "confirm debe ser true",
+		"confirm required": "se necesita confirmación",
+		"a network change is still waiting for confirmation": "un cambio de red aún espera confirmación",
+		"invalid IP address": "dirección IP no válida",
+		"invalid subnet mask": "máscara de subred no válida",
+		"the IP address is the network or broadcast address": "la dirección IP es la de red o de difusión",
+		"invalid gateway": "puerta de enlace no válida",
+		"the gateway is not in the same network": "la puerta de enlace no está en la misma red",
+		"at most 3 DNS servers": "3 servidores DNS como máximo",
+		"invalid id": "ID no válido",
+		"invalid mail server": "servidor de correo no válido",
+		"invalid encryption": "cifrado no válido",
+		"invalid port": "puerto no válido",
+		"invalid sender address": "dirección de remitente no válida",
+		"invalid level": "nivel no válido",
+		"invalid push service": "servicio push no válido",
+		"invalid chat ID": "ID de chat no válido",
+		"invalid push address": "dirección push no válida",
+		"temperature limit: 40 … 70 °C": "límite de temperatura: 40 … 70 °C",
+		"full limit: 50 … 99 %": "límite de llenado: 50 … 99 %",
+		"invalid characters": "caracteres no válidos",
+		"disabled": "desactivado",
+		"denied": "denegado",
+		"invalid URL (http://… or https://…)": "URL no válida (http://… o https://…)",
+		"interval 1–60 minutes": "intervalo 1–60 minutos",
+		"the user has no personal folder": "el usuario no tiene carpeta personal",
+		"choose a share for a shared inbox": "elige un recurso compartido para una bandeja compartida",
+		"token needed (Paperless → profile → API token)": "se necesita un token (Paperless → perfil → token de API)",
+		"unknown inbox": "bandeja desconocida",
+		"invalid inbox": "bandeja no válida",
+		"name already in use": "nombre ya en uso",
+		"unknown source": "fuente desconocida",
+		"unknown target drive": "unidad de destino desconocida",
+		"invalid interval": "intervalo no válido",
+		"invalid number to keep": "número a conservar no válido",
+		"keep at least one snapshot": "conserva al menos una instantánea",
+		"invalid exclusions": "exclusiones no válidas",
+		"unknown disk": "disco desconocido",
+		"invalid test": "prueba no válida",
+		"invalid swap size": "tamaño de swap no válido",
+		"invalid file system": "sistema de archivos no válido",
+		"two different disks are needed": "se necesitan dos discos distintos",
+		"USB drives are formatted with usb_format": "las unidades USB se formatean con usb_format",
+		"no disks given": "no se indicaron discos",
+		"invalid name or disk": "nombre o disco no válido",
+		"unknown layout": "disposición desconocida",
+		"not a mirror": "no es un espejo",
+		"invalid disk": "disco no válido",
+		"USB drives cannot be part of a mirror": "las unidades USB no pueden formar parte de un espejo",
+		"invalid partition": "partición no válida",
+		"adopt failed": "error al adoptar",
+		"unknown action": "acción desconocida",
+		"eject failed": "error al expulsar",
+		"terminal did not start": "el terminal no se inició",
+		"invalid hostname": "nombre de host no válido",
+		"unknown service": "servicio desconocido",
+		"this service is always started": "este servicio se inicia siempre",
+		"unknown preset": "preajuste desconocido",
+		"invalid status LED mode": "modo de LED de estado no válido",
+		"invalid power LED mode": "modo de LED de encendido no válido",
+		"invalid disk LED mode": "modo de LED de disco no válido",
+		"already claimed": "ya reclamado",
+		"press the USB or reset button first": "pulsa primero el botón USB o de reinicio",
+		"choose your own password": "elige tu propia contraseña",
+		"unknown time zone": "zona horaria desconocida",
+		"at most 5 servers": "5 servidores como máximo",
+		"no answer from the time servers": "sin respuesta de los servidores de hora",
+		"setting the clock failed": "error al ajustar el reloj",
+		"not local": "no es local",
+		"cannot make a password": "no se puede crear una contraseña",
+		"the peer port must be a number": "el puerto de pares debe ser un número",
+		"tag missing": "falta la etiqueta",
+		"invalid language": "idioma no válido",
+		"invalid host name": "nombre de host no válido",
+		"shareos-ddns failed": "shareos-ddns falló",
+		"invalid provider": "proveedor no válido",
+		"invalid URL": "URL no válida",
+		"no host names": "no hay nombres de host",
+		"invalid request": "solicitud no válida",
+		"invalid e-mail address": "dirección de correo no válida",
+		"file too large": "archivo demasiado grande",
+		"no room for temporary files": "no hay espacio para archivos temporales",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "nombre no válido (a-z, 0-9 y _, empezando por una letra)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "nombre no válido (a-z, 0-9 y _, máx. 16)",
+		"invalid folder (letters, digits, space . _ - and /)": "carpeta no válida (letras, dígitos, espacio . _ - y /)",
+		"this folder belongs to the apps and cannot be shared": "esta carpeta pertenece a las apps y no se puede compartir",
+		"a vault is shared over SMB only, without guests and NFS": "una caja fuerte se comparte solo por SMB, sin invitados ni NFS",
+		"a vault needs at least one user or group": "una caja fuerte necesita al menos un usuario o grupo",
+		"this process keeps ShareOS running": "este proceso mantiene ShareOS en marcha",
+		"certificate and CA keys need an encrypted backup": "las claves del certificado y de la CA necesitan una copia cifrada",
+		"the job is already running": "la tarea ya está en marcha",
+		"invalid name (a-z, 0-9 and _)": "nombre no válido (a-z, 0-9 y _)",
+		"upload needs write and create": "subir necesita escribir y crear",
+		"job still running": "la tarea sigue en marcha",
+		"a storage job is already running": "ya hay una tarea de almacenamiento en marcha",
+		"gateway and IP address are the same": "la puerta de enlace y la dirección IP son iguales",
+		"URL and token needed": "se necesitan URL y token",
+		"the snapshot is running – stop it first": "la instantánea está en marcha: detenla primero",
+		"already running": "ya está en marcha",
+		"a storage job is running": "hay una tarea de almacenamiento en marcha",
+		"not a USB drive": "no es una unidad USB",
+		"no USB drive": "no hay ninguna unidad USB",
+		"this service cannot be stopped from the web interface": "este servicio no se puede detener desde la interfaz web",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "temperaturas no válidas (0 o 25 <= apagado < medio < máximo <= 70)",
+		"the ports must be between 1024 and 65535": "los puertos deben estar entre 1024 y 65535",
+		"HTTP and HTTPS need two different ports": "HTTP y HTTPS necesitan dos puertos distintos"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"La cuenta se elimina; sus permisos en carpetas compartidas desaparecen.$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"la unidad de destino ($1) no admite enlaces duros: usa ext4 o Btrfs"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"Esta página está abierta mediante $1. Sin aviso de certificado:"
 		],
@@ -2068,6 +2297,10 @@
 			"no se escribe: placa inesperada «$1»"
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"el puerto $1 lo usa un servicio del equipo"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"Al pulsar «Configurar» se borra $1 por completo."
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"¿Revocar la contraseña de acceso remoto de «$1»?"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"fuente no válida (solo https://…): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · libre en la unidad nueva: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"contraseña demasiado corta (mín. $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: ya no arranca al encender"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"Quitar de favoritos: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"usuario o grupo desconocido $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"Certificados emitidos: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"hora no válida $1 (HH:MM)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: falta un disco ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"Marcar como favorito: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"cliente NFS no válido $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"servidor DNS no válido $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"destinatario no válido: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"nombre de host no válido: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"$1 archivo(s) subido(s)."
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"¿Bloquear ahora la caja fuerte «$1»?"
+		],
+		[
+			"^not a media file: (.+)$",
+			"no es un archivo multimedia: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"carpeta no encontrada: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"Caja fuerte «$1» bloqueada."
 		],
 		[
+			"^already exists: (.+)$",
+			"ya existe: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"servidor no válido: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"Más reciente · Estable"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"Comprobación fallida: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"no es una carpeta: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"abierta hasta las $1"
+		],
+		[
+			"^not found: (.+)$",
+			"no encontrado: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1 en espera"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"no válido: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"Canal $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"(a las $1 h)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"$1: error"
 		],
 		[
 			"^UPDATE (\\S+)$",

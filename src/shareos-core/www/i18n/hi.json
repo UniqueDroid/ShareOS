@@ -1812,7 +1812,232 @@
 		"Arrange icons": "आइकन व्यवस्थित करें",
 		"Desktop menu": "डेस्कटॉप मेनू",
 		"Arrange the icons?": "आइकन व्यवस्थित करें?",
-		"The icons go back to their default places; windows stay where they are.": "आइकन अपनी डिफ़ॉल्ट जगह पर लौट जाएँगे; विंडो जहाँ हैं वहीं रहेंगी।"
+		"The icons go back to their default places; windows stay where they are.": "आइकन अपनी डिफ़ॉल्ट जगह पर लौट जाएँगे; विंडो जहाँ हैं वहीं रहेंगी।",
+		"not a vault": "यह तिजोरी नहीं है",
+		"only accounts with an SMB password can unlock a vault": "केवल SMB पासवर्ड वाले खाते ही तिजोरी खोल सकते हैं",
+		"no access to this share": "इस शेयर तक पहुँच नहीं है",
+		"too many wrong passwords – try again in 10 minutes": "बहुत अधिक गलत पासवर्ड – 10 मिनट बाद फिर कोशिश करें",
+		"wrong password": "गलत पासवर्ड",
+		"invalid time (1–480 minutes)": "अमान्य समय (1–480 मिनट)",
+		"unknown share": "अज्ञात शेयर",
+		"a vault needs SMB": "तिजोरी के लिए SMB चाहिए",
+		"a vault needs a drive with Linux permissions (ext4 or Btrfs)": "तिजोरी के लिए Linux अनुमतियों वाली ड्राइव चाहिए (ext4 या Btrfs)",
+		"invalid role": "अमान्य भूमिका",
+		"invalid name": "अमान्य नाम",
+		"you cannot delete your own account": "आप अपना खाता नहीं हटा सकते",
+		"this name is reserved": "यह नाम आरक्षित है",
+		"unknown volume": "अज्ञात वॉल्यूम",
+		"this is the name of an account with a personal folder – choose another name": "यह निजी फ़ोल्डर वाले खाते का नाम है – कोई दूसरा नाम चुनें",
+		"the folder \"home\" holds the personal folders – only the personal folder of an account (home/<account>) or a folder in it can be shared": "\"home\" फ़ोल्डर में निजी फ़ोल्डर रहते हैं – केवल किसी खाते का निजी फ़ोल्डर (home/<खाता>) या उसके भीतर का फ़ोल्डर ही साझा किया जा सकता है",
+		"invalid description": "अमान्य विवरण",
+		"the share could not be saved": "शेयर सहेजा नहीं जा सका",
+		"unknown user": "अज्ञात उपयोगकर्ता",
+		"invalid workgroup": "अमान्य वर्कग्रुप",
+		"invalid signal": "अमान्य सिग्नल",
+		"invalid process": "अमान्य प्रोसेस",
+		"no such process": "ऐसी कोई प्रोसेस नहीं है",
+		"kernel threads cannot be ended": "कर्नेल थ्रेड समाप्त नहीं किए जा सकते",
+		"failed": "विफल",
+		"admins only": "केवल एडमिन के लिए",
+		"invalid address (http://host:2375 or https://host:2376)": "अमान्य पता (http://host:2375 या https://host:2376)",
+		"at most 16 hosts": "अधिकतम 16 होस्ट",
+		"unknown host": "अज्ञात होस्ट",
+		"the DNS filter is not installed (system app dnsfilter)": "DNS फ़िल्टर इंस्टॉल नहीं है (सिस्टम ऐप dnsfilter)",
+		"cannot start": "शुरू नहीं हो सकता",
+		"invalid app id": "अमान्य ऐप आईडी",
+		"invalid version": "अमान्य संस्करण",
+		"no uploaded package": "कोई अपलोड किया गया पैकेज नहीं",
+		"unknown app": "अज्ञात ऐप",
+		"invalid display": "अमान्य डिस्प्ले",
+		"invalid users": "अमान्य उपयोगकर्ता",
+		"invalid app or job": "अमान्य ऐप या कार्य",
+		"unknown job": "अज्ञात कार्य",
+		"invalid schedule (cron time, at most every 5 minutes)": "अमान्य शेड्यूल (cron समय, अधिकतम हर 5 मिनट)",
+		"invalid sources": "अमान्य स्रोत",
+		"invalid text (1–24 characters)": "अमान्य पाठ (1–24 अक्षर)",
+		"invalid state (ok, warn, err, info)": "अमान्य स्थिति (ok, warn, err, info)",
+		"invalid ttl (10–600 seconds)": "अमान्य TTL (10–600 सेकंड)",
+		"wrong password or damaged file": "गलत पासवर्ड या खराब फ़ाइल",
+		"encryption failed": "एन्क्रिप्शन विफल",
+		"the password needs at least 6 characters": "पासवर्ड में कम से कम 6 अक्षर चाहिए",
+		"not a ShareOS settings backup": "यह ShareOS सेटिंग्स का बैकअप नहीं है",
+		"damaged backup": "खराब बैकअप",
+		"firmware is being written – wait until it has finished": "फ़र्मवेयर लिखा जा रहा है – पूरा होने तक प्रतीक्षा करें",
+		"not in recovery mode": "रिकवरी मोड में नहीं",
+		"no apps to install": "इंस्टॉल करने के लिए कोई ऐप नहीं",
+		"Cloud is not installed (system app cloud)": "Cloud इंस्टॉल नहीं है (सिस्टम ऐप cloud)",
+		"no sign-in for this type": "इस प्रकार के लिए साइन-इन नहीं",
+		"no sign-in address": "कोई साइन-इन पता नहीं",
+		"invalid address": "अमान्य पता",
+		"this name is taken": "यह नाम पहले से लिया गया है",
+		"invalid mode": "अमान्य मोड",
+		"unknown connection": "अज्ञात कनेक्शन",
+		"invalid remote folder": "अमान्य रिमोट फ़ोल्डर",
+		"this folder is not allowed for this job": "इस कार्य के लिए यह फ़ोल्डर अनुमत नहीं है",
+		"invalid schedule": "अमान्य शेड्यूल",
+		"invalid bandwidth limit (e.g. 2M)": "अमान्य बैंडविड्थ सीमा (जैसे 2M)",
+		"paste an rclone.conf section starting with [name]": "[name] से शुरू होने वाला rclone.conf का एक भाग पेस्ट करें",
+		"unknown type": "अज्ञात प्रकार",
+		"no apps area – set up a volume first (Storage)": "कोई ऐप क्षेत्र नहीं – पहले एक वॉल्यूम सेट करें (Storage)",
+		"updater returned no result": "अपडेटर ने कोई परिणाम नहीं दिया",
+		"no such printer": "ऐसा कोई प्रिंटर नहीं है",
+		"invalid driver": "अमान्य ड्राइवर",
+		"invalid shutdown": "अमान्य शटडाउन",
+		"percent: 10 … 90": "प्रतिशत: 10 … 90",
+		"minutes: 1 … 120": "मिनट: 1 … 120",
+		"password: 6 … 64 letters, digits, . _ -": "पासवर्ड: 6 … 64 अक्षर, अंक, . _ -",
+		"the network needs a password": "नेटवर्क के लिए पासवर्ड चाहिए",
+		"the operation was interrupted": "कार्रवाई बीच में रुक गई",
+		"unknown folder": "अज्ञात फ़ोल्डर",
+		"invalid path": "अमान्य पथ",
+		"not found": "नहीं मिला",
+		"not a folder": "यह फ़ोल्डर नहीं है",
+		"nothing selected": "कुछ भी चयनित नहीं",
+		"a folder cannot be moved into itself": "किसी फ़ोल्डर को उसी के भीतर नहीं ले जाया जा सकता",
+		"not in the trash": "रीसायकल बिन में नहीं है",
+		"invalid entry": "अमान्य प्रविष्टि",
+		"invalid value": "अमान्य मान",
+		"not a file": "यह फ़ाइल नहीं है",
+		"app not available": "ऐप उपलब्ध नहीं",
+		"the app does not open this file type": "ऐप इस प्रकार की फ़ाइल नहीं खोलता",
+		"the app has no access to files": "ऐप की फ़ाइलों तक पहुँच नहीं है",
+		"the app needs more permissions than the opening app": "ऐप को खोलने वाले ऐप से अधिक अनुमतियाँ चाहिए",
+		"no session": "कोई सत्र नहीं",
+		"login failed": "लॉगिन विफल",
+		"session not bound": "सत्र जुड़ा नहीं है",
+		"Paperless is not installed (system app paperless)": "Paperless इंस्टॉल नहीं है (सिस्टम ऐप paperless)",
+		"you have no personal folder": "आपका कोई निजी फ़ोल्डर नहीं है",
+		"Paperless is not set up on this box": "इस बॉक्स पर Paperless सेट नहीं है",
+		"invalid token": "अमान्य टोकन",
+		"token needed": "टोकन चाहिए",
+		"invalid theme": "अमान्य थीम",
+		"invalid accent": "अमान्य एक्सेंट रंग",
+		"invalid style": "अमान्य शैली",
+		"invalid apps": "अमान्य ऐप्स",
+		"not installed": "इंस्टॉल नहीं है",
+		"invalid desk": "अमान्य डेस्कटॉप",
+		"too large": "बहुत बड़ा",
+		"cannot save": "सहेजा नहीं जा सकता",
+		"the current password is wrong": "वर्तमान पासवर्ड गलत है",
+		"ffmpeg is not installed (system app \"ffmpeg\" in the store)": "ffmpeg इंस्टॉल नहीं है (स्टोर में सिस्टम ऐप \"ffmpeg\")",
+		"not a media file": "यह मीडिया फ़ाइल नहीं है",
+		"invalid file": "अमान्य फ़ाइल",
+		"invalid folder": "अमान्य फ़ोल्डर",
+		"the media server is switched off": "मीडिया सर्वर बंद है",
+		"too many jobs waiting": "बहुत सारे कार्य प्रतीक्षा में हैं",
+		"invalid time": "अमान्य समय",
+		"invalid format": "अमान्य फ़ॉर्मैट",
+		"no such audio track": "ऐसा कोई ऑडियो ट्रैक नहीं है",
+		"invalid bitrate": "अमान्य बिटरेट",
+		"invalid action": "अमान्य कार्रवाई",
+		"output file exists": "आउटपुट फ़ाइल पहले से मौजूद है",
+		"invalid job": "अमान्य कार्य",
+		"confirm must be true": "confirm का मान true होना चाहिए",
+		"confirm required": "पुष्टि आवश्यक है",
+		"a network change is still waiting for confirmation": "एक नेटवर्क बदलाव अभी पुष्टि की प्रतीक्षा में है",
+		"invalid IP address": "अमान्य IP पता",
+		"invalid subnet mask": "अमान्य सबनेट मास्क",
+		"the IP address is the network or broadcast address": "IP पता नेटवर्क या ब्रॉडकास्ट पता है",
+		"invalid gateway": "अमान्य गेटवे",
+		"the gateway is not in the same network": "गेटवे उसी नेटवर्क में नहीं है",
+		"at most 3 DNS servers": "अधिकतम 3 DNS सर्वर",
+		"invalid id": "अमान्य आईडी",
+		"invalid mail server": "अमान्य मेल सर्वर",
+		"invalid encryption": "अमान्य एन्क्रिप्शन",
+		"invalid port": "अमान्य पोर्ट",
+		"invalid sender address": "अमान्य प्रेषक पता",
+		"invalid level": "अमान्य स्तर",
+		"invalid push service": "अमान्य पुश सेवा",
+		"invalid chat ID": "अमान्य चैट आईडी",
+		"invalid push address": "अमान्य पुश पता",
+		"temperature limit: 40 … 70 °C": "तापमान सीमा: 40 … 70 °C",
+		"full limit: 50 … 99 %": "भराव सीमा: 50 … 99 %",
+		"invalid characters": "अमान्य अक्षर",
+		"disabled": "अक्षम",
+		"denied": "अस्वीकृत",
+		"invalid URL (http://… or https://…)": "अमान्य URL (http://… या https://…)",
+		"interval 1–60 minutes": "अंतराल 1–60 मिनट",
+		"the user has no personal folder": "उपयोगकर्ता का कोई निजी फ़ोल्डर नहीं है",
+		"choose a share for a shared inbox": "साझा इनबॉक्स के लिए एक शेयर चुनें",
+		"token needed (Paperless → profile → API token)": "टोकन चाहिए (Paperless → प्रोफ़ाइल → API टोकन)",
+		"unknown inbox": "अज्ञात इनबॉक्स",
+		"invalid inbox": "अमान्य इनबॉक्स",
+		"name already in use": "नाम पहले से उपयोग में है",
+		"unknown source": "अज्ञात स्रोत",
+		"unknown target drive": "अज्ञात लक्ष्य ड्राइव",
+		"invalid interval": "अमान्य अंतराल",
+		"invalid number to keep": "रखने की अमान्य संख्या",
+		"keep at least one snapshot": "कम से कम एक स्नैपशॉट रखें",
+		"invalid exclusions": "अमान्य अपवाद",
+		"unknown disk": "अज्ञात डिस्क",
+		"invalid test": "अमान्य परीक्षण",
+		"invalid swap size": "अमान्य स्वैप आकार",
+		"invalid file system": "अमान्य फ़ाइल सिस्टम",
+		"two different disks are needed": "दो अलग डिस्क चाहिए",
+		"USB drives are formatted with usb_format": "USB ड्राइव usb_format से फ़ॉर्मैट की जाती हैं",
+		"no disks given": "कोई डिस्क नहीं दी गई",
+		"invalid name or disk": "अमान्य नाम या डिस्क",
+		"unknown layout": "अज्ञात लेआउट",
+		"not a mirror": "यह मिरर नहीं है",
+		"invalid disk": "अमान्य डिस्क",
+		"USB drives cannot be part of a mirror": "USB ड्राइव मिरर का हिस्सा नहीं हो सकतीं",
+		"invalid partition": "अमान्य पार्टीशन",
+		"adopt failed": "अपनाना विफल",
+		"unknown action": "अज्ञात कार्रवाई",
+		"eject failed": "निकालना विफल",
+		"terminal did not start": "टर्मिनल शुरू नहीं हुआ",
+		"invalid hostname": "अमान्य होस्टनाम",
+		"unknown service": "अज्ञात सेवा",
+		"this service is always started": "यह सेवा हमेशा शुरू होती है",
+		"unknown preset": "अज्ञात प्रीसेट",
+		"invalid status LED mode": "अमान्य स्टेटस LED मोड",
+		"invalid power LED mode": "अमान्य पावर LED मोड",
+		"invalid disk LED mode": "अमान्य डिस्क LED मोड",
+		"already claimed": "पहले ही दावा किया जा चुका है",
+		"press the USB or reset button first": "पहले USB या रीसेट बटन दबाएँ",
+		"choose your own password": "अपना पासवर्ड चुनें",
+		"unknown time zone": "अज्ञात समय क्षेत्र",
+		"at most 5 servers": "अधिकतम 5 सर्वर",
+		"no answer from the time servers": "टाइम सर्वर से कोई उत्तर नहीं",
+		"setting the clock failed": "घड़ी सेट करना विफल",
+		"not local": "स्थानीय नहीं",
+		"cannot make a password": "पासवर्ड नहीं बनाया जा सकता",
+		"the peer port must be a number": "पीयर पोर्ट एक संख्या होना चाहिए",
+		"tag missing": "टैग नहीं है",
+		"invalid language": "अमान्य भाषा",
+		"invalid host name": "अमान्य होस्ट नाम",
+		"shareos-ddns failed": "shareos-ddns विफल",
+		"invalid provider": "अमान्य प्रदाता",
+		"invalid URL": "अमान्य URL",
+		"no host names": "कोई होस्ट नाम नहीं",
+		"invalid request": "अमान्य अनुरोध",
+		"invalid e-mail address": "अमान्य ई-मेल पता",
+		"file too large": "फ़ाइल बहुत बड़ी है",
+		"no room for temporary files": "अस्थायी फ़ाइलों के लिए जगह नहीं",
+		"invalid name (a-z, 0-9 and _, starting with a letter)": "अमान्य नाम (a-z, 0-9 और _, अक्षर से शुरू)",
+		"invalid name (a-z, 0-9 and _, max. 16)": "अमान्य नाम (a-z, 0-9 और _, अधिकतम 16)",
+		"invalid folder (letters, digits, space . _ - and /)": "अमान्य फ़ोल्डर (अक्षर, अंक, स्पेस . _ - और /)",
+		"this folder belongs to the apps and cannot be shared": "यह फ़ोल्डर ऐप्स का है और साझा नहीं किया जा सकता",
+		"a vault is shared over SMB only, without guests and NFS": "तिजोरी केवल SMB से साझा होती है, बिना मेहमानों और NFS के",
+		"a vault needs at least one user or group": "तिजोरी के लिए कम से कम एक उपयोगकर्ता या समूह चाहिए",
+		"this process keeps ShareOS running": "यह प्रोसेस ShareOS को चलाए रखती है",
+		"certificate and CA keys need an encrypted backup": "प्रमाणपत्र और CA कुंजियों के लिए एन्क्रिप्टेड बैकअप चाहिए",
+		"the job is already running": "कार्य पहले से चल रहा है",
+		"invalid name (a-z, 0-9 and _)": "अमान्य नाम (a-z, 0-9 और _)",
+		"upload needs write and create": "अपलोड के लिए लिखने और बनाने की अनुमति चाहिए",
+		"job still running": "कार्य अभी चल रहा है",
+		"a storage job is already running": "एक स्टोरेज कार्य पहले से चल रहा है",
+		"gateway and IP address are the same": "गेटवे और IP पता एक ही हैं",
+		"URL and token needed": "URL और टोकन चाहिए",
+		"the snapshot is running – stop it first": "स्नैपशॉट चल रहा है – पहले इसे रोकें",
+		"already running": "पहले से चल रहा है",
+		"a storage job is running": "एक स्टोरेज कार्य चल रहा है",
+		"not a USB drive": "यह USB ड्राइव नहीं है",
+		"no USB drive": "कोई USB ड्राइव नहीं",
+		"this service cannot be stopped from the web interface": "यह सेवा वेब इंटरफ़ेस से रोकी नहीं जा सकती",
+		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "अमान्य तापमान (0 या 25 <= बंद < आधा < पूरा <= 70)",
+		"the ports must be between 1024 and 65535": "पोर्ट 1024 और 65535 के बीच होने चाहिए",
+		"HTTP and HTTPS need two different ports": "HTTP और HTTPS के लिए दो अलग पोर्ट चाहिए"
 	},
 	"patterns": [
 		[
@@ -1972,6 +2197,10 @@
 			"खाता हटाया जाता है; उसकी शेयर अनुमतियाँ खत्म हो जाती हैं।$1"
 		],
 		[
+			"^the target drive \\((.+)\\) has no hard links – use ext4 or Btrfs$",
+			"लक्ष्य ड्राइव ($1) में हार्ड लिंक नहीं हैं – ext4 या Btrfs उपयोग करें"
+		],
+		[
 			"^This page is opened via (.+)\\. Without a certificate warning:$",
 			"यह पेज $1 से खोला गया है। प्रमाणपत्र चेतावनी के बिना:"
 		],
@@ -2068,6 +2297,10 @@
 			"लिखने से मना किया गया: अप्रत्याशित बोर्ड \"$1\""
 		],
 		[
+			"^port (\\d+) is used by a service of the box$",
+			"पोर्ट $1 बॉक्स की एक सेवा उपयोग कर रही है"
+		],
+		[
 			"^Clicking \"Set up\" erases (.+) completely\\.$",
 			"\"सेट करें\" पर क्लिक करने से $1 पूरी तरह मिट जाती है।"
 		],
@@ -2110,6 +2343,10 @@
 		[
 			"^Revoke the remote password of “(.+)”\\?$",
 			"“$1” का रिमोट पासवर्ड रद्द करें?"
+		],
+		[
+			"^invalid source \\(https://… only\\): (.+)$",
+			"अमान्य स्रोत (केवल https://…): $1"
 		],
 		[
 			"^bundle is damaged \\(SHA256SUMS\\): (.*)$",
@@ -2204,6 +2441,10 @@
 			"$1 · नई ड्राइव पर खाली: $2"
 		],
 		[
+			"^password too short \\(min\\. (\\d+)\\)$",
+			"पासवर्ड बहुत छोटा है (न्यूनतम $1)"
+		],
+		[
 			"^(\\S+): no longer starts at boot$",
 			"$1: शुरुआत पर अब चालू नहीं होती"
 		],
@@ -2242,6 +2483,10 @@
 		[
 			"^Remove from favourites: (.+)$",
 			"पसंदीदा से हटाएँ: $1"
+		],
+		[
+			"^unknown user or group:? (.+)$",
+			"अज्ञात उपयोगकर्ता या समूह $1"
 		],
 		[
 			"^Vault “(.+)” is open until (.+)\\.$",
@@ -2300,6 +2545,10 @@
 			"जारी प्रमाणपत्र: $1"
 		],
 		[
+			"^invalid time (.+) \\(HH:MM\\)$",
+			"अमान्य समय $1 (HH:MM)"
+		],
+		[
 			"^(\\S+): one disk missing \\((.+)\\)$",
 			"$1: एक डिस्क गायब ($2)"
 		],
@@ -2344,6 +2593,22 @@
 			"पसंदीदा के रूप में चिह्नित करें: $1"
 		],
 		[
+			"^invalid NFS client (.+)$",
+			"अमान्य NFS क्लाइंट $1"
+		],
+		[
+			"^invalid DNS server (.+)$",
+			"अमान्य DNS सर्वर $1"
+		],
+		[
+			"^invalid recipient: (.+)$",
+			"अमान्य प्राप्तकर्ता: $1"
+		],
+		[
+			"^invalid host name: (.+)$",
+			"अमान्य होस्ट नाम: $1"
+		],
+		[
 			"^(\\d+) file\\(s\\) uploaded\\.$",
 			"$1 फ़ाइल(ें) अपलोड हुईं।"
 		],
@@ -2382,6 +2647,14 @@
 		[
 			"^Lock vault “(.+)” now\\?$",
 			"तिजोरी „$1“ अभी लॉक करें?"
+		],
+		[
+			"^not a media file: (.+)$",
+			"मीडिया फ़ाइल नहीं है: $1"
+		],
+		[
+			"^folder not found: (.+)$",
+			"फ़ोल्डर नहीं मिला: $1"
 		],
 		[
 			"^(\\d+) old ones removed$",
@@ -2500,6 +2773,14 @@
 			"तिजोरी „$1“ लॉक हो गई।"
 		],
 		[
+			"^already exists: (.+)$",
+			"पहले से मौजूद है: $1"
+		],
+		[
+			"^invalid server: (.+)$",
+			"अमान्य सर्वर: $1"
+		],
+		[
 			"^Latest · Stable$",
 			"नवीनतम · स्थिर"
 		],
@@ -2590,6 +2871,10 @@
 		[
 			"^Check failed: (.+)$",
 			"जाँच विफल: $1"
+		],
+		[
+			"^not a folder: (.+)$",
+			"फ़ोल्डर नहीं है: $1"
 		],
 		[
 			"^Check failed: (.*)$",
@@ -2754,6 +3039,10 @@
 		[
 			"^open until (.+)$",
 			"$1 तक खुली"
+		],
+		[
+			"^not found: (.+)$",
+			"नहीं मिला: $1"
 		],
 		[
 			"^PROGRESS · (.*)$",
@@ -3020,6 +3309,10 @@
 			"$1 प्रतीक्षा में"
 		],
 		[
+			"^invalid ([a-z_]+)$",
+			"अमान्य: $1"
+		],
+		[
 			"^Channel (\\S+)$",
 			"चैनल $1"
 		],
@@ -3102,6 +3395,10 @@
 		[
 			"^\\(at ([\\d.,  ]+) h\\)$",
 			"($1 घंटे पर)"
+		],
+		[
+			"^([a-z]+) failed$",
+			"$1 विफल"
 		],
 		[
 			"^UPDATE (\\S+)$",

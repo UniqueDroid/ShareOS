@@ -54,7 +54,7 @@ function media_probe(u, abs) {
 	if (stat(FFPROBE)?.type != 'file') return { error: 'ffmpeg is not installed (system app "ffmpeg" in the store)' };
 	let r = files_sh(u, sprintf('timeout 30 %s -v error -protocol_whitelist file -show_format -show_streams -of json -- %s', shq(FFPROBE), shq(abs)));
 	let d = jparse(r.out ?? '');
-	if (r.rc != 0 || type(d) != 'object') return { error: 'not a media file' + (trim(r.out) ? ': ' + substr(trim(r.out), 0, 200) : '') };
+	if (r.rc != 0 || type(d) != 'object') return { error: trim(r.out) ? 'not a media file: ' + substr(trim(r.out), 0, 200) : 'not a media file' };
 	let f = d.format ?? {};
 	return {
 		format: f.format_name ?? '', duration: +(f.duration ?? 0), size: +(f.size ?? 0), bit_rate: +(f.bit_rate ?? 0),

@@ -323,46 +323,25 @@ Die Chronik umfasst den ersten Monat, vom Start am Freitag, 16.10., bis zum 16.1
 |---|---|
 | 08:00 | 0.3.0-beta.9 von Jan veröffentlicht (Korrekturen aus dem Review, #158). In der Nacht davor liefen die ARM-Emulator-Tests zum ersten Mal auf GitHub – sechs Läufe, bis sie grün waren; `test-dnsfilter` bleibt eine Warnung, weil AdGuard Home unter dem Emulator zu unregelmäßig startet. |
 | 08:48 | **Quelltext nach Bereichen.** Jan hatte das lange gefordert: Zwei Dateien mit über 6000 Zeilen sind für Menschen schwer zu lesen. `app.js` und `shareos.uc` werden zu einer Datei je Bereich (`parts/web`, `parts/rpc`), der Bau fügt sie zusammen. Zuerst ein reiner Schnitt, dessen Ergebnis byte-gleich ist, dann wandern Seiten, Setup und Klicks jedes Bereichs in seine Datei; jede Seite der alten und der neuen Oberfläche im Browser verglichen. |
+| 12:14 | App-CGIs: eine gemeinsame Datei statt zehn Kopien (#160). |
+| 20:24 | Die Gerätesteuerung startet nicht mehr doppelt; ein Neustart, den die Box ablehnt, wird als abgelehnt angezeigt (#161). |
+| 21:49 | **Signierte Releases**: Nichts von GitHub wird ohne gültige Signatur installiert (#162) – 0.3.0-beta.10. |
 
-### Samstag, 05.12.2026
-
-| Zeit | Was passiert ist |
-|---|---|
-| – | **DNS-1200-05: ShareOS über D-Links eigene Weboberfläche installiert.** Die Firmware-Datei im D-Link-Format wird angenommen, in die zweite Bank geschrieben und gestartet; ShareOS bestätigt seinen Start in `imagecfg`, und `shareos-bank switch` holt D-Link zurück – alles auf Jans Box, ohne serielle Konsole. |
-
-### Sonntag, 06.12.2026
+### Sonntag, 15.11.2026
 
 | Zeit | Was passiert ist |
 |---|---|
-| 09:55 | Bankwechsel nach dem Review auf der Box getestet (`212.0` → `102.0`), als #235 gemergt. |
-| 10:30 | **Die DNS-1200-05 bekommt normale Release-Images**: Einstellungen in `cfg2` (JFFS2), Updates aus ShareOS in die andere Bank, Tasten und Ausschalten über den Mikrocontroller, Beanspruchen mit der Reset-Taste. |
+| 11:39 | DNS-320 rev A: Die Temperatur wird über einen einzigen offenen Port gelesen; die rev A1 gilt als teilweise getestet (#165). |
+| 13:01 | Erstinstallation: Auch ein Download von GitHub muss signiert sein (#164). |
+| 15:09 | DNS-Filter: wartet nach dem Start auf seine PID-Datei; die Tests sagen, was fehlschlug (#167). |
+| 16:51 | Ein Reserveschlüssel für Releases, offline aufbewahrt (#166) – 0.3.0-beta.11. |
+| 23:34 | Tuyas lokaler Schlüssel geht über die Standardeingabe an `shareos-tuya` statt über die Befehlszeile (#168); die Firmware-Seite zeigt ein Siegel für signierte Versionen (#169); der DNS-Filter lässt sich für eine Weile pausieren (#170); die Webseite zeigt die Funktionen bis beta.11 (#171); ein neues Dateisystem, das sich nicht anlegen oder einhängen lässt, wird noch einmal versucht (#172) – 0.3.0-beta.12. |
 
-### Montag, 07.12.2026
-
-| Zeit | Was passiert ist |
-|---|---|
-| – | Release `v0.3.0-beta.20`, das erste mit der DNS-1200-05. |
-| – | Anmeldung: Die Ansicht wird mit zwei kleinen Symbolen statt zwei Kacheln gewählt (#237); die Zeile mit dem Shell-Prompt ist weg (#238). |
-| – | **IP-Kameras** (#226) als Pull Request: MediaMTX und go2rtc als System-Apps, Live-Bild und Aufnahme ohne Cloud (#239). |
-| – | System-Apps werden nur für die Kirkwood-Boxen gebaut – die Box liest jetzt den Prozessor ihrer Programme und lehnt ein Paket für einen anderen ab (#240). |
-| – | `test-storage` schlug ab und zu fehl: Die eigene Überwachung der Loop-Geräte im Test rief bei jedem Durchlauf `partx -u` auf, das jede Partition entfernt und neu anlegt – behoben (#241). Das Release wartet jetzt auf alle Jobs (#243). |
-
-### Dienstag, 08.12.2026
+### Montag, 16.11.2026
 
 | Zeit | Was passiert ist |
 |---|---|
-| – | **System-Apps für die DNS-1200-05**: ein zweiter Bau mit dem OCTEON-Compiler (`.mips64.sapp`), AdGuard Home aus AdGuards eigenem MIPS64-Build, Go-Programme ohne Gleitkomma-Befehle. autobrr und Syncthing bleiben draußen (ihr SQLite gibt es nicht für MIPS64 Big Endian), der Drucker auch (cgo). Ein neuer CI-Schritt startet jedes Programm einmal im Emulator (#242). |
-| – | Reviews: Ältere Boxen hätten die MIPS64-Pakete als zweite Kopie jeder Version gesehen – der Katalog führt sie unter `packages`, das nur neue Boxen lesen (#242, ShareOS-Apps #72). Kameras: Stream-API von go2rtc für das Zuschauerkonto geschlossen, Aufnahmen nur in einen Ordner, den die Box anlegt (#239). |
-| – | Im Flash der DNS-1200-05 sind nur 10 MiB für Einstellungen: System-Apps und Web-Apps kommen dort aufs Apps-Laufwerk (#242, #245). *Cloud* nimmt rclones 32-Bit-MIPS-Build, der Kernel führt 32-Bit-Programme aus (#244). |
-| abends | **Release `v0.3.0-beta.21`.** GitHubs Anfragelimit ließ 9 von rund 150 Dateien nicht ans Release (darunter das Update des DNS-320L); sie wurden aus demselben Build von Hand angehängt, und der Release-Job lädt jetzt eine Datei nach der anderen hoch (#248). Auf der DNS-1200-05, über D-Links Weboberfläche in dieselbe Bank geflasht: *Cloud* und System-Apps wie nano installiert und laufen. |
-
-### Mittwoch, 09.12.2026
-
-| Zeit | Was passiert ist |
-|---|---|
-| – | **Desktop:** Ein Rechtsklick auf den Desktop oder ein Symbol öffnet ein eigenes Menü statt dem des Browsers – Symbole anordnen, Hintergrund, Darstellung, Werkzeuge, klassische Ansicht; Pfeiltasten, Rückfrage vor dem Anordnen (#249, #251). |
-| – | **DNS-1200-05:** die Schächte auf dem Display – `ata1`–`ata4` sind die SATA-Anschlüsse, `ata5` ist der CompactFlash-Steckplatz (aus dem Startprotokoll), der fünfte Schacht hängt hinter einem Port-Multiplier und bleibt vorerst leer (#247). Geräteseite auf den neuen Stand gebracht (#251). |
-| – | Release-Job: eine Datei nach der anderen, damit GitHubs Anfragelimit keine Dateien mehr vom Release fernhalten kann (#248). |
+| 20:27 | VPN-Server: Die Weiterleitung wird nur abgeschaltet, wenn der Server sie eingeschaltet hat; Beschriftung in der Übersicht (#173). Ende des ersten Monats. |
 
 ## Bemerkenswerte Problemlösungen
 
