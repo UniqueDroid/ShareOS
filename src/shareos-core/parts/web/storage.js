@@ -234,7 +234,7 @@ function wizardView(st) {
 	} else if (w.step === 2) {
 		const fields = pairLayout(w.layout) ? [['__mirror', w.layout === 'mirror' ? 'NAME OF THE MIRROR' : 'NAME OF THE VOLUME']] : chosen.map((d) => [d.name, `NAME FOR ${d.name.toUpperCase()} (${fmtBytes(d.size)})`]);
 		body = html`<div style="display:grid;gap:14px">${fields.map(([k, l]) => html`<div class="fields">
-				<label class="f"><span>${l}</span><input class="wiz-name" data-k="${k}" value="${w.names[k] || ''}" maxlength="16" pattern="[a-z0-9][a-z0-9_-]{0,15}" required></label>
+				<label class="f"><span>${l}</span><input class="wiz-name" data-k="${k}" value="${w.names[k] || ''}" maxlength="16" pattern="[a-z0-9][a-z0-9_]{0,15}" title="a–z, 0–9 and _" required></label>
 				<label class="f"><span>FILE SYSTEM</span><select class="wiz-fs" data-k="${k}">${FS_DISK.map(([v, t]) => html`<option value="${v}"${(w.fs[k] || 'ext4') === v ? raw(' selected') : ''}>${t}</option>`)}</select></label>
 				<div style="grid-column:1/-1">${fsNote(FS_DISK, w.fs[k] || 'ext4')}</div></div>`)}</div>
 			<p class="note">Lower-case letters, digits, - and _ (max. 16 characters). The drive appears as <code>/mnt/&lt;name&gt;</code>; you create shares on it later.</p>`;

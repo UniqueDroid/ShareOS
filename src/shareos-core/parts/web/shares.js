@@ -101,7 +101,7 @@ function shareEditor(e) {
 	return html`<section class="sec"><form class="panel" id="f-share" style="border-color:var(--dim);box-shadow:var(--glow)">
 		<div class="ph"><span class="pt">${e.mode === 'new' ? 'NEW SHARE' : 'SHARE ' + x.name.toUpperCase()}</span><button class="btn sm ghost ml" type="button" data-act="sh-cancel">Cancel</button></div>
 		<div class="fields">
-			<label class="f"><span>NAME</span><input name="name" value="${x.name}" maxlength="16" pattern="[a-z0-9][a-z0-9_-]{0,15}" required${e.mode === 'edit' ? raw(' readonly') : ''}></label>
+			<label class="f"><span>NAME</span><input name="name" value="${x.name}" maxlength="16" pattern="[a-z0-9][a-z0-9_]{0,15}" title="a–z, 0–9 and _" required${e.mode === 'edit' ? raw(' readonly') : ''}></label>
 			<label class="f"><span>DRIVE</span><select name="volume">${S.vols.map((v) => html`<option value="${v.name}"${x.volume === v.name ? raw(' selected') : ''}>${v.name} (${LAYOUT_TXT[v.layout] || v.layout})</option>`)}</select></label>
 			<label class="f"><span>FOLDER ON THE DRIVE</span><div class="fb-row"><input name="path" value="${x.path}" placeholder="same as the name"><button class="btn sm" type="button" data-act="sh-browse">Browse …</button></div></label>
 			<label class="f"><span>DESCRIPTION</span><input name="comment" value="${x.comment}" maxlength="64"></label>
@@ -139,7 +139,7 @@ function homeTakenByShare(u) {
 	return !!u.home && (S.shares?.shares || []).some((x) => x.name === u.name && x.smb);
 }
 const HOME_TAKEN_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">Over SMB a share of the same name opens instead of this personal folder – create that share again under another name.</div>`;
-const SHARE_TAKES_HOME_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">Over SMB this share hides the personal folder of the account of the same name – create it again under another name to free that address.</div>`;
+const SHARE_TAKES_HOME_NOTE = () => html`<div style="color:var(--amber);font-size:12px;margin-top:4px">This share has the same name as an account, so over SMB it opens in place of that account’s personal folder. The personal folder and its files are not touched – to reach it again, delete this share and create it under another name.</div>`;
 
 // the drive of an account's personal folder is gone or not mounted
 function homeGone(u) {

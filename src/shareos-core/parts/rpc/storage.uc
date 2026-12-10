@@ -4,7 +4,9 @@ const STORAGE = '/usr/sbin/shareos-storage';
 const SMART_DIR = '/tmp/shareos-storage';
 const SMART_MAX_AGE = 1800;     // s; SMART reads keep disks awake, so cache them
 
-function valid_name(n) { return type(n) == 'string' && match(n, /^[a-z0-9][a-z0-9_-]{0,15}$/); }
+// names of volumes and shares are uci section names: letters, digits and "_"
+// only – uci drops a section with "-" at the commit without an error (#253)
+function valid_name(n) { return type(n) == 'string' && match(n, /^[a-z0-9][a-z0-9_]{0,15}$/); }
 function valid_disk(d) { return type(d) == 'string' && match(d, /^sd[a-z]$/) && stat('/sys/block/' + d); }
 const USB = '/usr/sbin/shareos-usb';
 const FS_DISK = { ext4: 1, ext3: 1, ext2: 1, btrfs: 1, exfat: 1, ntfs: 1, vfat: 1 };
