@@ -345,7 +345,7 @@ add_methods({
 				rw: [], ro: [], nfs_rw: false, nfs_hosts: [], vault: false, vault_ttl: 0 },
 			call: function(req) {
 				let a = req.args, c = cursor();
-				if (!valid_name(a.name)) return { error: 'invalid name (a-z, 0-9, - and _, max. 16)' };
+				if (!valid_name(a.name)) return { error: 'invalid name (a-z, 0-9 and _, max. 16)' };
 				if (a.name == 'homes' || a.name == 'global' || a.name == 'ipc') return { error: 'this name is reserved' };
 				if (c.get('storage', a.volume) != 'volume') return { error: 'unknown volume' };
 				let path = a.path ?? a.name;
@@ -391,6 +391,8 @@ add_methods({
 				c.set('shares', a.name, 'vault', vault ? '1' : '0');
 				if (a.vault_ttl) c.set('shares', a.name, 'vault_ttl', '' + int(+a.vault_ttl));
 				c.commit('shares');
+				// uci drops what it cannot store without an error: say so instead of "saved"
+				if (cursor().get('shares', a.name) != 'share') return { error: 'the share could not be saved' };
 				// switched off: forget who unlocked it; on or off: the cron entry
 				if (was && !vault) sh(SHARES + ' vault-lock ' + shq(a.name));
 				sh(SHARES + ' apply');

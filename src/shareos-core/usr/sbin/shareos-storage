@@ -79,7 +79,8 @@ job_start() {
 }
 step() { log "$*"; job_set step "$*"; }
 
-valid_name() { echo "$1" | grep -qE '^[a-z0-9][a-z0-9_-]{0,15}$'; }
+# uci section names: no "-" (uci drops such a section at the commit, #253)
+valid_name() { echo "$1" | grep -qE '^[a-z0-9][a-z0-9_]{0,15}$'; }
 # SHAREOS_STORAGE_DISKS: other disk names for tests (e.g. 'loop[0-9]+')
 valid_disk() { echo "$1" | grep -qE "^(sd[a-z]${SHAREOS_STORAGE_DISKS:+|$SHAREOS_STORAGE_DISKS})\$" && [ -e /sys/block/$1 ]; }
 partn() { case "$1" in *[0-9]) echo /dev/${1}p$2 ;; *) echo /dev/${1}$2 ;; esac; }
@@ -595,7 +596,7 @@ cmd_smart_test() {
 adie() { log "ERROR: $*"; exit 1; }
 cmd_adopt() {   # name partition
 	n=$1 p=${2#/dev/}
-	valid_name "$n" || adie "invalid name (a-z, 0-9, - and _, at most 16 characters)"
+	valid_name "$n" || adie "invalid name (a-z, 0-9 and _, at most 16 characters)"
 	[ -z "$(uci -q get storage.$n)" ] || adie "a volume named $n exists"
 	echo "$p" | grep -qE "^(sd[a-z]+[0-9]+|md[0-9]+${SHAREOS_STORAGE_DISKS:+|($SHAREOS_STORAGE_DISKS)p[0-9]+})\$" || adie "invalid partition $2"
 	[ -b /dev/$p ] || adie "/dev/$p not found"

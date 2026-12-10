@@ -101,7 +101,7 @@ function shareEditor(e) {
 	return html`<section class="sec"><form class="panel" id="f-share" style="border-color:var(--dim);box-shadow:var(--glow)">
 		<div class="ph"><span class="pt">${e.mode === 'new' ? 'NEW SHARE' : 'SHARE ' + x.name.toUpperCase()}</span><button class="btn sm ghost ml" type="button" data-act="sh-cancel">Cancel</button></div>
 		<div class="fields">
-			<label class="f"><span>NAME</span><input name="name" value="${x.name}" maxlength="16" pattern="[a-z0-9][a-z0-9_-]{0,15}" required${e.mode === 'edit' ? raw(' readonly') : ''}></label>
+			<label class="f"><span>NAME</span><input name="name" value="${x.name}" maxlength="16" pattern="[a-z0-9][a-z0-9_]{0,15}" title="a–z, 0–9 and _" required${e.mode === 'edit' ? raw(' readonly') : ''}></label>
 			<label class="f"><span>DRIVE</span><select name="volume">${S.vols.map((v) => html`<option value="${v.name}"${x.volume === v.name ? raw(' selected') : ''}>${v.name} (${LAYOUT_TXT[v.layout] || v.layout})</option>`)}</select></label>
 			<label class="f"><span>FOLDER ON THE DRIVE</span><div class="fb-row"><input name="path" value="${x.path}" placeholder="same as the name"><button class="btn sm" type="button" data-act="sh-browse">Browse …</button></div></label>
 			<label class="f"><span>DESCRIPTION</span><input name="comment" value="${x.comment}" maxlength="64"></label>
