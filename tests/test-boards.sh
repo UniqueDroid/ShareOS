@@ -181,10 +181,14 @@ cpu1200() { # CPU diodes over the cycles (°C) with 25 °C air -> fan commands s
 	rm $S/cat
 	grep '^fan' $T/mcu.log | uniq | tr '\n' ' '
 }
-check "DNS-1200-05: CPU at 62–80 °C keeps the fan off (as D-Link at 78 °C)" "[ \"\$(cpu1200 62 70 78 80)\" = 'fan off ' ]"
-check "DNS-1200-05: CPU around 85 °C does not switch the fan back and forth" "[ \"\$(cpu1200 85 84 83 85 81 84)\" = 'fan half ' ]"
-check "DNS-1200-05: CPU from 85 °C -> half, stays half down to 80 °C, off below" "[ \"\$(cpu1200 81 85 82 80 79)\" = 'fan off fan half fan off ' ]"
-check "DNS-1200-05: CPU from 90 °C -> full, back to half below 85 °C" "[ \"\$(cpu1200 90 86 84)\" = 'fan full fan half ' ]"
+check "DNS-1200-05: CPU at 62–91 °C keeps the fan off (idle it settles at 87–88 °C)" "[ \"\$(cpu1200 62 78 85 88 91)\" = 'fan off ' ]"
+check "DNS-1200-05: CPU around 92 °C does not switch the fan back and forth" "[ \"\$(cpu1200 92 91 88 92 86 90)\" = 'fan half ' ]"
+check "DNS-1200-05: CPU from 92 °C -> half, stays half down to 85 °C, off below" "[ \"\$(cpu1200 88 92 87 85 84)\" = 'fan off fan half fan off ' ]"
+check "DNS-1200-05: CPU from 97 °C -> full, back to half below 92 °C" "[ \"\$(cpu1200 97 93 91)\" = 'fan full fan half ' ]"
+printf '#!/bin/sh\n[ "$1" = -t ] && shift 2; echo "$*" >> %s\n' $T/cpu-log > $S/logger; : > $T/cpu-log
+cpu1200 88 93 91 84 >/dev/null
+check "DNS-1200-05: the log names the CPU when it switches the fan" "grep -qx 'temperature 25000m°C, CPU 93000m°C, fan half (CPU)' $T/cpu-log && grep -qx 'temperature 25000m°C, CPU 84000m°C, fan off' $T/cpu-log"
+printf '#!/bin/sh\nexit 0\n' > $S/logger
 echo 40000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon1/temp2_input
 touch $T/mcu-refuses; echo 0 > $SHAREOS_ROOT/tmp/sys/pwm1
 check "DNS-1200-05: a fan command the microcontroller did not take leaves pwm1 alone" "[ \"\$(fan1200 45)\" = 'fan full 0' ]"
