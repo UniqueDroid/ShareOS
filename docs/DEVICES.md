@@ -370,10 +370,11 @@ announces the two sensors on I²C bus 1 (a G751 at 0x49 for the air, a W83L771
 at 0x4c for the CPU diode) and switches the fan through the microcontroller.
 The presets of this box follow the air temperature; *Balanced* is D-Link's
 curve – off below 33 °C, half from 35, full from 39, back to half at 36. The
-The CPU diode is only an emergency floor: half speed from 85 °C, full speed
-from 90 °C (each released 5 °C lower). Idle, it sits around 60–80 °C, and
-D-Link's firmware keeps the fan off there too (78 °C measured with the fan
-stopped). From 70 °C the W83L771 raises its alert, and then the
+The CPU diode is only an emergency floor: half speed from 92 °C (until below
+85 °C), full speed from 97 °C (back to half below 92 °C). Idle with the fan
+stopped it settles at about 87–88 °C (40 minutes measured at 26 °C air), and
+D-Link's firmware keeps the fan off there too; a lower floor made the fan
+start every few minutes. The log names the CPU temperature with each change. From 70 °C the W83L771 raises its alert, and then the
 microcontroller runs the fan only in short bursts. No reading means full
 speed. At boot S05board tells
 the microcontroller that the system is up (that ends its "Welcome" screen);
