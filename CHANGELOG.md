@@ -6,6 +6,7 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **DNS-1200-05: the bays on the display.** The frame that marks a bay as full or empty had its two values the wrong way round (the flag comes first, the bay is a bit: `FA 04 03 <0|1> 01 <1 << bay> FB`, as D-Link's `up_send_ctl` builds it). So "bay 2 with a disk" lit bay 1, and nothing else ever changed – with disks in bays 1 and 2 only bay 1 showed.
 - **Second network port of the DNS-1200-05** (step 1 of the network work). *System → Network* shows one panel per port: LAN 1 (`eth0`) and LAN 2 (`eth1`) each with DHCP or a static address, LAN 2 can be off. One port carries the default route and the DNS servers (*Default route (internet) via*); the other one only reaches its own network – a DHCP lease there sets neither a gateway nor name servers. MTU per port up to 9000 (jumbo frames). The rollback after 120 s without a confirmation covers both ports. Boxes with one port look as before, with the MTU added. Settings: `network.lan2` and `network.globals.gateway_port`; `shareos-net gw-if` names the port with the gateway.
 
 ## 0.3.0-beta.23
