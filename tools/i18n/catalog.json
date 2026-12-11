@@ -2055,7 +2055,17 @@
 		"this service cannot be stopped from the web interface",
 		"invalid temperatures (0 or 25 <= off < half < full <= 70)",
 		"the ports must be between 1024 and 65535",
-		"HTTP and HTTPS need two different ports"
+		"HTTP and HTTPS need two different ports",
+		"MTU (JUMBO FRAMES)",
+		"DEFAULT ROUTE (INTERNET) VIA",
+		"Jumbo frames only help when every device on the way (switch, PC) uses the same MTU.",
+		"GATEWAY & DNS",
+		"1500 (standard)",
+		"Only this port gets the gateway and the DNS servers. The other one reaches only the devices of its own network.",
+		"the first port cannot be switched off",
+		"the port with the gateway cannot be off",
+		"both ports have the same IP address",
+		"invalid MTU (576–9000)"
 	],
 	"patterns": [
 		[
@@ -3733,6 +3743,26 @@
 		[
 			"^port (\\d+) is used by a service of the box$",
 			"port $1 is used by a service of the box"
+		],
+		[
+			"^LAN (\\d) · (\\S+)$",
+			"LAN $1 · $2"
+		],
+		[
+			"^(\\d+) ports$",
+			"$1 ports"
+		],
+		[
+			"^LAN (\\d) \\((\\S+)\\)$",
+			"LAN $1 ($2)"
+		],
+		[
+			"^LAN 2: (.+)$",
+			"LAN 2: $1"
+		],
+		[
+			"^This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after (\\d+) seconds\\.$",
+			"This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after $1 seconds."
 		]
 	],
 	"words": [

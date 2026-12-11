@@ -94,7 +94,8 @@ def info():
         'memory': {'memtotal': 253092 * 1024, 'memavailable': 160000 * 1024},
         'temperature': 41000, 'fan_pwm': 100, 'board_control': {'control': 'mcu', 'running': True, 'sensor': True},
         'network': {'eth0': {'ipv4': {'address': '10.241.1.106', 'prefix': 24}, 'gateway': '10.241.1.1', 'dns': ['10.243.1.100'],
-                             'speed': 1000, 'mac': 'c4:a8:1d:81:f3:c2', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)}},
+                             'speed': 1000, 'mac': 'c4:a8:1d:81:f3:c2', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)},
+                    **({'eth1': {'ipv4': None, 'speed': None, 'mac': '02:00:00:00:00:02', 'rx_bytes': 0, 'tx_bytes': 0}} if os.environ.get('MOCK_TWO_PORTS') else {})},
         'filesystems': [
             {'source': 'ubi0:rootfs_data', 'mount': '/overlay', 'size': 46 << 20, 'used': 3 << 20, 'avail': 43 << 20},
             {'source': '/dev/ubiblock0_0', 'mount': '/rom', 'size': 9 << 20, 'used': 9 << 20, 'avail': 0},
@@ -806,15 +807,24 @@ def call(obj, method, args):
         return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
                 'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter', 'desktop')}}, 'default_password': True}
     if obj == 'shareos.net':
+        two = bool(os.environ.get('MOCK_TWO_PORTS'))
+        n2 = STATE.setdefault('net2', {'proto': 'off', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'mtu': 1500})
         if method == 'set':
-            STATE['net'] = {k: args.get(k, STATE['net'][k]) for k in STATE['net']}
+            STATE['net'] = {k: args.get(k, STATE['net'].get(k)) for k in ('proto', 'ipaddr', 'netmask', 'gateway', 'dns', 'mtu')}
+            if two and args.get('lan2'):
+                n2.update(args['lan2'])
+            STATE['net_gwport'] = args.get('gateway_port') or 'lan'
             STATE['net_pending'] = time.time() + 120
             return {'ok': True, 'timeout': 120}
         if method == 'confirm':
             STATE['net_pending'] = None
             return {'ok': True}
         p = STATE['net_pending']
-        return {**STATE['net'], 'timeout': 120, 'result': None,
+        lan = {'mtu': 1500, **STATE['net']}
+        ports = [{'sec': 'lan', 'ifname': 'eth0', **{k: lan[k] for k in ('proto', 'ipaddr', 'netmask', 'gateway', 'mtu')}}]
+        if two:
+            ports.append({'sec': 'lan2', 'ifname': 'eth1', **n2})
+        return {**lan, 'ports': ports, 'gateway_port': STATE.get('net_gwport', 'lan') if two else 'lan', 'timeout': 120, 'result': None,
                 'pending': {'until': int(p), 'left': max(0, int(p - time.time()))} if p else None}
     if obj == 'shareos.time':
         t = STATE.setdefault('time', {'timezone': 'Europe/Berlin', 'ntp': True, 'servers': ['0.pool.ntp.org', '1.pool.ntp.org', '2.pool.ntp.org'],

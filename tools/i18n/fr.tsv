@@ -2516,3 +2516,18 @@ E2053	les ports doivent être compris entre 1024 et 65535
 E2054	HTTP et HTTPS ont besoin de deux ports différents
 P417	utilisateur ou groupe inconnu $1
 P418	le port $1 est utilisé par un service de la box
+E2055	MTU (TRAMES JUMBO)
+E2056	ROUTE PAR DÉFAUT (INTERNET) VIA
+E2057	Les trames jumbo n’aident que si chaque appareil sur le chemin (switch, PC) utilise la même MTU.
+E2058	PASSERELLE ET DNS
+E2059	1500 (standard)
+E2060	Seul ce port reçoit la passerelle et les serveurs DNS. L’autre n’atteint que les appareils de son propre réseau.
+E2061	le premier port ne peut pas être désactivé
+E2062	le port avec la passerelle ne peut pas être désactivé
+E2063	les deux ports ont la même adresse IP
+E2064	MTU invalide (576–9000)
+P419	LAN $1 · $2
+P420	$1 ports
+P421	LAN $1 ($2)
+P422	LAN 2 : $1
+P423	Cette page atteint la box par le port que vous désactivez – elle ne répondra plus ici, et sans confirmation depuis une autre adresse, les réglages précédents reviennent après $1 secondes.

@@ -2516,3 +2516,18 @@ E2053	los puertos deben estar entre 1024 y 65535
 E2054	HTTP y HTTPS necesitan dos puertos distintos
 P417	usuario o grupo desconocido $1
 P418	el puerto $1 lo usa un servicio del equipo
+E2055	MTU (TRAMAS JUMBO)
+E2056	RUTA PREDETERMINADA (INTERNET) POR
+E2057	Las tramas jumbo solo ayudan si todos los dispositivos del camino (switch, PC) usan la misma MTU.
+E2058	PUERTA DE ENLACE Y DNS
+E2059	1500 (estándar)
+E2060	Solo este puerto recibe la puerta de enlace y los servidores DNS. El otro solo llega a los dispositivos de su propia red.
+E2061	el primer puerto no se puede desactivar
+E2062	el puerto con la puerta de enlace no puede estar desactivado
+E2063	ambos puertos tienen la misma dirección IP
+E2064	MTU no válida (576–9000)
+P419	LAN $1 · $2
+P420	$1 puertos
+P421	LAN $1 ($2)
+P422	LAN 2: $1
+P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.

@@ -24,18 +24,49 @@ async function netAutoConfirm() {
 	} catch (e) { }
 }
 
+const NET_MTUS = [1500, 3000, 4000, 5000, 6000, 7000, 8000, 9000];
+
+// the ports in the form: fields l1-… (lan) and l2-… (lan2)
+const netField = (f, k, n) => f.elements.namedItem(k + '_' + n);
+function netPort(f, k) {
+	const v = (n) => netField(f, k, n)?.value.trim() ?? '';
+	const p = { proto: v('proto'), mtu: +v('mtu') || 1500 };
+	if (p.proto === 'static') Object.assign(p, { ipaddr: v('ipaddr'), netmask: v('netmask'), gateway: v('gateway') });
+	return p;
+}
+
+// show the fields that belong to the chosen modes
+function netToggle(f) {
+	const gp = f.gwport?.value || 'lan';
+	for (const [k, sec] of [['l1', 'lan'], ['l2', 'lan2']]) {
+		const pr = netField(f, k, 'proto');
+		if (!pr) continue;
+		$(`#${k}-static`).hidden = pr.value !== 'static';
+		$(`#${k}-gw`).hidden = sec !== gp;
+		$(`#${k}-mtu`).hidden = pr.value === 'off';
+	}
+	const gpr = netField(f, gp === 'lan2' ? 'l2' : 'l1', 'proto')?.value;
+	$('#net-dns').hidden = gpr !== 'static';
+}
+
 async function netSubmit(e) {
 	e.preventDefault();
-	const f = e.target, proto = f.proto.value;
-	const args = { proto, confirm: true };
-	if (proto === 'static') {
-		Object.assign(args, { ipaddr: f.ipaddr.value.trim(), netmask: f.netmask.value.trim(), gateway: f.gateway.value.trim(),
-			dns: f.dns.value.split(/[\s,;]+/).filter(Boolean) });
-	}
-	const target = proto === 'static' ? args.ipaddr : null;
+	const f = e.target, two = !!netField(f, 'l2', 'proto');
+	const lan = netPort(f, 'l1'), lan2 = two ? netPort(f, 'l2') : null;
+	const gp = two ? f.gwport.value : 'lan';
+	const args = { ...lan, confirm: true };
+	if (two) Object.assign(args, { lan2, gateway_port: gp });
+	if ((gp === 'lan2' ? lan2 : lan).proto === 'static') args.dns = f.dns.value.split(/[\s,;]+/).filter(Boolean);
+	// the port this page reaches the box through (by its current address; the first one otherwise)
+	const net = S.info?.network || {};
+	const via = two && net.eth1?.ipv4?.address === location.hostname ? lan2 : lan;
+	const proto = via.proto;
+	const target = proto === 'static' ? via.ipaddr : null;
 	const moves = target && target !== location.hostname;
 	const t = S.net?.timeout || 120;
-	const text = proto === 'dhcp'
+	const text = proto === 'off'
+		? `This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after ${t} seconds.`
+		: proto === 'dhcp'
 		? `The box gets its address from the router. Afterwards it may be reachable under a different address (look it up in the router). If the change is not confirmed on the box within ${t} seconds, the previous settings apply again.`
 		: moves ? `The box switches to ${target}. This page then opens the new address and confirms the change. If that does not work, the previous settings apply again after ${t} seconds.`
 		: `The network settings are applied and confirmed by this page. If that does not work, the previous settings apply again after ${t} seconds.`;
@@ -126,44 +157,61 @@ Object.assign(SYS, {
 		</form>`;
 	},
 	network() {
-		const n = S.net, i = S.info || {}, e = i.network?.eth0 || {};
+		const n = S.net, i = S.info || {};
 		if (!n) return html`<div class="panel"><div class="empty"><div class="spin" style="margin:0"></div><span>Loading …</span></div></div>`;
-		const st = n.proto === 'static';
-		// prefill the static fields with what DHCP gave, so switching is easy
-		const cur = e.ipv4 ? e.ipv4.address : '';
-		const curMask = e.ipv4 ? prefixMask(e.ipv4.prefix) : '255.255.255.0';
-		const v = (k, d) => (st ? n[k] : '') || d;
+		const ports = n.ports || [{ sec: 'lan', ifname: 'eth0', proto: n.proto, ipaddr: n.ipaddr, netmask: n.netmask, gateway: n.gateway, mtu: n.mtu }];
+		const two = ports.length > 1, gp = n.gateway_port || 'lan';
+		const gpp = ports.find((x) => x.sec === gp) || ports[0];
+		const gpe = i.network?.[gpp.ifname] || {}, e0 = i.network?.eth0 || {};
+		const port = (p, idx) => {
+			const k = idx ? 'l2' : 'l1', e = i.network?.[p.ifname] || {}, st = p.proto === 'static';
+			// prefill the static fields with what DHCP gave, so switching is easy
+			const v = (key, d) => (st ? p[key] : '') || d;
+			const opt = (val, t) => html`<option value="${val}"${p.proto === val ? raw(' selected') : ''}>${t}</option>`;
+			return html`<div class="panel">
+				<div class="ph"><span class="pt">${two ? `LAN ${idx + 1} · ${p.ifname}` : 'IPV4'}</span><span class="tag ml ${e.ipv4 ? 'ok' : p.proto === 'off' ? '' : 'warn'}">${p.proto === 'off' ? 'off' : st ? 'static' : 'DHCP'}</span></div>
+				<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>ADDRESS</span><select name="${k}_proto" data-net-toggle>
+					${opt('dhcp', 'Automatic (DHCP) – from the router')}${opt('static', 'Static address')}${idx ? opt('off', 'Off') : ''}</select></label></div>
+				<div class="fields" id="${k}-static" style="margin-top:14px"${st ? '' : raw(' hidden')}>
+					<label class="f"><span>IP ADDRESS</span><input name="${k}_ipaddr" value="${v('ipaddr', e.ipv4 ? e.ipv4.address : '')}" inputmode="decimal" placeholder="192.168.1.20"></label>
+					<label class="f"><span>SUBNET MASK</span><input name="${k}_netmask" value="${v('netmask', e.ipv4 ? prefixMask(e.ipv4.prefix) : '255.255.255.0')}" inputmode="decimal" placeholder="255.255.255.0"></label>
+					<label class="f" id="${k}-gw"${p.sec === gp ? '' : raw(' hidden')}><span>GATEWAY</span><input name="${k}_gateway" value="${v('gateway', p.sec === gp ? e0.gateway || '' : '')}" inputmode="decimal" placeholder="192.168.1.1"></label>
+				</div>
+				<div class="fields" id="${k}-mtu" style="grid-template-columns:1fr;margin-top:14px"${p.proto === 'off' ? raw(' hidden') : ''}><label class="f"><span>MTU (JUMBO FRAMES)</span><select name="${k}_mtu">
+					${NET_MTUS.map((m) => html`<option value="${m}"${(p.mtu || 1500) === m ? raw(' selected') : ''}>${m === 1500 ? '1500 (standard)' : m}</option>`)}</select></label></div>
+				<dl class="kv" style="margin-top:14px">
+					<dt>IPv4</dt><dd>${e.ipv4 ? `${e.ipv4.address} / ${e.ipv4.prefix}` : '–'}</dd>
+					<dt>MAC</dt><dd>${e.mac || '–'}</dd>
+					<dt>Connection</dt><dd>${e.speed > 0 ? e.speed + ' Mbit/s' : 'no link'}</dd>
+				</dl>
+			</div>`;
+		};
 		return html`
 		${n.pending ? html`<div class="banner">${svg(I.warn)}<span style="flex:1;min-width:240px"><b>New network settings are waiting for confirmation</b> – without confirmation the box returns to the old ones in ${n.pending.left} s.</span><button class="btn primary" type="button" data-act="net-confirm">Keep</button></div>` : ''}
 		${n.result === 'rolledback' && !n.pending ? html`<div class="banner">${svg(I.warn)}<span style="flex:1">The last change was not confirmed; the previous network settings are active again.</span>${closeX('net-dismiss')}</div>` : ''}
-		<h2 class="gh">NETWORK <span>eth0 · ${e.speed ? e.speed + ' Mbit/s' : 'no link'}</span></h2>
-		<div class="g2">
-			<form class="panel" id="f-net">
-				<div class="ph"><span class="pt">IPV4</span><span class="tag ml">${st ? 'static' : 'DHCP'}</span></div>
-				<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>ADDRESS</span><select name="proto" id="net-proto">
-					<option value="dhcp"${st ? '' : raw(' selected')}>Automatic (DHCP) – from the router</option>
-					<option value="static"${st ? raw(' selected') : ''}>Static address</option></select></label></div>
-				<div class="fields" id="net-static" style="margin-top:14px"${st ? '' : raw(' hidden')}>
-					<label class="f"><span>IP ADDRESS</span><input name="ipaddr" value="${v('ipaddr', cur)}" inputmode="decimal" placeholder="192.168.1.20"></label>
-					<label class="f"><span>SUBNET MASK</span><input name="netmask" value="${v('netmask', curMask)}" inputmode="decimal" placeholder="255.255.255.0"></label>
-					<label class="f"><span>GATEWAY</span><input name="gateway" value="${v('gateway', e.gateway || '')}" inputmode="decimal" placeholder="192.168.1.1"></label>
-					<label class="f"><span>DNS SERVERS (COMMA-SEPARATED)</span><input name="dns" value="${st ? (n.dns || []).join(', ') : (e.dns || []).join(', ')}" inputmode="decimal" placeholder="192.168.1.1"></label>
+		<h2 class="gh">NETWORK <span>${two ? `${ports.length} ports` : `eth0 · ${e0.speed ? e0.speed + ' Mbit/s' : 'no link'}`}</span></h2>
+		<form id="f-net">
+			<div class="g2">
+				${ports.map(port)}
+				<div class="panel">
+					<div class="ph"><span class="pt">GATEWAY & DNS</span></div>
+					${two ? html`<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>DEFAULT ROUTE (INTERNET) VIA</span><select name="gwport" data-net-toggle>
+						${ports.map((p, idx) => html`<option value="${p.sec}"${p.sec === gp ? raw(' selected') : ''}>LAN ${idx + 1} (${p.ifname})</option>`)}</select></label></div>
+					<p class="note">Only this port gets the gateway and the DNS servers. The other one reaches only the devices of its own network.</p>` : ''}
+					<div class="fields" id="net-dns" style="grid-template-columns:1fr;margin-top:14px"${gpp.proto === 'static' ? '' : raw(' hidden')}>
+						<label class="f"><span>DNS SERVERS (COMMA-SEPARATED)</span><input name="dns" value="${gpp.proto === 'static' ? (n.dns || []).join(', ') : (gpe.dns || e0.dns || []).join(', ')}" inputmode="decimal" placeholder="192.168.1.1"></label>
+					</div>
+					<dl class="kv" style="margin-top:14px">
+						<dt>Gateway</dt><dd>${e0.gateway || '–'}</dd>
+						<dt>DNS</dt><dd>${(e0.dns || []).join(', ') || '–'}</dd>
+						<dt>Device name</dt><dd>${i.hostname || '–'} <a href="#/system/general" style="font-size:12px">change</a></dd>
+					</dl>
+					<p class="note">The change takes effect at once. The box then waits ${n.timeout || 120} seconds for a confirmation from the new address – if none comes, it restores the previous settings. So you cannot lock yourself out.</p>
+					${two ? html`<p class="note">Jumbo frames only help when every device on the way (switch, PC) uses the same MTU.</p>` : ''}
+					<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit" ${n.pending ? 'disabled' : ''}>Apply</button></div>
 				</div>
-				<p class="note">The change takes effect at once. The box then waits ${n.timeout || 120} seconds for a confirmation from the new address – if none comes, it restores the previous settings. So you cannot lock yourself out.</p>
-				<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit" ${n.pending ? 'disabled' : ''}>Apply</button></div>
-			</form>
-			<div class="panel">
-				<div class="ph"><span class="pt">CURRENT</span><span class="tag ml ${e.ipv4 ? 'ok' : 'warn'}">${e.ipv4 ? 'connected' : 'no address'}</span></div>
-				<dl class="kv">
-					<dt>IPv4</dt><dd>${e.ipv4 ? `${e.ipv4.address} / ${e.ipv4.prefix}` : '–'}</dd>
-					<dt>Gateway</dt><dd>${e.gateway || '–'}</dd>
-					<dt>DNS</dt><dd>${(e.dns || []).join(', ') || '–'}</dd>
-					<dt>MAC</dt><dd>${e.mac || '–'}</dd>
-					<dt>Connection</dt><dd>${e.speed ? e.speed + ' Mbit/s' : '–'}</dd>
-					<dt>Device name</dt><dd>${i.hostname || '–'} <a href="#/system/general" style="font-size:12px">change</a></dd>
-				</dl>
 			</div>
-		</div>
+		</form>
 		<h2 class="gh" style="margin-top:22px">HTTPS & CERTIFICATE</h2>
 		${SYS.https()}
 		<h2 class="gh" style="margin-top:22px">DYNDNS</h2>
@@ -271,8 +319,9 @@ Object.assign(SYS, {
 
 afterSystemPage('network', () => {
 		if (!S.net) loadNet();
-		$('#net-proto')?.addEventListener('change', (e) => { $('#net-static').hidden = e.target.value !== 'static'; });
-		$('#f-net')?.addEventListener('submit', netSubmit);
+		const f = $('#f-net');
+		f?.querySelectorAll('[data-net-toggle]').forEach((el) => el.addEventListener('change', () => netToggle(f)));
+		f?.addEventListener('submit', netSubmit);
 });
 
 afterSystemPage('network', (sub) => {

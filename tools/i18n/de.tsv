@@ -2500,3 +2500,18 @@ E2053	die Ports müssen zwischen 1024 und 65535 liegen
 E2054	HTTP und HTTPS brauchen zwei verschiedene Ports
 P417	unbekannter Benutzer oder unbekannte Gruppe $1
 P418	Port $1 wird von einem Dienst der Box benutzt
+E2055	MTU (JUMBO-FRAMES)
+E2056	STANDARDROUTE (INTERNET) ÜBER
+E2057	Jumbo-Frames bringen nur etwas, wenn jedes Gerät auf dem Weg (Switch, PC) dieselbe MTU benutzt.
+E2058	GATEWAY UND DNS
+E2059	1500 (Standard)
+E2060	Nur dieser Anschluss bekommt das Gateway und die DNS-Server. Der andere erreicht nur die Geräte seines eigenen Netzes.
+E2061	der erste Anschluss lässt sich nicht ausschalten
+E2062	der Anschluss mit dem Gateway kann nicht aus sein
+E2063	beide Anschlüsse haben dieselbe IP-Adresse
+E2064	ungültige MTU (576–9000)
+P419	LAN $1 · $2
+P420	$1 Anschlüsse
+P421	LAN $1 ($2)
+P422	LAN 2: $1
+P423	Diese Seite erreicht die Box über den Anschluss, den du ausschaltest – hier antwortet sie dann nicht mehr, und ohne Bestätigung von einer anderen Adresse gelten nach $1 Sekunden wieder die bisherigen Einstellungen.

@@ -10,11 +10,26 @@
 # sends the local domains to the network's DNS servers. With a new lease both
 # can have changed – the filter sets them again (in the background, quiet
 # when it is off).
+#
+# On a box with two ports only one has the default route and the DNS
+# servers (shareos-net, network.globals.gateway_port): for the other one
+# the route and the name servers udhcpc's default.script has just set are
+# taken away again, so it only reaches its own network.
 RESOLV_CONF=${SHAREOS_ROOT:-}/etc/resolv.conf
+NET=${SHAREOS_NET:-/usr/sbin/shareos-net}
 case "$1" in
 	renew|bound) ;;
 	*) exit 0 ;;
 esac
+gwif=$("$NET" gw-if 2>/dev/null)
+if [ -n "$interface" ] && [ -n "$gwif" ] && [ "$interface" != "$gwif" ]; then
+	for r in $router; do ip route del default via "$r" dev "$interface" 2>/dev/null; done
+	if grep -q "# $interface\$" "$RESOLV_CONF" 2>/dev/null; then
+		grep -v "# $interface\$" "$RESOLV_CONF" > "$RESOLV_CONF.new"
+		cat "$RESOLV_CONF.new" > "$RESOLV_CONF"; rm -f "$RESOLV_CONF.new"
+	fi
+	exit 0
+fi
 add_router() {
 	[ -n "$ip" ] && [ -n "$router" ] || return 0
 	for d in $dns; do [ "$d" = "$ip" ] || return 0; done

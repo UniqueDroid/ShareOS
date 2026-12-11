@@ -2037,7 +2037,17 @@
 		"this service cannot be stopped from the web interface": "无法从网页界面停止此服务",
 		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "无效温度（0 或 25 <= 关 < 半速 < 全速 <= 70）",
 		"the ports must be between 1024 and 65535": "端口必须在 1024 到 65535 之间",
-		"HTTP and HTTPS need two different ports": "HTTP 和 HTTPS 需要两个不同的端口"
+		"HTTP and HTTPS need two different ports": "HTTP 和 HTTPS 需要两个不同的端口",
+		"MTU (JUMBO FRAMES)": "MTU（巨型帧）",
+		"DEFAULT ROUTE (INTERNET) VIA": "默认路由（互联网）经由",
+		"Jumbo frames only help when every device on the way (switch, PC) uses the same MTU.": "只有当路径上的每台设备（交换机、电脑）都使用相同的 MTU 时，巨型帧才有用。",
+		"GATEWAY & DNS": "网关和 DNS",
+		"1500 (standard)": "1500（标准）",
+		"Only this port gets the gateway and the DNS servers. The other one reaches only the devices of its own network.": "只有此端口使用网关和 DNS 服务器。另一个端口只能访问其所在网络中的设备。",
+		"the first port cannot be switched off": "第一个端口不能关闭",
+		"the port with the gateway cannot be off": "带网关的端口不能关闭",
+		"both ports have the same IP address": "两个端口的 IP 地址相同",
+		"invalid MTU (576–9000)": "无效 MTU（576–9000）"
 	},
 	"patterns": [
 		[
@@ -2063,6 +2073,10 @@
 		[
 			"^Afterwards (.+) starts\\. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page\\. Back to ShareOS: flash the ShareOS \\.bin in Alt-F, system and settings are still there\\.$",
 			"之后将启动 $1。届时 Alt-F 的附加软件包会缺失 – 请在 Alt-F 的固件页面中再刷写一次同一文件。返回 ShareOS：在 Alt-F 中刷写 ShareOS 的 .bin，系统和设置仍然保留。"
+		],
+		[
+			"^This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after (\\d+) seconds\\.$",
+			"此页面正通过你要关闭的端口连接设备——此后这里将不再响应；若在 $1 秒内未从其他地址确认，将恢复之前的设置。"
 		],
 		[
 			"^The change takes effect at once\\. The box then waits (\\d+) seconds for a confirmation from the new address – if none comes, it restores the previous settings\\. So you cannot lock yourself out\\.$",
@@ -3413,6 +3427,14 @@
 			"清除 $1？"
 		],
 		[
+			"^LAN (\\d) · (\\S+)$",
+			"LAN $1 · $2"
+		],
+		[
+			"^LAN (\\d) \\((\\S+)\\)$",
+			"LAN $1（$2）"
+		],
+		[
 			"^select (.+)$",
 			"选择 $1"
 		],
@@ -3447,6 +3469,10 @@
 		[
 			"^owner: (.+)$",
 			"所有者：$1"
+		],
+		[
+			"^LAN 2: (.+)$",
+			"LAN 2：$1"
 		],
 		[
 			"^Share: (.*)$",
@@ -3523,6 +3549,10 @@
 		[
 			"^busy: (\\w+)$",
 			"忙碌：$1"
+		],
+		[
+			"^(\\d+) ports$",
+			"$1 个端口"
 		],
 		[
 			"^Group (\\S+)$",

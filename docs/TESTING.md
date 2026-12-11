@@ -526,6 +526,23 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zz9. Two network ports (DNS-1200-05)
+
+Cable in LAN 1 (as now). Optionally a second cable from LAN 2 to the same or another switch.
+
+1. *System → Network* shows **LAN 1 · eth0**, **LAN 2 · eth1** (off) and **Gateway & DNS** with *Default route (internet) via LAN 1*.
+2. LAN 2 → *Automatic (DHCP)* → *Apply* → confirm. Over SSH:
+   `ip -4 addr show dev eth1`
+   shows an address (with a cable), and
+   `ip route show default`
+   still has only one line, via eth0. `cat /etc/resolv.conf` has no line ending in `# eth1`.
+3. The display shows both addresses.
+4. LAN 2 static, e.g. `10.0.5.2` / `255.255.255.0` → *Apply*: the box stays reachable over LAN 1 and confirms. `ip -4 addr show dev eth1` shows `10.0.5.2/24`.
+5. MTU of LAN 1 to 9000 → *Apply*. `ip link show eth0` shows `mtu 9000` – or the log (*System → Logs*) says `MTU 9000 not possible on eth0`. Afterwards back to 1500.
+6. Default route via LAN 2 (only with a cable and a router behind LAN 2): `ip route show default` now goes via eth1. Back to LAN 1.
+7. Rollback: LAN 1 static with a wrong address → *Apply*, do not confirm → after 120 s the old settings are back on both ports.
+8. LAN 2 *Off* → *Apply*: `ip link show eth1` is `DOWN`.
+
 ## 14zz8. Share names and translated error messages (0.3.0-beta.23, #253, #254)
 
 Interface in German (or another language that is not English).
