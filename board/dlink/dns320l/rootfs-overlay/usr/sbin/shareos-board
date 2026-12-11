@@ -55,12 +55,14 @@ fi
 # --- DNS-1200-05: its sensors are not in the device tree, so they are
 # announced to the kernel here; the fan belongs to the microcontroller
 # CPU diode (W83L771 remote, m°C): only an emergency floor – half speed from
-# 85 °C, full speed from 90 °C, each released 5 °C lower. Idle, the diode sits
-# around 60–80 °C; D-Link's firmware keeps the fan off there (it regulates by
-# the air only, measured at 78 °C CPU with the fan stopped). From 70 °C the
+# 92 °C (until below 85 °C), full speed from 97 °C (back to half below 92 °C).
+# Idle with the fan stopped the diode settles at about 87–88 °C (measured
+# 11.12.2026 at 26 °C air: 40 minutes, still 87.0 °C at the end and flat); a
+# floor below that made the fan start every 7 minutes for a minute. D-Link's
+# firmware keeps the fan off there too (it regulates by the air only). From 70 °C the
 # W83L771 raises its alert (remote high limit 0x46), and then the
 # microcontroller runs the fan only in short bursts, whatever it is told
-CPU_HALF=85000 CPU_FULL=90000 CPU_HYST=5000 cpu_level=off
+CPU_HALF=92000 CPU_FULL=97000 CPU_OFF=85000 CPU_HYST=5000 cpu_level=off cpu_t=
 if [ "$BOARD_CONTROL" = mcu1200 ]; then
 	I2C=$R/sys/bus/i2c/devices
 	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null
@@ -136,10 +138,11 @@ cpu_floor() {
 	[ -n "$CPU_HW" ] || CPU_HW=$(hwmon w83l771)
 	c=$(cat "$CPU_HW/temp2_input" 2>/dev/null)
 	case "$c" in ''|*[!0-9]*) return 0 ;; esac      # keep the last level
+	cpu_t=$c
 	if [ "$c" -ge "$CPU_FULL" ]; then cpu_level=full
 	elif [ "$cpu_level" = full ] && [ "$c" -ge $((CPU_FULL - CPU_HYST)) ]; then :
 	elif [ "$c" -ge "$CPU_HALF" ]; then cpu_level=half
-	elif [ "$cpu_level" != off ] && [ "$c" -ge $((CPU_HALF - CPU_HYST)) ]; then cpu_level=half
+	elif [ "$cpu_level" != off ] && [ "$c" -ge "$CPU_OFF" ]; then cpu_level=half
 	else cpu_level=off
 	fi
 }
@@ -243,7 +246,12 @@ set_fan() {
 	echo $v > $R/tmp/sys/pwm1
 	# gpio-fan: the kernel picks the nearest speed of the box's speed map
 	[ -n "$FAN_HW" ] && echo $v > "$FAN_HW/pwm1" 2>/dev/null
-	logger -t shareos-board "temperature ${t:-unknown }m°C, fan $1"
+	# DNS-1200-05: with the CPU diode, and which of the two decided
+	if [ -n "$cpu_t" ]; then
+		logger -t shareos-board "temperature ${t:-unknown }m°C, CPU ${cpu_t}m°C, fan $1${why_cpu:+ (CPU)}"
+	else
+		logger -t shareos-board "temperature ${t:-unknown }m°C, fan $1"
+	fi
 	state=$1
 }
 
@@ -280,10 +288,12 @@ while true; do
 			fi
 			# the CPU may ask for more than the air does
 			cpu_floor
+			air=$want why_cpu=
 			case "$cpu_level:$want" in
 				full:*) want=full ;;
 				half:off) want=half ;;
 			esac
+			[ "$want" = "$air" ] || why_cpu=1
 			set_fan "$want"
 			;;
 	esac
