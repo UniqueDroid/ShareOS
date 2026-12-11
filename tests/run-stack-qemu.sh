@@ -154,6 +154,8 @@ if [ "$CHECK" = "--check" ]; then
 	t "network: bad mask rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.0.255.0","confirm":true}')" "'mask' in d['result'][1]['error']"
 	t "network: gateway outside rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.255.255.0","gateway":"10.0.1.1","confirm":true}')" "'same network' in d['result'][1]['error']"
 	t "network: broadcast address rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.255","netmask":"255.255.255.0","confirm":true}')" "'broadcast' in d['result'][1]['error']"
+	t "network: the ports of the box (one without eth1)" "$(rpc $SID shareos.net get)" "[x['ifname'] for x in d['result'][1]['ports']]==['eth0'] and d['result'][1]['gateway_port']=='lan' and d['result'][1]['mtu']==1500"
+	t "network: MTU above 9000 rejected" "$(rpc $SID shareos.net set '{"proto":"dhcp","mtu":9500,"confirm":true}')" "'MTU' in d['result'][1]['error']"
 	t "network: bad DNS rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.255.255.0","dns":["1.2.3"],"confirm":true}')" "'DNS' in d['result'][1]['error']"
 	t "network: confirm without change is harmless" "$(rpc $SID shareos.net confirm)" "d['result'][1]['ok']"
 	# every page of the web interface works with a web session (ACL)

@@ -1,12 +1,17 @@
 #!/bin/sh
 #
-# shareos-net – network of the box (eth0) from UCI /etc/config/network
+# shareos-net – network of the box from UCI /etc/config/network
+#   lan = eth0; lan2 = eth1 on boxes with a second port (DNS-1200-05).
+#   Each port: dhcp, static or (lan2 only) off, and an MTU. Only the port
+#   named in network.globals.gateway_port gets the default route and the
+#   DNS servers; the other one only reaches its own network.
 #
 #   shareos-net start | stop | restart
 #   shareos-net apply [seconds]   restart with the new settings; if nobody
 #                                 confirms within the time (default 120 s),
 #                                 the previous settings come back
 #   shareos-net confirm           keep the new settings
+#   shareos-net gw-if             the interface with the default route
 #
 # DHCP without an answer: the box takes the fallback address
 # (network.lan.fallback, default 192.168.0.32 like D-Link's firmware) so it
@@ -23,45 +28,78 @@ IFACES=$ROOT/etc/network/interfaces
 RESOLV=$ROOT/etc/resolv.conf
 ROLLBACK=$ROOT/etc/shareos/network.rollback
 ST=$ROOT/tmp/shareos-net
-IF=eth0
+IF=eth0      # the first port: fallback address, NFS check
 FBPID=$ROOT/run/shareos-net-fallback.pid
 
 log() { logger -t shareos-net "$*"; echo "$*"; }
 
-get() { uci -q ${ROOT:+-c $ROOT/etc/config} get network.lan.$1; }
+uget() { uci -q ${ROOT:+-c $ROOT/etc/config} get network.$1; }
+get() { uget lan.$1; }
+
+# the ports of this box: section and interface
+ports() {
+	echo "lan eth0"
+	[ -d $ROOT/sys/class/net/eth1 ] && echo "lan2 eth1"
+	return 0
+}
+proto() {
+	p=$(uget "$1.proto")
+	case "$p" in static) echo static ;; off) [ "$1" = lan ] && echo dhcp || echo off ;; '') [ "$1" = lan ] && echo dhcp || echo off ;; *) echo dhcp ;; esac
+}
+# the section with the default route (lan unless lan2 is chosen and on)
+gwport() {
+	g=$(uget globals.gateway_port)
+	if [ "$g" = lan2 ] && [ -d $ROOT/sys/class/net/eth1 ] && [ "$(proto lan2)" != off ]; then echo lan2; else echo lan; fi
+}
 
 write_config() {
-	proto=$(get proto)
+	gp=$(gwport)
 	mkdir -p "$(dirname "$IFACES")"
 	{
 		echo "# written by shareos-net from /etc/config/network – edit there"
 		echo "auto lo"
 		echo "iface lo inet loopback"
-		echo
-		echo "auto $IF"
-		if [ "$proto" = static ]; then
-			echo "iface $IF inet static"
-			echo "  address $(get ipaddr)"
-			echo "  netmask $(get netmask)"
-			gw=$(get gateway); [ -n "$gw" ] && echo "  gateway $gw"
-		else
-			echo "iface $IF inet dhcp"
-			echo "  pre-up /etc/network/nfs_check"
-			echo "  wait-delay 15"
-			echo "  hostname \$(hostname)"
-		fi
+		ports | while read -r sec ifn; do
+			pr=$(proto "$sec")
+			[ "$pr" = off ] && continue
+			echo
+			echo "auto $ifn"
+			if [ "$pr" = static ]; then
+				echo "iface $ifn inet static"
+				echo "  address $(uget "$sec.ipaddr")"
+				echo "  netmask $(uget "$sec.netmask")"
+				gw=$(uget "$sec.gateway"); [ -n "$gw" ] && [ "$sec" = "$gp" ] && echo "  gateway $gw"
+			else
+				echo "iface $ifn inet dhcp"
+				[ "$ifn" = "$IF" ] && echo "  pre-up /etc/network/nfs_check"
+				echo "  wait-delay 15"
+				echo "  hostname \$(hostname)"
+			fi
+		done
 	} > "$IFACES.new" && mv "$IFACES.new" "$IFACES"
 }
 
+# MTU of each port (jumbo frames); 1500 when not set
+set_mtu() {
+	ports | while read -r sec ifn; do
+		[ "$(proto "$sec")" = off ] && continue
+		m=$(uget "$sec.mtu"); [ -n "$m" ] || m=1500
+		ip link set "$ifn" mtu "$m" 2>/dev/null || log "MTU $m not possible on $ifn"
+	done
+	return 0
+}
+
 write_resolv() {
-	[ "$(get proto)" = static ] || return 0
+	gp=$(gwport)
+	[ "$(proto "$gp")" = static ] || return 0
+	# the DNS servers are kept in the section lan, whichever port has the gateway
 	dns=$(get dns)
-	[ -n "$dns" ] || dns=$(get gateway)
+	[ -n "$dns" ] || dns=$(uget "$gp.gateway")
 	# only the box itself (the DNS filter): the gateway as a second server, so
 	# the box resolves names while the filter is off or starting (as the
 	# udhcpc hook shareos-dns does for DHCP)
-	gw=$(get gateway)
-	[ "$dns" = "$(get ipaddr)" ] && [ -n "$gw" ] && [ "$gw" != "$dns" ] && dns="$dns $gw"
+	gw=$(uget "$gp.gateway")
+	[ "$dns" = "$(uget "$gp.ipaddr")" ] && [ -n "$gw" ] && [ "$gw" != "$dns" ] && dns="$dns $gw"
 	: > "$RESOLV.new"
 	for d in $dns; do echo "nameserver $d" >> "$RESOLV.new"; done
 	cat "$RESOLV.new" > "$RESOLV"; rm -f "$RESOLV.new"
@@ -110,15 +148,15 @@ watch() {
 # DHCP only works once the cable has a link; on some boxes (DNR-322L) the
 # link comes up about 12 s after boot, later than the DHCP client gives up
 wait_link() {
-	c=$ROOT/sys/class/net/$IF/carrier
+	c=$ROOT/sys/class/net/$1/carrier
 	[ -e "$c" ] || return 0
-	ip link set $IF up 2>/dev/null
+	ip link set "$1" up 2>/dev/null
 	i=0
 	while [ $i -lt 40 ] && [ "$(cat "$c" 2>/dev/null)" != 1 ]; do sleep 0.5; i=$((i + 1)); done
 	if [ "$(cat "$c" 2>/dev/null)" = 1 ]; then
-		[ $i -gt 0 ] && log "link on $IF after $((i / 2)) s"
+		[ $i -gt 0 ] && log "link on $1 after $((i / 2)) s"
 	else
-		log "no link on $IF after 20 s – is the cable plugged in?"
+		log "no link on $1 after 20 s – is the cable plugged in?"
 	fi
 	return 0
 }
@@ -126,7 +164,8 @@ wait_link() {
 start() {
 	mkdir -p $ROOT/run/network
 	write_config
-	[ "$(get proto)" = static ] || wait_link
+	set_mtu
+	ports | while read -r sec ifn; do [ "$(proto "$sec")" = dhcp ] && wait_link "$ifn"; done
 	ifup -a
 	rc=$?
 	write_resolv
@@ -139,8 +178,12 @@ start() {
 stop() {
 	fallback_down
 	ifdown -a 2>/dev/null
-	# take down what ifdown might have missed (e.g. an address set by hand)
-	ip addr flush dev $IF 2>/dev/null
+	# take down what ifdown might have missed (e.g. an address set by hand,
+	# or a port that is off now)
+	ports | while read -r sec ifn; do
+		ip addr flush dev "$ifn" 2>/dev/null
+		[ "$(proto "$sec")" = off ] && ip link set "$ifn" down 2>/dev/null
+	done
 	return 0
 }
 
@@ -180,5 +223,6 @@ case "$1" in
 	apply) apply "$2" ;;
 	confirm) [ -e $ST/pending ] && touch $ST/confirmed ;;
 	watch) watch ;;
-	*) sed -n '3,18s/^# \{0,1\}//p' "$0"; exit 2 ;;
+	gw-if) gp=$(gwport); ports | while read -r sec ifn; do [ "$sec" = "$gp" ] && echo "$ifn"; done ;;
+	*) sed -n '3,23s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

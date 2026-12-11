@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **Second network port of the DNS-1200-05** (step 1 of the network work). *System → Network* shows one panel per port: LAN 1 (`eth0`) and LAN 2 (`eth1`) each with DHCP or a static address, LAN 2 can be off. One port carries the default route and the DNS servers (*Default route (internet) via*); the other one only reaches its own network – a DHCP lease there sets neither a gateway nor name servers. MTU per port up to 9000 (jumbo frames). The rollback after 120 s without a confirmation covers both ports. Boxes with one port look as before, with the MTU added. Settings: `network.lan2` and `network.globals.gateway_port`; `shareos-net gw-if` names the port with the gateway.
+
 ## 0.3.0-beta.23
 
 Bugfix release.

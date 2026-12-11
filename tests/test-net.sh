@@ -100,5 +100,44 @@ wait
 check "confirmed apply keeps the new settings" "[ \"\$(cat $R/tmp/shareos-net/result)\" = ok ] && [ \"\$(u get network.lan.proto)\" = dhcp ] && grep -q 'inet dhcp' $R/etc/network/interfaces"
 check "confirm without a pending change does nothing" "! sh $NET confirm && [ ! -e $R/tmp/shareos-net/confirmed ]"
 
+# second port (DNS-1200-05): eth1, its own settings, one port with the gateway
+mkdir -p $R/sys/class/net/eth1
+u set network.lan.proto=static; u set network.lan.ipaddr=192.168.7.20; u set network.lan.netmask=255.255.255.0
+u set network.lan.gateway=192.168.7.1; u set network.lan.dns='192.168.7.2'; u set network.lan.mtu=9000
+u set network.lan2=interface; u set network.lan2.ifname=eth1; u set network.lan2.proto=off; u commit network
+: > $T/calls
+sh "$NET" restart >/dev/null
+check "two ports, lan2 off: no stanza for eth1, eth1 down" "! grep -q eth1 $R/etc/network/interfaces && grep -q '^ip link set eth1 down' $T/calls"
+check "MTU per port" "grep -q '^ip link set eth0 mtu 9000' $T/calls && ! grep -q 'eth1 mtu' $T/calls"
+check "gw-if: eth0 by default" "[ \"\$(sh $NET gw-if)\" = eth0 ]"
+
+u set network.lan2.proto=dhcp; u commit network
+sh "$NET" restart >/dev/null
+check "lan2 dhcp: own stanza without the NFS check" "grep -q 'iface eth1 inet dhcp' $R/etc/network/interfaces && ! sed -n '/iface eth1/,\$p' $R/etc/network/interfaces | grep -q nfs_check"
+check "lan2 dhcp, gateway on lan: eth0 keeps its gateway" "grep -q 'gateway 192.168.7.1' $R/etc/network/interfaces"
+
+u set network.lan2.proto=static; u set network.lan2.ipaddr=10.0.5.2; u set network.lan2.netmask=255.255.255.0; u set network.lan2.gateway=10.0.5.1
+u set network.globals=globals; u set network.globals.gateway_port=lan2; u set network.lan.dns=''; u commit network
+: > $T/calls
+sh "$NET" restart >/dev/null
+check "gateway on lan2: only eth1 has the gateway" "[ \$(grep -c gateway $R/etc/network/interfaces) = 1 ] && grep -A3 'iface eth1' $R/etc/network/interfaces | grep -q 'gateway 10.0.5.1'"
+check "gateway on lan2: gw-if eth1" "[ \"\$(sh $NET gw-if)\" = eth1 ]"
+check "gateway on lan2 without DNS: its gateway is the DNS server" "grep -qx 'nameserver 10.0.5.1' $R/etc/resolv.conf"
+check "lan2 static: MTU 1500 when not set" "grep -q '^ip link set eth1 mtu 1500' $T/calls"
+
+# DHCP lease on the port without the gateway: no default route, no DNS from it
+u set network.globals.gateway_port=lan; u set network.lan2.proto=dhcp; u commit network
+printf 'nameserver 192.168.7.2\nnameserver 10.0.5.1 # eth1\n' > $R/etc/resolv.conf
+: > $T/calls
+PATH=$T/bin:$PATH SHAREOS_NET=$NET interface=eth1 ip=10.0.5.9 router=10.0.5.1 dns=10.0.5.1 sh "$HOOK" bound
+check "lease on the other port: its default route removed" "grep -q '^ip route del default via 10.0.5.1 dev eth1' $T/calls"
+check "lease on the other port: its DNS servers removed" "[ \"\$(cat $R/etc/resolv.conf)\" = 'nameserver 192.168.7.2' ]"
+: > $T/calls
+PATH=$T/bin:$PATH SHAREOS_NET=$NET interface=eth0 ip=192.168.7.9 router=192.168.7.1 dns=192.168.7.2 sh "$HOOK" bound
+check "lease on the gateway port: route kept" "! grep -q 'route del' $T/calls"
+u set network.globals.gateway_port=lan2; u set network.lan2.proto=off; u commit network
+check "gateway port lan2 but lan2 off: eth0 has the gateway" "[ \"\$(sh $NET gw-if)\" = eth0 ]"
+rm -rf $R/sys
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

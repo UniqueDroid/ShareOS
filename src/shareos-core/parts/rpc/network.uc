@@ -30,17 +30,57 @@ function mask_prefix(m) {
 	return bits;
 }
 
+// the ports of this box: section and interface (eth1 on the DNS-1200-05)
+function net_ports() {
+	let p = [ { sec: 'lan', ifname: 'eth0' } ];
+	if (stat('/sys/class/net/eth1')) push(p, { sec: 'lan2', ifname: 'eth1' });
+	return p;
+}
+
+function net_port(c, sec) {
+	let pr = c.get('network', sec, 'proto');
+	return {
+		proto: pr == 'static' ? 'static' : (sec != 'lan' && (pr == null || pr == 'off')) ? 'off' : 'dhcp',
+		ipaddr: c.get('network', sec, 'ipaddr') ?? '',
+		netmask: c.get('network', sec, 'netmask') ?? '255.255.255.0',
+		gateway: c.get('network', sec, 'gateway') ?? '',
+		mtu: +(c.get('network', sec, 'mtu') ?? 1500) || 1500
+	};
+}
+
 function net_settings() {
 	let c = cursor();
 	let dns = c.get('network', 'lan', 'dns') ?? '';
 	if (type(dns) == 'array') dns = join(' ', dns);
-	return {
-		proto: c.get('network', 'lan', 'proto') == 'static' ? 'static' : 'dhcp',
-		ipaddr: c.get('network', 'lan', 'ipaddr') ?? '',
-		netmask: c.get('network', 'lan', 'netmask') ?? '255.255.255.0',
-		gateway: c.get('network', 'lan', 'gateway') ?? '',
+	let r = {
+		...net_port(c, 'lan'),        // the first port at the top level, as before
+		ports: map(net_ports(), (x) => ({ ...x, ...net_port(c, x.sec) })),
+		gateway_port: c.get('network', 'globals', 'gateway_port') == 'lan2' ? 'lan2' : 'lan',
 		dns: filter(split(trim(dns), /[ ,]+/), (x) => x != '')
 	};
+	if (length(r.ports) < 2) r.gateway_port = 'lan';
+	return r;
+}
+
+// checks the settings of one port; returns an error or null
+function net_port_check(p, gwport) {
+	if (!(p.proto in { dhcp: 1, static: 1, off: 1 })) return 'invalid mode';
+	let mtu = p.mtu ?? 1500;
+	if (type(mtu) != 'int' || mtu < 576 || mtu > 9000) return 'invalid MTU (576–9000)';
+	if (p.proto != 'static') return null;
+	if (!ip4_ok(p.ipaddr)) return 'invalid IP address';
+	let pfx = mask_prefix(p.netmask);
+	if (pfx == null || pfx < 8 || pfx > 30) return 'invalid subnet mask';
+	let net = (x) => int(ip4_num(x) / (pow2(32 - pfx)));
+	let host = ip4_num(p.ipaddr) % (pow2(32 - pfx));
+	if (host == 0 || host == pow2(32 - pfx) - 1) return 'the IP address is the network or broadcast address';
+	let gw = p.gateway ?? '';
+	if (gw != '' && gwport) {
+		if (!ip4_ok(gw)) return 'invalid gateway';
+		if (net(gw) != net(p.ipaddr)) return 'the gateway is not in the same network';
+		if (gw == p.ipaddr) return 'gateway and IP address are the same';
+	}
+	return null;
 }
 
 function net_state() {
@@ -103,43 +143,54 @@ add_methods({
 
 		// takes effect at once; rolled back unless confirmed within NET_TIMEOUT
 		set: {
-			args: { proto: '', ipaddr: '', netmask: '', gateway: '', dns: [], confirm: false },
+			// lan2: the second port (only on boxes with eth1); gateway_port: lan or lan2
+			args: { proto: '', ipaddr: '', netmask: '', gateway: '', mtu: 0, dns: [], lan2: {}, gateway_port: '', confirm: false },
 			call: function(req) {
 				let a = req.args;
 				if (!a.confirm) return { error: 'confirm required' };
 				if (net_state().pending) return { error: 'a network change is still waiting for confirmation' };
-				if (!(a.proto in { dhcp: 1, static: 1 })) return { error: 'invalid mode' };
+				let two = length(net_ports()) > 1;
+				let gp = (two && a.gateway_port == 'lan2') ? 'lan2' : 'lan';
+				let lan = { proto: a.proto, ipaddr: a.ipaddr, netmask: a.netmask, gateway: a.gateway ?? '', mtu: a.mtu || 1500 };
+				let lan2 = (two && type(a.lan2) == 'object' && a.lan2.proto) ? { ...a.lan2, mtu: a.lan2.mtu || 1500 } : null;
+				if (lan.proto == 'off') return { error: 'the first port cannot be switched off' };
+				let e = net_port_check(lan, gp == 'lan');
+				if (e) return { error: e };
+				if (lan2) {
+					e = net_port_check(lan2, gp == 'lan2');
+					if (e) return { error: 'LAN 2: ' + e };
+					if (gp == 'lan2' && lan2.proto == 'off') return { error: 'the port with the gateway cannot be off' };
+					if (lan.proto == 'static' && lan2.proto == 'static' && lan.ipaddr == lan2.ipaddr) return { error: 'both ports have the same IP address' };
+				}
+				else if (gp == 'lan2') return { error: 'the port with the gateway cannot be off' };
 				let dns = filter(a.dns ?? [], (x) => x != '');
-				let gw = a.gateway ?? '';
-				if (a.proto == 'static') {
-					if (!ip4_ok(a.ipaddr)) return { error: 'invalid IP address' };
-					let pfx = mask_prefix(a.netmask);
-					if (pfx == null || pfx < 8 || pfx > 30) return { error: 'invalid subnet mask' };
-					let net = (x) => int(ip4_num(x) / (pow2(32 - pfx)));
-					let host = ip4_num(a.ipaddr) % (pow2(32 - pfx));
-					if (host == 0 || host == pow2(32 - pfx) - 1) return { error: 'the IP address is the network or broadcast address' };
-					if (gw != '') {
-						if (!ip4_ok(gw)) return { error: 'invalid gateway' };
-						if (net(gw) != net(a.ipaddr)) return { error: 'the gateway is not in the same network' };
-						if (gw == a.ipaddr) return { error: 'gateway and IP address are the same' };
-					}
+				if ((gp == 'lan2' ? lan2 : lan).proto == 'static') {
 					if (length(dns) > 3) return { error: 'at most 3 DNS servers' };
 					for (let d in dns) if (!ip4_ok(d)) return { error: 'invalid DNS server ' + d };
 				}
 				system('mkdir -p /etc/shareos && cp /etc/config/network ' + NET_ROLLBACK);
 				let c = cursor();
-				c.set('network', 'lan', 'interface');
-				c.set('network', 'lan', 'ifname', 'eth0');
-				c.set('network', 'lan', 'proto', a.proto);
-				if (a.proto == 'static') {
-					c.set('network', 'lan', 'ipaddr', a.ipaddr);
-					c.set('network', 'lan', 'netmask', a.netmask);
-					c.set('network', 'lan', 'gateway', gw);
-					c.set('network', 'lan', 'dns', join(' ', dns));
+				let put = (sec, ifname, p) => {
+					c.set('network', sec, 'interface');
+					c.set('network', sec, 'ifname', ifname);
+					c.set('network', sec, 'proto', p.proto);
+					c.set('network', sec, 'mtu', '' + p.mtu);
+					if (p.proto == 'static') {
+						c.set('network', sec, 'ipaddr', p.ipaddr);
+						c.set('network', sec, 'netmask', p.netmask);
+						c.set('network', sec, 'gateway', p.gateway ?? '');
+					}
+				};
+				put('lan', 'eth0', lan);
+				if (lan2) put('lan2', 'eth1', lan2);
+				if (two) {
+					c.set('network', 'globals', 'globals');
+					c.set('network', 'globals', 'gateway_port', gp);
 				}
+				if ((gp == 'lan2' ? lan2 : lan).proto == 'static') c.set('network', 'lan', 'dns', join(' ', dns));
 				c.commit('network');
 				system(sprintf('rm -f %s/result; start-stop-daemon -S -b -x %s -- apply %d', NET_ST, NET, NET_TIMEOUT));
-				return { ok: true, timeout: NET_TIMEOUT, address: a.proto == 'static' ? a.ipaddr : null };
+				return { ok: true, timeout: NET_TIMEOUT, address: lan.proto == 'static' ? lan.ipaddr : null };
 			}
 		},
 

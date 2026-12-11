@@ -2037,7 +2037,17 @@
 		"this service cannot be stopped from the web interface": "لا يمكن إيقاف هذه الخدمة من واجهة الويب",
 		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "درجات حرارة غير صالحة (0 أو 25 <= إيقاف < نصف < كامل <= 70)",
 		"the ports must be between 1024 and 65535": "يجب أن تكون المنافذ بين 1024 و65535",
-		"HTTP and HTTPS need two different ports": "يحتاج HTTP وHTTPS إلى منفذين مختلفين"
+		"HTTP and HTTPS need two different ports": "يحتاج HTTP وHTTPS إلى منفذين مختلفين",
+		"MTU (JUMBO FRAMES)": "MTU (إطارات جامبو)",
+		"DEFAULT ROUTE (INTERNET) VIA": "المسار الافتراضي (الإنترنت) عبر",
+		"Jumbo frames only help when every device on the way (switch, PC) uses the same MTU.": "لا تفيد إطارات جامبو إلا إذا استخدم كل جهاز في الطريق (المحوّل، الحاسوب) نفس قيمة MTU.",
+		"GATEWAY & DNS": "البوابة وDNS",
+		"1500 (standard)": "1500 (قياسي)",
+		"Only this port gets the gateway and the DNS servers. The other one reaches only the devices of its own network.": "هذا المنفذ وحده يحصل على البوابة وخوادم DNS. أما الآخر فيصل فقط إلى أجهزة شبكته.",
+		"the first port cannot be switched off": "لا يمكن إيقاف المنفذ الأول",
+		"the port with the gateway cannot be off": "لا يمكن إيقاف المنفذ الذي يحمل البوابة",
+		"both ports have the same IP address": "للمنفذين عنوان IP نفسه",
+		"invalid MTU (576–9000)": "قيمة MTU غير صالحة (576–9000)"
 	},
 	"patterns": [
 		[
@@ -2063,6 +2073,10 @@
 		[
 			"^Afterwards (.+) starts\\. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page\\. Back to ShareOS: flash the ShareOS \\.bin in Alt-F, system and settings are still there\\.$",
 			"بعدها يبدأ $1. تكون حزم Alt-F الإضافية مفقودة – اكتب الملف نفسه مرة أخرى من صفحة البرنامج الثابت في Alt-F. للعودة إلى ShareOS: اكتب ملف .bin الخاص بـ ShareOS في Alt-F، فالنظام والإعدادات ما زالت موجودة."
+		],
+		[
+			"^This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after (\\d+) seconds\\.$",
+			"تصل هذه الصفحة إلى الجهاز عبر المنفذ الذي توقفه – لن يرد هنا بعد ذلك، ومن دون تأكيد من عنوان آخر تعود الإعدادات السابقة بعد $1 ثانية."
 		],
 		[
 			"^The change takes effect at once\\. The box then waits (\\d+) seconds for a confirmation from the new address – if none comes, it restores the previous settings\\. So you cannot lock yourself out\\.$",
@@ -3413,6 +3427,14 @@
 			"مسح $1؟"
 		],
 		[
+			"^LAN (\\d) · (\\S+)$",
+			"LAN $1 · $2"
+		],
+		[
+			"^LAN (\\d) \\((\\S+)\\)$",
+			"LAN $1 ($2)"
+		],
+		[
 			"^select (.+)$",
 			"تحديد $1"
 		],
@@ -3447,6 +3469,10 @@
 		[
 			"^owner: (.+)$",
 			"المالك: $1"
+		],
+		[
+			"^LAN 2: (.+)$",
+			"LAN 2: $1"
 		],
 		[
 			"^Share: (.*)$",
@@ -3523,6 +3549,10 @@
 		[
 			"^busy: (\\w+)$",
 			"مشغول: $1"
+		],
+		[
+			"^(\\d+) ports$",
+			"$1 منافذ"
 		],
 		[
 			"^Group (\\S+)$",

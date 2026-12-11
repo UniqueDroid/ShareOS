@@ -2037,7 +2037,17 @@
 		"this service cannot be stopped from the web interface": "este serviço não pode ser parado a partir da interface web",
 		"invalid temperatures (0 or 25 <= off < half < full <= 70)": "temperaturas inválidas (0 ou 25 <= desligado < metade < máximo <= 70)",
 		"the ports must be between 1024 and 65535": "as portas têm de estar entre 1024 e 65535",
-		"HTTP and HTTPS need two different ports": "HTTP e HTTPS precisam de duas portas diferentes"
+		"HTTP and HTTPS need two different ports": "HTTP e HTTPS precisam de duas portas diferentes",
+		"MTU (JUMBO FRAMES)": "MTU (JUMBO FRAMES)",
+		"DEFAULT ROUTE (INTERNET) VIA": "ROTA PREDEFINIDA (INTERNET) VIA",
+		"Jumbo frames only help when every device on the way (switch, PC) uses the same MTU.": "As jumbo frames só ajudam se todos os dispositivos no caminho (switch, PC) usarem a mesma MTU.",
+		"GATEWAY & DNS": "GATEWAY E DNS",
+		"1500 (standard)": "1500 (padrão)",
+		"Only this port gets the gateway and the DNS servers. The other one reaches only the devices of its own network.": "Só esta porta recebe o gateway e os servidores DNS. A outra só alcança os dispositivos da sua própria rede.",
+		"the first port cannot be switched off": "a primeira porta não pode ser desligada",
+		"the port with the gateway cannot be off": "a porta com o gateway não pode estar desligada",
+		"both ports have the same IP address": "ambas as portas têm o mesmo endereço IP",
+		"invalid MTU (576–9000)": "MTU inválida (576–9000)"
 	},
 	"patterns": [
 		[
@@ -2063,6 +2073,10 @@
 		[
 			"^Afterwards (.+) starts\\. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page\\. Back to ShareOS: flash the ShareOS \\.bin in Alt-F, system and settings are still there\\.$",
 			"Depois inicia o $1. Os pacotes extras do Alt-F ficam faltando – grave o mesmo arquivo mais uma vez na página de firmware do Alt-F. De volta ao ShareOS: grave o .bin do ShareOS no Alt-F; o sistema e as configurações continuam lá."
+		],
+		[
+			"^This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after (\\d+) seconds\\.$",
+			"Esta página chega à box pela porta que está a desligar – deixará de responder aqui e, sem confirmação a partir de outro endereço, as definições anteriores voltam após $1 segundos."
 		],
 		[
 			"^The change takes effect at once\\. The box then waits (\\d+) seconds for a confirmation from the new address – if none comes, it restores the previous settings\\. So you cannot lock yourself out\\.$",
@@ -3413,6 +3427,14 @@
 			"Apagar $1?"
 		],
 		[
+			"^LAN (\\d) · (\\S+)$",
+			"LAN $1 · $2"
+		],
+		[
+			"^LAN (\\d) \\((\\S+)\\)$",
+			"LAN $1 ($2)"
+		],
+		[
 			"^select (.+)$",
 			"selecionar $1"
 		],
@@ -3447,6 +3469,10 @@
 		[
 			"^owner: (.+)$",
 			"proprietário: $1"
+		],
+		[
+			"^LAN 2: (.+)$",
+			"LAN 2: $1"
 		],
 		[
 			"^Share: (.*)$",
@@ -3523,6 +3549,10 @@
 		[
 			"^busy: (\\w+)$",
 			"ocupado: $1"
+		],
+		[
+			"^(\\d+) ports$",
+			"$1 portas"
 		],
 		[
 			"^Group (\\S+)$",

@@ -2516,3 +2516,18 @@ E2053	as portas têm de estar entre 1024 e 65535
 E2054	HTTP e HTTPS precisam de duas portas diferentes
 P417	utilizador ou grupo desconhecido $1
 P418	a porta $1 é usada por um serviço da box
+E2055	MTU (JUMBO FRAMES)
+E2056	ROTA PREDEFINIDA (INTERNET) VIA
+E2057	As jumbo frames só ajudam se todos os dispositivos no caminho (switch, PC) usarem a mesma MTU.
+E2058	GATEWAY E DNS
+E2059	1500 (padrão)
+E2060	Só esta porta recebe o gateway e os servidores DNS. A outra só alcança os dispositivos da sua própria rede.
+E2061	a primeira porta não pode ser desligada
+E2062	a porta com o gateway não pode estar desligada
+E2063	ambas as portas têm o mesmo endereço IP
+E2064	MTU inválida (576–9000)
+P419	LAN $1 · $2
+P420	$1 portas
+P421	LAN $1 ($2)
+P422	LAN 2: $1
+P423	Esta página chega à box pela porta que está a desligar – deixará de responder aqui e, sem confirmação a partir de outro endereço, as definições anteriores voltam após $1 segundos.

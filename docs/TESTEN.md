@@ -531,6 +531,23 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05)
+
+Kabel in LAN 1 (wie bisher). Wahlweise ein zweites Kabel von LAN 2 zum selben oder einem anderen Switch.
+
+1. *System → Netzwerk* zeigt **LAN 1 · eth0**, **LAN 2 · eth1** (aus) und **Gateway und DNS** mit *Standardroute (Internet) über LAN 1*.
+2. LAN 2 → *Automatisch (DHCP)* → *Übernehmen* → bestätigen. Per SSH zeigt
+   `ip -4 addr show dev eth1`
+   eine Adresse (mit Kabel), und
+   `ip route show default`
+   hat weiter nur eine Zeile, über eth0. `cat /etc/resolv.conf` hat keine Zeile, die auf `# eth1` endet.
+3. Das Display zeigt beide Adressen.
+4. LAN 2 *Feste Adresse*, z. B. `10.0.5.2` / `255.255.255.0` → *Übernehmen*: Die Box bleibt über LAN 1 erreichbar und bestätigt. `ip -4 addr show dev eth1` zeigt `10.0.5.2/24`.
+5. MTU von LAN 1 auf 9000 → *Übernehmen*. `ip link show eth0` zeigt `mtu 9000` – oder das Protokoll (*System → Protokolle*) meldet `MTU 9000 not possible on eth0`. Danach zurück auf 1500.
+6. Standardroute über LAN 2 (nur mit Kabel und einem Router hinter LAN 2): `ip route show default` geht jetzt über eth1. Zurück auf LAN 1.
+7. Rückfall: LAN 1 *Feste Adresse* mit falscher Adresse → *Übernehmen*, nicht bestätigen → nach 120 s sind die alten Einstellungen auf beiden Anschlüssen zurück.
+8. LAN 2 *Aus* → *Übernehmen*: `ip link show eth1` ist `DOWN`.
+
 ## 14zz8. Freigabenamen und übersetzte Fehlermeldungen (0.3.0-beta.23, #253, #254)
 
 Oberfläche auf Deutsch (oder einer anderen Sprache als Englisch).

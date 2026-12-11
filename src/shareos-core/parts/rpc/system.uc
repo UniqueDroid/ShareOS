@@ -129,7 +129,15 @@ add_methods({
 							mac: read_trim(net + 'address'),
 							rx_bytes: read_int(net + 'statistics/rx_bytes'),
 							tx_bytes: read_int(net + 'statistics/tx_bytes')
-						}
+						},
+						// the second port (DNS-1200-05), when there is one
+						eth1: stat('/sys/class/net/eth1') ? {
+							ipv4: memo('ipv4-eth1', fstamp('/etc/resolv.conf'), 30, () => ipv4('eth1')),
+							speed: read_int('/sys/class/net/eth1/speed'),
+							mac: read_trim('/sys/class/net/eth1/address'),
+							rx_bytes: read_int('/sys/class/net/eth1/statistics/rx_bytes'),
+							tx_bytes: read_int('/sys/class/net/eth1/statistics/tx_bytes')
+						} : null
 					},
 					filesystems: memo('df', '', 30, filesystems),
 					disks: disks_state(),
