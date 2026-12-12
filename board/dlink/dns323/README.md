@@ -66,9 +66,10 @@ repeatedly (the script does that). `ramboot/dns323-ramboot.py`:
    and checks it with `md.b`;
 2. starts it with `bootm` – packed as a kernel image, which this U-Boot
    calls like a function, so the loader can return;
-3. sends the kernel (to 0x2000000) and the initramfs (to 0x2800000, load
-   address 0x2800040, so U-Boot does not copy it) over the serial line
-   at 115200 baud (about 8 minutes) and checks a byte sum per block;
+3. sends the kernel (to 0x2000000) and the initramfs (to 0x2800000; its
+   load address 0x2800040, as build-test.sh writes it, means U-Boot does
+   not copy it) over the serial line at 115200 baud (about 8 minutes) and
+   checks a byte sum per block;
 4. runs `bootm 2000000 2800000` and works as a terminal (log in on the
    console; Ctrl+] ends it, the box keeps running).
 
@@ -77,6 +78,19 @@ Nothing is written to the flash. Build the loader with
 `ramboot/test-sosload.py` (unicorn).
 
     sudo python3 board/dlink/dns323/ramboot/dns323-ramboot.py /dev/ttyUSB0 sosload.img uImage urootfs
+
+### Flashing from the test system
+
+Once the test system runs (RAM boot), it can write its own kernel and
+initramfs to the flash – only the partitions "Linux Kernel" (`mtd2`,
+uImage) and "File System" (`mtd3`, urootfs); never `mtd0`, `mtd1` (D-Link
+settings) or `mtd4` (U-Boot):
+
+    flash_erase /dev/mtd2 0 0 && cat /tmp/uImage > /dev/mtd2
+    flash_erase /dev/mtd3 0 0 && cat /tmp/urootfs > /dev/mtd3
+
+then compare `head -c <size> /dev/mtdN | sha256sum` with the files. U-Boot
+stays untouched, so a failed write is repaired with another RAM boot.
 
 ## Bring-up on rev B1 (12.12.2026)
 

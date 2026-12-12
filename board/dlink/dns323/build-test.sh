@@ -70,7 +70,9 @@ command -v depmod >/dev/null || { echo "depmod missing (package kmod)"; exit 1; 
 depmod -b "$T/root" "$KVER"
 install -m 0755 "$BOARD/test-init" "$T/root/init"
 (cd "$T/root" && find . | cpio -o -H newc --quiet | xz --check=crc32 --lzma2=preset=9e,dict=1MiB) > "$T/initramfs.cpio.xz"
-mkimage -A arm -O linux -T ramdisk -C none -a 0x00800000 -e 0x00800000 \
+# load address 0x02800040: the layout tested with ramboot/ (initrd above the
+# kernel and the relocated zImage, below nothing U-Boot uses during bootm)
+mkimage -A arm -O linux -T ramdisk -C none -a 0x02800040 -e 0x02800040 \
 	-n "ShareOS Lite test, initrd" -d "$T/initramfs.cpio.xz" "$OUT/urootfs" >/dev/null
 is=$(stat -c %s "$OUT/urootfs")
 [ "$is" -le $INITRD_MAX ] || { echo "urootfs is $is bytes, too big by $((is - INITRD_MAX))"; exit 1; }
