@@ -1,0 +1,10 @@
+# Debug additions for bring-up on the serial console (not for releases):
+# early kernel messages over the UART via DEBUG_LL, fixed command line so
+# the U-Boot default environment does not matter, stay halted on panic.
+CONFIG_DEBUG_LL=y
+CONFIG_DEBUG_MVEBU_UART0_ALTERNATE=y
+CONFIG_EARLY_PRINTK=y
+CONFIG_CMDLINE="console=ttyS0,115200 earlyprintk ignore_loglevel initcall_debug=0"
+CONFIG_CMDLINE_FORCE=y
+CONFIG_PANIC_TIMEOUT=0
+CONFIG_KALLSYMS=y

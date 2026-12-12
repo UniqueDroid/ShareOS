@@ -13,6 +13,11 @@
 #
 # Result: ShareOS-Lite-test-DNS-323-rev-AxBxCx.bin (+ .sha1), uImage, urootfs.
 #
+# DEBUG=1 adds debug.fragment (early messages on the serial console, fixed
+# command line) and also writes uImage-raw (uncompressed kernel, too big for
+# the flash – only for 'tftpboot' + 'bootm' from U-Boot, to rule out the
+# decompressor).
+#
 set -euo pipefail
 KSRC=$(cd "$1" && pwd); SU=$(readlink -f "$2"); OUT=$(mkdir -p "${3:-out-dns323}" && cd "${3:-out-dns323}" && pwd)
 BOARD=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$BOARD/../../.." && pwd)
@@ -25,9 +30,10 @@ INITRD_MAX=6488064
 
 # 1. kernel: orion5x_defconfig + fragment, zImage and modules
 make -s -C "$KSRC" O="$KO" orion5x_defconfig
-"$KSRC/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" "$BOARD/linux.fragment" >/dev/null
+FRAGS="$BOARD/linux.fragment"; [ "${DEBUG:-0}" = 1 ] && FRAGS="$FRAGS $BOARD/debug.fragment"
+"$KSRC/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" $FRAGS >/dev/null
 make -s -C "$KSRC" O="$KO" olddefconfig
-make -s -C "$KSRC" O="$KO" -j"$(nproc)" zImage modules
+make -s -C "$KSRC" O="$KO" -j"$(nproc)" zImage Image modules
 KVER=$(make -s -C "$KSRC" O="$KO" kernelrelease)
 
 # U-Boot passes mach-id 526; the board file needs 1542 (0x606):
@@ -36,6 +42,11 @@ printf '\x06\x1c\xa0\xe3\x06\x10\x81\xe3' > "$T/prologue"
 cat "$T/prologue" "$KO/arch/arm/boot/zImage" > "$T/tImage"
 mkimage -A arm -O linux -T kernel -C none -a 0x00008000 -e 0x00008000 \
 	-n "ShareOS Lite test, kernel $KVER" -d "$T/tImage" "$OUT/uImage" >/dev/null
+if [ "${DEBUG:-0}" = 1 ]; then
+	cat "$T/prologue" "$KO/arch/arm/boot/Image" > "$T/rImage"
+	mkimage -A arm -O linux -T kernel -C none -a 0x00008000 -e 0x00008000 \
+		-n "ShareOS Lite debug, raw kernel $KVER" -d "$T/rImage" "$OUT/uImage-raw" >/dev/null
+fi
 ks=$(stat -c %s "$OUT/uImage")
 [ "$ks" -le $KERNEL_MAX ] || { echo "uImage is $ks bytes, too big by $((ks - KERNEL_MAX))"; exit 1; }
 echo "uImage: $ks of $KERNEL_MAX bytes ($(( (KERNEL_MAX - ks) / 1024 )) KB free)"
