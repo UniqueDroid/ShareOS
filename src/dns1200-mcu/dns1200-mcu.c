@@ -356,13 +356,19 @@ static int cmd_ip(int fd, const char *port, const char *ip)
 
 static int cmd_disk(int fd, const char *bay, const char *on)
 {
-	/* HDDExist: FA 04 03 <bay 0-4> 01 <0|1> FB */
+	/*
+	 * HDDExist: FA 04 03 <0|1> 01 <1 << bay> FB – the flag comes first and
+	 * the bay is a bit (bay 1 = 0x01 … bay 5 = 0x10), as D-Link's
+	 * up_send_ctl builds it from "HDDExist <disk 0-4> <flag>". The first
+	 * version had the two the other way round: "bay 2 with a disk" lit bay 1
+	 * and nothing else ever changed (seen on the box, 11.12.2026).
+	 */
 	if (strlen(bay) != 1 || bay[0] < '1' || bay[0] > '5' ||
 	    (strcmp(on, "0") && strcmp(on, "1"))) {
 		fprintf(stderr, "disk: bay 1-5, 0 or 1\n");
 		return 1;
 	}
-	return simple(fd, 0x04, 0x03, bay[0] - '1', 0x01, on[0] - '0', NULL, NULL) < 0;
+	return simple(fd, 0x04, 0x03, on[0] - '0', 0x01, 1 << (bay[0] - '1'), NULL, NULL) < 0;
 }
 
 static int cmd_fan(int fd, const char *speed)
