@@ -166,6 +166,10 @@ CONFIG_MSDOS_FS=m
 # build. Phase 2: build kernel and all modules (initramfs and disk) in one
 # run, or turn this off – a module built later fails with "Unknown symbol".
 CONFIG_TRIM_UNUSED_KSYMS=y
+# gen_probe finds the CFI command sets with symbol_get(), which no module
+# uses directly, so the trimming would drop them ("Support for command set
+# 0002 not present"). build-test.sh copies ksyms-keep into the build dir.
+CONFIG_UNUSED_KSYMS_WHITELIST="ksyms-keep"
 CONFIG_SLUB_TINY=y
 # CONFIG_BASE_FULL is not set
 # CONFIG_VM_EVENT_COUNTERS is not set

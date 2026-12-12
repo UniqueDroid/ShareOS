@@ -11,8 +11,8 @@ differs: the kernel, the initramfs and where the system lives.
 
 | Part | Max | Phase-1 build |
 |---|---|---|
-| uImage (kernel, U-Boot copies 1.5 MB) | 1 572 864 bytes | 1 379 856 (188 KB free) |
-| urootfs (initramfs) | 6 488 064 bytes | 3 570 840 (test initramfs) |
+| uImage (kernel, U-Boot copies 1.5 MB) | 1 572 864 bytes | 1 390 224 (178 KB free) |
+| urootfs (initramfs) | 6 488 064 bytes | 3 721 824 (test initramfs) |
 
 The system (squashfs, ~12 MB) does not fit into 8 MB of NOR, so ShareOS Lite
 keeps it on the disk (phase 2): the initramfs finds a ShareOS partition and
@@ -44,14 +44,61 @@ initramfs (`test-init`) that loads the drivers, prints a hardware report
 (flash, disks, Ethernet, sensors, RTC, LEDs, keys, memory), gets an address
 by DHCP and starts SSH (root / shareos). It writes nothing to flash or disks.
 
-Boot it without flashing, from Alt-F on the DNS-323 with *TryIt* (kexec –
-works on Orion), or from U-Boot over the serial console.
+Boot it without flashing: from Alt-F on the DNS-323 with *TryIt* (kexec –
+works on Orion), or from the stock U-Boot over the serial console with
+`ramboot/` (below).
 
-**Do not flash this image – not with Alt-F's FlashIt and not with the
-D-Link firmware upgrade page.** It carries the real DNS-323 signature, so
-both would accept it; afterwards the box always boots the test initramfs
-(no web interface, nothing to flash back from) and recovery needs the
-serial console.
+**Do not use Alt-F's FlashIt for it.** The image carries the real DNS-323
+signature, so FlashIt and the D-Link upgrade page accept it; afterwards the
+box always boots the test initramfs (no web interface, no way back to the
+D-Link firmware without the serial console). For a box that has to stay
+usable, boot it from RAM instead.
+
+## Serial RAM boot (`ramboot/`)
+
+D-Link's U-Boot (1.1.1, Marvell 1.7.3.003) is stripped: no tftp, no loadb,
+no standalone images; it has `md`, `cp`, `erase`, `bootm`, `printenv`,
+`setenv`. The autoboot stops with *Space* then *1*, sent fast and
+repeatedly (the script does that). `ramboot/dns323-ramboot.py`:
+
+1. puts the 256-byte loader `sosload` together in RAM with `cp.b`, one
+   byte at a time, copied from bytes of the compressed kernel in the flash,
+   and checks it with `md.b`;
+2. starts it with `bootm` – packed as a kernel image, which this U-Boot
+   calls like a function, so the loader can return;
+3. sends the kernel (to 0x2000000) and the initramfs (to 0x2800000, load
+   address 0x2800040, so U-Boot does not copy it) over the serial line
+   at 115200 baud (about 8 minutes) and checks a byte sum per block;
+4. runs `bootm 2000000 2800000` and works as a terminal (log in on the
+   console; Ctrl+] ends it, the box keeps running).
+
+Nothing is written to the flash. Build the loader with
+`ramboot/build-sosload.sh`, check it without hardware with
+`ramboot/test-sosload.py` (unicorn).
+
+    sudo python3 board/dlink/dns323/ramboot/dns323-ramboot.py /dev/ttyUSB0 sosload.img uImage urootfs
+
+## Bring-up on rev B1 (12.12.2026)
+
+Booted from RAM with the `DEBUG=1` build. Works: kernel, 64 MB, initramfs,
+serial console and SSH, Ethernet (1000 Mb/s, DHCP), NOR flash (5
+partitions), SATA (2 ports, `sata_mv`), fan (G760A), temperature (LM75),
+RTC (M41T80), LEDs, watchdog, reset button, power-off. Not tested yet:
+disks. The power button (GPIO 9) never reaches the CPU on the test box,
+neither short nor held for 6 s – open.
+
+Causes found on the way:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| no output at all after "Starting kernel" | `LD_DEAD_CODE_DATA_ELIMINATION` drops the ATAG parser table (`.taglist.init`) – mem, cmdline and initrd tags are ignored | `linux-patches/0001-arm-keep-taglist.patch` |
+| "XZ decompressor ran out of memory" | `xz -9` means a 64 MiB dictionary, the box has 64 MB | `xz --lzma2=preset=9e,dict=1MiB` (2 MiB to unpack) |
+| modprobe: "can't open modules.dep" | depmod missing on the build host, the step was skipped | build-test.sh stops without depmod |
+| `mv643xx_eth`: -EBUSY, then a NULL pointer | the orion-mdio resource lies inside the Ethernet one (boards without device tree only) | `linux-patches/0002-mv643xx_eth-shared-ioremap.patch` |
+| "Support for command set 0002 not present" | `TRIM_UNUSED_KSYMS` drops `cfi_cmdset_*`, which gen_probe only finds with `symbol_get()` | `CONFIG_UNUSED_KSYMS_WHITELIST` = `ksyms-keep` |
+
+`build-test.sh` applies `linux-patches/` to the given kernel source (and
+skips patches that are already in).
 
 ## Not planned for Lite (so far)
 

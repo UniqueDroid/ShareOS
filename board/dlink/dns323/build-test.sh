@@ -6,7 +6,8 @@
 #   board/dlink/dns323/build-test.sh <linux-source-dir> <ShareOS-…-DNS-320L-rev-Ax.sysupgrade.tar> [outdir]
 #
 # Needs: arm-linux-gnueabi-gcc (Debian/Ubuntu gcc-arm-linux-gnueabi), make,
-# bc, bison, flex, mkimage (u-boot-tools), cpio, xz, gcc (for dns323-fw).
+# bc, bison, flex, mkimage (u-boot-tools), cpio, xz, depmod (kmod), patch, gcc (for dns323-fw).
+# The patches in linux-patches/ are applied to <linux-source-dir>.
 # The userland of the test initramfs is the DNS-320L initramfs of a release
 # (ARMv5 like the Orion, so it runs unchanged); this adds the DNS-323 kernel
 # modules and replaces /init with test-init.
@@ -28,8 +29,15 @@ KO=$OUT/kbuild; T=$OUT/tmp; rm -rf "$T"; mkdir -p "$KO" "$T"
 KERNEL_MAX=1572864
 INITRD_MAX=6488064
 
+# 0. kernel patches (skipped when already applied)
+for p in "$BOARD"/linux-patches/*.patch; do
+	if patch -p1 -R -s -f --dry-run -d "$KSRC" <"$p" >/dev/null 2>&1; then continue; fi
+	patch -p1 -s -f -d "$KSRC" <"$p"
+done
+
 # 1. kernel: orion5x_defconfig + fragment, zImage and modules
 make -s -C "$KSRC" O="$KO" orion5x_defconfig
+cp "$BOARD/ksyms-keep" "$KO/ksyms-keep"
 FRAGS="$BOARD/linux.fragment"; [ "${DEBUG:-0}" = 1 ] && FRAGS="$FRAGS $BOARD/debug.fragment"
 "$KSRC/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" $FRAGS >/dev/null
 make -s -C "$KSRC" O="$KO" olddefconfig
@@ -58,9 +66,10 @@ mkdir "$T/root"; (cd "$T/root" && xz -dc "$T/ur.cpio.xz" | cpio -idm --quiet)
 rm -rf "$T/root/lib/modules"
 make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$T/root" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
 rm -f "$T/root/lib/modules/$KVER/build" "$T/root/lib/modules/$KVER/source"
-if command -v depmod >/dev/null; then depmod -b "$T/root" "$KVER"; fi
+command -v depmod >/dev/null || { echo "depmod missing (package kmod)"; exit 1; }
+depmod -b "$T/root" "$KVER"
 install -m 0755 "$BOARD/test-init" "$T/root/init"
-(cd "$T/root" && find . | cpio -o -H newc --quiet | xz -9 --check=crc32) > "$T/initramfs.cpio.xz"
+(cd "$T/root" && find . | cpio -o -H newc --quiet | xz --check=crc32 --lzma2=preset=9e,dict=1MiB) > "$T/initramfs.cpio.xz"
 mkimage -A arm -O linux -T ramdisk -C none -a 0x00800000 -e 0x00800000 \
 	-n "ShareOS Lite test, initrd" -d "$T/initramfs.cpio.xz" "$OUT/urootfs" >/dev/null
 is=$(stat -c %s "$OUT/urootfs")

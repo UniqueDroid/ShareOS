@@ -1,0 +1,40 @@
+net: mv643xx_eth: map the shared registers without requesting them
+
+On boards without a device tree (plat-orion, e.g. the D-Link DNS-323)
+the orion-mdio platform device registers its resource inside the one of
+the shared mv643xx_eth device, so devm_platform_ioremap_resource() fails
+with -EBUSY, the shared probe fails and the port probe then dereferences
+its missing private data (NULL pointer). Map the range without the
+request, as the driver did before.
+
+--- a/drivers/net/ethernet/marvell/mv643xx_eth.c
++++ b/drivers/net/ethernet/marvell/mv643xx_eth.c
+@@ -2850,6 +2850,7 @@
+ 	struct mv643xx_eth_shared_platform_data *pd;
+ 	struct mv643xx_eth_shared_private *msp;
+ 	const struct mbus_dram_target_info *dram;
++	struct resource *res;
+ 	int ret;
+ 
+ 	if (!mv643xx_eth_version_printed++)
+@@ -2861,9 +2862,17 @@
+ 		return -ENOMEM;
+ 	platform_set_drvdata(pdev, msp);
+ 
+-	msp->base = devm_platform_ioremap_resource(pdev, 0);
+-	if (IS_ERR(msp->base))
+-		return PTR_ERR(msp->base);
++	/*
++	 * Map without requesting the region: on non-DT boards (plat-orion)
++	 * the orion-mdio device registers a resource inside this one, so a
++	 * request fails with -EBUSY.
++	 */
++	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
++	if (!res)
++		return -EINVAL;
++	msp->base = devm_ioremap(&pdev->dev, res->start, resource_size(res));
++	if (!msp->base)
++		return -ENOMEM;
+ 
+ 	msp->clk = devm_clk_get_optional_enabled(&pdev->dev, NULL);
+ 	if (IS_ERR(msp->clk))
