@@ -49,6 +49,8 @@ $OV/etc/init.d/S21lite:etc/init.d/S21lite
 $OV/etc/init.d/S97lite:etc/init.d/S97lite
 src/shareos-core/usr/sbin/shareos-storage:usr/sbin/shareos-storage
 src/shareos-core/usr/sbin/shareos-update:usr/sbin/shareos-update
+src/shareos-core/www/app.js:www/app.js
+src/shareos-core/usr/share/rpcd/ucode/shareos.uc:usr/share/rpcd/ucode/shareos.uc
 "
 
 for t in "${CROSS_COMPILE}gcc" mkimage cpio xz depmod patch unsquashfs mksquashfs gcc; do
@@ -92,11 +94,12 @@ KID=$(sha256sum "$OUT/uImage" | cut -c1-12)
 # 3. the system (OVERLAY=1: with this tree's files)
 if [ "${OVERLAY:-0}" = 1 ]; then
 	unsquashfs -q -d "$T/sys" "$T/rootfs.squashfs" >/dev/null
+	sh "$TOP/src/shareos-core/build-parts.sh" "$TOP/src/shareos-core" >/dev/null
 	echo "$SYSFILES" | while IFS=: read -r src dst; do
 		[ -n "$src" ] || continue
 		install -D -m 0755 "$TOP/$src" "$T/sys/$dst"
 	done
-	chmod 0644 "$T/sys/usr/lib/shareos/board.sh"
+	chmod 0644 "$T/sys/usr/lib/shareos/board.sh" "$T/sys/www/app.js" "$T/sys/usr/share/rpcd/ucode/shareos.uc"
 	rm -f "$T/rootfs.squashfs"
 	mksquashfs "$T/sys" "$T/rootfs.squashfs" -comp xz -b 131072 -noappend -no-progress >/dev/null
 else

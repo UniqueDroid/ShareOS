@@ -89,6 +89,8 @@ CONFIG_SQUASHFS_XZ=y
 # CONFIG_SQUASHFS_ZLIB is not set
 CONFIG_OVERLAY_FS=m
 CONFIG_TMPFS=y
+# overlayfs on a tmpfs (live: the system in RAM) needs xattrs for new folders
+CONFIG_TMPFS_XATTR=y
 CONFIG_SWAP=y
 # CONFIG_JFFS2_FS is not set
 # CONFIG_ISO9660_FS is not set
@@ -222,7 +224,9 @@ CONFIG_NTFS3_FS=m
 CONFIG_FUSE_FS=m
 CONFIG_TUN=m
 CONFIG_WIREGUARD=m
-CONFIG_CRYPTO_DEV_MARVELL_CESA=m
+# the crypto unit shares its registers with a region that is requested
+# already (probe fails with -EBUSY on Orion5x): the CPU does it
+# CONFIG_CRYPTO_DEV_MARVELL_CESA is not set
 # CONFIG_NETFILTER is not set
 # CONFIG_BTRFS_FS is not set
 # CONFIG_XFS_FS is not set
@@ -257,3 +261,9 @@ CONFIG_SECURITY_DMESG_RESTRICT=y
 
 # own module folder next to the Kirkwood one of the shared system
 CONFIG_LOCALVERSION="-lite"
+
+# The command line of D-Link's U-Boot (root=/dev/ram ... and tags mainline
+# does not know) is not used: the environment cannot be changed (never
+# saveenv), and only the kernel with a fixed command line started on the box.
+CONFIG_CMDLINE="console=ttyS0,115200"
+CONFIG_CMDLINE_FORCE=y

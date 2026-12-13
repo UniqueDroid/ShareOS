@@ -141,6 +141,15 @@ function banked() {
 function disk_root() {
 	return board_env().SYSTEM == 'disk';
 }
+
+// where a package is kept and unpacked: twice its size. In /tmp that is RAM,
+// which the 64 MB of a ShareOS Lite box do not have – there it is the volume
+// of the system.
+function dl_dir() {
+	if (disk_root() && !stat(ROOT + '/overlay/live') && stat(ROOT + '/overlay/current'))
+		return ROOT + '/overlay/upgrade-dl';
+	return STATE_DIR + '/dl';
+}
 // flash partitions of kernel and initramfs
 function part_names() {
 	return disk_root() ? { kernel: 'Linux Kernel', initrd: 'File System' } : { kernel: 'uImage', initrd: 'ramdisk' };
@@ -507,7 +516,7 @@ function cmd_download(tag) {
 	if (!rel)
 		fail(s, 'unknown release ' + (tag ?? '(none)') + ' – run check first');
 
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 	mkdir(STATE_DIR);
 	mkdir(dir);
 	unlink(dir + '/fw.tar');
@@ -558,7 +567,7 @@ function cmd_local(file, sha, sig) {
 	let s = load_state();
 	if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
 		return out({ ...s, error: 'busy: ' + s.state });
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 	let st = file ? stat(file) : null;
 	if (!st || st.type != 'file') {
 		// e.g. the same command run twice: keep a package verified before
@@ -723,7 +732,7 @@ function apply_bank(s, dir) {
 
 function cmd_apply(tag, unsigned) {
 	let s = load_state();
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 
 	if (s.state != 'ready' || s.release?.tag != tag)
 		fail(s, 'release ' + (tag ?? '(none)') + ' is not downloaded and verified');
@@ -803,7 +812,7 @@ function cmd_apply(tag, unsigned) {
 function cmd_status() {
 	let s = load_state();
 	if (s.state == 'downloading') {
-		let st = stat(STATE_DIR + '/dl/fw.tar.part') ?? stat(STATE_DIR + '/dl/fw.tar');
+		let st = stat(dl_dir() + '/fw.tar.part') ?? stat(dl_dir() + '/fw.tar');
 		s.progress = { bytes: st?.size ?? 0, total: s.release?.size ?? 0 };
 	}
 	s.current = release_info().SHAREOS_VERSION;
@@ -830,7 +839,7 @@ function cmd_cancel() {
 	let s = load_state();
 	if (s.state == 'flashing')
 		fail(s, 'cannot cancel while flashing');
-	capture([ 'rm', '-rf', STATE_DIR + '/dl' ]);
+	capture([ 'rm', '-rf', dl_dir() ]);
 	s.state = 'idle';
 	delete s.release;
 	delete s.error;

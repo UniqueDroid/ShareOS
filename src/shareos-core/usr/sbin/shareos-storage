@@ -132,8 +132,14 @@ mount_volume() {
 	# a quick check only fixes what is safe to fix; a dirty file system is still mounted
 	opts=noatime
 	if [ "$fs" = ext4 ]; then
-		e2fsck -p "$dev" >/dev/null 2>&1
-		rc=$?
+		# ShareOS Lite: the volume with the system is mounted already (checked by
+		# the start system); e2fsck refuses a mounted file system with exit 8
+		if grep -q "^$dev " /proc/mounts; then
+			rc=0
+		else
+			e2fsck -p "$dev" >/dev/null 2>&1
+			rc=$?
+		fi
 		# 4 and above: errors are left that the automatic check must not fix
 		if [ $rc -ge 4 ]; then
 			log "volume $n: the file system check left errors (e2fsck exit $rc)"

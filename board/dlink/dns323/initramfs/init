@@ -237,7 +237,8 @@ pick_slot() {
 			log "update: staged system is damaged, ignored" >&2
 			echo "failed $ver: staged image damaged" > "$L/upgrade-result"
 		fi
-		rm -rf "$U"; sync
+		# and the package the update was unpacked from
+		rm -rf "$U" "$L/upgrade-dl"; sync
 	fi
 	s=$(cat "$L/trying" 2>/dev/null); [ -n "$s" ] || s=$cur
 	if ! slot_ok "$L/slot-$s"; then
