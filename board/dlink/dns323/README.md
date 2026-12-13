@@ -97,9 +97,10 @@ stays untouched, so a failed write is repaired with another RAM boot.
 Booted from RAM with the `DEBUG=1` build. Works: kernel, 64 MB, initramfs,
 serial console and SSH, Ethernet (1000 Mb/s, DHCP), NOR flash (5
 partitions), SATA (2 ports, `sata_mv`), fan (G760A), temperature (LM75),
-RTC (M41T80), LEDs, watchdog, reset button, power-off. Not tested yet:
-disks. The power button (GPIO 9) never reaches the CPU on the test box,
-neither short nor held for 6 s – open.
+RTC (M41T80), LEDs, watchdog, reset and power button, power-off. Not tested yet:
+disks in bay 1 (an SSD in bay 2 works, about 52 MB/s reading, CPU bound).
+The power LED of the test box stays dark even in U-Boot (probably the
+LED itself).
 
 Causes found on the way:
 
@@ -110,6 +111,7 @@ Causes found on the way:
 | modprobe: "can't open modules.dep" | depmod missing on the build host, the step was skipped | build-test.sh stops without depmod |
 | `mv643xx_eth`: -EBUSY, then a NULL pointer | the orion-mdio resource lies inside the Ethernet one (boards without device tree only) | `linux-patches/0002-mv643xx_eth-shared-ioremap.patch` |
 | "Support for command set 0002 not present" | `TRIM_UNUSED_KSYMS` drops `cfi_cmdset_*`, which gen_probe only finds with `symbol_get()` | `CONFIG_UNUSED_KSYMS_WHITELIST` = `ksyms-keep` |
+| no power button events, power-off ignored | rev B1: system-up flag, power LED and power-off line go to a 5 V Holtek HT48R05A; 3.3 V driven by the SoC is not a reliable "1" on every board | `linux-patches/0003-dns323-b1-release-pins.patch` (release the pins as the vendor firmware does, 1 s pulse) |
 
 `build-test.sh` applies `linux-patches/` to the given kernel source (and
 skips patches that are already in).
