@@ -33,6 +33,10 @@ import { readfile, writefile, unlink, stat, popen, chmod } from 'fs';
 import { cursor } from 'uci';
 import * as socket from 'socket';
 
+// JSON text -> value; null when the text is not JSON (never an exception:
+// a damaged file or a tool that printed an error must not end the call)
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+
 const BIN = '/opt/shareos/bin/openvpn';
 const DIR = '/etc/shareos/vpn';
 const RUN = '/tmp/shareos-vpn';
@@ -65,7 +69,7 @@ function sh(cmd) {
 }
 function out(o) { print(sprintf('%J\n', o)); }
 function die(msg) { out({ error: msg }); exit(1); }
-function stdin_json() { let j = json(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
+function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
 function file_of(n) { return DIR + '/' + n + '.ovpn'; }
 function auth_of(n) { return DIR + '/' + n + '.auth'; }
 function sec(n) { return 'p_' + replace(lc(n), /[^a-z0-9]/g, '_'); }
@@ -149,7 +153,9 @@ function pid() {
 
 function status() {
 	let c = cfg(), active = c.get('vpn', 'global', 'active') ?? '', p = pid();
-	let st = { installed: stat(BIN)?.type == 'file', running: !!p, profile: p ? active : null, state: p ? 'CONNECTING' : 'OFF',
+	// UNKNOWN: OpenVPN runs but does not say what it does (its management
+	// socket gives no answer) – not "connecting"
+	let st = { installed: stat(BIN)?.type == 'file', running: !!p, profile: p ? active : null, state: p ? 'UNKNOWN' : 'OFF',
 		ip: null, remote: null, since: null, bytes_in: 0, bytes_out: 0 };
 	if (!p) return st;
 	let s = mgmt('state');
@@ -349,6 +355,23 @@ function srv_stop() {
 	unlink(SRUN + '/pid'); unlink(SMGMT);
 }
 
+// Forwarding between the VPN and the home network. Others on the box use the
+// same switch (Tailscale as subnet router, containers): the VPN server only
+// switches it off again when it was the one that switched it on.
+const FORWARD = '/proc/sys/net/ipv4/ip_forward', FORWARD_OURS = SRUN + '/forward-ours';
+function forward_on() {
+	if (trim(readfile(FORWARD) ?? '') == '1') return;
+	writefile(FORWARD, '1');
+	writefile(FORWARD_OURS, '1\n');
+}
+function forward_release() {
+	if (!stat(FORWARD_OURS)) return;
+	unlink(FORWARD_OURS);
+	// WireGuard (shareos-wireguard) still needs it: leave it on
+	if (stat('/tmp/shareos-forward/wireguard-box')) return;
+	writefile(FORWARD, '0');
+}
+
 function srv_start() {
 	if (stat(BIN)?.type != 'file') die('OpenVPN is not installed (system app "openvpn" in the store)');
 	if (stat('/dev/net/tun') == null) die('this firmware has no tunnel support (TUN) – update ShareOS');
@@ -367,7 +390,7 @@ function srv_start() {
 	let lan = lan_of();
 	if (st.lan && lan) {
 		push(args, '--push', 'route ' + lan.net + ' ' + lan.mask);
-		writefile('/proc/sys/net/ipv4/ip_forward', '1');
+		forward_on();
 	}
 	let r = sh(join(' ', map(args, shq)));
 	for (let i = 0; i < 30 && !srv_pid(); i++) sh('sleep 0.2');
@@ -395,7 +418,7 @@ function cmd_server_set() {
 	c.commit('vpn');
 	let st = srv_get();
 	if (st.enabled) srv_start(); else srv_stop();
-	if (!st.lan) writefile('/proc/sys/net/ipv4/ip_forward', '0');
+	if (!st.lan || !st.enabled) forward_release();
 	out(srv_status());
 }
 

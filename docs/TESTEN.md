@@ -31,7 +31,7 @@ Aus dem GitHub-Release brauchst du:
    dabei nur Kernel und Startsystem.
 3. Die Box startet neu. ShareOS merkt, dass noch kein System im Flash ist, und
    installiert es: zuerst vom USB-Stick, sonst von GitHub (Prüfsumme wird
-   kontrolliert). Die **orange USB-LED blinkt schnell**, das dauert einige
+   kontrolliert; ein Download muss die Signatur des Projekts tragen). Die **orange USB-LED blinkt schnell**, das dauert einige
    Minuten. Die Zusatzpakete von Alt-F im Flash werden dabei ersetzt.
 4. Danach startet die Box von selbst neu – jetzt mit ShareOS. Weiter mit
    [4. Weboberfläche](#4-weboberfläche).
@@ -170,6 +170,12 @@ Benutzer oder Gruppe setzen. Windows: `\\<box>\<freigabe>`, macOS/Linux:
 
 ## 8. Paperless-ngx
 
+Paperless ist ein **Modul** (ab 0.3.0-beta.3): Der Reiter *PAPERLESS* erscheint
+erst, wenn unter **Apps → Store** die System-App **Paperless** installiert ist.
+Eine Box, auf der Paperless vor dem Update schon eingerichtet war, bekommt das
+Modul beim ersten Start von selbst.
+
+0. **Apps → Store → Paperless → Installieren.** Der Reiter *PAPERLESS* erscheint hinter *CLOUD*.
 1. In Paperless: Profil → **API-Token** erzeugen.
 2. In ShareOS unter **Paperless** die Adresse eintragen (z. B. `http://192.168.1.20:8000`) und speichern.
 3. **Neuer Eingang**: persönlich (Ordner `Paperless` im persönlichen Ordner eines Benutzers) oder gemeinsam (Ordner einer Freigabe, z. B. für den Scanner), Token eintragen, **Verbindung prüfen**.
@@ -179,8 +185,51 @@ Dateien, die Paperless ablehnt (z. B. Duplikate), landen in `.paperless/failed`
 im Eingangsordner. Ist Paperless nicht erreichbar, bleibt die Datei liegen und
 wird beim nächsten Lauf erneut gesendet.
 
+**Modul entfernen und wieder installieren:**
+
+1. **Apps → Installiert → Paperless → Entfernen.** Der Reiter *PAPERLESS* verschwindet, in „Mein ShareOS“ fehlt der Paperless-Abschnitt.
+2. Per SSH: `grep shareos-paperless /etc/crontabs/root` findet nichts; die Eingangsordner sind noch da.
+3. Box neu starten: Das Modul kommt **nicht** von selbst zurück.
+4. Wieder installieren: Adresse und Eingänge sind wie vorher, Dateien werden wieder übertragen.
+
+**Update einer Box mit eingerichtetem Paperless** (von 0.3.0-beta.2): Nach dem
+Neustart ist der Reiter *PAPERLESS* da, unter **Apps → Installiert** steht
+„Paperless“ (Modul), `cat /etc/shareos/module-migrated.paperless` zeigt die Zeit.
+
+## 8a. DNS-Filter (0.3.0-beta.4)
+
+Pause (0.3.0-beta.12): Bei laufendem Filter im Kasten *Status* *Filterung pausieren → 1 Minute*. Der Kasten zeigt „Filterung pausiert“ und „Pausiert – filtert wieder in …“ mit *Jetzt wieder filtern*; ein gesperrter Name (z. B. `nslookup doubleclick.net <Box>`) bekommt seine echte Adresse. Nach der Minute verschwindet die Marke von selbst und der Name wird wieder mit `0.0.0.0` beantwortet. *Bis morgen* endet um Mitternacht. Speichern der Einstellungen während einer Pause beendet sie nicht und macht sie nicht dauerhaft.
+
+Der DNS-Filter ist ein **Modul** (AdGuard Home). Er braucht das Apps-Laufwerk.
+
+1. **Apps → Store → DNS-Filter → Installieren.** Der Reiter *DNS-FILTER* erscheint hinter *PAPERLESS*.
+2. **DNS-FILTER → „DNS-Filter einschalten“ → Speichern.** Beim ersten Start richtet die Box AdGuard Home ein (dauert etwas). Danach: Status „läuft“, Regeln der Standardliste (etwa 190 000).
+3. Per SSH prüfen:
+   ```
+   nslookup doubleclick.net 127.0.0.1      # geblockt: 0.0.0.0
+   nslookup github.com 127.0.0.1           # normale Antwort
+   cat /proc/$(cat /tmp/shareos-dnsfilter/pid)/status | grep VmRSS   # RAM, Erwartung etwa 40–45 MB
+   ```
+4. **Zugangsdaten anzeigen → AdGuard Home öffnen ↗**: Anmeldung mit `admin` und dem angezeigten Passwort.
+5. Am PC als DNS-Server die Adresse der Box eintragen (oder im Router) und ein paar Seiten aufrufen: *ANFRAGEN* und *GEBLOCKT* zählen hoch.
+6. Liste hinzufügen (z. B. `https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts`), ausschalten, entfernen. Mit vielen Regeln (> 300 000) erscheint die Warnung.
+7. Box neu starten: Der Filter läuft danach von selbst wieder, die Einstellungen sind noch da.
+8. **Plattenschlaf:** Mit laufendem Filter ein paar Stunden warten – schläft die Platte trotzdem ein? (Speicher → Gesundheit)
+9. **Apps → Installiert → DNS-Filter → Entfernen:** Reiter weg, `nslookup … 127.0.0.1` antwortet nicht mehr. Wieder installieren: Listen und Passwort sind wie vorher.
+10. **HTTPS (0.3.0-beta.5):** Nach dem Update einmal *DNS-FILTER → Speichern* (startet den Filter neu). Der Link *AdGuard Home öffnen ↗* öffnet jetzt `https://<box>:8054`. Mit dem selbstsignierten Zertifikat warnt der Browser einmal, `http://<box>:8053` bleibt offen. Mit eigener CA (*System → Zertifikat*, CA am PC installiert) leitet `http://<box>:8053` auf HTTPS um, und der Browser warnt nicht.
+11. **Lokaler Name (0.3.0-beta.5):** PC/Chromebook mit der Box als DNS-Server: `https://shareos.skynet.lan` (Name deiner Box) öffnet die Box; `nslookup shareos.skynet.lan <box-ip>` liefert die Adresse der Box; ein anderes lokales Gerät (z. B. der Router per Name) wird weiter aufgelöst. Der Reiter zeigt die Namen unter *Lokale Namen*.
+12. **Lokale Einträge (0.3.0-beta.5):** *DNS-FILTER → Lokale Einträge*: Name `drucker.skynet.lan`, IP `192.168.1.50` → *Eintrag hinzufügen*. `nslookup drucker.skynet.lan <box-ip>` liefert `192.168.1.50`; der Eintrag erscheint auch in AdGuard unter *Filter → DNS-Umschreibungen*. Der eigene Name der Box wird abgelehnt. *Entfernen* nimmt ihn wieder heraus.
+
+**Namen der Box nach einem Kaltstart (0.3.0-beta.13):** Box ausschalten (Netztaste oder *Schedule*), wieder einschalten, 2 Minuten warten. `shareos-dnsfilter status` zeigt unter `local` die Adresse der Box, ihre Namen und die lokale Domain – nicht `"ip": null`. `nslookup <name der box>.<domain> 127.0.0.1` antwortet mit der Adresse der Box. `grep shareos-net /var/log/messages` zeigt, ob die Box beim Start auf der Ersatzadresse war („no answer from a DHCP server“) – gerade dann müssen die Namen stimmen. Von Hand neu setzen: `shareos-dnsfilter local-names`.
+
 ## 9. Cloud-Sync
 
+Cloud ist ein **Modul** (ab 0.3.0-beta.5): Der Reiter *CLOUD* erscheint erst,
+wenn unter **Apps → Store** die System-App **Cloud** installiert ist. Eine Box,
+die Cloud vor dem Update schon benutzt hat (Auftrag, Konto oder rclone), bekommt
+das Modul beim ersten Start von selbst (`cat /etc/shareos/module-migrated.cloud`).
+
+0. **Apps → Store → Cloud → Installieren.** Der Reiter *CLOUD* erscheint hinter *APPS*.
 1. **Cloud → rclone installieren** (lädt rclone von GitHub, braucht einen eingerichteten Apps-Bereich).
 2. **Konto hinzufügen**: Nextcloud/WebDAV, S3 oder SFTP direkt; Google Drive, OneDrive, Dropbox: auf dem PC `rclone config` ausführen und den fertigen Abschnitt aus `rclone.conf` einfügen. **Testen** zeigt, ob die Anmeldung klappt.
 3. **Neuer Auftrag**: Ordner auf dem NAS, Konto, Ordner in der Cloud, Richtung (Hochladen ist die sichere Wahl, Spiegeln löscht auf der Zielseite), Zeitplan. **Jetzt starten** und das **Protokoll** ansehen.
@@ -188,6 +237,25 @@ wird beim nächsten Lauf erneut gesendet.
 Benutzer dürfen eigene Konten und Aufträge anlegen, wenn im Benutzerkonto
 „Darf eigene Cloud-Sync-Aufträge anlegen“ gesetzt ist (braucht einen
 persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
+
+## 9a. Desktop-Ansicht (0.3.0-beta.5)
+
+Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
+
+1. **Apps → Store → Desktop-Ansicht → Installieren.** Abmelden: Über *Anmelden* stehen jetzt **Klassisch** und **Desktop**.
+2. **Desktop wählen, anmelden.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
+3. **Speicher** anklicken: Fenster mit dem Bereich selbst (keine Seite darin, öffnet sofort); *Laufwerke / Gesundheit / Snapshots* stehen als Leiste unter dem Titel. Fenster an der Titelleiste **verschieben**, an den Kanten **Größe ändern**, an den linken/rechten Rand ziehen (halbe Breite), nach oben (ganzer Bildschirm), Doppelklick auf den Titel, minimieren und über die Leiste zurückholen.
+4. **Systemsteuerung** → *Netzwerk*: öffnet das Fenster *Einstellungen* beim Teil Netzwerk; *Zeit* danach nutzt dasselbe Fenster. Suche oben eintippen. Mehrere Fenster öffnen: jedes behält, was es zeigt.
+4a. Symbol **Terminal**: Die Shell füllt das Fenster. **Task-Manager:** Auslastung und Status, live.
+4b. Symbol einer **Web-App** anklicken (z. B. Webpad): Sie öffnet als Fenster im Desktop, nicht als Browser-Fenster. In **Dateien** eine Textdatei damit öffnen: ein zweites Fenster mit der Datei.
+5. **Startmenü** → „proto“ eintippen → *Protokolle*.
+6. **Konto (Buchstabe oben rechts) → Hintergrundbild:** ein Bild von der Box wählen, *Füllen/Einpassen/Kacheln* probieren, *ShareOS (Standard)* zurück.
+7. **Konto → Hell/Dunkel umschalten:** Desktop und alle Fenster wechseln. Im Fenster *Einstellungen* die *Darstellung* ändern: der Desktop folgt.
+8. Symbol auf eine andere Stelle ziehen, Seite neu laden (F5): Fenster, Plätze und Hintergrund sind wieder da – auch in einem anderen Browser mit demselben Konto.
+9. **Konto → Klassische Ansicht:** normale Seite; oben rechts das Desktop-Symbol führt zurück.
+10. Als **Benutzer** (kein Admin) anmelden: Desktop mit *Mein ShareOS*, Dateien, Apps, Einstellungen.
+11. Auf dem **Handy**: Fenster füllen den Bildschirm.
+12. **Apps → Installiert → Desktop-Ansicht → Entfernen:** auf der Anmeldeseite keine Auswahl mehr, nach dem Anmelden die klassische Seite.
 
 ## 10. App und Widgets
 
@@ -202,7 +270,8 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 
 - **Admins:** Freigaben → **Dateien** zeigt alle eingehängten Laufwerke: Ordner anlegen, hochladen (auch per Ziehen), herunterladen, umbenennen, verschieben, kopieren, löschen.
 - **Benutzer:** Im Benutzerkonto „Dateien“ einschalten. Dann gibt es in „Mein ShareOS“ den Reiter **Dateien** mit dem eigenen Ordner und den Freigaben, für die der Benutzer Rechte hat (ab 0.2.0-beta.6, siehe 14m).
-- **Darstellung:** Benutzer mit Web-Zugang stellen unter **Darstellung** Hell/Dunkel und Akzentfarbe für sich ein. „Wie für alle“ nimmt wieder die Vorgabe des Admins.
+- **Darstellung:** Benutzer mit Web-Zugang stellen unter **Darstellung** Hell/Dunkel und Akzentfarbe für sich ein (seit 0.3.0-beta.6 acht Farben, darunter Grau: Logo, Browser-Symbol und eine offene App ziehen mit). „Wie für alle“ nimmt wieder die Vorgabe des Admins.
+- **Stil Glass:** System → Appearance → **Style: Glass** – jede Seite (klassische und Desktop-Ansicht, Anmeldeseite) zeigt durchscheinende, unscharf hinterlegte Flächen über einem weichen Hintergrund, in Dunkel und Hell, mit denselben Elementgrößen und Ecken wie Classic; die Scanline-Option ist ausgeblendet. Zurück auf Classic: der alte Look, unverändert. Ein Benutzer kann einen eigenen Stil wählen; „Wie für alle“ folgt wieder dem Admin.
 - Testidee: eine große Datei (z. B. 1 GB) hochladen und wieder herunterladen. Das darf nicht nach 60 s abbrechen.
 
 ## 12. Apps (Store)
@@ -210,7 +279,7 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 - **APPS → Store → Jetzt aktualisieren** lädt den Katalog aus dem Repo [ShareOS-Apps](https://github.com/UniqueDroid/ShareOS-Apps). Bei **Webpad** auf **Installieren**: Die Box lädt das Paket, prüft die SHA-256-Summe und installiert es.
 - **APPS → Installiert → Öffnen ↗** startet die App in einem neuen Tab auf Port **8081** (bzw. 8444 mit HTTPS). Das ist absichtlich eine andere Adresse als die Verwaltung.
 - **Benutzer** legt fest, wem die App in „Mein ShareOS“ angezeigt wird (alle, einzelne Benutzer, Gruppen).
-- **Eigene App:** unter Store → *Paket installieren* eine `.sapp`-Datei hochladen (gebaut mit `tools/build.py` aus dem App-Repo). Sie wird als „eigene / ungeprüft“ markiert.
+- **Hochgeladene App:** unter Store → *Paket installieren* eine `.sapp`-Datei hochladen (gebaut mit `tools/build.py` aus dem App-Repo). Sie wird als „hochgeladen – nicht geprüft“ markiert (englisch *uploaded – not checked*).
 - **Weitere Quellen** (eigene Kataloge) unter APPS → Quellen.
 - **Geplante Aufgaben** (ab beta.7, für Apps mit der Berechtigung `cron`): Der Installationsdialog nennt die Berechtigungen. **APPS → Installiert → Aufgaben** zeigt Zeitplan, an/aus und den letzten Lauf; *Jetzt ausführen*, danach zeigt *Protokoll* die Ausgabe. Ein geänderter Zeitplan bleibt nach einem App-Update erhalten. Prüfen mit `crontab -l` (Zeile `shareos-apps run-job`) und `ps` (die Aufgabe läuft als Benutzer `app-<id>`).
 
@@ -220,6 +289,18 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 - **System → Firmware → Firmware-Datei einspielen**: bei *Datei* die `.tar`, bei *Prüfsumme* die `.sha256` wählen, **Hochladen & prüfen**. Nach etwa einer halben Minute zeigt der Update-Bereich „<version> installieren“ mit „Hochgeladene Datei – geprüft …“.
 - **Installieren**, danach **Jetzt neu starten** – wie beim Update von GitHub.
 - Falsche `.sha256`, eine Datei für ein anderes Gerät oder eine beschädigte Datei werden mit einer Meldung abgelehnt.
+
+## 12b. Signierte Releases
+
+Ab der ersten Version mit Release-Schlüssel auf der Box (*System → Firmware* zeigt dann unter *Firmware-Datei einspielen* das Feld *Signatur (.sig, optional)*):
+
+1. Update von GitHub auf ein neueres Release: Nach dem Download steht im Hinweis „… Die Signatur des ShareOS-Projekts ist gültig.“ **Installieren** geht wie bisher.
+2. *Firmware-Datei einspielen* mit der `.tar` und ihrer `.sig` aus dem Release: derselbe Hinweis.
+3. Die `.tar` ohne `.sig`: Im Hinweis steht „Nicht vom ShareOS-Projekt signiert.“; **Installieren** fragt zuerst *Unsignierte Firmware installieren?*. **Abbrechen** lässt alles, wie es ist.
+4. Die `.tar` mit der `.sig` eines anderen Releases: abgelehnt („the signature does not match this file“).
+5. Ein Release von vor der Signierung, in der Versionsliste gewählt: abgelehnt („this release is not signed – not installed“); es lässt sich nur als Datei einspielen (Schritt 3).
+6. Das Siegel: *Neueste* und die Versionen ab 0.3.0-beta.10 in der Liste tragen **SIGNIERT** (in der Liste ein Schild), ältere nicht. Nach einem Update von GitHub und dem Neustart trägt *Installiert* **SIGNIERT** (ab dem zweiten Update nach 0.3.0-beta.12 – die Version, die installiert, muss das Siegel kennen). Nach Schritt 3 und dem Neustart steht bei *Installiert* „Aus einer Datei ohne Signatur installiert“, ohne Siegel.
+7. Am PC: `openssl dgst -sha256 -verify release.pub -signature ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar.sig ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar` gibt `Verified OK` aus (`release.pub` aus dem Repository, `src/shareos-core/etc/shareos/`).
 
 ## 13. Dateisysteme und USB-Laufwerke
 
@@ -234,6 +315,7 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 - **Spiegel reparieren:** Fehlt eine Platte des Spiegels (Karte: „eine Platte fehlt (U_)“) und steckt eine Platte im freien Schacht, löscht *Spiegel reparieren* diese Platte und nimmt sie auf; die Karte zeigt danach „Wiederherstellung … %“.
 - **Spiegel nach einem Neustart (Platten, die nacheinander anlaufen, z. B. DNS-325):** mit vollständigem Spiegel mehrmals neu starten; jedes Mal zeigt `cat /proc/mdstat` `[2/2] [UU]` und `dmesg | grep md/raid1` „active with 2 out of 2 mirrors“, auch wenn die zweite Platte Sekunden später kommt (`dmesg | grep 'SATA link up'`). Mit einer gezogenen Platte wartet die Box bis zu 40 s, startet dann den Spiegel mit einer Platte und schreibt „RAID incomplete after 40s“ ins Protokoll (`grep shareos-storage /var/log/messages`).
 - **Gesundheit (SMART):** *Speicher → Gesundheit* zeigt je Platte eine Karte. Bei einer gesunden Platte: *GUT*, „Keine Auffälligkeiten“, Temperatur, Betriebszeit, Sektoren 0. *Neu lesen* weckt eine schlafende Platte und liest neu. *Kurztest* startet den Selbsttest: Die Karte zeigt „Läuft – noch … %“ und *Test abbrechen*; nach etwa 2 Minuten (*Neu lesen*) steht beim letzten Test *OK*. Im Terminal: `smartctl -l selftest /dev/sda` zeigt denselben Test. *Alle Werte* öffnet die Tabelle der Attribute. Bei einer SSD: „Lebensdauer der SSD“ mit Balken. Zeitplan *Kurztest jeden Sonntag*: `grep smart-test /etc/crontabs/root` zeigt `30 3 * * 0 … smart-test short`; von Hand mit `shareos-storage smart-test short`, nach wenigen Minuten zeigt `grep shareos-storage /var/log/messages` „SMART short self-test started“.
+- **Schlafende Platten (0.3.0-beta.8):** *Speicher → Einstellungen → PLATTEN ABSCHALTEN NACH* 10 Minuten setzen und *Speicher → Laufwerke* im Browser offen lassen. Nach 10 Minuten ohne Zugriff meldet `hdparm -C /dev/sda` `standby` und bleibt dabei, obwohl der Reiter weiter abfragt (vorher weckte jede Abfrage die Platten). Spätestens eine Minute später zeigt die *Übersicht* das Laufwerk mit gedimmtem Punkt und *SCHLÄFT*; eine USB-Platte zeigt nie *SCHLÄFT*.
 
 ## 14. Zeit und Sprachen
 
@@ -244,7 +326,7 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 
 - **Webpad 1.1** installieren (Store). Im Dateibrowser steht bei einer `.txt`-Datei **Webpad ↗**; darauf (oder auf den Dateinamen) klicken: Webpad öffnet sich in einem eigenen Fenster mit der Datei.
 - Etwas ändern, **Ctrl+S**: Meldung „gespeichert“; der Dateibrowser zeigt neue Größe und Zeit. Besitzer und Rechte der Datei bleiben.
-- Aussehen: in ShareOS Hell/Dunkel oder die Akzentfarbe wechseln – eine offene App zieht mit.
+- Aussehen: in ShareOS Hell/Dunkel, die Akzentfarbe oder den Stil (Classic/Glass) wechseln – eine offene App zieht mit.
 - Benutzer mit persönlichem Ordner können das genauso mit ihren Dateien.
 
 - **Name und Symbole (beta.10):** ShareOS über die IP öffnen (`https://10.241.1.106`). Unter **Apps → Installiert** haben Webpad und WebTerm ihr Symbol. **Öffnen** startet die App unter dem Namen des Zertifikats (`https://shareos.skynet.lan:8444/…`), ohne Zertifikatswarnung. **System → Netzwerk → Name der Box für Links** zeigt den Namen aus dem Zertifikat als Vorschlag; ein eigener Name wird dort gespeichert, leer = automatisch.
@@ -449,6 +531,249 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05)
+
+Kabel in LAN 1 (wie bisher). Wahlweise ein zweites Kabel von LAN 2 zum selben oder einem anderen Switch.
+
+1. *System → Netzwerk* zeigt **LAN 1 · eth0**, **LAN 2 · eth1** (aus) und **Gateway und DNS** mit *Standardroute (Internet) über LAN 1*.
+2. LAN 2 → *Automatisch (DHCP)* → *Übernehmen* → bestätigen. Per SSH zeigt
+   `ip -4 addr show dev eth1`
+   eine Adresse (mit Kabel), und
+   `ip route show default`
+   hat weiter nur eine Zeile, über eth0. `cat /etc/resolv.conf` hat keine Zeile, die auf `# eth1` endet.
+3. Das Display zeigt beide Adressen.
+4. LAN 2 *Feste Adresse*, z. B. `10.0.5.2` / `255.255.255.0` → *Übernehmen*: Die Box bleibt über LAN 1 erreichbar und bestätigt. `ip -4 addr show dev eth1` zeigt `10.0.5.2/24`.
+5. MTU von LAN 1 auf 9000 → *Übernehmen*. `ip link show eth0` zeigt `mtu 9000` – oder das Protokoll (*System → Protokolle*) meldet `MTU 9000 not possible on eth0`. Danach zurück auf 1500.
+6. Standardroute über LAN 2 (nur mit Kabel und einem Router hinter LAN 2): `ip route show default` geht jetzt über eth1. Zurück auf LAN 1.
+7. Rückfall: LAN 1 *Feste Adresse* mit falscher Adresse → *Übernehmen*, nicht bestätigen → nach 120 s sind die alten Einstellungen auf beiden Anschlüssen zurück.
+8. LAN 2 *Aus* → *Übernehmen*: `ip link show eth1` ist `DOWN`.
+
+## 14zz8. Freigabenamen und übersetzte Fehlermeldungen (0.3.0-beta.23, #253, #254)
+
+Oberfläche auf Deutsch (oder einer anderen Sprache als Englisch).
+
+1. *Freigaben → Freigaben → Neue Freigabe*, Name `test-share` → das Formular speichert nicht und nennt die erlaubten Zeichen (a–z, 0–9 und _). `test_share` wird gespeichert; per SSH zeigt `uci show shares.test_share` die Freigabe, `cat /etc/exports` listet sie, wenn NFS an ist.
+2. Ein Benutzer mit persönlichem Ordner (z. B. `jan1`): Eine neue Freigabe namens `jan1` wird mit einer Meldung **in der Sprache der Oberfläche** abgelehnt („das ist der Name eines Kontos mit persönlichem Ordner – wähle einen anderen Namen“), nicht auf Englisch.
+3. Eine andere Meldung der Box: *System → Zeit*, Zeitserver `bad_server!` → *Speichern* → die Meldung ist in der Sprache der Oberfläche („Zeit: ungültiger Server: bad_server!“).
+4. Eine Freigabe, die schon so heißt wie ein Konto (z. B. weil das Konto den persönlichen Ordner später bekommen hat): Der gelbe Hinweis unter der Freigabe sagt, dass sie sich über SMB statt des persönlichen Ordners öffnet, dass der Ordner unberührt bleibt und dass man die Freigabe löschen und unter anderem Namen neu anlegen soll.
+5. `test_share` wieder löschen.
+
+## 14zz7. Schächte auf dem Display des DNS-1200-05 (0.3.0-beta.22)
+
+1. Mit einer Platte in Schacht 1: Nach dem Start ist auf dem Display das oberste Kästchen der Schacht-Spalte gefüllt, die anderen vier sind leer (wie unter D-Links Firmware).
+2. `box 'dns1200-mcu disk 3 1'` füllt das dritte Kästchen, `box 'dns1200-mcu disk 3 0'` leert es wieder (innerhalb von 10 s zeigt shareos-board wieder den echten Stand).
+3. Wenn mehr Platten da sind: eine in einen anderen Schacht stecken (Box aus), starten – ihr Kästchen ist gefüllt. Schacht notieren und `for d in /sys/block/sd*; do echo "$d -> $(readlink -f $d)"; done` ausgeben (ata1 = Schacht 1 ist gemessen, ata2–ata4 der Reihe nach angenommen; ata5 ist der CompactFlash-Steckplatz; Schacht 5 ist noch unbekannt).
+
+## 14zz6. System-Apps auf dem DNS-1200-05 (0.3.0-beta.21)
+
+1. Ohne Apps-Laufwerk: Apps → Store → System-Apps → **htop** installieren → abgelehnt (`… need an apps drive on this box …`); `df -k /overlay` zeigt denselben freien Platz wie vorher.
+2. Apps-Laufwerk einrichten (Storage), **htop** und **Tailscale** installieren: `ls -l /opt/shareos/sysapps/` zeigt beide als Links nach `/mnt/<Volume>/.shareos/sysapps/…`; `htop` läuft über SSH; Tailscale meldet sich an.
+3. Der Store zeigt weder *autobrr*, *Syncthing* noch *Printer*, auch nicht die Web-Apps *autobrr* und *Syncthing*, die sie brauchen.
+4. Web-Apps: Ohne Apps-Laufwerk wird auch ihre Installation (z. B. Webpad) abgelehnt. Mit Apps-Laufwerk: `grep www-apps /proc/mounts` zeigt `/www-apps`; `ls /mnt/<Volume>/.shareos/www-apps/` enthält die Web-Apps (auch die vorher installierten, aus dem Flash verschoben); die App öffnet sich. Nach einem Neustart ebenso.
+5. Auf einem DNS-320L hat sich nichts geändert: kleine System-Apps (z. B. htop) liegen als Ordner in `/opt/shareos/sysapps/`, Web-Apps in `/www-apps` (`grep www-apps /proc/mounts` → nichts).
+
+## 14zz5. Cloud auf dem DNS-1200-05 (0.3.0-beta.21)
+
+Braucht den DNS-1200-05 mit Apps-Laufwerk und Internet.
+
+1. Über SSH: `zcat /proc/config.gz | grep MIPS32_O32` → `CONFIG_MIPS32_O32=y`.
+2. Apps → Store → System-Apps → **Cloud** installieren, dann in *Cloud* rclone installieren. Über SSH: `rclone version | head -1` → `rclone v1.75.2`; `head -c 6 $(readlink -f /usr/bin/rclone) | od -An -tx1` → `7f 45 4c 46 01 02` (32-Bit-MIPS-Programm).
+3. Ein Cloud-Ziel einrichten und eine Testdatei hin und zurück kopieren; sie kommt unverändert an (`sha256sum` vorher und nachher).
+
+## 14zz4. IP-Kameras: MediaMTX und go2rtc (0.3.0-beta.21, #226)
+
+Braucht ein Apps-Laufwerk, eine Freigabe für die Aufnahmen (z. B. `Cameras`) und eine IP-Kamera mit RTSP (Tapo: ein Konto unter *Erweiterte Einstellungen → Kamerakonto* in der Tapo-App; Streams `stream1` HD, `stream2` SD). Eine Web-App gibt es noch nicht: Die Schritte nutzen `shareos-camera` über SSH. Ziel ist, beide Programme auf der Box mit 256 MB zu messen, bevor eines gewählt wird.
+
+1. Apps → Store → System-Apps → **MediaMTX** und **go2rtc** installieren. Services → Status zeigt *Cameras* einmal.
+2. Kamera eintragen (Adresse deiner Kamera, ohne das Konto darin):
+   `echo '{"name":"Front door","url":"rtsp://192.168.1.60:554/stream1","sub_url":"rtsp://192.168.1.60:554/stream2","user":"<Kamerakonto>","password":"<sein Passwort>","record":true}' | shareos-camera cam-set`
+   → `"id": "front-door"`. `ls -l /etc/shareos/camera` zeigt `front-door.pw` als `-rw-------` root.
+3. Einschalten mit Aufnahmen in die Freigabe – in einen Ordner, den es noch nicht gibt, die Box legt ihn für den Kameradienst an: `echo '{"enabled":true,"folder":"/mnt/<Volume>/Cameras/Recordings","keep_days":7}' | shareos-camera set` → `"backend": "mediamtx"`, `"running": true`. `ps | grep [m]ediamtx` läuft als `camera`; `ps | grep [m]ediamtx | grep -c <sein Passwort>` → `0`. `ls -la /mnt/<Volume>/Cameras/Recordings` gehört `camera` und enthält `.shareos-camera`. Ein vorhandener Ordner wird abgelehnt: `echo '{"folder":"/mnt/<Volume>/Cameras"}' | shareos-camera set` → `choose a new folder …`.
+4. `shareos-camera access` zeigt das Zuschauer-Konto (`viewer` und ein Passwort) und die Adressen. VLC am PC: `rtsp://<Box>:8554/front-door` öffnen, als `viewer` anmelden – das Bild läuft. Mit falschem Passwort: abgelehnt.
+5. Nach 10 Minuten: `ls -l /mnt/<Volume>/Cameras/Recordings/front-door/` enthält eine `.mp4` von etwa 10 Minuten; über SMB öffnet sie sich in VLC.
+6. **MediaMTX messen** (VLC spielt, Aufnahme an): `grep VmRSS /proc/$(cat /tmp/shareos-camera/pid)/status` und `top -b -n 3 -d 5 | grep [m]ediamtx` (CPU). Beide Werte notieren, dann auch mit geschlossenem VLC-Fenster.
+7. **go2rtc messen:** `echo '{"backend":"go2rtc"}' | shareos-camera set` → `"backend": "go2rtc"`, `"record_supported": false`. Gleiche VLC-Adresse (`rtsp://<Box>:8554/front-door`, `viewer`): Das Bild läuft. `curl -sk -u viewer:<Passwort> -X DELETE 'https://<Box>:1985/api/streams?src=front-door'` → `404` (die Stream-API von go2rtc ist zu); das Bild läuft weiter. VmRSS und CPU wie in Schritt 6 notieren.
+8. Größenlimit: `echo '{"backend":"auto","keep_gb":1}' | shareos-camera set`; `grep shareos-camera /etc/crontabs/root` zeigt den Auftrag alle 10 Minuten. `shareos-camera prune` → `"removed"`, und der Ordner bleibt unter 1 GB.
+9. Box neu starten: Der Kameradienst läuft wieder (`shareos-camera status`: `"running": true`). Ausschalten: `echo '{"enabled":false}' | shareos-camera set` → gestoppt, auch nach einem Neustart.
+
+## 14zz3. Kernel 6.18.66, buildroot 2026.08.2, Uploads (0.3.0-beta.20)
+
+1. Über SSH: `uname -r` → `6.18.66`; `curl --version | head -1` → `curl 8.23.0`; `rsync --version | head -1` → `3.5.2`.
+2. SMB von Windows und macOS (auch eine Freigabe mit *read only* und der persönliche Ordner), NFS und die Weboberfläche funktionieren wie bisher; Tailscale und OpenVPN (falls installiert) verbinden sich.
+3. *Files*: Eine Datei in eine Freigabe und in den persönlichen Ordner hochladen: Sie kommt vollständig an; über SSH zeigt `ls -l` in der Freigabe `-rw-rw-r--` und im persönlichen Ordner `-rw-------` (wie bisher). Einen großen Upload abbrechen: Im Ordner bleibt keine Datei `.shareos-part.*` zurück.
+4. Eine Textdatei mit einer App öffnen (z. B. Webpad), ändern, zweimal speichern: Der Inhalt ist gespeichert, Besitzer und Rechte der Datei bleiben (`ls -l` vorher und nachher).
+5. Eine Firmware-Datei (*System → Firmware → FILE*) und ein App-Paket (*Apps → Store* → *INSTALL PACKAGE*) hochladen: Beides wird wie bisher angenommen.
+
+## 14zz2. Signierter App-Katalog auf der Box (0.3.0-beta.19)
+
+In 0.3.0-beta.16 bis beta.18 fehlte der Schlüssel `/etc/shareos/catalog.pub` in der Firmware: Jede App im Store und jede daraus installierte App trug den Hinweis *not signed by the ShareOS project*.
+
+1. Über SSH: `ls -l /etc/shareos/*.pub` zeigt drei Schlüssel – `catalog.pub`, `release.pub` und `release-reserve.pub`. `shareos-apps catalog >/dev/null; echo $?` gibt `0` aus.
+2. *Apps → Store* → aktualisieren: Keine App des offiziellen Katalogs trägt *not signed by the ShareOS project*; das Installieren fragt nicht zusätzlich nach.
+3. *Apps → Installed*: Apps, die mit beta.16 bis beta.18 installiert oder aktualisiert wurden, zeigen nach dem Aktualisieren wieder *from the store* (Tabellenansicht: kein Hinweis). Nur eine App aus einem selbst hochgeladenen Paket bleibt *uploaded – not checked*, eine aus einer selbst hinzugefügten Quelle bleibt *not signed by the ShareOS project*.
+4. Eine App aus dem Store installieren, dann `uci get apps.app_<id>.sha256` (ein `-` in der ID wird zu `_`): 64 Hex-Zeichen, dieselben wie `sha256` dieser Version im Katalog; `uci get apps.app_<id>.verified` gibt `1` aus.
+5. Plattenwechsel: Mit einer offenen Cloud-Anmeldung, die noch auf ihren Code wartet (*Add account*, Code noch nicht eingegeben), wird *Switch now* deswegen nicht mehr abgelehnt; ein laufender Cloud-Job hält es weiterhin auf.
+
+## 14zz1. Layout (0.3.0-beta.18)
+
+1. *System → Firmware* auf einem breiten Bildschirm: Die linke Spalte (Versionen, *Changes in …*) endet auf derselben Höhe wie die rechte; die Release-Notizen füllen den Platz und scrollen, wenn sie länger sind. Auf einem schmalen Bildschirm (Spalten untereinander) sind die Notizen wie bisher 220 px hoch.
+2. *Apps → Installed* in der Tabellenansicht: *Open ↗*, *User* und *Remove* stehen auf einer Linie; ebenso *Download* und *Notes ↗* unter *System → Firmware*.
+
+## 14zz. Geräteinfo, Devtest-Images (0.3.0-beta.17)
+
+1. Auf einer beliebigen Box als Admin angemeldet: `http://<box>/deviceinfo` öffnen. Die Seite *DEVICE INFO* öffnet sich (klassische Ansicht: unter *System*, ohne Reiter; Desktop-Ansicht: im Fenster *Settings*). Sie zeigt Modell, `/proc/mtd`, CPU, LEDs, hwmon-Sensoren, Eingabegeräte, die U-Boot-Umgebung und das Kernel-Protokoll. MAC-Adressen lauten `xx:xx:xx:xx:..:..`, Seriennummern `(masked)`.
+2. *Show MAC addresses and serial numbers* anhaken: Der Bericht wird neu gelesen, vollständig, oben steht „NOT MASKED“. *Download* speichert `shareos-deviceinfo-<modell>-<datum>-full.txt`, *Copy* legt ihn in die Zwischenablage (nur über HTTPS oder auf localhost – sonst sagt die Seite, man soll *Download* nehmen).
+3. Über SSH: `shareos-deviceinfo | head -40` und `shareos-deviceinfo --full | grep ethaddr`. Es wird nichts geschrieben: `md5sum /dev/mtd*` vorher und nachher gleich.
+4. Rettungssystem (TFTP-Start mit `shareos.rescue`): Die Startmeldung nennt `shareos-deviceinfo`; `shareos-deviceinfo > /tmp/info.txt` geht dort auch, `scp root@<box>:/tmp/info.txt .` holt ihn ab.
+5. Devtest-Image (nur mit einem Modell im Status `devtest`, z. B. einem Pull Request für ein neues Modell): nach dem Flashen geht `root` / `shareos` im Browser und über SSH ohne Tastendruck; die Übersicht zeigt den gelben Hinweis *Test image for a new model* mit dem Link, *Messages* dasselbe innerhalb von 10 Minuten.
+
+## 14zy. Plattenwechsel (0.3.0-beta.16, auf der Box ab 0.3.0-beta.18)
+
+In 0.3.0-beta.16 und beta.17 fehlte das Programm `shareos-migrate` in der Firmware: Die Seite zeigte „shareos-migrate: not found“ und lud endlos. Ab beta.18 zuerst über SSH prüfen: `shareos-migrate state` gibt `{"state":"none"}` aus (oder den Stand eines laufenden Wechsels).
+
+Braucht eine zweite Platte (Schacht oder USB-Gehäuse), die gelöscht werden darf. **Nicht auf einer Box mit Daten, die du ohne Sicherung nicht verlieren darfst.**
+
+1. *Storage → Drives*: Die zweite Platte als einzelnes Laufwerk mit ext4 einrichten (z. B. `neu`). *Storage → DISK CHANGE*: altes Laufwerk = das mit deinen Daten, neues Laufwerk = `neu`, *Check*: Freigaben, persönliche Ordner, App-Bereich und die Datenmenge werden aufgelistet. Zweimal dasselbe Laufwerk oder ein Laufwerk mit Daten zeigt den Grund, *Start copying* bleibt aus.
+2. *Start copying*: Der Balken läuft; die Freigaben bleiben benutzbar. Zwischendurch *Cancel*, dann *Go on copying*: Es geht weiter und kopiert nur den Rest.
+3. Wenn alles kopiert ist: In *Files* eine Kopie starten, die etwas dauert, und währenddessen *Switch now* drücken – das wird abgelehnt („… is still running – wait until it is done“). Wenn die Kopie fertig ist: Eine Datei auf einer Freigabe ändern, dann *Switch now*. Die Freigaben sind kurz weg und kommen wieder; danach zeigt *Shares* bei jeder Freigabe das neue Laufwerk, *Users* das neue Laufwerk der persönlichen Ordner, *Storage* den App-Bereich auf `neu`, *Snapshots* das neue Laufwerk bei Aufträgen, die die persönlichen Ordner oder das ganze Laufwerk sichern. Die geänderte Datei ist da, Apps starten, Transmission und der Medienserver laufen.
+4. Transmission (falls genutzt): Der Download-Ordner (*Settings* in der App) und die Ordner der vorhandenen Torrents liegen auf `neu`; ein neuer Download landet auf `neu`. Syncthing (falls genutzt): Die Ordner zeigen auf `neu` (`grep path= /mnt/neu/home/<konto>/.config/syncthing/config.xml`).
+5. Über SMB: Eine Freigabe und einen persönlichen Ordner öffnen, ein paar Dateien und ihre Rechte vergleichen (ein Benutzer mit Nur-Lesen darf weiter nicht schreiben). Das alte Laufwerk ist unverändert; *Close* beendet den Assistenten.
+6. Optional: Herunterfahren, die neue Platte in Schacht 1 (die alte heraus), starten: Alles kommt von der neuen Platte.
+
+## 14zx. Angemeldeter Name, hochgeladene Apps (0.3.0-beta.15, #191)
+
+1. Als Administrator anmelden: Links neben der Uhr zeigt ein Feld mit Personensymbol den Kontonamen; der Tooltip sagt „Angemeldet“. Fenster schmal ziehen: Das Feld rutscht mit der Uhr nach links.
+2. Eine App aus einer `.sapp`-Datei installieren (*APPS → Store → INSTALL PACKAGE*): Die Liste markiert sie als „hochgeladen“, ihre Kachel zeigt „hochgeladen – nicht geprüft“. Eine App aus dem Store hat in der Liste keine Markierung; ihre Kachel zeigt „aus dem Store“.
+3. In einer App, die einen Knopf mit `hidden` versteckt (Transmission 1.4.1, *Remote access* ohne Passwort – ab 1.4.2 versteckt die App ihn selbst): Der Knopf ist nicht zu sehen.
+
+## 14zw. Persönlicher Ordner über SMB (0.3.0-beta.14, #183)
+
+Braucht ein Konto mit persönlichem Ordner (hier `jan` auf dem Laufwerk `daten`; die Box ist `shareos`, 10.242.1.20) und einen Windows- oder Linux-Rechner. Vor dieser Version antwortete `\\shareos\jan` mit „Der Netzwerkname wurde nicht gefunden“.
+
+1. Auf der Box: `grep -A9 '^\[jan\]' /etc/ksmbd/ksmbd.conf` – ein Abschnitt `[jan]` mit `path = /mnt/daten/home/jan`, `valid users = jan`, `browseable = no`. `grep -c homes /etc/ksmbd/ksmbd.conf` ergibt 0.
+2. Windows, an der Box als jan angemeldet: `dir \\shareos\jan` (oder die Adresse im Explorer) zeigt den persönlichen Ordner. Linux: `smbclient //10.242.1.20/jan -U jan -c 'ls'`.
+3. Dort eine Datei anlegen. Auf der Box: `ls -l /mnt/daten/home/jan` – sie gehört `jan`, Rechte `-rw-------`.
+4. Als anderes Konto: `smbclient //10.242.1.20/jan -U anna -c 'ls'` – Zugriff verweigert. `smbclient -L 10.242.1.20 -U jan` listet `jan` nicht auf (persönliche Ordner stehen nicht in der Freigabeliste).
+5. *Shares → New share* mit dem Namen `jan`: abgelehnt, „this is the name of an account with a personal folder“. Eine Freigabe mit dem Ordner `home`: abgelehnt; mit `home/jan`: angenommen (das ist der persönliche Ordner als normale Freigabe).
+6. Ein Konto löschen (sein Ordner bleibt) und ein anderes anlegen: `id -u <neu>` ist höher als jede Nummer davor – der alte Ordner gehört nicht dem neuen Konto. Ein Konto mit dem Namen des gelöschten und persönlichem Ordner auf demselben Laufwerk wird abgelehnt, bis der alte Ordner verschoben oder entfernt ist.
+
+## 14zv. NFS-Freigabe auf einen persönlichen Ordner (0.3.0-beta.14, #178)
+
+*Offer NFS shares* in *Shares* muss eingeschaltet sein. Braucht einen Linux-Rechner im Netz als NFS-Client und ein Konto mit persönlichem Ordner (hier `jan` auf dem Laufwerk `daten`; die Box ist 10.242.1.20).
+
+1. *Shares → New share*: Name `janhome`, Laufwerk `daten`, Ordner `home/jan`, *Share via NFS* und *NFS clients may write*, unter *NFS CLIENTS* die Adresse oder das Netz des Clients, *Save*.
+2. Auf der Box: `cat /etc/exports` – die Zeile von `/mnt/daten/home/jan` enthält `anonuid=<uid von jan>` (`id -u jan`), jede andere Freigabe `anonuid=65534`. `ls -ld /mnt/daten/home/jan` zeigt weiter `drwx------ jan users`.
+3. Auf dem Client: `sudo mount 10.242.1.20:/mnt/daten/home/jan /mnt/test && ls /mnt/test && touch /mnt/test/von-nfs` – Lesen und Schreiben gehen.
+4. Auf der Box: `ls -l /mnt/daten/home/jan/von-nfs` – die Datei gehört `jan:users`; jan sieht sie über SMB und unter *My ShareOS*.
+5. Die Freigabe wieder löschen (der Ordner bleibt): die Zeile ist aus `/etc/exports` verschwunden.
+
+## 14zu. Fortschritt beim Kopieren in Apps (0.3.0-beta.14)
+
+Braucht ShareExplorer oder ShareFinder ab 1.1.0 (APPS → Store) und eine große Datei (einige GB) auf der Box.
+
+1. ShareExplorer öffnen, die große Datei kopieren (Strg+C) und in einen anderen Ordner einfügen (Strg+V). Nach etwa 3 Sekunden erscheint unten rechts ein Fenster: „1 Element wird kopiert“, Balken, „… % · … von …“, nach einigen Sekunden Geschwindigkeit und Restzeit.
+2. Währenddessen per SSH: `ls /tmp/shareos-filejobs/*/` zeigt `total`, `done`, `pid`; `cat /tmp/shareos-filejobs/*/total /tmp/shareos-filejobs/*/done` (KB) passt zur Anzeige. `top` zeigt `cp` und ab und zu `du` – die Oberfläche bleibt bedienbar.
+3. Warten bis zum Ende: Das Fenster verschwindet, „Eingefügt.“, die Datei ist da und gleich groß (`ls -l`). `/tmp/shareos-filejobs` ist leer.
+4. Noch einmal kopieren und im Fenster **Abbrechen**: „Abgebrochen. Was schon kopiert war, bleibt.“ – `ps | grep -E 'cp |du '` zeigt nichts mehr davon; im Zielordner liegt eine unvollständige Datei, die man löschen kann.
+5. Verschieben in einen Ordner **desselben** Laufwerks: sofort fertig, kein Fenster. Verschieben auf ein **anderes** Laufwerk (z. B. USB): Fenster wie beim Kopieren, „wird verschoben“.
+6. Dasselbe einmal in ShareFinder.
+7. **Hochladen:** eine Datei von mehr als 64 MB (am besten einige GB) vom Computer in ShareExplorer ziehen. Das Fenster zeigt „1 Element wird hochgeladen“ mit Menge, Geschwindigkeit und Restzeit; am Ende „Hochgeladen.“, die Datei ist da und gleich groß. Noch einmal und **Abbrechen**: im Ordner bleibt nichts zurück (`ls -la` zeigt keine `.….part`).
+8. **Baum:** in ShareExplorer einen Ordner anlegen (Strg+Umschalt+N) – er steht sofort links im Baum; umbenennen und löschen ebenso.
+
+## 14zt. Weckalarm der MCU (0.3.0-beta.13)
+
+Nur DNS-320L, DNS-320 rev B, DNS-327L (Boxen mit MCU-Uhr). Geht das Einschalten schief, bleibt die Box aus und wird mit der Netztaste gestartet – Daten sind nicht in Gefahr.
+
+1. Per SSH: `shareos-power status` – unter `alarm` steht der Weckalarm oder „Wakeup alarm disabled“.
+2. Dreimal `dns320l-daemon -x ReadAlarm`: jedes Mal dieselbe Zeile. Das Lesen ändert nichts mehr an der MCU.
+3. System → Power & reset → *Schedule*: einschalten, für heute Ausschalten in 5 Minuten und Einschalten 10 Minuten danach eintragen, *Save*.
+4. `dns320l-daemon -x ReadAlarm` zeigt „Wakeup alarm set to: <heute> <Einschaltzeit>“ – ohne „(elapsed)“.
+5. Die Box fährt zur Ausschaltzeit herunter und geht zur Einschaltzeit von selbst an. Danach: `grep shareos-power /var/log/messages` zeigt „scheduled switch-off, back on …“.
+6. Zeitplan wieder ausschalten (oder die eigenen Zeiten eintragen), *Save*: `dns320l-daemon -x ReadAlarm` zeigt „Wakeup alarm disabled“ bzw. das nächste Einschalten.
+
+## 14zs. Korrekturen aus dem Code-Review (0.3.0-beta.9)
+
+Nichts Neues zu bedienen; die Schritte prüfen, ob die Korrekturen auf einer echten Box wirken. Alle Befehle als root über SSH.
+
+**Browser-Cache**
+
+1. Das Update wie gewohnt über *System → Firmware* einspielen, die Seite dabei zusätzlich in einem zweiten Browser-Tab offen lassen.
+2. Nach dem Neustart zeigt die Seite die neue Version, ohne dass der Browser-Cache geleert wird; der zweite Tab lädt sich einmal selbst neu („ShareOS wurde aktualisiert – die neue Oberfläche wird geladen …“).
+3. `curl -sk https://<Box>/version.txt` zeigt die installierte Version.
+
+**Anzeigen**
+
+4. *Übersicht*: Eine Platte im Standby hat einen abgeblendeten Punkt und SCHLÄFT (Standby-Zeit abwarten oder `hdparm -y /dev/sda`).
+5. *Dienste*: einen Dienst stoppen und starten – die Liste folgt innerhalb von Sekunden. `killall ksmbd.mountd`: Die Seite zeigt den Dienst nach ihrer nächsten Auffrischung (höchstens 30 s) als gestoppt, ohne neu zu laden.
+6. Netzwerkkabel 30 s ziehen: Im Kopf steht OFFLINE, mit Kabel wieder ONLINE.
+7. *System → Firmware*: den *Update-Kanal* auf beta und zurück stellen; `uci get shareos.update.channel` folgt jedes Mal.
+
+**Temperatur und Überwachung** (dauert etwa 15 Minuten; der Lüfter behält seine Drehzahl, solange der Daemon gestoppt ist)
+
+8. `killall dns320l-daemon`. Nach etwa 90 s zeigt die Übersicht „–“ bei der Temperatur, und die Hardware-Seite meldet die Gerätesteuerung nicht mehr als aktiv.
+9. `shareos-notify check`: *System → Meldungen* zeigt *Temperatur der Box nicht lesbar*.
+10. `/etc/init.d/S05board restart`: Temperatur und Lüfter sind wieder da; nach dem nächsten `shareos-notify check` ist die Meldung weg.
+11. `killall rpcd`: Die Oberfläche ist nach wenigen Sekunden wieder da (neu anmelden); `grep shareos-supervise /var/log/messages` zeigt den Neustart.
+
+**SMART**
+
+12. `rm -f /tmp/shareos-storage/smart-*.json; shareos-notify check`: Die Dateien sind wieder da (die Prüfung liest SMART selbst, wenn die Werte älter als 6 Stunden sind). Eine Platte im Standby wird dafür nicht geweckt.
+
+**Geheimnisse**
+
+13. *Freigaben → Benutzer*: einem Benutzer ein neues Passwort geben und sich damit vom PC an einer Freigabe anmelden (das SMB-Passwort geht jetzt über die Standardeingabe an `ksmbd.adduser`).
+14. *Cloud*: eine WebDAV- oder SFTP-Verbindung mit Passwort anlegen und einen Job damit laufen lassen. `grep -A6 '^\[<Name>\]' /etc/shareos/cloud/rclone.conf` zeigt `pass = ` mit einem verschleierten Wert.
+15. *System → Benachrichtigungen*: *Testnachricht* kommt an (E-Mail und Push).
+16. Falls genutzt: dynamisches DNS *Jetzt aktualisieren*, die Seite des DNS-Filters, autobrr, Syncthing und Tailscale (*Verbinden* mit Auth-Key) arbeiten wie vorher.
+17. Während der Schritte 13–16: `while :; do ps w | grep -E 'curl|mkpasswd|ksmbd.adduser|rclone' | grep -v grep; sleep 0.2; done` in einem zweiten SSH-Fenster zeigt kein Passwort, kein Token und keinen Schlüssel.
+
+**Dateien**
+
+18. *Dateien*: einen Ordner mit mehreren GB kopieren – die Oberfläche bleibt währenddessen bedienbar, und der Ordner ist danach vollständig.
+
+**Ausschalten während eines Updates**
+
+19. Ein Update starten und in einem zweiten Tab *Neustart* drücken, während Kernel oder System geschrieben werden: wird abgelehnt mit „Jetzt nicht: Das Update wird gerade installiert. Bitte warten, bis es fertig ist.“, und die Seite bleibt, wie sie ist (kein „Neustart“-Bildschirm). Ist das Update geschrieben, fordert die Firmware-Seite zum Neustart auf. (Auch die Netztaste wird in dieser Phase ignoriert – das nicht durch Gedrückthalten ausprobieren.)
+
+**Rettungsmodus** (nicht absichtlich herbeiführen; nur falls die Box je dort landet – langsam blinkende orange USB-LED)
+
+20. `ssh root@<IP>` wird abgelehnt. USB-Taste (oder Reset-Taste) drücken: Die LED blinkt schnell, `ssh root@<IP>` (Passwort `shareos`) geht 30 Minuten lang.
+
+## 14zr. DNS-Filter: aus- und wieder einschalten (0.3.0-beta.7)
+
+Braucht den DNS-Filter eingeschaltet mit der Standardliste. Am besten verteilt der Router die Box als DNS-Server.
+
+1. *Dienste*: Der DNS-Filter steht auf „läuft“ (grün).
+2. `cat /etc/resolv.conf`: Ist die eigene Adresse der Box der einzige DNS-Server aus dem Netz, folgt der Router als zweite `nameserver`-Zeile.
+3. Reiter DNS-FILTER: Haken bei *DNS-Filter einschalten* weg, *Speichern* → „aus“; *Dienste* zeigt ihn als gestoppt. Auf der Box antwortet `nslookup github.com` trotzdem (über den Router).
+4. Haken wieder setzen, *Speichern* → etwa eine Minute „startet …“, dann „läuft“ mit der Regelzahl der Liste (nicht 0). Sobald „läuft“ dasteht, antwortet `nslookup doubleclick.net 127.0.0.1` mit `0.0.0.0`.
+5. Zwei Minuten warten: weiter „läuft“; `uci get dnsfilter.main.enabled` = `1`; *Dienste* zeigt ihn als laufend.
+6. Der Status zeigt *Lokale Namen* (die Namen der Box); `nslookup <Boxname>.<lokale Domain> 127.0.0.1` liefert die Adresse der Box, und ein anderes Gerät der lokalen Domain wird über den Router aufgelöst.
+7. Box neu starten: Der Filter ist nach dem Booten wie vorher wieder an.
+
+## 14zq. Fernzugriff für Transmission-Programme (0.3.0-beta.6)
+
+Braucht die System-App `transmission-daemon`, die Transmission-App ab 1.4.0 (ShareOS-Apps) und einen Benutzer mit *Dateien*, z. B. `anna`. Auf einem PC oder Handy im Heimnetz: Transmission Remote GUI, Transmissionic oder Tremotesf.
+
+1. *Dienste → Torrents*: „Ausgeschaltet“. *Fernzugriff für Torrent-Programme einschalten* ankreuzen, Ports 9091/9092, *Speichern* → Kennzeichen „läuft“, Adresse `http://<box>:9091/transmission/rpc` (und `https://<box>:9092/…`, wenn HTTPS an ist). Im Terminal: `netstat -ltn | grep 909` zeigt beide Ports.
+2. Als `anna` anmelden, Transmission-App → *Einstellungen* → Reiter *Fernzugriff*: *Fernsteuer-Programme für mein Konto erlauben* ankreuzen → ein Passwort wie `k7wm-…` erscheint einmal (*Kopieren*). Der Reiter zeigt Host, Port, RPC-Pfad `/transmission/rpc` und den Benutzernamen.
+3. Im Fernsteuer-Programm: Host = die Box, Port 9091, Pfad `/transmission/rpc`, Benutzer `anna`, das Passwort. Es zeigt annas Torrents; Download-Ordner erscheinen als `/home/Downloads` (`/<Wurzel>/<Pfad>`). Magnet-Link hinzufügen, anhalten, Ordner auf `/home/<Ordner>` ändern: klappt. Ein Ordner außerhalb von annas Ordnern (`/etc`, der eines anderen Benutzers) wird mit einer Meldung abgelehnt.
+4. Mit dem Box-Passwort oder einem falschen Passwort: „401“ / Anmeldung schlägt fehl. Fünf falsche Passwörter hintereinander: Das Programm bekommt 10 Minuten lang „too many wrong passwords“ (`ls /tmp/shareos-tremote/`).
+5. `curl -u anna:<Passwort> -H 'Origin: http://x' -d '{"method":"session-get"}' http://<box>:9091/transmission/rpc` → 403 (kein Zugriff aus dem Browser); `http://<box>:9091/` im Browser → 404, eine Weboberfläche gibt es nicht.
+6. Von außerhalb des Heimnetzes (z. B. zum Test eine Portweiterleitung auf 9091, Handy im Mobilfunk): abgelehnt (403 „only from the home network“). Über Tailscale oder das VPN der Box klappt es.
+7. App → *Neues Passwort*: Das Programm verliert den Zugriff, bis das neue eingetragen ist. Admin → *Dienste → Torrents* → *Passwort entziehen* bei anna: ebenso. App: Haken weg → `/etc/shareos/tremote/anna` ist weg.
+8. Fernzugriff unter *Dienste → Torrents* ausschalten: Ports 9091/9092 sind zu; nach einem Neustart bleibt er aus (bzw. an, wenn er an war).
+
+## 14zp. Tresor-Freigaben (0.3.0-beta.5)
+
+Braucht ein Laufwerk mit ext4 (oder Btrfs) und zwei Benutzer mit SMB-Zugang, z. B. `jan` (Admin) und `anna`.
+1. *Freigaben → Neue Freigabe* `tresor`, *jan* und *anna* „lesen & schreiben“, *Als Tresor …* anhaken, Standard-Dauer 15 Minuten, *Speichern*. *Gäste* und *NFS* sind ausgegraut. Die Karte zeigt *TRESOR* und *gesperrt*.
+2. Am PC: `\\<box>` listet `tresor` nicht, `\\<box>\tresor` wird abgewiesen. Im Terminal: `getfacl /mnt/<laufwerk>/tresor` zeigt kein `user:anna` / `user:jan`.
+3. Als `anna` anmelden → *Mein ShareOS*: Die Karte *tresor* hat *Entsperren*. Falsches Passwort: „wrong password“. Richtiges mit 5 Minuten: *offen bis HH:MM*, `\\<box>\tresor` geht für anna (eine Datei hineinkopieren). Von einem anderen PC als `jan` an der Freigabe anmelden: abgewiesen.
+4. Admin *Freigaben*: Die Karte zeigt *anna: offen bis …* und *Jetzt sperren*. Warten, bis die Zeit um ist (oder *Jetzt sperren*): Binnen einer Minute verschwindet die Freigabe; ein offenes Explorer-Fenster von anna bekommt „Zugriff verweigert“.
+5. `reboot`: Nach dem Start sind alle Tresore gesperrt.
+6. Freigabe bearbeiten, *Als Tresor* abwählen: wieder eine normale Freigabe für jan und anna.
+
 ## 14zo. Neuzeichnen behält Eingaben und Scroll-Position (0.3.0-beta.2)
 
 1. *System → Firmware*: *Datei* → eine `.sysupgrade.tar` wählen und sich im Dialog Zeit lassen (> 30 s): Die Datei steht beim ersten Mal da.
@@ -469,7 +794,7 @@ Braucht eine Box, die zurückgesetzt werden darf (Werkseinstellungen löschen di
 1. Eine Box im Betrieb updaten: Sie behält ihr Passwort, SSH geht wie vorher (Updates sperren nie).
 2. *System → Wartung → Werkseinstellungen* (oder Reset-Taste ≥ 15 s). Nach dem Neustart sagt die Anmeldeseite „Diese Box ist noch nicht eingerichtet …“; `ssh root@<box>` wird abgelehnt.
 3. Ein Passwort wählen, ohne die Taste zu drücken: „Passwort festlegen“ bleibt ausgegraut.
-4. Die USB-Taste vorne kurz drücken: Die Seite meldet „Taste erkannt …“. Passwort zweimal eingeben (mind. 8), *Passwort festlegen*: Man ist angemeldet, der Assistent hat keinen Passwort-Schritt. SSH geht mit dem neuen Passwort.
+4. Die USB-Taste vorne kurz drücken: Die Seite meldet „Taste erkannt …“. Genauso mit einem kurzen Druck auf die Reset-Taste (unter 5 s). Passwort zweimal eingeben (mind. 8), *Passwort festlegen*: Man ist angemeldet, der Assistent hat keinen Passwort-Schritt. SSH geht mit dem neuen Passwort.
 5. Nach der Taste mehr als 2 Minuten warten: Das Fenster ist wieder zu („press the USB button first“).
 6. Reset-Taste 5–10 s (Zugang zurücksetzen): Nach dem Neustart will die Box wieder übernommen werden; Daten, Benutzer und Freigaben bleiben.
 7. ShareOS Desktop 0.2.3, *Box einrichten* an so einer Box: Sie fragt nach USB-Taste und Passwort und macht dann mit der Einrichtung weiter.
@@ -504,7 +829,7 @@ Braucht eine Box, die zurückgesetzt werden darf (Werkseinstellungen löschen di
 3. *Wiederherstellen*: Datei wählen, Passwort, *Prüfen*. Die Vorschau zeigt Benutzer, Gruppen, Freigaben, Dienste, Apps, Zertifikat und eigene CA. *Wiederherstellen* → *Wiederherstellen und neu starten*.
 4. Nach dem Neustart mit dem root-Passwort **aus der Sicherung** anmelden: die Seite **Recovery-Modus** erscheint. Alles ist angehakt; Netzwerk und Gerätename stimmen schon.
 5. Z. B. eine App abwählen, *Übernehmen und neu starten*. Danach sind Benutzer und Freigaben wieder da (Freigaben → Benutzer; vom PC aus mit dem alten Passwort per SMB anmelden).
-6. Apps → *Installiert*: die gewählten Apps werden nach dem Start installiert (Internet nötig; `logread | grep shareos-restore-apps`). Ohne Internet erscheint oben *Apps aus der Sicherung* mit *Apps aus Sicherung installieren*.
+6. Apps → *Installiert*: die gewählten Apps werden nach dem Start installiert (Internet nötig; `grep shareos-restore-apps /var/log/messages`). Ohne Internet erscheint oben *Apps aus der Sicherung* mit *Apps aus Sicherung installieren*.
 7. Mit eigener CA: unter Zertifikate stehen die für andere Geräte ausgestellten Zertifikate wieder in der Liste, ein PC mit installierter CA vertraut der Box weiter. Wenn *HTTPS-Zertifikat wiederverwenden* gewählt war, ist der Fingerabdruck derselbe wie vorher.
 8. Noch einmal wiederherstellen und im Recovery-Modus *Nichts weiter übernehmen*: die Box bleibt so, nur Passwort, Netzwerk, Name, Zeitzone und Laufwerke kamen aus der Sicherung.
 
@@ -523,7 +848,7 @@ Braucht eine Box, die zurückgesetzt werden darf (Werkseinstellungen löschen di
 
 ## 14zg. iPhone/iPad: SMB-Freigaben beschreibbar (0.2.0-beta.19)
 
-1. `grep -c 'vfs objects = streams_xattr' /etc/ksmbd/ksmbd.conf` zählt jede Freigabe auf ext4/Btrfs (und `[homes]`); Freigaben auf FAT/exFAT/NTFS haben es nicht.
+1. `grep -c 'vfs objects = streams_xattr' /etc/ksmbd/ksmbd.conf` zählt jede Freigabe auf ext4/Btrfs (und den Abschnitt jedes persönlichen Ordners); Freigaben auf FAT/exFAT/NTFS haben es nicht.
 2. iPhone/iPad, App *Dateien* → *Mit Server verbinden* → `smb://<box>`, als Benutzer mit Schreibrecht: Ordner anlegen, Datei hochladen, umbenennen, löschen – alles geht (vorher nur lesen).
 3. Windows und macOS schreiben wie bisher.
 
@@ -665,9 +990,43 @@ Braucht ein Apps-Laufwerk, die System-Apps `autobrr` und `transmission-daemon` u
 6. System-App *tailscaled* entfernen und wieder installieren: Der Dienst hält an bzw. läuft gleich nach der Installation.
 7. Eine eigene System-App mit `"service": { "control": "gibtsnicht" }` hochladen: abgelehnt mit „this ShareOS has no service controller“.
 
+## 14ze. DNS-1200-05 (0.3.0-beta.20)
+
+Vor dem ersten Update aus ShareOS liegt D-Links Firmware noch in der zweiten
+Bank; **das erste Update schreibt diese Bank, D-Link ist danach weg.** Den
+Weg zurück also zuerst testen.
+
+1. D-Links Weboberfläche: *System Management → Firmware Upgrade* →
+   `ShareOS-<version>-DNS-1200-05-rev-Ax.bin` → *Apply*. Die Box startet
+   von selbst in ShareOS neu.
+2. `http://<Box-IP>/`, einen USB-Stick einstecken oder abziehen (ab 90
+   Sekunden nach dem Start): Die Seite lässt das root-Passwort wählen; dem
+   Assistenten folgen. `grep shareos-claim /var/log/messages` zeigt das
+   USB-Gerät.
+3. Nach einer Minute: `shareos-bank status` zeigt die laufende Bank
+   bestätigt (Zustand `1` für sie, `0` für die andere).
+4. Eine Einstellung ändern (z. B. den Gerätenamen), neu starten: Die
+   Einstellung ist noch da (`mount | grep overlay` zeigt `jffs2` auf
+   `mtd:cfg2`). SSH geht vor und nach dem Neustart, mit demselben
+   Host-Schlüssel (`/etc/dropbear` ist ein Verzeichnis).
+5. Werksreset in der Weboberfläche, dann mit der Reset-Taste beanspruchen
+   (halten, bis das Display „Reboot System“ zeigt): Die Seite lässt sofort
+   das Passwort wählen; der nächste `reboot` läuft über den Mikrocontroller
+   (aus, etwa 30 Sekunden später wieder an), und das Display zeigt wieder den
+   Namen.
+6. Die Ein/Aus-Taste halten, bis das Display „Shutdown System“ zeigt: Die
+   Box fährt herunter und schaltet sich etwa 30 Sekunden später aus.
+7. Weg zurück (nur vor dem ersten Update): `shareos-bank switch`, neu
+   starten – D-Link startet und bestätigt seine Bank.
+8. Update: ShareOS wieder wie in Schritt 1 installieren, dann auf der
+   Firmware-Seite eine neuere `.sysupgrade.tar` installieren (von GitHub oder
+   als Datei). Die Box startet in die andere Bank neu; die Firmware-Seite
+   zeigt das Ergebnis, die Einstellungen bleiben. `shareos-bank status` zeigt
+   zwei ShareOS-Bänke.
+
 ## 15. Tasten
 
-- **Reset-Taste** (Loch hinten), gedrückt halten und loslassen:
+- **Reset-Taste** (Loch hinten oder unten, je nach Modell), gedrückt halten und loslassen:
   - kürzer als 5 s: nichts;
   - **5–10 s** (orange USB-LED blinkt langsam): **Zugangs-Reset** – Netzwerk zurück auf DHCP (Ersatzadresse `192.168.0.32`), root-Passwort `shareos`, Weboberfläche wieder über http mit neuem selbstsigniertem Zertifikat; Benutzer, Freigaben, Apps und Daten bleiben; die Box startet neu;
   - 10–15 s (LED aus): abgebrochen;

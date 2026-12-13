@@ -1,0 +1,10 @@
+config BR2_PACKAGE_SHAREOS_GO2RTC
+	bool "shareos-go2rtc"
+	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_HOST_GO
+	help
+	  go2rtc for the system app "go2rtc": relays IP cameras (RTSP)
+	  to browsers (WebRTC, MSE, HLS) and players without
+	  transcoding.
+
+	  https://github.com/AlexxIT/go2rtc

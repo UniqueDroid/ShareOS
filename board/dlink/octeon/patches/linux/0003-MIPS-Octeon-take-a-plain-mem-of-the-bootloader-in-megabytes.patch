@@ -1,0 +1,61 @@
+From: ShareOS <noreply@github.com>
+Subject: [PATCH] MIPS: Octeon: take a plain mem= of the bootloader in megabytes
+
+Cavium's bootloader passes the memory size in megabytes. The fixed boot
+command of the D-Link DNS-1200-05 ends in "mem=1024", and the kernels of
+the OCTEON SDK (D-Link's 2.6.32 among them) read the number that way.
+Mainline reads it with memparse(), which takes a number without a suffix
+as bytes: started by the box itself, the kernel would get 1024 bytes of
+memory.
+
+Take a plain number below 1 MiB from the bootloader's arguments as
+megabytes. Numbers with a suffix (mem=1024M) and numbers of 1 MiB and more
+keep their meaning, and so does mem= in the built-in command line.
+
+Only built into ShareOS's kernel for its OCTEON boxes
+(board/dlink/octeon, BR2_GLOBAL_PATCH_DIR of shareos_octeon_defconfig).
+--- a/arch/mips/cavium-octeon/setup.c
++++ b/arch/mips/cavium-octeon/setup.c
+@@ -29,6 +29,7 @@
+ #include <linux/of_fdt.h>
+ #include <linux/libfdt.h>
+ #include <linux/kexec.h>
++#include <linux/sizes.h>
+ 
+ #include <asm/processor.h>
+ #include <asm/reboot.h>
+@@ -653,6 +654,25 @@
+ 	write_c0_derraddr1(0);
+ }
+ 
++/*
++ * Cavium's bootloader passes the memory size in megabytes ("mem=1024" in
++ * the boot command of the D-Link DNS-1200-05), and the kernels of the
++ * OCTEON SDK read it that way. memparse() takes a number without a suffix
++ * as bytes, so the board would boot with 1024 bytes. A plain number below
++ * 1 MiB cannot be meant as bytes: take it as megabytes.
++ */
++static u64 __init octeon_parse_mem(const char *s, char **end)
++{
++	u64 size = memparse(s, end);
++	char *digits;
++
++	/* no K, M, G ... after the number: memparse() stopped where it ends */
++	simple_strtoull(s, &digits, 0);
++	if (digits == *end && size && size < SZ_1M)
++		size <<= 20;
++	return size;
++}
++
+ /**
+  * prom_init - Early entry point for arch setup
+  */
+@@ -871,7 +891,7 @@
+ 			cvmx_phys_to_ptr(octeon_boot_desc_ptr->argv[i]);
+ 		if ((strncmp(arg, "MEM=", 4) == 0) ||
+ 		    (strncmp(arg, "mem=", 4) == 0)) {
+-			max_memory = memparse(arg + 4, &p);
++			max_memory = octeon_parse_mem(arg + 4, &p);
+ 			if (max_memory == 0)
+ 				max_memory = 32ull << 30;
+ 			if (*p == '@')

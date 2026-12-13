@@ -11,17 +11,32 @@
 #                           kernel's gpio-fan (both hwmon)
 #   BOARD_CONTROL=mcu-temp  temperature asked from the MCU on ttyS1 (DNS-320
 #                           rev A protocol), fan through gpio-fan
+#   BOARD_CONTROL=mcu1200   DNS-1200-05: air temperature from the G751 on
+#                           I2C bus 1, fan through the microcontroller
+#                           (dns1200-mcu fan off|half|full); the CPU diode of
+#                           the W83L771 asks for half/full speed when it runs hot;
+#                           host name and addresses go to its display
 # The curve comes from UCI shareos.fan (presets or custom temperatures) and is
 # re-read every cycle, so changes apply within seconds.
+#
+# A reading older than MAX_AGE seconds is not used (the MCU or the sensor does
+# not answer any more): after MISS_MAX cycles without a fresh value the fan
+# goes to full speed until readings come back. The web interface and
+# shareos-notify use the same age limit (and count a value as no older than
+# the uptime: the first one of a start is stored before the clock is set).
 #
 
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
-R=${SHAREOS_ROOT:-}          # tests: fake root; SHAREOS_BOARD_ONCE=1: one cycle
+R=${SHAREOS_ROOT:-}          # tests: fake root; SHAREOS_BOARD_ONCE=n: n cycles, no pauses
 
+PRESETS=${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}; PRESETS=${PRESETS%/*}/fan-presets
 OFF=0; HALF=100; FULL=255
+MAX_AGE=90
+MISS_MAX=${SHAREOS_BOARD_MISS_MAX:-6}
 armed=0
 state=half
+misses=0
 
 # --- kernel sensors (hwmon) ---
 hwmon() {   # name of the hwmon device -> its folder
@@ -37,13 +52,126 @@ if [ "$BOARD_CONTROL" != mcu ]; then
 fi
 [ "$BOARD_CONTROL" = hwmon ] && TEMP_HW=$(hwmon lm75)
 
+# --- DNS-1200-05: its sensors are not in the device tree, so they are
+# announced to the kernel here; the fan belongs to the microcontroller
+# CPU diode (W83L771 remote, m°C): only an emergency floor – half speed from
+# 92 °C (until below 85 °C), full speed from 97 °C (back to half below 92 °C).
+# Idle with the fan stopped the diode settles at about 87–88 °C (measured
+# 11.12.2026 at 26 °C air: 40 minutes, still 87.0 °C at the end and flat); a
+# floor below that made the fan start every 7 minutes for a minute. D-Link's
+# firmware keeps the fan off there too (it regulates by the air only). From 70 °C the
+# W83L771 raises its alert (remote high limit 0x46), and then the
+# microcontroller runs the fan only in short bursts, whatever it is told
+CPU_HALF=92000 CPU_FULL=97000 CPU_OFF=85000 CPU_HYST=5000 cpu_level=off cpu_t=
+if [ "$BOARD_CONTROL" = mcu1200 ]; then
+	I2C=$R/sys/bus/i2c/devices
+	[ -e "$I2C/1-0049" ] || echo "g751 0x49" > "$I2C/i2c-1/new_device" 2>/dev/null
+	[ -e "$I2C/1-004c" ] || echo "w83l771 0x4c" > "$I2C/i2c-1/new_device" 2>/dev/null
+	state=                   # the microcontroller's setting is not known yet
+fi
+# the display of the DNS-1200-05 shows the host name and the address of each
+# LAN port; they are sent again when they change (DHCP, settings, cable)
+# (a microcontroller that does not answer costs 3 s per command: after a
+# failure the display waits 12 cycles, so the fan control keeps its pace)
+shown_name= shown_ip1= shown_ip2= shown_bays=----- display_wait=0 fan_failed=
+# the bays 1 (top) … 5 on the display: a disk whose path in /sys/block runs
+# through ataN is in bay N, for the four SATA ports of the two SiI3132
+# (ata1 = bay 1 measured on the box, ata2–ata4 in the order of the ports).
+# ata5 is the CompactFlash slot (pata_octeon_cf), not a bay; the fifth bay
+# hangs behind a port multiplier and is not known yet – it stays empty.
+# USB disks have no ata port.
+bays() {
+	for n in 1 2 3 4 5; do
+		[ "$n" -le 4 ] || { printf 0; continue; }
+		on=0
+		for d in "$R"/sys/block/sd*; do
+			case "$(readlink "$d" 2>/dev/null)" in */ata$n/*) on=1; break ;; esac
+		done
+		printf %s "$on"
+	done
+}
+display_sync() {
+	[ "$BOARD_CONTROL" = mcu1200 ] || return 0
+	if [ "$display_wait" -gt 0 ]; then display_wait=$((display_wait - 1)); return 0; fi
+	n=$(hostname 2>/dev/null)
+	if [ -n "$n" ] && [ "$n" != "$shown_name" ]; then
+		if dns1200-mcu name "$(printf '%.20s' "$n")" >/dev/null 2>&1; then shown_name=$n
+		else display_wait=12; return 0; fi
+	fi
+	for port in 1 2; do
+		a=$(ip -4 -o addr show dev "eth$((port - 1))" 2>/dev/null | awk '{split($4, a, "/"); print a[1]; exit}')
+		# without a cable the address stays on the port: show it as disconnected
+		[ "$(cat "$R/sys/class/net/eth$((port - 1))/carrier" 2>/dev/null)" = 1 ] || a=
+		[ -n "$a" ] || a=none
+		eval "old=\$shown_ip$port"
+		# shellcheck disable=SC2154 # set by the eval above
+		if [ "$a" != "$old" ]; then
+			if dns1200-mcu ip "$port" "$a" >/dev/null 2>&1; then eval "shown_ip$port=\$a"
+			else display_wait=12; return 0; fi
+		fi
+	done
+	b=$(bays)
+	for n in 1 2 3 4 5; do
+		on=$(echo "$b" | cut -c"$n") old=$(echo "$shown_bays" | cut -c"$n")
+		[ "$on" != "$old" ] || continue
+		if dns1200-mcu disk "$n" "$on" >/dev/null 2>&1; then
+			shown_bays=$(echo "$shown_bays" | sed "s/./$on/$n")
+		else display_wait=12; return 0; fi
+	done
+}
+
+# DNS-1200-05: the current setting is repeated every other cycle (10 s), as
+# D-Link's fancontrold does every 20 s – a lost frame or a microcontroller
+# that restarted gets it back without waiting for the next change
+refresh=0
+fan_refresh() {
+	[ "$BOARD_CONTROL" = mcu1200 ] && [ -n "$state" ] || return 0
+	refresh=$((refresh + 1))
+	[ "$refresh" -ge 2 ] || return 0
+	refresh=0
+	dns1200-mcu fan "$state" >/dev/null 2>&1 || true
+}
+
+# the lowest fan speed the CPU diode asks for (DNS-1200-05; off elsewhere)
+cpu_floor() {
+	[ "$BOARD_CONTROL" = mcu1200 ] || { cpu_level=off; return 0; }
+	[ -n "$CPU_HW" ] || CPU_HW=$(hwmon w83l771)
+	c=$(cat "$CPU_HW/temp2_input" 2>/dev/null)
+	case "$c" in ''|*[!0-9]*) return 0 ;; esac      # keep the last level
+	cpu_t=$c
+	if [ "$c" -ge "$CPU_FULL" ]; then cpu_level=full
+	elif [ "$cpu_level" = full ] && [ "$c" -ge $((CPU_FULL - CPU_HYST)) ]; then :
+	elif [ "$c" -ge "$CPU_HALF" ]; then cpu_level=half
+	elif [ "$cpu_level" != off ] && [ "$c" -ge "$CPU_OFF" ]; then cpu_level=half
+	else cpu_level=off
+	fi
+}
+
 # DNS-320 rev A: the MCU on ttyS1 answers "f0 f0 d0 x 02 <°C> … cs cs cs"
 mcu_temp() {
 	stty -F /dev/ttyS1 cs8 -cstopb -crtscts -ixon -ixoff -ignpar cread raw -echo 19200 2>/dev/null || return 1
-	printf '\360\360\020\004\002\000\000\000\000\000\000\000\000\366\366\366' > /dev/ttyS1
-	set -- $(timeout 2 dd if=/dev/ttyS1 bs=1 count=16 2>/dev/null | od -An -tu1)
+	# One open for asking and reading: the MCU answers within milliseconds,
+	# and bytes that arrive while nothing has /dev/ttyS1 open are lost (#163).
+	r=$({ printf '\360\360\020\004\002\000\000\000\000\000\000\000\000\366\366\366' >&3
+		timeout 2 dd bs=1 count=16 <&3 2>/dev/null; } 3<>/dev/ttyS1 | od -An -tu1)
+	# shellcheck disable=SC2086  # the bytes are the arguments
+	mcu_parse $r
+}
+
+# reply bytes (decimal) -> m°C: "f0 f0 d0 x 02 <°C> …", or, when the header
+# was lost, the three equal checksum bytes at the end (0xb6 + °C), as Alt-F's
+# dns320-temp.sh takes it. f6 f6 f6 is the end of the request itself and never
+# counts (it would read as 64 °C).
+mcu_parse() {
+	b="$*"
 	while [ $# -ge 6 ]; do
 		[ "$1" = 240 ] && [ "$2" = 240 ] && [ "$3" = 208 ] && [ "$6" -gt 0 ] && { echo $(($6 * 1000)); return 0; }
+		shift
+	done
+	# shellcheck disable=SC2086
+	set -- $b
+	while [ $# -ge 3 ]; do
+		[ "$1" -gt 182 ] && [ "$1" -le 255 ] && [ "$1" != 246 ] && [ "$1" = "$2" ] && [ "$1" = "$3" ] && { echo $((($1 - 182) * 1000)); return 0; }
 		shift
 	done
 	return 1
@@ -53,9 +181,22 @@ read_temp() {
 	case "$BOARD_CONTROL" in
 		hwmon)
 			[ -n "$TEMP_HW" ] && v=$(cat "$TEMP_HW/temp1_input" 2>/dev/null) && echo "$v" > $R/tmp/sys/temp1_input ;;
+		mcu1200)
+			# the sensor shows up a moment after it was announced
+			[ -n "$TEMP_HW" ] || TEMP_HW=$(hwmon g751)
+			[ -n "$TEMP_HW" ] && v=$(cat "$TEMP_HW/temp1_input" 2>/dev/null) && echo "$v" > $R/tmp/sys/temp1_input ;;
 		mcu-temp)
 			v=$(mcu_temp) && echo "$v" > $R/tmp/sys/temp1_input ;;
 	esac
+	# only a value written in the last MAX_AGE seconds counts. /tmp is new at
+	# every start, so a value is never older than the uptime: the daemon stores
+	# its first reading before the clock is set, and by its date that one is
+	# years old until the next reading replaces it.
+	m=$(stat -c %Y $R/tmp/sys/temp1_input 2>/dev/null) || return 1
+	age=$(($(date +%s) - m))
+	up=$(cut -d. -f1 $R/proc/uptime 2>/dev/null)
+	case "$up" in ''|*[!0-9]*) ;; *) [ "$age" -gt "$up" ] && age=$up ;; esac
+	[ "$age" -le $MAX_AGE ] || return 1
 	cat $R/tmp/sys/temp1_input 2>/dev/null
 }
 
@@ -65,30 +206,52 @@ read_button() {
 	gpioget --numeric -c "${BOARD_POWER_BUTTON%%:*}" "${BOARD_POWER_BUTTON#*:}" 2>/dev/null
 }
 
+# "off full half" (°C) of a preset; a line "<board id>:<name>" wins
+preset_curve() {
+	awk -v p="$1" -v b="$BOARD_ID:$1" '$2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ {
+		if ($1 == b) { c = $2 " " $3 " " $4; found = 1 }
+		else if ($1 == p && !found && c == "") c = $2 " " $3 " " $4
+	} END { if (c != "") print c }' "$PRESETS" 2>/dev/null
+}
+
 # sets OFF_T FULL_T HALF_T (millidegrees; OFF_T=0 means never stop)
 read_curve() {
 	p=$(uci -q get shareos.fan.preset || echo balanced)
-	case "$p" in
-		quiet)  OFF_T=40000; FULL_T=55000; HALF_T=50000 ;;
-		cool)   OFF_T=0;     FULL_T=45000; HALF_T=42000 ;;
-		custom)
-			o=$(uci -q get shareos.fan.off_temp || echo 0)
-			f=$(uci -q get shareos.fan.full_temp || echo 50)
-			h=$(uci -q get shareos.fan.half_temp || echo 45)
-			OFF_T=$((o * 1000)); FULL_T=$((f * 1000)); HALF_T=$((h * 1000))
-			[ $HALF_T -lt $FULL_T ] || HALF_T=$((FULL_T - 3000))
-			;;
-		*)      OFF_T=0;     FULL_T=50000; HALF_T=45000 ;;
-	esac
+	if [ "$p" = custom ]; then
+		o=$(uci -q get shareos.fan.off_temp || echo 0)
+		f=$(uci -q get shareos.fan.full_temp || echo 50)
+		h=$(uci -q get shareos.fan.half_temp || echo 45)
+	else
+		# the presets are defined in one file (the web interface reads it too);
+		# an unknown name or a missing file: the fan never stops
+		c=$(preset_curve "$p"); [ -n "$c" ] || c=$(preset_curve balanced); [ -n "$c" ] || c="0 50 45"
+		o=${c%% *}; h=${c##* }; f=${c#* }; f=${f% *}
+	fi
+	OFF_T=$((o * 1000)); FULL_T=$((f * 1000)); HALF_T=$((h * 1000))
+	[ $HALF_T -lt $FULL_T ] || HALF_T=$((FULL_T - 3000))
 }
 
 set_fan() {
 	[ "$state" = "$1" ] && return
 	case "$1" in off) v=$OFF ;; half) v=$HALF ;; full) v=$FULL ;; esac
+	# DNS-1200-05: only what the microcontroller acknowledged counts; a failed
+	# command is tried again next cycle
+	# (logged once per target, not every cycle)
+	if [ "$BOARD_CONTROL" = mcu1200 ] && ! dns1200-mcu fan "$1" >/dev/null 2>&1; then
+		[ "$fan_failed" = "$1" ] || logger -t shareos-board "microcontroller did not take fan $1"
+		fan_failed=$1
+		return
+	fi
+	fan_failed=
 	echo $v > $R/tmp/sys/pwm1
 	# gpio-fan: the kernel picks the nearest speed of the box's speed map
 	[ -n "$FAN_HW" ] && echo $v > "$FAN_HW/pwm1" 2>/dev/null
-	logger -t shareos-board "temperature ${t}m°C, fan $1"
+	# DNS-1200-05: with the CPU diode, and which of the two decided
+	if [ -n "$cpu_t" ]; then
+		logger -t shareos-board "temperature ${t:-unknown }m°C, CPU ${cpu_t}m°C, fan $1${why_cpu:+ (CPU)}"
+	else
+		logger -t shareos-board "temperature ${t:-unknown }m°C, fan $1"
+	fi
 	state=$1
 }
 
@@ -98,23 +261,50 @@ while true; do
 	read_curve
 	t=$(read_temp)
 	case "$t" in
-		''|*[!0-9]*) ;;
-		*)
-			if [ "$t" -ge "$FULL_T" ]; then
+		''|*[!0-9]*)
+			# no fresh reading: after a while cool as much as possible
+			t=
+			misses=$((misses + 1))
+			# every cycle from then on: on the DNS-1200-05 the command can get
+			# lost (set_fan does nothing once the fan is at full speed)
+			if [ "$misses" -ge "$MISS_MAX" ]; then
+				[ "$misses" -eq "$MISS_MAX" ] &&
+					logger -t shareos-board "no temperature reading for $MISS_MAX cycles - fan to full speed"
 				set_fan full
-			elif [ "$state" = full ] && [ "$t" -gt "$HALF_T" ]; then
-				:                                   # stay full until below half_temp
-			elif [ "$OFF_T" -gt 0 ] && [ "$t" -lt $((OFF_T - 2000)) ]; then
-				set_fan off                         # 2 °C hysteresis around off_temp
-			elif [ "$state" = off ] && [ "$t" -lt "$OFF_T" ]; then
-				:
-			else
-				set_fan half
 			fi
+			;;
+		*)
+			misses=0
+			if [ "$t" -ge "$FULL_T" ]; then
+				want=full
+			elif [ "$state" = full ] && [ "$t" -gt "$HALF_T" ]; then
+				want=full                           # stay full until below half_temp
+			elif [ "$OFF_T" -gt 0 ] && [ "$t" -lt $((OFF_T - 2000)) ]; then
+				want=off                            # 2 °C hysteresis around off_temp
+			elif [ "$state" = off ] && [ "$t" -lt "$OFF_T" ]; then
+				want=off
+			else
+				want=half
+			fi
+			# the CPU may ask for more than the air does
+			cpu_floor
+			air=$want why_cpu=
+			case "$cpu_level:$want" in
+				full:*) want=full ;;
+				half:off) want=half ;;
+			esac
+			[ "$want" = "$air" ] || why_cpu=1
+			set_fan "$want"
 			;;
 	esac
 
-	[ -n "${SHAREOS_BOARD_ONCE:-}" ] && exit 0
+	fan_refresh
+	display_sync
+	if [ -n "${SHAREOS_BOARD_ONCE:-}" ]; then
+		cycles=$((${cycles:-0} + 1))
+		[ "$cycles" -ge "$SHAREOS_BOARD_ONCE" ] && exit 0
+		continue
+	fi
 	if [ -z "$BOARD_POWER_BUTTON" ]; then
 		sleep 5
 		continue
@@ -126,9 +316,15 @@ while true; do
 		if [ "$b" = 1 ]; then
 			armed=1
 		elif [ "$b" = 0 ] && [ $armed = 1 ]; then
-			logger -t shareos-board "power button pressed, powering off"
-			/sbin/poweroff
-			exit 0
+			# not while kernel or system are being written
+			if /usr/sbin/shareos-update busy >/dev/null 2>&1; then
+				logger -t shareos-board "power button ignored: firmware is being written"
+				armed=0
+			else
+				logger -t shareos-board "power button pressed, powering off"
+				/sbin/poweroff
+				exit 0
+			fi
 		fi
 		sleep 0.5
 		i=$((i + 1))

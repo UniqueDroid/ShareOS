@@ -2,6 +2,8 @@
 #
 # ShareOS post-build (DNS-320L), runs before the rootfs images are made.
 # $1 = TARGET_DIR
+# Another platform calls it with SHAREOS_BOARD and SHAREOS_FWNAME set
+# (board/dlink/octeon/post-build.sh).
 #
 set -e
 
@@ -16,6 +18,9 @@ if [ -n "$BB_CONFIG" ] && ! grep -qx 'CONFIG_FEATURE_CROND_DIR="/etc"' "$BB_CONF
 	echo "post-build: busybox crond does not read /etc/crontabs ($(grep CROND_DIR "$BB_CONFIG"))" >&2
 	exit 1
 fi
+# crond ends right away when /etc/crontabs is missing; shareos-cron only
+# creates it later, so a box without saved settings had no scheduler
+mkdir -p "$TARGET_DIR/etc/crontabs"
 
 VERSION="$("$TOP_DIR/scripts/version.sh")"
 case "$VERSION" in
@@ -26,8 +31,8 @@ esac
 
 cat > "$TARGET_DIR/etc/shareos-release" <<EOF
 SHAREOS_VERSION="$VERSION"
-SHAREOS_BOARD="dns320l"
-SHAREOS_FWNAME="DNS-320L-rev-Ax"
+SHAREOS_BOARD="${SHAREOS_BOARD:-dns320l}"
+SHAREOS_FWNAME="${SHAREOS_FWNAME:-DNS-320L-rev-Ax}"
 SHAREOS_STAGE="$STAGE"
 EOF
 
@@ -35,6 +40,11 @@ EOF
 # none (UBI, UBIFS, squashfs and overlayfs are built into the kernel).
 
 # The UBI installer is part of both the initramfs and the full system
+# the version for the starter page of the web interface (index.html): it puts
+# it into the addresses of the scripts and style sheets, so a browser does not
+# go on with the files of the firmware before
+[ -d "$TARGET_DIR/www" ] && echo "$VERSION" > "$TARGET_DIR/www/version.txt"
+
 install -D -m 0755 "$BOARD_DIR/initramfs/usr/sbin/shareos-install-ubi" "$TARGET_DIR/usr/sbin/shareos-install-ubi"
 
 # Nothing in the test system needs these
@@ -45,12 +55,13 @@ rm -rf "$TARGET_DIR/usr/share/man" "$TARGET_DIR/usr/share/doc" \
 grep -q shareos-shutdown "$TARGET_DIR/etc/inittab" || \
 	sed -i 's|^::shutdown:/sbin/swapoff -a|&\n::shutdown:/usr/sbin/shareos-shutdown|' "$TARGET_DIR/etc/inittab"
 
-# mbedtls installs ~60 demo/test programs; ShareOS needs three (shareos-cert)
+# mbedtls installs ~60 demo/test programs; ShareOS needs four (shareos-cert,
+# and pk_verify for the signature of releases in shareos-update)
 for p in aead_demo benchmark cert_req cipher_aead_demo crl_app crypt_and_hash crypto_examples \
 	dh_client dh_genprime dh_server dlopen dtls_client dtls_server ecdh_curve25519 ecdsa \
 	gen_entropy gen_random_ctr_drbg generic_sum hello hmac_demo key_app key_app_writer \
 	key_ladder_demo key_ladder_demo.sh load_roots md_hmac_demo metatest mini_client mpi_demo \
-	pem2der pk_decrypt pk_encrypt pk_sign pk_verify psa_constant_names psa_hash psa_hash_demo.sh \
+	pem2der pk_decrypt pk_encrypt pk_sign psa_constant_names psa_hash psa_hash_demo.sh \
 	query_compile_time_config query_included_headers req_app rsa_decrypt rsa_encrypt rsa_genkey \
 	rsa_sign rsa_sign_pss rsa_verify rsa_verify_pss selftest ssl_client1 ssl_client2 \
 	ssl_context_info ssl_fork_server ssl_mail_client ssl_pthread_server ssl_server ssl_server2 \
@@ -79,6 +90,10 @@ done
 # (shareos-usb ignores the internal SATA disks)
 grep -q shareos-usb "$TARGET_DIR/etc/mdev.conf" || \
 	printf 'sd[a-z][0-9]*\troot:disk 660 */usr/sbin/shareos-usb hotplug\n' >> "$TARGET_DIR/etc/mdev.conf"
+# a USB device plugged in or removed opens the claim window of a new box;
+# first in the file and with "-": mdev stops at the first rule that matches
+grep -q shareos-claim-usb "$TARGET_DIR/etc/mdev.conf" || \
+	sed -i '1i -$DEVTYPE=usb_device\troot:root 660 */usr/sbin/shareos-claim-usb' "$TARGET_DIR/etc/mdev.conf"
 # USB printers (usblp, /dev/usb/lpN): the printer service follows them
 grep -q shareos-printer "$TARGET_DIR/etc/mdev.conf" || \
 	printf 'lp[0-9]*\troot:lp 660 */usr/sbin/shareos-printer hotplug\n' >> "$TARGET_DIR/etc/mdev.conf"

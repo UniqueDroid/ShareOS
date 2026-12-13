@@ -79,7 +79,8 @@ job_start() {
 }
 step() { log "$*"; job_set step "$*"; }
 
-valid_name() { echo "$1" | grep -qE '^[a-z0-9][a-z0-9_-]{0,15}$'; }
+# uci section names: no "-" (uci drops such a section at the commit, #253)
+valid_name() { echo "$1" | grep -qE '^[a-z0-9][a-z0-9_]{0,15}$'; }
 # SHAREOS_STORAGE_DISKS: other disk names for tests (e.g. 'loop[0-9]+')
 valid_disk() { echo "$1" | grep -qE "^(sd[a-z]${SHAREOS_STORAGE_DISKS:+|$SHAREOS_STORAGE_DISKS})\$" && [ -e /sys/block/$1 ]; }
 partn() { case "$1" in *[0-9]) echo /dev/${1}p$2 ;; *) echo /dev/${1}$2 ;; esac; }
@@ -123,7 +124,7 @@ volume_dev() {   # name -> block device of the file system (by UUID)
 is_mounted() { grep -q " $1 " /proc/mounts; }
 
 mount_volume() {
-	local n=$1 dev fs
+	local n=$1 dev fs rc
 	[ "$(uci -q get storage.$n)" = volume ] || { echo "unknown volume $n" >&2; return 1; }
 	is_mounted /mnt/$n && return 0
 	dev=$(volume_dev $n) || { log "volume $n: file system not found"; return 1; }
@@ -132,6 +133,16 @@ mount_volume() {
 	opts=noatime
 	if [ "$fs" = ext4 ]; then
 		e2fsck -p "$dev" >/dev/null 2>&1
+		rc=$?
+		# 4 and above: errors are left that the automatic check must not fix
+		if [ $rc -ge 4 ]; then
+			log "volume $n: the file system check left errors (e2fsck exit $rc)"
+			/usr/sbin/shareos-notify send error storage "fsck-$n" "Laufwerk $n: Fehler im Dateisystem" "Volume $n: file system errors" \
+				"Die automatische Prüfung beim Einhängen konnte nicht alles reparieren. Daten sichern und das Dateisystem von Hand prüfen (e2fsck)." \
+				"The automatic check at mounting could not repair everything. Back up the data and check the file system by hand (e2fsck)." >/dev/null 2>&1
+		else
+			/usr/sbin/shareos-notify clear "fsck-$n" >/dev/null 2>&1
+		fi
 		# storage limits per user: the ext4 "quota" feature keeps the usage in
 		# hidden inodes (older volumes get it here, it needs the volume unmounted)
 		if quota_supported; then
@@ -150,19 +161,36 @@ mount_volume() {
 			|| { log "volume $n: mount failed"; return 1; }
 	fi
 	log "volume $n mounted ($dev)"
+	# DNS-1200-05: its web apps over /www-apps (nothing elsewhere)
+	[ "$(uci -q get storage.global.apps)" = "$n" ] && [ -x /usr/sbin/shareos-apps ] && /usr/sbin/shareos-apps webapps-mount >/dev/null 2>&1
+	return 0
 }
 
+# umount_volume <name> [lazy]. A volume that is still in use is not unmounted
+# (the caller reports "busy"); only the shutdown detaches it anyway (lazy).
 umount_volume() {
 	is_mounted /mnt/$1 || return 0
 	sync
-	umount /mnt/$1 2>/dev/null || umount -l /mnt/$1 || return 1
+	# DNS-1200-05: the web apps of the apps drive, mounted over /www-apps
+	[ "$(uci -q get storage.global.apps)" = "$1" ] && grep -q ' /www-apps ' /proc/mounts && { umount /www-apps 2>/dev/null || umount -l /www-apps; }
+	if ! umount /mnt/$1 2>/dev/null; then
+		[ "$2" = lazy ] || return 1
+		umount -l /mnt/$1 || return 1
+		log "volume $1 was still in use, detached"
+		return 0
+	fi
 	log "volume $1 unmounted"
 }
+
+# where mdadm looks for RAID members: disks only. "DEVICE partitions" (mdadm's
+# default) reads every block device, also the raw flash of a box that has
+# mtdblock devices (DNS-1200-05: the boot blocks answer with ECC errors).
+md_devices() { echo "/dev/sd*${SHAREOS_STORAGE_DISKS:+ /dev/loop*}"; }
 
 write_mdconf() {
 	{
 		echo "# written by shareos-storage"
-		echo "DEVICE partitions"
+		echo "DEVICE $(md_devices)"
 		echo "HOMEHOST <ignore>"
 		mdadm --detail --scan 2>/dev/null
 	} > $MDCONF
@@ -183,7 +211,7 @@ apply_spindown() {
 	for d in /sys/block/sd?; do
 		[ -e "$d" ] || continue
 		[ "$(cat $d/removable 2>/dev/null)" = 1 ] && continue
-		hdparm -q -S "$v" /dev/${d##*/} 2>/dev/null
+		hdparm -q -S "$v" /dev/${d##*/} 2>/dev/null || log "/dev/${d##*/} did not take the spin-down time"
 	done
 }
 
@@ -196,7 +224,7 @@ release_disk() {
 		base=${dev#/dev/}
 		on_disk=0
 		case "$base" in
-			md*) for sl in $(ls /sys/block/$base/slaves 2>/dev/null); do of_disk $sl $disk && on_disk=1; done ;;
+			md*) for sl in /sys/block/$base/slaves/*; do [ -e "$sl" ] && of_disk "${sl##*/}" $disk && on_disk=1; done ;;
 			*) of_disk $base $disk && on_disk=1 ;;
 		esac
 		if [ $on_disk = 1 ]; then
@@ -209,7 +237,7 @@ release_disk() {
 	for md in /sys/block/md*; do
 		[ -e "$md/slaves" ] || continue
 		on_disk=0
-		for sl in $(ls $md/slaves); do of_disk $sl $disk && on_disk=1; done
+		for sl in "$md"/slaves/*; do [ -e "$sl" ] && of_disk "${sl##*/}" $disk && on_disk=1; done
 		if [ $on_disk = 1 ]; then
 			grep -q "^/dev/${md##*/} " /proc/mounts && umount /dev/${md##*/}
 			mdadm --stop /dev/${md##*/} >/dev/null 2>&1
@@ -225,6 +253,22 @@ release_disk() {
 	done < /proc/mounts
 	for p in $(partn $disk '[0-9]*'); do
 		[ -e "$p" ] && mdadm --zero-superblock "$p" >/dev/null 2>&1
+	done
+}
+
+part_open() {   # partitions -> 0 when each is a block device that can be opened
+	local q
+	for q in "$@"; do
+		[ -b "$q" ] && dd if="$q" of=/dev/null bs=512 count=1 2>/dev/null || return 1
+	done
+	return 0
+}
+
+wait_parts() {   # partitions -> 0 when all of them can be opened within 10 s (see partition)
+	local i=0
+	until part_open "$@"; do
+		i=$((i + 1)); [ $i -lt 20 ] || return 1
+		sleep 0.5
 	done
 }
 
@@ -246,15 +290,23 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	fi | sfdisk -q --wipe always --wipe-partitions always /dev/$disk >/dev/null \
 		|| die "partitioning $disk failed"
 	if [ "$SWAP_MB" -gt 0 ]; then sw=$(partn $disk 1); p=$(partn $disk 2); else sw=; p=$(partn $disk 1); fi
+	# The partitions must be there and stay: where something reads the table
+	# again after sfdisk has closed the disk (udev on a PC; the box has none),
+	# a partition is gone for a moment and comes back – its node exists, but
+	# opening it fails. Wait until every new partition can be opened.
 	i=0
-	while [ ! -b $p ] && [ $i -lt 20 ]; do
+	while ! part_open $p $sw && [ $i -lt 20 ]; do
 		[ $i = 4 ] && blockdev --rereadpt /dev/$disk 2>/dev/null
 		sleep 0.5; i=$((i + 1))
 	done
-	[ -b $p ] || die "partition $p did not appear"
+	part_open $p $sw || die "partition $p did not appear"
 	wipefs -q -a $p
 	if [ -n "$sw" ]; then
-		mkswap -L shareos-swap $sw >/dev/null || die "mkswap on $sw failed"
+		i=0
+		until mkswap -L shareos-swap $sw >/dev/null 2>&1; do
+			i=$((i + 1)); [ $i -lt 5 ] || die "mkswap on $sw failed"
+			sleep 1
+		done
 		swapon -p 10 $sw 2>/dev/null
 	fi
 	DATA=$p
@@ -276,8 +328,7 @@ apps_area() {   # first ext4/btrfs volume becomes the app area unless one is set
 	mkdir -p /mnt/$1/.shareos && chmod 711 /mnt/$1/.shareos
 }
 
-make_fs() {   # dev name fs
-	step "creating file system ($3) on $1"
+mkfs_run() {   # dev name fs; what the tool said goes to $MKFS_ERR
 	case "$3" in
 		ext4) mkfs.ext4 -F -q -L "$2" -m 1 $(quota_supported && echo -O quota) -E lazy_itable_init=1,lazy_journal_init=1 "$1" ;;
 		ext3|ext2) mke2fs -t "$3" -F -q -L "$2" -m 1 -E lazy_itable_init=1 "$1" ;;
@@ -285,7 +336,26 @@ make_fs() {   # dev name fs
 		btrfs) mkfs.btrfs -f -q -L "$2" "$1" >/dev/null ;;
 		exfat) mkfs.exfat -L "$(printf %.15s "$2")" "$1" >/dev/null ;;   # exFAT labels: 15 characters
 		ntfs) mkntfs -Q -F -q -L "$2" "$1" >/dev/null ;;
-	esac || die "mkfs ($3) on $1 failed"
+	esac 2>"$MKFS_ERR"
+}
+
+make_fs() {   # dev name fs
+	local i
+	step "creating file system ($3) on $1"
+	wait_parts "$1" || die "$1 is not there"
+	MKFS_ERR=/tmp/shareos-storage.mkfs.$$
+	if ! mkfs_run "$@"; then
+		# On a disk that had partitions before, the kernel may still be reading
+		# the new table: the node of the partition goes and comes back, and a
+		# tool that opens it in between fails. Wait for it and try once more.
+		sleep 2; i=0
+		while [ ! -b "$1" ] && [ $i -lt 20 ]; do sleep 0.5; i=$((i + 1)); done
+		mkfs_run "$@" || {
+			i=$(tail -n 1 "$MKFS_ERR" 2>/dev/null); rm -f "$MKFS_ERR"
+			die "mkfs ($3) on $1 failed${i:+: $i}"
+		}
+	fi
+	rm -f "$MKFS_ERR"
 }
 
 # GPT partition type: Linux, RAID or "Microsoft basic data" (exFAT/NTFS, so
@@ -293,8 +363,14 @@ make_fs() {   # dev name fs
 part_type() { case "$1" in R) echo R ;; exfat|ntfs|vfat) echo EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 ;; *) echo L ;; esac; }
 
 add_volume() {   # name dev layout fs
-	local uuid
-	uuid=$(blkid -s UUID -o value "$2")
+	local uuid i=0
+	# right after mkfs the new file system is not always readable at once
+	# (seen in the emulator tests, like the mkfs and the mount before): ask again
+	while :; do
+		uuid=$(blkid -s UUID -o value "$2")
+		[ -n "$uuid" ] || [ $i -ge 5 ] && break
+		i=$((i + 1)); sleep 1
+	done
 	[ -n "$uuid" ] || die "no UUID on $2"
 	uci -q delete storage.$1
 	uci set storage.$1=volume
@@ -303,7 +379,9 @@ add_volume() {   # name dev layout fs
 	uci set storage.$1.layout="$3"
 	uci set storage.$1.enabled=1
 	uci commit storage
-	mount_volume $1 || die "mounting $1 failed"
+	# the file system was made a moment ago: finding it by its UUID or
+	# mounting it can still fail once (seen with btrfs) – try once more
+	mount_volume $1 || { sleep 2; mount_volume $1; } || die "mounting $1 failed"
 }
 
 free_md() {
@@ -342,6 +420,8 @@ cmd_setup() {
 		release_disk $d1; release_disk $d2
 		step "partitioning $d1"; partition $d1 R; p1=$DATA
 		step "partitioning $d2"; partition $d2 R; p2=$DATA
+		# the first disk's partitions can be gone again for a moment by now
+		wait_parts $p1 $p2 || die "the new partitions $p1 and $p2 are not there"
 		md=$(free_md)
 		step "creating $what $md"
 		case "$layout" in
@@ -401,7 +481,9 @@ cmd_repair() {
 	[ "$(cat /sys/block/$b/md/degraded 2>/dev/null || echo 0)" -ge 1 ] || die "mirror $name is complete – nothing to repair"
 	valid_disk "$disk" || die "invalid disk '$disk'"
 	need=0
-	for sl in $(ls /sys/block/$b/slaves 2>/dev/null); do
+	for sl in /sys/block/$b/slaves/*; do
+		[ -e "$sl" ] || continue
+		sl=${sl##*/}
 		of_disk $sl $disk && die "$disk already belongs to $name"
 		need=$(cat /sys/class/block/$sl/size)
 	done
@@ -414,6 +496,7 @@ cmd_repair() {
 	mdadm --manage $md --remove failed >/dev/null 2>&1
 	mdadm --manage $md --remove detached >/dev/null 2>&1
 	step "adding $disk to $name"
+	wait_parts $p || die "the new partition $p is not there"
 	mdadm --manage $md --add $p || die "mdadm --add failed"
 	write_mdconf
 	swap_on
@@ -462,12 +545,13 @@ wait_members() {
 }
 
 cmd_boot() {
-	wait_members
-	if [ -s $MDCONF ]; then
-		mdadm --assemble --scan --config=$MDCONF >/dev/null 2>&1
-	else
-		mdadm --assemble --scan >/dev/null 2>&1
+	# an mdadm.conf of an older version still says "DEVICE partitions"
+	if [ -s $MDCONF ] && grep -q '^DEVICE partitions$' $MDCONF; then
+		sed -i "s|^DEVICE partitions\$|DEVICE $(md_devices)|" $MDCONF
 	fi
+	[ -s $MDCONF ] || { echo "DEVICE $(md_devices)"; echo "HOMEHOST <ignore>"; } > $MDCONF
+	wait_members
+	mdadm --assemble --scan --config=$MDCONF >/dev/null 2>&1
 	swap_on
 	rc=0
 	for n in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
@@ -512,7 +596,7 @@ cmd_smart_test() {
 adie() { log "ERROR: $*"; exit 1; }
 cmd_adopt() {   # name partition
 	n=$1 p=${2#/dev/}
-	valid_name "$n" || adie "invalid name (a-z, 0-9, - and _, at most 16 characters)"
+	valid_name "$n" || adie "invalid name (a-z, 0-9 and _, at most 16 characters)"
 	[ -z "$(uci -q get storage.$n)" ] || adie "a volume named $n exists"
 	echo "$p" | grep -qE "^(sd[a-z]+[0-9]+|md[0-9]+${SHAREOS_STORAGE_DISKS:+|($SHAREOS_STORAGE_DISKS)p[0-9]+})\$" || adie "invalid partition $2"
 	[ -b /dev/$p ] || adie "/dev/$p not found"
@@ -551,7 +635,7 @@ cmd_adopt() {   # name partition
 cmd_shutdown() {
 	for sw in $(find_dev LABEL=shareos-swap); do swapoff $sw 2>/dev/null; done
 	for n in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
-		umount_volume $n
+		umount_volume $n lazy
 	done
 	mdadm --stop --scan >/dev/null 2>&1
 	return 0

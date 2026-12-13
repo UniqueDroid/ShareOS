@@ -64,12 +64,21 @@ function uid_of(u) {
 }
 function small_ram() { return match(readfile(ROOT + '/tmp/sys/board.env') ?? '', /BOARD_RAM_SMALL="?1/) != null; }
 
+// the drive of an admin account's state: the first mounted one that has it,
+// otherwise the first mounted one. A drive that was moved to another one
+// (disk change, storage.<volume>.moved_to) is skipped – its copy is on the new one.
+function admin_volume(c, sub) {
+	let vols = [];
+	c.foreach('storage', 'volume', (x) => { if (!x.moved_to && mounted('/mnt/' + x['.name'])) push(vols, x['.name']); });
+	for (let v in vols) if (stat(ROOT + '/mnt/' + v + sub)?.type == 'directory') return v;
+	return vols[0];
+}
+
 // where the account keeps Syncthing's state; null when no drive is there
 function places(u) {
 	let c = cursor(), r = role(u);
 	if (r == 'admin') {
-		let vol = null;
-		c.foreach('storage', 'volume', (x) => { if (!vol && mounted('/mnt/' + x['.name'])) vol = x['.name']; });
+		let vol = admin_volume(c, '/.shareos/syncthing/' + u);
 		if (!vol) return null;
 		return { state: '/mnt/' + vol + '/.shareos/syncthing/' + u, home: '/mnt/' + vol, run_as: 'root' };
 	}
@@ -95,8 +104,12 @@ function port_of(pl) {
 
 // Syncthing's REST API over the socket
 function api(u, method, path, body) {
-	let args = [ 'curl', '-s', '-m', '20', '-X', method, '-o', '-', '-w', '\n%{http_code}', '--unix-socket', sock_of(u),
-		'-H', 'X-API-Key: ' + trim(readfile(key_of(u)) ?? '') ];
+	// the key goes through a curl config only root can read, not onto the
+	// command line (every local user could read it in the process list)
+	let kf = dir_of(u) + '/.key.' + token(6);
+	sh('umask 077; : > ' + shq(kf));
+	writefile(kf, 'header = ' + sprintf('%J', 'X-API-Key: ' + trim(readfile(key_of(u)) ?? '')) + '\n');
+	let args = [ 'curl', '-s', '-m', '20', '-X', method, '-o', '-', '-w', '\n%{http_code}', '--unix-socket', sock_of(u), '-K', kf ];
 	let f = null;
 	if (body != null) {
 		f = dir_of(u) + '/.req.' + token(6);
@@ -106,6 +119,7 @@ function api(u, method, path, body) {
 	push(args, 'http://localhost' + path);
 	let r = sh(join(' ', map(args, shq)));
 	if (f) unlink(f);
+	unlink(kf);
 	let i = rindex(r.out, '\n');
 	let code = i >= 0 ? +substr(r.out, i + 1) : 0, txt = i >= 0 ? substr(r.out, 0, i) : r.out;
 	let j = null;
@@ -205,12 +219,34 @@ function start(u) {
 }
 
 
+
+// --- disk change -------------------------------------------------------------
+// After shareos-migrate copied a drive, config.xml still names the folders on
+// the old one: relocate <from> <to> rewrites /mnt/<from>/… to /mnt/<to>/… in
+// the state folders on <to>, with the daemons stopped (volume names are
+// [a-z0-9_-], so the plain text replace is exact).
+function relocate(from, to) {
+	if (!match(from ?? '', /^[a-z0-9_-]+$/) || !match(to ?? '', /^[a-z0-9_-]+$/)) die('invalid drive');
+	let base = ROOT + '/mnt/' + to, files = [], n = 0;
+	for (let a in lsdir(base + '/.shareos/syncthing') ?? []) push(files, base + '/.shareos/syncthing/' + a + '/config.xml');
+	for (let a in lsdir(base + '/home') ?? []) push(files, base + '/home/' + a + '/.config/syncthing/config.xml');
+	let re = regexp('/mnt/' + from + '([/"<])', 'g');
+	for (let f in files) {
+		let x = readfile(f);
+		if (x == null) continue;
+		let y = replace(x, re, '/mnt/' + to + '$1');
+		if (y != x) { writefile(f, y); n++; }
+	}
+	out({ ok: true, files: n });
+}
+
 let verb = ARGV[0], u = ARGV[1];
 switch (verb) {
 case 'start': start(u); break;
 case 'stop': stop(u); break;
 case 'restart': stop(u, true); start(u); break;
 case 'status': if (!match(u ?? '', NAME_RE)) die('invalid account'); out(status(u)); break;
+case 'relocate': relocate(ARGV[1], ARGV[2]); break;
 case 'boot':
 	if (stat(BIN)?.type != 'file') { out({ started: [] }); break; }
 	let started = [];
@@ -227,5 +263,5 @@ case 'stop-all':
 	out({ ok: true });
 	break;
 default:
-	die('usage: shareos-syncthing start|stop|restart|status <account> | boot | stop-all');
+	die('usage: shareos-syncthing start|stop|restart|status <account> | boot | stop-all | relocate <from> <to>');
 }

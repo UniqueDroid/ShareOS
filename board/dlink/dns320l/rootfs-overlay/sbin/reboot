@@ -1,0 +1,10 @@
+#!/bin/sh
+# DNS-1200-05: after its reset button was held the microcontroller shows
+# "Reboot System" and waits for a restart through it (shareos-buttons); a
+# reboot of the CPU alone would leave it waiting. Then the reboot becomes a
+# halt and the microcontroller switches the box off and on (S05board).
+if [ -f /tmp/.mcu-restart-pending ]; then
+	touch /tmp/.mcu-restart
+	exec /sbin/poweroff "$@"
+fi
+exec /bin/busybox reboot "$@"

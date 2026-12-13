@@ -10,39 +10,55 @@ update available.
 """
 import json
 import os
+import subprocess
 import sys
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 WWW = Path(__file__).resolve().parent.parent / 'src/shareos-core/www'
+# app.js is put together from its parts (src/shareos-core/parts/web)
+subprocess.run([str(WWW.parent / 'build-parts.sh')], check=True)
 SID = 'c0ffee00c0ffee00c0ffee00c0ffee00'
 T0 = time.time()
-STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full_temp': 50, 'half_temp': 45}, 'led': {'status': 'heartbeat', 'power': 'on', 'disks': 'off'}, 'logo': True, 'lang': 'en', 'channel': 'beta', 'job': None, 'https': True, 'redirect': False, 'theme': 'dark', 'accent': 'blue', 'autostart_off': ['crond'],
-         'users': {'jan': {'role': 'admin', 'fullname': 'Jan', 'groups': ['familie'], 'home': 'daten', 'quota': 0, 'web': True, 'pw': 'shareos'},
-                   'anna': {'role': 'user', 'fullname': 'Anna', 'groups': ['familie'], 'home': 'daten', 'quota': 200000, 'web': True, 'cloud': True, 'files': True, 'pw': 'anna123'},
-                   'tv': {'role': 'share', 'fullname': 'Fernseher', 'groups': ['medien'], 'home': '', 'quota': 0, 'web': True, 'pw': 'tv1234'}},
-         'groups': {'familie': 'Familie', 'medien': 'Mediengeräte'},
-         'shares': {'fotos': {'volume': 'daten', 'path': 'Fotos', 'comment': 'Familienfotos', 'smb': True, 'nfs': False, 'guest': False, 'rw': ['jan'], 'ro': ['@familie'], 'nfs_rw': False, 'nfs_hosts': []},
-                    'medien': {'volume': 'daten', 'path': 'Medien', 'comment': 'Filme und Musik', 'smb': True, 'nfs': True, 'guest': True, 'rw': ['jan'], 'ro': ['@medien'], 'nfs_rw': False, 'nfs_hosts': ['10.241.1.0/24']}},
+
+
+def mock_folder(fid):
+    """name of a folder the box creates, in the language of the box (i18n/<lang>.json "folders")"""
+    en = {'shared': 'Shared', 'usb': 'USB copies'}
+    try:
+        with open(os.path.join(WWW, 'i18n', STATE['lang'] + '.json'), encoding='utf-8') as f:
+            return json.load(f).get('folders', {}).get(fid) or en[fid]
+    except (OSError, ValueError, KeyError):
+        return en[fid]
+
+
+STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full_temp': 50, 'half_temp': 45}, 'led': {'status': 'heartbeat', 'power': 'on', 'disks': 'off', 'colours': {'status': 'blue', 'usb': 'orange', 'disks': 'red'}}, 'logo': True, 'lang': 'en', 'channel': 'beta', 'job': None, 'https': True, 'redirect': False, 'theme': 'dark', 'accent': 'blue', 'style': 'classic', 'autostart_off': ['crond'],
+         'users': {'jan': {'role': 'admin', 'fullname': 'Jan', 'groups': ['family'], 'home': 'data', 'quota': 0, 'web': True, 'pw': 'shareos'},
+                   'anna': {'role': 'user', 'fullname': 'Anna', 'groups': ['family'], 'home': 'data', 'quota': 200000, 'web': True, 'cloud': True, 'files': True, 'pw': 'anna123'},
+                   'tv': {'role': 'share', 'fullname': 'TV', 'groups': ['media'], 'home': '', 'quota': 0, 'web': True, 'pw': 'tv1234'}},
+         'groups': {'family': 'Family', 'media': 'Media devices'},
+         'shares': {'photos': {'volume': 'data', 'path': 'Photos', 'comment': 'Family photos', 'smb': True, 'nfs': False, 'guest': False, 'rw': ['jan'], 'ro': ['@family'], 'nfs_rw': False, 'nfs_hosts': []},
+                    'media': {'volume': 'data', 'path': 'Media', 'comment': 'Films and music', 'smb': True, 'nfs': True, 'guest': True, 'rw': ['jan'], 'ro': ['@media'], 'nfs_rw': False, 'nfs_hosts': ['10.241.1.0/24']},
+                    'vault': {'volume': 'data', 'path': 'Vault', 'comment': 'Contracts and IDs', 'smb': True, 'nfs': False, 'guest': False, 'rw': ['jan', 'anna'], 'ro': [], 'nfs_rw': False, 'nfs_hosts': [], 'vault': True, 'vault_ttl': 30}},
          'sessions': {},
          'widget': {'enabled': False, 'token': ''},
          'pl': {'url': 'http://10.241.1.20:8000', 'enabled': True, 'interval': 2, 'after': 'delete',
                 'inboxes': {'u_jan': {'owner': 'jan', 'share': '', 'tags': [3], 'enabled': True},
-                            'scanner': {'owner': '', 'share': 'fotos', 'tags': [], 'enabled': True}}},
+                            'scanner': {'owner': '', 'share': 'photos', 'tags': [], 'enabled': True}}},
          'cloud': {'installed': True, 'remotes': {'-': [{'name': 'nextcloud', 'type': 'webdav'}, {'name': 'b2backup', 'type': 'b2'}],
                                                   'anna': [{'name': 'gdrive', 'type': 'drive'}]},
-                   'jobs': {'fotos_b2': {'owner': '', 'remote': 'b2backup', 'remote_path': 'nas/fotos', 'local': 'share:fotos', 'mode': 'upload', 'schedule': '0 3 * * *', 'bwlimit': '2M', 'enabled': True, 'state': 'ok', 'summary': '1.2 GiB / 1.2 GiB, 100%, 312 files'},
-                            'nc_dokumente': {'owner': '', 'remote': 'nextcloud', 'remote_path': 'Dokumente', 'local': 'share:fotos/Scans', 'mode': 'mirror', 'schedule': '30 * * * *', 'bwlimit': '', 'enabled': True, 'state': 'running', 'summary': '45 MiB / 120 MiB, 37%'},
-                            'anna_handy': {'owner': 'anna', 'remote': 'gdrive', 'remote_path': 'Handy', 'local': 'home', 'mode': 'download', 'schedule': '0 */6 * * *', 'bwlimit': '', 'enabled': True, 'state': 'error', 'error': 'token expired – log in again', 'summary': ''}}},
+                   'jobs': {'photos_b2': {'owner': '', 'remote': 'b2backup', 'remote_path': 'nas/photos', 'local': 'share:photos', 'mode': 'upload', 'schedule': '0 3 * * *', 'bwlimit': '2M', 'enabled': True, 'state': 'ok', 'summary': '1.2 GiB / 1.2 GiB, 100%, 312 files'},
+                            'nc_documents': {'owner': '', 'remote': 'nextcloud', 'remote_path': 'Documents', 'local': 'share:photos/Scans', 'mode': 'mirror', 'schedule': '30 * * * *', 'bwlimit': '', 'enabled': True, 'state': 'running', 'summary': '45 MiB / 120 MiB, 37%'},
+                            'anna_phone': {'owner': 'anna', 'remote': 'gdrive', 'remote_path': 'Phone', 'local': 'home', 'mode': 'download', 'schedule': '0 */6 * * *', 'bwlimit': '', 'enabled': True, 'state': 'error', 'error': 'token expired – log in again', 'summary': ''}}},
          'net': {'proto': 'dhcp', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'dns': []}, 'net_pending': None}
 
 DISK = lambda n, model, serial: {
     'name': n, 'type': 'disk', 'size': 4000787030016, 'model': model, 'serial': serial, 'tran': 'sata', 'rm': False, 'rota': True,
     'children': [
         {'name': n + '1', 'type': 'part', 'size': 1073741824, 'fstype': 'swap', 'label': 'shareos-swap'},
-        {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'linux_raid_member', 'label': 'shareos:daten',
-         'children': [{'name': 'md0', 'type': 'raid1', 'fstype': 'ext4', 'label': 'daten', 'mountpoint': '/mnt/daten'}]}],
+        {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'linux_raid_member', 'label': 'shareos:data',
+         'children': [{'name': 'md0', 'type': 'raid1', 'fstype': 'ext4', 'label': 'data', 'mountpoint': '/mnt/data'}]}],
     'smart': SMART.get(n), 'standby': n == 'sdb'}
 
 ATTR = lambda i, name, v, w, t, raw, wf='': {'id': i, 'name': name, 'value': v, 'worst': w, 'thresh': t, 'raw': raw, 'when_failed': wf, 'prefail': i in (1, 5)}
@@ -72,19 +88,20 @@ def info():
     return {
         'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': 'flash',
         'release': {'version': '0.1.0-beta.1', 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},
-        'board': {'id': 'dns320l', 'name': 'D-Link DNS-320L rev A', 'fwname': 'DNS-320L-rev-Ax', 'tested': True},
+        'board': {'id': 'dns320l', 'name': 'D-Link DNS-320L rev A', 'fwname': 'DNS-320L-rev-Ax', 'tested': True, 'devtest': bool(os.environ.get('MOCK_DEVTEST'))},
         'time': int(time.time()), 'uptime': up, 'load': [0.42, 0.38, 0.35],
         'cpu': {'total': int(up * 100), 'idle': int(up * 85)},
         'memory': {'memtotal': 253092 * 1024, 'memavailable': 160000 * 1024},
-        'temperature': 41000, 'fan_pwm': 100,
+        'temperature': 41000, 'fan_pwm': 100, 'board_control': {'control': 'mcu', 'running': True, 'sensor': True},
         'network': {'eth0': {'ipv4': {'address': '10.241.1.106', 'prefix': 24}, 'gateway': '10.241.1.1', 'dns': ['10.243.1.100'],
-                             'speed': 1000, 'mac': 'c4:a8:1d:81:f3:c2', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)}},
+                             'speed': 1000, 'mac': 'c4:a8:1d:81:f3:c2', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)},
+                    **({'eth1': {'ipv4': None, 'speed': None, 'mac': '02:00:00:00:00:02', 'rx_bytes': 0, 'tx_bytes': 0}} if os.environ.get('MOCK_TWO_PORTS') else {})},
         'filesystems': [
             {'source': 'ubi0:rootfs_data', 'mount': '/overlay', 'size': 46 << 20, 'used': 3 << 20, 'avail': 43 << 20},
             {'source': '/dev/ubiblock0_0', 'mount': '/rom', 'size': 9 << 20, 'used': 9 << 20, 'avail': 0},
             {'source': 'tmpfs', 'mount': '/tmp', 'size': 123 << 20, 'used': 1 << 20, 'avail': 122 << 20}],
-        'disks': [{'name': 'sda', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False},
-                  {'name': 'sdb', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False}]}
+        'disks': [{'name': 'sda', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False, 'usb': False, 'standby': False, 'smart': 'good'},
+                  {'name': 'sdb', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False, 'usb': False, 'standby': True, 'smart': 'good'}]}
 
 
 def storage():
@@ -95,41 +112,54 @@ def storage():
               'children': [{'name': 'sdc1', 'type': 'part', 'fstype': 'exfat', 'label': 'STICK', 'mountpoint': '/mnt/usb-stick'}]}]),
         'usb': [] if STATE.get('usb_gone') else [{'dev': '/dev/sdc1', 'path': '/mnt/usb-stick', 'fs': 'exfat'}],
         'swaps': [{'device': '/dev/sda1', 'size': 1 << 30, 'used': 12 << 20}, {'device': '/dev/sdb1', 'size': 1 << 30, 'used': 11 << 20}],
-        'apps': 'daten',
+        'apps': 'data',
         # MOCK_DEGRADED=1: sdb is new/empty, the mirror runs on sda only
         'arrays': {'md0': {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sda2'], 'disks': 2, 'active': 1, 'health': 'U_'}
                    if os.environ.get('MOCK_DEGRADED') and not STATE.get('repair_t') else
                    {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sdb2', 'sda2'], 'disks': 2, 'active': 2,
                     'health': 'UU', 'sync': {'action': 'recovery' if STATE.get('repair_t') else 'resync', 'percent': pct, 'finish': '412.5min'}}},
-        'volumes': [{'name': 'daten', 'uuid': '1b4e28ba-2fa1-11d2-883f-0016d3cca427', 'fstype': 'ext4', 'layout': 'mirror', 'enabled': True,
-                     'device': '/dev/md0', 'mountpoint': '/mnt/daten', 'mounted': True, 'size': 3936 << 30, 'used': 1210 << 30, 'avail': 2726 << 30}],
-        'spindown': 20, 'smart_schedule': STATE.get('smart_schedule', ''), 'job': STATE['job'], 'usb_copy': STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': 'USB-Kopien', 'last': None})}
+        'volumes': [{'name': 'data', 'uuid': '1b4e28ba-2fa1-11d2-883f-0016d3cca427', 'fstype': 'ext4', 'layout': 'mirror', 'enabled': True,
+                     'device': '/dev/md0', 'mountpoint': '/mnt/data', 'mounted': True, 'size': 3936 << 30, 'used': 1210 << 30, 'avail': 2726 << 30}]
+                   + ([{'name': 'new', 'uuid': '9c1d', 'fstype': 'ext4', 'layout': 'single', 'enabled': True, 'device': '/dev/sdc2',
+                        'mountpoint': '/mnt/new', 'mounted': True, 'size': 3700 << 30, 'used': 0, 'avail': 3600 << 30}] if os.environ.get('MOCK_NEW_DRIVE') else []),
+        'spindown': 20, 'smart_schedule': STATE.get('smart_schedule', ''), 'job': STATE['job'], 'usb_copy': STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': mock_folder('usb'), 'last': None})}
 
 
-SERVICES = [('board', 'Gerätesteuerung', 'Lüfter, Temperatur, Taster, MCU-Uhr', True), ('crond', 'Zeitplaner', 'cron', False),
-            ('dropbear', 'SSH / SFTP', 'Dropbear, Port 22', False), ('ntpd', 'Zeit (NTP)', 'stellt die Uhr, gleicht die MCU-Uhr ab', False),
-            ('rpcd', 'API (rpcd)', 'Schnittstelle für diese Oberfläche', True), ('syslogd', 'Systemprotokoll', 'syslogd, im RAM', False),
-            ('ubus', 'Systembus (ubus)', 'Nachrichten zwischen den Diensten', True), ('uhttpd', 'Weboberfläche', 'uhttpd, Port 80', True)]
+SERVICES = [('board', 'Board control', 'fan, temperature, buttons, MCU clock', True), ('crond', 'Scheduler', 'cron', False),
+            ('dropbear', 'SSH / SFTP', 'Dropbear, port 22', False), ('ntpd', 'Time (NTP)', 'sets the clock, keeps the MCU clock in sync', False),
+            ('rpcd', 'API (rpcd)', 'interface for this web UI', True), ('syslogd', 'System log', 'syslogd, in RAM', False),
+            ('ubus', 'System bus (ubus)', 'messages between the services', True), ('uhttpd', 'Web interface', 'uhttpd, port 80', True)]
 
 RELEASES = [{'tag': 'v0.2.0-beta.%d' % n, 'version': '0.2.0-beta.%d' % n, 'prerelease': True, 'date': '2026-11-0%dT10:00:00Z' % (n - 1), 'size': 8400000 + n * 4096,
              'url': 'https://github.com/UniqueDroid/ShareOS/releases', 'notes': '- Beta %d' % n} for n in (5, 4, 3, 2)] + [{'tag': 'v0.2.0-beta.1', 'version': '0.2.0-beta.1', 'prerelease': True, 'date': '2026-10-24T10:00:00Z', 'size': 8396800,
-             'url': 'https://github.com/UniqueDroid/ShareOS/releases', 'notes': '- Freigaben (SMB, NFS)\n- Benutzer und Gruppen\n- Speicher-Assistent'},
+             'url': 'https://github.com/UniqueDroid/ShareOS/releases', 'notes': '- Shares (SMB, NFS)\n- Users and groups\n- Storage wizard'},
             {'tag': 'v0.1.0-beta.1', 'version': '0.1.0-beta.1', 'prerelease': True, 'date': '2026-10-17T16:00:00Z', 'size': 8392704,
-             'url': 'https://github.com/UniqueDroid/ShareOS/releases', 'notes': 'Erste Testversion'}]
+             'url': 'https://github.com/UniqueDroid/ShareOS/releases', 'notes': 'First test version'}]
+# signed releases: all but the first one carry a signature
+for _r in RELEASES[:-1]:
+    _r['sig_url'] = 'https://github.com/UniqueDroid/ShareOS/releases/' + _r['tag'] + '.sig'
 
 
 def accounts():
     u = STATE['users']
     users = [{'name': n, 'role': x['role'], 'fullname': x['fullname'], 'uid': 1000 + k, 'groups': x['groups'], 'home': x['home'],
               'quota': x['quota'], 'web': x['web'],
-              'usage': [{'volume': 'daten', 'used': (k + 1) * 37_000_000_000, 'limit': x['quota'] * 1000000}] if x['home'] else []}
+              'usage': [{'volume': 'data', 'used': (k + 1) * 37_000_000_000, 'limit': x['quota'] * 1000000}] if x['home'] else []}
              for k, (n, x) in enumerate(sorted(u.items()))]
     groups = [{'name': g, 'desc': d, 'members': [n for n, x in u.items() if g in x['groups']]} for g, d in sorted(STATE['groups'].items())]
     return {'users': users, 'groups': groups}
 
 
+VAULT = {}   # share -> {user: until} (mock of /tmp/shareos-vault)
+
+
+def vault_open(n):
+    return [{'user': u, 'until': t} for u, t in sorted(VAULT.get(n, {}).items()) if t > time.time()]
+
+
 def shares():
-    return {'shares': [{'name': n, **x, 'fullpath': f"/mnt/{x['volume']}/{x['path']}", 'mounted': True} for n, x in sorted(STATE['shares'].items())],
+    return {'shares': [{'name': n, 'vault': False, 'vault_ttl': 15, **x, 'vault_open': vault_open(n) if x.get('vault') else [],
+                        'fullpath': f"/mnt/{x['volume']}/{x['path']}", 'mounted': True} for n, x in sorted(STATE['shares'].items())],
             'workgroup': 'WORKGROUP', 'smb_enabled': True, 'smb_compat': False, 'nfs_enabled': True, 'smb_running': True, 'nfs_running': True}
 
 
@@ -143,13 +173,14 @@ def me(user):
         tags = [user] + ['@' + g for g in x['groups']]
         acc = 'rw' if any(t in sh['rw'] for t in tags) else 'ro' if any(t in sh['ro'] for t in tags) or sh['guest'] else None
         if acc:
-            mine.append({'name': n, 'access': acc, 'comment': sh['comment'], 'volume': sh['volume']})
+            mine.append({'name': n, 'access': acc, 'comment': sh['comment'], 'volume': sh['volume'], 'vault': bool(sh.get('vault')),
+                         'vault_ttl': sh.get('vault_ttl', 15), 'vault_until': VAULT.get(n, {}).get(user, 0) if sh.get('vault') else 0})
     return {'name': user, 'role': x['role'], 'fullname': x['fullname'], 'groups': x['groups'], 'quota': x['quota'],
             'home': {'volume': x['home'], 'path': f"/mnt/{x['home']}/home/{user}", 'smb': user} if x['home'] else None,
-            'usage': [{'volume': 'daten', 'used': 61_500_000_000, 'limit': x['quota'] * 1000000}], 'shares': mine, 'host': 'skynet-nas',
-            'volumes': [{'name': 'daten', 'size': 3_936_000_000_000, 'used': 1_412_000_000_000, 'avail': 2_524_000_000_000}],
+            'usage': [{'volume': 'data', 'used': 61_500_000_000, 'limit': x['quota'] * 1000000}], 'shares': mine, 'host': 'skynet-nas',
+            'volumes': [{'name': 'data', 'size': 3_936_000_000_000, 'used': 1_412_000_000_000, 'avail': 2_524_000_000_000}],
             'cloud': x.get('cloud', False), 'paperless': bool(x['home']), 'files': x.get('files', False) and x['role'] == 'user',
-            'ui': x.get('ui', {'theme': None, 'accent': None}),
+            'ui': x.get('ui', {'theme': None, 'accent': None, 'style': None}),
             'apps': [{'id': a['id'], 'name': a['name'], 'entry': a['entry'], 'icon': a['icon'], 'description': a['description']}
                      for a in APPS['installed'].values() if a.get('type') != 'system' and ('*' in a['users'] or user in a['users'])],
             'apps_server': {'port': 8081, 'https_port': 8444, 'https': True},
@@ -160,14 +191,14 @@ FAV = {}
 
 
 PL_LOG = [
-    {'file': 'Rechnung-Stadtwerke.pdf', 'task': 'a1b2', 'state': 'SUCCESS', 'message': 'Success. New document id 412 created'},
+    {'file': 'Invoice-utilities.pdf', 'task': 'a1b2', 'state': 'SUCCESS', 'message': 'Success. New document id 412 created'},
     {'file': 'Kontoauszug-09.pdf', 'task': 'c3d4', 'state': 'PENDING', 'message': 'uploaded'},
     {'file': 'scan_0042.tif', 'task': '', 'state': 'FAILURE', 'message': 'Not consuming scan_0042.tif: It is a duplicate of Steuer 2025 (#388)'}]
 
 
 def pl_inbox(name):
     x = STATE['pl']['inboxes'][name]
-    path = f"/mnt/daten/home/{x['owner']}/Paperless" if x['owner'] else '/mnt/daten/Fotos'
+    path = f"/mnt/data/home/{x['owner']}/Paperless" if x['owner'] else '/mnt/data/Photos'
     now = int(time.time())
     return {'name': name, 'owner': x['owner'], 'share': x['share'], 'path': path, 'token_set': True, 'token_hint': '…9f2c',
             'tags': x['tags'], 'enabled': x['enabled'], 'waiting': 1 if x['owner'] else 0,
@@ -191,17 +222,27 @@ def cloud_jobs(owner):
 
 T0F = int(time.time())
 FS = {   # root -> path -> list of (name, type, size)
-    'daten': {'': [('Fotos', 'dir', 0), ('Medien', 'dir', 0), ('home', 'dir', 0), ('Rechnungen 2026', 'dir', 0), ('notizen.txt', 'file', 2310), ('backup-router.tar.gz', 'file', 48_200_000)],
-              'Fotos': [('2025', 'dir', 0), ('2026', 'dir', 0), ('Urlaub_Ostsee_001.jpg', 'file', 4_812_000), ('Urlaub_Ostsee_002.jpg', 'file', 5_120_400)],
-              'Fotos/2025': [], 'Fotos/2026': [], 'Medien': [('Filme', 'dir', 0), ('Musik', 'dir', 0)], 'Medien/Filme': [], 'Medien/Musik': [], 'home': [],
-              'Rechnungen 2026': [('Stadtwerke-09.pdf', 'file', 182_000), ('Telekom-09.pdf', 'file', 95_400)]},
-    'home': {'': [('Paperless', 'dir', 0), ('Dokumente', 'dir', 0), ('Handy-Fotos', 'dir', 0), ('Lebenslauf.pdf', 'file', 310_220), ('Einkaufsliste.txt', 'file', 412)],
-             'Paperless': [], 'Dokumente': [('Steuer 2025.pdf', 'file', 1_204_000)], 'Handy-Fotos': [('IMG_2041.jpg', 'file', 3_400_000)]},
+    'data': {'': [('Photos', 'dir', 0), ('Media', 'dir', 0), ('home', 'dir', 0), ('Invoices 2026', 'dir', 0), ('notes.txt', 'file', 2310), ('backup-router.tar.gz', 'file', 48_200_000)],
+              'Photos': [('2025', 'dir', 0), ('2026', 'dir', 0), ('Urlaub_Ostsee_001.jpg', 'file', 4_812_000), ('Urlaub_Ostsee_002.jpg', 'file', 5_120_400)],
+              'Photos/2025': [], 'Photos/2026': [], 'Media': [('Films', 'dir', 0), ('Music', 'dir', 0)], 'Media/Films': [], 'Media/Music': [], 'home': [],
+              'Invoices 2026': [('Stadtwerke-09.pdf', 'file', 182_000), ('Telekom-09.pdf', 'file', 95_400)]},
+    'home': {'': [('Paperless', 'dir', 0), ('Documents', 'dir', 0), ('Phone photos', 'dir', 0), ('Lebenslauf.pdf', 'file', 310_220), ('Einkaufsliste.txt', 'file', 412)],
+             'Paperless': [], 'Documents': [('Steuer 2025.pdf', 'file', 1_204_000)], 'Phone photos': [('IMG_2041.jpg', 'file', 3_400_000)]},
 }
 TICKETS = {}
 TRASH_CONF = {'enabled': True, 'days': 30}
 TRASH = {}   # root -> trash entries (file browser)
 SHARED = []   # names given out by shareos.me share_ticket
+DESK = {}     # desktop layouts per account (shareos.me desk_get/desk_set)
+
+
+def mock_png(w=160, h=90):
+    # a blue gradient as stand-in for photos (wallpaper of the desktop view)
+    import struct
+    import zlib
+    rows = b''.join(b'\0' + b''.join(bytes((20 + x // 3, 40 + y, 90 + x // 2)) for x in range(w)) for y in range(h))
+    chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
 
 
 def fs_entries(root, path):
@@ -212,7 +253,7 @@ def fs_entries(root, path):
 
 
 def files_call(user, method, args):
-    roots = [{'name': 'daten', 'home': False}] if user == 'root' or STATE['users'].get(user, {}).get('role') == 'admin' else [{'name': 'home', 'home': True}]
+    roots = [{'name': 'data', 'home': False}] if user == 'root' or STATE['users'].get(user, {}).get('role') == 'admin' else [{'name': 'home', 'home': True}]
     if method == 'roots':
         return {'roots': roots, 'trash': dict(TRASH_CONF)}
     if method == 'trash_config':
@@ -290,7 +331,19 @@ APPS = {'installed': {'notes-backup': {'id': 'notes-backup', 'name': 'Notes Back
                                      'installed': 0, 'users': ['*'], 'jobs': [], 'window': None, 'opens': []},
                        'nano': {'id': 'nano', 'name': 'nano', 'version': '8.7.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Einfacher Texteditor für das Terminal (System → Terminal oder SSH): „nano datei“. Mit Rückgängig, Suchen und Ersetzen und UTF-8.', 'en': 'text editor for the terminal'},
                                 'type': 'system', 'commands': ['nano'], 'entry': 'index.html', 'icon': None, 'category': 'tools', 'permissions': [], 'verified': True, 'source': 'store',
-                                'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []}},
+                                'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
+                       'dnsfilter': {'id': 'dnsfilter', 'name': 'DNS filter', 'version': '0.107.80', 'publisher': 'UniqueDroid', 'description': {'de': 'DNS-Filter mit AdGuard Home (Modul)', 'en': 'DNS filter with AdGuard Home (module)'},
+                                     'type': 'system', 'module': 'dnsfilter', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'network', 'permissions': [], 'verified': True, 'source': 'store',
+                                     'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
+                       'cloud': {'id': 'cloud', 'name': 'Cloud', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Abgleich mit Cloud-Speichern (Modul)', 'en': 'Cloud sync (module)'},
+                                 'type': 'system', 'module': 'cloud', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'network', 'permissions': [], 'verified': True, 'source': 'store',
+                                 'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
+                       'desktop': {'id': 'desktop', 'name': 'Desktop view', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Die Weboberfläche als Desktop (Modul)', 'en': 'The web interface as a desktop (module)'},
+                                   'type': 'system', 'module': 'desktop', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'system', 'permissions': [], 'verified': True, 'source': 'store',
+                                   'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
+                       'paperless': {'id': 'paperless', 'name': 'Paperless', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Anbindung an Paperless-ngx (Modul)', 'en': 'Paperless-ngx connection (module)'},
+                                     'type': 'system', 'module': 'paperless', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'office', 'permissions': [], 'verified': True, 'source': 'store',
+                                     'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []}},
         'job': None, 'channel': 'stable',
         'sources': ['https://github.com/UniqueDroid/ShareOS-Apps/releases/download/catalog/index.json'], 'refreshed': 0}
 CATALOG = [
@@ -306,7 +359,7 @@ CATALOG = [
      'icon_url': None, 'entry': 'index.html',
      'versions': [{'version': '3.4.1', 'date': '2026-10-20T08:30:00Z', 'prerelease': False, 'url': 'https://example/htop.sapp', 'sha256': '0' * 64,
                    'size': 263644, 'min_shareos': '0.2.0-beta.1', 'notes_url': ''}]},
-    {'id': 'mediathek', 'name': 'Mediathek', 'publisher': 'Beispiel', 'category': 'media', 'type': 'webapp',
+    {'id': 'mediathek', 'name': 'Mediathek', 'publisher': 'Example', 'category': 'media', 'type': 'webapp',
      'description': {'de': 'Fotos und Videos der Freigaben im Browser ansehen (Beispiel-Eintrag).', 'en': 'Browse photos and videos (sample entry).'},
      'icon_url': None, 'entry': 'index.html',
      'versions': [{'version': '0.3.0-beta.1', 'date': '2026-10-16T09:00:00Z', 'prerelease': True, 'url': 'https://example/m.sapp', 'sha256': '0' * 64,
@@ -395,10 +448,10 @@ def apps_call(method, args):
     if method == 'upload_ticket':
         return {'url': '/cgi-bin/files?t=upload'}
     if method == 'install_upload':
-        APPS['installed']['meine-app'] = {'id': 'meine-app', 'name': 'Meine App', 'version': '0.1.0', 'publisher': 'Jan', 'description': 'Eigene Test-App',
+        APPS['installed']['my-app'] = {'id': 'my-app', 'name': 'My App', 'version': '0.1.0', 'publisher': 'Jan', 'description': 'Own test app',
                                           'type': 'webapp', 'entry': 'index.html', 'icon': None, 'category': 'tools', 'permissions': [],
                                           'verified': False, 'source': 'upload', 'installed': int(time.time()), 'users': []}
-        return {'ok': True, 'id': 'meine-app', 'version': '0.1.0', 'verified': False}
+        return {'ok': True, 'id': 'my-app', 'version': '0.1.0', 'verified': False}
     return {'error': 'unknown'}
 
 
@@ -417,10 +470,20 @@ def call(obj, method, args):
         u = STATE['sessions'].get(SID, 'root')
         if method == 'passwd':
             return {'ok': True}
+        if method == 'vault_unlock':
+            if args.get('password') != STATE['users'].get(u, {}).get('pw'):
+                return {'error': 'wrong password'}
+            until = int(time.time()) + 60 * int(args.get('minutes') or 15)
+            VAULT.setdefault(args['share'], {})[u] = until
+            return {'ok': True, 'share': args['share'], 'until': until, **me(u)}
+        if method == 'vault_lock':
+            VAULT.get(args['share'], {}).pop(u, None)
+            return {'ok': True, **me(u)}
         if method == 'share_ticket':
-            d = FS['home'].setdefault('Geteilt', [])
-            if not any(n == 'Geteilt' for n, _, _ in FS['home']['']):
-                FS['home'][''].insert(0, ('Geteilt', 'dir', 0))
+            sh = mock_folder('shared')
+            d = FS['home'].setdefault(sh, [])
+            if not any(n == sh for n, _, _ in FS['home']['']):
+                FS['home'][''].insert(0, (sh, 'dir', 0))
             base, dot, ext = args['name'].rpartition('.')
             if not dot or not base:
                 base, ext = args['name'], ''
@@ -430,9 +493,18 @@ def call(obj, method, args):
             while any(x[0] == n for x in d):
                 n = f'{base} ({i}){ext}'; i += 1
             t = os.urandom(16).hex()
-            TICKETS[t] = ('home', 'Geteilt', n, 'put')
+            TICKETS[t] = ('home', sh, n, 'put')
             SHARED.append(n)
-            return {'url': '/cgi-bin/files?t=' + t, 'name': n, 'folder': 'Geteilt'}
+            return {'url': '/cgi-bin/files?t=' + t, 'name': n, 'folder': sh}
+        if method in ('desk_get', 'desk_set'):
+            if 'desktop' not in APPS['installed']:
+                return {'error': 'not installed'}
+            if method == 'desk_set':
+                if not isinstance(args.get('desk'), dict) or len(json.dumps(args['desk'])) > 16384:
+                    return {'error': 'invalid desk'}
+                DESK[u] = args['desk']
+                return {'ok': True}
+            return {'desk': DESK.get(u, {})}
         if method == 'fav_set':
             f = FAV.setdefault(u, {'apps': [], 'bar': True, 'text': True})
             if 'apps' in args:
@@ -442,8 +514,8 @@ def call(obj, method, args):
                     f[k] = bool(args[k])
             return f
         if method == 'ui_set':
-            ui = STATE['users'][u].setdefault('ui', {'theme': None, 'accent': None})
-            for k in ('theme', 'accent'):
+            ui = STATE['users'][u].setdefault('ui', {'theme': None, 'accent': None, 'style': None})
+            for k in ('theme', 'accent', 'style'):
                 if k in args:
                     ui[k] = args[k] or None
             return ui
@@ -469,7 +541,7 @@ def call(obj, method, args):
                 c['jobs'].pop(args['name'], None)
             if method == 'cloud_job_run':
                 return {'started': True}
-            return {'allowed': True, 'installed': c['installed'], 'remotes': mine, 'jobs': cloud_jobs(u), 'shares': ['fotos'], 'ok': True}
+            return {'allowed': True, 'installed': c['installed'], 'remotes': mine, 'jobs': cloud_jobs(u), 'shares': ['photos'], 'ok': True}
         return me(u)
     if obj == 'shareos.apps':
         return apps_call(method, args)
@@ -547,9 +619,9 @@ def call(obj, method, args):
                           {'id': 'app:webpad', 'label': '2 ungespeichert', 'state': 'warn', 'app': 'webpad', 'name': 'Webpad'}]}
     if obj == 'shareos.dlna':
         d = STATE.setdefault('dlna', {'installed': True, 'enabled': True, 'running': True, 'scanning': False, 'audio': 4218, 'video': 312, 'image': 15873,
-                                      'db': '/mnt/daten/.shareos/minidlna', 'clients': [{'type': 'Samsung Series [CDEFJ]', 'ip': '10.241.1.40'}, {'type': 'Generic DLNA 1.5', 'ip': '10.241.1.52'}],
-                                      'name': '', 'hostname': 'skynet-nas', 'media': [{'type': 'A', 'share': 'musik'}, {'type': 'V', 'share': 'filme'}],
-                                      'shares': ['backup', 'filme', 'fotos', 'musik']})
+                                      'db': '/mnt/data/.shareos/minidlna', 'clients': [{'type': 'Samsung Series [CDEFJ]', 'ip': '10.241.1.40'}, {'type': 'Generic DLNA 1.5', 'ip': '10.241.1.52'}],
+                                      'name': '', 'hostname': 'skynet-nas', 'media': [{'type': 'A', 'share': 'music'}, {'type': 'V', 'share': 'filme'}],
+                                      'shares': ['backup', 'filme', 'photos', 'music']})
         if method == 'set':
             d.update(enabled=args['enabled'], running=args['enabled'], name=args['name'],
                      media=[{k: v for k, v in m.items() if k != 'path' or v} for m in args['media']])
@@ -558,15 +630,51 @@ def call(obj, method, args):
         if method == 'rescan':
             d['scanning'] = True
         return d
+    if obj == 'shareos.deviceinfo':
+        # MOCK_DEVTEST=1: a box of a model that is being added (banner on the overview)
+        mac = '00:50:43:12:ab:cd' if args.get('full') else 'xx:xx:xx:xx:ab:cd'
+        return {'full': bool(args.get('full')), 'devtest': bool(os.environ.get('MOCK_DEVTEST')), 'fwname': 'DNS-320L-rev-Ax',
+                'text': 'ShareOS device info\n\n### device-tree model\nD-Link DNS-320L-rev-Ax NAS\n\n### flash partitions (/proc/mtd)\n'
+                        'dev:    size   erasesize  name\nmtd0: 00100000 00020000 "u-boot"\n\n### network interfaces\neth0: address=' + mac + '\n'}
+    if obj == 'shareos.migrate':
+        # disk change: a copy that advances with every state call, a switch that is done at once
+        mg = STATE.setdefault('mig', {'state': 'none'})
+        if method == 'plan':
+            if args.get('from') == args.get('to'):
+                return {'from': args['from'], 'to': args['to'], 'shares': [], 'homes': [], 'apps': False, 'snapshot_jobs': [],
+                        'used': 0, 'free': 0, 'ok': False, 'problem': 'source and target are the same drive'}
+            return {'from': args['from'], 'to': args['to'], 'shares': ['photos', 'media'], 'homes': ['jan', 'anna'], 'apps': True,
+                    'snapshot_jobs': [], 'used': 1210 << 30, 'free': 3600 << 30, 'ok': True, 'problem': ''}
+        if method == 'copy':
+            STATE['mig'] = {'state': 'copying', 'from': args['from'], 'to': args['to'], 'total': 1210 << 30, 'done': 0, 'percent': 0, 'started': int(time.time()), 'error': ''}
+            return {'ok': True}
+        if method == 'state':
+            if mg['state'] == 'copying':
+                mg['percent'] = min(100, mg['percent'] + 35)
+                mg['done'] = mg['total'] * mg['percent'] // 100
+                if mg['percent'] >= 100:
+                    mg['state'] = 'copied'
+            elif mg['state'] == 'switching':
+                mg['state'] = 'done'
+            return mg
+        if method == 'cancel':
+            mg['state'] = 'cancelled'
+            return {'ok': True}
+        if method == 'switch':
+            mg['state'] = 'switching'
+            return {'started': True}
+        if method == 'clear':
+            STATE['mig'] = {'state': 'none'}
+            return {'ok': True}
     if obj == 'shareos.snapshots':
-        sn = STATE.setdefault('snap', {'fotos': {
-            'name': 'fotos', 'source': 'share:fotos', 'target': 'usb', 'every': 'day', 'time': '03:15', 'exclude': ['*.tmp'], 'enabled': True,
-            'keep_last': 3, 'keep_daily': 7, 'keep_weekly': 4, 'keep_monthly': 6, 'running': False, 'mounted': True, 'path': '/mnt/usb/Snapshots/fotos',
+        sn = STATE.setdefault('snap', {'photos': {
+            'name': 'photos', 'source': 'share:photos', 'target': 'usb', 'every': 'day', 'time': '03:15', 'exclude': ['*.tmp'], 'enabled': True,
+            'keep_last': 3, 'keep_daily': 7, 'keep_weekly': 4, 'keep_monthly': 6, 'running': False, 'mounted': True, 'path': '/mnt/usb/Snapshots/photos',
             'last': {'state': 'ok', 'started': int(T0) - 3700, 'ended': int(T0) - 3600, 'files': 18342, 'changed': 27, 'bytes': 81234567, 'removed': 1},
             'snapshots': [{'name': 'snap%d' % k, 'time': int(T0) - 3600 - k * 86400} for k in range(9)]}})
-        vols = [{'name': 'daten', 'fstype': 'ext4', 'links': True}, {'name': 'usb', 'fstype': 'ext4', 'links': True}, {'name': 'stick', 'fstype': 'vfat', 'links': False}]
-        srcs = [{'id': 'share:fotos', 'kind': 'share', 'name': 'fotos', 'volume': 'daten'}, {'id': 'share:musik', 'kind': 'share', 'name': 'musik', 'volume': 'daten'},
-                {'id': 'homes:daten', 'kind': 'homes', 'name': 'daten'}, {'id': 'volume:daten', 'kind': 'volume', 'name': 'daten'}]
+        vols = [{'name': 'data', 'fstype': 'ext4', 'links': True}, {'name': 'usb', 'fstype': 'ext4', 'links': True}, {'name': 'stick', 'fstype': 'vfat', 'links': False}]
+        srcs = [{'id': 'share:photos', 'kind': 'share', 'name': 'photos', 'volume': 'data'}, {'id': 'share:music', 'kind': 'share', 'name': 'music', 'volume': 'data'},
+                {'id': 'homes:data', 'kind': 'homes', 'name': 'data'}, {'id': 'volume:data', 'kind': 'volume', 'name': 'data'}]
         jobs = lambda: sorted(sn.values(), key=lambda j: j['name'])
         if method == 'status':
             return {'jobs': jobs(), 'volumes': vols, 'sources': srcs, 'rsync': True}
@@ -588,11 +696,11 @@ def call(obj, method, args):
             j = sn[args['name']]; j['snapshots'] = [x for x in j['snapshots'] if x['name'] != args['snapshot']]
             return {'ok': True, 'jobs': jobs()}
         if method == 'log':
-            return {'log': '=== 2026-10-21_031500 share:fotos, rsync 0\nNumber of files: 18,342\nNumber of regular files transferred: 27\n'}
+            return {'log': '=== 2026-10-21_031500 share:photos, rsync 0\nNumber of files: 18,342\nNumber of regular files transferred: 27\n'}
     if obj == 'shareos.cloud':
         c = STATE['cloud']
         if method == 'status':
-            return {'installed': c['installed'], 'version': 'v1.75.2' if c['installed'] else None, 'apps': 'daten', 'installing': False, 'install_error': None}
+            return {'installed': c['installed'], 'version': 'v1.75.2' if c['installed'] else None, 'apps': 'data', 'installing': False, 'install_error': None}
         if method in ('remotes', 'remote_add', 'remote_del'):
             if method == 'remote_add':
                 c['remotes']['-'].append({'name': args['name'], 'type': args['type'] or 'raw'})
@@ -609,7 +717,7 @@ def call(obj, method, args):
                 c['jobs'].pop(args['name'], None)
             return {'ok': True, 'jobs': cloud_jobs(None)}
         if method == 'job_log':
-            return {'lines': ['2026/10/18 03:00:01 INFO  : Starting upload to b2backup:nas/fotos', '2026/10/18 03:01:01 INFO  : 312 / 312 files, 1.2 GiB, 100%', '2026/10/18 03:01:05 INFO  : done']}
+            return {'lines': ['2026/10/18 03:00:01 INFO  : Starting upload to b2backup:nas/photos', '2026/10/18 03:01:01 INFO  : 312 / 312 files, 1.2 GiB, 100%', '2026/10/18 03:01:05 INFO  : done']}
         return {'started': True}
     if obj == 'shareos.accounts':
         if method == 'add':
@@ -631,7 +739,7 @@ def call(obj, method, args):
                    'groups': sorted(STATE['groups']), 'shares': sorted(STATE['shares']), 'services': ['paperless', 'cloud', 'zabbix'],
                    'apps': [{'id': 'webpad', 'name': 'Webpad', 'version': '1.2.0'}, {'id': 'transmission', 'name': 'Transmission', 'version': '1.3.1'}],
                    'configs': ['shareos', 'storage', 'network', 'accounts', 'shares'], 'certificate': True, 'cert_source': 'ca',
-                   'ca': True, 'ca_certs': ['drucker', 'proxmox']}
+                   'ca': True, 'ca_certs': ['printer', 'proxmox']}
         if method == 'offer':
             return {'certificate': True, 'source': 'ca', 'ca': True, 'ca_certs': 2}
         if method == 'export':
@@ -678,6 +786,8 @@ def call(obj, method, args):
             STATE['shares'][args['name']] = {k: v for k, v in args.items() if k != 'name'}
         if method == 'del':
             STATE['shares'].pop(args['name'], None)
+        if method == 'vault_lock':
+            VAULT.pop(args['name'], None)
         return shares()
     if obj == 'session':
         return {}
@@ -687,23 +797,34 @@ def call(obj, method, args):
                 STATE['lang'] = args['lang']
             if 'logo' in args:
                 STATE['logo'] = bool(args['logo'])
-            for k in ('theme', 'accent'):
+            for k in ('theme', 'accent', 'style'):
                 if args.get(k):
                     STATE[k] = args[k]
             for k, v in (args.get('areas') or {}).items():
-                STATE.setdefault('areas', {'apps': True, 'cloud': True, 'paperless': True})[k] = bool(v)
-        return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'],
-                'areas': STATE.get('areas', {'apps': True, 'cloud': True, 'paperless': True}), 'default_password': True}
+                if k == 'apps':
+                    STATE.setdefault('areas', {'apps': True})[k] = bool(v)
+        # modules (Paperless): on while the system app is installed
+        return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
+                'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter', 'desktop')}}, 'default_password': True}
     if obj == 'shareos.net':
+        two = bool(os.environ.get('MOCK_TWO_PORTS'))
+        n2 = STATE.setdefault('net2', {'proto': 'off', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'mtu': 1500})
         if method == 'set':
-            STATE['net'] = {k: args.get(k, STATE['net'][k]) for k in STATE['net']}
+            STATE['net'] = {k: args.get(k, STATE['net'].get(k)) for k in ('proto', 'ipaddr', 'netmask', 'gateway', 'dns', 'mtu')}
+            if two and args.get('lan2'):
+                n2.update(args['lan2'])
+            STATE['net_gwport'] = args.get('gateway_port') or 'lan'
             STATE['net_pending'] = time.time() + 120
             return {'ok': True, 'timeout': 120}
         if method == 'confirm':
             STATE['net_pending'] = None
             return {'ok': True}
         p = STATE['net_pending']
-        return {**STATE['net'], 'timeout': 120, 'result': None,
+        lan = {'mtu': 1500, **STATE['net']}
+        ports = [{'sec': 'lan', 'ifname': 'eth0', **{k: lan[k] for k in ('proto', 'ipaddr', 'netmask', 'gateway', 'mtu')}}]
+        if two:
+            ports.append({'sec': 'lan2', 'ifname': 'eth1', **n2})
+        return {**lan, 'ports': ports, 'gateway_port': STATE.get('net_gwport', 'lan') if two else 'lan', 'timeout': 120, 'result': None,
                 'pending': {'until': int(p), 'left': max(0, int(p - time.time()))} if p else None}
     if obj == 'shareos.time':
         t = STATE.setdefault('time', {'timezone': 'Europe/Berlin', 'ntp': True, 'servers': ['0.pool.ntp.org', '1.pool.ntp.org', '2.pool.ntp.org'],
@@ -728,7 +849,7 @@ def call(obj, method, args):
             if not cl['unclaimed']:
                 return {'error': 'already claimed'}
             if cl['polls'] < 3:
-                return {'error': 'press the USB button first'}
+                return {'error': 'press the USB or reset button first'}
             if len(args.get('password', '')) < 8:
                 return {'error': 'password too short (min. 8)'}
             cl['unclaimed'] = False
@@ -740,7 +861,7 @@ def call(obj, method, args):
             return {'zones': ['Europe/Berlin', 'Europe/London', 'Europe/Vienna', 'Europe/Zurich', 'America/New_York', 'UTC'], 'current': 'Europe/Berlin'}
         if method == 'altf':
             return {'found': True, 'file': 'set_2026-07-23_15:20:02.tgz', 'date': '2026-07-23 15:20:02', 'hostname': 'skynet-nas',
-                    'timezone': 'Europe/Berlin', 'users': ['jan:Jan', 'media:Medien'], 'shares': ['Fotos', 'Musik', 'Backup'], 'nfs': ['/mnt/md0/proxmox'], 'fan_lo_temp': '45'}
+                    'timezone': 'Europe/Berlin', 'users': ['jan:Jan', 'media:Media'], 'shares': ['Photos', 'Music', 'Backup'], 'nfs': ['/mnt/md0/proxmox'], 'fan_lo_temp': '45'}
         if method in ('apply',):
             STATE['setup_done'] = True
             return {'ok': True, 'done': []}
@@ -753,7 +874,9 @@ def call(obj, method, args):
         if method == 'set_led':
             STATE['led'].update({k: v for k, v in args.items() if v})
         return {'fan': STATE['fan'], 'led': STATE['led'], 'temperature': 41000, 'fan_pwm': 100,
-                'presets': {'quiet': {'off_temp': 40, 'full_temp': 55, 'half_temp': 50}}}
+                'presets': {'quiet': {'off_temp': 40, 'full_temp': 55, 'half_temp': 50}, 'balanced': {'off_temp': 0, 'full_temp': 50, 'half_temp': 45},
+                            'cool': {'off_temp': 0, 'full_temp': 45, 'half_temp': 42}},
+                'board_control': {'control': 'mcu', 'running': True, 'sensor': True}}
     if obj == 'shareos.printer':
         pr = STATE.setdefault('printer', {'installed': True, 'enabled': False, 'mode': 'auto', 'ippusb': False, 'hostname': 'skynet-nas', 'printers': [
             {'id': '03f0:5c11', 'ipp': True, 'lp': 'lp0', 'via': 'ipp-usb', 'port': None, 'maker': 'HP', 'model': 'Smart Tank 5100 series'},
@@ -766,6 +889,70 @@ def call(obj, method, args):
         if method == 'test':
             return {'ok': True}
         return pr
+    if obj == 'shareos.dnsfilter':
+        d = STATE.setdefault('dnsfilter', {'installed': True, 'enabled': False, 'running': False, 'ready': False, 'starting': False, 'web_port': 8053, 'https_port': 8054, 'https': True, 'https_forced': False, 'memlimit': 32,
+            'local': {'ip': '10.241.1.106', 'names': ['skynet-nas', 'skynet-nas.skynet.lan'], 'domains': ['skynet.lan']},
+            'drive': True, 'version': 'v0.107.80', 'protection': True, 'rss_mb': None, 'rules': 0, 'lists': 0, 'queries': 0, 'blocked': 0,
+            'upstream': ['https://dns10.quad9.net/dns-query'], 'estimate_mb': 25, 'warn': False,
+            'filters': [{'name': 'AdGuard DNS filter', 'url': 'https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt', 'enabled': True, 'rules': 188364, 'updated': None},
+                        {'name': 'AdAway Default Blocklist', 'url': 'https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt', 'enabled': False, 'rules': 6540, 'updated': None}]})
+        fl = d['filters']
+        # a timed pause of the filtering runs out by itself
+        d['pause_left'] = max(0, int(d.get('_pause_end', 0) - time.time()))
+        if d.get('_pause_end') and not d['pause_left']:
+            d['protection'] = True; d['_pause_end'] = 0
+        if d.get('_start'):
+            t = time.time() - d['_start']
+            d.update({'running': t > 2, 'starting': 2 < t <= 8, 'dns': t > 8, 'ready': t > 8})
+            if t > 8:
+                d.pop('_start'); d.update({'rss_mb': 41.5, 'queries': 12873, 'blocked': 2214}); d['rules'] = sum(f['rules'] for f in fl if f['enabled']); d['lists'] = len(fl)
+        rw = STATE.setdefault('dnsfilter_rw', [{'domain': 'printer.skynet.lan', 'answer': '10.241.1.50'}])
+        if method == 'rewrites':
+            return {'rewrites': rw}
+        if method == 'rewrite_add':
+            if not args.get('domain') or not args.get('answer'):
+                return {'error': 'name: a host name such as printer.home.lan (*.name for all below it)'}
+            rw.append({'domain': args['domain'].lower(), 'answer': args['answer']}); return {'rewrites': rw}
+        if method == 'rewrite_remove':
+            rw[:] = [w for w in rw if not (w['domain'] == args.get('domain') and w['answer'] == args.get('answer'))]; return {'rewrites': rw}
+        def upd():
+            d['rules'] = sum(f['rules'] for f in fl if f['enabled']); d['lists'] = len(fl)
+            d['estimate_mb'] = 25 + d['rules'] // 10000; d['warn'] = d['rules'] > 300000
+        if method == 'set':
+            if args.get('enabled') is True and not d['running']:
+                # starts in the background: running after 2 s, ready (DNS) after 8 s
+                d.update({'enabled': True, 'running': False, 'ready': False, 'starting': False, 'dns': False}); d['_start'] = time.time(); return {'ok': True}
+            if args.get('enabled') is False: d.update({'enabled': False, 'running': False, 'ready': False, 'rss_mb': None})
+            for k in ('web_port', 'https_port', 'upstream', 'protection'):
+                if k in args: d[k] = args[k]
+            if args.get('protection') is True: d['_pause_end'] = 0
+            if args.get('pause'):
+                d['protection'] = False
+                d['_pause_end'] = time.time() + (6 * 3600 if args['pause'] == -1 else args['pause'])
+        if method == 'filter_add':
+            fl.append({'name': args.get('name') or args['url'], 'url': args['url'], 'enabled': True, 'rules': 250000, 'updated': None})
+        if method == 'filter_remove':
+            fl[:] = [f for f in fl if f['url'] != args.get('url')]
+        if method == 'filter_enable':
+            for f in fl:
+                if f['url'] == args.get('url'): f['enabled'] = bool(args.get('enabled'))
+        if method == 'password':
+            return {'user': 'admin', 'password': 'Kq3vT9mZ2pLx8RbN4wYe', 'port': d['web_port']}
+        upd()
+        if method in ('filters', 'filter_add', 'filter_remove', 'filter_enable', 'refresh'):
+            return {'filters': fl, 'rules': d['rules'], 'filtering': True}
+        return {k: v for k, v in d.items() if k != 'filters'}
+    if obj == 'shareos.tremote':
+        d = STATE.setdefault('tremote', {'enabled': False, 'port': 9091, 'https_port': 9092, 'https': True, 'installed': True, 'running': False,
+            'accounts': ['anna', 'root'], 'host': 'shareos.lan', 'path': '/transmission/rpc'})
+        if method == 'set':
+            if args.get('port') == args.get('https_port') and args.get('port'):
+                return {'error': 'HTTP and HTTPS need two different ports'}
+            d.update({'enabled': bool(args.get('enabled')), 'port': args.get('port') or d['port'], 'https_port': args.get('https_port') or d['https_port']})
+            d['running'] = d['enabled']
+        if method == 'revoke':
+            d['accounts'] = [a for a in d['accounts'] if a != args.get('user')]
+        return d
     if obj == 'shareos.ups':
         u = STATE.setdefault('ups', {'installed': True, 'enabled': False, 'running': False, 'detected': '051d:0002', 'driver': 'usbhid-ups',
             'status': None, 'charge': None, 'runtime': None, 'load': None, 'voltage': None, 'mfr': None, 'model': None, 'charge_low': None, 'battery_date': None,
@@ -858,6 +1045,8 @@ def call(obj, method, args):
     if obj == 'shareos.storage':
         if method == 'status':
             return storage()
+        if method == 'volumes':
+            return {'volumes': storage()['volumes'], 'apps': storage().get('apps')}
         if method == 'smart_test':
             sm = SMART.get(args.get('disk'))
             if not sm:
@@ -873,11 +1062,11 @@ def call(obj, method, args):
                 sm['test_running']['remaining'] = max(0, sm['test_running']['remaining'] - 10)
             return sm or {'error': 'no SMART data'}
         if method == 'usb_copy_config':
-            u = STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': 'USB-Kopien', 'last': None})
-            u.update(enabled=bool(args.get('enabled')), volume=args.get('volume', ''), path=args.get('path') or 'USB-Kopien')
+            u = STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': mock_folder('usb'), 'last': None})
+            u.update(enabled=bool(args.get('enabled')), volume=args.get('volume', ''), path=args.get('path') or mock_folder('usb'))
             return u
         if method == 'usb_copy':
-            u = STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': 'USB-Kopien', 'last': None})
+            u = STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': mock_folder('usb'), 'last': None})
             if not u['volume']:
                 return {'error': 'no target set'}
             u['last'] = {'state': 'done', 'time': int(time.time()), 'files': 128, 'bytes': 734_003_200, 'dest': f"/mnt/{u['volume']}/{u['path']}/2026-10-25_1130-stick"}
@@ -888,6 +1077,11 @@ def call(obj, method, args):
             STATE['repair_t'] = time.time()
         return {'ok': True}
     if obj == 'shareos.update':
+        if method == 'set_channel':
+            if args.get('channel') not in ('stable', 'beta'):
+                return {'error': 'invalid channel'}
+            STATE['channel'] = args['channel']
+            return {'ok': True, 'channel': STATE['channel']}
         if method == 'apply':
             STATE['apply_t'] = time.time()
             return {'started': True}
@@ -928,16 +1122,13 @@ def call(obj, method, args):
                  'latest': 'v0.2.0-beta.1', 'update_available': True}
         if method == 'check':
             return {'current': '0.1.0-beta.1', 'fwname': 'DNS-320L-rev-Ax', **check}
-        r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1'}
+        # MOCK_INSTALLED_SIG: valid (default), none or '' – how the running version was installed
+        r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1', 'signing': True}
+        if os.environ.get('MOCK_INSTALLED_SIG', 'valid'):
+            r['installed_signature'] = os.environ.get('MOCK_INSTALLED_SIG', 'valid')
         if STATE.get('acked'):
             del r['last_upgrade']
         return r
-    if obj == 'uci':
-        if method == 'get':
-            return {'values': {}}
-        if method == 'set' and args.get('section') == 'update':
-            STATE['channel'] = args['values'].get('channel', STATE['channel'])
-        return {}
     return 3
 
 
@@ -958,7 +1149,7 @@ class H(SimpleHTTPRequestHandler):
             return self.reply(403, {'error': 'invalid ticket'})
         root, path, name, mode = tk
         if mode == 'get' and self.command == 'GET':
-            data = (f'ShareOS mock file {name}\n').encode()
+            data = mock_png() if name.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) else (f'ShareOS mock file {name}\n').encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/octet-stream')
             self.send_header('Content-Disposition', f'attachment; filename="{name}"')

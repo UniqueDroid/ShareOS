@@ -1,5 +1,6 @@
-# Network of the box (eth0). Changed from the web interface with an automatic
-# rollback; by hand: edit, then "shareos-net restart".
+# Network of the box (lan = eth0, lan2 = eth1 on boxes with a second port).
+# Changed from the web interface with an automatic rollback; by hand: edit,
+# then "shareos-net restart".
 
 config interface 'lan'
 	option ifname 'eth0'
@@ -12,3 +13,18 @@ config interface 'lan'
 	option dns ''
 	# with dhcp: address used when no DHCP server answers (off = none)
 	option fallback '192.168.0.32'
+	# 1500, or up to 9000 for jumbo frames (the switch must allow them)
+	option mtu '1500'
+
+# second port (DNS-1200-05): off, dhcp or static; ignored without eth1
+config interface 'lan2'
+	option ifname 'eth1'
+	option proto 'off'
+	option ipaddr ''
+	option netmask '255.255.255.0'
+	option gateway ''
+	option mtu '1500'
+
+config globals 'globals'
+	# the port with the default route and the DNS servers: lan or lan2
+	option gateway_port 'lan'

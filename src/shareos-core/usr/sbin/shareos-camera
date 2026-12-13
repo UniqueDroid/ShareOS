@@ -1,0 +1,509 @@
+#!/usr/bin/ucode -S
+//
+// shareos-camera – IP cameras on the box: live view and recording (system app
+// "mediamtx" or "go2rtc")
+//
+//   shareos-camera status              cameras, settings, state (JSON)
+//   shareos-camera set                 stdin JSON {enabled, backend, folder, keep_days, keep_gb}
+//   shareos-camera cam-set             stdin JSON {id, name, url, sub_url, user, password, record}
+//                                      a camera: new (without id) or changed
+//   shareos-camera cam-remove <id>
+//   shareos-camera access              address, account and stream addresses for
+//                                      viewers (JSON)
+//   shareos-camera viewer-reset        a new password for the viewer account
+//   shareos-camera prune               recordings over keep_gb: the oldest go (cron)
+//   shareos-camera boot | stop-all | restart
+//   shareos-camera log                 the last lines of the log
+//
+// shareos-service: boot stop-all
+//
+// The box does not decode video. One relay program pulls the cameras' RTSP
+// streams and hands them on unchanged (stream copy): to browsers by WebRTC or
+// HLS, to players (VLC, Home Assistant) by RTSP. Two are packaged so they can
+// be measured on the box: MediaMTX (also records, fMP4 segments of 10 minutes
+// into a folder of a share, deleted after keep_days) and go2rtc (no
+// recording). Only one runs ("backend"; empty: MediaMTX when installed).
+// Motion detection stays on the camera.
+//
+// Access: one account "viewer" with its own random password, allowed only
+// from private networks (home network, Tailscale, VPN) – with MediaMTX
+// enforced by the program, with go2rtc by the password alone. Remote access
+// goes through Tailscale or a VPN, never an open port. When the web interface
+// uses HTTPS, the endpoints use the box's certificate too (an app on https
+// cannot load http). The camera passwords stay in /etc/shareos/camera (root
+// only) and in the generated configuration, readable only by the service user
+// "camera". Settings: UCI camera (main, a section "cam" per camera), admins only (rpcd
+// shareos.appcamera, app permission "camera").
+//
+//   SHAREOS_ROOT=<dir>  fake root (tests); SHAREOS_CAMERA_PATH: PATH for the tools
+//
+import { readfile, writefile, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
+import { cursor } from 'uci';
+
+const ROOT = getenv('SHAREOS_ROOT') ?? '';
+const PATHS = getenv('SHAREOS_CAMERA_PATH') ?? '/usr/sbin:/usr/bin:/sbin:/bin';
+const DIR = ROOT + '/etc/shareos/camera';
+const RUN = ROOT + '/tmp/shareos-camera';
+const PID = RUN + '/pid', LOG = RUN + '/log', CONF = RUN + '/config.yml';
+const USER = 'camera';
+const MAX_CAMS = 8;
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,23}$/;
+const VOL_RE = /^\/mnt\/([a-z0-9_-]+)\//;
+// below a volume, no hidden parts (not .shareos, not ..)
+const FOLDER_RE = /^\/mnt\/[a-z0-9_-]+(\/[^\/.][^\/]*)+$/;
+const URL_RE = /^(rtsps?):\/\/(([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/?=&%:+,;-]*)?)$/;
+// private networks: home, Tailscale (100.64/10), VPN tunnels, the box itself
+const PRIVATE = [ '127.0.0.1/32', '::1/128', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', 'fc00::/7', 'fe80::/10' ];
+
+const BACKENDS = {
+	mediamtx: { bin: ROOT + '/opt/shareos/bin/mediamtx', mem: '40MiB', record: true,
+		probe: 'http://127.0.0.1:9997/v3/paths/list',
+		ports: { rtsp: 8554, hls: 8888, webrtc: 8889, webrtc_udp: 8189, playback: 9996 } },
+	go2rtc: { bin: ROOT + '/opt/shareos/bin/go2rtc', mem: '32MiB', record: false,
+		probe: 'http://127.0.0.1:1984/api',
+		ports: { rtsp: 8554, web: 1984, web_tls: 1985, webrtc: 8555 } }
+};
+
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+function shq(s) { return "'" + replace('' + s, "'", "'\\''") + "'"; }
+function sh(cmd) {
+	let p = popen('PATH=' + shq(PATHS) + '; ' + cmd + ' 2>&1', 'r');
+	if (!p) return { rc: -1, out: '' };
+	let o = p.read('all') ?? '';
+	return { rc: p.close(), out: o };
+}
+function out(o) { print(sprintf('%J\n', o)); }
+function die(msg) { out({ error: msg }); exit(1); }
+function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
+function cfg() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
+function rd(f) { return trim(readfile(f) ?? ''); }
+function token(n) {
+	let r = readfile('/dev/urandom', n) ?? '', t = '';
+	for (let i = 0; i < length(r); i++) t += sprintf('%02x', ord(r, i));
+	return t;
+}
+// text without control characters, at most n long
+function text_ok(s, n) { return type(s) == 'string' && length(s) <= n && !match(s, /[[:cntrl:]]/); }
+// percent-encoding for the account and password inside a source address
+function pct(s) {
+	let o = '';
+	for (let i = 0; i < length(s); i++) {
+		let c = substr(s, i, 1);
+		o += match(c, /^[A-Za-z0-9._~-]$/) ? c : sprintf('%%%02X', ord(s, i));
+	}
+	return o;
+}
+
+// UCI section of a camera (section names have no "-")
+function sec(id) { return 'cam_' + replace(id, /-/g, '_'); }
+function installed(b) { return stat(BACKENDS[b].bin)?.type == 'file'; }
+function conf() {
+	let c = cfg();
+	let days = +(c.get('camera', 'main', 'keep_days') ?? 7), gb = +(c.get('camera', 'main', 'keep_gb') ?? 0);
+	return { enabled: c.get('camera', 'main', 'enabled') == '1', backend: c.get('camera', 'main', 'backend') ?? '',
+		folder: c.get('camera', 'main', 'folder') ?? '',
+		keep_days: days >= 1 && days <= 365 ? days : 7, keep_gb: gb >= 0 && gb <= 100000 ? gb : 0 };
+}
+// the program that runs: the chosen one, else MediaMTX, else go2rtc
+function backend(c) {
+	c ??= conf();
+	if (c.backend in BACKENDS) return installed(c.backend) ? c.backend : null;
+	for (let b in [ 'mediamtx', 'go2rtc' ]) if (installed(b)) return b;
+	return null;
+}
+function cameras() {
+	let l = [];
+	cfg().foreach('camera', 'cam', (x) => {
+		let id = x.id ?? '';
+		if (!match(id, ID_RE) || x['.name'] != sec(id)) return;
+		push(l, { id, name: x.name ?? id, url: x.url ?? '', sub_url: x.sub_url ?? '', user: x.user ?? '',
+			record: x.record == '1', password: !!stat(DIR + '/' + id + '.pw') });
+	});
+	return l;
+}
+function mounted(vol) { return index(readfile(ROOT + '/proc/mounts') ?? '', ' /mnt/' + vol + ' ') >= 0; }
+// no symbolic link on the way to the recordings folder: a user of the share
+// could point one at a folder of the system, which root would then hand over
+const MARK = '.shareos-camera';
+function folder_real(f) {
+	let p = ROOT;
+	for (let part in split(substr(f, 1), '/')) {
+		p += '/' + part;
+		let s = lstat(p);
+		if (!s) return true;			// the rest is created by start()
+		if (s.type != 'directory') return false;
+	}
+	return true;
+}
+// the recordings folder, when it is set, its volume is there and it is (or
+// will be) the camera service's own: created by this program, which marks it
+// – an existing folder of a share is never taken over
+function folder_ok(f) {
+	let m = match(f ?? '', VOL_RE);
+	if (!(m && match(f, FOLDER_RE) && mounted(m[1]) && folder_real(f))) return false;
+	return !stat(ROOT + f) || !!stat(ROOT + f + '/' + MARK);
+}
+
+function private_dir() { sh('umask 077; mkdir -p ' + shq(DIR)); chmod(DIR, 0700); }
+function viewer_pw() {
+	let p = rd(DIR + '/viewer.pw');
+	if (match(p, /^[0-9a-f]{24}$/)) return p;
+	private_dir();
+	p = token(12);
+	writefile(DIR + '/viewer.pw', p + '\n');
+	chmod(DIR + '/viewer.pw', 0600);
+	return p;
+}
+
+// HTTPS of the web interface: the endpoints use the same certificate
+function tls_files() {
+	let c = cfg();
+	if (c.get('shareos', 'web', 'https') == '0') return null;
+	let crt = ROOT + (c.get('shareos', 'web', 'cert') ?? '/etc/ssl/shareos/server.crt');
+	let key = ROOT + (c.get('shareos', 'web', 'key') ?? '/etc/ssl/shareos/server.key');
+	return (stat(crt)?.size > 0 && stat(key)?.size > 0) ? { crt, key } : null;
+}
+
+function pid() {
+	let p = +rd(PID);
+	if (!(p > 1)) return null;
+	let cl = readfile(ROOT + '/proc/' + p + '/cmdline') ?? '';
+	return index(cl, 'mediamtx') >= 0 || index(cl, 'go2rtc') >= 0 ? p : null;
+}
+
+// the camera's address with its account (password from the root-only file)
+function source(cam, url) {
+	let m = match(url, URL_RE);
+	if (!m) return null;
+	let pw = rd(DIR + '/' + cam.id + '.pw');
+	let cred = cam.user != '' ? pct(cam.user) + (pw != '' ? ':' + pct(pw) : '') + '@' : '';
+	return m[1] + '://' + cred + m[2];
+}
+
+function mediamtx_conf(c, cams, pw, tls) {
+	let rec = folder_ok(c.folder);
+	let o = {
+		logLevel: 'warn', logDestinations: [ 'stdout' ],
+		readTimeout: '10s', writeTimeout: '10s',
+		authMethod: 'internal',
+		authInternalUsers: [
+			{ user: 'any', pass: '', ips: [ '127.0.0.1', '::1' ], permissions: [ { action: 'api' } ] },
+			{ user: 'viewer', pass: pw, ips: PRIVATE, permissions: [ { action: 'read' }, { action: 'playback' } ] }
+		],
+		api: true, apiAddress: '127.0.0.1:9997',
+		metrics: false, pprof: false,
+		playback: rec, playbackAddress: ':9996',
+		rtsp: true, rtspTransports: [ 'tcp' ], rtspEncryption: 'no', rtspAddress: ':8554',
+		rtmp: false, srt: false, moq: false,
+		hls: true, hlsAddress: ':8888',
+		webrtc: true, webrtcAddress: ':8889', webrtcLocalUDPAddress: ':8189',
+		pathDefaults: {
+			rtspTransport: 'tcp',
+			recordFormat: 'fmp4',
+			recordPath: (rec ? c.folder : RUN + '/rec') + '/%path/%Y-%m-%d_%H-%M-%S-%f_%z',
+			recordSegmentDuration: '10m',
+			recordDeleteAfter: (c.keep_days * 24) + 'h'
+		},
+		paths: {}
+	};
+	if (tls) {
+		for (let s in [ 'hls', 'webrtc', 'playback' ]) {
+			o[s + 'Encryption'] = true;
+			o[s + 'ServerKey'] = RUN + '/tls.key';
+			o[s + 'ServerCert'] = RUN + '/tls.crt';
+		}
+	}
+	for (let cam in cams) {
+		let main = source(cam, cam.url);
+		if (!main) continue;
+		let record = rec && cam.record;
+		// recorded: always connected; else only while someone watches
+		o.paths[cam.id] = { source: main, sourceOnDemand: !record, record };
+		let sub = cam.sub_url != '' ? source(cam, cam.sub_url) : null;
+		if (sub) o.paths[cam.id + '_sub'] = { source: sub, sourceOnDemand: true, record: false };
+	}
+	return o;
+}
+
+function go2rtc_conf(c, cams, pw, tls) {
+	let streams = {};
+	for (let cam in cams) {
+		let main = source(cam, cam.url);
+		if (!main) continue;
+		streams[cam.id] = [ main ];
+		let sub = cam.sub_url != '' ? source(cam, cam.sub_url) : null;
+		if (sub) streams[cam.id + '_sub'] = [ sub ];
+	}
+	return {
+		// no exec, ffmpeg, echo or expr: nothing in it runs programs
+		app: { modules: [ 'api', 'ws', 'http', 'rtsp', 'webrtc', 'mp4', 'hls', 'mjpeg' ] },
+		api: {
+			// with HTTPS only the TLS port is open to the network
+			listen: tls ? '127.0.0.1:1984' : ':1984',
+			username: 'viewer', password: pw, local_auth: false, origin: '*',
+			tls_listen: tls ? ':1985' : '', tls_cert: tls ? RUN + '/tls.crt' : '', tls_key: tls ? RUN + '/tls.key' : '',
+			// no web interface, no config editor, no restart or exit – and no
+			// /api/streams: besides the list it adds, changes and deletes streams
+			// and pushes one to any address (PUT, PATCH, DELETE, POST ?dst=) for
+			// everyone with the viewer password
+			allow_paths: [ '/api', '/api/ws', '/api/webrtc', '/api/frame.jpeg', '/api/frame.mp4',
+				'/api/stream.mp4', '/api/stream.m3u8', '/api/hls/playlist.m3u8', '/api/hls/init.mp4',
+				'/api/hls/segment.m4s', '/api/hls/segment.ts' ]
+		},
+		rtsp: { listen: ':8554', username: 'viewer', password: pw },
+		webrtc: { listen: ':8555' },
+		log: { level: 'warn' },
+		streams
+	};
+}
+
+function curl(url) {
+	let r = sh('curl -s -m 5 -o - -w ' + shq('\n%{http_code}') + ' ' + shq(url));
+	let i = rindex(r.out, '\n');
+	return { status: i >= 0 ? +substr(r.out, i + 1) : 0, body: i >= 0 ? substr(r.out, 0, i) : '' };
+}
+
+function stop() {
+	let p = pid();
+	if (p) {
+		sh('kill ' + p);
+		for (let i = 0; i < 50 && pid(); i++) sh('sleep 0.2');
+		if (pid()) sh('kill -9 ' + p);
+	}
+	unlink(PID);
+	unlink(CONF);
+}
+
+function start() {
+	let c = conf(), b = backend(c);
+	if (!b) die('no camera program installed (system app "mediamtx" or "go2rtc" in the store)');
+	if (pid()) return b;
+	let cams = cameras();
+	sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
+		USER, USER, USER, USER, shq(RUN), USER));
+	sh('mkdir -p ' + shq(RUN));
+	chmod(RUN, 0755);
+	// the program lives below .shareos on the apps drive (passable, not listable)
+	let apps = cfg().get('storage', 'global', 'apps');
+	if (apps && match(apps, /^[a-z0-9_-]+$/) && stat(ROOT + '/mnt/' + apps + '/.shareos')?.type == 'directory')
+		chmod(ROOT + '/mnt/' + apps + '/.shareos', 0711);
+	let tls = tls_files();
+	if (tls) {
+		sh(sprintf('umask 077; cp %s %s/tls.key && cp %s %s/tls.crt && chown %s %s/tls.key %s/tls.crt',
+			shq(tls.key), shq(RUN), shq(tls.crt), shq(RUN), USER, shq(RUN), shq(RUN)));
+	}
+	if (folder_ok(c.folder) && !stat(ROOT + c.folder)) {
+		let f = shq(ROOT + c.folder);
+		sh(sprintf('mkdir -p %s && : > %s/%s && chown -h %s:%s %s && chmod 755 %s', f, f, MARK, USER, USER, f, f));
+	}
+	let pw = viewer_pw();
+	let o = b == 'mediamtx' ? mediamtx_conf(c, cams, pw, !!tls) : go2rtc_conf(c, cams, pw, !!tls);
+	// JSON is YAML: both programs read it as their configuration
+	sh('umask 077; : > ' + shq(CONF) + ' && chown ' + USER + ' ' + shq(CONF));
+	writefile(CONF, sprintf('%J\n', o));
+	sh(sprintf(': >> %s && chown %s %s', shq(LOG), USER, shq(LOG)));
+	let be = BACKENDS[b];
+	let cmd = sprintf('exec env GOMEMLIMIT=%s GOGC=30 %s %s%s >>%s 2>&1', be.mem, shq(be.bin), b == 'go2rtc' ? '-config ' : '', shq(CONF), shq(LOG));
+	let r = sh(sprintf('start-stop-daemon -S -b -m -p %s -c %s -x /bin/sh -- -c %s', shq(PID), USER, shq(cmd)));
+	for (let i = 0; i < 75 && curl(be.probe).status != 200; i++) {
+		if (i > 10 && !pid()) break;
+		sh('sleep 0.2');
+	}
+	if (!pid() || curl(be.probe).status != 200) {
+		let tail = trim(sh('tail -n 3 ' + shq(LOG)).out || r.out);
+		stop();
+		die(b + ' did not start: ' + tail);
+	}
+	return b;
+}
+
+// is the camera's stream there (MediaMTX: path available). go2rtc tells it only
+// through /api/streams, which is not opened (see go2rtc_conf): unknown (null)
+function live() {
+	let b = backend(), r = {};
+	if (b != 'mediamtx' || !pid()) return r;
+	let a = curl(BACKENDS[b].probe), j = jparse(a.body);
+	if (a.status != 200 || type(j) != 'object') return r;
+	for (let p in (type(j.items) == 'array' ? j.items : []))
+		if (type(p) == 'object') r[p.name] = { ready: !!(p.available ?? p.ready), readers: p.readerCount ?? length(p.readers ?? []) };
+	return r;
+}
+
+function status() {
+	let c = conf(), b = backend(c), lv = live(), cams = cameras();
+	for (let cam in cams) {
+		cam.ready = b == 'go2rtc' ? null : lv[cam.id]?.ready ?? false;
+		cam.viewers = b == 'go2rtc' ? null : lv[cam.id]?.readers ?? 0;
+	}
+	return { installed: { mediamtx: installed('mediamtx'), go2rtc: installed('go2rtc') },
+		backend: b, chosen: c.backend || null, enabled: c.enabled, running: !!pid(),
+		record_supported: b ? BACKENDS[b].record : false,
+		folder: c.folder || null, folder_ok: folder_ok(c.folder), keep_days: c.keep_days, keep_gb: c.keep_gb,
+		tls: !!tls_files(), ports: b ? BACKENDS[b].ports : null, max: MAX_CAMS, cameras: cams };
+}
+
+function restart_if_running() { if (pid()) { stop(); start(); } }
+
+function set_main(k, v) {
+	let c = cfg();
+	c.set('camera', 'main', 'camera');
+	c.set('camera', 'main', k, v);
+	c.commit('camera');
+}
+
+function cmd_set() {
+	let a = stdin_json(), old = conf();
+	if (a.backend != null && !(a.backend in { '': 1, auto: 1, mediamtx: 1, go2rtc: 1 })) die('unknown program');
+	if (a.backend in BACKENDS && !installed(a.backend)) die(a.backend + ' is not installed (system app in the store)');
+	if (a.folder != null && a.folder !== '') {
+		if (!text_ok(a.folder, 200) || !match(a.folder, FOLDER_RE)) die('the folder must be inside a share (/mnt/<volume>/…)');
+		if (!mounted(match(a.folder, VOL_RE)[1])) die('the volume of this folder is not mounted');
+		if (!folder_real(a.folder)) die('the folder must not be a link or lie behind one');
+		if (!folder_ok(a.folder)) die('choose a new folder for the recordings – the box creates it for the camera service');
+	}
+	if (a.keep_days != null && !(type(a.keep_days) == 'int' && a.keep_days >= 1 && a.keep_days <= 365)) die('keep_days: 1 … 365');
+	if (a.keep_gb != null && !(type(a.keep_gb) == 'int' && a.keep_gb >= 0 && a.keep_gb <= 100000)) die('keep_gb: 0 … 100000');
+	if (a.enabled != null) set_main('enabled', a.enabled ? '1' : '0');
+	if (a.backend != null) set_main('backend', a.backend == 'auto' ? '' : a.backend);
+	if (a.folder != null) set_main('folder', a.folder);
+	if (a.keep_days != null) set_main('keep_days', '' + a.keep_days);
+	if (a.keep_gb != null) set_main('keep_gb', '' + a.keep_gb);
+	let n = conf();
+	if (!n.enabled) stop();
+	else if (pid() && (n.backend != old.backend || n.folder != old.folder || n.keep_days != old.keep_days)) { stop(); start(); }
+	else if (!pid()) start();
+	sh('shareos-cron sync');
+	out(status());
+}
+
+function id_from(name) {
+	let s = replace(lc(name), /[^a-z0-9]+/g, '-');
+	s = replace(s, /^-+|-+$/g, '');
+	s = substr(s, 0, 20) || 'cam';
+	if (!match(s, /^[a-z0-9]/)) s = 'cam-' + s;
+	let ids = {};
+	for (let cam in cameras()) ids[cam.id] = true;
+	let id = s;
+	for (let i = 2; ids[id]; i++) id = s + '-' + i;
+	return id;
+}
+
+function cmd_cam_set() {
+	let a = stdin_json(), cams = cameras(), cur = null;
+	if (a.id != null) {
+		for (let cam in cams) if (cam.id == a.id) cur = cam;
+		if (!cur) die('unknown camera');
+	} else if (length(cams) >= MAX_CAMS) die('at most ' + MAX_CAMS + ' cameras');
+	let name = a.name ?? cur?.name;
+	if (!text_ok(name, 40) || trim(name) == '') die('the name needs 1 to 40 characters');
+	let url = a.url ?? cur?.url, sub = a.sub_url ?? cur?.sub_url ?? '';
+	// the account goes in its own fields, not into the address
+	for (let u in [ url, sub ]) if (index(u ?? '', '@') >= 0) die('put the account into user and password, not into the address');
+	if (!text_ok(url, 300) || !match(url, URL_RE)) die('invalid address (rtsp://<camera>[:port]/<path>)');
+	if (sub != '' && (!text_ok(sub, 300) || !match(sub, URL_RE))) die('invalid second address (rtsp://<camera>[:port]/<path>)');
+	let user = a.user ?? cur?.user ?? '';
+	if (!text_ok(user, 64)) die('the account has at most 64 characters');
+	if (a.password != null && !text_ok(a.password, 128)) die('the password has at most 128 characters');
+	let id = cur ? cur.id : id_from(name);
+	let c = cfg(), s = sec(id);
+	c.set('camera', s, 'cam');
+	c.set('camera', s, 'id', id);
+	c.set('camera', s, 'name', trim(name));
+	c.set('camera', s, 'url', url);
+	if (sub != '') c.set('camera', s, 'sub_url', sub); else c.delete('camera', s, 'sub_url');
+	if (user != '') c.set('camera', s, 'user', user); else c.delete('camera', s, 'user');
+	c.set('camera', s, 'record', (a.record ?? cur?.record) ? '1' : '0');
+	c.commit('camera');
+	if (a.password != null) {
+		private_dir();
+		if (a.password == '') unlink(DIR + '/' + id + '.pw');
+		else { writefile(DIR + '/' + id + '.pw', a.password); chmod(DIR + '/' + id + '.pw', 0600); }
+	}
+	restart_if_running();
+	let st = status();
+	st.id = id;
+	out(st);
+}
+
+function cmd_cam_remove(id) {
+	if (!match(id ?? '', ID_RE)) die('unknown camera');
+	let c = cfg();
+	if (c.get('camera', sec(id)) != 'cam') die('unknown camera');
+	c.delete('camera', sec(id));
+	c.commit('camera');
+	unlink(DIR + '/' + id + '.pw');
+	restart_if_running();
+	out(status());
+}
+
+function cmd_access() {
+	let b = backend(), tls = !!tls_files();
+	if (!b) die('no camera program installed (system app "mediamtx" or "go2rtc" in the store)');
+	let host = rd(ROOT + '/proc/sys/kernel/hostname') || 'shareos';
+	let web = tls ? 'https' : 'http', p = BACKENDS[b].ports, l = {};
+	for (let cam in cameras()) {
+		let s = cam.sub_url != '' ? cam.id + '_sub' : null;
+		if (b == 'mediamtx')
+			l[cam.id] = { rtsp: 'rtsp://' + host + ':' + p.rtsp + '/' + cam.id,
+				whep: web + '://' + host + ':' + p.webrtc + '/' + cam.id + '/whep',
+				hls: web + '://' + host + ':' + p.hls + '/' + cam.id + '/index.m3u8',
+				sub: s, recorded: cam.record };
+		else {
+			let w = web + '://' + host + ':' + (tls ? p.web_tls : p.web);
+			l[cam.id] = { rtsp: 'rtsp://' + host + ':' + p.rtsp + '/' + cam.id,
+				webrtc: w + '/api/webrtc?src=' + cam.id, mse: replace(w, /^http/, 'ws') + '/api/ws?src=' + cam.id,
+				hls: w + '/api/stream.m3u8?src=' + cam.id, snapshot: w + '/api/frame.jpeg?src=' + cam.id,
+				sub: s, recorded: false };
+		}
+	}
+	let o = { backend: b, running: !!pid(), host, tls, user: 'viewer', password: viewer_pw(), cameras: l };
+	if (b == 'mediamtx' && folder_ok(conf().folder)) o.playback = web + '://' + host + ':' + p.playback;
+	out(o);
+}
+
+// recordings over keep_gb: the oldest segments go, never the newest of a camera
+// (it is being written) and only files MediaMTX named
+function cmd_prune() {
+	let c = conf();
+	if (!(c.keep_gb > 0) || !folder_ok(c.folder)) { out({ removed: 0 }); return; }
+	let files = [], total = 0;
+	for (let cam in cameras()) {
+		let d = ROOT + c.folder + '/' + cam.id, l = [];
+		for (let n in (lsdir(d) ?? [])) {
+			if (!match(n, /^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]+_(Z|[+-][0-9]{4})\.mp4$/)) continue;
+			let s = stat(d + '/' + n);
+			if (s?.type != 'file') continue;
+			push(l, { f: d + '/' + n, size: s.size, t: s.mtime });
+			total += s.size;
+		}
+		l = sort(l, (x, y) => x.t - y.t);
+		if (length(l)) pop(l);
+		for (let x in l) push(files, x);
+	}
+	files = sort(files, (x, y) => x.t - y.t);
+	let max = c.keep_gb * 1073741824, removed = 0;
+	for (let x in files) {
+		if (total <= max) break;
+		if (unlink(x.f)) { total -= x.size; removed++; }
+	}
+	out({ removed, bytes: total });
+}
+
+switch (ARGV[0]) {
+case 'status': out(status()); break;
+case 'set': cmd_set(); break;
+case 'cam-set': cmd_cam_set(); break;
+case 'cam-remove': cmd_cam_remove(ARGV[1]); break;
+case 'access': cmd_access(); break;
+case 'viewer-reset': unlink(DIR + '/viewer.pw'); viewer_pw(); restart_if_running(); out({ ok: true }); break;
+case 'prune': cmd_prune(); break;
+case 'boot':
+	if (conf().enabled && backend()) { start(); out(status()); } else out({ started: false });
+	break;
+case 'restart': stop(); if (conf().enabled) start(); out(status()); break;
+case 'stop-all': stop(); out({ ok: true }); break;
+case 'log': { let t = readfile(LOG) ?? ''; out({ log: length(t) > 16384 ? substr(t, length(t) - 16384) : t }); break; }
+default:
+	print('usage: shareos-camera status|set|cam-set|cam-remove|access|viewer-reset|prune|boot|restart|stop-all|log\n');
+	exit(2);
+}

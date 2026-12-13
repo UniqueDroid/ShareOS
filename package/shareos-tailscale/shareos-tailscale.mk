@@ -4,9 +4,11 @@
 #
 ################################################################################
 
-# newest release that builds with the Go of buildroot 2026.08.1 (1.27.2);
-# 1.104.2 needs Go 1.27.3
-SHAREOS_TAILSCALE_VERSION = v1.104.1
+# newest release that builds with the Go of buildroot 2026.08.2 (1.27.3);
+# 1.106 needs Go 1.27.4. A new version needs a new hash of the vendored
+# tarball: make shareos-tailscale-source (it fails with "No hash found" and
+# leaves the tarball in dl/shareos-tailscale/ – check its sha256)
+SHAREOS_TAILSCALE_VERSION = v1.104.2
 SHAREOS_TAILSCALE_SITE = https://github.com/tailscale/tailscale.git
 SHAREOS_TAILSCALE_SITE_METHOD = git
 SHAREOS_TAILSCALE_LICENSE = BSD-3-Clause
@@ -15,6 +17,7 @@ SHAREOS_TAILSCALE_GOMOD = tailscale.com
 # modules through the Go module proxy (buildroot fetches each from its own
 # repository, which fails behind restricted proxies)
 SHAREOS_TAILSCALE_GO_ENV = GOPROXY=https://proxy.golang.org,direct
+SHAREOS_TAILSCALE_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_TAILSCALE_BUILD_TARGETS = cmd/tailscaled
 # "tailscale" is the same binary (ts_include_cli); left out: what a NAS in a
 # home does not use, so it fits the flash and the 256 MB – also netstack and

@@ -28,10 +28,12 @@
 				],
 				"shareos.storage": [
 					"status",
+					"volumes",
 					"smart"
 				],
 				"shareos.update": [
 					"check",
+					"check_auto",
 					"status",
 					"bin_info"
 				],
@@ -43,11 +45,6 @@
 				],
 				"shareos.widget": [
 					"get"
-				],
-				"uci": [
-					"get",
-					"state",
-					"configs"
 				],
 				"shareos.hw": [
 					"get"
@@ -69,7 +66,8 @@
 				"shareos.me": [
 					"get",
 					"paperless",
-					"cloud"
+					"cloud",
+					"desk_get"
 				],
 				"shareos.paperless": [
 					"get",
@@ -91,6 +89,7 @@
 				],
 				"shareos.files": [
 					"roots",
+					"job",
 					"list",
 					"openers",
 					"trash_list"
@@ -117,17 +116,25 @@
 				],
 				"shareos.ups": [
 					"status"
+				],
+				"shareos.dnsfilter": [
+					"status",
+					"filters",
+					"password",
+					"log",
+					"rewrites"
+				],
+				"shareos.tremote": [
+					"get"
+				],
+				"shareos.migrate": [
+					"plan",
+					"state"
+				],
+				"shareos.deviceinfo": [
+					"get"
 				]
-			},
-			"uci": [
-				"shareos",
-				"storage",
-				"network",
-				"accounts",
-				"shares",
-				"paperless",
-				"cloud"
-			]
+			}
 		},
 		"write": {
 			"ubus": {
@@ -166,7 +173,8 @@
 					"bin_ticket",
 					"bin_write",
 					"local_ticket",
-					"local"
+					"local",
+					"set_channel"
 				],
 				"shareos.ui": [
 					"set"
@@ -190,16 +198,6 @@
 					"acme_get",
 					"acme_issue",
 					"acme_off"
-				],
-				"uci": [
-					"set",
-					"add",
-					"delete",
-					"commit",
-					"revert",
-					"apply",
-					"confirm",
-					"rollback"
 				],
 				"shareos.hw": [
 					"set_fan",
@@ -226,7 +224,8 @@
 				"shareos.shares": [
 					"set",
 					"del",
-					"global"
+					"global",
+					"vault_lock"
 				],
 				"shareos.me": [
 					"bind",
@@ -240,7 +239,10 @@
 					"cloud_job_del",
 					"cloud_job_run",
 					"fav_set",
-					"share_ticket"
+					"share_ticket",
+					"desk_set",
+					"vault_unlock",
+					"vault_lock"
 				],
 				"shareos.backup": [
 					"offer",
@@ -288,6 +290,7 @@
 					"mkdir",
 					"rename",
 					"move",
+					"job_cancel",
 					"delete",
 					"trash_restore",
 					"trash_empty",
@@ -324,11 +327,27 @@
 				],
 				"shareos.ups": [
 					"set"
+				],
+				"shareos.dnsfilter": [
+					"set",
+					"filter_add",
+					"filter_remove",
+					"filter_enable",
+					"refresh",
+					"rewrite_add",
+					"rewrite_remove"
+				],
+				"shareos.tremote": [
+					"set",
+					"revoke"
+				],
+				"shareos.migrate": [
+					"copy",
+					"cancel",
+					"switch",
+					"clear"
 				]
-			},
-			"uci": [
-				"shareos"
-			]
+			}
 		}
 	},
 	"shareos-user": {
@@ -342,13 +361,15 @@
 				"shareos.me": [
 					"get",
 					"paperless",
-					"cloud"
+					"cloud",
+					"desk_get"
 				],
 				"shareos.ui": [
 					"get"
 				],
 				"shareos.files": [
 					"roots",
+					"job",
 					"list",
 					"openers",
 					"trash_list"
@@ -373,12 +394,16 @@
 					"cloud_job_run",
 					"fav_set",
 					"ui_set",
-					"share_ticket"
+					"share_ticket",
+					"desk_set",
+					"vault_unlock",
+					"vault_lock"
 				],
 				"shareos.files": [
 					"mkdir",
 					"rename",
 					"move",
+					"job_cancel",
 					"delete",
 					"trash_restore",
 					"trash_empty",

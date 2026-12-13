@@ -1,0 +1,252 @@
+#!/bin/sh
+#
+# shareos-bank – the two banks of the D-Link DNS-1200-05 (which one starts)
+#
+#   shareos-bank status     imagecfg, the running image, the one that starts
+#                           next, what is in the other bank
+#   shareos-bank confirm    the running ShareOS bank keeps starting (after the
+#                           trial start of an installation or update)
+#   shareos-bank switch     start the other bank from the next start on (back to
+#                           D-Link, or to the previous ShareOS) – only when that
+#                           bank has a kernel and a system
+#   shareos-bank trial      start the other bank once at the next start (after
+#                           shareos-update wrote ShareOS into it): it confirms
+#                           itself when it comes up, otherwise the start after
+#                           that goes back to this bank
+#   shareos-bank wait-confirm
+#                           confirm once network and web interface are up
+#                           (start script, in the background)
+#
+# The box has two banks: bank 1 = kernel1-initrd1 + app1 (U-Boot "image 0"),
+# bank 2 = kernel2-initrd2 + app2 ("image 1"). Which one starts is in the
+# first bytes of imagecfg (flash offset 0xc0000): byte 0 the state of
+# image 0, byte 1 that of image 1, as ASCII digits, then the boot loader's
+# version ("012.0": image 1 starts). States: 0 standby, 1 boot, 2 kernel
+# check, 3 verifying. An update (D-Link's or ShareOS's) writes the bank that
+# is not running and sets it to 3; U-Boot starts it once and sets it to 2;
+# unless the system then confirms its start (running bank 1, the other 0),
+# the next start goes back to the other bank. D-Link confirms at once,
+# ShareOS only once its network and web interface are up – a ShareOS that
+# does not come up falls back to the system that was there before.
+#
+# Writing: the flash driver programs and erases only while its parameter
+# "writes" is set; this sets it for the one block of imagecfg and clears it
+# again. The block is read, changed in its first two bytes, erased and
+# written back, then read again. If the power goes in between, U-Boot finds
+# no valid imagecfg and starts image 0 (bank 1) – the bank ShareOS is
+# installed to first.
+#
+#   SHAREOS_ROOT=<dir>  fake root (tests)
+#
+R=${SHAREOS_ROOT:-}
+PARAM=$R/sys/module/octeon_ndf/parameters/writes
+BLOCK=131072
+TMP=$R/tmp/shareos-bank.$$
+
+say() { echo "shareos-bank: $*" >&2; logger -t shareos-bank "$*" 2>/dev/null; }
+die() { say "$*"; exit 1; }
+
+# /dev/mtdN of a partition by its name in /proc/mtd
+mtd() {
+	n=$(sed -n "s/^mtd\([0-9]*\):.*\"$1\"\$/\1/p" "$R/proc/mtd" 2>/dev/null)
+	[ -n "$n" ] && echo "$R/dev/mtd$n"
+}
+
+# the first bytes of imagecfg ("012.0")
+imagecfg() {
+	d=$(mtd imagecfg) || return 1
+	dd if="$d" bs=8 count=1 2>/dev/null | tr -c '0-9.' '\n' | head -n 1
+}
+
+# the image a state pair starts: the one in a trial start (2 or 3), else the
+# one with 1
+state_image() {
+	case "$(printf %s "$1" | cut -c1-2)" in
+		[23][01]|10) echo 0 ;;
+		[01][23]|01) echo 1 ;;
+		*) return 1 ;;
+	esac
+}
+
+# the bank the initramfs took the system from (app1 or app2)
+system_bank() { cat "$R/overlay/shareos-bank" 2>/dev/null; }
+
+# the image that runs: the one whose system the initramfs took (imagecfg
+# already names the next start after a switch), else from the states
+running_image() {
+	case "$(system_bank)" in
+		app1) echo 0 ;;
+		app2) echo 1 ;;
+		*) state_image "$1" ;;
+	esac
+}
+
+# clear "writes" and the copies of the block (on every exit of write_states)
+cleanup() { echo N > "$PARAM"; rm -f "$TMP" "$TMP.new"; }
+
+# one writer at a time (wait-confirm runs in the background for up to 10
+# minutes, a switch by hand may come meanwhile); the caller reads imagecfg
+# only after taking it
+lock() {
+	exec 9> "$R/tmp/shareos-bank.lock"
+	flock -n 9 || die "busy: another shareos-bank is writing imagecfg"
+}
+
+# write the first two bytes of imagecfg
+write_states() {
+	d=$(mtd imagecfg) || die "no imagecfg partition"
+	[ -w "$PARAM" ] || die "the flash driver cannot write (no parameter \"writes\")"
+	trap cleanup EXIT
+	# a signal before the erase stops; erase, write and read-back are not
+	# interrupted (a trap that only cleans up would let the script go on
+	# without its copy of the block and leave imagecfg erased)
+	trap 'exit 1' INT TERM
+	nanddump -l $BLOCK -f "$TMP" "$d" >/dev/null 2>&1 || die "reading imagecfg failed"
+	[ "$(wc -c < "$TMP")" -eq $BLOCK ] || die "imagecfg: short read"
+	{ printf %s "$1"; tail -c +3 "$TMP"; } > "$TMP.new"
+	[ "$(wc -c < "$TMP.new")" -eq $BLOCK ] || die "imagecfg: wrong size"
+	trap '' INT TERM
+	echo Y > "$PARAM"
+	flash_erase "$d" 0 1 >/dev/null 2>&1 || die "erasing imagecfg failed"
+	# flash_erase reports success even when the driver refused (seen on
+	# the box): write only into a block that really is erased
+	nanddump -l $BLOCK -f "$TMP" "$d" >/dev/null 2>&1 || die "reading imagecfg failed"
+	[ "$(tr -d '\377' < "$TMP" | wc -c)" -eq 0 ] || die "imagecfg was not erased: nothing written"
+	nandwrite -p "$d" "$TMP.new" >/dev/null 2>&1 || die "writing imagecfg failed"
+	echo N > "$PARAM"
+	[ "$(imagecfg | cut -c1-2)" = "$1" ] || die "imagecfg reads back as $(imagecfg)"
+	trap 'exit 1' INT TERM
+}
+
+# what the bank of an image holds: "shareos", "dlink" (a kernel that is not
+# ShareOS's) or nothing (no system in app, no kernel in the JFFS2)
+bank_content() {
+	n=$(($1 + 1))
+	k=$(mtd "kernel$n-initrd$n") || return 0
+	a=$(mtd "app$n") || return 0
+	[ "$(dd if="$a" bs=4 count=1 2>/dev/null)" = hsqs ] || return 0
+	m=$R/tmp/shareos-bank.mnt
+	mkdir -p "$m"
+	mount -t jffs2 -o ro "$(echo "$k" | sed 's|/mtd\([0-9]*\)$|/mtdblock\1|')" "$m" 2>/dev/null || { rmdir "$m"; return 0; }
+	name=
+	# the name in the uImage header (32 bytes at 32, padded with NULs):
+	# ShareOS's start with "ShareOS" (busybox' tr -c with a class like
+	# [:print:] keeps almost nothing – only NULs are replaced)
+	[ -s "$m/uImage" ] && [ -s "$m/uRamdisk" ] && \
+		name=$(dd if="$m/uImage" bs=32 skip=1 count=1 2>/dev/null | tr '\000' ' ')
+	umount "$m"; rmdir "$m"
+	case "$name" in
+		'') ;;
+		ShareOS*) echo shareos ;;
+		*) echo dlink ;;
+	esac
+}
+
+cmd_status() {
+	s=$(imagecfg) || s=
+	img=$(running_image "$s") || img=
+	sys=$(system_bank)
+	trial=false
+	case "$s" in [23]*|?[23]*) trial=true ;; esac
+	other=
+	[ -n "$img" ] && other=$(bank_content $((1 - img)))
+	next=$(state_image "$s") || next=
+	printf '{"imagecfg":"%s","running_image":%s,"next_image":%s,"system_bank":"%s","trial":%s,"other_bank":"%s","writes":"%s"}\n' \
+		"$s" "${img:-null}" "${next:-null}" "$sys" "$trial" "$other" "$(cat "$PARAM" 2>/dev/null)"
+}
+
+cmd_confirm() {
+	lock
+	s=$(imagecfg) || die "imagecfg cannot be read"
+	img=$(state_image "$s") || die "unknown state in imagecfg: $s"
+	sys=$(system_bank)
+	# image 0 runs the system of app1, image 1 that of app2
+	[ "$sys" = "app$((img + 1))" ] || die "image $img starts, but the system came from ${sys:-?}: not confirmed"
+	if [ "$img" = 0 ]; then new=10; else new=01; fi
+	if [ "$(printf %s "$s" | cut -c1-2)" = "$new" ]; then
+		echo "already confirmed ($s)"
+		pending_done
+		return 0
+	fi
+	write_states "$new"
+	say "start of bank $((img + 1)) confirmed (imagecfg $s -> $(imagecfg))"
+	pending_done
+}
+
+cmd_switch() {
+	lock
+	s=$(imagecfg) || die "imagecfg cannot be read"
+	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
+	o=$((1 - img))
+	if [ "$o" = 0 ]; then new=10; else new=01; fi
+	# switched before (no restart since): the other bank starts already
+	if [ "$(printf %s "$s" | cut -c1-2)" = "$new" ]; then
+		echo "bank $((o + 1)) starts from the next start on already ($s)"
+		return 0
+	fi
+	what=$(bank_content $o)
+	[ -n "$what" ] || die "bank $((o + 1)) has no kernel or no system: not switched"
+	write_states "$new"
+	say "bank $((o + 1)) ($what) starts from the next start on (imagecfg $s -> $(imagecfg))"
+}
+
+# network (a global IPv4 address on any port, bridge or bond) and the web interface (uhttpd) for at least
+# a minute, at most 10 minutes after the start
+# an update (shareos-update) left /overlay/upgrade-pending: "<version> appN".
+# Running from that bank and confirmed: it worked; running from the other one
+# (not a trial start): the new system did not come up and the box went back.
+# The web interface shows /overlay/upgrade-result.
+PENDING=$R/overlay/upgrade-pending
+RESULT=$R/overlay/upgrade-result
+pending_done() {
+	[ -s "$PENDING" ] || return 0
+	read -r ver bank < "$PENDING"
+	if [ "$bank" = "$(system_bank)" ]; then
+		echo "ok $ver" > "$RESULT"
+		say "update to $ver: started from $bank and confirmed"
+	else
+		echo "failed $ver: the new system did not start – the previous one runs again" > "$RESULT"
+		say "update to $ver: $bank did not start, back to $(system_bank)"
+	fi
+	rm -f "$PENDING"
+	sync
+}
+
+cmd_trial() {
+	lock
+	s=$(imagecfg) || die "imagecfg cannot be read"
+	img=$(running_image "$s") || die "unknown state in imagecfg: $s"
+	o=$((1 - img))
+	[ "$(bank_content $o)" = shareos ] || die "bank $((o + 1)) holds no ShareOS: no trial start"
+	# the other bank 3 (verifying), this one 1 – as D-Link's own update does
+	if [ "$o" = 0 ]; then new=31; else new=13; fi
+	write_states "$new"
+	say "bank $((o + 1)) starts once at the next start (imagecfg $s -> $(imagecfg))"
+}
+
+cmd_wait_confirm() {
+	# back on the bank that ran before an update: report it at once
+	s=$(imagecfg)
+	case "$s" in [23]*|?[23]*) ;; *) [ -s "$PENDING" ] && [ "$(sed -n 's/.* //p' "$PENDING")" != "$(system_bank)" ] && pending_done ;; esac
+	ok=0; i=0
+	while [ $i -lt 120 ]; do
+		if ip -4 addr show scope global 2>/dev/null | grep -q 'inet ' && pidof uhttpd >/dev/null; then
+			ok=$((ok + 1))
+			[ $ok -ge 12 ] && { cmd_confirm; return; }
+		else
+			ok=0
+		fi
+		sleep 5; i=$((i + 1))
+	done
+	say "network or web interface not up: start not confirmed, the next start goes back to the other bank"
+	return 1
+}
+
+case "$1" in
+	status) cmd_status ;;
+	confirm) cmd_confirm ;;
+	switch) cmd_switch ;;
+	trial) cmd_trial ;;
+	wait-confirm) cmd_wait_confirm ;;
+	*) echo "usage: shareos-bank status|confirm|switch|trial|wait-confirm" >&2; exit 2 ;;
+esac

@@ -69,7 +69,10 @@ if [ "$CHECK" = "--check" ]; then
 	t "login works, shareos-admin granted" "$L" "'shareos-admin' in d['result'][1]['acls']['access-group']"
 	SID=$(printf '%s' "$L" | python3 -c "import json,sys;print(json.load(sys.stdin)['result'][1]['ubus_rpc_session'])")
 	t "shareos.system info" "$(rpc $SID shareos.system info)" "d['result'][1]['release']['fwname']=='DNS-320L-rev-Ax'"
-	t "uci get shareos" "$(rpc $SID uci get '{"config":"shareos"}')" "d['result'][1]['values']['update']['repo']=='UniqueDroid/ShareOS'"
+	t "no direct access to the settings (uci) for web sessions" "$(rpc $SID uci get '{"config":"shareos"}')" "d['error']['code']==-32002"
+	t "update channel: invalid value rejected" "$(rpc $SID shareos.update set_channel '{"channel":"nightly"}')" "'invalid channel' in d['result'][1]['error']"
+	t "update channel set" "$(rpc $SID shareos.update set_channel '{"channel":"beta"}')" "d['result'][1]['ok'] and d['result'][1]['channel']=='beta'"
+	t "update channel set back" "$(rpc $SID shareos.update set_channel '{"channel":"stable"}')" "d['result'][1]['ok']"
 	t "apply needs confirm" "$(rpc $SID shareos.update apply '{"tag":"v0"}')" "'confirm' in d['result'][1]['error']"
 	t "update status" "$(rpc $SID shareos.update status)" "'state' in d['result'][1]"
 	t "info: cpu, net counters, filesystems" "$(rpc $SID shareos.system info)" "d['result'][1]['cpu']['total']>0 and 'rx_bytes' in d['result'][1]['network']['eth0'] and 'filesystems' in d['result'][1]"
@@ -77,6 +80,13 @@ if [ "$CHECK" = "--check" ]; then
 	t "essential service cannot be stopped" "$(rpc $SID shareos.service action '{"name":"rpcd","action":"stop"}')" "'cannot be stopped' in d['result'][1]['error']"
 	t "unknown service rejected" "$(rpc $SID shareos.service action '{"name":"../../bin/sh","action":"start"}')" "d['result'][1]['error']=='unknown service'"
 	t "log readable" "$(rpc $SID shareos.system log '{"lines":5,"source":"kernel"}')" "type(d['result'][1]['lines'])==list"
+	# programs and keys that only the built image can show to be there (shareos-migrate was
+	# missing in 0.3.0-beta.16/17, catalog.pub in beta.16 to beta.18 – the host tests passed)
+	t "disk change: state readable (shareos-migrate is in the image)" "$(rpc $SID shareos.migrate state)" "d['result'][1]['state']=='none'"
+	t "disk change: plan answers for unknown drives" "$(rpc $SID shareos.migrate plan '{"from":"a","to":"b"}')" "d['result'][1]['ok']==False and 'unknown drive' in d['result'][1]['problem']"
+	t "device info: report readable, masked by default" "$(rpc $SID shareos.deviceinfo get)" "'### kernel' in d['result'][1]['text'] and d['result'][1]['full']==False"
+	t "device info: not without signing in" "$(rpc $ZERO shareos.deviceinfo get)" "d['error']['code']==-32002"
+	t "keys in the image: firmware, reserve and app catalog" "$(chroot "$R" /bin/sh -c 'n=0; for k in release release-reserve catalog; do grep -q "BEGIN PUBLIC KEY" /etc/shareos/$k.pub 2>/dev/null && n=$((n+1)); done; echo "{\"n\":$n}"')" "d['n']==3"
 	t "factory reset needs confirm" "$(rpc $SID shareos.system factory_reset)" "'confirm' in d['result'][1]['error']"
 	t "invalid hostname rejected" "$(rpc $SID shareos.system set_hostname '{"hostname":"bad name;x"}')" "d['result'][1]['error']=='invalid hostname'"
 	t "short password rejected" "$(rpc $SID shareos.system set_password '{"password":"abc"}')" "'too short' in d['result'][1]['error']"
@@ -113,9 +123,11 @@ if [ "$CHECK" = "--check" ]; then
 	t "notify: list" "$(rpc $SID shareos.notify list)" "'items' in d['result'][1]"
 	t "language can be changed" "$(rpc $SID shareos.ui set '{"lang":"de"}')" "d['result'][1]['lang']=='de'"
 	t "invalid language rejected" "$(rpc $SID shareos.ui set '{"lang":"../x"}')" "'invalid' in d['result'][1]['error']"
-	t "area Cloud can be switched off" "$(rpc $SID shareos.ui set '{"areas":{"cloud":false}}')" "d['result'][1]['areas']=={'apps':True,'cloud':False,'paperless':True}"
-	t "area off: no cloud jobs in crontab, on again" "$(chroot "$R" /bin/sh -c 'uci set cloud.x=job; uci set cloud.x.schedule="5 1 * * *"; uci commit cloud; shareos-cron sync; grep -c "shareos-cloud run" /etc/crontabs/root; true' | python3 -c 'import sys,json; print(json.dumps({"n": sys.stdin.read().strip()}))')" "d['n']=='0'"
-	t "area Cloud on again" "$(rpc $SID shareos.ui set '{"areas":{"cloud":true}}')" "d['result'][1]['areas']['cloud']==True"
+	t "Cloud is a module: off until installed, not switchable" "$(rpc $SID shareos.ui set '{"areas":{"cloud":true}}')" "d['result'][1]['areas']=={'apps':True,'cloud':False,'paperless':False,'dnsfilter':False,'desktop':False}"
+	t "no cloud module: no cloud jobs in crontab" "$(chroot "$R" /bin/sh -c 'uci set cloud.x=job; uci set cloud.x.schedule="5 1 * * *"; uci commit cloud; shareos-cron sync; grep -c "shareos-cloud run" /etc/crontabs/root; true' | python3 -c 'import sys,json; print(json.dumps({"n": sys.stdin.read().strip()}))')" "d['n']=='0'"
+	t "Paperless is a module: off until installed, not switchable" "$(rpc $SID shareos.ui set '{"areas":{"paperless":true}}')" "d['result'][1]['areas']['paperless']==False"
+	t "Paperless methods refused without the module" "$(rpc $SID shareos.paperless get)" "'not installed' in d['result'][1]['error']"
+	t "Cloud methods refused without the module" "$(rpc $SID shareos.cloud status)" "'not installed' in d['result'][1]['error']"
 	t "hardware settings readable" "$(rpc $SID shareos.hw get)" "d['result'][1]['fan']['preset']=='balanced' and d['result'][1]['led']['status']=='heartbeat'"
 	t "fan: custom curve validated" "$(rpc $SID shareos.hw set_fan '{"preset":"custom","off_temp":0,"full_temp":40,"half_temp":45}')" "'invalid' in d['result'][1]['error']"
 	t "fan: custom curve stored" "$(rpc $SID shareos.hw set_fan '{"preset":"custom","off_temp":35,"full_temp":52,"half_temp":47}')" "d['result'][1]['fan']['full_temp']==52 and d['result'][1]['fan']['preset']=='custom'"
@@ -129,6 +141,9 @@ if [ "$CHECK" = "--check" ]; then
 	t "look is system-wide (theme, accent)" "$(rpc $SID shareos.ui set '{"theme":"system","accent":"green"}')" "d['result'][1]['theme']=='system' and d['result'][1]['accent']=='green'"
 	t "look readable before login" "$(rpc 00000000000000000000000000000000 shareos.ui get)" "d['result'][1]['accent']=='green'"
 	t "invalid accent rejected" "$(rpc $SID shareos.ui set '{"accent":"pink"}')" "'invalid' in d['result'][1]['error']"
+	t "style is system-wide (glass)" "$(rpc $SID shareos.ui set '{"style":"glass"}')" "d['result'][1]['style']=='glass'"
+	t "invalid style rejected" "$(rpc $SID shareos.ui set '{"style":"neon"}')" "'invalid' in d['result'][1]['error']"
+	t "style back to classic" "$(rpc $SID shareos.ui set '{"style":"classic"}')" "d['result'][1]['style']=='classic'"
 	t "services report autostart" "$(rpc $SID shareos.service list)" "all('autostart' in x for x in d['result'][1]['services'])"
 	t "autostart can be switched off" "$(rpc $SID shareos.service autostart '{"name":"crond","enabled":false}')" "d['result'][1]['autostart']==False"
 	t "autostart stored in UCI" "$(chroot "$R" uci -q get shareos.autostart.disabled | python3 -c 'import json,sys; print(json.dumps({"v":sys.stdin.read().split()}))')" "d['v']==['crond']"
@@ -139,6 +154,8 @@ if [ "$CHECK" = "--check" ]; then
 	t "network: bad mask rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.0.255.0","confirm":true}')" "'mask' in d['result'][1]['error']"
 	t "network: gateway outside rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.255.255.0","gateway":"10.0.1.1","confirm":true}')" "'same network' in d['result'][1]['error']"
 	t "network: broadcast address rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.255","netmask":"255.255.255.0","confirm":true}')" "'broadcast' in d['result'][1]['error']"
+	t "network: the ports of the box (one without eth1)" "$(rpc $SID shareos.net get)" "[x['ifname'] for x in d['result'][1]['ports']]==['eth0'] and d['result'][1]['gateway_port']=='lan' and d['result'][1]['mtu']==1500"
+	t "network: MTU above 9000 rejected" "$(rpc $SID shareos.net set '{"proto":"dhcp","mtu":9500,"confirm":true}')" "'MTU' in d['result'][1]['error']"
 	t "network: bad DNS rejected" "$(rpc $SID shareos.net set '{"proto":"static","ipaddr":"10.0.0.5","netmask":"255.255.255.0","dns":["1.2.3"],"confirm":true}')" "'DNS' in d['result'][1]['error']"
 	t "network: confirm without change is harmless" "$(rpc $SID shareos.net confirm)" "d['result'][1]['ok']"
 	# every page of the web interface works with a web session (ACL)
@@ -191,13 +208,17 @@ if [ "$CHECK" = "--check" ]; then
 	t "widget status: old token denied after renew" "$(st "?token=$TOK")" "d['c']==403"
 	t "app manifest served as JSON" "$(curl -s -o /dev/null -w '{"c":%{http_code},"t":"%{content_type}"}' http://127.0.0.1:$PORT/manifest.json)" "d['c']==200 and d['t'].startswith('application/json')"
 	t "service worker and icons served" "$(curl -s -o /dev/null -w '{"s":%{http_code},' http://127.0.0.1:$PORT/sw.js; curl -s -o /dev/null -w '"i":%{http_code}}' http://127.0.0.1:$PORT/icon-512.png)" "d['s']==200 and d['i']==200"
+	# browsers refuse module scripts of another type (pdf.js comes as .mjs)
+	echo 'export {};' > "$R/www/mime-test.mjs"; printf '\0asm\1\0\0\0' > "$R/www/mime-test.wasm"
+	t ".mjs as JavaScript, .wasm as WebAssembly" "$(curl -s -o /dev/null -w '{"m":"%{content_type}",' http://127.0.0.1:$PORT/mime-test.mjs; curl -s -o /dev/null -w '"w":"%{content_type}"}' http://127.0.0.1:$PORT/mime-test.wasm)" "d['m'].startswith('text/javascript') and d['w'].startswith('application/wasm')"
+	rm -f "$R/www/mime-test.mjs" "$R/www/mime-test.wasm"
 	sed 's|^\thost=$(cat /proc/sys/kernel/hostname)|\thost=old-name|' "$R/usr/sbin/shareos-cert" > "$R/tmp/cert-old"
 	chroot "$R" /bin/sh /tmp/cert-old selfsigned >/dev/null 2>&1
 	t "self-signed certificate renewed after a name change" "$(chroot "$R" /usr/sbin/shareos-cert ensure | python3 -c 'import json,sys; print(json.dumps({"o":sys.stdin.read()}))')" "'renewed' in d['o']"
 	t "renewed certificate names this box and its IP" "$(chroot "$R" /usr/sbin/shareos-cert info | python3 -c 'import json,sys; print(json.dumps({"l":sys.stdin.read().split()}))')" "any(x.startswith('san=iPAddress:') for x in d['l']) and 'san=dNSName:old-name' not in d['l']"
 	t "a current certificate is left alone" "$(chroot "$R" /usr/sbin/shareos-cert ensure | python3 -c 'import json,sys; print(json.dumps({"o":sys.stdin.read()}))')" "d['o']==''"
 	chroot "$R" /etc/init.d/S50avahi-daemon start >/dev/null 2>&1; sleep 3
-	t "mDNS: <hostname>.local answers with the box address" "$(python3 "$TOP/tests/mdns-query.py" "$(cat /proc/sys/kernel/hostname).local" | python3 -c 'import json,sys; print(json.dumps({"ip":sys.stdin.read().strip()}))')" "d['ip'].count('.')==3"
+	t "mDNS: <hostname>.local answers with the box address" "$(python3 "$TOP/tests/mdns-query.py" "$(cat /proc/sys/kernel/hostname).local" "$(ip -4 -o addr show dev eth0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p' | head -1)" | python3 -c 'import json,sys; print(json.dumps({"ip":sys.stdin.read().strip()}))')" "d['ip'].count('.')==3"
 	t "mDNS: avahi user exists after an upgrade (overlay passwd)" "$(grep -c '^avahi:' "$R/etc/passwd" | python3 -c 'import json,sys; print(json.dumps({"n":int(sys.stdin.read())}))')" "d['n']==1"
 	# terminal over HTTPS: HTTP/1.1 only (h2 has no Host header – ttyd's origin check refused the WebSocket)
 	TM=$(rpc $SID shareos.system terminal '{"tls":true}')

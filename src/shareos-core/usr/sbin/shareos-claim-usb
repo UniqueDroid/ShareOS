@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# A USB device plugged in or removed while the box waits to be claimed
+# (root locked, S03claim): someone is at the box, as with the USB or reset
+# button – the claim window of the web interface opens for 2 minutes
+# (shareos.setup claim). Run by mdev for every USB device (mdev.conf).
+#
+# Not in the first 90 seconds after the start: a drive that comes up late
+# while the box starts is nobody at the box.
+#
+#   SHAREOS_CLAIM_ROOT=<dir>  prefix for /etc/shadow, /run, /proc (tests)
+#
+R=${SHAREOS_CLAIM_ROOT:-}
+case "$ACTION" in
+	add) what="plugged in" ;;
+	remove) what="removed" ;;
+	*) exit 0 ;;
+esac
+grep -q '^root:[!*]' "$R/etc/shadow" 2>/dev/null || exit 0
+up=$(cut -d. -f1 "$R/proc/uptime" 2>/dev/null)
+[ "${up:-0}" -ge 90 ] || exit 0
+mkdir -p "$R/run/shareos" && touch "$R/run/shareos/claim-window" &&
+	logger -t shareos-claim "USB device $what – box not claimed yet, claim window open for 2 minutes"
+exit 0

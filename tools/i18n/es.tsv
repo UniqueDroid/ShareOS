@@ -855,182 +855,179 @@ P0	Sin swap, sin área de apps (los paquetes y datos de apps necesitan ext4 o Bt
 P1	$1 de swap por disco, sin área de apps (los paquetes y datos de apps necesitan ext4 o Btrfs).
 P2	Restaurar: $1
 P3	Copia: $1
-P4	Copia: $1
-P5	$1 creado
-P6	CARPETA COMPARTIDA $1
-P7	USUARIO $1
-P8	Grupo $1
-P9	Permiso para $1
-P10	en $1
-P11	Límite de $1 por unidad
-P12	Invitados (l)$1
-P13	Carpeta compartida «$1» guardada.
-P14	¿Quitar la carpeta compartida «$1»?
-P15	Carpeta compartida «$1» quitada.
-P16	Usuario «$1» creado.
-P17	Usuario «$1» guardado.
-P18	¿Eliminar el usuario «$1»?
-P19	Usuario «$1» eliminado.
-P20	La cuenta se elimina; sus permisos en carpetas compartidas desaparecen.$1
-P21	Grupo «$1» creado.
-P22	¿Eliminar el grupo «$1»?
-P23	Grupo «$1» eliminado.
-P24	Contraseña de $1
-P25	Contraseña de $1 cambiada.
-P26	Importados: $1
-P27	Omitidos: $1
-P28	Carpetas compartidas: $1
-P29	Carpeta compartida: $1
-P30	Usuario: $1
-P31	Contraseña: $1
-P32	Alt-F: $1
-P33	El cambio se aplica al momento. Después, la caja espera $1 segundos una confirmación desde la nueva dirección – si no llega, restaura los ajustes anteriores. Así no puedes quedarte fuera.
-P34	– sin confirmación la caja vuelve a los anteriores en $1 s.
-P35	La caja obtiene su dirección del router. Después puede ser accesible en otra dirección (búscala en el router). Si el cambio no se confirma en la caja en $1 segundos, vuelven a valer los ajustes anteriores.
-P36	La caja cambia a $1. Esta página abre entonces la nueva dirección y confirma el cambio. Si eso no funciona, vuelven a valer los ajustes anteriores tras $2 segundos.
-P37	Esta página aplica y confirma los ajustes de red. Si eso no funciona, vuelven a valer los ajustes anteriores tras $1 segundos.
-P38	nueva dirección $1
-P39	esperando a la caja ($1 s) – ¿no accesible? Busca la nueva dirección en el router e inicia sesión allí.
-P40	esperando a la caja ($1 s)
-P41	$1: arranca al encender
-P42	$1: ya no arranca al encender
-P43	Red: $1
-P44	Apariencia: $1
-P45	($1 %) –
-P46	Canal $1
-P47	Actualización $1 disponible
-P48	Actualización $1 disponible.
-P49	ACTUALIZACIÓN $1
-P50	desde hace $1
-P51	$1 configuradas
-P52	$1 detectadas
-P53	previsto · fase $1
-P54	Más reciente · Beta
-P55	Más reciente · Estable
-P56	CAMBIOS EN $1
-P57	ACCESO · $1
-P58	NOMBRE PARA $1 ($2)
-P59	PROGRESO · $1
-P60	Fuente: versiones de GitHub · $1
-P61	instalada correctamente ($1)
-P62	Formatear $1
-P63	$1 se borrará por completo. No se puede deshacer.
-P64	Al pulsar «Configurar» se borra $1 por completo. La sincronización inicial se hace después en segundo plano (varias horas con discos grandes); la unidad se puede usar al momento.
-P65	Al pulsar «Configurar» se borra $1 por completo.
-P66	$1 de swap por disco, área de apps en «$2» (si aún no existe ninguna).
-P67	Sin swap, área de apps en «$1» (si aún no existe ninguna).
-P68	Ambos discos guardan los mismos datos. Si uno falla, no se pierde nada. Útil: $1.
-P69	El doble de espacio ($1), pero sin redundancia – cada disco es una unidad propia.
-P70	El disco se convierte en una unidad de $1. Para tener redundancia, añade más tarde un segundo disco como espejo.
-P71	$1: ambos discos activos ($2)
-P72	$1: falta un disco ($2)
-P73	¿Quitar «$1»?
-P74	¿Borrar $1?
-P75	$1 se borrará por completo y se configurará como unidad «$2».
-P76	ShareOS $1 se escribirá en la flash. Después hace falta reiniciar; durante el reinicio se instala el nuevo sistema. No apagues la caja mientras se escribe.
-P77	$1 de $2
-P78	Instalar $1
-P79	Carga $1$2
-P80	RED · $1
-P81	$1: montado
-P82	$1: desmontado
-P83	$1: quitado
-P84	$1: iniciado
-P85	$1: detenido
-P86	$1: reiniciado
-P87	($1).
-P88	máximo desde $1 °C
-P89	ahora: $1
-P90	último $1
-P91	$1 archivo(s) en espera
-P92	bandeja personal de $1 · token $2
-P93	bandeja compartida · token $1
-P94	personal: $1
-P95	BANDEJA $1
-P96	REGISTRO · $1
-P97	Conexión correcta – $1 documentos en Paperless.
-P98	¿Quitar la bandeja «$1»?
-P99	$1: conexión correcta ($2 carpetas).
-P100	¿Quitar la cuenta «$1»?
-P101	¿Quitar la tarea «$1»?
-P102	Carpeta compartida $1
-P103	Carpeta compartida $1 → $2
-P104	$1 → Carpeta personal
-P105	cron: $1 · de $2
-P106	de $1
-P107	Error · $1
-P108	en marcha desde $1
-P109	Tarea: $1
-P110	Cuenta: $1
-P111	Bandeja: $1
-P112	Ventilador: $1
-P113	Servicios: $1
-P114	Configuración: $1
-P115	Formatear: $1
-P116	Instalar: $1
-P117	Reposo: $1
-P118	Almacenamiento: $1
-P119	Idioma: $1
-P120	Canal: $1
-P121	Certificado: $1
-P122	Comprobación fallida: $1
-P123	$1 libre
-P124	seleccionar $1
-P125	descargar $1
-P126	$1 seleccionado(s).
-P127	Nuevo nombre para «$1»:
-P128	$1 elemento(s). Carpeta de destino como ruta en «$2», p. ej. Fotos/2026 (vacío = nivel superior).
-P129	¿Eliminar $1 elemento(s)?
-P130	$1 – carpetas con su contenido. No se puede deshacer.
-P131	«$1» ya existe en esta carpeta.
-P132	$1 archivo(s) subido(s).
-P133	$1 archivo(s) no subido(s).
-P134	Igual que para todos ($1)
-P135	Descarga: $1
-P136	Carpeta: $1
-P137	Cambiar nombre: $1
-P138	Eliminar: $1
-P139	Mover: $1
-P140	Copiar: $1
-P141	Archivos: $1
-P142	Las apps web funcionan en su propio puerto ($1) – separadas de esta interfaz, así una app no puede usar tu inicio de sesión. Quien conozca la dirección puede abrir una app web en la red; «visible para» decide quién la ve en «Mi ShareOS».
-P143	Las apps web funcionan en su propio puerto ($1 / $2 para HTTPS) – separadas de esta interfaz, así una app no puede usar tu inicio de sesión. Quien conozca la dirección puede abrir una app web en la red; «visible para» decide quién la ve en «Mi ShareOS».
-P144	a fecha de $1
-P145	$1 · visible para $2
-P146	$1 · VISIBLE PARA
-P147	¿Quitar $1?
-P148	$1 $2 instalada.
-P149	$1 $2 instalada (app propia).
-P150	$1 descargando …
-P151	$1 comprobándose …
-P152	$1 instalándose …
-P153	Actualizar $1
-P154	Tienda: $1
-P155	Apps: $1
-P156	Quitar: $1
-P157	Fuentes: $1
-P158	Paquete: $1
-P159	Después arranca $1. Faltan entonces los paquetes adicionales de Alt-F – vuelve a grabar el mismo archivo en la página de firmware de Alt-F. Volver a ShareOS: graba el .bin de ShareOS en Alt-F; el sistema y los ajustes siguen ahí.
-P160	¿Instalar $1?
-P161	El kernel y el sistema de arranque se sustituyen y comprueban. No apagues la caja mientras se escribe.
-P162	$1 está en la flash. ¿Reiniciar ahora?
-P163	$1 está arrancando – su interfaz estará en breve en $2 (puerto 80).
-P164	$1 está arrancando
-P165	Instalar: $1
-P166	Archivo de firmware: $1
-P167	$1 ya se puede desconectar.
-P168	Formatear $1
-P169	¿Borrar $1?
-P170	$1 – nombre (letras, cifras, espacios, - y _) y sistema de archivos:
-P171	Todo lo que hay en $1 se borra. Después es una unidad $2 «$3».
-P172	$1 ($2, $3) se borra por completo y se configura de nuevo como volumen «$4» ($5).
-P173	Área de apps en «$1» (si aún no existe ninguna).
-P174	FECHA Y HORA ($1)
-P175	Hora: $1
-P176	Sincronización: $1
-P177	Hora: $1
-P178	$1 (espejo (RAID 1))
-P179	$1 (unidad individual)
+P4	$1 creado
+P5	CARPETA COMPARTIDA $1
+P6	USUARIO $1
+P7	Grupo $1
+P8	Permiso para $1
+P9	en $1
+P10	Límite de $1 por unidad
+P11	Invitados (l)$1
+P12	Carpeta compartida «$1» guardada.
+P13	¿Quitar la carpeta compartida «$1»?
+P14	Carpeta compartida «$1» quitada.
+P15	Usuario «$1» creado.
+P16	Usuario «$1» guardado.
+P17	¿Eliminar el usuario «$1»?
+P18	Usuario «$1» eliminado.
+P19	La cuenta se elimina; sus permisos en carpetas compartidas desaparecen.$1
+P20	Grupo «$1» creado.
+P21	¿Eliminar el grupo «$1»?
+P22	Grupo «$1» eliminado.
+P23	Contraseña de $1
+P24	Contraseña de $1 cambiada.
+P25	Importados: $1
+P26	Omitidos: $1
+P27	Carpetas compartidas: $1
+P28	Carpeta compartida: $1
+P29	Usuario: $1
+P30	Contraseña: $1
+P31	Alt-F: $1
+P32	El cambio se aplica al momento. Después, la caja espera $1 segundos una confirmación desde la nueva dirección – si no llega, restaura los ajustes anteriores. Así no puedes quedarte fuera.
+P33	– sin confirmación la caja vuelve a los anteriores en $1 s.
+P34	La caja obtiene su dirección del router. Después puede ser accesible en otra dirección (búscala en el router). Si el cambio no se confirma en la caja en $1 segundos, vuelven a valer los ajustes anteriores.
+P35	La caja cambia a $1. Esta página abre entonces la nueva dirección y confirma el cambio. Si eso no funciona, vuelven a valer los ajustes anteriores tras $2 segundos.
+P36	Esta página aplica y confirma los ajustes de red. Si eso no funciona, vuelven a valer los ajustes anteriores tras $1 segundos.
+P37	nueva dirección $1
+P38	esperando a la caja ($1 s) – ¿no accesible? Busca la nueva dirección en el router e inicia sesión allí.
+P39	esperando a la caja ($1 s)
+P40	$1: arranca al encender
+P41	$1: ya no arranca al encender
+P42	Red: $1
+P43	Apariencia: $1
+P44	($1 %) –
+P45	Canal $1
+P46	Actualización $1 disponible
+P47	Actualización $1 disponible.
+P48	ACTUALIZACIÓN $1
+P49	desde hace $1
+P50	$1 configuradas
+P51	$1 detectadas
+P52	previsto · fase $1
+P53	Más reciente · Beta
+P54	Más reciente · Estable
+P55	CAMBIOS EN $1
+P56	ACCESO · $1
+P57	NOMBRE PARA $1 ($2)
+P58	PROGRESO · $1
+P59	Fuente: versiones de GitHub · $1
+P60	instalada correctamente ($1)
+P61	Formatear $1
+P62	$1 se borrará por completo. No se puede deshacer.
+P63	Al pulsar «Configurar» se borra $1 por completo. La sincronización inicial se hace después en segundo plano (varias horas con discos grandes); la unidad se puede usar al momento.
+P64	Al pulsar «Configurar» se borra $1 por completo.
+P65	$1 de swap por disco, área de apps en «$2» (si aún no existe ninguna).
+P66	Sin swap, área de apps en «$1» (si aún no existe ninguna).
+P67	Ambos discos guardan los mismos datos. Si uno falla, no se pierde nada. Útil: $1.
+P68	El doble de espacio ($1), pero sin redundancia – cada disco es una unidad propia.
+P69	El disco se convierte en una unidad de $1. Para tener redundancia, añade más tarde un segundo disco como espejo.
+P70	$1: ambos discos activos ($2)
+P71	$1: falta un disco ($2)
+P72	¿Quitar «$1»?
+P73	¿Borrar $1?
+P74	$1 se borrará por completo y se configurará como unidad «$2».
+P75	ShareOS $1 se escribirá en la flash. Después hace falta reiniciar; durante el reinicio se instala el nuevo sistema. No apagues la caja mientras se escribe.
+P76	$1 de $2
+P77	Instalar $1
+P78	Carga $1$2
+P79	RED · $1
+P80	$1: montado
+P81	$1: desmontado
+P82	$1: quitado
+P83	$1: iniciado
+P84	$1: detenido
+P85	$1: reiniciado
+P86	($1).
+P87	máximo desde $1 °C
+P88	ahora: $1
+P89	último $1
+P90	$1 archivo(s) en espera
+P91	bandeja personal de $1 · token $2
+P92	bandeja compartida · token $1
+P93	personal: $1
+P94	BANDEJA $1
+P95	REGISTRO · $1
+P96	Conexión correcta – $1 documentos en Paperless.
+P97	¿Quitar la bandeja «$1»?
+P98	$1: conexión correcta ($2 carpetas).
+P99	¿Quitar la cuenta «$1»?
+P100	¿Quitar la tarea «$1»?
+P101	Carpeta compartida $1
+P102	Carpeta compartida $1 → $2
+P103	$1 → Carpeta personal
+P104	cron: $1 · de $2
+P105	de $1
+P106	Error · $1
+P107	en marcha desde $1
+P108	Tarea: $1
+P109	Cuenta: $1
+P110	Bandeja: $1
+P111	Ventilador: $1
+P112	Servicios: $1
+P113	Configuración: $1
+P114	Formatear: $1
+P115	Instalar: $1
+P116	Reposo: $1
+P117	Almacenamiento: $1
+P118	Idioma: $1
+P119	Canal: $1
+P120	Certificado: $1
+P121	Comprobación fallida: $1
+P122	$1 libre
+P123	seleccionar $1
+P124	descargar $1
+P125	$1 seleccionado(s).
+P126	Nuevo nombre para «$1»:
+P127	$1 elemento(s). Carpeta de destino como ruta en «$2», p. ej. Fotos/2026 (vacío = nivel superior).
+P128	¿Eliminar $1 elemento(s)?
+P129	$1 – carpetas con su contenido. No se puede deshacer.
+P130	«$1» ya existe en esta carpeta.
+P131	$1 archivo(s) subido(s).
+P132	$1 archivo(s) no subido(s).
+P133	Igual que para todos ($1)
+P134	Descarga: $1
+P135	Carpeta: $1
+P136	Cambiar nombre: $1
+P137	Eliminar: $1
+P138	Mover: $1
+P139	Copiar: $1
+P140	Archivos: $1
+P141	Las apps web funcionan en su propio puerto ($1) – separadas de esta interfaz, así una app no puede usar tu inicio de sesión. Quien conozca la dirección puede abrir una app web en la red; «visible para» decide quién la ve en «Mi ShareOS».
+P142	Las apps web funcionan en su propio puerto ($1 / $2 para HTTPS) – separadas de esta interfaz, así una app no puede usar tu inicio de sesión. Quien conozca la dirección puede abrir una app web en la red; «visible para» decide quién la ve en «Mi ShareOS».
+P143	a fecha de $1
+P144	$1 · visible para $2
+P145	$1 · VISIBLE PARA
+P146	¿Quitar $1?
+P147	$1 $2 instalada.
+P148	$1 $2 instalada (app propia).
+P149	$1 descargando …
+P150	$1 comprobándose …
+P151	$1 instalándose …
+P152	Actualizar $1
+P153	Tienda: $1
+P154	Apps: $1
+P155	Quitar: $1
+P156	Fuentes: $1
+P157	Paquete: $1
+P158	Después arranca $1. Faltan entonces los paquetes adicionales de Alt-F – vuelve a grabar el mismo archivo en la página de firmware de Alt-F. Volver a ShareOS: graba el .bin de ShareOS en Alt-F; el sistema y los ajustes siguen ahí.
+P159	¿Instalar $1?
+P160	El kernel y el sistema de arranque se sustituyen y comprueban. No apagues la caja mientras se escribe.
+P161	$1 está en la flash. ¿Reiniciar ahora?
+P162	$1 está arrancando – su interfaz estará en breve en $2 (puerto 80).
+P163	$1 está arrancando
+P164	Archivo de firmware: $1
+P165	$1 ya se puede desconectar.
+P166	Formatear $1
+P167	¿Borrar $1?
+P168	$1 – nombre (letras, cifras, espacios, - y _) y sistema de archivos:
+P169	Todo lo que hay en $1 se borra. Después es una unidad $2 «$3».
+P170	$1 ($2, $3) se borra por completo y se configura de nuevo como volumen «$4» ($5).
+P171	Área de apps en «$1» (si aún no existe ninguna).
+P172	FECHA Y HORA ($1)
+P173	Hora: $1
+P174	Sincronización: $1
+P175	$1 (espejo (RAID 1))
+P176	$1 (unidad individual)
 W0	en marcha
 W1	detenido
 W2	 libres de
@@ -1084,14 +1081,14 @@ E864	Permitir e instalar
 E865	La app se borra, junto con sus tareas y sus datos en la caja.
 E866	Horario en formato cron (minuto hora día mes día_semana), como mucho cada 5 minutos, p. ej.
 E867	= cada día a las 3:30.
-P180	Error $1
-P181	Por defecto: $1
-P182	$1 · máx. $2 s
-P183	$1 · TAREAS
-P184	Tareas: $1
-P185	Tarea: $1
-P186	Registro: $1
-P187	$1: permisos
+P177	Error $1
+P178	Por defecto: $1
+P179	$1 · máx. $2 s
+P180	$1 · TAREAS
+P181	Tareas: $1
+P182	Tarea: $1
+P183	Registro: $1
+P184	$1: permisos
 E868	Actualizar sin internet:
 E869	sube el .sysupgrade.tar de una versión de ShareOS, preferiblemente con su archivo .sha256. Se comprueba igual que una actualización desde GitHub.
 E870	SUMA DE COMPROBACIÓN (.SHA256, OPCIONAL)
@@ -1102,23 +1099,23 @@ E874	Abrir
 E875	En su propia ventana ↗
 E876	Se muestra en ShareOS
 E877	Puede mostrarse como página dentro de la interfaz de ShareOS (en lugar de en su propia ventana).
-P188	Abrir con $1
-P189	Abrir: $1
+P185	Abrir con $1
+P186	Abrir: $1
 E878	RAID 0 – rápido
 E879	JBOD – todo el espacio
 E880	NOMBRE DEL VOLUMEN
 E881	Sistema de archivos Linux más antiguo (p. ej. de Alt-F): permisos por usuario, carpetas personales, apps; sin límite de almacenamiento.
 E882	Sin journal – larga comprobación tras un corte de luz. Solo si un dispositivo antiguo lo necesita.
 E883	Para dispositivos muy antiguos. Archivos de hasta 4 GB, sin permisos por usuario, sin límite de almacenamiento, sin carpetas personales, sin apps.
-P190	Ambos discos forman un volumen, los datos se reparten entre ellos: más rápido, espacio $1. Si falla un disco, se pierde todo.
-P191	Ambos discos forman un volumen uno tras otro con $1 (también con discos de distinto tamaño). Si falla un disco, se pierde todo.
+P187	Ambos discos forman un volumen, los datos se reparten entre ellos: más rápido, espacio $1. Si falla un disco, se pierde todo.
+P188	Ambos discos forman un volumen uno tras otro con $1 (también con discos de distinto tamaño). Si falla un disco, se pierde todo.
 E884	Reparar espejo
 E885	Coloque un disco nuevo en la bahía libre y luego «Reparar espejo».
 E886	Borrar y reparar
 E887	Reparación iniciada.
-P192	¿Reparar el espejo «$1»?
-P193	$1 ($2 · $3) se borra por completo y se añade al espejo como segundo disco. Después los datos se copian en segundo plano (varias horas en discos grandes); el volumen sigue utilizable.
-P194	falta un disco ($1)
+P189	¿Reparar el espejo «$1»?
+P190	$1 ($2 · $3) se borra por completo y se añade al espejo como segundo disco. Después los datos se copian en segundo plano (varias horas en discos grandes); el volumen sigue utilizable.
+P191	falta un disco ($1)
 E888	AVISOS
 E889	1 AVISO
 E890	Marcar todo como leído
@@ -1158,57 +1155,57 @@ E923	Mensaje de prueba enviado.
 E924	¿Borrar todos los avisos?
 E925	La lista se vacía. Si un problema persiste, la caja lo avisará de nuevo en la próxima comprobación.
 E926	•••••• (guardado)
-P195	$1 AVISOS
-P196	$1 sin leer
-P197	Avisos: $1
-P198	Prueba: $1
+P192	$1 AVISOS
+P193	$1 sin leer
+P194	Avisos: $1
+P195	Prueba: $1
 E927	NOMBRE DEL EQUIPO PARA ENLACES (P. EJ. A LAS APPS)
 E928	Dejar vacío: con un certificado propio se toma el nombre de él; si no, la dirección con la que se abrió esta página. El nombre debe resolverse en la red (DNS).
 E929	Guardar nombre
 E930	Nombre guardado.
-P199	Esta página está abierta mediante $1. Sin aviso de certificado:
-P200	Nombre: $1
+P196	Esta página está abierta mediante $1. Sin aviso de certificado:
+P197	Nombre: $1
 E931	Acceso a archivos
 E932	Puede leer, cambiar y borrar los archivos a los que el usuario conectado llega en el explorador, con sus permisos, mientras la app esté abierta.
-P201	Acceso a archivos: $1
+P198	Acceso a archivos: $1
 E933	Equipo no accesible
-P202	Error de ubus $1
+P199	Error de ubus $1
 E934	Tráfico de red de los últimos 10 minutos
 E935	aún no conectado
 E936	Aún no hay carpeta de entrada. Primero introduce arriba la dirección de Paperless.
-P203	personal: $1 · desactivado
+P200	personal: $1 · desactivado
 E937	compartido · desactivado
-P204	entrada personal de $1 · token $2
+P201	entrada personal de $1 · token $2
 E938	Aún no se ha transferido nada.
 E939	no se encontraron etiquetas
 E940	Recurso compartido de Windows (SMB)
 E941	Google Fotos
 E942	DOMINIO (OPCIONAL)
 E943	CONTRASEÑA DE APLICACIÓN
-P205	Recurso $1
+P202	Recurso $1
 E944	aún no ejecutado
 E945	rclone no instalado
 E946	descargando y comprobando …
-P206	Error: $1
+P203	Error: $1
 E947	Primero, en
 E948	configura una unidad.
 E949	Las credenciales permanecen cifradas en el equipo.
 E950	Para Google Drive, OneDrive, Dropbox y servicios similares inicias sesión en el navegador; para otros servicios pega la sección terminada de «rclone config».
 E951	Las tareas usan poca memoria (2 transferencias a la vez); un límite de ancho de banda como
 E952	Tus credenciales están en tu carpeta personal; lo que descargas cuenta para tu límite de almacenamiento.
-P207	de $1
+P204	de $1
 E953	Tras iniciar sesión, el navegador muestra «página no accesible» con una dirección como
 E954	. Copia esta dirección completa de la barra de direcciones y pégala aquí:
-P208	Cuenta «$1» añadida.
-P209	Cuenta: $1
-P210	Tarea «$1» guardada.
-P211	Tarea: $1
-P212	Contraseña: $1
-P213	$1 · no montado
+P205	Cuenta «$1» añadida.
+P206	Cuenta: $1
+P207	Tarea «$1» guardada.
+P208	Tarea: $1
+P209	Contraseña: $1
+P210	$1 · no montado
 W39	 · quedan $1
-P214	$1 · sistema de archivos no encontrado
-P215	contiene: $1
-P216	El nombre «$1» ya está en uso.
+P211	$1 · sistema de archivos no encontrado
+P212	contiene: $1
+P213	El nombre «$1» ya está en uso.
 E955	Comprobando el paquete de nuevo
 E956	Preparando el sistema para el reinicio
 E957	Sistema de arranque: borrando la flash
@@ -1217,47 +1214,47 @@ E959	Comprobando el sistema de arranque
 E960	Kernel: borrando la flash
 E961	Escribiendo el kernel
 E962	Comprobando el kernel
-P217	$1 de $2
+P214	$1 de $2
 E963	Telegram: crea un bot con @BotFather en Telegram (/newbot), introduce aquí el token y guarda. Después envía un mensaje a tu bot (o añádelo a un grupo) y pulsa «Buscar ID de chat».
 E964	Buscar ID de chat
 E965	ID DE CHAT
 E966	TOKEN DEL BOT (DE @BOTFATHER)
 E967	Telegram (bot)
 E968	ÁREAS
-E969	Desactivado: la pestaña desaparece, también para los usuarios en «Mi ShareOS», y el trabajo en segundo plano se detiene (servidor web de apps y tareas de apps, tareas en la nube programadas, entradas de Paperless). Ajustes y datos se conservan; al activar vuelve todo.
+E969	Desactivado: la pestaña desaparece, también para los usuarios en «Mi ShareOS», y el trabajo en segundo plano se detiene (servidor web de apps y tareas de apps). Ajustes y datos se conservan; al activar vuelve todo.
 E970	Apps (tienda, apps web, tareas de las apps)
 E971	Nube (sincronización con almacenamiento en la nube)
 E972	Paperless (carpetas de entrada para Paperless-ngx)
 E973	Área activada.
 E974	Área desactivada.
-P218	Área: $1
-P219	Ventilador: $1
-P220	Archivo de firmware: $1
-P221	Idioma: $1
-P222	Recurso: $1
-P223	Usuario: $1
-P224	$1: ya no arranca al encender
-P225	$1: arranca al encender
-P226	El equipo cambia a $1. Esta página abre después la nueva dirección y confirma el cambio. Si falla, vuelven los ajustes anteriores tras $2 segundos.
-P227	Comprobación fallida: $1
+P215	Área: $1
+P216	Ventilador: $1
+P217	Archivo de firmware: $1
+P218	Idioma: $1
+P219	Recurso: $1
+P220	Usuario: $1
+P221	$1: ya no arranca al encender
+P222	$1: arranca al encender
+P223	El equipo cambia a $1. Esta página abre después la nueva dirección y confirma el cambio. Si falla, vuelven los ajustes anteriores tras $2 segundos.
+P224	Comprobación fallida: $1
 E975	Sesión iniciada – ahora «Añadir».
-P228	Cuenta «$1» eliminada.
-P229	Tarea «$1» iniciada.
-P230	Tarea «$1» eliminada.
+P225	Cuenta «$1» eliminada.
+P226	Tarea «$1» iniciada.
+P227	Tarea «$1» eliminada.
 E976	La cuenta se elimina; se pierden los permisos en los recursos compartidos.
 E977	La cuenta se elimina; se pierden los permisos en los recursos compartidos. La carpeta personal se conserva.
 W40	unidad USB
 W41	elemento(s)
 E978	La unidad se desmonta y se quita de la configuración. Los datos del disco se conservan hasta que se vuelva a configurar.
-P231	$1: montado
-P232	$1: desmontado
-P233	$1: eliminado
+P228	$1: montado
+P229	$1: desmontado
+P230	$1: eliminado
 E979	Unidad
 E980	Aún no hay mensajes al bot: guarda primero el token y luego escribe al bot en Telegram.
-P234	Chat encontrado: $1 – ahora guarda.
-P235	Telegram: $1
-P236	Carpeta: $1
-P237	Borrar: $1
+P231	Chat encontrado: $1 – ahora guarda.
+P232	Telegram: $1
+P233	Carpeta: $1
+P234	Borrar: $1
 E981	descargando
 E982	comprobando
 E983	instalando
@@ -1270,17 +1267,17 @@ E988	Terminar
 E989	Una shell como
 E990	directamente en el equipo – para diagnóstico y trabajo manual (BusyBox, uci, logread, mdadm, smartctl …).
 E991	La sesión es para una ventana y termina al cerrarla. Cuidado: los comandos como root actúan al instante y sin papelera.
-P238	Terminal: $1
+P235	Terminal: $1
 E992	Las entradas personales necesitan un usuario con carpeta personal.
-P239	(Nextcloud, WebDAV, S3, SFTP, Google Drive, OneDrive, Dropbox y más). El programa (unos 20 MB) va a la zona de apps del disco$1.
+P236	(Nextcloud, WebDAV, S3, SFTP, Google Drive, OneDrive, Dropbox y más). El programa (unos 20 MB) va a la zona de apps del disco$1.
 E993	La sincronización en la nube aún no está configurada en este equipo; pregunta al administrador.
-P240	En $1 inicias sesión en el navegador; el equipo solo guarda un token de acceso, ninguna contraseña.
-P241	1. Iniciar sesión en $1 ↗
+P237	En $1 inicias sesión en el navegador; el equipo solo guarda un token de acceso, ninguna contraseña.
+P238	1. Iniciar sesión en $1 ↗
 E994	sesión iniciada ✓
 E995	2. DIRECCIÓN TRAS INICIAR SESIÓN
 E996	Inicia sesión primero (pasos 1 y 2).
-P242	Inicio de sesión: $1
-P243	– $1. No apagues el equipo.
+P239	Inicio de sesión: $1
+P240	– $1. No apagues el equipo.
 E997	El equipo no se está ejecutando desde la flash (
 E998	). Las actualizaciones desde esta página solo funcionan tras un arranque normal desde la flash.
 E999	Comando
@@ -1294,10 +1291,10 @@ E1006	ShareOS aún no se ha probado en hardware real de este modelo.
 E1007	Primer inicio de sesión: usuario root, contraseña shareos – después establece tu propia contraseña.
 E1008	Torrents propios (Transmission)
 E1009	Puede controlar el servicio Transmission propio del usuario: añadir, pausar y eliminar torrents. Cada usuario tiene su propio servicio; las descargas van solo a sus carpetas.
-P244	También se instalará: $1.
-P245	Lo necesita: $1 – estas apps dejarán de funcionar.
-P246	$1 $2 instalado, además: $3.
-P247	Nota: $1
+P241	También se instalará: $1.
+P242	Lo necesita: $1 – estas apps dejarán de funcionar.
+P243	$1 $2 instalado, además: $3.
+P244	Nota: $1
 E1010	Convertir medios (FFmpeg)
 E1011	Puede convertir el audio y vídeo del usuario en la caja (FFmpeg): con sus permisos, solo en sus carpetas y con opciones fijas (ningún comando libre).
 E1012	Todas
@@ -1351,24 +1348,24 @@ E1059	Falta rsync en este firmware.
 E1060	No hay destino adecuado: las instantáneas necesitan una unidad ext4 o Btrfs (FAT32/exFAT no tienen enlaces duros).
 E1061	tareas
 E1062	– sin enlaces duros
-P248	$1 tareas
-P249	Diario a las $1
-P250	Semanal (domingo) a las $1
-P251	los últimos $1
-P252	$1 días
-P253	$1 semanas
-P254	$1 meses
-P255	$1 archivos
-P256	$1 cambiados
-P257	$1 antiguas eliminadas
-P258	Carpetas personales ($1)
-P259	Unidad entera $1
-P260	$1 – sin enlaces duros
-P261	¿Eliminar el estado del $1? Las demás instantáneas quedan completas.
-P262	¿Eliminar también las $1 instantáneas de $2? Si no, se quedan allí.
-P263	Instantánea «$1» en curso.
-P264	La unidad de destino $1 no está montada.
-P265	TAREA $1
+P245	$1 tareas
+P246	Diario a las $1
+P247	Semanal (domingo) a las $1
+P248	los últimos $1
+P249	$1 días
+P250	$1 semanas
+P251	$1 meses
+P252	$1 archivos
+P253	$1 cambiados
+P254	$1 antiguas eliminadas
+P255	Carpetas personales ($1)
+P256	Unidad entera $1
+P257	$1 – sin enlaces duros
+P258	¿Eliminar el estado del $1? Las demás instantáneas quedan completas.
+P259	¿Eliminar también las $1 instantáneas de $2? Si no, se quedan allí.
+P260	Instantánea «$1» en curso.
+P261	La unidad de destino $1 no está montada.
+P262	TAREA $1
 E1063	SERVIDOR MULTIMEDIA
 E1064	Servidor multimedia (DLNA)
 E1065	no compartir
@@ -1400,7 +1397,7 @@ E1090	Aún no hay recursos compartidos: créalos en
 E1091	.
 E1092	VÍDEOS
 E1093	IMÁGENES
-P266	Servidor multimedia: $1
+P263	Servidor multimedia: $1
 E1094	INDICADORES DE LA CABECERA
 E1095	Indicador en la cabecera
 E1096	VPN de la caja (OpenVPN)
@@ -1411,10 +1408,10 @@ E1100	Puede conectar y desconectar la caja como cliente VPN y gestionar perfiles
 E1101	Puede mostrar un estado breve arriba en la interfaz de ShareOS (p. ej. «conectado»), solo al usuario que abrió la app; desaparece solo tras 10 minutos como máximo.
 E1102	SERVIDOR VPN
 E1103	1 dispositivo
-P267	$1 dispositivos
+P264	$1 dispositivos
 E1104	Ni una carpeta personal ni una carpeta compartida para ti.
 E1105	Archivos: carpeta personal y carpetas compartidas (según permisos) en el explorador y en las apps
-P268	$1 (solo lectura)
+P265	$1 (solo lectura)
 E1106	 (solo lectura)
 E1107	(solo lectura)
 E1108	TAILSCALE
@@ -1427,8 +1424,8 @@ E1114	Ventana propia
 E1115	Ahora se abre en la página.
 E1116	Ahora se abre en su propia ventana.
 E1117	Esta app no existe (ya).
-P269	Visualización de $1
-P270	Visualización: $1
+P266	Visualización de $1
+P267	Visualización: $1
 E1118	tailscaled, malla WireGuard
 E1119	VPN (OpenVPN)
 E1120	Cliente y servidor, app NetTunnel
@@ -1439,11 +1436,11 @@ E1124	autobrr, puerto 7474
 E1125	Puede configurar y controlar autobrr de la caja (filtros, indexadores, IRC, releases) y elegir en qué Transmission acaban los torrents encontrados – un servicio para toda la caja, por eso solo para administradores.
 E1126	Marcar como favorito
 E1127	Quitar de favoritos
-P271	Marcar como favorito: $1
-P272	Quitar de favoritos: $1
+P268	Marcar como favorito: $1
+P269	Quitar de favoritos: $1
 E1128	Mostrar la barra «FAV APPS» (solo para ti)
 E1129	La estrella en el mosaico de una app la convierte en favorita. La barra aparece sobre «Estado» en la vista general y sobre las apps instaladas.
-P273	Favoritos: $1
+P270	Favoritos: $1
 E1130	Mostrar nombres bajo los iconos (desactivado: solo iconos)
 E1131	Valores de la caja
 E1132	Comprobar la red
@@ -1453,13 +1450,13 @@ E1135	Puede comprobar desde la caja si los dispositivos y servicios de la red es
 E1136	Puede gestionar los hosts Docker que añade el administrador y allí ver, iniciar, detener y reiniciar contenedores y leer sus registros (API de Docker) – solo administradores.
 E1137	Hogar inteligente (Tuya)
 E1138	Puede buscar desde la caja dispositivos Tuya en la red doméstica, leer su estado y conmutarlos (en local, sin la nube) – solo administradores.
-P274	Archivo $1
-P275	Compartir: $1 archivo(s) no guardado(s) – $2
-P276	$1 archivo(s) guardado(s) en «Geteilt» de tu carpeta personal.
+P271	Archivo $1
+P272	Compartir: $1 archivo(s) no guardado(s) – $2
+P273	$1 archivo(s) guardado(s) en «$2» de tu carpeta personal.
 E1139	No hay ninguna unidad montada para ti.
 E1140	CONTIENE
-P277	$1 % de mi límite
-P278	Unidad al $1 % de uso
+P274	$1 % de mi límite
+P275	Unidad al $1 % de uso
 E1141	MI USO
 E1142	OCUPACIÓN
 E1143	LIBRE
@@ -1517,29 +1514,29 @@ E1194	La última autoprueba falló.
 E1195	El disco avisa de un fallo, un valor está por debajo del umbral del fabricante, una autoprueba falló, más de 100 sectores reasignados o más de 10 pendientes, SSD con un 10 % de vida o menos, 60 °C o más.
 E1196	Algunos sectores reasignados, pendientes o ilegibles, errores de transferencia, entradas en el registro de errores, SSD con un 20 % de vida o menos, desde 55 °C.
 E1197	La prueba corta comprueba la electrónica y parte de la superficie; la larga lee todo el disco (muchas horas en discos grandes; el disco permanece despierto). El resultado aparece aquí y como aviso si algo falla.
-P279	Ya se han sustituido $1 sectores (reasignados).
-P280	$1 sectores son dudosos (pendientes): se comprobarán en la próxima escritura.
-P281	$1 sectores no se pudieron leer.
-P282	$1 errores de transferencia (CRC): normalmente el conector o el cable, no el disco.
-P283	$1 entradas en el registro de errores del disco.
-P284	El SSD está casi agotado: queda un $1 % de vida.
-P285	El SSD se desgasta: queda un $1 % de vida.
-P286	Muy caliente: $1 °C.
-P287	Caliente: $1 °C.
-P288	Valor $1 por debajo del umbral del fabricante
-P289	Valor $1 estuvo antes por debajo del umbral
-P290	$1 entradas
-P291	$1 °C (máxima: $2 °C)
-P292	$1 días ($2 h)
-P293	$1 años ($2 h)
-P294	queda un $1 %
-P295	SSD: queda un $1 %
-P296	En curso: queda un $1 %
-P297	(a las $1 h)
-P298	Leído $1.
-P299	$1 rpm
-P300	La prueba larga lee todo el disco $1: muchas horas en discos grandes. El equipo sigue siendo utilizable; el disco va algo más lento.
-P301	Autoprueba: $1
+P276	Ya se han sustituido $1 sectores (reasignados).
+P277	$1 sectores son dudosos (pendientes): se comprobarán en la próxima escritura.
+P278	$1 sectores no se pudieron leer.
+P279	$1 errores de transferencia (CRC): normalmente el conector o el cable, no el disco.
+P280	$1 entradas en el registro de errores del disco.
+P281	El SSD está casi agotado: queda un $1 % de vida.
+P282	El SSD se desgasta: queda un $1 % de vida.
+P283	Muy caliente: $1 °C.
+P284	Caliente: $1 °C.
+P285	Valor $1 por debajo del umbral del fabricante
+P286	Valor $1 estuvo antes por debajo del umbral
+P287	$1 entradas
+P288	$1 °C (máxima: $2 °C)
+P289	$1 días ($2 h)
+P290	$1 años ($2 h)
+P291	queda un $1 %
+P292	SSD: queda un $1 %
+P293	En curso: queda un $1 %
+P294	(a las $1 h)
+P295	Leído $1.
+P296	$1 rpm
+P297	La prueba larga lee todo el disco $1: muchas horas en discos grandes. El equipo sigue siendo utilizable; el disco va algo más lento.
+P298	Autoprueba: $1
 E1198	sin errores
 E1199	EN REPOSO
 E1200	El disco está en reposo
@@ -1563,13 +1560,12 @@ E1217	Mover primero a la papelera lo eliminado en el explorador de archivos
 E1218	ELIMINAR DEFINITIVAMENTE TRAS
 E1219	No se puede deshacer.
 E1220	Cada carpeta tiene su propia papelera: la carpeta personal, cada recurso compartido, cada unidad. Está en el mismo disco y cuenta para el límite de almacenamiento. Se aplica al explorador de archivos de esta interfaz: lo que se borra por SMB desde un PC o en apps desaparece al momento; para eso están las instantáneas.
-P302	$1 días
-P303	borra tras $1 días
-P304	¿Mover $1 elemento(s) a la papelera?
-P305	$1: se puede restaurar desde la papelera.
-P306	¿Eliminar definitivamente $1 elemento(s)?
-P307	$1 elemento(s) restaurado(s).
-P308	Papelera: $1
+P299	borra tras $1 días
+P300	¿Mover $1 elemento(s) a la papelera?
+P301	$1: se puede restaurar desde la papelera.
+P302	¿Eliminar definitivamente $1 elemento(s)?
+P303	$1 elemento(s) restaurado(s).
+P304	Papelera: $1
 E1221	BOTÓN USB
 E1222	copia
 E1223	Copiar ahora
@@ -1583,17 +1579,17 @@ E1230	La unidad de destino no está montada.
 E1231	Una pulsación corta copia las unidades USB; mantener 3 s las expulsa
 E1232	Cada vez una carpeta nueva con la fecha, p. ej.
 E1233	: en el equipo no se sobrescribe ni se borra nada. La luz USB parpadea al copiar; el resultado llega como aviso. Sin la casilla, el botón solo expulsa, como antes.
-P309	Copia USB: $1
-P310	Botón USB: $1
+P305	Copia USB: $1
+P306	Botón USB: $1
 E1234	Enviar notificaciones
 E1235	Puede enviar mensajes a través de las notificaciones de la caja (interfaz, correo, push): como máximo 20 por hora, con el nombre de la app delante; en el navegador, solo para administradores.
 E1236	Recargar
-P311	No se pudo mostrar esta página: $1
+P307	No se pudo mostrar esta página: $1
 E1237	Ventana bloqueada: permite las ventanas emergentes para esta página.
 E1238	Mostrar aquí
 E1239	El terminal se ejecuta en su propia ventana.
 E1240	La sesión es para una ventana y termina al cerrarla; una ventana propia recibe una sesión nueva. Cuidado: los comandos como root actúan al instante y sin papelera.
-P312	Registro de arranque $1
+P308	Registro de arranque $1
 E1241	APAGADO Y ENCENDIDO PROGRAMADOS
 E1242	Activar la programación
 E1243	DÍA
@@ -1611,28 +1607,28 @@ E1254	Próximo apagado:
 E1255	· Próximo apagado:
 E1256	Campos vacíos: nada ese día. La caja se apaga de forma limpia (como con el botón); mientras haya una tarea de almacenamiento (p. ej. reconstrucción RAID), sigue encendida. Para encenderla, ShareOS fija la hora de activación del controlador; no la desenchufes.
 E1257	Esta caja no puede encenderse sola (sin función de activación): solo funciona el apagado programado. Enciéndela con el botón de encendido.
-P313	Programación: $1
+P309	Programación: $1
 E1258	Monitorización (agente Zabbix)
 E1259	zabbix_agentd, modo activo
 E1260	Modo de compatibilidad (SMB 2.1 como máximo)
 E1261	Más rápido con Windows 11, que firma cada conexión: la firma de SMB 2.1 cuesta a este equipo aproximadamente la mitad de tiempo de cálculo que la de SMB 3 (medido unos 9–14 en lugar de 4–10 MB/s al escribir). Sin firma son posibles unos 35 MB/s. A cambio no hay SMB 3: sin cifrado ni multicanal. Las conexiones abiertas se cortan al cambiarlo.
 E1262	El asistente borra los discos elegidos y los vuelve a configurar. Un disco suelto también puede formatearse directamente en «Unidades». Los discos con datos (p. ej. de Alt-F o del firmware de D-Link) se añaden sin borrar con «… adoptar» en el disco.
-P314	Adoptar $1
-P315	Adoptar $1: $2
-P316	$1 ($2, $3) se añade tal cual como unidad: no se borra nada. Nombre de la unidad (a–z, 0–9, - y _, máx. 16 caracteres):
-P317	$1 es ahora la unidad «$2»: los datos se conservan. Cree recursos compartidos para las carpetas existentes en «Compartidos».
+P310	Adoptar $1
+P311	Adoptar $1: $2
+P312	$1 ($2, $3) se añade tal cual como unidad: no se borra nada. Nombre de la unidad (a–z, 0–9, - y _, máx. 16 caracteres):
+P313	$1 es ahora la unidad «$2»: los datos se conservan. Cree recursos compartidos para las carpetas existentes en «Compartidos».
 E1263	Solo para dispositivos que tienen problemas con SMB 3. La firma que Windows 11 exige en cada conexión la calcula con SMB 3 el motor criptográfico del equipo (medido unos 19–23 MB/s al escribir, unos 35 sin firma); SMB 2.1 la calcula en el procesador (unos 9–14 MB/s) y no tiene cifrado ni multicanal. Las conexiones abiertas se cortan al cambiarlo.
 E1264	El horario está desactivado: las horas introducidas solo se aplican con la casilla «activar horario» marcada.
 E1265	Horario guardado (desactivado).
 E1266	Horario guardado: no hay encendido previsto.
 E1267	Después solo se enciende en el equipo.
 E1268	No hay horas configuradas.
-P318	Horario guardado: el equipo se enciende el $1.
-P319	ShareOS se apaga y el equipo se desconecta. Según el horario vuelve a encenderse el $1.
-P320	Según el horario vuelve a encenderse el $1.
-P321	ShareOS se apaga y el equipo se desconecta. $1
-P322	encendido $1
-P323	apagado $1
+P314	Horario guardado: el equipo se enciende el $1.
+P315	ShareOS se apaga y el equipo se desconecta. Según el horario vuelve a encenderse el $1.
+P316	Según el horario vuelve a encenderse el $1.
+P317	ShareOS se apaga y el equipo se desconecta. $1
+P318	encendido $1
+P319	apagado $1
 E1269	EQUIPO Y ACCESO
 E1270	La estrella convierte una app en favorita: las favoritas aparecen arriba en «Mi ShareOS».
 E1271	Mostrar todos los avisos
@@ -1688,7 +1684,7 @@ E1320	La caja recibe un certificado de su propia CA para el nombre del dispositi
 E1321	Usar
 E1322	Certificado instalado – la página se reconecta.
 E1323	¿Eliminar el certificado?
-P324	El certificado «$1» y su clave se eliminan de la caja. Los dispositivos que ya lo usan conservan su copia.
+P320	El certificado «$1» y su clave se eliminan de la caja. Los dispositivos que ya lo usan conservan su copia.
 E1324	¿Desactivar Let's Encrypt?
 E1325	La caja vuelve a usar un certificado autofirmado.
 E1326	Desactivado – la página se reconecta.
@@ -1765,7 +1761,7 @@ E1396	SAI guardado.
 E1397	Sincronizar carpetas (Syncthing)
 E1398	Puede controlar el servicio Syncthing propio del usuario: vincular dispositivos y sincronizar carpetas con ellos. Cada usuario tiene su propio servicio; solo se sincronizan carpetas a las que tiene acceso.
 E1399	Mostrar menos
-P325	Mostrar todo ($1)
+P321	Mostrar todo ($1)
 E1400	Puede configurar el agente Zabbix de la caja (servidor, nombre de host, cifrado PSK, comprobaciones pasivas, intervalo SMART), reiniciarlo y leer su registro: la app nunca vuelve a ver la clave. Solo administradores.
 E1401	Incluir el certificado HTTPS (con clave)
 E1402	Incluir la CA propia
@@ -1810,10 +1806,10 @@ E1440	Instalándose …
 E1441	Aún no instaladas:
 E1442	Instalar apps de la copia
 E1443	Las apps se están instalando en segundo plano.
-P326	($1 certificados emitidos)
-P327	Grupos: $1
-P328	Certificados emitidos: $1
-P329	Recuperación: $1
+P322	($1 certificados emitidos)
+P323	Grupos: $1
+P324	Certificados emitidos: $1
+P325	Recuperación: $1
 E1444	Examinar …
 E1445	Elegir carpeta
 E1446	Elegir esta carpeta
@@ -1825,16 +1821,713 @@ E1451	Carpetas sueltas de un recurso compartido, sin crear otro recurso.
 E1452	SUBCARPETA (OPCIONAL)
 E1453	El explorador de carpetas necesita el permiso «Archivos»; escribe la carpeta.
 E1454	Elige los recursos compartidos completos en la lista de arriba.
-P330	Carpeta personal / $1
+P326	Carpeta personal / $1
 E1455	Cortar
 E1456	Vaciar el portapapeles
-P331	Pegar ($1)
-P332	$1 elemento(s) en el portapapeles: elige «Pegar» en la carpeta de destino.
+P327	Pegar ($1)
+P328	$1 elemento(s) en el portapapeles: elige «Pegar» en la carpeta de destino.
 E1457	Pegar
-E1458	Esta caja aún no está configurada. Pulsa brevemente el botón USB de la parte frontal de la caja y elige después una contraseña para root.
-E1459	Esperando el botón USB …
+E1458	Esta caja aún no está configurada. Pulsa brevemente el botón USB de la parte frontal de la caja o el botón de reset (menos de 5 segundos) y elige después una contraseña para root.
+E1459	Esperando el botón USB o de reset …
 E1460	Botón detectado: elige ahora una contraseña (tienes 2 minutos).
 E1461	NUEVA CONTRASEÑA (MÍN. 8 CARACTERES)
 E1462	REPETIR CONTRASEÑA
 E1463	Establecer contraseña
 E1464	Todo se puede ajustar más tarde en Sistema.
+E1465	Paperless es un módulo: aparece cuando está instalado en APPS y desaparece al quitarlo (ajustes y carpetas se conservan).
+E1466	Módulo · pestaña propia
+E1467	Activa una parte de ShareOS con su propia pestaña. El código forma parte del firmware revisado: el paquete solo trae el interruptor.
+E1468	Módulo
+E1469	FILTRO DNS
+E1470	CÓMO USARLO
+E1471	LISTAS DE BLOQUEO
+E1472	CONSULTAS
+E1473	BLOQUEADAS
+E1474	REGLAS
+E1475	RAM
+E1476	LISTA
+E1477	en marcha
+E1478	iniciando …
+E1479	filtrado en pausa
+E1480	Mostrar acceso
+E1481	Actualizar listas
+E1482	Listas actualizadas.
+E1483	Lista quitada.
+E1484	¿Quitar la lista?
+E1485	Añadir lista
+E1486	Lista añadida.
+E1487	SERVIDORES UPSTREAM (UNO POR LÍNEA)
+E1488	DIRECCIÓN DE LA LISTA
+E1489	PUERTO DE LA INTERFAZ DE ADGUARD
+E1490	El filtro DNS se inicia …
+E1491	Filtro DNS (AdGuard Home)
+E1492	Introduce la dirección de la caja como servidor DNS en el router, o solo en algunos dispositivos:
+E1493	No introduzcas un segundo servidor DNS; si no, los dispositivos preguntan sin pasar por la caja. Mientras la caja esté apagada o reiniciando, los dispositivos no tienen DNS.
+E1494	Ajustes finos, registro de consultas y estadísticas en la interfaz de AdGuard Home.
+E1495	Activar el filtro DNS (también arranca tras un reinicio)
+E1496	El filtro DNS necesita la unidad de apps (Almacenamiento → Unidades).
+E1497	Necesidad estimada con estas listas:
+E1498	Muchas reglas: las listas grandes consumen mucha memoria. Con los 256 MB de la caja, mejor quedarse con la lista predeterminada.
+E1499	AdGuard Home se está iniciando; la primera vez tarda un poco.
+E1500	Abrir AdGuard Home ↗
+E1501	Filtrado activo (desactivado = solo reenviar)
+E1502	Cada regla consume memoria (unos 0,1 KB). A partir de 300 000 reglas, ShareOS avisa.
+E1503	El filtro DNS (AdGuard Home) también es un módulo: pestaña FILTRO DNS cuando está instalado en APPS.
+E1504	Paperless, Cloud y el filtro DNS son módulos: su pestaña aparece cuando están instalados en APPS y desaparece al quitarlos; los ajustes y datos se conservan.
+E1505	CAJA FUERTE
+E1506	bloqueada
+E1507	Desbloquear
+E1508	Bloquear
+E1509	Bloquear ahora
+E1510	Como caja fuerte: compartir solo bajo demanda, durante unos minutos
+E1511	DURACIÓN PREDETERMINADA AL DESBLOQUEAR
+E1512	Una caja fuerte no es visible en la red. Un usuario con derechos la desbloquea en «Mi ShareOS» (o en una app) con su contraseña; entonces, durante el tiempo elegido, solo él puede acceder a ella como
+E1513	y después se bloquea sola. Bloqueada, nadie accede a los archivos, tampoco por conexiones abiertas ni apps. Una caja fuerte solo se comparte por SMB, sin invitados ni NFS.
+E1514	Tu contraseña otra vez, por seguridad. Después la caja fuerte solo es accesible en la red para ti y se vuelve a bloquear sola.
+E1515	ABIERTA DURANTE
+E1516	La caja fuerte desaparece de la red para todos los que la desbloquearon. Las conexiones abiertas pierden el acceso.
+E1517	Cajas fuertes
+E1518	Puede desbloquear (tras introducir la contraseña del usuario) y bloquear sus cajas fuertes; a los administradores también les permite elegir qué recursos son cajas fuertes.
+P329	Desbloquear la caja fuerte «$1»
+P330	La caja fuerte «$1» está abierta hasta las $2.
+P331	¿Bloquear ahora la caja fuerte «$1»?
+P332	Caja fuerte «$1» bloqueada.
+P333	abierta hasta las $1
+P334	$1: abierta hasta las $2
+P335	$1 minutos
+P336	$1 horas
+P337	Caja fuerte: $1
+E1519	PUERTO HTTPS DE LA INTERFAZ DE ADGUARD
+E1520	Cifrado (HTTPS) con el certificado del equipo; los accesos por HTTP se redirigen.
+E1521	Cifrado (HTTPS) con el certificado autofirmado del equipo: el navegador avisa como con la interfaz. HTTP solo se redirige cuando el equipo tiene un certificado de confianza (CA propia o Let’s Encrypt en
+E1522	Sin certificado del equipo, solo sin cifrar (HTTP).
+E1523	Nombres locales
+E1524	Dominio local
+E1525	Servidor DNS de la red
+E1526	Sistema → Red
+E1527	ENTRADAS LOCALES
+E1528	Añadir entrada
+E1529	Para dispositivos con dirección IP fija que el router no conoce.
+E1530	se aplica a todos los nombres por debajo. ShareOS añade él mismo los nombres de la caja.
+E1531	¿Eliminar la entrada?
+E1532	Entrada añadida.
+E1533	Entrada eliminada.
+E1534	Vista
+E1535	Clásica
+E1536	Escritorio
+E1537	Vista de escritorio
+E1538	Menú de inicio
+E1539	Ventanas abiertas
+E1540	Mensajes
+E1541	Buscar
+E1542	Menú de usuario
+E1543	Archivos
+E1544	Almacenamiento
+E1545	Panel de control
+E1546	Tienda de apps
+E1547	Administrador de tareas
+E1548	Registros
+E1549	Nube
+E1550	Paperless
+E1551	Filtro DNS
+E1552	Acceso y conexión
+E1553	General
+E1554	Hora
+E1555	Apariencia
+E1556	Fondo de pantalla
+E1557	Energía y restablecer
+E1558	Estado
+E1559	Inicio automático
+E1560	Servidor multimedia
+E1561	Minimizar
+E1562	Maximizar
+E1563	Buscar apps y ajustes
+E1564	Vista clásica
+E1565	No se encontró nada.
+E1566	MÓDULOS Y APPS
+E1567	Restablecer disposición
+E1568	¿Restablecer la disposición?
+E1569	Los iconos y ventanas vuelven a su lugar predeterminado.
+E1570	Buscar en todos los ajustes
+E1571	No hay discos ni carpetas compartidas.
+E1572	No hay imágenes en esta carpeta.
+E1573	Un fondo de pantalla de la caja necesita el permiso «Archivos» en tu cuenta.
+E1574	Una imagen (JPG, PNG, WebP, GIF) de la caja: se guarda solo para ti.
+E1575	AJUSTE DE LA IMAGEN
+E1576	Rellenar
+E1577	Ajustar
+E1578	Mosaico
+E1579	ShareOS (predeterminado)
+E1580	Fondo de pantalla guardado.
+E1581	Aplicaciones instaladas
+E1582	Fuentes de aplicaciones
+E1583	Turquesa
+E1584	Naranja
+E1585	Violeta
+E1586	Gris
+E1587	Color de acento turquesa
+E1588	Color de acento naranja
+E1589	Color de acento violeta
+E1590	Color de acento gris
+E1591	TORRENTS
+E1592	Acceso remoto a torrents
+E1593	Acceso remoto a torrents guardado.
+E1594	PUERTO (HTTP)
+E1595	PUERTO (HTTPS)
+E1596	USUARIOS CON CONTRASEÑA DE ACCESO REMOTO
+E1597	Instalar desde la tienda (Transmission)
+E1598	Revocar
+E1599	Los torrents funcionan con la app de sistema Transmission: cada usuario tiene su propio servicio y lo maneja con la app Transmission. Aquí también se puede activar el acceso para programas como Transmission Remote GUI o Transmissionic.
+E1600	ACCESO REMOTO PARA PROGRAMAS DE TORRENT
+E1601	Programas como Transmission Remote GUI, Transmissionic o Tremotesf controlan así el servicio Transmission propio de un usuario.
+E1602	Inicio de sesión con el nombre de usuario y una contraseña de acceso remoto propia que el usuario genera en la app Transmission, no con la contraseña de la caja.
+E1603	Solo desde la red doméstica, también a través de VPN o Tailscale; el acceso desde Internet está bloqueado.
+E1604	Tras 5 contraseñas incorrectas, el inicio de sesión se bloquea durante 10 minutos.
+E1605	No hay una interfaz web propia: en el navegador se usa la app Transmission.
+E1606	Activar el acceso remoto para programas de torrent (también arranca tras un reinicio)
+E1607	HTTPS está disponible mientras la interfaz web use HTTPS (Sistema → Red); se aplica el mismo certificado. Muchos programas esperan el puerto 9091.
+E1608	Desactivado: los torrents solo se pueden manejar con la app Transmission.
+E1609	Revocar la contraseña
+E1610	Ninguno todavía: cada usuario genera su contraseña en la app Transmission.
+E1611	Los programas con esta contraseña pierden el acceso. El usuario puede generar una nueva en la app Transmission.
+P338	¿Revocar la contraseña de acceso remoto de «$1»?
+P339	Contraseña de «$1» revocada.
+P340	Acceso remoto a torrents: $1
+E1612	AdGuard Home se está iniciando y cargando las listas de bloqueo; tarda aproximadamente un minuto.
+E1613	El inicio falló:
+E1614	Podrás guardar de nuevo en cuanto esté en marcha.
+E1615	Aún no hay bandeja de entrada.
+E1616	La sincronización en la nube usa
+E1617	Sin permiso
+E1618	Nombre de red (mDNS)
+E1619	hace que la caja sea accesible como <name>.local
+P341	$1, puerto $2
+P342	BAHÍA · $1
+P343	propietario: $1
+P344	$1 en espera
+P345	$1 · $2 archivos · $3
+P346	$1 años
+P347	ambos discos activos ($1)
+P348	Bandeja «$1» guardada.
+P349	Bandeja «$1» eliminada.
+P350	ok · $1
+P351	$1Linux $2 · Carga $3
+P352	Lista: $1
+P353	Entrada: $1
+E1620	Color de acento Azul
+E1621	Color de acento Turquesa
+E1622	Color de acento Verde
+E1623	Color de acento Naranja
+E1624	Color de acento Rojo
+E1625	Color de acento Violeta
+E1626	Color de acento Gris
+E1627	Color de acento Blanco
+E1628	lunes: encender
+E1629	lunes: apagar
+E1630	martes: encender
+E1631	martes: apagar
+E1632	miércoles: encender
+E1633	miércoles: apagar
+E1634	jueves: encender
+E1635	jueves: apagar
+E1636	viernes: encender
+E1637	viernes: apagar
+E1638	sábado: encender
+E1639	sábado: apagar
+E1640	domingo: encender
+E1641	domingo: apagar
+E1642	Disco
+E1643	Desactivado
+E1644	Iniciando
+P354	Impresora: $1
+P355	Página de prueba: $1
+P356	Fondo de pantalla: $1
+P357	Filtro DNS: $1
+P358	Nombre de host: $1
+P359	Nube: $1
+P360	Logotipo: $1
+P361	Instantáneas: $1
+E1645	Aún no hay ninguna cuenta en la nube.
+E1646	Aún no hay ninguna tarea. Una tarea copia o refleja una carpeta con una cuenta en la nube, a mano o según una programación.
+F0	Compartido
+F1	Copias USB
+E1647	Sincronización inicial: en espera
+E1648	Recuperación: en espera
+E1649	Comprobación: en espera
+E1650	bandeja compartida · sin token
+P362	bandeja personal de $1 · sin token
+E1651	No se pudo obtener el certificado de Let's Encrypt.
+E1652	Se comprueba una vez por minuto
+E1653	Hora del equipo
+E1654	sin control de placa
+E1655	el control de placa no funciona
+E1656	Sin lectura de temperatura: el ventilador funciona a máxima velocidad.
+E1657	El control del ventilador del equipo no está funcionando.
+P363	El ventilador se detiene por debajo de $1 °C, al máximo desde $2 °C
+P364	Ventilador siempre encendido, al máximo desde $1 °C
+P365	$1: no se inició$2
+P366	$1: no se detuvo$2
+P367	$1: no se reinició$2
+P368	$1, puertos $2 y $3
+E1658	zabbix_agentd, modo pasivo
+E1659	zabbix_agentd, modo activo y pasivo
+E1660	Valores SMART de un disco de este volumen
+P369	(paso $1 de $2) –
+E1661	no se pudo ajustar en la última sincronización
+E1662	Elimina todos los ajustes y paquetes instalados de la memoria flash y reinicia. El sistema y la versión del firmware se conservan. Después el equipo no tiene contraseña: pulse el botón USB del frontal o brevemente el botón de reset y elija una nueva en la interfaz web.
+E1663	Se borran todos los ajustes y paquetes instalados y el equipo se reinicia. Después no tiene contraseña: pulse el botón USB del frontal o brevemente el botón de reset y elija una nueva.
+E1664	Las credenciales se quedan en el equipo y solo root puede leerlas (contraseñas ofuscadas por rclone, no cifradas).
+E1665	No hay mensajes.
+E1666	Cada 10 minutos el equipo comprueba RAID, volúmenes (montados, ocupación), temperatura, valores SMART (se leen de nuevo cada 6 horas; no se despierta un disco en reposo) y actualizaciones; los trabajos de nube, tareas de apps y trabajos de almacenamiento fallidos avisan al instante. Los mensajes repetidos se cuentan y se reenvían como máximo una vez al día.
+P370	Error al iniciar sesión: $1
+E1667	algunos archivos desaparecieron durante la copia
+E1668	desconocido
+P371	Horario guardado, pero no se pudo ajustar la alarma de encendido: $1
+E1669	ShareOS se ha actualizado: cargando la nueva interfaz …
+E1670	Esto tarda un poco: continúa en segundo plano …
+E1671	Para conocer su dirección IPv4 pública, la caja pregunta a api.ipify.org (ipv4.icanhazip.com si no responde).
+E1672	La contraseña necesita al menos 8 caracteres.
+E1673	Nueva contraseña (al menos 8 caracteres). Sirve para las carpetas compartidas y – según el rol – para la interfaz web.
+E1674	Vale para la interfaz web y SSH. Al menos 8 caracteres.
+E1675	Ahora no: se está instalando la actualización. Espere a que termine.
+P372	Reinicio: $1
+E1676	La firma del proyecto ShareOS es válida.
+E1677	No está firmado por el proyecto ShareOS.
+E1678	Con el archivo .sig de la versión también se comprueba la firma; sin él, el archivo cuenta como no firmado.
+E1679	FIRMA (.SIG, OPCIONAL)
+E1680	¿Instalar firmware sin firmar?
+E1681	Este archivo no lleva la firma del proyecto ShareOS. Instálelo solo si lo ha compilado usted mismo o confía en su origen.
+E1682	Instalar de todos modos
+E1683	FIRMADO
+E1684	La firma del proyecto ShareOS se comprobó al instalar esta versión.
+E1685	Lleva la firma del proyecto ShareOS. Se comprueba después de la descarga.
+E1686	Instalado desde un archivo sin firma
+E1687	PAUSAR EL FILTRADO
+E1688	30 segundos
+E1689	1 minuto
+E1690	Hasta mañana
+P373	En pausa: vuelve a filtrar en $1
+E1691	El filtrado está desactivado hasta que lo vuelva a activar.
+E1692	Volver a filtrar ahora
+E1693	Filtrado en pausa.
+E1694	El filtrado vuelve a estar activo.
+E1695	RESOLUCIÓN DE NOMBRES
+E1696	en vivo · cada 5 s · temperatura de hasta 15 s
+E1697	ajusta el reloj y mantiene sincronizado el chip de reloj
+E1698	ventilador, temperatura, botones
+P374	zabbix_agentd, modo pasivo, puerto $1
+P375	zabbix_agentd, modos activo y pasivo, puerto $1
+P376	SHA256SUMS no incluye $1
+P377	no se puede descomprimir el paquete: $1
+P378	el paquete está dañado (SHA256SUMS): $1
+P379	ocupado: $1
+P380	no se pueden obtener las versiones de $1 ($2): $3
+P381	no se puede preparar el sistema en /overlay (¿lleno?): $1
+P382	no se encontró la partición flash «$1»
+P383	no se escribe: placa inesperada «$1»
+P384	la actualización se interrumpió ($1)
+P385	versión desconocida $1 – primero busca actualizaciones
+P386	la versión $1 no está descargada y comprobada
+P387	falló ($1): la imagen preparada está dañada
+P388	falló ($1): no se pudo escribir el sistema (ubiupdatevol)
+P389	$1 no se relee correctamente
+P390	falló el borrado de $1
+P391	falló la escritura de $1
+P392	falló la relectura de $1
+P393	no se encontró la partición $1
+P394	el archivo es para otro dispositivo ($1, este equipo: $2)
+P395	este equipo no es compatible ($1)
+P396	La carpeta $1 se queda donde está, con todo su contenido. En $2 la cuenta empieza con una carpeta personal vacía; lo que sus aplicaciones guardan allí (cuentas en la nube, descargas, ajustes de sincronización) tampoco estará. Para llevarte los archivos, cópialos después en Archivos.
+P397	La carpeta $1 se conserva, pero la cuenta ya no puede abrirla – ni por SMB ni en la interfaz web. La sincronización en la nube, la bandeja de entrada de Paperless y las aplicaciones que guardan allí sus ajustes dejan de funcionar para esta cuenta.
+E1699	Un recurso sobre la carpeta personal de una cuenta es la excepción: allí cada equipo de la lista actúa como esa cuenta, sin contraseña.
+E1700	Comprobado: SHA-256, sumas de todas las partes, hecho para este dispositivo.
+E1701	Archivo subido – comprobado: SHA-256 del archivo .sha256, sumas de todas las partes, apto para este dispositivo.
+E1702	Archivo subido – comprobado: sumas de todas las partes, apto para este dispositivo (sin archivo .sha256).
+E1703	Los ajustes y paquetes se conservan.
+E1704	SHA-256 no coincide – la descarga está dañada o fue alterada
+E1705	SHA-256 no coincide – el archivo no corresponde a su .sha256
+E1706	no se puede cancelar durante la escritura
+E1707	no se puede mover el archivo subido
+E1708	no se puede mover la firma subida
+E1709	no se puede leer el archivo subido
+E1710	el archivo de suma de comprobación no es válido
+E1711	el archivo de firma no es válido
+E1712	falló la descarga de la suma de comprobación
+E1713	falló la descarga del firmware
+E1714	falló la descarga de la firma
+E1715	no hay ningún archivo subido
+E1716	el equipo no funciona desde la flash (sin UBIFS en /overlay) – usa shareos-install-ubi
+E1717	rootfs.squashfs no es una imagen squashfs
+E1718	la firma no corresponde a este archivo
+E1719	la firma ya no es válida – no instalado
+E1720	la firma de esta versión no es válida – no instalado
+E1721	esta versión no está firmada – no instalado
+E1722	nombre de firmware desconocido para este equipo (/tmp/sys/board.env, /etc/shareos-release)
+E1723	no firmado por el proyecto ShareOS
+E1724	respuesta inesperada de GitHub
+E1725	canal no válido
+E1726	la versión no está descargada y comprobada
+E1727	hay una actualización de firmware en curso
+E1728	hay otra escritura de firmware en curso
+E1729	el initramfs del archivo está dañado
+E1730	el initramfs no es una imagen U-Boot
+E1731	el initramfs supera los 3 MB que carga el gestor de arranque
+E1732	el kernel del archivo está dañado
+E1733	el kernel no es una imagen U-Boot
+E1734	el kernel supera los 3 MB que carga el gestor de arranque
+E1735	no es un archivo de firmware D-Link
+E1736	el archivo está dañado (suma de comprobación)
+E1737	¿Carpeta personal en otra unidad?
+E1738	Usar la nueva unidad
+E1739	¿Desactivar la carpeta personal?
+E1740	unidad no presente
+E1741	LED DE ESTADO
+E1742	LED DE ESTADO (BLANCO)
+E1743	LEDS DE DISCO
+E1744	LEDS DE DISCO (NARANJAS)
+E1745	LEDS DE DISCO (ÁMBAR)
+E1746	El LED USB rojo indica el modo de rescate y las actualizaciones al arrancar y no se puede cambiar.
+E1747	subida
+E1748	subida – sin verificar
+E1749	del repositorio de apps). Los paquetes subidos se marcan como «subida – sin verificar»: el equipo no puede compararlos con la tienda.
+E1750	Sesión iniciada
+E1751	Por SMB se abre un recurso compartido con el mismo nombre en lugar de esta carpeta personal: vuelve a crear ese recurso con otro nombre.
+E1752	Este recurso compartido tiene el mismo nombre que una cuenta, por eso por SMB se abre en lugar de la carpeta personal de esa cuenta. La carpeta personal y sus archivos no se tocan: para volver a acceder a ella, elimina este recurso y créalo con otro nombre.
+E1753	¿Instalar desde una fuente sin firmar?
+E1754	Esta app procede de una fuente de la tienda sin una firma válida del proyecto ShareOS.
+E1755	Su suma de comprobación solo muestra que la descarga está completa, no quién la hizo.
+E1756	falta la firma del catálogo o no es válida – no se usa
+E1757	MOVER A UNA UNIDAD NUEVA
+E1758	CAMBIO DE DISCO
+E1759	Copia todo de una unidad antigua a una nueva – recursos compartidos, carpetas personales y el área de apps – y luego cambia, sin tener que configurar nada de nuevo.
+E1760	1 · ELEGIR LAS UNIDADES
+E1761	UNIDAD ANTIGUA (DESDE)
+E1762	UNIDAD NUEVA (HACIA)
+E1763	La unidad nueva debe estar configurada y vacía, con ext4 o Btrfs. Puede estar en la segunda bahía o en una caja USB; tras el traslado puede ir a una bahía. Configúrala primero en
+E1764	Un disco antiguo en una caja USB se añade allí sin borrarlo (disco con datos).
+E1765	Carpetas personales
+E1766	Tareas de instantáneas
+E1767	Datos
+E1768	se mueve también
+E1769	Se copia todo lo de la unidad antigua – también carpetas no compartidas – excepto las instantáneas. Propietarios, permisos y ACL se mantienen. La unidad antigua no se modifica.
+E1770	Comprobar
+E1771	Empezar a copiar
+E1772	2 · COPIANDO
+E1773	3 · CAMBIANDO
+E1774	3 · CAMBIAR
+E1775	Los servicios están detenidos para la última copia; los recursos compartidos vuelven en un momento.
+E1776	La caja se puede usar mientras copia. Lo que cambie hasta el cambio se copia entonces.
+E1777	Todo está copiado.
+E1778	El cambio detiene brevemente recursos compartidos, apps, descargas, el servidor multimedia y las tareas programadas, copia lo que cambió desde entonces y luego apunta recursos compartidos, carpetas personales, área de apps, copia USB, tareas de instantáneas y las carpetas de Transmission y Syncthing a la unidad nueva.
+E1779	Cambiar ahora
+E1780	HECHO
+E1781	Los recursos compartidos, las carpetas personales y el área de apps están ahora en la unidad nueva.
+E1782	La unidad antigua no ha cambiado. Cuando todo funcione, olvídala en
+E1783	y saca el disco, o guárdalo como copia de seguridad.
+E1784	La copia se detuvo. Continuar copia solo lo que falta.
+E1785	Seguir copiando
+E1786	¿Detener la copia?
+E1787	Lo copiado se queda en la unidad nueva; continuar más tarde copia solo el resto.
+E1788	¿Cambiar ahora a la unidad nueva?
+E1789	Recursos compartidos, apps, descargas y el servidor multimedia se detienen para la última copia y vuelven a arrancar en la unidad nueva. Los archivos abiertos en la red se cierran.
+E1790	el origen y el destino son la misma unidad
+E1791	la unidad nueva necesita ext4 o btrfs (propietarios, carpetas personales, área de apps)
+E1792	la unidad nueva no está vacía: elige una unidad vacía
+E1793	no hay suficiente espacio libre en la unidad nueva
+E1794	la copia falló: mira el registro; volver a empezar copia solo lo que falta
+E1795	la última copia antes del cambio falló: no se cambió nada
+E1796	copia todo primero
+E1797	ya hay un traslado en curso
+P398	$1 · libre en la unidad nueva: $2
+P399	unidad desconocida $1
+P400	la unidad $1 no está montada
+E1798	todavía se está ejecutando una copia en Files, una tarea en la nube, una instantánea o Paperless – espera a que termine
+E1799	el cambio se detuvo antes de terminar – inícialo de nuevo o reinicia el equipo
+E1800	autobrr: los filtros con la acción Watch dir aún indican la carpeta de entrega en la unidad antigua – cámbiala en autobrr por la carpeta de la unidad nueva.
+E1801	Imagen de prueba para un modelo nuevo.
+E1802	root conserva la contraseña shareos – usa el equipo solo en tu propia red. Envía la información del dispositivo:
+E1803	Información del dispositivo
+E1804	Leyendo …
+E1805	INFORMACIÓN DEL DISPOSITIVO
+E1806	datos de hardware para añadir un modelo
+E1807	Aquí no se permite copiar – usa Descargar.
+E1808	Modelo, particiones flash, CPU, memoria, LED, sensores, botones, GPIO, puertos serie, red, el entorno U-Boot y el registro del kernel de este equipo – todo lo que necesita un modelo nuevo. Solo se lee, no se cambia nada. Adjunta el archivo a la incidencia del modelo.
+E1809	Mostrar direcciones MAC y números de serie (si no, ocultos – no los pongas en incidencias públicas)
+E1810	ESTILO
+E1811	Cristal
+E1812	Cristal muestra las mismas páginas con paneles translúcidos sobre un fondo suave.
+E1813	ASISTENTE DE CONFIGURACIÓN
+E1814	Muestra de nuevo la configuración inicial en la próxima carga de la página – no se borra nada. Útil tras restaurar los ajustes en otro equipo o tras cambiar de disco.
+E1815	unidad no válida
+E1816	no hay ningún traslado en curso
+E1817	la copia sigue en curso
+E1818	hay un traslado en curso
+E1819	Esta caja aún no está configurada. Conecta o retira una memoria USB, o mantén pulsado el botón de reset hasta que la pantalla muestre “Reboot System”; después elige una contraseña para root.
+E1820	Esperando una memoria USB o el botón de reset …
+E1821	Memoria USB o botón de reset detectado: elige ahora una contraseña (tienes 2 minutos).
+E1822	Cámaras
+E1823	MediaMTX o go2rtc, imagen en directo y grabación
+E1824	Cámaras IP
+E1825	Puede configurar las cámaras IP de la caja (direcciones, cuentas, grabación, cuánto tiempo se guardan las grabaciones) y obtener la cuenta de espectador para la imagen en directo: un servicio para toda la caja, por eso solo para administradores. La contraseña de una cámara entra y nunca vuelve a salir.
+E1826	Organizar iconos
+E1827	Menú del escritorio
+E1828	¿Organizar los iconos?
+E1829	Los iconos vuelven a su lugar predeterminado; las ventanas se quedan donde están.
+E1830	no es una caja fuerte
+E1831	solo las cuentas con contraseña SMB pueden desbloquear una caja fuerte
+E1832	sin acceso a este recurso compartido
+E1833	demasiadas contraseñas incorrectas: inténtalo de nuevo en 10 minutos
+E1834	contraseña incorrecta
+E1835	tiempo no válido (1–480 minutos)
+E1836	recurso compartido desconocido
+E1837	una caja fuerte necesita SMB
+E1838	una caja fuerte necesita una unidad con permisos de Linux (ext4 o Btrfs)
+E1839	rol no válido
+E1840	nombre no válido
+E1841	no puedes eliminar tu propia cuenta
+E1842	este nombre está reservado
+E1843	volumen desconocido
+E1844	es el nombre de una cuenta con carpeta personal: elige otro nombre
+E1845	la carpeta «home» contiene las carpetas personales: solo se puede compartir la carpeta personal de una cuenta (home/<cuenta>) o una carpeta dentro de ella
+E1846	descripción no válida
+E1847	no se pudo guardar el recurso compartido
+E1848	usuario desconocido
+E1849	grupo de trabajo no válido
+E1850	señal no válida
+E1851	proceso no válido
+E1852	el proceso no existe
+E1853	los hilos del kernel no se pueden terminar
+E1854	error
+E1855	solo administradores
+E1856	dirección no válida (http://host:2375 o https://host:2376)
+E1857	16 hosts como máximo
+E1858	host desconocido
+E1859	el filtro DNS no está instalado (app del sistema dnsfilter)
+E1860	no se puede iniciar
+E1861	ID de app no válido
+E1862	versión no válida
+E1863	no hay ningún paquete subido
+E1864	app desconocida
+E1865	visualización no válida
+E1866	usuarios no válidos
+E1867	app o tarea no válida
+E1868	tarea desconocida
+E1869	programación no válida (hora cron, como mucho cada 5 minutos)
+E1870	fuentes no válidas
+E1871	texto no válido (1–24 caracteres)
+E1872	estado no válido (ok, warn, err, info)
+E1873	TTL no válido (10–600 segundos)
+E1874	contraseña incorrecta o archivo dañado
+E1875	error al cifrar
+E1876	la contraseña necesita al menos 6 caracteres
+E1877	no es una copia de seguridad de ajustes de ShareOS
+E1878	copia de seguridad dañada
+E1879	se está escribiendo el firmware: espera a que termine
+E1880	no está en modo de recuperación
+E1881	no hay apps que instalar
+E1882	Cloud no está instalado (app del sistema cloud)
+E1883	no hay inicio de sesión para este tipo
+E1884	no hay dirección de inicio de sesión
+E1885	dirección no válida
+E1886	este nombre ya está en uso
+E1887	modo no válido
+E1888	conexión desconocida
+E1889	carpeta remota no válida
+E1890	esta carpeta no está permitida para esta tarea
+E1891	programación no válida
+E1892	límite de ancho de banda no válido (p. ej. 2M)
+E1893	pega una sección de rclone.conf que empiece por [name]
+E1894	tipo desconocido
+E1895	no hay área de apps: configura primero un volumen (Storage)
+E1896	el actualizador no devolvió ningún resultado
+E1897	la impresora no existe
+E1898	controlador no válido
+E1899	apagado no válido
+E1900	porcentaje: 10 … 90
+E1901	minutos: 1 … 120
+E1902	contraseña: 6 … 64 letras, dígitos, . _ -
+E1903	la red necesita una contraseña
+E1904	la operación se interrumpió
+E1905	carpeta desconocida
+E1906	ruta no válida
+E1907	no encontrado
+E1908	no es una carpeta
+E1909	no hay nada seleccionado
+E1910	una carpeta no se puede mover dentro de sí misma
+E1911	no está en la papelera
+E1912	entrada no válida
+E1913	valor no válido
+E1914	no es un archivo
+E1915	app no disponible
+E1916	la app no abre este tipo de archivo
+E1917	la app no tiene acceso a los archivos
+E1918	la app necesita más permisos que la app que la abre
+E1919	no hay sesión
+E1920	error al iniciar sesión
+E1921	sesión no vinculada
+E1922	Paperless no está instalado (app del sistema paperless)
+E1923	no tienes carpeta personal
+E1924	Paperless no está configurado en este equipo
+E1925	token no válido
+E1926	se necesita un token
+E1927	tema no válido
+E1928	color de acento no válido
+E1929	estilo no válido
+E1930	apps no válidas
+E1931	no instalado
+E1932	escritorio no válido
+E1933	demasiado grande
+E1934	no se puede guardar
+E1935	la contraseña actual es incorrecta
+E1936	ffmpeg no está instalado (app del sistema «ffmpeg» en la tienda)
+E1937	no es un archivo multimedia
+E1938	archivo no válido
+E1939	carpeta no válida
+E1940	el servidor multimedia está desactivado
+E1941	demasiadas tareas en espera
+E1942	hora no válida
+E1943	formato no válido
+E1944	la pista de audio no existe
+E1945	tasa de bits no válida
+E1946	acción no válida
+E1947	el archivo de salida ya existe
+E1948	tarea no válida
+E1949	confirm debe ser true
+E1950	se necesita confirmación
+E1951	un cambio de red aún espera confirmación
+E1952	dirección IP no válida
+E1953	máscara de subred no válida
+E1954	la dirección IP es la de red o de difusión
+E1955	puerta de enlace no válida
+E1956	la puerta de enlace no está en la misma red
+E1957	3 servidores DNS como máximo
+E1958	ID no válido
+E1959	servidor de correo no válido
+E1960	cifrado no válido
+E1961	puerto no válido
+E1962	dirección de remitente no válida
+E1963	nivel no válido
+E1964	servicio push no válido
+E1965	ID de chat no válido
+E1966	dirección push no válida
+E1967	límite de temperatura: 40 … 70 °C
+E1968	límite de llenado: 50 … 99 %
+E1969	caracteres no válidos
+E1970	desactivado
+E1971	denegado
+E1972	URL no válida (http://… o https://…)
+E1973	intervalo 1–60 minutos
+E1974	el usuario no tiene carpeta personal
+E1975	elige un recurso compartido para una bandeja compartida
+E1976	se necesita un token (Paperless → perfil → token de API)
+E1977	bandeja desconocida
+E1978	bandeja no válida
+E1979	nombre ya en uso
+E1980	fuente desconocida
+E1981	unidad de destino desconocida
+E1982	intervalo no válido
+E1983	número a conservar no válido
+E1984	conserva al menos una instantánea
+E1985	exclusiones no válidas
+E1986	disco desconocido
+E1987	prueba no válida
+E1988	tamaño de swap no válido
+E1989	sistema de archivos no válido
+E1990	se necesitan dos discos distintos
+E1991	las unidades USB se formatean con usb_format
+E1992	no se indicaron discos
+E1993	nombre o disco no válido
+E1994	disposición desconocida
+E1995	no es un espejo
+E1996	disco no válido
+E1997	las unidades USB no pueden formar parte de un espejo
+E1998	partición no válida
+E1999	error al adoptar
+E2000	acción desconocida
+E2001	error al expulsar
+E2002	el terminal no se inició
+E2003	nombre de host no válido
+E2004	servicio desconocido
+E2005	este servicio se inicia siempre
+E2006	preajuste desconocido
+E2007	modo de LED de estado no válido
+E2008	modo de LED de encendido no válido
+E2009	modo de LED de disco no válido
+E2010	ya reclamado
+E2011	pulsa primero el botón USB o de reinicio
+E2012	elige tu propia contraseña
+E2013	zona horaria desconocida
+E2014	5 servidores como máximo
+E2015	sin respuesta de los servidores de hora
+E2016	error al ajustar el reloj
+E2017	no es local
+E2018	no se puede crear una contraseña
+E2019	el puerto de pares debe ser un número
+E2020	falta la etiqueta
+E2021	idioma no válido
+E2022	nombre de host no válido
+E2023	shareos-ddns falló
+E2024	proveedor no válido
+E2025	URL no válida
+E2026	no hay nombres de host
+E2027	solicitud no válida
+E2028	dirección de correo no válida
+E2029	archivo demasiado grande
+E2030	no hay espacio para archivos temporales
+P401	cliente NFS no válido $1
+P402	fuente no válida (solo https://…): $1
+P403	no válido: $1
+P404	ya existe: $1
+P405	no encontrado: $1
+P406	no es una carpeta: $1
+P407	no es un archivo multimedia: $1
+P408	carpeta no encontrada: $1
+P409	servidor DNS no válido $1
+P410	destinatario no válido: $1
+P411	la unidad de destino ($1) no admite enlaces duros: usa ext4 o Btrfs
+P412	$1: error
+P413	hora no válida $1 (HH:MM)
+P414	contraseña demasiado corta (mín. $1)
+P415	servidor no válido: $1
+P416	nombre de host no válido: $1
+E2031	nombre no válido (a-z, 0-9 y _, empezando por una letra)
+E2032	nombre no válido (a-z, 0-9 y _, máx. 16)
+E2033	carpeta no válida (letras, dígitos, espacio . _ - y /)
+E2034	esta carpeta pertenece a las apps y no se puede compartir
+E2035	una caja fuerte se comparte solo por SMB, sin invitados ni NFS
+E2036	una caja fuerte necesita al menos un usuario o grupo
+E2037	este proceso mantiene ShareOS en marcha
+E2038	las claves del certificado y de la CA necesitan una copia cifrada
+E2039	la tarea ya está en marcha
+E2040	nombre no válido (a-z, 0-9 y _)
+E2041	subir necesita escribir y crear
+E2042	la tarea sigue en marcha
+E2043	ya hay una tarea de almacenamiento en marcha
+E2044	la puerta de enlace y la dirección IP son iguales
+E2045	se necesitan URL y token
+E2046	la instantánea está en marcha: detenla primero
+E2047	ya está en marcha
+E2048	hay una tarea de almacenamiento en marcha
+E2049	no es una unidad USB
+E2050	no hay ninguna unidad USB
+E2051	este servicio no se puede detener desde la interfaz web
+E2052	temperaturas no válidas (0 o 25 <= apagado < medio < máximo <= 70)
+E2053	los puertos deben estar entre 1024 y 65535
+E2054	HTTP y HTTPS necesitan dos puertos distintos
+P417	usuario o grupo desconocido $1
+P418	el puerto $1 lo usa un servicio del equipo
+E2055	MTU (TRAMAS JUMBO)
+E2056	RUTA PREDETERMINADA (INTERNET) POR
+E2057	Las tramas jumbo solo ayudan si todos los dispositivos del camino (switch, PC) usan la misma MTU.
+E2058	PUERTA DE ENLACE Y DNS
+E2059	1500 (estándar)
+E2060	Solo este puerto recibe la puerta de enlace y los servidores DNS. El otro solo llega a los dispositivos de su propia red.
+E2061	el primer puerto no se puede desactivar
+E2062	el puerto con la puerta de enlace no puede estar desactivado
+E2063	ambos puertos tienen la misma dirección IP
+E2064	MTU no válida (576–9000)
+P419	LAN $1 · $2
+P420	$1 puertos
+P421	LAN $1 ($2)
+P422	LAN 2: $1
+P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.

@@ -89,7 +89,11 @@ setup $U1; need $U1 2; part sda2 $U1; part sdb2 $U1; mkdir -p $FAKE/sys/sda2/hol
 check "partitions already in an array are not examined again" "! ran '--examine --export /dev/sda2'"
 
 setup; part sda2 $U1; part sdb2 $U1; boot
-check "no mdadm.conf: no waiting, nothing examined" "[ \$(slept) = 0 ] && ! grep -q -- '--examine' \$FAKE/st/calls && ran '--assemble --scan'"
+check "no mdadm.conf: no waiting, nothing examined" "[ \$(slept) = 0 ] && ! grep -q -- '--examine' \$FAKE/st/calls && grep -q -- '^--assemble --scan --config=' \$FAKE/st/calls"
+check "no mdadm.conf: assembled with one that names only disks (never the raw flash)" "grep -qx 'DEVICE /dev/sd\*' \$FAKE/mdadm.conf && ! grep -q 'DEVICE partitions' \$FAKE/mdadm.conf"
+
+setup $U1; need $U1 2; part sda2 $U1; part sdb2 $U1; boot
+check "mdadm.conf of an older version: 'DEVICE partitions' becomes disks only, arrays kept" "grep -qx 'DEVICE /dev/sd\*' \$FAKE/mdadm.conf && ! grep -q 'DEVICE partitions' \$FAKE/mdadm.conf && grep -q 'UUID=$U1' \$FAKE/mdadm.conf"
 
 setup $U1; need $U1 1; part sda1 $U1; boot
 check "a mirror left with one disk on purpose (superblock: 1 active) starts at once" "[ -e \$FAKE/st/running/$U1 ] && [ \$(slept) = 0 ]"

@@ -1,0 +1,10 @@
+config BR2_PACKAGE_SHAREOS_MEDIAMTX
+	bool "shareos-mediamtx"
+	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_HOST_GO
+	help
+	  MediaMTX for the system app "mediamtx": relays IP cameras
+	  (RTSP) to browsers (WebRTC, HLS) and players without
+	  transcoding, and records them (fMP4) with automatic deletion.
+
+	  https://github.com/bluenviron/mediamtx

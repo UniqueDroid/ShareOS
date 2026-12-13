@@ -97,8 +97,29 @@ run "echo anna1234 | shareos-users add anna user --home=daten --cloud=1" >/dev/n
 check "test: good token" "run \"echo $TOK | shareos-paperless test http://127.0.0.1:$PPORT\" | grep -q 'ok documents=42'"
 check "test: bad token" "run \"echo wrongwrongwrongwrongwrong | shareos-paperless test http://127.0.0.1:$PPORT\" | grep -q 'token rejected'"
 run "uci set paperless.global.url=http://127.0.0.1:$PPORT; uci set paperless.u_anna=inbox; uci set paperless.u_anna.owner=anna; uci set paperless.u_anna.token=$TOK; uci add_list paperless.u_anna.tags=3; uci commit paperless" >/dev/null
-run "shareos-paperless folders" >/dev/null
 IN=$R/mnt/daten/home/anna/Paperless
+
+# --- Paperless is a module (system app "paperless") ---------------------------------
+run "shareos-paperless folders" >/dev/null
+check "module not installed: no folders, run does nothing" "[ ! -d $IN ] && run 'shareos-paperless run; echo rc=\$?' | grep -q rc=0"
+o=$(run "shareos-apps modules migrate")
+check "module: installed once from the firmware copy (Paperless was set up)" "echo \"\$o\" | js \"d['installed']==['paperless']\" && [ -f $R/opt/shareos/sysapps/paperless/app.json ] && [ -f $R/etc/shareos/module-migrated.paperless ]"
+check "module: listed" "run 'shareos-apps modules' | js \"d['modules']==['paperless']\""
+check "module: install hook created the inbox folder" "[ -d $IN ]"
+run "shareos-cron sync" >/dev/null
+check "module: cron entry while installed" "grep -q 'shareos-paperless run' $R/etc/crontabs/root"
+run "shareos-apps remove paperless" >/dev/null
+check "module removed: no cron entry, folder stays" "! grep -q 'shareos-paperless run' $R/etc/crontabs/root && [ -d $IN ] && [ ! -e $R/opt/shareos/sysapps/paperless ]"
+check "module removed: migration does not bring it back" "run 'shareos-apps modules migrate' | js \"d['installed']==[]\""
+(cd "$TOP/sysapps/paperless" && tar -cf - app.json icon.svg | gzip -c > "$R/tmp/paperless.sapp")
+check "module: installed from its package" "run 'shareos-apps install-file /tmp/paperless.sapp' | js \"d['ok'] and d['module']\""
+mkdir -p $T/fake && printf '{"id":"nosuchmodule","name":"x","version":"1.0.0","type":"system","module":"nosuchmodule","commands":[]}' > $T/fake/app.json
+(cd $T/fake && tar -cf - app.json | gzip -c > "$R/tmp/fake.sapp")
+check "module: unknown module refused" "run 'shareos-apps install-file /tmp/fake.sapp' | grep -q 'no module'"
+printf '{"id":"paperless2","name":"x","version":"1.0.0","type":"system","module":"paperless","commands":[]}' > $T/fake/app.json
+(cd $T/fake && tar -cf - app.json | gzip -c > "$R/tmp/fake.sapp")
+check "module: must equal the id" "run 'shareos-apps install-file /tmp/fake.sapp' | grep -q 'must equal the id'"
+run "shareos-paperless folders" >/dev/null
 check "personal inbox folder created for the user" "[ -d $IN ] && [ \"\$(run stat -c %U /mnt/daten/home/anna/Paperless)\" = anna ]"
 echo "%PDF-1.4 test" > $IN/rechnung.pdf; echo hi > $IN/notiz.xyz; echo "%PDF-1.4 new" > $IN/frisch.pdf
 touch -d '-5 minutes' $IN/rechnung.pdf $IN/notiz.xyz
@@ -121,15 +142,44 @@ run "uci set paperless.global.enabled=1; uci commit paperless" >/dev/null
 # --- rpcd ---------------------------------------------------------------------------
 run '/etc/init.d/S12ubus start && /etc/init.d/S13rpcd start' >/dev/null
 i=0; until run "ubus list shareos.paperless" >/dev/null 2>&1 || [ $i -ge 30 ]; do sleep 0.5; i=$((i + 1)); done
+check "rpc: area Paperless on while the module is installed" "run \"ubus call shareos.ui get\" | js \"d['areas']['paperless']\""
 G=$(run "ubus call shareos.paperless get")
 check "rpc: get hides the token" "echo '$G' | js \"d['inboxes'][0]['token_hint']=='••••aaaa' and 'token' not in d['inboxes'][0] and d['inboxes'][0]['recent'][0]['state'] in ('FAILURE','SUCCESS')\""
 check "rpc: tags" "run \"ubus call shareos.paperless tags '{\\\"inbox\\\":\\\"u_anna\\\"}'\" | js \"[t['name'] for t in d['tags']]==['Rechnung','Scan']\""
 check "rpc: invalid URL rejected" "run \"ubus call shareos.paperless set_global '{\\\"url\\\":\\\"ftp://x\\\"}'\" | grep -q 'invalid URL'"
+U0=$(run "uci -q get paperless.global.url")
+check "rpc: a host name with port is accepted (#194)" "run \"ubus call shareos.paperless set_global '{\\\"url\\\":\\\"http://paperless.lan:8000\\\"}'\" | js \"'error' not in d\" && [ \"\$(run 'uci -q get paperless.global.url')\" = http://paperless.lan:8000 ]"
+run "ubus call shareos.paperless set_global '{\"url\":\"$U0\"}'" >/dev/null
 L=$(run "ubus call session login '{\"username\":\"anna\",\"password\":\"anna1234\"}'")
 SID=$(echo "$L" | python3 -c 'import json,sys; print(json.load(sys.stdin)["ubus_rpc_session"])' 2>/dev/null)
 run "ubus call shareos.me bind '{\"username\":\"anna\",\"password\":\"anna1234\",\"ubus_rpc_session\":\"$SID\"}'" >/dev/null
 check "me: own Paperless inbox" "run \"ubus call shareos.me paperless '{\\\"ubus_rpc_session\\\":\\\"$SID\\\"}'\" | js \"d['available'] and d['inbox']['owner']=='anna'\""
 check "me: token test" "run \"ubus call shareos.me paperless_set '{\\\"test\\\":true,\\\"ubus_rpc_session\\\":\\\"$SID\\\"}'\" | js \"d['ok'] and d['documents']=='42'\""
+
+# --- the desktop view is a module (system app "desktop") ----------------------------------
+me() { run "ubus call shareos.me $1 '$2'"; }
+S1="\"ubus_rpc_session\":\"$SID\""
+check "desktop module not installed: area off, desk_get refused" "run 'ubus call shareos.ui get' | js \"not d['areas']['desktop']\" && me desk_get '{'\"\$S1\"'}' | grep -q 'not installed'"
+check "desktop module: not taken over by the migration" "run 'shareos-apps modules migrate' | js \"'desktop' not in d['installed']\" && [ ! -e $R/opt/shareos/sysapps/desktop ]"
+(cd "$TOP/sysapps/desktop" && tar -cf - app.json icon.svg | gzip -c > "$R/tmp/desktop.sapp")
+check "desktop module: installed from its package, area on" "run 'shareos-apps install-file /tmp/desktop.sapp' | js \"d['ok'] and d['module']\" && run 'ubus call shareos.ui get' | js \"d['areas']['desktop']\""
+check "desktop: empty layout at first" "me desk_get '{'\"\$S1\"'}' | js \"d['desk']=={}\""
+DESK='{"v":1,"open":[{"id":"storage","max":true}],"geo":{"storage":{"x":40,"y":80,"w":900,"h":600}},"wall":{"root":"home","path":"Bilder","name":"berg.jpg","fit":"cover"}}'
+check "desktop: layout saved for the account" "me desk_set '{\"desk\":'\"\$DESK\"','\"\$S1\"'}' | js \"d['ok']\" && [ -f $R/etc/shareos/desktop/anna.json ] && [ \"\$(stat -c %a $R/etc/shareos/desktop)\" = 700 ]"
+check "desktop: layout read back" "me desk_get '{'\"\$S1\"'}' | js \"d['desk']['open'][0]['id']=='storage' and d['desk']['wall']['name']=='berg.jpg' and d['desk']['geo']['storage']['w']==900\""
+BIG=$(python3 -c "import json; print(json.dumps({'v': 1, 'x': 'a' * 17000}))")
+check "desktop: too large refused" "me desk_set '{\"desk\":'\"\$BIG\"','\"\$S1\"'}' | grep -q 'too large'"
+check "desktop: without a bound session refused" "run \"ubus call shareos.me desk_get '{}'\" | grep -q 'session not bound'"
+run "shareos-apps remove desktop" >/dev/null
+check "desktop module removed: area off, refused, layout kept" "run 'ubus call shareos.ui get' | js \"not d['areas']['desktop']\" && me desk_get '{'\"\$S1\"'}' | grep -q 'not installed' && [ -f $R/etc/shareos/desktop/anna.json ]"
+check "desktop controller: forget removes the layout" "run 'shareos-desktop forget anna' && [ ! -e $R/etc/shareos/desktop/anna.json ] && ! run 'shareos-desktop forget ../x' >/dev/null"
+
+# --- Cloud is a module (system app "cloud") --------------------------------------------
+check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q 'not installed' && run 'shareos-cloud run x' | grep -q 'not installed'"
+check "cloud module: not taken over while unused" "[ -f $R/etc/shareos/module-migrated.cloud ] && [ ! -e $R/opt/shareos/sysapps/cloud ]"
+run "uci set cloud.mig=job; uci commit cloud; rm -f /etc/shareos/module-migrated.cloud" >/dev/null
+check "cloud module: taken over where jobs exist" "run 'shareos-apps modules migrate' | js \"d['installed']==['cloud']\" && run 'ubus call shareos.ui get' | js \"d['areas']['cloud']\""
+run "uci delete cloud.mig; uci commit cloud" >/dev/null
 
 # --- cloud ----------------------------------------------------------------------------
 if [ -n "$RDL" ] && [ -d "$RDL" ]; then
@@ -219,6 +269,8 @@ if [ -n "$RDL" ] && [ -d "$RDL" ]; then
 	check "me: share without access refused" "run \"ubus call shareos.me cloud_job_set '{\\\"name\\\":\\\"x\\\",\\\"remote\\\":\\\"mine\\\",\\\"local\\\":\\\"share:fotos\\\",\\\"mode\\\":\\\"download\\\",\\\"ubus_rpc_session\\\":\\\"$SID\\\"}'\" | grep -q 'not allowed'"
 	J=$(run "ubus call shareos.cloud jobs")
 	check "rpc: all jobs with state" "echo '$J' | js \"sorted(j['name'] for j in d['jobs'])==['annajob','fotos'] and [j for j in d['jobs'] if j['name']=='fotos'][0]['state']=='ok'\""
+	run "shareos-apps remove cloud" >/dev/null
+	check "cloud module removed: no cron entry, jobs and accounts kept" "! grep -q 'shareos-cloud run' $R/etc/crontabs/root && [ \"\$(run 'uci -q get cloud.fotos')\" = job ] && grep -q '^\[target\]' $R/etc/shareos/cloud/rclone.conf"
 else
 	echo "SKIP  cloud (no rclone download dir given)"
 fi

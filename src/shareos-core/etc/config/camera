@@ -1,0 +1,6 @@
+config camera 'main'
+	option enabled '0'
+	option backend ''
+	option folder ''
+	option keep_days '7'
+	option keep_gb '0'

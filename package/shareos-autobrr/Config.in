@@ -1,6 +1,9 @@
 config BR2_PACKAGE_SHAREOS_AUTOBRR
 	bool "shareos-autobrr"
 	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	# its SQLite (modernc.org/sqlite, pure Go without cgo) has no
+	# MIPS64 big endian (the OCTEON boxes)
+	depends on !BR2_mips64
 	select BR2_PACKAGE_HOST_GO
 	help
 	  autobrr for the system app "autobrr": download automation from

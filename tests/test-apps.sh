@@ -80,13 +80,44 @@ print(json.dumps({"schema": 1, "apps": [
   {"id": "hello", "name": "Hello", "publisher": "Test", "type": "webapp", "versions": [v("1.0.0", "hello-1.0.0.sapp", s1), v("1.1.0", "hello-1.1.0.sapp", s2, True)]},
   {"id": "helper", "name": "Helper", "publisher": "Test", "type": "webapp", "versions": [v("1.0.0", "helper-1.0.0.sapp", s3)]},
   {"id": "needy", "name": "Needy", "publisher": "Test", "type": "webapp", "versions": [dict(v("1.0.0", "needy-1.0.0.sapp", s4), requires=["helper"])]},
+  {"id": "paperless", "name": "Paperless", "publisher": "Test", "type": "system", "module": "paperless", "versions": [v("1.0.0", "paperless-1.0.0.sapp", s1)]},
+  {"id": "nanox", "name": "Nanox", "publisher": "Test", "type": "system", "module": "paperless", "versions": [v("1.0.0", "nanox-1.0.0.sapp", s1)]},
   {"id": "broken", "name": "Broken", "publisher": "Test", "type": "webapp", "versions": [v("1.0.0", "hello-1.0.0.sapp", "0" * 64)]},
   {"id": "insecure", "name": "Insecure", "publisher": "Test", "versions": [dict(v("1.0.0", "x", s1), url="http://example.com/x.sapp")]}]}))
 PY
 run "uci -q delete apps.store.source; uci add_list apps.store.source=file:///tmp/pkg/index.json; uci set apps.store.port=$PORT; uci set apps.store.https_port=$((PORT+1)); uci set shareos.web.https=0; uci commit apps; uci commit shareos" >/dev/null
 
+# the catalog is signed with a test key, as the app repository signs index.json
+openssl ecparam -name prime256v1 -genkey -noout -out $T/cat.key 2>/dev/null
+mkdir -p $R/etc/shareos; openssl ec -in $T/cat.key -pubout -out $R/etc/shareos/catalog.pub 2>/dev/null
+sign_cat() { openssl dgst -sha256 -sign $T/cat.key -out $P/index.json.sig $P/index.json; }
+sign_cat
+runoff() { chroot "$R" /usr/bin/env SHAREOS_APPS_ALLOW_FILE=1 SHAREOS_APPS_OFFICIAL=file:///tmp/pkg/index.json /bin/sh -c "$*" 2>&1; }
+check "signed catalog: the official source is used, its apps count as signed" "runoff 'shareos-apps catalog' | js \"not d['errors'] and d['apps'] and all(a['signed'] for a in d['apps'])\""
+mv $P/index.json.sig $T/sig.ok
+check "signed catalog: the official source without .sig is refused" "runoff 'shareos-apps catalog' | js \"d['apps']==[] and 'signature' in d['errors'][0]['error']\""
+echo '{"apps":[]}' > $T/other.json; openssl dgst -sha256 -sign $T/cat.key -out $P/index.json.sig $T/other.json
+check "signed catalog: a signature of another file is refused" "runoff 'shareos-apps catalog' | js \"d['apps']==[] and 'signature' in d['errors'][0]['error']\""
+openssl ecparam -name prime256v1 -genkey -noout -out $T/evil.key 2>/dev/null; openssl dgst -sha256 -sign $T/evil.key -out $P/index.json.sig $P/index.json
+check "signed catalog: a signature with another key is refused" "runoff 'shareos-apps catalog' | js \"d['apps']==[] and 'signature' in d['errors'][0]['error']\""
+check "signed catalog: another source without a valid signature still works, its apps not signed" "run 'shareos-apps catalog' | js \"not d['errors'] and d['apps'] and not any(a['signed'] for a in d['apps'])\""
+check "signed catalog: an app from such a source installs as not checked" "run 'shareos-apps install helper' | js \"d['ok'] and not d['verified']\""
+mv $T/sig.ok $P/index.json.sig
+# once the same source is signed and lists the installed version, the app counts as checked
+# (0.3.0-beta.16 to beta.18 had no catalog.pub: everything was installed as not checked)
+run 'shareos-apps catalog' >/dev/null
+check "signed catalog: an app installed while the source was unsigned counts as checked afterwards" "run 'shareos-apps list' | js \"[a['verified'] for a in d['apps'] if a['id']=='helper']==[True]\""
+check "signed catalog: the SHA-256 of the installation is kept" "run 'uci get apps.app_helper.sha256' | grep -Eq '^[0-9a-f]{64}\$'"
+check "signed catalog: a kept SHA-256 that differs from the signed catalog keeps the app not checked" "run \"uci set apps.app_helper.verified=0; uci set apps.app_helper.sha256=0000000000000000000000000000000000000000000000000000000000000000; uci commit apps; shareos-apps catalog >/dev/null; shareos-apps list\" | js \"[a['verified'] for a in d['apps'] if a['id']=='helper']==[False]\""
+check "signed catalog: without a kept SHA-256 (installed by 0.3.0-beta.16 to beta.18) the version decides" "run \"uci delete apps.app_helper.sha256; uci commit apps; shareos-apps catalog >/dev/null; shareos-apps list\" | js \"[a['verified'] for a in d['apps'] if a['id']=='helper']==[True]\""
+# ... but only for that source and for a version it lists (the version is read from the installed app.json)
+check "signed catalog: an app from another source stays not checked" "run \"uci set apps.app_helper.verified=0; uci set apps.app_helper.source=file:///tmp/pkg/other.json; uci commit apps; shareos-apps catalog >/dev/null; shareos-apps list\" | js \"[a['verified'] for a in d['apps'] if a['id']=='helper']==[False]\""
+check "signed catalog: a version the signed catalog does not list stays not checked" "run \"uci set apps.app_helper.source=file:///tmp/pkg/index.json; uci commit apps; sed -i 's/1\.0\.0/0.9.0/' /www-apps/helper/app.json; shareos-apps catalog >/dev/null; shareos-apps list\" | js \"[(a['version'],a['verified']) for a in d['apps'] if a['id']=='helper']==[('0.9.0',False)]\""
+check "signed catalog: (cleanup) helper removed" "run 'shareos-apps remove helper' | js \"d.get('ok')\""
+
 C=$(run "shareos-apps catalog")
-check "catalog: stable channel shows release versions only" "echo '$C' | js \"[(a['id'],a['latest']) for a in d['apps']]==[('broken','1.0.0'),('hello','1.0.0'),('helper','1.0.0'),('needy','1.0.0')]\""
+check "catalog: stable channel shows release versions only" "echo '$C' | js \"[(a['id'],a['latest']) for a in d['apps']]==[('broken','1.0.0'),('hello','1.0.0'),('helper','1.0.0'),('nanox','1.0.0'),('needy','1.0.0'),('paperless','1.0.0')]\""
+check "catalog: a module keeps its field, only with its own id" "echo '$C' | js \"{a['id']:a['module'] for a in d['apps'] if a['type']=='system'}=={'paperless':'paperless','nanox':None} and all(a['module'] is None for a in d['apps'] if a['type']!='system')\""
 check "catalog: plain http package URLs are ignored" "! echo '$C' | grep -q insecure"
 run "uci set apps.store.channel=beta; uci commit apps" >/dev/null
 check "catalog: beta channel offers the pre-release" "run 'shareos-apps cached' | js \"[a['latest'] for a in d['apps'] if a['id']=='hello']==['1.1.0']\""
@@ -211,6 +242,14 @@ check "rpc: catalog refresh answers at once and runs in the background" "rpc sha
 for i in $(seq 60); do rpc shareos.apps catalog '{}' | js "d['refreshing']==False" && break; sleep 0.5; done
 check "rpc: refreshed catalog is there afterwards" "rpc shareos.apps catalog '{}' | js \"d['refreshing']==False and d['time']>0 and 'hello' in [a['id'] for a in d['apps']]\""
 check "rpc: installed list follows an install (cached result renewed)" "rpc shareos.apps installed '{}' | js \"[a['version'] for a in d['apps'] if a['id']=='hello']==['1.1.0']\" && run 'shareos-apps install-file /tmp/pkg/hello-1.0.0.sapp' >/dev/null && rpc shareos.apps installed '{}' | js \"[a['version'] for a in d['apps'] if a['id']=='hello']==['1.0.0']\" && run 'shareos-apps install-file /tmp/pkg/hello-1.1.0.sapp' >/dev/null && rpc shareos.apps installed '{}' | js \"[a['version'] for a in d['apps'] if a['id']=='hello']==['1.1.0']\""
+# descriptions of the services come from the box, not from a fixed text
+svc() { rpc shareos.service list '{}' | js "$1"; }
+mkdir -p $R/tmp/sys; [ -e $R/tmp/sys/board.env ] && cp $R/tmp/sys/board.env $T/board.env.orig
+printf 'BOARD_CONTROL="mcu"\nBOARD_RTC="mcu"\n' > $R/tmp/sys/board.env; sleep 1
+check "rpc: service descriptions on a box with the MCU clock" "svc \"{s['name']: s['desc'] for s in d['services']}['ntpd']=='sets the clock, keeps the MCU clock in sync'\""
+printf 'BOARD_CONTROL="hwmon"\nBOARD_RTC="kernel"\n' > $R/tmp/sys/board.env; sleep 1
+check "rpc: service descriptions on a box without it (clock chip of the kernel, no MCU clock)" "svc \"(lambda m: m['ntpd']=='sets the clock, keeps the clock chip in sync' and m.get('board','fan, temperature, buttons')=='fan, temperature, buttons')({s['name']: s['desc'] for s in d['services']})\""
+if [ -e $T/board.env.orig ]; then cp $T/board.env.orig $R/tmp/sys/board.env; else rm -f $R/tmp/sys/board.env; fi; sleep 1
 check "rpc: services report running state" "rpc shareos.service list '{}' | js \"[s['running'] for s in d['services'] if s['name']=='rpcd']==[True]\""
 check "rpc: services of system apps are listed under their control name" "rpc shareos.service list '{}' | js \"[(s['sysapp'],s['label'],s['autostart'],s['essential']) for s in d['services'] if s['name']=='demosvc']==[('demo-svc','Sys demo-svc',True,False)]\""
 rm -f $R/tmp/demosvc.log
@@ -225,11 +264,30 @@ check "rpc: box name cleared again" "rpc shareos.web set '{\"host\":\"\"}' | js 
 run 'killall uhttpd'
 i=0; until curl -s -o /dev/null "http://127.0.0.1:$PORT/" || [ $i -ge 30 ]; do sleep 0.5; i=$((i + 1)); done
 check "apps server comes back after killall uhttpd (supervisor)" "[ \"\$(curl -s http://127.0.0.1:$PORT/hello/index.html)\" = '<!doctype html><title>ok</title>' ]"
+# a browser keeps an app's files by their address: every installation gets a new one,
+# and the files are sent so that the browser asks again (see app_rev() in shareos-apps)
+entry() { run 'shareos-apps list' | python3 -c "import json,sys; print([a['entry'] for a in json.load(sys.stdin)['apps'] if a['id']=='$1'][0])"; }
+REV=$(entry hello)
+check "a web app is opened through the address of its installation" "echo '$REV' | grep -Eq '^r[0-9]+/index.html\$' && [ \"\$(curl -s http://127.0.0.1:$PORT/hello/$REV)\" = '<!doctype html><title>ok</title>' ]"
+HDR=$(curl -sI "http://127.0.0.1:$PORT/hello/$REV" | tr -d '\r')
+check "its files carry the time of the installation, not 1970" "echo '$HDR' | grep -q '^Last-Modified: ' && ! echo '$HDR' | grep -q '^Last-Modified: .* 1970 '"
+check "the apps server lets the browser ask every time (Cache-Control: no-cache)" "echo '$HDR' | grep -qi '^Cache-Control: no-cache'"
+run 'shareos-apps install-file /tmp/pkg/orphan-1.0.0.sapp' >/dev/null
+O1=$(entry orphan); sleep 1; run 'shareos-apps install-file /tmp/pkg/orphan-1.0.0.sapp' >/dev/null; O2=$(entry orphan)
+check "installing again gives a new address, the old one is gone" "[ -n '$O1' ] && [ '$O1' != '$O2' ] && [ \"\$(ls $R/www-apps/orphan | grep -c '^r[0-9]*\$')\" = 1 ] && [ \"\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$PORT/orphan/$O1)\" = 404 ]"
+rm -f "$R/www-apps/orphan/${O2%%/*}"; touch -d @0 $R/www-apps/orphan/index.html
+check "an app from an older version gets its address at the next start" "run 'shareos-apps fix-perms' >/dev/null; entry orphan | grep -Eq '^r[0-9]+/index.html\$' && [ \"\$(stat -c %Y $R/www-apps/orphan/index.html)\" -gt 1700000000 ]"
+run 'shareos-apps remove orphan' >/dev/null
+check "system apps keep their plain entry" "run 'shareos-apps list' | js \"all(not a['entry'].startswith('r') or a['type']!='system' for a in d['apps'])\""
 run "uci set shareos.ui=ui; uci set shareos.ui.area_apps=0; uci commit shareos; /etc/init.d/S51apps stop; /etc/init.d/S51apps start" >/dev/null; sleep 2
 check "area Apps off: apps web server does not start" "! curl -s -o /dev/null http://127.0.0.1:$PORT/"
 run "uci set shareos.ui.area_apps=1; uci commit shareos; /etc/init.d/S51apps start" >/dev/null
 i=0; until curl -s -o /dev/null "http://127.0.0.1:$PORT/" || [ $i -ge 30 ]; do sleep 0.5; i=$((i + 1)); done
 check "rpc: store sources must be https" "rpc shareos.apps store_set '{\"sources\":[\"http://x/index.json\"]}' | grep -q 'https'"
+SRC0=$(rpc shareos.apps store_get '{}' | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["sources"]))')
+check "rpc: store sources: a normal https address and an IPv6 address are accepted (#194)" "rpc shareos.apps store_set '{\"sources\":[\"https://github.com/UniqueDroid/ShareOS-Apps/releases/download/catalog/index.json\",\"https://[fd00::1]:8443/index.json\"]}' | js \"'error' not in d\" && rpc shareos.apps store_get '{}' | js \"len(d['sources'])==2\""
+check "rpc: store sources: quotes and spaces are refused" "rpc shareos.apps store_set '{\"sources\":[\"https://evil.com/a b\"]}' | grep -q 'invalid source'"
+rpc shareos.apps store_set "{\"sources\":$SRC0}" >/dev/null
 check "rpc: unknown user in visibility rejected" "rpc shareos.apps set '{\"id\":\"hello\",\"users\":[\"ghost\"]}' | grep -q 'unknown user'"
 mkdir -p "$R/mnt/daten"; run "uci set storage.daten=volume; uci commit storage; echo lisa1234 | shareos-users add lisa user; echo bert1234 | shareos-users add bert user" >/dev/null
 check "rpc: visibility per user" "rpc shareos.apps set '{\"id\":\"hello\",\"users\":[\"lisa\"]}' | js \"d['ok']\""
@@ -302,6 +360,7 @@ check "remove: user, data, jobs and cron entries gone" "! grep -q '^app-ticker:'
 
 # --- app platform: theme/SDK, opening files in an app ---------------------------------
 check "SDK and theme served to the apps" "curl -s http://127.0.0.1:$PORT/_shareos/app.js | grep -q 'window.ShareOS' && curl -s http://127.0.0.1:$PORT/_shareos/theme.css | grep -q 'sos-menubar'"
+check "theme: the hidden attribute wins over display of a class" "curl -s http://127.0.0.1:$PORT/_shareos/theme.css | grep -q '^\[hidden\] { display: none !important; }'"
 mkapp $T/ed editor 1.0.0 && python3 -c "import json; f='$T/ed/app.json'; d=json.load(open(f)); d.update(window={'width': 900, 'height': 600}, opens=[{'ext': ['.txt', '.md'], 'mode': 'edit'}, {'ext': ['.png'], 'mode': 'view'}]); json.dump(d,open(f,'w'))" && pack $T/ed $P/editor.sapp
 mkapp $T/eb embedder 1.0.0 && python3 -c "import json; f='$T/eb/app.json'; d=json.load(open(f)); d.update(permissions=['embed'], opens=[{'ext': ['TXT']}]); json.dump(d,open(f,'w'))" && pack $T/eb $P/embedder-bad.sapp
 mkapp $T/ew wide 1.0.0 && python3 -c "import json; f='$T/ew/app.json'; d=json.load(open(f)); d.update(window={'width': 99999}); json.dump(d,open(f,'w'))" && pack $T/ew $P/wide.sapp
@@ -345,10 +404,37 @@ check "fs: folder not moved into itself, no overwrite" "fs '{\"op\":\"move\",\"r
 check "fs: no way out of the folders" "fs '{\"op\":\"list\",\"root\":\"daten\",\"path\":\"../../etc\"}' | grep -q 'invalid path' && fs '{\"op\":\"list\",\"root\":\"etc\",\"path\":\"\"}' | grep -q 'unknown folder'"
 TN=$(fs '{"op":"open","root":"daten","path":"ablage","name":"neu.txt","write":true,"create":true}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get("ticket",""))')
 check "fs: open a new file for writing, save it with the ticket" "[ \${#TN} -eq 32 ] && curl -s -X PUT --data-binary 'aus der App' '$F?t=$TN' | js \"d['ok']\" && [ \"\$(cat $R/mnt/daten/ablage/neu.txt)\" = 'aus der App' ]"
+# an upload from the computer: any size (a document saved by an app stops at 64 MB)
+dd if=/dev/zero of=$T/gross.bin bs=1M count=70 2>/dev/null
+TU=$(fs '{"op":"open","root":"daten","path":"ablage","name":"gross.bin","write":true,"create":true,"upload":true}' | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("ticket","") if d.get("mode")=="put" else "")')
+check "fs: upload of 70 MB with an upload ticket, moved into place" "[ \${#TU} -eq 32 ] && curl -s -X PUT -T $T/gross.bin '$F?t=$TU' | js \"d['ok'] and d['size']==73400320\" && [ \"\$(stat -c %s $R/mnt/daten/ablage/gross.bin)\" = 73400320 ] && ! ls -a $R/mnt/daten/ablage | grep -q '\.part\$'"
+TE=$(fs '{"op":"open","root":"daten","path":"ablage","name":"gross2.bin","write":true,"create":true}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get("ticket",""))')
+# only the announced size counts: the box answers before reading the body and
+# closes. With the 70 MB still being sent, that answer could be lost in the
+# reset of the connection (the check failed now and then) – so announce the
+# size and send nothing
+check "fs: the same through a save ticket is refused with a reason" "curl -s -X PUT -H 'Content-Length: 73400320' --data-binary '' '$F?t=$TE' | grep -q 'too large' && [ ! -e $R/mnt/daten/ablage/gross2.bin ]"
+check "fs: upload needs write and create" "fs '{\"op\":\"open\",\"root\":\"daten\",\"path\":\"ablage\",\"name\":\"x.bin\",\"upload\":true}' | grep -q 'upload needs write and create'"
+rm -f $T/gross.bin $R/mnt/daten/ablage/gross.bin
 check "fs: open read-only cannot save, missing file needs create" "T2=\$(fs '{\"op\":\"open\",\"root\":\"daten\",\"path\":\"ablage\",\"name\":\"neu.txt\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"ticket\"])') && curl -s -X PUT --data-binary x \"$F?t=\$T2\" | grep -q 'read-only' && fs '{\"op\":\"open\",\"root\":\"daten\",\"path\":\"\",\"name\":\"fehlt.txt\",\"write\":true}' | grep -q 'not found'"
 check "fs: delete" "fs '{\"op\":\"delete\",\"root\":\"daten\",\"path\":\"\",\"names\":[\"ablage\"]}' | js \"d['ok']\" && [ ! -e $R/mnt/daten/ablage ]"
 check "fs: unknown op, wrong grant, GET refused" "fs '{\"op\":\"exec\"}' | grep -q 'invalid request' && fs '{\"op\":\"roots\"}' 'http://127.0.0.1:$PORT/_shareos/cgi/fs?g=ffffffffffffffffffffffffffffffff' | grep -q 'no access' && curl -s '$FS' | grep -q 'not allowed'"
 check "fs: no web session may call shareos.appfs (ACL)" "! grep -q 'shareos.appfs' $R/usr/share/rpcd/acl.d/shareos.json"
+# permission "vault": vault shares through /_shareos/cgi/vault (files + vault)
+mkapp $T/va vaulter 1.0.0 && python3 -c "import json; f='$T/va/app.json'; d=json.load(open(f)); d['permissions']=['vault']; json.dump(d,open(f,'w'))" && pack $T/va $P/vault-bad.sapp
+check "vault: the permission needs files" "run 'shareos-apps install-file /tmp/pkg/vault-bad.sapp' | grep -q 'vault.*needs'"
+python3 -c "import json; f='$T/va/app.json'; d=json.load(open(f)); d['permissions']=['files','vault']; json.dump(d,open(f,'w'))" && pack $T/va $P/vaulter.sapp
+run 'shareos-apps install-file /tmp/pkg/vaulter.sapp' >/dev/null
+run "echo maxmax-1 | shareos-users add max share" >/dev/null
+rpc shareos.shares set '{"name":"tresor","volume":"daten","smb":true,"rw":["max"]}' >/dev/null
+GV=$(rpc shareos.files app_grant "$(s ',"app":"vaulter"')" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("grant",""))')
+vt() { curl -s -X POST --data-binary "$1" "http://127.0.0.1:$PORT/_shareos/cgi/vault?g=${2:-$GV}"; }
+check "vault (app): admin makes a share a vault with 20 minutes" "vt '{\"op\":\"set\",\"share\":\"tresor\",\"vault\":true,\"default_ttl\":20}' | js \"d['ok']\" && run 'uci get shares.tresor.vault' | grep -qx 1 && run 'uci get shares.tresor.vault_ttl' | grep -qx 20"
+check "vault (app): status lists it, locked" "vt '{\"op\":\"status\"}' | js \"d['user']=='root' and [(v['name'],v['ttl'],v['until']) for v in d['vaults']]==[('tresor',20,0)]\""
+check "vault (app): root has no SMB account to unlock it" "vt '{\"op\":\"unlock\",\"share\":\"tresor\",\"password\":\"x\"}' | grep -q 'only accounts'"
+check "vault (app): lock, unknown op and wrong grant" "vt '{\"op\":\"lock\",\"share\":\"tresor\"}' | js \"d['ok']\" && vt '{\"op\":\"exec\"}' | grep -q 'invalid request' && vt '{\"op\":\"status\"}' ffffffffffffffffffffffffffffffff | grep -q 'no access'"
+check "vault (app): an app without the permission gets no access" "GF=\$(rpc shareos.files app_grant '$(s ',"app":"filer"')' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"grant\",\"\"))') && vt '{\"op\":\"status\"}' \$GF | grep -q 'no access'"
+run 'shareos-apps remove vaulter' >/dev/null; rpc shareos.shares del '{"name":"tresor"}' >/dev/null; run 'shareos-users del max' >/dev/null
 # an account without "Dateien": the app gets only its private folder on the apps drive
 run "uci set storage.global=global; uci set storage.global.apps=daten; uci commit storage; mkdir -p /mnt/daten/.shareos" >/dev/null
 run "echo lisa1234 | shareos-users add lisa user --web=1 --files=0; shareos-users set lisa --home=daten --files=0" >/dev/null

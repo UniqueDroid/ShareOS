@@ -1,6 +1,7 @@
 menu "ShareOS"
 
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/alt-f-utils/Config.in"
+source "$BR2_EXTERNAL_SHAREOS_PATH/package/dns1200-mcu/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/ksmbd-tools-shareos/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/uci/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/ucode/Config.in"
@@ -12,6 +13,9 @@ source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-syncthing/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-tuya/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-zabbix-agent/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-ipp-usb/Config.in"
+source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-adguardhome/Config.in"
+source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-mediamtx/Config.in"
+source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-go2rtc/Config.in"
 
 endmenu
 

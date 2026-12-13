@@ -4,7 +4,8 @@
  *   <script src="/_shareos/app.js"></script>
  *
  * ShareOS.app                 id of this app (first part of the path)
- * ShareOS.theme               { theme: 'dark'|'light', accent } – applied to <html>
+ * ShareOS.theme               { theme: 'dark'|'light', accent, style: 'classic'|'glass' }
+ *                             – applied to <html> (data-theme, data-accent, data-style)
  * ShareOS.onTheme(fn)         called when the user changes the look
  * ShareOS.file                the file the app was opened with, or null:
  *   .name, .mode ('view'|'edit')   (after await ShareOS.file.info())
@@ -30,6 +31,13 @@
  *                             their own translations (0.2.0-beta.6+)
  * ShareOS.user                the account the app was opened by ('guest' when
  *                             opened without ShareOS)
+ * ShareOS.appInfo()           promise of what the app's app.json says: {id, name,
+ *                             version, publisher} – the version in one place
+ *                             only (0.3.0-beta.14+). And without a line of
+ *                             script: an element with the attribute
+ *                             data-sos-version gets the version as its text
+ *                             (what it holds before stays if app.json cannot
+ *                             be read):  <span data-sos-version></span>
  * ShareOS.embedded            true when shown inside the ShareOS interface
  * ShareOS.fs                  folders of the user, for apps with the permission
  *                             "files" (null otherwise); all calls return promises:
@@ -43,8 +51,20 @@
  *                                  (ShareOS 0.2.0-beta.9+; before: fs was null)
  *   .list(root, path, hidden)      {entries: [{name, type, size, mtime}], free, size}
  *   .mkdir(root, path, name)   .rename(root, path, name, to)
- *   .copy(root, path, names, destRoot, dest)   .move(…same…)
+ *   .copy(root, path, names, destRoot, dest, { onProgress })   .move(…same…)
  *   .remove(root, path, names)
+ *   .upload(root, path, name, blob, { onProgress })
+ *                                  a file from the computer into a folder, of any
+ *                                  size (0.3.0-beta.14+; .save() of an opened file
+ *                                  stops at 64 MB). onProgress as above; cancelled:
+ *                                  { cancelled: true }, the part sent is removed
+ *                                  onProgress (ShareOS 0.3.0-beta.14+, fs.progress
+ *                                  is true there) is called about every 1.5 s
+ *                                  while the box goes on in the background:
+ *                                  { total, done } in bytes (null while the box
+ *                                  is still counting) and cancel() to stop it –
+ *                                  the promise then resolves to { cancelled: true },
+ *                                  what was copied so far stays
  *   .open(root, path, name, {write, create})   a file like ShareOS.file
  *   .pick({ title, ext: ['.mp3', …], multiple, save, name, folder })
  *                                  file dialog of the box: resolves to
@@ -53,18 +73,23 @@
  *                                  path }] of the chosen folder) or null
  * ShareOS.torrent             the account's own Transmission daemon, for apps
  *                             with the permissions "files" and "torrent"
- *                             (ShareOS 0.2.0-beta.4+, null otherwise):
+ *                             (ShareOS 0.2.0-beta.4+):
  *   .rpc(method, args)             Transmission RPC, resolves to its "arguments";
  *                                  folders as "<root>/<path>" (ShareOS.fs roots);
  *                                  session-set "watch-dir" + "watch-dir-enabled":
  *                                  a folder the daemon watches for .torrent files
  *                                  (0.2.0-beta.20+; kept by the box, restarts the
  *                                  daemon; session-get also gives
- *                                  "watch-dir-autobrr": true when autobrr uses it)
+ *                                  "watch-dir-autobrr": true when autobrr uses it);
+ *                                  remote access for Transmission programs
+ *                                  (0.3.0-beta.6+): "shareos-remote-get" ->
+ *                                  { on, box_enabled, user, host, port, https,
+ *                                  https_port, path }, "shareos-remote-set"
+ *                                  { on, regen } -> the same, plus "password"
+ *                                  when the box made a new one (shown once)
  * ShareOS.syncthing           the account's own Syncthing (system app
  *                             "syncthing"), for apps with the permissions
- *                             "files" and "syncthing" (ShareOS 0.2.0-beta.20+,
- *                             null otherwise):
+ *                             "files" and "syncthing" (ShareOS 0.2.0-beta.20+):
  *   .api(method, path, query, body)  Syncthing's REST API (the parts a remote
  *                                  control needs: devices, folders, pending
  *                                  requests, status), resolves to its answer;
@@ -75,7 +100,7 @@
  *   .restart()                     settings that need a restart
  * ShareOS.media               media jobs of the account on the box (ffmpeg system
  *                             app), for apps with the permissions "files" and
- *                             "media" (ShareOS 0.2.0-beta.5+, null otherwise):
+ *                             "media" (ShareOS 0.2.0-beta.5+):
  *   .probe(root, path, name)       {format, duration, size, streams: [{type, codec, …}]}
  *   .start({ input: {root, path, name}, output: {root, path, name},
  *            action: 'remux'|'audio', format, bitrate, stream, start, duration })
@@ -83,7 +108,7 @@
  *   .jobs()   .cancel(id)   .remove(id)
  * ShareOS.vpn                 the box as an OpenVPN client, for apps with the
  *                             permissions "files" and "vpn" – admin accounts
- *                             only (ShareOS 0.2.0-beta.6+, null otherwise):
+ *                             only (ShareOS 0.2.0-beta.6+):
  *   .list()                        {profiles: [{name, remote, autostart, full,
  *                                  needs_auth, auth, removed}], status}
  *   .status()                      {installed, running, profile, state
@@ -94,10 +119,23 @@
  *   .server.status()   .server.set({enabled, port, proto, net, host, lan})
  *   .server.addDevice(name) {profile}   .server.profile(name)   .server.removeDevice(name)
  *   .server.log()                  devices connecting to the box (own CA)
+ *   .wg.status()                   WireGuard (system app "wireguard", ShareOS
+ *                                  0.3.0-beta.20+): {installed, kernel, server:
+ *                                  {enabled, running, port, net, host, lan,
+ *                                  public_key, devices: [{name, ip, online,
+ *                                  handshake, rx, tx, endpoint}]}, profiles:
+ *                                  [{name, endpoint, autostart, full,
+ *                                  full_possible, removed}], connection:
+ *                                  {running, profile, connected, endpoint, rx, tx}}
+ *   .wg.setServer({enabled, port, net, host, lan})   the box as an endpoint
+ *   .wg.addDevice(name) {ip, config}   .wg.config(name)   .wg.removeDevice(name)
+ *   .wg.importProfile(name, text, {full}) {removed, endpoint, full_possible}
+ *   .wg.set(name, {autostart, full})   .wg.remove(name)
+ *   .wg.connect(name)   .wg.disconnect()   the box connects to an endpoint
  * ShareOS.tailscale           remote access with Tailscale (system app
  *                             "tailscaled"), for apps with the permissions
  *                             "files" and "tailscale" – admin accounts only
- *                             (ShareOS 0.2.0-beta.7+, null otherwise):
+ *                             (ShareOS 0.2.0-beta.7+):
  *   .status()                      {installed, running, state (NeedsLogin,
  *                                  Running, Stopped …), auth_url, self {name,
  *                                  dns, ips, key_expiry}, tailnet {name, suffix},
@@ -126,7 +164,7 @@
  * ShareOS.zabbix              the box's Zabbix agent (system app
  *                             "zabbix-agent"), for apps with the permissions
  *                             "files" and "zabbix" – admin accounts only
- *                             (ShareOS 0.2.0-beta.20+, null otherwise):
+ *                             (ShareOS 0.2.0-beta.20+):
  *   .status()                      {installed, enabled, running, server,
  *                                  hostname, hostname_used, metadata,
  *                                  psk_identity, psk (true/false – the key is
@@ -139,9 +177,43 @@
  *                                  20, 30 or 60; resolves to the new status,
  *                                  rejects with the reason of a wrong value
  *   .restart()   .log()            {log}: the last lines of the agent's log
+ * ShareOS.camera              the box's IP cameras (system app "mediamtx" or
+ *                             "go2rtc", only one runs), for apps with the
+ *                             permissions "files" and "camera" – admin
+ *                             accounts only (ShareOS 0.3.0-beta.21+, null
+ *                             otherwise). The box relays the cameras' RTSP
+ *                             streams without converting them:
+ *   .status()                      {installed {mediamtx, go2rtc}, backend,
+ *                                  chosen, enabled, running, record_supported,
+ *                                  folder, folder_ok, keep_days, keep_gb, tls,
+ *                                  ports, max, cameras [{id, name, url, sub_url,
+ *                                  user, password (true/false – never sent
+ *                                  back), record, ready, viewers}]} – ready and
+ *                                  viewers null with go2rtc (it does not tell)
+ *   .set({enabled, backend, folder, keep_days, keep_gb})   backend "auto",
+ *                                  "mediamtx" or "go2rtc"; folder: recordings,
+ *                                  /mnt/<volume>/… inside a share (MediaMTX
+ *                                  only); keep_days 1–365; keep_gb 0 = no size
+ *                                  limit; resolves to the new status
+ *   .saveCamera({id, name, url, sub_url, user, password, record})   without
+ *                                  id a new camera (at most 8), with id a
+ *                                  change; url/sub_url rtsp://host[:port]/path
+ *                                  (the account in user/password, not in the
+ *                                  address); password "" removes it; resolves
+ *                                  to the status with the camera's id
+ *   .removeCamera(id)
+ *   .access()                      {backend, running, host, tls, user
+ *                                  ("viewer"), password, cameras {<id>: MediaMTX
+ *                                  {rtsp, whep, hls, sub, recorded} | go2rtc
+ *                                  {rtsp, webrtc, mse, hls, snapshot, sub}},
+ *                                  playback (MediaMTX with recordings)} – the
+ *                                  viewer account works from private networks
+ *                                  only (home, Tailscale, VPN)
+ *   .resetViewer()                 a new password for "viewer"
+ *   .restart()   .log()            {log}: the last lines of the log
  * ShareOS.sysinfo             the box's values, for apps with the permissions
  *                             "files" and "sysinfo" – admin accounts only
- *                             (ShareOS 0.2.0-beta.11+, null otherwise):
+ *                             (ShareOS 0.2.0-beta.11+):
  *   .info()                        {model, board, version, hostname, kernel,
  *                                  uptime, load, cpu {total, idle} (jiffies –
  *                                  CPU use from two samples), cores, memory
@@ -195,13 +267,38 @@
  *   .status({ip, id, key, version})          data points {"1": true, "19": 1234 …}
  *   .set({ip, id, key, version}, {"1": false})   switch; resolves to the
  *                                  changed data points
+ * ShareOS.vault               vault shares: SMB shares that stay locked and
+ *                             are unlocked on demand for some minutes, for
+ *                             apps with the permissions "files" and "vault"
+ *                             (ShareOS 0.3.0-beta.5+):
+ *   .status()                      {user, host, vaults [{name, comment, access
+ *                                  'rw'|'ro', ttl (default minutes), until (epoch
+ *                                  seconds, 0 = locked for this user), open_for
+ *                                  (users it is unlocked for)}]} – the vaults
+ *                                  this account may unlock
+ *   .unlock({share, ttl, password}) the account's password again; ttl in
+ *                                  minutes 1–480 (default: the share's); the
+ *                                  share appears as \\<host>\<share> for this
+ *                                  account only; resolves to {share, until}.
+ *                                  Five wrong passwords block it for 10 minutes
+ *   .lock(share)                   locks it for this account now (admins: for
+ *                                  everybody); open connections lose access
+ *   .set({share, vault, default_ttl})   admins: make a share a vault (SMB
+ *                                  only, no guests, no NFS) or not, change the
+ *                                  default time
  * ShareOS.status              a chip in the header of the ShareOS interface,
  *                             for apps with the permissions "files" and
- *                             "status" (ShareOS 0.2.0-beta.6+, null otherwise):
+ *                             "status" (ShareOS 0.2.0-beta.6+):
  *   .set({ text, state: 'ok'|'warn'|'err'|'info', ttl })   text max. 24
  *                                  characters; it goes after ttl seconds
  *                                  (10–600, default 300) unless set again
  *   .clear()
+ *
+ * Which of these objects exist: ShareOS.fs and all the objects after it are
+ * there as soon as the app has the permission "files", and null without it.
+ * The second permission (and the admin account, where one is needed) is
+ * checked by the box: without it the calls of that object are rejected
+ * ("no access").
  *
  * Storage per account: the apps share one web origin, so ShareOS keeps the
  * browser storage of the accounts apart – localStorage and IndexedDB of an
@@ -211,7 +308,7 @@
  * browser this separates, it does not protect: what must stay private goes
  * to the user's folders on the box (ShareOS.fs), checked by the box.
  *
- * URL parameters set by ShareOS: theme, accent, file (ticket), name, origin,
+ * URL parameters set by ShareOS: theme, accent, style, file (ticket), name, origin,
  * fs (grant for ShareOS.fs), user (account), lang.
  */
 (function () {
@@ -284,13 +381,15 @@
 	// the look is the same for everybody in this browser: plain keys
 	function store(k, v) { try { if (v === undefined) return nativeLS.getItem(k); nativeLS.setItem(k, v); } catch (e) { return null; } }
 
-	function applyTheme(theme, accent) {
+	function applyTheme(theme, accent, style) {
 		if (theme !== 'light' && theme !== 'dark')
 			theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-		if (['blue', 'green', 'red', 'white'].indexOf(accent) < 0) accent = 'blue';
+		if (['blue', 'green', 'red', 'white', 'grey', 'violet', 'orange', 'teal'].indexOf(accent) < 0) accent = 'blue';
+		if (style !== 'glass') style = 'classic';
 		root.setAttribute('data-theme', theme);
 		root.setAttribute('data-accent', accent);
-		api.theme = { theme: theme, accent: accent };
+		root.setAttribute('data-style', style);
+		api.theme = { theme: theme, accent: accent, style: style };
 		themeFns.forEach(function (fn) { try { fn(api.theme); } catch (e) { } });
 	}
 
@@ -307,8 +406,8 @@
 		if (!adminOrigin || ev.origin !== adminOrigin) return;
 		var m = ev.data || {};
 		if (m.sos === 'theme') {
-			store('sos-theme', m.theme); store('sos-accent', m.accent);
-			applyTheme(m.theme, m.accent);
+			store('sos-theme', m.theme); store('sos-accent', m.accent); store('sos-style', m.style || '');
+			applyTheme(m.theme, m.accent, m.style);
 		}
 	});
 	function toAdmin(msg) {
@@ -316,6 +415,9 @@
 		var target = embedded ? window.parent : window.opener;
 		try { if (target) target.postMessage(msg, adminOrigin); } catch (e) { }
 	}
+	// An app in a window of the desktop view cannot close itself (it is a frame):
+	// window.close() asks the desktop to close its window instead.
+	if (embedded) window.close = function () { toAdmin({ sos: 'close' }); };
 
 	/* the opened file */
 	function check(r) {
@@ -337,6 +439,8 @@
 		text: function () { return fetch(fileUrl, { cache: 'no-store' }).then(check).then(function (r) { return r.text(); }); },
 		blob: function () { return fetch(fileUrl, { cache: 'no-store' }).then(check).then(function (r) { return r.blob(); }); },
 		save: function (data) {
+			// the box refuses more before it reads it – the browser would only see a cut connection
+			if (data && data.size > 64 * 1048576) return Promise.reject(new Error('file too large (at most 64 MB)'));
 			return fetch(fileUrl, { method: 'PUT', body: data }).then(check).then(function (r) { return r.json(); }).then(function (j) {
 				toAdmin({ sos: 'file-saved', app: appId, name: file.name });
 				return j;
@@ -360,14 +464,57 @@
 			.then(function (r) { return r.json().catch(function () { return { error: 'HTTP ' + r.status }; }); })
 			.then(function (j) { if (j.error) throw new Error(j.error); return j; });
 	}
+	/* copy, move and remove: the box goes on in the background with what takes
+	   longer than a few seconds ({ running, job }) – wait here for the result,
+	   so the promise resolves when the files are where they should be */
+	function fsLong(op, args, opts) {
+		var on = opts && typeof opts.onProgress === 'function' ? opts.onProgress : null;
+		return fsCall(op, args).then(function wait(j) {
+			if (!j.running) return j;
+			var id = j.job;
+			if (on) {
+				try {
+					on({ total: j.total_kb != null ? j.total_kb * 1024 : null, done: j.done_kb != null ? j.done_kb * 1024 : null,
+						cancel: function () { return fsCall('job_cancel', { id: id }); } });
+				} catch (e) { /* the app's display must not stop the waiting */ }
+			}
+			return new Promise(function (res) { setTimeout(res, 1500); })
+				.then(function () { return fsCall('job', { id: id }); })
+				.then(function (n) { if (n.running) n.job = id; return wait(n); });
+		});
+	}
+	// a file from the computer into a folder, of any size, with progress
+	function fsUpload(root, path, name, data, opts) {
+		var on = opts && typeof opts.onProgress === 'function' ? opts.onProgress : null;
+		return fsCall('open', { root: root, path: path || '', name: name, write: true, create: true, upload: true }).then(function (t) {
+			return new Promise(function (resolve, reject) {
+				var x = new XMLHttpRequest(), total = data.size != null ? data.size : null;
+				var cancel = function () { x.abort(); return Promise.resolve(); };
+				var tell = function (done) { if (on) try { on({ total: total, done: done, cancel: cancel }); } catch (e) { /* display only */ } };
+				x.open('PUT', '/_shareos/cgi/file?t=' + t.ticket);
+				x.upload.onprogress = function (ev) { tell(ev.loaded); };
+				x.onload = function () {
+					var j = {};
+					try { j = JSON.parse(x.responseText); } catch (e) { /* no JSON */ }
+					if (x.status === 200 && j.ok) resolve(j); else reject(new Error(j.error || 'HTTP ' + x.status));
+				};
+				x.onerror = function () { reject(new Error('connection lost')); };
+				x.onabort = function () { resolve({ ok: true, cancelled: true }); };
+				tell(0);
+				x.send(data);
+			});
+		});
+	}
 	var fs = grant && /^[0-9a-f]{32}$/.test(grant) ? {
 		roots: function () { return fsCall('roots').then(function (j) { return j.roots; }); },
 		list: function (root, path, hidden) { return fsCall('list', { root: root, path: path || '', hidden: !!hidden }); },
 		mkdir: function (root, path, name) { return fsCall('mkdir', { root: root, path: path || '', name: name }); },
 		rename: function (root, path, name, to) { return fsCall('rename', { root: root, path: path || '', name: name, to: to }); },
-		copy: function (root, path, names, destRoot, dest) { return fsCall('move', { root: root, path: path || '', names: names, dest_root: destRoot || root, dest: dest || '', copy: true }); },
-		move: function (root, path, names, destRoot, dest) { return fsCall('move', { root: root, path: path || '', names: names, dest_root: destRoot || root, dest: dest || '' }); },
-		remove: function (root, path, names) { return fsCall('delete', { root: root, path: path || '', names: names }); },
+		progress: true,
+		upload: fsUpload,
+		copy: function (root, path, names, destRoot, dest, opts) { return fsLong('move', { root: root, path: path || '', names: names, dest_root: destRoot || root, dest: dest || '', copy: true }, opts); },
+		move: function (root, path, names, destRoot, dest, opts) { return fsLong('move', { root: root, path: path || '', names: names, dest_root: destRoot || root, dest: dest || '' }, opts); },
+		remove: function (root, path, names) { return fsLong('delete', { root: root, path: path || '', names: names }); },
 		open: function (root, path, name, o) {
 			o = o || {};
 			return fsCall('open', { root: root, path: path || '', name: name, write: !!o.write, create: !!o.create }).then(function (j) {
@@ -391,7 +538,7 @@
 		+ '.sos-pick .empty{padding:20px;text-align:center;color:var(--sos-muted,#6f90ad);cursor:default}'
 		+ '.sos-pick select,.sos-pick input{min-height:32px;padding:0 10px;border:1px solid var(--sos-line,#15253b);border-radius:8px;background:var(--sos-bg,#06090d);color:var(--sos-text,#c6dff5);font:inherit}.sos-pick input{flex:1}'
 		+ '.sos-pick button{min-height:32px;padding:0 12px;border:1px solid var(--sos-line,#15253b);border-radius:8px;background:var(--sos-panel,#0b111a);color:var(--sos-text,#c6dff5);font:600 12px inherit;cursor:pointer}'
-		+ '.sos-pick button.primary{background:var(--sos-accent,#3da5ff);border-color:var(--sos-accent,#3da5ff);color:var(--sos-bg,#06090d)}.sos-pick button:disabled{opacity:.5;cursor:default}'
+		+ '.sos-pick button.primary{background:var(--sos-accent,#3da5ff);border-color:var(--sos-accent,#3da5ff);color:var(--sos-ink,var(--sos-bg,#06090d))}.sos-pick button:disabled{opacity:.5;cursor:default}'
 		+ '.sos-pick .err{color:var(--sos-err,#ff5f5f)}';
 	function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 	function fmtSize(b) { var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0; while (b >= 1000 && i < 4) { b /= 1000; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; }
@@ -421,7 +568,7 @@
 			document.addEventListener('keydown', onKey, true);
 			function chosen() { return Object.keys(sel).map(function (n) { return { root: cur.root, path: cur.path, name: n }; }); }
 			function update() {
-				okB.disabled = o.folder ? !cur.root : o.save ? !nameIn.value.trim() || /[\/]/.test(nameIn.value) : !Object.keys(sel).length;
+				okB.disabled = o.folder ? !cur.root : o.save ? !nameIn.value.trim() || /\//.test(nameIn.value) : !Object.keys(sel).length;
 				[].forEach.call(list.children, function (li) { li.classList.toggle('sel', !!sel[li.dataset.name] && li.dataset.type === 'file'); });
 			}
 			function load() {
@@ -492,14 +639,8 @@
 	if (fs) fs.pick = pick;
 
 	/* media jobs of the account (permissions "files" + "media") */
-	function mediaCall(op, args) {
-		var body = { op: op };
-		for (var k in (args || {})) if (k !== 'op') body[k] = args[k];
-		return fetch('/_shareos/cgi/media?g=' + grant, { method: 'POST', body: JSON.stringify(body), cache: 'no-store' })
-			.then(function (r) { return r.json().catch(function () { return { error: 'HTTP ' + r.status }; }); })
-			.then(function (j) { if (j.error) throw new Error(j.error); return j; });
-	}
-	/* other CGIs of the platform: same calling convention as media */
+	function mediaCall(op, args) { return cgiCall('media', op, args); }
+	/* the CGIs of the platform share one calling convention */
 	function cgiCall(cgi, op, args) {
 		var body = { op: op };
 		for (var k in (args || {})) if (k !== 'op') body[k] = args[k];
@@ -524,6 +665,19 @@
 			addDevice: function (name) { return cgiCall('vpn', 'device_add', { name: name }); },
 			profile: function (name) { return cgiCall('vpn', 'device_profile', { name: name }); },
 			removeDevice: function (name) { return cgiCall('vpn', 'device_remove', { name: name }); }
+		},
+		/* WireGuard (system app "wireguard", ShareOS 0.3.0-beta.20+) */
+		wg: {
+			status: function () { return cgiCall('vpn', 'wg_status'); },
+			setServer: function (o) { return cgiCall('vpn', 'wg_server_set', o || {}); },
+			addDevice: function (name) { return cgiCall('vpn', 'wg_peer_add', { name: name }); },
+			config: function (name) { return cgiCall('vpn', 'wg_peer_config', { name: name }); },
+			removeDevice: function (name) { return cgiCall('vpn', 'wg_peer_remove', { name: name }); },
+			importProfile: function (name, text, o) { return cgiCall('vpn', 'wg_import', { name: name, text: text, full: !o || o.full !== false }); },
+			set: function (name, o) { var a = { name: name }; for (var k in (o || {})) a[k] = o[k]; return cgiCall('vpn', 'wg_set', a); },
+			remove: function (name) { return cgiCall('vpn', 'wg_remove', { name: name }); },
+			connect: function (name) { return cgiCall('vpn', 'wg_connect', { name: name }); },
+			disconnect: function () { return cgiCall('vpn', 'wg_disconnect'); }
 		}
 	} : null;
 	/* the box's autobrr (permissions "files" + "autobrr", admins) */
@@ -558,6 +712,25 @@
 			return cgiCall('zabbix', 'set', a);
 		}
 	} : null;
+	/* the box's IP cameras (permissions "files" + "camera", admins) */
+	var camera = fs ? {
+		status: function () { return cgiCall('camera', 'status'); },
+		log: function () { return cgiCall('camera', 'log'); },
+		restart: function () { return cgiCall('camera', 'restart'); },
+		access: function () { return cgiCall('camera', 'access'); },
+		resetViewer: function () { return cgiCall('camera', 'viewer_reset'); },
+		set: function (o) {
+			var a = {}; o = o || {};
+			['enabled', 'backend', 'folder', 'keep_days', 'keep_gb'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+			return cgiCall('camera', 'set', a);
+		},
+		saveCamera: function (o) {
+			var a = {}; o = o || {};
+			['id', 'name', 'url', 'sub_url', 'user', 'password', 'record'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+			return cgiCall('camera', 'cam_set', a);
+		},
+		removeCamera: function (id) { return cgiCall('camera', 'cam_remove', { id: id }); }
+	} : null;
 	/* checks from the box (permissions "files" + "netcheck", admins) */
 	var netcheck = fs ? {
 		check: function (list) { return cgiCall('netcheck', 'check', { checks: list }).then(function (j) { return j.results; }); },
@@ -586,6 +759,21 @@
 	var notify = fs ? {
 		send: function (level, key, title, text) { return cgiCall('notify', 'send', { level: level || 'info', key: key, title: title, text: text || '' }); },
 		clear: function (key) { return cgiCall('notify', 'clear', { key: key }); }
+	} : null;
+	/* vault shares (permissions "files" + "vault") */
+	var vault = fs ? {
+		status: function () { return cgiCall('vault', 'status'); },
+		unlock: function (o) {
+			o = o || {};
+			return cgiCall('vault', 'unlock', { share: o.share, minutes: o.ttl || 0, password: o.password || '' }).then(function (j) { return { share: j.share, until: j.until }; });
+		},
+		lock: function (share) { return cgiCall('vault', 'lock', { share: share }); },
+		set: function (o) {
+			o = o || {}; var a = { share: o.share };
+			if (o.vault != null) a.vault = !!o.vault;
+			if (o.default_ttl) a.default_ttl = o.default_ttl;
+			return cgiCall('vault', 'set', a);
+		}
 	} : null;
 	/* Tuya devices (permissions "files" + "tuya", admins) */
 	function tuyaDev(d) { d = d || {}; return { ip: d.ip, id: d.id, key: d.key, version: d.version || '3.3' }; }
@@ -697,11 +885,12 @@
 	function openApp(id, size) {
 		if (!/^[a-z][a-z0-9-]{1,31}$/.test(id || '')) return null;
 		size = size || {};
-		var p = new URLSearchParams({ theme: (api.theme || {}).theme || '', accent: (api.theme || {}).accent || '', user: user, lang: de ? 'de' : (q.get('lang') || '') });
+		var p = new URLSearchParams({ theme: (api.theme || {}).theme || '', accent: (api.theme || {}).accent || '', style: (api.theme || {}).style || '', user: user, lang: de ? 'de' : (q.get('lang') || '') });
 		if (adminOrigin) p.set('origin', adminOrigin);
 		var w = Math.max(400, Math.min(+size.width || 1000, screen.availWidth || 4000));
 		var h = Math.max(300, Math.min(+size.height || 700, screen.availHeight || 4000));
-		var url = function () { return '/' + id + '/index.html?' + p.toString(); };
+		var entry = 'index.html';
+		var url = function () { return '/' + id + '/' + entry + '?' + p.toString(); };
 		var feat = 'popup,width=' + w + ',height=' + h;
 		// with "files": the other app gets the user's folders too (its own grant,
 		// ShareOS 0.2.0-beta.13+). The window opens at once – a pop-up opened
@@ -709,13 +898,30 @@
 		if (!fs) return window.open(url(), 'sosapp-' + id, feat);
 		var win = window.open('', 'sosapp-' + id, feat);
 		if (!win) return null;
-		fsCall('grant_app', { app: id }).then(function (j) { p.set('fs', j.grant); }, function () { })
+		// the box also names the entry of the app's current installation, so the
+		// browser does not take files it kept from an older one
+		fsCall('grant_app', { app: id }).then(function (j) { p.set('fs', j.grant); if (/^[A-Za-z0-9._/-]+$/.test(j.entry || '') && !/\.\./.test(j.entry)) entry = j.entry; }, function () { })
 			.then(function () { try { win.location.href = url(); } catch (e) { } });
 		return win;
 	}
 
+	// what the app's own app.json says (read once)
+	var infoP = null;
+	function appInfo() {
+		if (!infoP) infoP = fetch('/' + appId + '/app.json', { cache: 'no-store' })
+			.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+			.then(function (a) { return { id: appId, name: String(a.name || appId), version: String(a.version || ''), publisher: String(a.publisher || '') }; });
+		return infoP;
+	}
+	function fillVersion() {
+		var els = document.querySelectorAll('[data-sos-version]');
+		if (els.length) appInfo().then(function (a) { if (a.version) els.forEach(function (e) { e.textContent = a.version; }); }, function () { });
+	}
+	if (document.readyState === 'loading') addEventListener('DOMContentLoaded', fillVersion); else fillVersion();
+
 	var api = {
 		app: appId,
+		appInfo: appInfo,
 		openApp: openApp,
 		user: user,
 		lang: (q.get('lang') || '').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 8),
@@ -731,11 +937,13 @@
 		tailscale: tailscale,
 		autobrr: autobrr,
 		zabbix: zabbix,
+		camera: camera,
 		sysinfo: sysinfo,
 		netcheck: netcheck,
 		docker: docker,
 		tuya: tuya,
 		notify: notify,
+		vault: vault,
 		status: status,
 		menu: menu,
 		on: function (type, fn) { (handlers[type] = handlers[type] || []).push(fn); },
@@ -744,8 +952,8 @@
 	};
 	window.ShareOS = api;
 
-	if (q.get('theme')) { store('sos-theme', q.get('theme')); store('sos-accent', q.get('accent') || ''); }
-	applyTheme(q.get('theme') || store('sos-theme'), q.get('accent') || store('sos-accent'));
+	if (q.get('theme')) { store('sos-theme', q.get('theme')); store('sos-accent', q.get('accent') || ''); store('sos-style', q.get('style') || ''); }
+	applyTheme(q.get('theme') || store('sos-theme'), q.get('accent') || store('sos-accent'), q.get('style') || store('sos-style'));
 	if (embedded) {
 		root.setAttribute('data-embedded', '');
 		if ('ResizeObserver' in window)

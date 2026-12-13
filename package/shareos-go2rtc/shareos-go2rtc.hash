@@ -1,0 +1,2 @@
+# Locally calculated (git tag v1.10.0 with the Go modules vendored by buildroot, Go 1.27.3)
+sha256  cccf5f2d7c065af2cbfb3b48bcd1d92cfe7d83ee1f835b05e0d1ffd3a742b558  shareos-go2rtc-v1.10.0-git4-go2.tar.gz

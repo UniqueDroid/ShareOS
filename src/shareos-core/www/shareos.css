@@ -7,11 +7,19 @@
 .sos.acc-red{--bg:#0b0707;--panel:#140c0d;--ph:#1d0f11;--line:#351719;--accent:#ff4d5e;--soft:#e03a4b;--dim:#7a2029;--rgb:255,77,94;--text:#f5c8cc;--muted:#a87074}
 .sos.acc-blue{--bg:#06090d;--panel:#0b111a;--ph:#0e1726;--line:#15253b;--accent:#3da5ff;--soft:#2b8ad9;--dim:#1d4f80;--rgb:61,165,255;--text:#c6dff5;--muted:#6f90ad}
 .sos.acc-white{--bg:#08090a;--panel:#101214;--ph:#16191c;--line:#262a2e;--accent:#f2f4f5;--soft:#c9cdd1;--dim:#5a6066;--rgb:242,244,245;--text:#e3e6e8;--muted:#8d9399}
+.sos.acc-grey{--bg:#09090a;--panel:#111214;--ph:#181a1c;--line:#25282b;--accent:#a3adb8;--soft:#76808e;--dim:#484d55;--rgb:163,173,184;--text:#dadde1;--muted:#8a8d92}
+.sos.acc-violet{--bg:#09060d;--panel:#110b1a;--ph:#170f25;--line:#23163a;--accent:#a98bff;--soft:#8f6cf5;--dim:#421f7e;--rgb:169,139,255;--text:#d8c7f4;--muted:#8671ab}
+.sos.acc-orange{--bg:#0d0a06;--panel:#1a120b;--ph:#261a0e;--line:#3b2815;--accent:#ffa043;--soft:#d9822b;--dim:#804e1d;--rgb:255,160,67;--text:#f5dec6;--muted:#ad8e6f}
+.sos.acc-teal{--bg:#060d0d;--panel:#0b1a19;--ph:#0f2525;--line:#163a39;--accent:#38d9cf;--soft:#2bb3ab;--dim:#1f7e7a;--rgb:56,217,207;--text:#c7f4f2;--muted:#71aba9}
 .sos.light{--ok:#0f8a42;--red:#c93030;--amber:#8a6200;--errt:#a3262f;--scan:0;--grad:.06;--glow:0 2px 12px rgba(var(--rgb),.18)}
 .sos.light.acc-green{--bg:#f3f7f4;--panel:#fff;--ph:#eef8f2;--line:#d3e6da;--accent:#0b7f3b;--soft:#13803f;--dim:#8fcfaa;--rgb:15,157,74;--text:#12261a;--muted:#4f6a5a}
 .sos.light.acc-red{--bg:#f8f4f4;--panel:#fff;--ph:#fbefef;--line:#ecd6d8;--accent:#c22a3a;--soft:#b02434;--dim:#eba7ae;--rgb:211,47,63;--text:#2a1215;--muted:#74565a}
 .sos.light.acc-blue{--bg:#f3f6f9;--panel:#fff;--ph:#eef4fb;--line:#d6e1ee;--accent:#1f6fd1;--soft:#1a5bab;--dim:#a9c7ee;--rgb:31,111,209;--text:#111d2b;--muted:#53637a}
 .sos.light.acc-white{--bg:#f5f6f7;--panel:#fff;--ph:#f0f1f2;--line:#dde0e3;--accent:#1d2125;--soft:#3a4046;--dim:#b9bec3;--rgb:29,33,37;--text:#15181b;--muted:#61676d}
+.sos.light.acc-grey{--bg:#f6f6f6;--panel:#ffffff;--ph:#f3f4f6;--line:#e0e2e4;--accent:#56616e;--soft:#3d4651;--dim:#c6cbd1;--rgb:86,97,110;--text:#1c1e20;--muted:#63666a}
+.sos.light.acc-violet{--bg:#f5f3f9;--panel:#ffffff;--ph:#f3eefb;--line:#dfd7ed;--accent:#6a46d4;--soft:#501ea7;--dim:#c3abec;--rgb:106,70,212;--text:#1b122a;--muted:#625479}
+.sos.light.acc-orange{--bg:#f9f6f3;--panel:#ffffff;--ph:#fbf4ee;--line:#eee2d6;--accent:#a85400;--soft:#9a5512;--dim:#eecca9;--rgb:168,84,0;--text:#2b1e11;--muted:#7a6653}
+.sos.light.acc-teal{--bg:#f3f9f9;--panel:#ffffff;--ph:#eefbfa;--line:#d7eded;--accent:#0a7f79;--soft:#0b6e69;--dim:#abecea;--rgb:10,127,121;--text:#122a2a;--muted:#547978}
 .sos *{box-sizing:border-box}
 .sos a{color:var(--soft)} .sos a:hover{color:var(--accent)}
 .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(var(--rgb),var(--scan)) 0 1px,transparent 1px 3px)}
@@ -31,6 +39,10 @@
 .chip.more{cursor:pointer;font:inherit;font-size:11px;font-weight:600;color:var(--soft);justify-content:center;min-width:36px}
 .clock{font-size:28px;font-weight:600;color:var(--accent);text-shadow:var(--glow);font-variant-numeric:tabular-nums;line-height:1}
 .meta{color:var(--muted);font-size:12px;text-align:right}
+.clockline{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.who{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;color:var(--muted)}
+.who svg{width:15px;height:15px}
+.who b{color:var(--text);font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:11px;font-weight:600;letter-spacing:.08em;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px;color:var(--accent);text-decoration:none}
 .sos a.chip{color:var(--accent)}
 .chip i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
@@ -78,6 +90,8 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .icon{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(var(--rgb),.08);border:1px solid var(--line);color:var(--accent)}
 .icon svg{width:22px;height:22px}
 .icon.sm{width:36px;height:36px}.icon.sm svg{width:18px;height:18px}
+/* the box does not answer: the live values are old */
+.stale [data-part=load] .mbars,.stale [data-part=load] .rates,.stale [data-part=status] .tiles{opacity:.45}
 .dot{position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;border:2px solid var(--panel);background:var(--line)}
 .dot.up{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .dot.down{background:var(--red);box-shadow:0 0 8px var(--red)}
@@ -88,6 +102,10 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .ip{color:var(--muted);font-size:12px;margin-top:8px;word-break:break-all}
 .ip::before{content:"› ";color:var(--dim)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tiles.dft{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.dfpause{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.dfpause .k{font-size:11px;letter-spacing:.08em;color:var(--soft);margin-right:4px}
+.fields.dfrow{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.fields.dfrow .acts{margin:0}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .k{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v{color:var(--accent);font-size:18px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -117,15 +135,22 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .rx{color:var(--accent)}.tx{color:var(--amber)}
 
 /* Buttons, Tags, Formulare */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);background:var(--panel);border:1px solid var(--dim);border-radius:8px;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);background:var(--panel);border:1px solid var(--dim);border-radius:8px;text-decoration:none;white-space:nowrap}
 .btn:hover{background:var(--ph);box-shadow:var(--glow)}
 .btn.primary{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 .btn.ghost{color:var(--muted);border-color:var(--line)}
 .btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
 .btn svg{width:15px;height:15px}
 .btn.sm{min-height:32px;padding:0 10px;font-size:12px}
+/* links styled as buttons: keep the button colours (.sos a / a:hover would win) */
+.sos a.btn,.sos a.btn:hover{color:var(--accent)}
+.sos a.btn.primary,.sos a.btn.primary:hover{color:var(--bg)}
+.sos a.btn.ghost{color:var(--muted)}
+.sos a.btn.danger,.sos a.btn.danger:hover{color:var(--red)}
 .tag{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--soft);border:1px solid var(--line);border-radius:5px;padding:2px 7px;white-space:nowrap}
 .tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag.seal{display:inline-flex;align-items:center;gap:4px;margin-left:8px;vertical-align:middle;cursor:help}.tag.seal svg{width:12px;height:12px;flex:none}
+.seal-s{display:inline-block;margin-left:6px;vertical-align:-2px;color:var(--ok);cursor:help}.seal-s svg{width:14px;height:14px}
 .tag.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 .tag.err{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
 .tag.new{color:var(--bg);background:var(--amber);border-color:var(--amber);font-weight:600}
@@ -174,6 +199,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
 .split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .split>.main{flex:999 1 560px;min-width:0;display:grid;gap:16px}
 .split>.aside{flex:1 1 300px;min-width:0;display:grid;gap:16px}
+/* .fill: both columns as high as the higher one; a .grow panel of the main column takes the rest (Firmware: the notes) */
+.split.fill{align-items:stretch}.split.fill>.main{display:flex;flex-direction:column}
+.split.fill>.main>.grow{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.split.fill>.main>.grow>.notes{flex:1 1 0;max-height:none;min-height:220px}
 .stack{display:grid;gap:16px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}
 .kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
@@ -188,7 +217,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
 .step.act{border-color:var(--accent);box-shadow:var(--glow)}
 .ft{margin-top:12px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .ft b{color:var(--soft);font-weight:600}
-@media(max-width:640px){.sos{padding:24px 16px 56px}.brand{font-size:32px}.side{align-items:flex-start}.meta{text-align:left}.search kbd{display:none}}
+@media(max-width:640px){.sos{padding:24px 16px 56px}.brand{font-size:32px}.side{align-items:flex-start}.clockline{justify-content:flex-start}.meta{text-align:left}.search kbd{display:none}}
 
 /* --- additions for the real interface ------------------------------------ */
 html,body{margin:0;background:#06090d}
@@ -196,13 +225,12 @@ body.light-bg{background:#f3f7f4}
 .sos [hidden]{display:none!important}
 .sos button:focus-visible,.sos a:focus-visible,.sos input:focus-visible,.sos select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+/* a filled button that cannot be used yet must not look ready (Glass: .45 alone still glows) */
+.btn.primary[disabled]{opacity:.38;filter:saturate(.2)}
 .login{min-height:calc(100vh - 112px);display:grid;place-items:center}
 .login .panel{width:min(100%,440px);padding:28px;border-radius:14px;display:grid;gap:14px}
 .login .brand{font-size:34px}
 .prompt{color:var(--muted);font-size:13px;margin:0}
-.prompt b{color:var(--accent);font-weight:400}
-.cursor{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:text-bottom;margin-left:4px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
 .err{color:var(--errt);font-size:13px;min-height:18px;margin:0}
 .empty{display:flex;gap:14px;align-items:flex-start;color:var(--muted);font-size:13px}
 .empty svg{flex:none;width:22px;height:22px;color:var(--dim)}
@@ -237,7 +265,7 @@ dialog.dlg .acts{justify-content:flex-end}
 .sw{width:44px;height:44px;border-radius:10px;padding:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
 .sw.on{border-color:var(--accent);box-shadow:var(--glow)}
 .sw i{display:block;width:100%;height:100%;border-radius:6px}
-.c-green i{background:#3dff8a}.c-red i{background:#ff4d5e}.c-blue i{background:#3da5ff}.c-white i{background:#f2f4f5;border:1px solid #b9bec3}
+.c-green i{background:#3dff8a}.c-red i{background:#ff4d5e}.c-blue i{background:#3da5ff}.c-white i{background:#f2f4f5;border:1px solid #b9bec3}.c-grey i{background:#a3adb8}.c-violet i{background:#a98bff}.c-orange i{background:#ffa043}.c-teal i{background:#38d9cf}
 .ver{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .arrow{color:var(--amber);font-size:22px}
 @media(max-width:640px){.ver{grid-template-columns:1fr}.arrow{display:none}}
@@ -341,3 +369,70 @@ select.app-display{min-height:28px;padding:0 8px}
 .lookcols{column-count:2;column-gap:16px}
 .lookcols>.panel{break-inside:avoid;margin:0 0 16px!important;display:inline-block;width:100%}
 }
+
+/* desktop view (module "desktop"): the desktop itself (desktop.css) and the
+   choice of the view on the login page */
+.sos.desk{padding:0;height:100vh;overflow:hidden}
+.sos.desk>.wrap{max-width:none;height:100%}
+.viewpick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vseg{display:inline-flex;gap:4px;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.vbtn{display:flex;align-items:center;justify-content:center;width:44px;height:40px;padding:0;border-radius:7px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.vbtn svg{width:22px;height:22px}
+.vbtn:hover{color:var(--text)}
+.vbtn.on{border-color:var(--accent);color:var(--accent);background:var(--ph);box-shadow:var(--glow)}
+.vname{font-size:13px;color:var(--muted)}
+.vname b{color:var(--text);font-weight:600}
+
+/* --- style "Glass" (Appearance -> Style; class .glass on #app) ------------------------
+   Same elements, sizes and radii as the classic style – only the material changes:
+   translucent, blurred panes over a soft aurora ground. Both themes are mid-tone
+   (slate dark, misty light). In this style --bg is the sunken "well" inside a pane
+   (inputs, log boxes, icon wells); the page ground is --ground and text on an accent
+   fill is --ink. Design system: "ShareOS Frosted Glass". */
+.sos.glass{--ground:#161e2d;--bg:rgba(12,18,28,.38);--panel:rgba(42,56,80,.55);--ph:rgba(52,68,96,.62);--pop:rgba(46,62,88,.8);--bar:rgba(30,42,62,.58);
+  --line:rgba(255,255,255,.12);--hi:rgba(255,255,255,.14);--text:#eef3fa;--muted:#b0bfd1;--ink:#08131f;
+  --ok:#4ee391;--amber:#ecc967;--red:#ff8f8f;--errt:#ffb3b3;--blur:blur(16px) saturate(160%);--blur2:blur(28px) saturate(160%);
+  --sh:inset 0 1px 0 var(--hi),0 10px 30px rgba(5,9,16,.3);--glow:0 0 0 1px rgba(var(--rgb),.45),0 0 18px rgba(var(--rgb),.32);
+  background:radial-gradient(ellipse 55% 60% at 85% 10%,rgba(58,212,245,.2),transparent 70%),radial-gradient(ellipse 50% 55% at 8% 95%,rgba(138,108,255,.2),transparent 70%),radial-gradient(ellipse 70% 50% at 45% 55%,rgba(var(--rgb),.14),transparent 75%),var(--ground);
+  background-attachment:fixed}
+/* accents, raised so small accent text keeps 4.5:1 on the panes */
+.sos.glass.acc-green{--accent:#3dff8a;--soft:#2bcf6c;--dim:#2f8f55}
+.sos.glass.acc-red{--accent:#ff8a95;--soft:#ee949e;--dim:#a8414c}
+.sos.glass.acc-blue{--accent:#5cb3ff;--soft:#77b4e7;--dim:#3a73ad}
+.sos.glass.acc-white{--accent:#f2f4f5;--soft:#c9cdd1;--dim:#7a8087}
+.sos.glass.acc-grey{--accent:#a4aeb9;--soft:#a7adb6;--dim:#69717b}
+.sos.glass.acc-violet{--accent:#b89fff;--soft:#b7a1f9;--dim:#6a4fb0}
+.sos.glass.acc-orange{--accent:#ffa043;--soft:#e29f5d;--dim:#a86a2c}
+.sos.glass.acc-teal{--accent:#38d9cf;--soft:#2ec1b9;--dim:#2a9e98}
+.sos.glass.light{--ground:#cdd7e4;--bg:rgba(196,208,223,.55);--panel:rgba(241,245,251,.58);--ph:rgba(248,250,253,.78);--pop:rgba(244,247,252,.82);--bar:rgba(236,242,249,.55);
+  --line:rgba(15,26,40,.12);--hi:rgba(255,255,255,.85);--text:#0f1a28;--muted:#3d4b5d;--ink:#fff;
+  --ok:#0b6630;--amber:#654800;--red:#a32020;--errt:#a32020;--sh:inset 0 1px 0 var(--hi),0 10px 30px rgba(30,45,66,.1);
+  --glow:0 0 0 1px rgba(var(--rgb),.4),0 4px 16px rgba(var(--rgb),.2)}
+.sos.glass.light.acc-green{--accent:#0a7336;--soft:#117338;--dim:#7fbf99}
+.sos.glass.light.acc-red{--accent:#be2939;--soft:#b02434;--dim:#d98e96}
+.sos.glass.light.acc-blue{--accent:#1c63bb;--soft:#1a5bab;--dim:#8fb2e0}
+.sos.glass.light.acc-white{--accent:#1d2125;--soft:#3a4046;--dim:#9aa0a6}
+.sos.glass.light.acc-grey{--accent:#56616e;--soft:#3d4651;--dim:#a9b0b8}
+.sos.glass.light.acc-violet{--accent:#6a46d4;--soft:#501ea7;--dim:#b29ae3}
+.sos.glass.light.acc-orange{--accent:#9b4e00;--soft:#955211;--dim:#d9b089}
+.sos.glass.light.acc-teal{--accent:#096e69;--soft:#0b6e69;--dim:#8fd3cf}
+.sos.glass .scan{display:none}
+.sos.glass :is(.card,.tile,.panel,.tw,.chip,.tab,.subtabs,.search,.who,.ib,.btn,.favapp,.savebar,.banner,.step){-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.sos.glass :is(.card,.panel,.tw){box-shadow:var(--sh)}
+.sos.glass :is(.tile,.chip,.btn,.tab){box-shadow:inset 0 1px 0 var(--hi)}
+.sos.glass :is(.panel,.tile,.card) :is(.tile,.card,.panel,.tw){-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.sos.glass .card:hover,.sos.glass .card.hi{box-shadow:var(--sh),var(--glow)}
+.sos.glass .btn.ghost{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.sos.glass :is(.chippop,.toast div){background:var(--pop);-webkit-backdrop-filter:var(--blur2);backdrop-filter:var(--blur2)}
+.sos.glass dialog.dlg{background:var(--pop);-webkit-backdrop-filter:var(--blur2);backdrop-filter:var(--blur2);box-shadow:var(--sh),var(--glow)}
+.sos.glass dialog.dlg::backdrop{background:rgba(10,15,24,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sos.glass.light dialog.dlg::backdrop{background:rgba(40,54,74,.3)}
+.sos.glass .cover{background:color-mix(in srgb,var(--ground) 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sos.glass .t th{background:var(--bar)}
+.sos.glass .dot{border-color:var(--ground)}
+.sos.glass .bar{background:var(--bg)}
+/* text on an accent fill: --bg is a well in this style */
+.sos.glass a.tab.on,.sos.glass .btn.primary,.sos.glass a.btn.primary,.sos.glass a.btn.primary:hover,.sos.glass .tag.new{color:var(--ink)}
+.sos.glass .tab.on .nb{border-color:var(--ink);color:var(--ink)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sos.glass{--panel:var(--pop)}}
+@media (prefers-reduced-transparency:reduce){.sos.glass{--panel:var(--pop);--blur:none;--blur2:none}}

@@ -36,19 +36,19 @@ flash change.
    writes the kernel and the boot system. Do not cut the power while flashing.
 4. The box restarts. ShareOS sees that there is no system in the flash yet and
    installs it – from the USB stick first, otherwise from GitHub; checksums are
-   verified. The **orange USB LED blinks fast**, this takes a few minutes. The
+   verified, and a download from GitHub must carry the project's signature. The **orange USB LED blinks fast**, this takes a few minutes. The
    Alt-F add-on packages in the flash are replaced.
 5. Then the box restarts once more on its own – now with ShareOS.
 6. Open `http://<box-IP>/` in the browser (or `http://<device-name>.local/`).
-   A new box has no known password: press the **USB button** on the front,
-   then choose the password for **root** on the page (within 2 minutes).
+   A new box has no known password: press the **USB button** on the front
+   (or the reset button briefly, under 5 s), then choose the password for **root** on the page (within 2 minutes).
    Before 0.3.0-beta.2: sign in as **root** with the password **shareos**.
 7. The setup wizard guides through language, taking over from Alt-F,
    password, name and time, and updates. Then take over the disks with your
-   data: **Storage → Drives**, at the disk **„sda2 übernehmen“** (one button per
+   data: **Storage → Drives**, at the disk **“Take over sda2”** (one button per
    partition with a file system) – nothing is erased. **Do not use the setup
    wizard for disks with data: it erases them.** Then create shares for the
-   existing folders under **Freigaben**. (From 0.2.0-beta.17; with older
+   existing folders under **Shares**. (From 0.2.0-beta.17; with older
    versions see [Taking over disks by hand](#taking-over-disks-by-hand).)
 
 From now on updates go through **System → Firmware** (from the internet or as
@@ -57,8 +57,9 @@ a file).
 **If the installation fails** (no stick, no network, broken package), the box
 stays in **rescue mode**: the orange USB LED blinks slowly. Copy the
 `.sysupgrade.tar` to a USB stick, plug it in and switch the box off and on.
-The reason is in `/tmp/firstinstall.err` (`ssh root@<IP>`, password
-`shareos`).
+The reason is in `/tmp/firstinstall.err`: press the **USB button** on the
+front (the LED blinks fast, SSH is open for 30 minutes), then
+`ssh root@<IP>`, password `shareos`.
 
 ## ShareOS → Alt-F
 

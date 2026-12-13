@@ -8,6 +8,7 @@
 //   shareos-apps install <id> [ver] download from the catalog, verify, install
 //   shareos-apps install-file <f>   install an uploaded package (not verified)
 //   shareos-apps remove <id> [--force]   (--force: also when another app needs it)
+//   shareos-apps modules [migrate]  installed modules (JSON); migrate: see below
 //   shareos-apps status             state of the last install job (JSON)
 //   shareos-apps run-job <id> <job> run a scheduled task of an app now (cron)
 //   shareos-apps job-log <id> <job> output of the last run
@@ -76,20 +77,51 @@
 //   delay       seconds after boot before it starts, 0 … 60 (default 5)
 // Removing the app runs "<controller> stop-all"; so does shutting down.
 // The boot runs from /etc/init.d/S90services ("shareos-apps services boot").
+// A system app that is a module (ShareOS 0.3.0-beta.3+) switches on an area
+// of the firmware – its tab (e.g. PAPERLESS), its part of "My ShareOS" and its
+// background work appear only while the app is installed:
+//   { "id": "paperless", "type": "system", "module": "paperless", "commands": [] }
+//   module      equals the id; the firmware's controller /usr/sbin/shareos-<id>
+//               has a line "shareos-module" (pages, rpcd methods and scripts
+//               stay in the reviewed firmware – a package brings no code
+//               that runs as root or in the admin interface)
+//   commands    may be empty for a module
+// After installing, "<controller> module-installed" runs (e.g. folders).
+// "shareos-apps modules migrate" (boot) installs a module from the copy in
+// /usr/share/shareos/modules/<id> once when the controller says the area is
+// in use ("<controller> module-configured" exits 0) – for boxes that used
+// the area before it became a module. "shareos-apps modules" lists them.
 // Web apps are served by their own web server (port apps.store.port, default
 // 8081) from /www-apps/<id>/ – another origin than the admin interface, so an
 // app cannot use the admin's login.
+//
+// Signature of a catalog: <url>.sig next to index.json, ECDSA P-256 over the
+// file (openssl dgst -sha256 -sign), checked with pk_verify of mbedtls against
+// /etc/shareos/catalog.pub (the key of the app repository) or the reserve key
+// of the firmware releases. The official source must carry a valid one – a
+// catalog lists the checksums of the packages, so whoever can change it can
+// swap a package. Other sources still work; their apps count as not checked.
 //
 // Catalog (index.json, one URL per source in apps.store.source):
 //   { "schema": 1, "apps": [ { "id", "name", "publisher", "description",
 //     "category", "icon_url", "homepage", "type",
 //     "versions": [ { "version", "date", "prerelease", "url", "sha256",
-//                     "size", "min_shareos", "notes_url" } ] } ] }
+//                     "size", "min_shareos", "notes_url", "arch",
+//                     "packages": { "<arch>": { "url", "sha256", "size" } } } ] } ] }
+//   System apps (ShareOS 0.3.0-beta.21+): "arch" is the processor of the
+//   package in "url" – "armv5" (Kirkwood boxes) or "any" (no programs);
+//   "packages" holds the same version for other processors ("mips64"). Boxes
+//   before read neither, so they only ever take "url". A version without a
+//   package for the box's processor is left out.
 //
 'use strict';
 
 import { readfile, writefile, mkdir, stat, lstat, lsdir, unlink, rename, popen, readlink } from 'fs';
 import { cursor } from 'uci';
+
+// JSON text -> value; null when the text is not JSON (never an exception:
+// a damaged file or a tool that printed an error must not end the call)
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const APPS = ROOT + '/www-apps';
@@ -105,12 +137,15 @@ const MAX_PKG = 64 * 1048576;       // download / upload
 const MAX_FILES = 40 * 1048576;     // unpacked
 const ID_RE = /^[a-z][a-z0-9-]{1,31}$/;
 const JOB_RE = /^[a-z][a-z0-9-]{0,23}$/;
-const PERMISSIONS = { cron: 1, notify: 1, embed: 1, files: 1, torrent: 1, media: 1, vpn: 1, status: 1, tailscale: 1, autobrr: 1, zabbix: 1, syncthing: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1 };
+const PERMISSIONS = { cron: 1, notify: 1, embed: 1, files: 1, torrent: 1, media: 1, vpn: 1, status: 1, tailscale: 1, autobrr: 1, zabbix: 1, syncthing: 1, sysinfo: 1, netcheck: 1, docker: 1, tuya: 1, vault: 1, camera: 1 };
 const MAX_JOBS = 5;
 const MAX_REQUIRES = 5;
 const MAX_LOG = 65536;
 // the test suite serves catalogs and packages from files
 const URL_RE = getenv('SHAREOS_APPS_ALLOW_FILE') ? /^(https|file):\/\// : /^https:\/\//;
+const CAT_KEYS = [ ROOT + '/etc/shareos/catalog.pub', ROOT + '/etc/shareos/release-reserve.pub' ];
+// the source that must be signed (the test suite names its own)
+const OFFICIAL = getenv('SHAREOS_APPS_OFFICIAL') ?? 'https://github.com/UniqueDroid/ShareOS-Apps/releases/download/catalog/index.json';
 
 function shq(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
 
@@ -123,7 +158,22 @@ function capture(cmd) {
 
 function out(o) { print(sprintf('%J\n', o)); return o; }
 
-function die(msg) { out({ error: msg }); exit(1); }
+// An install in progress (job.json: downloading, verifying, installing) keeps
+// the PID of this process, so "status" can tell a run that was killed from one
+// that still works; a run that ends with die() leaves its reason there.
+const JOB_BUSY = { downloading: 1, verifying: 1, installing: 1 };
+let job_now = null;
+function self_pid() { return +(split(readfile('/proc/self/stat') ?? '', ' ')[0]) || 0; }
+function pid_alive(p) { return p > 1 && stat('/proc/' + p) != null; }
+
+function die(msg) {
+	if (job_now) {
+		writefile(ST + '/job.json', sprintf('%J', { state: 'error', id: job_now.id, error: msg, time: time() }));
+		job_now = null;
+	}
+	out({ error: msg });
+	exit(1);
+}
 
 function vparse(v) {
 	let m = match(v ?? '', /^v?([0-9]+)\.([0-9]+)(\.([0-9]+))?(-(.+))?$/);
@@ -198,7 +248,58 @@ const BIG_SYSAPP = 2 * 1048576;     // services (FFmpeg, Transmission, MiniDLNA,
 // apps drive fails (the Zabbix agent reports exactly that) stays on the flash
 // up to this size
 const FLASH_SYSAPP = 8 * 1048576;
-function sys_limit(a) { return a?.flash === true ? FLASH_SYSAPP : BIG_SYSAPP; }
+// The OCTEON boxes (DNS-1200-05) have no flash for apps: their writable layer
+// is the settings partition (cfg2, 10 MiB of JFFS2 under /overlay). There every
+// system app goes to the apps drive, whatever its size – without one it is
+// refused – and nothing is unpacked into the settings first.
+function small_flash() { return index(readfile(ROOT + '/proc/mounts') ?? '', ' /overlay jffs2 ') >= 0; }
+function sys_limit(a) { return small_flash() ? -1 : a?.flash === true ? FLASH_SYSAPP : BIG_SYSAPP; }
+
+// The processor a program is built for, from its ELF header: "armv5" (the
+// Kirkwood boxes), "mips64" (OCTEON, big endian); null when it is no program.
+// A system app built for another processor would not start on the box.
+function elf_arch(path) {
+	let h = readfile(path, 20);
+	if (length(h ?? '') < 20 || substr(h, 0, 4) != '\x7fELF') return null;
+	let cls = ord(h, 4), le = ord(h, 5) == 1;
+	let m = le ? ord(h, 19) * 256 + ord(h, 18) : ord(h, 18) * 256 + ord(h, 19);
+	if (m == 40 && cls == 1 && le) return 'armv5';
+	if (m == 8 && cls == 2 && !le) return 'mips64';
+	return sprintf('elf-%d-%d-%d', cls, le ? 1 : 2, m);
+}
+let box_arch_v = null;
+function box_arch() {
+	box_arch_v ??= elf_arch(ROOT + '/bin/busybox') ?? elf_arch('/bin/busybox') ?? 'armv5';
+	return box_arch_v;
+}
+// a catalog version of a system app carries "arch" (ShareOS 0.3.0-beta.21+):
+// the processor or "any" (no programs); system apps of older releases have
+// none and were all built for the Kirkwood boxes
+function arch_ok(kind, arch) {
+	if (kind != 'system' || arch == 'any') return true;
+	return (arch ?? 'armv5') == box_arch();
+}
+// a catalog version as this box installs it: the version itself, or with the
+// package for its processor from "packages"; null when there is none
+function for_box(kind, v) {
+	if (type(v) != 'object') return null;
+	if (arch_ok(kind, v.arch)) return v;
+	let p = type(v.packages) == 'object' ? v.packages[box_arch()] : null;
+	if (type(p) != 'object') return null;
+	return { ...v, url: p.url, sha256: p.sha256, size: p.size, arch: box_arch() };
+}
+// the programs and libraries of an unpacked system app: built for this box?
+function sys_arch_error(dir, a) {
+	if (a.arch != null && !arch_ok('system', a.arch))
+		return 'built for ' + a.arch + ', this box is ' + box_arch();
+	for (let sub in [ 'bin', 'lib' ]) {
+		for (let n in lsdir(dir + '/' + sub) ?? []) {
+			let e = elf_arch(dir + '/' + sub + '/' + n);
+			if (e && e != box_arch()) return sub + '/' + n + ' is built for ' + e + ', this box is ' + box_arch();
+		}
+	}
+	return null;
+}
 function disk_sys() {
 	let area = conf().c.get('storage', 'global', 'apps');
 	if (!area || index(readfile('/proc/mounts') ?? '', ' /mnt/' + area + ' ') < 0 && !getenv('SHAREOS_ROOT')) return null;
@@ -213,6 +314,22 @@ function sys_area_perms(ds) {
 	if (!ds) return;
 	let base = substr(ds, 0, rindex(ds, '/'));
 	capture(sprintf('chmod 711 %s && mkdir -p %s && chmod 755 %s', shq(base), shq(ds), shq(ds)));
+}
+// There the web apps live on the apps drive too: its folder .shareos/www-apps
+// is mounted over /www-apps (the web server, the jobs and the paths stay the
+// same). Web apps still in the flash (installed before) are moved over first.
+// At the start of the apps web server, when the apps drive is mounted and
+// before a web app is installed; false: no apps drive (or the mount failed).
+function webapps_mount() {
+	if (!small_flash() || index(readfile(ROOT + '/proc/mounts') ?? '', ' /www-apps ') >= 0) return true;
+	let ds = disk_sys();
+	if (!ds) return false;
+	let d = substr(ds, 0, rindex(ds, '/')) + '/www-apps';
+	mkdir(APPS);
+	let r = capture(sprintf('mkdir -p %s && chmod 755 %s && for e in %s/* %s/.[!.]*; do [ -e "$e" ] || continue; '
+		+ '[ -e %s/"${e##*/}" ] || cp -a "$e" %s/ || exit 1; rm -rf "$e"; done && mount --bind %s %s',
+		shq(d), shq(d), shq(APPS), shq(APPS), shq(d), shq(d), shq(d), shq(APPS)));
+	return r.rc == 0;
 }
 function du_bytes(dir) { return 1024 * +(match(capture('du -sk ' + shq(dir)).out, /^([0-9]+)/)?.[1] ?? 0); }
 // the folder a link in /opt/shareos/sysapps points to (only inside an apps area)
@@ -230,8 +347,15 @@ function data_dir(id) {
 }
 
 function job_state(id, j) {
-	let st = json(readfile(ST + '/jobs/' + id + '.' + j + '.json') ?? 'null');
+	let st = null;
+	try { st = json(readfile(ST + '/jobs/' + id + '.' + j + '.json') ?? 'null'); } catch (e) { }
 	return type(st) == 'object' ? st : null;
+}
+// does a scheduled job of an app run? (its lock folder and a living process;
+// a lock left by a killed run does not count)
+function job_running(id, j) {
+	let base = ST + '/jobs/' + id + '.' + j;
+	return stat(base + '.lock') != null && pid_alive(+trim(readfile(base + '.pid') ?? '0'));
 }
 
 function jobs_of(id, a, c) {
@@ -241,7 +365,7 @@ function jobs_of(id, a, c) {
 		push(list, { id: j.id, name: j.name ?? j.id, command: j.command, timeout: +(j.timeout ?? 300),
 			schedule: c.get('apps', s, 'schedule') ?? j.schedule, default_schedule: j.schedule,
 			enabled: c.get('apps', s, 'enabled') != '0', last: job_state(id, j.id),
-			running: stat(ST + '/jobs/' + id + '.' + j.id + '.lock') != null });
+			running: job_running(id, j.id) });
 	}
 	return list;
 }
@@ -289,7 +413,9 @@ function check_jobs(a, dir) {
 	// "sysinfo" (the box's values), "netcheck" (checks from the box), "docker"
 	// (Docker hosts of the homelab), "tuya" (smart-home devices): admins only, checked when used
 	// "zabbix": the box's Zabbix agent (admins only, checked when used)
-	for (let p in [ 'sysinfo', 'netcheck', 'docker', 'tuya', 'zabbix' ])
+	// "camera": the box's IP cameras, MediaMTX or go2rtc (admins only, checked when used)
+	// "vault": unlock and lock the account's vault shares (set: admins only)
+	for (let p in [ 'sysinfo', 'netcheck', 'docker', 'tuya', 'zabbix', 'vault', 'camera' ])
 		if (index(perms, p) >= 0 && index(perms, 'files') < 0) return 'the permission "' + p + '" needs "files"';
 	if (a.jobs == null) return null;
 	if (type(a.jobs) != 'array' || length(a.jobs) > MAX_JOBS) return 'invalid jobs (at most ' + MAX_JOBS + ')';
@@ -337,7 +463,18 @@ function setup_jobs(a, c) {
 
 function job(o) {
 	mkdir(ST);
-	writefile(ST + '/job.json', sprintf('%J', { ...o, time: time() }));
+	job_now = JOB_BUSY[o.state] ? o : null;
+	writefile(ST + '/job.json', sprintf('%J', { ...o, time: time(), ...(job_now ? { pid: self_pid() } : {}) }));
+}
+// the install job for the web interface; a busy state whose process is gone
+// is an interrupted install
+function job_status() {
+	let j = null;
+	try { j = json(readfile(ST + '/job.json') ?? 'null'); } catch (e) { }
+	if (type(j) != 'object') return { state: 'idle' };
+	if (JOB_BUSY[j.state] && j.pid != null && !pid_alive(j.pid))
+		return { state: 'error', id: j.id, error: 'the installation was interrupted', time: j.time };
+	return j;
 }
 
 /* ---------- installed apps ---------- */
@@ -361,22 +498,44 @@ function app_dir(id) {
 	return null;
 }
 
+// A web app's files are fetched by the browser under the app's address and
+// kept there. The packages are built with the file time 0 (so that they are
+// reproducible), and the web server names that time as "last modified":
+// 1970 – for a browser a file that old has not changed for ages, it used its
+// copy for years without asking again, and an update of the app never
+// arrived (found with ShareExplorer: the new package was installed, the old
+// program ran). So at every installation the files get the time of the
+// installation, and the app gets a new address: a link "r<time>" to its own
+// folder, which the entry is opened through (/<id>/r<time>/index.html).
+// What a browser kept under the old address is not asked for any more.
+function app_rev(dir) {
+	for (let n in lsdir(dir) ?? [])
+		if (match(n, /^r[0-9]+$/) && lstat(dir + '/' + n)?.type == 'link' && readlink(dir + '/' + n) == '.') return n;
+	return null;
+}
+function set_rev(dir) {
+	let old = app_rev(dir);
+	if (old) unlink(dir + '/' + old);
+	capture(sprintf('find %s -exec touch {} + ; ln -s . %s', shq(dir), shq(dir + '/r' + time())));
+}
+
 function installed() {
 	let c = conf().c, list = [], seen = {};
 	for (let base in [ APPS, SYS ])
 	for (let id in sort(lsdir(base) ?? [])) {
 		if (!match(id, ID_RE) || seen[id]) continue;
-		let a = json(readfile(base + '/' + id + '/app.json') ?? 'null');
+		let a = jparse(readfile(base + '/' + id + '/app.json') ?? 'null');
 		if (type(a) != 'object') continue;
 		seen[id] = true;
-		let s = sect(id);
+		let s = sect(id), rev = app_rev(base + '/' + id);
 		let users = c.get('apps', s, 'users');
 		push(list, { id, name: a.name ?? id, version: a.version, publisher: a.publisher ?? '',
-			description: a.description ?? '', type: a.type ?? 'webapp', entry: a.entry ?? 'index.html',
+			description: a.description ?? '', type: a.type ?? 'webapp', entry: (base == APPS && rev ? rev + '/' : '') + (a.entry ?? 'index.html'),
 			icon: a.icon ?? null, icon_data: icon_data(base, id, a.icon), category: a.category ?? '', homepage: a.homepage ?? '', license: a.license ?? '',
 			permissions: a.permissions ?? [], internet: a.internet === true, jobs: jobs_of(id, a, c),
 			window: type(a.window) == 'object' ? { width: a.window.width ?? null, height: a.window.height ?? null } : null,
 			opens: opens_of(a), commands: base == SYS ? (a.commands ?? []) : [], requires: a.requires ?? [],
+			module: base == SYS && a.module == id ? id : null,
 			verified: c.get('apps', s, 'verified') == '1', source: c.get('apps', s, 'source') ?? '',
 			installed: +(c.get('apps', s, 'installed') ?? 0),
 			users: type(users) == 'array' ? users : (users ? [ users ] : []), display: c.get('apps', s, 'display') ?? null });
@@ -386,14 +545,45 @@ function installed() {
 
 /* ---------- catalog ---------- */
 
-function fetch_catalog(url) {
-	let r = capture(join(' ', map([ ...CURL, '--max-time', '20', url ], shq)));
+// the keys a catalog can be signed with (none: firmware without catalog key)
+function cat_keys() {
+	return filter(CAT_KEYS, (k) => index(readfile(k) ?? '', 'BEGIN PUBLIC KEY') >= 0);
+}
+
+// is <file>.sig a valid signature of <file>? (pk_verify reads "<file>.sig")
+function cat_signed(file) {
+	if (!stat(file + '.sig')) return false;
+	for (let prog in [ 'mbedtls_pk_verify', 'pk_verify' ])
+		if (capture('command -v ' + prog).rc == 0) {
+			for (let key in cat_keys())
+				if (capture(join(' ', map([ prog, key, file ], shq))).rc == 0)
+					return true;
+			return false;
+		}
+	return false;
+}
+
+function fetch_catalog(url, n) {
+	mkdir(ST);
+	let f = ST + '/cat-' + n + '.json';
+	unlink(f); unlink(f + '.sig');
+	let r = capture(join(' ', map([ ...CURL, '--max-time', '20', '-o', f, url ], shq)));
 	if (r.rc != 0) {
+		unlink(f);
 		let m = match(r.out, /curl: \([0-9]+\)[^\n]*/);
 		return { error: m ? m[0] : 'curl exit ' + r.rc };
 	}
-	let d = json(r.out);
-	if (type(d) != 'object' || type(d.apps) != 'array') return { error: 'not a ShareOS app catalog' };
+	let d = jparse(readfile(f) ?? '');
+	if (type(d) != 'object' || type(d.apps) != 'array') { unlink(f); return { error: 'not a ShareOS app catalog' }; }
+	// the signature checks the file as downloaded, before anything of it is used
+	if (capture(join(' ', map([ ...CURL, '--max-time', '20', '-o', f + '.sig', url + '.sig' ], shq))).rc != 0)
+		unlink(f + '.sig');
+	let signed = cat_signed(f);
+	unlink(f); unlink(f + '.sig');
+	// enforced once the firmware carries the key of the app repository
+	if (!signed && url == OFFICIAL && index(readfile(CAT_KEYS[0]) ?? '', 'BEGIN PUBLIC KEY') >= 0)
+		return { error: 'catalog signature missing or invalid – not used' };
+	d.signed = signed;
 	return d;
 }
 
@@ -403,32 +593,64 @@ function merge(catalogs, channel) {
 	for (let cat in catalogs) {
 		for (let a in cat.apps) {
 			if (type(a) != 'object' || !match(a.id ?? '', ID_RE) || type(a.versions) != 'array') continue;
-			let vs = filter(a.versions, (v) => type(v) == 'object' && vparse(v.version) && match(v.url ?? '', URL_RE)
+			let vs = filter(map(a.versions, (v) => for_box(a.type, v)), (v) => v && vparse(v.version) && match(v.url ?? '', URL_RE)
 				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease));
 			vs = sort(vs, (x, y) => -vcmp(x.version, y.version));
 			if (!length(vs)) continue;
 			let i = inst[a.id];
 			push(apps, { id: a.id, name: a.name ?? a.id, publisher: a.publisher ?? '', description: a.description ?? '',
 				category: a.category ?? '', icon_url: a.icon_url ?? null, homepage: a.homepage ?? '',
-				type: a.type ?? 'webapp', source: cat.url, versions: vs, latest: vs[0].version, requires: vs[0].requires ?? [],
+				type: a.type ?? 'webapp', module: a.type == 'system' && a.module == a.id ? a.id : null, source: cat.url, signed: cat.signed === true, versions: vs, latest: vs[0].version, requires: vs[0].requires ?? [],
 				installed: i?.version ?? null,
 				update_available: !!i && vcmp(vs[0].version, i.version) > 0,
 				compatible: !too_old(vs[0].min_shareos) });
 		}
 	}
+	// a web app that needs a system app this box cannot get (not built for its
+	// processor, e.g. autobrr on the DNS-1200-05) is not offered
+	let have = {};
+	for (let a in apps) have[a.id] = true;
+	for (let id in keys(inst)) have[id] = true;
+	apps = filter(apps, (a) => a.installed || a.type == 'system' || type(a.requires) != 'array' || length(filter(a.requires, (r) => !have[r])) == 0);
 	return sort(apps, (x, y) => lc(x.name) < lc(y.name) ? -1 : 1);
+}
+
+// Apps installed from a source while its catalog was not signed (or could not
+// be checked – 0.3.0-beta.16 to beta.18 had no catalog.pub in the firmware)
+// carry verified=0. Once the signed catalog of that same source lists the
+// installed version, it counts as checked: the package came from that source
+// with its SHA-256, and the source now signs that version. The SHA-256 kept at
+// the installation must be the one the signed catalog names; apps installed
+// before it was kept (0.3.0-beta.16 to beta.18) are matched by version alone.
+function trust_installed(cats) {
+	let inst = installed(), c = null;
+	for (let cat in cats) {
+		if (cat.signed !== true) continue;
+		for (let i in inst) {
+			if (i.verified || i.source != cat.url) continue;
+			let a = filter(cat.apps ?? [], (x) => type(x) == 'object' && x.id == i.id)[0];
+			let v = for_box(a?.type, filter(a?.versions ?? [], (x) => type(x) == 'object' && x.version == i.version)[0]);
+			c ??= conf().c;
+			let sum = c.get('apps', sect(i.id), 'sha256');
+			if (!v || (sum && sum != v.sha256)) continue;
+			c.set('apps', sect(i.id), 'verified', '1');
+		}
+	}
+	if (c) c.commit('apps');
 }
 
 function cmd_catalog() {
 	let K = conf(), channel = K.channel, sources = K.sources;
 	let cats = [], errors = [];
+	let n = 0;
 	for (let u in sources) {
-		let d = fetch_catalog(u);
+		let d = fetch_catalog(u, n++);
 		if (d.error) push(errors, { source: u, error: d.error });
 		else push(cats, { ...d, url: u });
 	}
 	mkdir(ST);
 	writefile(ST + '/catalogs.json', sprintf('%J', cats));
+	trust_installed(cats);
 	let res = { time: time(), channel, sources, errors, apps: merge(cats, channel) };
 	writefile(ST + '/catalog-errors.json', sprintf('%J', errors));
 	writefile(ST + '/catalog-time', '' + res.time);
@@ -437,8 +659,8 @@ function cmd_catalog() {
 
 function cmd_cached() {
 	let K = conf(), channel = K.channel, sources = K.sources;
-	let cats = json(readfile(ST + '/catalogs.json') ?? '[]') ?? [];
-	let errors = json(readfile(ST + '/catalog-errors.json') ?? '[]') ?? [];
+	let cats = jparse(readfile(ST + '/catalogs.json') ?? '[]') ?? [];
+	let errors = jparse(readfile(ST + '/catalog-errors.json') ?? '[]') ?? [];
 	return out({ time: +(readfile(ST + '/catalog-time') ?? 0), channel, sources, errors, apps: merge(cats, channel) });
 }
 
@@ -540,7 +762,7 @@ function service_run(svc, verb, bg, delay) {
 }
 
 function sysapp_json(id) {
-	let a = json(readfile(SYS + '/' + id + '/app.json') ?? 'null');
+	let a = jparse(readfile(SYS + '/' + id + '/app.json') ?? 'null');
 	return type(a) == 'object' && a.id == id ? a : null;
 }
 
@@ -581,9 +803,42 @@ function cmd_services(what) {
 	die('usage: shareos-apps services list|boot|stop');
 }
 
+/* ---------- modules: system apps that switch on an area of the firmware ---------- */
+
+const MODULES_SRC = ROOT + '/usr/share/shareos/modules';
+
+// a module the firmware knows: its controller has a line "shareos-module"
+function module_known(id) {
+	return !!match(id ?? '', CTL_RE) && !!match(readfile(controller(id), 4096) ?? '', /shareos-module/);
+}
+
+function check_module(a) {
+	if (a.module == null) return null;
+	if (a.module != a.id) return 'system app: "module" must equal the id';
+	if (!module_known(a.module)) return 'system app: this ShareOS has no module "' + a.module + '"';
+	return null;
+}
+
+// installed modules (ids)
+function modules() {
+	let l = [];
+	for (let id in sort(lsdir(SYS) ?? [])) {
+		if (!match(id, ID_RE)) continue;
+		let a = sysapp_json(id);
+		if (a?.module == id && module_known(id)) push(l, id);
+	}
+	return l;
+}
+
+function module_hook(id, verb) {
+	if (!module_known(id)) return;
+	capture(shq(controller(id)) + ' ' + verb + ' </dev/null >/dev/null 2>&1');
+}
+
 function check_system(a, dir) {
-	let cmds = a.commands;
-	if (type(cmds) != 'array' || !length(cmds) || length(cmds) > MAX_CMDS) return 'system app: "commands" lists 1 … ' + MAX_CMDS + ' programs';
+	let cmds = a.commands, me = check_module(a);
+	if (me) return me;
+	if (type(cmds) != 'array' || (!length(cmds) && a.module == null) || length(cmds) > MAX_CMDS) return 'system app: "commands" lists 1 … ' + MAX_CMDS + ' programs';
 	for (let c in cmds) {
 		if (type(c) != 'string' || !match(c, CMD_RE)) return 'system app: invalid command ' + c;
 		if (stat(dir + '/bin/' + c)?.type != 'file') return 'system app: program bin/' + c + ' missing in the package';
@@ -637,7 +892,7 @@ function check_requires(a) {
 }
 
 function check_app(dir) {
-	let a = json(readfile(dir + '/app.json') ?? 'null');
+	let a = jparse(readfile(dir + '/app.json') ?? 'null');
 	if (type(a) != 'object') return { error: 'app.json is not valid JSON' };
 	if (!match(a.id ?? '', ID_RE)) return { error: 'invalid app id (a-z, 0-9 and -)' };
 	let re = check_requires(a);
@@ -661,14 +916,19 @@ function check_app(dir) {
 	return a;
 }
 
-function install_file(file, verified, source) {
+// sha: the SHA-256 the package was checked against (catalog installs), kept
+// for the later re-check against a signed catalog (trust_installed)
+function install_file(file, verified, source, sha) {
 	let err = check_tar(file);
 	if (err) return { error: err };
 	mkdir(APPS);
-	// unpacked on the apps drive when there is one (a large system app never touches the flash)
-	let ds = disk_sys();
+	// unpacked on the apps drive when there is one (a large system app never
+	// touches the flash); without one on a box with only the settings in the
+	// flash: in RAM
+	let ds = disk_sys(), small = small_flash();
 	sys_area_perms(ds);
-	let tmp = (ds ?? APPS) + '/.new-' + time();
+	if (!ds && small) mkdir(ST);
+	let tmp = (ds ?? (small ? ST : APPS)) + '/.new-' + time();
 	capture('rm -rf ' + shq(tmp));
 	mkdir(tmp);
 	let r = capture(sprintf('gunzip -c %s | tar -xf - -C %s', shq(file), shq(tmp)));
@@ -677,7 +937,11 @@ function install_file(file, verified, source) {
 	if (a.error) { capture('rm -rf ' + shq(tmp)); return a; }
 	capture(sprintf('chown -R 0:0 %s; chmod -R u=rwX,go=rX %s', shq(tmp), shq(tmp)));
 	let sys = (a.type ?? 'webapp') == 'system';
+	let ae = sys ? sys_arch_error(tmp, a) : null;
+	if (!ae && small && (!ds || !(sys || webapps_mount()))) ae = 'apps need an apps drive on this box – its flash only holds the settings (Storage)';
+	if (ae) { capture('rm -rf ' + shq(tmp)); return { error: ae }; }
 	let base = sys ? SYS : APPS, dst = base + '/' + a.id;
+	if (!sys) set_rev(tmp);   // new file times and a new address, see app_rev()
 	let on_disk = null;
 	if (sys) {
 		opt_dirs();
@@ -690,8 +954,9 @@ function install_file(file, verified, source) {
 			if (r2.rc != 0) { capture('rm -rf ' + shq(tmp) + ' ' + shq(t2)); return { error: 'installing failed: ' + trim(r2.out) }; }
 			tmp = t2;
 		}
-	} else if (ds) {
-		// web apps live on the flash
+	} else if (ds || small) {
+		// web apps live in /www-apps: on the flash, on the DNS-1200-05 the apps
+		// drive mounted there
 		let t2 = APPS + '/.new-' + time();
 		let r2 = capture(sprintf('rm -rf %s; mv %s %s', shq(t2), shq(tmp), shq(t2)));
 		if (r2.rc != 0) { capture('rm -rf ' + shq(tmp) + ' ' + shq(t2)); return { error: 'installing failed: ' + trim(r2.out) }; }
@@ -722,6 +987,8 @@ function install_file(file, verified, source) {
 	c.set('apps', s, 'version', a.version);
 	c.set('apps', s, 'verified', verified ? '1' : '0');
 	c.set('apps', s, 'source', source ?? 'upload');
+	if (match(sha ?? '', /^[0-9a-f]{64}$/)) c.set('apps', s, 'sha256', sha);
+	else if (c.get('apps', s, 'sha256') != null) c.delete('apps', s, 'sha256');
 	c.set('apps', s, 'installed', '' + time());
 	if (first && !sys) c.set('apps', s, 'users', [ '*' ]);
 	setup_jobs(a, c);
@@ -730,7 +997,8 @@ function install_file(file, verified, source) {
 	// a service: start it right away when it asks for that (in the background)
 	let svc = sys ? service_of(a) : null;
 	if (svc?.on_install) service_run(svc, svc.on_install, true, 0);
-	return { ok: true, id: a.id, version: a.version, verified, requires: a.requires ?? [] };
+	if (sys && a.module) module_hook(a.id, 'module-installed');
+	return { ok: true, id: a.id, version: a.version, verified, requires: a.requires ?? [], module: sys && a.module ? true : false };
 }
 
 // install_catalog and ensure_requires call each other (no hoisting in ucode)
@@ -739,7 +1007,7 @@ let ensure_requires;
 // from the catalog: download, verify, install – apps it needs first
 function install_catalog(id, version, depth) {
 	if (!match(id ?? '', ID_RE)) return { error: 'invalid app id' };
-	let cats = json(readfile(ST + '/catalogs.json') ?? '[]') ?? [];
+	let cats = jparse(readfile(ST + '/catalogs.json') ?? '[]') ?? [];
 	let channel = conf().channel;
 	let app = filter(merge(cats, 'beta'), (a) => a.id == id)[0];
 	if (!app) return { error: depth ? id + ' is not in the store' : 'unknown app – refresh the store first' };
@@ -756,7 +1024,8 @@ function install_catalog(id, version, depth) {
 	let sum = split(trim(capture('sha256sum ' + shq(f)).out), ' ')[0];
 	if (sum != v.sha256) { unlink(f); return { error: 'checksum mismatch – package not installed' }; }
 	job({ state: 'installing', id, version: v.version });
-	let res = install_file(f, true, app.source);
+	// an app from a source without a valid signature is not checked either
+	let res = install_file(f, app.signed, app.source, v.sha256);
 	unlink(f);
 	if (res.error) return res;
 	if (res.id != id) return { error: 'package contains another app (' + res.id + ')' };
@@ -814,7 +1083,7 @@ const NOTIFY_LEVELS = { info: 1, warn: 1, error: 1 };
 const NOTIFY_SPOOL_MAX = 10;
 function notify_app(id) {
 	let d = match(id ?? '', ID_RE) ? app_dir(id) : null;
-	let a = d ? json(readfile(d + '/app.json') ?? 'null') : null;
+	let a = d ? jparse(readfile(d + '/app.json') ?? 'null') : null;
 	return type(a) == 'object' && index(a.permissions ?? [], 'notify') >= 0 ? a : null;
 }
 function notify_text_ok(s, max, nl) {
@@ -843,7 +1112,7 @@ function app_notify(id, op, level, key, title, text) {
 	writefile(rf, join('\n', sent) + '\n');
 	let t = (a.name ?? id) + ': ' + title;
 	let r = capture(sprintf('/usr/sbin/shareos-notify send %s apps %s %s %s %s %s', level, shq(full), shq(t), shq(t), shq(text), shq(text)));
-	let j = json(trim(r.out) || 'null');
+	let j = jparse(trim(r.out) || 'null');
 	return type(j) == 'object' && j.ok ? { ok: true, sent: j.sent } : { error: 'sending failed' };
 }
 
@@ -903,12 +1172,18 @@ function cmd_remove(id, force) {
 // run a job: as the app's user, in its data folder, with a time limit; one at a time
 function cmd_run_job(id, j) {
 	if (!match(id ?? '', ID_RE) || !match(j ?? '', JOB_RE)) die('invalid app or job');
-	let a = json(readfile(APPS + '/' + id + '/app.json') ?? 'null');
+	let a = jparse(readfile(APPS + '/' + id + '/app.json') ?? 'null');
 	let def = type(a) == 'object' ? filter(a.jobs ?? [], (x) => x.id == j)[0] : null;
 	if (!def || index(a.permissions ?? [], 'cron') < 0) die('unknown job');
 	mkdir(ST); mkdir(ST + '/jobs');
 	let base = ST + '/jobs/' + id + '.' + j, lock = base + '.lock';
-	if (!mkdir(lock)) die('job is already running');
+	if (!mkdir(lock)) {
+		// a lock without a living process was left by a killed run
+		if (job_running(id, j)) die('job is already running');
+		system('rmdir ' + shq(lock));
+		if (!mkdir(lock)) die('job is already running');
+	}
+	writefile(base + '.pid', self_pid() + '\n');
 	let u = app_user(id), d = data_dir(id), t0 = time();
 	let uid = trim(capture('id -u ' + u).out);
 	if (!match(uid, /^[0-9]+$/) || +uid < 100) { system('rmdir ' + shq(lock)); die('the app user is missing – reinstall the app'); }
@@ -942,6 +1217,7 @@ exit $rc`, shq(d), id, shq(APPS + '/' + id), shq(d), shq(d), spool ? ' SHAREOS_N
 	let st = { time: t0, duration: time() - t0, rc: r.rc, timeout: stat(base + '.timeout') != null };
 	unlink(base + '.timeout');
 	writefile(base + '.json', sprintf('%J', st));
+	unlink(base + '.pid');
 	system('rmdir ' + shq(lock));
 	if (spool) notify_spool(id, spool, uid);
 	system(sprintf('logger -t shareos-apps "job %s/%s finished (exit %d, %d s)"', id, j, r.rc, st.duration));
@@ -957,6 +1233,31 @@ exit $rc`, shq(d), id, shq(APPS + '/' + id), shq(d), shq(d), spool ? ' SHAREOS_N
 	return out(st);
 }
 
+// boxes that used an area before it became a module get the module once,
+// from the copy in the firmware (no internet needed); removed later, it stays
+// removed (mark /etc/shareos/module-migrated.<id>)
+function cmd_modules_migrate() {
+	let done = [];
+	for (let id in sort(lsdir(MODULES_SRC) ?? [])) {
+		if (!match(id, ID_RE) || !module_known(id)) continue;
+		let mark = ROOT + '/etc/shareos/module-migrated.' + id;
+		if (stat(mark) || sysapp_json(id)) continue;
+		let used = capture(shq(controller(id)) + ' module-configured </dev/null').rc == 0;
+		if (used) {
+			let f = ROOT + '/tmp/shareos-module-' + id + '.sapp';
+			let r = capture(sprintf('tar -cf - -C %s app.json %s | gzip -c > %s', shq(MODULES_SRC + '/' + id),
+				stat(MODULES_SRC + '/' + id + '/icon.svg') ? 'icon.svg' : '', shq(f)));
+			let res = r.rc == 0 ? install_file(f, true, 'firmware') : { error: trim(r.out) };
+			unlink(f);
+			if (res.error) { warn('module ' + id + ': ' + res.error + '\n'); continue; }
+			push(done, id);
+		}
+		mkdir(ROOT + '/etc/shareos');
+		writefile(mark, '' + time() + '\n');
+	}
+	return out({ installed: done });
+}
+
 function cmd_job_log(id, j) {
 	if (!match(id ?? '', ID_RE) || !match(j ?? '', JOB_RE)) die('invalid app or job');
 	return out({ log: readfile(ST + '/jobs/' + id + '.' + j + '.log') ?? '', last: job_state(id, j) });
@@ -966,7 +1267,14 @@ switch (ARGV[0]) {
 case 'catalog': cmd_catalog(); break;
 case 'cached': cmd_cached(); break;
 case 'list': out({ apps: installed() }); break;
+case 'webapps-mount': out(webapps_mount() ? { ok: true } : { error: 'no apps drive' }); break;
 case 'fix-perms': {
+	webapps_mount();
+	// web apps installed by an older version: file times and address, see app_rev()
+	for (let id in lsdir(APPS) ?? []) {
+		let d = APPS + '/' + id;
+		if (match(id, ID_RE) && lstat(d)?.type == 'directory' && stat(d + '/app.json') && !app_rev(d)) set_rev(d);
+	}
 	if (!stat(ROOT + '/opt/shareos')) { out({ ok: true }); break; }
 	opt_dirs();
 	// large system apps still on the flash (older versions): to the apps drive
@@ -984,14 +1292,18 @@ case 'fix-perms': {
 	break;
 }
 case 'services': cmd_services(ARGV[1]); break;
+case 'modules':
+	if (ARGV[1] == 'migrate') cmd_modules_migrate();
+	else out({ modules: modules() });
+	break;
 case 'install': cmd_install(ARGV[1], ARGV[2]); break;
 case 'install-file': cmd_install_file(ARGV[1]); break;
 case 'remove': cmd_remove(ARGV[1], ARGV[2]); break;
-case 'status': out(json(readfile(ST + '/job.json') ?? 'null') ?? { state: 'idle' }); break;
+case 'status': out(job_status()); break;
 case 'run-job': cmd_run_job(ARGV[1], ARGV[2]); break;
 case 'job-log': cmd_job_log(ARGV[1], ARGV[2]); break;
 case 'notify': cmd_notify(ARGV[1], ARGV[2], ARGV[3], ARGV[4], ARGV[5], ARGV[6]); break;
 default:
-	warn('usage: shareos-apps catalog | cached | list | install <id> [version] | install-file <file> | remove <id> | status | run-job <id> <job> | job-log <id> <job> | notify <id> send|clear … | services list|boot|stop\n');
+	warn('usage: shareos-apps catalog | cached | list | install <id> [version] | install-file <file> | remove <id> | status | run-job <id> <job> | job-log <id> <job> | notify <id> send|clear … | services list|boot|stop | modules [migrate] | fix-perms | webapps-mount\n');
 	exit(2);
 }

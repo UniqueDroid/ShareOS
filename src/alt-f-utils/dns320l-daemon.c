@@ -55,6 +55,7 @@
 
 #include "dns320l.h"
 #include "dns320l-daemon.h"
+#include "mcu-alarm.h"
 
 int ls = -1; // socket descriptor
 int fd = -1; // serial descriptor 
@@ -364,7 +365,13 @@ int gettemperature_cmd(char *mcmd, char *retMessage, int retSize) {
 		return 1;
     }
 		
-	temp = ThermalTable[(int)buf[5]];
+	/* the MCU answers with an index into the table; a byte beyond its end
+	 * (line noise, a broken answer) is no temperature */
+	if ((unsigned char) buf[5] >= sizeof(ThermalTable)) {
+		strncpy(retMessage, "ERR", retSize);
+		return 1;
+	}
+	temp = ThermalTable[(unsigned char) buf[5]];
 	snprintf(retMessage, retSize, "%d", temp*1000);
 	write_str_to_file(sys_temp_input, retMessage);
 	return 0;
@@ -494,7 +501,8 @@ int readrtc_cmd(char *mcmd, char *retMessage, int retSize) {
 	strTime.tm_min = buf[6];
 	strTime.tm_sec = buf[5];
 	strTime.tm_isdst = -1;   
-	rtcTime = mktime(&strTime);
+	/* the RTC keeps UTC (see systohc/hctosys): shown as local time */
+	rtcTime = timegm(&strTime);
 	strcpy(timeStr, ctime(&rtcTime));
 	timeStr[strlen(timeStr)-1] = '\0';
 	snprintf(retMessage, retSize, "%s", timeStr);
@@ -550,38 +558,24 @@ int writealarm( int month, int day, int hour, int min) {
 
 /* MCU alarm date/time is in UTC */
 /* returns 0 on sucess, 1 on error, 2 on elapsed alarm, 3 on disabled alarm */
+/* reading changes nothing in the MCU: writeAlarm_cmd switches the alarm on and off */
 int readAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
-	int ret, year, month=-1, day=-1, hour=-1, min=-1;
+	int ret, month=-1, day=-1, hour=-1, min=-1;
 	char *elapsed = " ";
 
 	if (readalarm( &month, &day,  &hour, &min))
 		goto err;
 	
 	if (day == 0 && month == 0 && hour == 0 && min == 0) {
-		simple_cmd(WAlarmDisableCmd, retMessage, retSize);
 		snprintf(retMessage, retSize, "Wakeup alarm disabled");
 		return 3;
 	}
 	
-	simple_cmd(WAlarmEnableCmd, retMessage, retSize);
-	
-	struct tm tm, *otm;
-	time_t utime, ltime;
+	struct tm *otm;
+	time_t utime, ltime = time(NULL);
 
-	/* get current year */
-	ltime = time(NULL);
-	otm = localtime(&ltime);
-	year = otm->tm_year;
-
-	tm.tm_sec = 0;
-	tm.tm_min = min;
-	tm.tm_hour = hour;
-	tm.tm_mday = day;
-	tm.tm_mon = month - 1;
-	tm.tm_year = year;
-	tm.tm_isdst = -1;
-
-	utime = timegm(&tm);
+	/* the MCU keeps no year: this one, or the next for an alarm after New Year */
+	utime = alarm_when(ltime, month, day, hour, min, 1);
 	if (utime == -1)
 		goto err;
 	
@@ -607,7 +601,7 @@ err:
 /* MCU alarm date/time is in UTC, user specified date/time is in localtime */
 /* retMessage contains command option string on entry */
 int writeAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
-	int i, disable_alarm = 0, ndays = 0, nmonth = 0, year, month=-1, day=-1, hour=-1, min=-1;
+	int i, disable_alarm = 0, ndays = 0, nmonth = 0, month=-1, day=-1, hour=-1, min=-1;
 	char *ptr, *eptr;
 	time_t utime;
 	struct tm *otm, itm = {0, 0, 0, 0, -1, 0, 0, 0, 0}; // default values to disable alarm 
@@ -615,7 +609,6 @@ int writeAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
 	/* get localtime */
 	utime = time(NULL);
 	otm = localtime(&utime);
-	year = otm->tm_year;
 
 	ptr = retMessage;
 	if (strncasecmp(ptr, "now", 3) == 0) {
@@ -657,15 +650,7 @@ int writeAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
 		otm = &itm;
 	} else {
 		/* user input local date/time, convert to UTC */
-		itm.tm_sec = 0;
-		itm.tm_min = min;
-		itm.tm_hour = hour;
-		itm.tm_mday = day;
-		itm.tm_mon = month - 1;
-		itm.tm_year = year;
-		itm.tm_isdst = -1;
-		
-		utime = mktime(&itm); // localtime tm to UTC time_t
+		utime = alarm_when(utime, month, day, hour, min, 0);
 		if ( utime == -1)
 			goto err;
 
@@ -676,6 +661,12 @@ int writeAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
 
 	if (writealarm( otm->tm_mon, otm->tm_mday, otm->tm_hour, otm->tm_min))
 		goto err;
+
+	/* the time alone does not wake the box: the alarm is switched on or off here */
+	if (SendCommand(fd, disable_alarm ? WAlarmDisableCmd : WAlarmEnableCmd, NULL) != SUCCESS) {
+		snprintf(retMessage, retSize, "ERR WriteAlarm: the MCU did not take the alarm switch");
+		return 1;
+	}
 	
 	return readAlarm_cmd(NULL, retMessage, retSize);
 	
@@ -712,13 +703,13 @@ int quit_cmd(char *mcmd, char *retMessage, int retSize) {
 int help_cmd(char *mcmd, char *retMessage, int retSize) {
 	int i;
 	
-	strncpy(retMessage, "Available Commands:\n\n", retSize);
-	for (i = 0; i < sizeof(cmds)/sizeof(cmd_t); i++) {
-		strncat(retMessage, cmds[i].ucmd, retSize);
-		strncat(retMessage, ", ", retSize);
-	}
-	retMessage[strlen(retMessage)-2] = 0;
-	strncat(retMessage, ".", retSize);
+	/* strncat's size is the room that is left, not the size of the buffer:
+	   count what is used and stop before the buffer is full */
+	int n = snprintf(retMessage, retSize, "Available Commands:\n\n");
+	for (i = 0; i < sizeof(cmds)/sizeof(cmd_t) && n >= 0 && n < retSize; i++)
+		n += snprintf(retMessage + n, retSize - n, "%s%s", i ? ", " : "", cmds[i].ucmd);
+	if (n >= 0 && n < retSize)
+		snprintf(retMessage + n, retSize - n, ".");
 	return 1;
 }
 
@@ -1173,7 +1164,10 @@ int main(int argc, char *argv[]) {
 	unsigned short sleepCount = 0;
 
 	struct sockaddr_un server;
-	int pollTimeMs = 10; // Sleep 10ms
+	/* The loop wakes up this often when no client asks for anything; a
+	 * client's command ends the wait at once. 100 ms: the LED is looked at
+	 * every 500 ms and the temperature every 15 s (both multiples of it). */
+	int pollTimeMs = 100;
 
 	char *xopt = NULL;
 	char xcmd[64];

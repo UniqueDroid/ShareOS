@@ -247,6 +247,9 @@ CONFIG_QFMT_V2=y
 CONFIG_QUOTACTL=y
 # VPN client (system app "openvpn", NetTunnel)
 CONFIG_TUN=y
+# WireGuard (system app "wireguard" brings the tool wg): a module, loaded
+# by shareos-wireguard when a tunnel starts
+CONFIG_WIREGUARD=m
 
 # --- Hardening (audit 2026-11; small, ARM32-compatible) -------------------------
 # Check the uImage size after the first build (limit 3 MB, see top of file).

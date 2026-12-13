@@ -1,11 +1,11 @@
 /*
  * ShareOS web interface – translations.
  *
- * The interface is written in German (the source language). For any other
+ * The interface is written in English (the source language). For any other
  * language, i18n/<code>.json is loaded and every text node plus the
  * attributes placeholder/aria-label/title/alt are translated after rendering:
  *
- *   exact     "German text": "translation"
+ *   exact     "English text": "translation"
  *   patterns  [ "regular expression on the whole text", "replacement with $1" ]
  *             for texts that contain values (sizes, names, versions)
  *   words     [ "regular expression", "replacement", "flags" ] applied to what
@@ -19,7 +19,7 @@
 let I18N = null;
 
 async function i18nLoad(code) {
-	if (!code || code === 'de') return false;
+	if (!code || code === 'en') return false;
 	try {
 		const r = await fetch('i18n/' + code + '.json', { cache: 'no-cache' });
 		if (!r.ok) return false;
@@ -49,14 +49,29 @@ function i18nWords(t) {
 	return r;
 }
 
+// A value inside a composed text ("Download: <message of the box>"): translated
+// when it is a text of its own – several words, known as a whole or as a
+// pattern. Names and numbers stay as they are.
+function i18nValue(v, depth = 0) {
+	if (!/\S\s+\S/.test(v)) return v;
+	if (I18N.exact[v] != null) return I18N.exact[v];
+	if (depth < 2) for (const [re, rep] of I18N.patterns) {
+		const m = re.exec(v);
+		if (m) return rep.replace(/\$(\d)/g, (x, n) => i18nValue(m[+n] ?? '', depth + 1));
+	}
+	return v;
+}
+
 function i18nText(s) {
 	if (!I18N) return s;
 	const t = s.trim();
 	if (!t) return s;
 	const at = s.indexOf(t), pre = s.slice(0, at), post = s.slice(at + t.length);
 	if (I18N.exact[t] != null) return pre + I18N.exact[t] + post;
-	for (const [re, rep] of I18N.patterns)
-		if (re.test(t)) return pre + i18nWords(t.replace(re, rep)) + post;
+	for (const [re, rep] of I18N.patterns) {
+		const m = re.exec(t);
+		if (m) return pre + i18nWords(rep.replace(/\$(\d)/g, (x, n) => i18nValue(m[+n] ?? ''))) + post;
+	}
 	const r = i18nWords(t);
 	return r === t ? s : pre + r + post;
 }
@@ -101,7 +116,9 @@ function i18nStart(target) {
 	new MutationObserver((muts) => {
 		for (const m of muts) {
 			if (m.type === 'characterData') i18nApply(m.target);
+			// a title or label set later (e.g. el.title = '…'): translate it too
+			else if (m.type === 'attributes') i18nAttrs(m.target);
 			else m.addedNodes.forEach(i18nApply);
 		}
-	}).observe(target, { childList: true, subtree: true, characterData: true });
+	}).observe(target, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
 }

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# needs Go 1.27 (buildroot 2026.08.1 has 1.27.2)
+# needs Go 1.27 (buildroot 2026.08.2 has 1.27.3)
 SHAREOS_AUTOBRR_VERSION = v1.89.0
 SHAREOS_AUTOBRR_SITE = https://github.com/autobrr/autobrr.git
 SHAREOS_AUTOBRR_SITE_METHOD = git
@@ -14,6 +14,7 @@ SHAREOS_AUTOBRR_GOMOD = github.com/autobrr/autobrr
 # modules through the Go module proxy (see shareos-tailscale); SQLite is pure
 # Go (modernc), so no cgo
 SHAREOS_AUTOBRR_GO_ENV = GOPROXY=https://proxy.golang.org,direct CGO_ENABLED=0
+SHAREOS_AUTOBRR_GO_ENV += $(SHAREOS_GO_ARCH_ENV)
 SHAREOS_AUTOBRR_BUILD_TARGETS = cmd/autobrr
 SHAREOS_AUTOBRR_LDFLAGS = -s -w -X main.version=$(patsubst v%,%,$(SHAREOS_AUTOBRR_VERSION))
 

@@ -4,10 +4,16 @@
 //
 //   shareos-update check [stable|beta]   list releases for this box (JSON)
 //   shareos-update download <tag>        download + verify into /tmp (JSON state)
-//   shareos-update apply <tag>           install a verified download, then reboot
+//   shareos-update apply <tag> [unsigned]  install a verified download, then reboot
+//                                          ("unsigned": an uploaded file without signature)
 //   shareos-update status                current state (JSON)
 //   shareos-update cancel                forget a download
-//   shareos-update local <file> [sha256] verify an uploaded .sysupgrade.tar (no internet
+//   shareos-update busy                  exit 0 while firmware is being written
+//                                        (this updater or shareos-flash-bin):
+//                                        switching off or restarting then
+//                                        would leave a half-written kernel
+//   shareos-update local <file> [sha256] [signature file]
+//                                        verify an uploaded .sysupgrade.tar (no internet
 //                                        needed); then "apply local" installs it
 //
 // Everything prints one JSON object on stdout; the rpcd plugin
@@ -20,7 +26,23 @@
 // UBI volume 'rootfs' on the next boot (it is in use while running).
 // Settings and packages in /overlay stay.
 //
+// The DNS-1200-05 (two banks, like D-Link's firmware): its bundle carries
+// kernel.jffs2 (the kernel's JFFS2 with uImage and uRamdisk), rootfs.squashfs,
+// shareos-release and SHA256SUMS. apply writes the bank that is not running –
+// each partition erased completely, written and read back – and lets it start
+// once (shareos-bank trial); the new system confirms itself once it is up,
+// otherwise the next start goes back to the running bank. The settings (cfg2)
+// are shared by both banks. Whatever was in the other bank (D-Link's firmware
+// after the first installation) is gone afterwards.
+//
 // Safety checks:
+//   - signature of the bundle (<bundle>.sig of the release) against the public
+//     keys of the project in /etc/shareos (release.pub, release-reserve.pub;
+//     one of them must fit). The key that signs is
+//     not in the repository and not on the box; without a valid signature
+//     nothing from the internet is installed. A file uploaded by hand may be
+//     unsigned (own builds) – that has to be confirmed.
+//     No key file on the box: this check is off (firmware before signing).
 //   - SHA-256 of the bundle against the .sha256 published with the release
 //   - SHA256SUMS inside the bundle, fwname of the bundle = this box
 //   - U-Boot headers (magic, "ShareOS-" name), 3 MB limit of the stock U-Boot
@@ -32,10 +54,23 @@
 import { readfile, writefile, mkdir, stat, unlink, rename, popen, glob } from 'fs';
 import { cursor } from 'uci';
 
+// JSON text -> value; null when the text is not JSON (never an exception:
+// a damaged file or a tool that printed an error must not end the call)
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+
 // SHAREOS_ROOT lets the test suite run this against a fake root on a build host
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const STATE_DIR = ROOT + '/tmp/shareos-update';
 const STATE = STATE_DIR + '/state.json';
+// public key of the releases (PEM, ECDSA P-256); the signature is made with
+// "openssl dgst -sha256 -sign" and checked with pk_verify of mbedtls
+// Two keys: the one releases are signed with and a reserve whose private part
+// is kept offline only – if the first is lost or exposed, releases signed
+// with the reserve are still accepted. A signature must fit one of them.
+const PUBKEYS = [ ROOT + '/etc/shareos/release.pub', ROOT + '/etc/shareos/release-reserve.pub' ];
+// how the running system was installed (version, signature checked or not):
+// written when an update is installed, kept over the update with the settings
+const INSTALLED = ROOT + '/etc/shareos/installed.json';
 const UBOOT_MAX = 3145728;          // bytes U-Boot copies from uImage/ramdisk
 const CA = '/etc/ssl/certs/ca-certificates.crt';
 const CURL = [ 'curl', '-fsSL', '--retry', '2', '--connect-timeout', '10',
@@ -50,6 +85,10 @@ const BOARDS = {                    // fwname -> string in the device-tree model
 };
 const ROOTFS_MAX = 48 * 1048576;    // fallback when the UBI volume size is unknown
 const PARTS = [ 'uImage', 'urootfs', 'rootfs.squashfs' ];
+// DNS-1200-05: a box with D-Link's two banks (imagecfg in /proc/mtd)
+const BANK_PARTS = [ 'kernel.jffs2', 'rootfs.squashfs' ];
+const BANK = getenv('SHAREOS_BANK') ?? '/usr/sbin/shareos-bank';
+const WRITES = ROOT + '/sys/module/octeon_ndf/parameters/writes';
 
 function shq(s) {
 	return "'" + replace(s, "'", "'\\''") + "'";
@@ -83,6 +122,18 @@ function board_env() {
 	return b;
 }
 
+// a box with two banks (DNS-1200-05): D-Link's imagecfg is in /proc/mtd
+function banked() {
+	return match(readfile(ROOT + '/proc/mtd') ?? '', /"imagecfg"/) != null;
+}
+
+// the text that names the board: the device-tree model, on the OCTEON box
+// (no device tree from its boot loader) the name board.sh found
+function board_text() {
+	let model = trim(replace(readfile(ROOT + '/proc/device-tree/model') ?? '', '\0', ''));
+	return model != '' ? model : (board_env().NAME ?? '');
+}
+
 // firmware name of this box (release files ShareOS-<version>-<fwname>.…)
 function box_fwname() {
 	return board_env().FWNAME || release_info().SHAREOS_FWNAME;
@@ -103,18 +154,65 @@ function config() {
 	};
 }
 
+// states in which an updater process is at work; its PID is kept in the
+// state, so a run that was killed does not look as if it were still going on
+const BUSY = { downloading: 1, verifying: 1, flashing: 1 };
+function self_pid() { return +(split(readfile('/proc/self/stat') ?? '', ' ')[0]) || null; }
+function updater_alive(p) { return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'shareos-update') >= 0; }
+
 function load_state() {
-	let d = readfile(STATE);
-	let s = d ? json(d) : null;
-	return type(s) == 'object' ? s : { state: 'idle' };
+	let s = null;
+	try { s = json(readfile(STATE) ?? 'null'); } catch (e) { }
+	if (type(s) != 'object') return { state: 'idle' };
+	if (BUSY[s.state] && s.pid != null && !updater_alive(s.pid)) {
+		s.error = 'the update was interrupted (' + s.state + (s.step ? ', ' + s.step : '') + ')';
+		s.state = 'error';
+		delete s.pid;
+		delete s.step;
+	}
+	return s;
 }
 
 function save_state(s) {
 	mkdir(STATE_DIR);
 	s.updated = time();
+	// the PID of the process doing the work: another updater process that
+	// saves meanwhile (a check while a download runs) must not take it over
+	if (!BUSY[s.state]) delete s.pid;
+	else if (!(s.pid && updater_alive(s.pid))) s.pid = self_pid();
 	writefile(STATE + '.tmp', sprintf('%J', s));
 	rename(STATE + '.tmp', STATE);
 	return s;
+}
+
+// is firmware being written right now? (kernel, initramfs or the staged system)
+function flash_busy() {
+	let s = load_state();
+	if (s.state == 'flashing') return true;
+	let p = +trim(readfile(ROOT + '/tmp/shareos-flash-bin.lock/pid') ?? '0');
+	return p > 1 && stat('/proc/' + p) != null;
+}
+
+// are releases checked against the project's key on this box?
+function pubkeys() {
+	return filter(PUBKEYS, (k) => index(readfile(k) ?? '', 'BEGIN PUBLIC KEY') >= 0);
+}
+function signing() {
+	return length(pubkeys()) > 0;
+}
+
+// is <dir>/fw.tar.sig a valid signature of <dir>/fw.tar? (pk_verify reads
+// the signature from "<file>.sig" and hashes the file with SHA-256)
+function signature_ok(dir) {
+	if (!stat(dir + '/fw.tar.sig')) return false;
+	for (let prog in [ 'mbedtls_pk_verify', 'pk_verify' ])
+		if (capture([ 'sh', '-c', 'command -v ' + prog ]).rc == 0) {
+			for (let key in pubkeys())
+				if (capture([ prog, key, dir + '/fw.tar' ]).rc == 0)
+					return true;
+			return false;
+		}
+	return false;
 }
 
 function out(o) {
@@ -122,7 +220,16 @@ function out(o) {
 	return o;
 }
 
+// the flash driver of the DNS-1200-05 writes a bank only while "writes" is set
+let writes_on = false;
+function writes(on) {
+	if (on || writes_on)
+		writefile(WRITES, on ? 'Y\n' : 'N\n');
+	writes_on = on;
+}
+
 function fail(s, msg) {
+	writes(false);
 	s.state = 'error';
 	s.error = msg;
 	save_state(s);
@@ -169,7 +276,7 @@ function fetch_releases(cfg) {
 		let m = match(r.out, /curl: \([0-9]+\)[^\n]*/);
 		return { error: m ? m[0] : 'curl exit ' + r.rc };
 	}
-	let list = json(r.out);
+	let list = jparse(r.out);
 	return type(list) == 'array' ? list : { error: 'unexpected answer from GitHub' };
 }
 
@@ -177,14 +284,16 @@ function releases_for_box(list, fwname, channel) {
 	let found = [];
 	let re_bin = regexp('^ShareOS-.+-' + fwname + '\\.sysupgrade\\.tar$');
 	let re_sum = regexp('^ShareOS-.+-' + fwname + '\\.sysupgrade\\.tar\\.sha256$');
+	let re_sig = regexp('^ShareOS-.+-' + fwname + '\\.sysupgrade\\.tar\\.sig$');
 
 	for (let x in list) {
 		if (x.draft || (x.prerelease && channel != 'beta'))
 			continue;
-		let bin = null, sum = null;
+		let bin = null, sum = null, sig = null;
 		for (let a in x.assets) {
 			if (match(a.name, re_bin)) bin = a;
 			else if (match(a.name, re_sum)) sum = a;
+			else if (match(a.name, re_sig)) sig = a;
 		}
 		if (!bin || !sum)
 			continue;
@@ -198,7 +307,8 @@ function releases_for_box(list, fwname, channel) {
 			file: bin.name,
 			size: bin.size,
 			bin_url: bin.browser_download_url,
-			sha_url: sum.browser_download_url
+			sha_url: sum.browser_download_url,
+			sig_url: sig ? sig.browser_download_url : null
 		});
 	}
 	return sort(found, (a, b) => vcmp(b.version, a.version));
@@ -220,7 +330,14 @@ function cmd_check(channel, auto) {
 
 	let list = fetch_releases(cfg);
 	if (type(list) != 'array') {
-		if (auto) { warn('shareos-update: check failed: ' + list.error + '\n'); exit(1); }
+		if (auto) {
+			// noted, so the web interface does not ask again at every page load
+			s = load_state();
+			s.check_failed = { time: time(), error: list.error };
+			save_state(s);
+			warn('shareos-update: check failed: ' + list.error + '\n');
+			exit(1);
+		}
 		fail(s, 'cannot fetch releases from ' + cfg.api + ' (' + cfg.repo + '): ' + list.error);
 	}
 	// the state may have changed while asking GitHub (a download started)
@@ -237,6 +354,7 @@ function cmd_check(channel, auto) {
 		latest: latest?.tag,
 		update_available: !!latest && vcmp(latest.version, rel.SHAREOS_VERSION) > 0
 	};
+	delete s.check_failed;
 	if (s.state == 'error') {
 		s.state = 'idle';
 		delete s.error;
@@ -286,6 +404,15 @@ function check_uimage(s, file, label) {
 		fail(s, sprintf('%s is %d bytes, the stock U-Boot only loads %d', label, st.size, UBOOT_MAX));
 }
 
+function mtd_by_name(name) {
+	for (let line in split(readfile(ROOT + '/proc/mtd') ?? '', '\n')) {
+		let m = match(line, /^(mtd[0-9]+): ([0-9a-f]+) [0-9a-f]+ "([^"]+)"/);
+		if (m && m[3] == name)
+			return { dev: ROOT + '/dev/' + m[1], size: hex(m[2]) };
+	}
+	return null;
+}
+
 function verify_image(s, dir, rel) {
 	let fwname = box_fwname();
 
@@ -312,23 +439,37 @@ function verify_image(s, dir, rel) {
 
 	// checksums of the parts
 	let sums = readfile(x + '/SHA256SUMS') ?? '';
-	for (let p in PARTS)
+	let bank = banked();
+	for (let p in (bank ? BANK_PARTS : PARTS))
 		if (!match(sums, regexp('[0-9a-f]{64}  ' + replace(p, '.', '\\.') + '(\n|$)')))
 			fail(s, 'SHA256SUMS does not cover ' + p);
 	r = capture([ 'sh', '-c', 'cd ' + shq(x) + ' && sha256sum -c SHA256SUMS' ]);
 	if (r.rc != 0)
 		fail(s, 'bundle is damaged (SHA256SUMS): ' + trim(r.out));
 
-	check_uimage(s, x + '/uImage', 'kernel');
-	check_uimage(s, x + '/urootfs', 'initramfs');
-
 	let sq = stat(x + '/rootfs.squashfs');
 	if (!sq || readfile(x + '/rootfs.squashfs', 4) != 'hsqs')
 		fail(s, 'rootfs.squashfs is not a squashfs image');
-	let vol = rootfs_volume();
-	let max = vol?.size || ROOTFS_MAX;
-	if (sq.size > max)
-		fail(s, sprintf('rootfs is %d bytes, the UBI volume holds %d', sq.size, max));
+	if (bank) {
+		// JFFS2, big endian: magic 0x1985 at the start; both fit the bank
+		let k = stat(x + '/kernel.jffs2');
+		if (!k || readfile(x + '/kernel.jffs2', 2) != '\x19\x85')
+			fail(s, 'kernel.jffs2 is not a JFFS2 image');
+		let kp = mtd_by_name('kernel1-initrd1'), ap = mtd_by_name('app1');
+		if (!kp || !ap)
+			fail(s, 'the banks of this box are not in /proc/mtd');
+		if (k.size > kp.size)
+			fail(s, sprintf('kernel.jffs2 is %d bytes, a bank holds %d', k.size, kp.size));
+		if (sq.size > ap.size)
+			fail(s, sprintf('rootfs is %d bytes, a bank holds %d', sq.size, ap.size));
+	} else {
+		check_uimage(s, x + '/uImage', 'kernel');
+		check_uimage(s, x + '/urootfs', 'initramfs');
+		let vol = rootfs_volume();
+		let max = vol?.size || ROOTFS_MAX;
+		if (sq.size > max)
+			fail(s, sprintf('rootfs is %d bytes, the UBI volume holds %d', sq.size, max));
+	}
 
 	s.bundle = { version: info.SHAREOS_VERSION, rootfs: sq.size };
 	return true;
@@ -345,12 +486,20 @@ function cmd_download(tag) {
 	mkdir(dir);
 	unlink(dir + '/fw.tar');
 	unlink(dir + '/fw.tar.part');
+	unlink(dir + '/fw.tar.sig');
 
 	s.state = 'downloading';
 	s.release = rel;
+	delete s.release.signature;
 	delete s.error;
 	save_state(s);
 
+	if (signing()) {
+		if (!rel.sig_url)
+			fail(s, 'this release is not signed – not installed');
+		if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.tar.sig', rel.sig_url ]).rc != 0)
+			fail(s, 'download of the signature failed');
+	}
 	if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.sha256', rel.sha_url ]).rc != 0)
 		fail(s, 'download of the checksum failed');
 	if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.tar.part', rel.bin_url ]).rc != 0)
@@ -359,6 +508,13 @@ function cmd_download(tag) {
 
 	s.state = 'verifying';
 	save_state(s);
+	if (signing()) {
+		if (!signature_ok(dir)) {
+			unlink(dir + '/fw.tar');
+			fail(s, 'the signature of this release is not valid – not installed');
+		}
+		s.release.signature = 'valid';
+	}
 	verify_image(s, dir, rel);
 
 	s.state = 'ready';
@@ -369,7 +525,10 @@ function cmd_download(tag) {
 // a bundle uploaded in the web interface (no internet, GitHub blocked …).
 // Same checks as a download; the outer SHA-256 only when the .sha256 of the
 // release was given too (otherwise integrity comes from SHA256SUMS inside).
-function cmd_local(file, sha) {
+// With the .sig of the release the signature is checked like for a download;
+// without it the file counts as unsigned (an own build): release.signature
+// is "none", and apply needs the word "unsigned".
+function cmd_local(file, sha, sig) {
 	let s = load_state();
 	if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
 		return out({ ...s, error: 'busy: ' + s.state });
@@ -388,6 +547,7 @@ function cmd_local(file, sha) {
 	mkdir(dir);
 	unlink(dir + '/fw.tar');
 	unlink(dir + '/fw.tar.part');
+	unlink(dir + '/fw.tar.sig');
 	s.release = { tag: 'local', version: '?', local: true, size: st.size };
 	delete s.error;
 	if (!rename(file, dir + '/fw.tar') && capture([ 'mv', file, dir + '/fw.tar' ]).rc != 0)
@@ -395,6 +555,16 @@ function cmd_local(file, sha) {
 
 	s.state = 'verifying';
 	save_state(s);
+	if (signing()) {
+		if (sig && stat(sig)) {
+			if (!rename(sig, dir + '/fw.tar.sig') && capture([ 'mv', sig, dir + '/fw.tar.sig' ]).rc != 0)
+				fail(s, 'cannot move the uploaded signature');
+			if (!signature_ok(dir))
+				fail(s, 'the signature does not match this file');
+			s.release.signature = 'valid';
+		} else
+			s.release.signature = 'none';
+	}
 	let have = match(capture([ 'sha256sum', dir + '/fw.tar' ]).out, /^([0-9a-f]{64})/);
 	if (!have)
 		fail(s, 'cannot read the uploaded file');
@@ -413,15 +583,6 @@ function cmd_local(file, sha) {
 	s.state = 'ready';
 	save_state(s);
 	return out(s);
-}
-
-function mtd_by_name(name) {
-	for (let line in split(readfile(ROOT + '/proc/mtd') ?? '', '\n')) {
-		let m = match(line, /^(mtd[0-9]+): ([0-9a-f]+) [0-9a-f]+ "([^"]+)"/);
-		if (m && m[3] == name)
-			return { dev: ROOT + '/dev/' + m[1], size: hex(m[2]) };
-	}
-	return null;
 }
 
 function flash_part(s, file, name) {
@@ -449,7 +610,9 @@ function flash_part(s, file, name) {
 	let back = file + '.readback';
 	r = capture([ 'nanddump', '-q', '-l', '' + st.size, '-f', back, mtd.dev ]);
 	if (r.rc != 0 || capture([ 'cmp', '-n', '' + st.size, file, back ]).rc != 0)
-		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
+		fail(s, name + ': read-back differs after writing – ' + (banked()
+			? 'the running system is untouched, try the update again'
+			: 'DO NOT REBOOT, flash again'));
 	unlink(back);
 }
 
@@ -462,17 +625,77 @@ function mounted_on(dir) {
 	return null;
 }
 
-function cmd_apply(tag) {
+// DNS-1200-05: write the bank that is not running and let it start once
+function apply_bank(s, dir) {
+	let st = jparse(capture([ BANK, 'status' ]).out);
+	if (type(st) != 'object' || !(st.running_image in [ 0, 1 ]))
+		fail(s, 'the running bank is not known (shareos-bank status)');
+	// the other bank holds the system that ran before: keep it while this
+	// one has not shown that it starts
+	if (st.trial)
+		fail(s, 'this start is not confirmed yet – wait a minute and try again');
+	let n = 2 - st.running_image;           // the other bank: 1 or 2
+
+	s.state = 'flashing';
+	s.step = 'check bundle';
+	save_state(s);
+	verify_image(s, dir, s.release);
+	let x = dir + '/x';
+
+	writes(true);
+	flash_part(s, x + '/kernel.jffs2', 'kernel' + n + '-initrd' + n);
+	flash_part(s, x + '/rootfs.squashfs', 'app' + n);
+	writes(false);
+	system('sync');
+
+	s.step = 'start bank ' + n + ' once';
+	save_state(s);
+	let r = capture([ BANK, 'trial' ]);
+	if (r.rc != 0)
+		fail(s, 'bank ' + n + ' is written, but the start of it could not be set: ' + trim(r.out));
+	// shareos-bank reports the outcome after the next start (confirmed or back)
+	writefile(ROOT + '/overlay/upgrade-pending', (s.bundle?.version ?? s.release.tag) + ' app' + n + '\n');
+	unlink(ROOT + '/overlay/upgrade-result');
+	system('sync');
+
+	delete s.step;
+	s.state = 'flashed';
+	s.flashed = { tag: s.release.tag, time: time(), bank: n };
+	if (signing())
+		writefile(INSTALLED, sprintf('%J\n', { version: s.release.version, tag: s.release.tag,
+			signature: s.release.signature == 'valid' ? 'valid' : 'none', time: time() }));
+	else
+		unlink(INSTALLED);
+	save_state(s);
+	return out(s);
+}
+
+function cmd_apply(tag, unsigned) {
 	let s = load_state();
 	let dir = STATE_DIR + '/dl';
 
 	if (s.state != 'ready' || s.release?.tag != tag)
 		fail(s, 'release ' + (tag ?? '(none)') + ' is not downloaded and verified');
 
-	let model = trim(replace(readfile(ROOT + '/proc/device-tree/model') ?? '', '\0', ''));
+	// the signature once more right before writing; /tmp could have been
+	// touched. Unsigned only for a file uploaded by hand, and only when asked.
+	if (signing()) {
+		if (s.release.signature == 'valid') {
+			if (!signature_ok(dir))
+				fail(s, 'the signature is not valid any more – not installed');
+		} else if (!(s.release.local && unsigned == 'unsigned')) {
+			out({ ...s, error: 'not signed by the ShareOS project' });
+			exit(1);
+		}
+	}
+
+	let model = board_text();
 	let board_model = box_model();
 	if (!board_model || index(model, board_model) < 0)
 		fail(s, 'refusing to flash: unexpected board "' + model + '"');
+
+	if (banked())
+		return apply_bank(s, dir);
 
 	// the system is replaced on the next boot from /overlay/upgrade
 	if (mounted_on('/overlay') != 'ubifs')
@@ -511,6 +734,13 @@ function cmd_apply(tag) {
 	delete s.step;
 	s.state = 'flashed';
 	s.flashed = { tag: s.release.tag, time: time() };
+	// for the seal on the firmware page: this version came with a checked
+	// signature ("valid") or as a file without one ("none")
+	if (signing())
+		writefile(INSTALLED, sprintf('%J\n', { version: s.release.version, tag: s.release.tag,
+			signature: s.release.signature == 'valid' ? 'valid' : 'none', time: time() }));
+	else
+		unlink(INSTALLED);
 	save_state(s);
 	return out(s);
 }
@@ -522,6 +752,13 @@ function cmd_status() {
 		s.progress = { bytes: st?.size ?? 0, total: s.release?.size ?? 0 };
 	}
 	s.current = release_info().SHAREOS_VERSION;
+	s.signing = signing();
+	// only when it is about the version that runs now (not one still waiting
+	// for the reboot, not a system installed another way since)
+	let inst = null;
+	try { inst = json(readfile(INSTALLED) ?? 'null'); } catch (e) { }
+	if (type(inst) == 'object' && inst.version == s.current && inst.signature in { valid: 1, none: 1 })
+		s.installed_signature = inst.signature;
 	// a check from before an update would still offer the version now running
 	if (s.check)
 		s.check.update_available = !!s.check.releases?.[0] && vcmp(s.check.releases[0].version, s.current) > 0;
@@ -529,7 +766,7 @@ function cmd_status() {
 	let res = trim(readfile(ROOT + '/overlay/upgrade-result') ?? '');
 	if (res != '')
 		s.last_upgrade = res;
-	if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs'))
+	if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs') || stat(ROOT + '/overlay/upgrade-pending'))
 		s.pending_reboot = true;
 	return out(s);
 }
@@ -557,10 +794,11 @@ switch (cmd) {
 case 'check':    cmd_check(ARGV[1]); break;
 case 'auto':     cmd_check(null, true); break;
 case 'download': cmd_download(ARGV[1]); break;
-case 'apply':    cmd_apply(ARGV[1]); break;
+case 'apply':    cmd_apply(ARGV[1], ARGV[2]); break;
 case 'status':   cmd_status(); break;
 case 'cancel':   cmd_cancel(); break;
-case 'local':    cmd_local(ARGV[1], ARGV[2]); break;
+case 'busy':     exit(flash_busy() ? 0 : 1);
+case 'local':    cmd_local(ARGV[1], ARGV[2], ARGV[3]); break;
 case 'ack':      cmd_ack(); break;
 default:
 	warn('usage: shareos-update check [stable|beta] | auto | download <tag> | apply <tag> | status | cancel | ack\n');

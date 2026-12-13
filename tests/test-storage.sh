@@ -24,13 +24,18 @@ QEMU=$(command -v qemu-arm-static) || { echo "install qemu-user-static"; exit 1;
 T=$(mktemp -d /tmp/shareos-storage-test.XXXX)
 R=$T/root
 LOOPS=
+NOWATCH=
 WATCH=
+MON=
+EV=$T/events.log
 cleanup() {
 	[ -n "$WATCH" ] && kill $WATCH 2>/dev/null
+	[ -n "$MON" ] && kill $MON 2>/dev/null
 	# swap was switched on inside the chroot; switch it off there (the host sees other paths)
 	[ -d "$R/proc/self" ] && chroot "$R" /bin/sh -c 'for s in $(awk "NR>1 && /loop/ {print \$1}" /proc/swaps); do swapoff $s; done' 2>/dev/null
 	for m in $(grep " $R/" /proc/mounts | awk '{print $2}' | sort -r); do umount -l "$m" 2>/dev/null; done
 	for l in $LOOPS; do losetup -d "$l" 2>/dev/null; done
+	[ -n "$NOWATCH" ] && { rm -f "$NOWATCH"; udevadm control --reload 2>/dev/null; }
 	if grep -q " $R/" /proc/mounts; then echo "still mounted below $R – not removed" >&2; else rm -rf "$T"; fi
 }
 trap cleanup EXIT
@@ -48,22 +53,83 @@ mount --bind /dev "$R/dev"
 mount -t tmpfs tmpfs "$R/tmp"
 mkdir -p "$R/var/run/ubus"
 
+# The udev of this machine watches disks: whenever a program closes one it had
+# open for writing (wipefs, sfdisk, mkfs), udev reads the partition table again
+# and the partitions go and come back – in the middle of the next step
+# ("mkswap: stat of /dev/loop1p1 failed", a file system that cannot be mounted
+# a moment after it was made). The box has no udev (mdev). Switch that watch
+# off for loop devices while the test runs.
+NOWATCH=
+if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+	NOWATCH=/run/udev/rules.d/99-shareos-test-nowatch.rules
+	mkdir -p /run/udev/rules.d
+	printf 'ACTION!="remove", SUBSYSTEM=="block", KERNEL=="loop[0-9]*", OPTIONS+="nowatch"\n' > "$NOWATCH"
+	udevadm control --reload 2>/dev/null
+fi
 for i in 1 2 3; do
 	truncate -s 300M "$T/disk$i.img"
 	l=$(losetup -fP --show "$T/disk$i.img") || { echo "losetup failed"; exit 1; }
 	LOOPS="$LOOPS $l"
 done
+# apply the rule to the new devices and let udev finish what it has started
+if [ -n "$NOWATCH" ]; then
+	# shellcheck disable=SC2086
+	udevadm trigger --action=change $LOOPS 2>/dev/null
+	udevadm settle --timeout=20 2>/dev/null
+fi
 set -- $LOOPS
 A=${1#/dev/} B=${2#/dev/} C=${3#/dev/}
 # qemu-user does not pass BLKRRPART on to the kernel, so the partitions sfdisk
-# writes inside the chroot would never show up; re-read them from the host
-( while :; do for l in $LOOPS; do partx -u "$l" 2>/dev/null; done; sleep 0.3; done ) &
+# writes inside the chroot would never show up; re-read them from the host –
+# only when the table on the disk differs from the kernel's partitions:
+# "partx -u" (util-linux 2.39) removes and adds every partition each time,
+# even an unchanged one, so on every round each partition that is not in use
+# was gone for a moment, and a step that opened it just then failed ("did not
+# appear", a mount or an adopt that found nothing).
+#
+# Evidence for the day a check fails because a new partition could not be
+# opened for a moment (seen three times on the CI machine, each time at another
+# step): what this loop added to or removed from the kernel's partitions, and
+# the kernel's block events, with the same clock (seconds since the start of
+# the machine). A failing check prints the last lines of it.
+now() { cut -d' ' -f1 /proc/uptime; }
+: > "$EV"
+( declare -A last
+while :; do
+	for l in $LOOPS; do
+		n=${l#/dev/}
+		disk=$(partx -g -o NR,START,SECTORS "$l" 2>/dev/null | awk '{print $1 ":" $2 ":" $3}' | sort)
+		kern=$(for p in /sys/block/$n/${n}p*; do [ -e "$p/partition" ] && echo "$(cat "$p/partition"):$(cat "$p/start"):$(cat "$p/size")"; done | sort)
+		[ "$disk" = "$kern" ] && continue
+		# what changed, and a state other than "all as it was" once per change
+		# (a disk without a partition table says so on every round)
+		m=$(partx -u -v "$l" 2>&1 | grep -iE 'added|removed|delet|fail|error' | tr '\n' ';')
+		[ "$m" = "${last[$l]:-}" ] && ! echo "$m" | grep -qiE 'added|removed|delet' && continue
+		last[$l]=$m
+		echo "[$(now)] partx $l: ${m:-ok}" >> "$EV"
+	done
+	sleep 0.3
+done ) &
 WATCH=$!
+if command -v udevadm >/dev/null 2>&1; then
+	udevadm monitor --kernel --subsystem-match=block >> "$EV" 2>/dev/null &
+	MON=$!
+fi
 echo "test disks: $A $B"
 
 run() { chroot "$R" /usr/bin/env SHAREOS_STORAGE_DISKS='loop[0-9]+' /bin/sh -c "$*" 2>&1; }
 pass=0; failed=0
-check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; failed=$((failed+1)); fi; }
+check() {
+	if eval "$2"; then
+		echo "PASS  $1"; pass=$((pass+1))
+	else
+		echo "FAIL  $1"; failed=$((failed+1))
+		echo "      at $(now) s; partitions: $(awk '/loop/ {printf "%s ", $4}' /proc/partitions) swaps: $(awk 'NR>1 {printf "%s ", $1}' /proc/swaps)"
+		echo "      last block events (partx loop of this test, kernel):"
+		tail -n 60 "$EV" | sed 's/^/        /'
+	fi
+	echo "[$(now)] check: $1" >> "$EV"
+}
 mounted() { grep -q " $R/mnt/$1 " /proc/mounts; }
 swapping() { run cat /proc/swaps | grep -q "^/dev/$1 "; }
 
@@ -122,6 +188,17 @@ S=$(run ubus call shareos.storage status)
 [ -n "${VERBOSE:-}" ] && echo "$S" | head -20
 check "status: volume daten mounted with size" "echo '$S' | python3 -c \"import json,sys; d=json.load(sys.stdin); v=[x for x in d['volumes'] if x['name']=='daten'][0]; sys.exit(0 if v['mounted'] and v['size']>0 and v['layout']=='single' else 1)\""
 check "status: job and spindown reported" "echo '$S' | python3 -c \"import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['spindown']==30 and d['job']['state']=='done' else 1)\""
+# the status must not touch the disks (it is polled every 15 s and would keep
+# them from sleeping, #155): count the reads on the test disks around a call
+# (after a first one, as on the box, where the poll repeats)
+ios() { for l in $A $B $C; do awk '{printf "%s ", $1}' /sys/block/$l/stat; done; }
+# (the partition watcher of this test reads the disks itself: paused meanwhile)
+run ubus call shareos.storage status >/dev/null
+kill -STOP $WATCH; sleep 1
+io1=$(ios); run ubus call shareos.storage status >/dev/null; io2=$(ios)
+kill -CONT $WATCH
+check "status: no reads on the disks (mounted volumes need no probe)" "[ '$io1' = '$io2' ]"
+[ "$io1" = "$io2" ] || echo "      reads before: $io1 after: $io2"
 # disk health: self-test schedule into the crontab, test on an unknown disk refused
 E=$(run ubus call shareos.storage smart_schedule "'{\"mode\":\"short_weekly\"}'")
 check "smart: weekly short self-test scheduled (crontab)" "echo '$E' | grep -q short_weekly && run uci get storage.global.smart_test | grep -qx short_weekly && grep -q 'shareos-storage smart-test short' $R/etc/crontabs/root && run ubus call shareos.storage status | grep -q '\"smart_schedule\": \"short_weekly\"'"
@@ -154,12 +231,19 @@ check "rpc: invalid volume name rejected" "echo '$E' | grep -q 'invalid name'"
 run '/etc/init.d/S13rpcd stop; /etc/init.d/S12ubus stop' >/dev/null 2>&1
 
 if [ -e /proc/mdstat ]; then
-	run shareos-storage setup mirror spiegel $A $B --swap=32 --yes >/dev/null
+	o=$(run shareos-storage setup mirror spiegel $A $B --swap=32 --yes)
+	# qemu-user does not pass on the md calls of mdadm ("Not a tty")
+	if echo "$o" | grep -q 'failed to set array info.*Not a tty'; then MD_EMU=0; else MD_EMU=1; fi
+	[ $MD_EMU = 1 ] || echo "SKIP  mirror, stripe, span (this emulator does not pass on the md calls of mdadm)"
+	[ $MD_EMU = 1 ] &&
 	check "mirror setup" "run shareos-storage job | grep -q 'state=done' && mounted spiegel && grep -q md /proc/mdstat"
+	[ $MD_EMU = 0 ] || run shareos-storage job | grep -q 'state=done' || { echo "      job: $(run shareos-storage job | tr '\n' ' ')"; echo "      mdstat: $(tr '\n' ' ' < /proc/mdstat)"; echo "      partitions: $(awk '/loop/ {printf "%s ", $4}' /proc/partitions) swaps: $(awk 'NR>1 {printf "%s ", $1}' /proc/swaps) udev: $(udevadm --version 2>/dev/null) watch: $(ls /run/udev/watch 2>/dev/null | wc -l)"; echo "      output: $(echo "$o" | tail -n 6 | tr '\n' ' ' | cut -c1-900)"; }
 	run shareos-storage shutdown >/dev/null
 	for l in stripe span; do
+		[ $MD_EMU = 1 ] || break
 		run shareos-storage setup $l gross $A $B --swap=0 --yes >/dev/null
 		check "$l setup (RAID 0 / JBOD)" "run shareos-storage job | grep -q 'state=done' && mounted gross && run uci get storage.gross.layout | grep -qx $l"
+		run shareos-storage job | grep -q 'state=done' || echo "      job: $(run shareos-storage job | tr '\n' ' ')"
 		run shareos-storage shutdown >/dev/null
 	done
 else
@@ -173,6 +257,12 @@ ptype() { run sfdisk -d /dev/$1 | sed -n "s/.*$2.*type=\([^,]*\).*/\1/p" | head 
 for f in btrfs exfat ntfs ext3 ext2 vfat; do
 	run shareos-storage setup single "v$f=$B:$f" --swap=0 --yes >/dev/null
 	t=$(run blkid -s TYPE -o value /dev/${B}p1)
+	# what a failure looked like (seen once with vfat, cause unknown so far)
+	if [ "$t" != "$f" ] || { hostfs "$([ $f = ntfs ] && echo ntfs3 || echo $f)" && ! mounted v$f; }; then
+		echo "      v$f: blkid type '$t', mounted: $(mounted v$f && echo yes || echo no), fstype in UCI: '$(run uci -q get storage.v$f.fstype)'"
+		echo "      job: $(run shareos-storage job | tr '\n' ' ' | cut -c1-600)"
+		echo "      partitions: $(run sfdisk -d /dev/$B 2>&1 | tr '\n' ' ' | cut -c1-300)"
+	fi
 	if hostfs "$([ $f = ntfs ] && echo ntfs3 || echo $f)"; then
 		check "volume with $f: created, mounted, fstype in UCI" "[ '$t' = '$f' ] && mounted v$f && run uci get storage.v$f.fstype | grep -qx $f"
 	else
@@ -199,7 +289,8 @@ check "usb: MBR partition type 83" "ptype $C ${C}p1 | grep -qx 83"
 echo data > $R/mnt/usb-mein_stick/f
 usb shareos-usb umount-all >/dev/null
 check "usb: umount-all" "! grep -q \" $R/mnt/usb-mein_stick \" /proc/mounts && [ ! -d $R/mnt/usb-mein_stick ]"
-usb shareos-usb mount-all >/dev/null
+o=$(usb shareos-usb mount-all 2>&1)
+grep -qx data $R/mnt/usb-mein_stick/f 2>/dev/null || echo "      mount-all: $(echo "$o" | tr '\n' ' ' | cut -c1-400) | list: $(usb shareos-usb list 2>&1 | tr '\n' ' ' | cut -c1-300) | blkid: $(run "blkid /dev/${C}p1" 2>&1 | cut -c1-200)"
 check "usb: mount-all finds it again, data there" "grep -qx data $R/mnt/usb-mein_stick/f"
 check "usb: internal disks are not touched by mount-all" "! grep -q \" $R/mnt/usb-.*${B}\" /proc/mounts"
 usb shareos-usb umount-all >/dev/null
@@ -212,14 +303,21 @@ if [ -n "$V" ]; then
 	check "usb copy: no target set -> error, nothing copied" "echo '$o' | grep -q rc=1 && grep -q 'error=no target set' $R/tmp/shareos-usb.copy/state"
 	run "uci set shareos.usbcopy=usbcopy; uci set shareos.usbcopy.enabled=1; uci set shareos.usbcopy.volume=$V; uci commit shareos" >/dev/null
 	o=$(usb shareos-usb copy; echo rc=$?)
-	check "usb copy: the stick into a new dated folder on $V" "echo '$o' | grep -q rc=0 && grep -qx data $R/mnt/$V/USB-Kopien/*-mein_stick/f && grep -q state=done $R/tmp/shareos-usb.copy/state && grep -q files=1 $R/tmp/shareos-usb.copy/state"
+	check "usb copy: the stick into a new dated folder on $V" "echo '$o' | grep -q rc=0 && grep -qx data \"$R/mnt/$V/USB copies/\"*-mein_stick/f && grep -q state=done $R/tmp/shareos-usb.copy/state && grep -q files=1 $R/tmp/shareos-usb.copy/state"
 	usb shareos-usb copy >/dev/null
-	check "usb copy: again -> a second folder, nothing overwritten" "[ \$(ls -d $R/mnt/$V/USB-Kopien/*mein_stick* | wc -l) = 2 ]"
+	check "usb copy: again -> a second folder, nothing overwritten" "[ \$(ls -d \"$R/mnt/$V/USB copies/\"*mein_stick* | wc -l) = 2 ]"
 	check "usb copy: the stick stays mounted" "grep -q \" $R/mnt/usb-mein_stick \" /proc/mounts"
 	run "uci set shareos.usbcopy.path='../x'; uci commit shareos" >/dev/null
 	o=$(usb shareos-usb copy; echo rc=$?)
 	check "usb copy: a target outside the drive is refused" "echo '$o' | grep -q rc=1 && grep -q 'invalid target' $R/tmp/shareos-usb.copy/state"
 	run "uci delete shareos.usbcopy; uci commit shareos" >/dev/null
+	# the default folder is named in the language of the box and kept once saved (rpcd)
+	run '/etc/init.d/S12ubus start; /etc/init.d/S13rpcd start' >/dev/null; sleep 1
+	run "uci set shareos.ui.lang=de; uci commit shareos" >/dev/null
+	o=$(run ubus call shareos.storage usb_copy_config "'{\"enabled\":false,\"volume\":\"\",\"path\":\"\"}'")
+	check "usb copy: default folder in the language of the box (de: USB-Kopien), kept after a language change" "[ \"\$(run uci -q get shareos.usbcopy.path)\" = USB-Kopien ] && run 'uci set shareos.ui.lang=en; uci commit shareos' >/dev/null && run ubus call shareos.storage status | grep -q '\"path\": \"USB-Kopien\"'"
+	run "uci delete shareos.usbcopy; uci -q delete shareos.ui.lang; uci commit shareos" >/dev/null
+	check "usb copy: default folder of an English box" "run ubus call shareos.storage status | grep -q '\"path\": \"USB copies\"'"
 else
 	echo "SKIP  usb copy (no volume mounted here)"
 fi

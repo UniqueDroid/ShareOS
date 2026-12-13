@@ -6,7 +6,7 @@
 # sets the BOARD_* variables from the device-tree model. One system image
 # serves all models; everything that differs between them is described here.
 #
-#   BOARD_ID            short name: dns320l, dns320b, dns320a, dns325, dns327l, unknown
+#   BOARD_ID            short name: dns320l, dns320b, dns320a, dnr322l, dns325, dns327l, dns1200, unknown
 #   BOARD_NAME          for people
 #   BOARD_FWNAME        name in the release files: ShareOS-<version>-<fwname>.bin
 #   BOARD_SIG           signature of D-Link firmware files for this box (dns323-fw)
@@ -17,6 +17,10 @@
 #                         hwmon     kernel: gpio-fan, lm75 temperature, gpio-poweroff
 #                         mcu-temp  kernel gpio-fan and gpio-poweroff, the temperature
 #                                   comes from the MCU on ttyS1 (DNS-320 rev A)
+#                         mcu1200   DNS-1200-05: temperature from its I2C sensors
+#                                   (G751 air, W83L771 CPU), fan through its
+#                                   microcontroller on ttyS1 (dns1200-mcu)
+#                         none      nothing yet (a model that is being added)
 #   BOARD_RTC           mcu (through dns320l-daemon) or kernel (/dev/rtc0)
 #   BOARD_POWER_BUTTON  chip:line of a power button that raises no interrupt
 #                       (polled by shareos-board); empty: gpio-keys (shareos-buttons)
@@ -24,15 +28,41 @@
 #                       power cut (set at boot), empty: the MCU does it / none
 #   BOARD_LED_STATUS    LED for the status setting (heartbeat/on/off)
 #   BOARD_LED_USB       LED for USB activity and the reset/rescue feedback
+#   BOARD_LED_INSTALL   LED that blinks during the first installation and in
+#                       rescue mode; empty: BOARD_LED_USB
 #   BOARD_LED_DISK1, BOARD_LED_DISK2   disk LEDs (left, right)
 #   BOARD_LED_POWER     power LED; empty: driven by the MCU (/tmp/sys/power_led)
 #   BOARD_RAM_SMALL     1 on boxes with 128 MB RAM
 #   BOARD_TESTED        1 when tested on real hardware
+#   BOARD_DEVTEST       1 on a model that is being added (devtest image): root
+#                       keeps the password "shareos" (no claiming), the web
+#                       interface says so and offers the device info
+#                       (#/deviceinfo); its files are named …-devtest and are
+#                       never part of a release. Only set in the case of
+#                       such a model – an unknown model (no device tree, the
+#                       emulator) is claimed as usual.
 
 board_detect() {
 	model=$( { tr -d '\000' < ${SHAREOS_ROOT:-}/proc/device-tree/model; } 2>/dev/null)
-	BOARD_POWER_BUTTON= BOARD_POWER_BACK= BOARD_LED_POWER= BOARD_RAM_SMALL=0 BOARD_TESTED=0
+	BOARD_POWER_BUTTON= BOARD_POWER_BACK= BOARD_LED_POWER= BOARD_RAM_SMALL=0 BOARD_TESTED=0 BOARD_DEVTEST=0
+	# Cavium OCTEON: the bootloader passes no device tree and the kernel's own
+	# names no box; the board type it reports is the "system type" of
+	# /proc/cpuinfo. The DNS-1200-05 says it is Cavium's reference board EBH5200.
+	if [ -z "$model" ]; then
+		case "$(sed -n 's/^system type[[:space:]]*: //p' ${SHAREOS_ROOT:-}/proc/cpuinfo 2>/dev/null)" in
+		EBH5200*) model="D-Link DNS-1200-05" ;;
+		esac
+	fi
 	case "$model" in
+	*DNS-1200-05*)
+		# fan, display, buttons and power-off through the microcontroller on
+		# ttyS1 (dns1200-mcu); no LEDs of its own (they belong to the
+		# microcontroller too)
+		BOARD_ID=dns1200 BOARD_NAME="D-Link DNS-1200-05 rev A" BOARD_FWNAME=DNS-1200-05-rev-Ax
+		# no /dev/rtc0 yet (the clock is the microcontroller's): the time comes from NTP
+		BOARD_SIG= BOARD_MODEL=DNS-1200-05 BOARD_CONTROL=mcu1200 BOARD_RTC=kernel
+		BOARD_LED_STATUS= BOARD_LED_USB= BOARD_LED_DISK1= BOARD_LED_DISK2=
+		BOARD_TESTED=1 ;;
 	*DNS-320L*)
 		BOARD_ID=dns320l BOARD_NAME="D-Link DNS-320L rev A" BOARD_FWNAME=DNS-320L-rev-Ax
 		BOARD_SIG=DNS320L BOARD_MODEL=DNS-320L BOARD_CONTROL=mcu BOARD_RTC=mcu
@@ -55,6 +85,20 @@ board_detect() {
 		BOARD_LED_STATUS=dns325:white:usb BOARD_LED_USB=dns325:red:usb
 		BOARD_LED_DISK1=dns325:red:l_hdd BOARD_LED_DISK2=dns325:red:r_hdd
 		BOARD_LED_POWER=dns325:white:power ;;
+	*DNR-322L*)
+		# the board of the DNS-320 rev A as a video recorder: 256 MB RAM, a
+		# smaller system partition, a partition for the NUUO software
+		BOARD_ID=dnr322l BOARD_NAME="D-Link DNR-322L rev A" BOARD_FWNAME=DNR-322L-rev-Ax
+		BOARD_SIG=DNR-322 BOARD_MODEL=DNR-322L BOARD_CONTROL=mcu-temp BOARD_RTC=kernel
+		BOARD_POWER_BACK=gpiochip1:5
+		BOARD_LED_STATUS=dns320:blue:usb BOARD_LED_USB=dns320:orange:usb
+		BOARD_LED_DISK1=dns320:orange:l_hdd BOARD_LED_DISK2=dns320:orange:r_hdd
+		BOARD_LED_POWER=dns320:blue:power
+		# the front has the power and disk LEDs only (D-Link manual): installation
+		# and rescue mode blink the power LED
+		BOARD_LED_INSTALL=dns320:blue:power
+		# being added: root / shareos, device info (#180)
+		BOARD_DEVTEST=1 ;;
 	*DNS-320*)
 		BOARD_ID=dns320a BOARD_NAME="D-Link DNS-320 rev A" BOARD_FWNAME=DNS-320-rev-Ax
 		BOARD_SIG=DNS323D1 BOARD_MODEL=DNS-320 BOARD_CONTROL=mcu-temp BOARD_RTC=kernel
@@ -78,7 +122,7 @@ board_detect() {
 # all variables as KEY=value lines (for /tmp/sys/board.env and shareos-boardinfo)
 board_env() {
 	for v in ID NAME FWNAME SIG MODEL CONTROL RTC POWER_BUTTON POWER_BACK \
-		LED_STATUS LED_USB LED_DISK1 LED_DISK2 LED_POWER RAM_SMALL TESTED; do
+		LED_STATUS LED_USB LED_INSTALL LED_DISK1 LED_DISK2 LED_POWER RAM_SMALL TESTED DEVTEST; do
 		eval "printf 'BOARD_%s=\"%s\"\n' $v \"\$BOARD_$v\""
 	done
 }
