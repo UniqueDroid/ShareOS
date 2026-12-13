@@ -107,6 +107,13 @@ ssh_gate() {
 	done
 }
 # $1 = what happened, $2 = 1: also say how to send the package with scp
+# restart for certain: the start system has no link for every busybox applet,
+# and going on after a renewed flash would start the old kernel's leftovers
+restart() {
+	sync; sleep 2
+	busybox reboot -f
+	while :; do log "restart failed – switch the box off and on"; sleep 60; done
+}
 rescue_start() {
 	log "RESCUE MODE: $1"
 	led "$LED" timer
@@ -156,7 +163,7 @@ wait_package() {
 		rm -rf /tmp/pkg; mkdir -p /tmp/pkg
 		case $rc in
 		0) return 0 ;;
-		3) log "kernel and start system were renewed – restarting"; sync; sleep 2; reboot -f ;;
+		3) log "kernel and start system were renewed – restarting"; restart ;;
 		*) log "this package cannot be used: $(cat /tmp/lite-fetch.err 2>/dev/null)" ;;
 		esac
 	done
@@ -293,7 +300,7 @@ boot_live() {
 	shareos-lite-fetch /mnt/rw/live
 	case $? in
 	0) ;;
-	3) log "kernel and start system were renewed – restarting"; sync; sleep 2; reboot -f ;;
+	3) log "kernel and start system were renewed – restarting"; restart ;;
 	*)	# wait in rescue mode: a USB stick after a restart, or the package by scp
 		rescue_start "the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
   Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)

@@ -155,5 +155,9 @@ check "fetch: a kernel that is not ShareOS is never written" '[ $rc = 1 ] && gre
 rm -f "$T/src"/*; fetch; rc=$?
 check "fetch: no package and no network is an error with a reason" '[ $rc = 1 ] && [ -s "$T/fetch.err" ]'
 
+# the start system has no reboot link of its own (seen on the box: "reboot: not found")
+check "init: restarts through busybox and does not go on after it" '! grep "reboot -f" "$TOP/board/dlink/dns323/initramfs/init" | grep -qv "busybox reboot -f" && grep -q "busybox reboot -f" "$TOP/board/dlink/dns323/initramfs/init"'
+check "build: the rescue commands get their applet links" 'grep -q "for a in reboot poweroff" "$TOP/board/dlink/dns323/build.sh"'
+
 echo; echo "$pass passed, $failed failed"
 [ $failed = 0 ]
