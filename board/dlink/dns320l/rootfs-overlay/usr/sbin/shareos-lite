@@ -1,0 +1,141 @@
+#!/bin/sh
+#
+# shareos-lite – ShareOS Lite: the system lives on a volume, not in the flash
+# (boxes with BOARD_SYSTEM=disk, see board/dlink/dns323/initramfs/init)
+#
+#   shareos-lite status             live (runs from RAM, nothing is kept),
+#                                   disk (runs from a volume) or off (system in
+#                                   flash); for disk also slot and version
+#   shareos-lite install <volume>   live only: put the system and the settings
+#                                   made so far on the volume /mnt/<volume>
+#                                   (ext4). The next start runs from there.
+#   shareos-lite finish             live only, at shutdown: the settings once
+#                                   more, as they are now (S21lite)
+#   shareos-lite confirm            the system is up: a slot that was started
+#                                   for the first time becomes the current one
+#                                   (S97lite); in live mode: say what to do
+#   shareos-lite holds <disk>       exit 0 when <disk> (sda …) carries the
+#                                   running system (shareos-storage refuses to
+#                                   erase it)
+#
+# /overlay is <volume>/.shareos/lite when running from disk and a tmpfs with
+# the folder "live" (rootfs.squashfs, version) when running from RAM.
+#
+R=${SHAREOS_ROOT:-}
+# the tests bring stand-ins in their PATH
+[ -n "$R" ] || PATH=/usr/sbin:/usr/bin:/sbin:/bin
+OV=$R/overlay
+MARK=$R/tmp/shareos-lite.installed     # volume the live system was put on
+
+. "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
+board_detect
+
+log() { logger -t shareos-lite "$*" 2>/dev/null; echo "$*"; }
+die() { log "ERROR: $*"; exit 1; }
+notify() { shareos-notify send "$@" >/dev/null 2>&1; }
+
+mode() {
+	[ "$BOARD_SYSTEM" = disk ] || { echo off; return; }
+	[ -d "$OV/live" ] && { echo live; return; }
+	echo disk
+}
+
+# device behind /overlay (running from disk), nothing otherwise
+overlay_dev() { awk -v m="${R:+$R}/overlay" '$2 == "/overlay" && $1 ~ /^\/dev\// { print $1 }' "$R/proc/mounts" | tail -1; }
+
+copy_settings() {   # -> $1/upper as /overlay/upper is now
+	rm -rf "$1/upper.new"
+	cp -a "$OV/upper" "$1/upper.new" || return 1
+	rm -rf "$1/upper.old"
+	[ -d "$1/upper" ] && mv "$1/upper" "$1/upper.old"
+	mv "$1/upper.new" "$1/upper" && rm -rf "$1/upper.old"
+	mkdir -p "$1/work"
+}
+
+cmd_install() {
+	[ "$(mode)" = live ] || die "not running from RAM (nothing to install)"
+	v=$1
+	[ -n "$v" ] || die "usage: shareos-lite install <volume>"
+	V=$R/mnt/$v
+	grep -q " ${V#"$R"} ext4 " "$R/proc/mounts" || die "volume $v is not a mounted ext4 volume"
+	[ "$(head -c 4 "$OV/live/rootfs.squashfs" 2>/dev/null)" = hsqs ] || die "no system in RAM"
+	L=$V/.shareos/lite
+	need=$(( $(stat -c %s "$OV/live/rootfs.squashfs") / 1024 * 3 + 65536 ))   # two slots, modules, settings
+	free=$(df -k "$V" | awk 'NR == 2 { print $4 }')
+	[ "${free:-0}" -ge "$need" ] || die "volume $v is too small for the system ($((need / 1024)) MB needed)"
+	log "installing ShareOS Lite on volume $v"
+	mkdir -p "$V/.shareos" && chmod 711 "$V/.shareos"
+	rm -rf "$L/slot-a.new"; mkdir -p "$L/slot-a.new" || die "cannot write to volume $v"
+	chmod 700 "$L"
+	cp "$OV/live/rootfs.squashfs" "$L/slot-a.new/rootfs.squashfs" || die "copying the system failed"
+	cmp -s "$OV/live/rootfs.squashfs" "$L/slot-a.new/rootfs.squashfs" || die "the system on the volume differs from the one in RAM"
+	cp "$OV/live/version" "$L/slot-a.new/version" 2>/dev/null
+	rm -rf "$L/slot-a" "$L/trying" "$L/upgrade"
+	mv "$L/slot-a.new" "$L/slot-a"
+	copy_settings "$L" || die "copying the settings failed"
+	# a box that was claimed in RAM stays claimed
+	[ -e "$OV/claim" ] && : > "$L/claim" || rm -f "$L/claim"
+	echo a > "$L/current"
+	sync
+	echo "$v" > "$MARK"
+	log "ShareOS Lite is on volume $v – restart the box to run from the disk"
+	notify info system lite-installed \
+		"ShareOS Lite ist auf dem Volume $v installiert" "ShareOS Lite is installed on volume $v" \
+		"Bitte die Box jetzt neu starten: Danach läuft das System von der Platte und Einstellungen bleiben erhalten." \
+		"Please restart the box now: after that the system runs from the disk and settings are kept."
+}
+
+cmd_finish() {
+	[ "$(mode)" = live ] && [ -s "$MARK" ] || return 0
+	L=$R/mnt/$(cat "$MARK")/.shareos/lite
+	[ -s "$L/current" ] || return 0
+	copy_settings "$L" && { [ -e "$OV/claim" ] && : > "$L/claim" || rm -f "$L/claim"; }
+	sync
+}
+
+cmd_confirm() {
+	case "$(mode)" in
+	live)
+		[ -s "$MARK" ] || notify warn system lite-live \
+			"ShareOS Lite läuft aus dem Arbeitsspeicher" "ShareOS Lite runs from RAM" \
+			"Noch ist nichts gespeichert. Unter Speicher ein Volume anlegen (ext4): Das System wird darauf installiert, danach die Box neu starten." \
+			"Nothing is kept yet. Create a volume (ext4) under Storage: the system is installed on it, then restart the box."
+		;;
+	disk)
+		[ -s "$OV/trying" ] || return 0
+		s=$(cat "$OV/trying")
+		echo "$s" > "$OV/current" && rm -f "$OV/trying" "$OV/upgrade-pending"
+		echo "ok $(cat "$OV/slot-$s/version" 2>/dev/null)" > "$OV/upgrade-result"
+		sync
+		log "system in slot $s confirmed"
+		;;
+	esac
+}
+
+cmd_holds() {
+	d=${1#/dev/}
+	[ -n "$d" ] || return 1
+	[ "$(mode)" = disk ] || return 1
+	dev=$(overlay_dev); dev=${dev#/dev/}
+	[ -n "$dev" ] || return 1
+	case "$dev" in
+	md*) for s in "$R/sys/block/$dev/slaves"/*; do case "${s##*/}" in "$d"|"$d"[0-9]*) return 0 ;; esac; done ;;
+	"$d"|"$d"[0-9]*) return 0 ;;
+	esac
+	return 1
+}
+
+case "$1" in
+	status)
+		m=$(mode); echo "mode=$m"
+		if [ "$m" = disk ]; then
+			s=$(cat "$OV/trying" 2>/dev/null || cat "$OV/current" 2>/dev/null)
+			echo "slot=$s"; echo "version=$(cat "$OV/slot-$s/version" 2>/dev/null)"
+			echo "device=$(overlay_dev)"
+		fi ;;
+	install) cmd_install "$2" ;;
+	finish) cmd_finish ;;
+	confirm) cmd_confirm ;;
+	holds) cmd_holds "$2" ;;
+	*) sed -n '3,22s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

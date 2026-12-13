@@ -1,0 +1,321 @@
+#!/bin/sh
+#
+# ShareOS Lite start system (DNS-323: lives in the 6.3 MB "File System"
+# partition of the NOR flash, together with every kernel module)
+#
+# The system does not fit into 8 MB of flash, so it lives on a volume of the
+# box (ext4, also a mirror), in <volume>/.shareos/lite:
+#
+#   current           the slot that runs: a or b
+#   slot-a, slot-b    rootfs.squashfs + version
+#   trying            a slot that is started for the first time (after an
+#                     update); the system removes it once it is up
+#                     (shareos-lite confirm), otherwise the next start goes
+#                     back to "current"
+#   upper, work       the settings (overlay), claim, upgrade, upgrade-result
+#                     as on the boxes with the system in flash (/overlay)
+#   modules-<id>      the modules of the kernel in the flash, copied from
+#                     here when the kernel is new (<id> = /etc/shareos-kernel-id)
+#
+# No disk with a system (new box, new disks): the system is fetched into RAM
+# (shareos-lite-fetch: USB stick, disk or GitHub) and started from there –
+# "live". Nothing is kept until a volume is created in the web interface;
+# shareos-lite then installs the system on it and the box restarts from disk.
+#
+# If anything fails, the box stays in rescue mode as the other boxes do:
+# DHCP, the serial console, SSH (root / shareos) after the reset button was
+# pressed (30 minutes), the right disk LED blinks.
+#
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+
+# test hooks (tests/test-lite-init): a fake root and no real mounts
+T=${SHAREOS_INIT_ROOT:-}
+if [ -z "$T" ]; then
+	mount -t proc proc /proc
+	mount -t sysfs sysfs /sys
+	mount -t devtmpfs devtmpfs /dev
+	mkdir -p /dev/pts /run /tmp /mnt/vol /mnt/ro /mnt/rw /newroot
+	mount -t devpts devpts /dev/pts
+	mount -t tmpfs -o mode=0755 tmpfs /run
+	exec </dev/console >/dev/console 2>&1
+fi
+
+. "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
+board_detect
+LED=${BOARD_LED_INSTALL:-$BOARD_LED_USB}
+KID=$(cat "$T/etc/shareos-kernel-id" 2>/dev/null)
+KV=$(uname -r)
+RUN=${SHAREOS_INIT_RUN:-/run}
+RESCUE_SSH_TIME=${SHAREOS_INIT_SSH_TIME:-1800}
+
+log() { echo "shareos-init: $*"; }
+led() { [ -e "/sys/class/leds/$1/trigger" ] && echo "$2" > "/sys/class/leds/$1/trigger"; }
+blink() {
+	[ -d "/sys/class/leds/$LED" ] || return 0
+	for d in delay_on delay_off; do echo "$1" > "/sys/class/leds/$LED/$d"; done
+}
+
+# every driver the start needs; the rest is loaded by the system
+load_modules() {
+	for m in mtd physmap mv643xx_eth marvell i2c-mv64xxx g760a lm75 gpio-fan rtc-m41t80 \
+		gpio_keys leds-gpio evdev scsi_mod sd_mod libata sata_mv sata_sil md-mod raid1 \
+		ext4 squashfs overlay; do
+		modprobe "$m" 2>/dev/null
+	done
+}
+
+net_up() {
+	ip link set lo up
+	ip link set eth0 up
+	i=0; while [ $i -lt 20 ] && [ "$(cat /sys/class/net/eth0/carrier 2>/dev/null)" != 1 ]; do sleep 0.5; i=$((i+1)); done
+	udhcpc -i eth0 -t 10 -T 2 -n -q -s /usr/share/udhcpc/default.script -x hostname:shareos
+}
+
+# --- rescue mode (as board/dlink/dns320l/initramfs/init) ----------------------
+button_dev() {
+	for d in /sys/class/input/event*; do
+		case "$(cat "$d/device/name" 2>/dev/null)" in
+			gpio-keys|gpio_keys) echo "/dev/input/${d##*/}"; return 0 ;;
+		esac
+	done
+	return 1
+}
+ssh_open() {
+	mkdir -p /etc/dropbear 2>/dev/null
+	dropbear -R -P "$RUN/dropbear.pid" 2>/dev/null
+}
+ssh_gate() {
+	dev=$(button_dev) || { log "no buttons found – SSH is open"; ssh_open; return; }
+	log "SSH is closed: press the reset button to open it for $((RESCUE_SSH_TIME / 60)) minutes"
+	while :; do
+		# one event of the kernel (16 bytes); type 1 = key, code 408
+		# (KEY_RESTART) = reset button, 116 (KEY_POWER) = power button
+		ev=$(dd if="$dev" bs=16 count=1 2>/dev/null | od -d | head -n 1)
+		[ -n "$ev" ] || { sleep 1; continue; }
+		read -r _ _ _ _ _ typ code _ <<-EOF
+		$ev
+		EOF
+		[ "$typ" = 1 ] || continue
+		case "$code" in 408|116) ;; *) continue ;; esac
+		log "button: SSH is open for $((RESCUE_SSH_TIME / 60)) minutes"
+		ssh_open
+		blink 100
+		sleep "$RESCUE_SSH_TIME"
+		kill "$(cat "$RUN/dropbear.pid" 2>/dev/null)" 2>/dev/null
+		blink 500
+		log "SSH is closed again (reset button: open it once more)"
+	done
+}
+rescue() {
+	log "RESCUE MODE: $*"
+	led "$LED" timer
+	blink 500
+	ip -4 addr show eth0 2>/dev/null | grep -q 'inet ' || net_up \
+		|| udhcpc -i eth0 -b -s /usr/share/udhcpc/default.script -x hostname:shareos
+	ip=$(ip -4 addr show eth0 | sed -n 's/.*inet \([0-9.]*\).*/\1/p')
+	ssh_gate &
+	cat > /etc/motd <<-EOF
+
+	ShareOS Lite rescue system – $*
+	  press the reset button, then within $((RESCUE_SSH_TIME / 60)) minutes:
+	  ssh root@${ip:-<no ip>}   (password: shareos)
+	  shareos-lite-fetch /tmp/live       fetch the system again (log: /tmp/lite-fetch.log)
+	  shareos-deviceinfo > /tmp/info.txt hardware facts (scp)
+	  reboot
+
+	EOF
+	cat /etc/motd
+	while true; do
+		getty -L 115200 ttyS0 vt100
+		sleep 1
+	done
+}
+
+# --- the system on a volume ----------------------------------------------------
+# disks need a moment (spin-up): wait until one is there and the list is quiet
+wait_disks() {
+	i=0 last=
+	while [ $i -lt ${SHAREOS_INIT_DISK_WAIT:-24} ]; do
+		now=$(grep -c ' sd[a-z]' "$T/proc/partitions" 2>/dev/null)
+		[ "$now" -gt 0 ] && [ "$now" = "$last" ] && return 0
+		last=$now
+		sleep 1; i=$((i + 1))
+	done
+	[ "${last:-0}" -gt 0 ]
+}
+
+# partitions and arrays that may hold the system (arrays first: a member of a
+# mirror must never be mounted on its own)
+candidates() {
+	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(md[0-9]*\)$/\1/p' "$T/proc/partitions"
+	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z][0-9][0-9]*\)$/\1/p' "$T/proc/partitions"
+}
+is_ext4() { [ "$(blkid -s TYPE -o value "$1" 2>/dev/null)" = ext4 ]; }
+
+# -> VOLDEV: the device whose file system has .shareos/lite/current
+find_system() {
+	VOLDEV=
+	for d in $(candidates); do
+		is_ext4 "/dev/$d" || continue
+		# look without writing (no journal replay on disks that are not ours)
+		mount -t ext4 -o ro,noload "/dev/$d" /mnt/vol 2>/dev/null || continue
+		[ -s /mnt/vol/.shareos/lite/current ] && VOLDEV=/dev/$d
+		umount /mnt/vol
+		[ -n "$VOLDEV" ] && return 0
+	done
+	return 1
+}
+
+other() { [ "$1" = a ] && echo b || echo a; }
+slot_ok() { [ "$(head -c 4 "$1/rootfs.squashfs" 2>/dev/null)" = hsqs ]; }
+
+# L = <volume>/.shareos/lite. Prints the slot to start; exit 1: none is usable
+pick_slot() {
+	L=$1
+	cur=$(cat "$L/current" 2>/dev/null)
+	case "$cur" in a|b) ;; *) cur=a ;; esac
+	# a slot that was tried and never confirmed: the system in it did not come up
+	if [ -s "$L/trying" ]; then
+		t=$(cat "$L/trying")
+		log "system in slot $t did not start – back to slot $cur" >&2
+		echo "failed $(cat "$L/slot-$t/version" 2>/dev/null): the new system did not start, the previous one runs" > "$L/upgrade-result"
+		rm -f "$L/trying"
+	fi
+	# a staged update (shareos-update apply): into the other slot, tried once
+	U=$L/upgrade
+	if [ -f "$U/rootfs.squashfs" ]; then
+		new=$(other "$cur")
+		ver=$(cat "$U/version" 2>/dev/null)
+		want=$(cut -c1-64 "$U/rootfs.squashfs.sha256" 2>/dev/null)
+		have=$(sha256sum "$U/rootfs.squashfs" | cut -c1-64)
+		if [ -n "$want" ] && [ "$want" = "$have" ] && [ "$(head -c 4 "$U/rootfs.squashfs")" = hsqs ]; then
+			log "update: system $ver goes into slot $new" >&2
+			rm -rf "$L/slot-$new"; mkdir -p "$L/slot-$new"
+			mv "$U/rootfs.squashfs" "$L/slot-$new/rootfs.squashfs"
+			echo "$ver" > "$L/slot-$new/version"
+			echo "$new" > "$L/trying"
+			echo "$ver slot-$new" > "$L/upgrade-pending"
+		else
+			log "update: staged system is damaged, ignored" >&2
+			echo "failed $ver: staged image damaged" > "$L/upgrade-result"
+		fi
+		rm -rf "$U"; sync
+	fi
+	s=$(cat "$L/trying" 2>/dev/null); [ -n "$s" ] || s=$cur
+	if ! slot_ok "$L/slot-$s"; then
+		log "slot $s holds no system" >&2
+		rm -f "$L/trying"
+		s=$(other "$s")
+		slot_ok "$L/slot-$s" || return 1
+		echo "$s" > "$L/current"
+	fi
+	echo "$s"
+}
+
+# the modules of the kernel in the flash, as a folder on the volume
+modules_dir() {
+	L=$1
+	M=$L/modules-$KID
+	if [ ! -d "$M" ]; then
+		log "new kernel ($KID): copying its modules to the volume" >&2
+		rm -rf "$M.new"
+		cp -a "$T/lib/modules/$KV" "$M.new" && mv "$M.new" "$M" || return 1
+		sync
+	fi
+	for o in "$L"/modules-*; do
+		[ -d "$o" ] && [ "$o" != "$M" ] && rm -rf "$o"
+	done
+	echo "$M"
+}
+
+factory_reset() {
+	[ -e "$1/factory-reset" ] || return 0
+	log "factory reset: removing settings and packages"
+	rm -rf "$1/upper" "$1/work" "$1/factory-reset" "$1/upgrade"
+	sync
+}
+
+boot_disk() {
+	e2fsck -p "$VOLDEV" >/dev/null 2>&1
+	mount -t ext4 "$VOLDEV" /mnt/vol || rescue "cannot mount the system volume $VOLDEV"
+	L=/mnt/vol/.shareos/lite
+	factory_reset "$L"
+	slot=$(pick_slot "$L") || { umount /mnt/vol; return 1; }
+	log "system: slot $slot, ShareOS $(cat "$L/slot-$slot/version" 2>/dev/null) on $VOLDEV"
+	mount -t squashfs -o ro,loop "$L/slot-$slot/rootfs.squashfs" /mnt/ro || {
+		log "slot $slot cannot be mounted"; umount /mnt/vol; return 1; }
+	M=$(modules_dir "$L") || rescue "cannot copy the kernel modules to the volume (full?)"
+	mount --bind "$L" /mnt/rw
+	MODSRC=$M
+	# swap of the ShareOS disk layout: the 64 MB need it from the start
+	for d in $(blkid -o device -t LABEL=shareos-swap 2>/dev/null); do swapon -p 10 "$d" 2>/dev/null; done
+	return 0
+}
+
+# --- live: the system in RAM ---------------------------------------------------
+boot_live() {
+	log "no ShareOS system on a disk – fetching it into RAM (live)"
+	led "$LED" timer; blink 120
+	net_up >/dev/null 2>&1 || log "no DHCP lease (only a USB stick or disk can be used)"
+	mount -t tmpfs -o mode=0755,size=40m tmpfs /mnt/rw
+	mkdir -p /mnt/rw/live
+	shareos-lite-fetch /mnt/rw/live
+	case $? in
+	0) ;;
+	3) log "kernel and start system were renewed – restarting"; sync; sleep 2; reboot -f ;;
+	*) rescue "the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
+	  Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)
+	  and restart the box, or check the network cable. Log: /tmp/lite-fetch.log" ;;
+	esac
+	mount -t squashfs -o ro,loop /mnt/rw/live/rootfs.squashfs /mnt/ro || rescue "cannot mount the fetched system"
+	# what the setup needs is loaded now: live, the modules stay in the flash
+	for m in ipv6 usb-common usbcore ehci-hcd ehci-orion usb-storage fat vfat exfat nls_cp437 nls_iso8859-1; do
+		modprobe "$m" 2>/dev/null
+	done
+	MODSRC=
+	led "$LED" none
+}
+
+# -------------------------------------------------------------------------------
+[ -n "$T" ] && return 0 2>/dev/null   # sourced by the tests: functions only
+
+load_modules
+grep -qw shareos.rescue /proc/cmdline && rescue "requested on the kernel command line"
+
+LIVE=0
+if wait_disks; then
+	# as shareos-storage does it: disks only, arrays of any host
+	printf 'DEVICE /dev/sd*\nHOMEHOST <ignore>\n' > /tmp/mdadm.conf
+	mdadm --assemble --scan --config=/tmp/mdadm.conf >/dev/null 2>&1
+	sleep 1
+	find_system && boot_disk || LIVE=1
+else
+	log "no disk found"
+	LIVE=1
+fi
+[ "$LIVE" = 1 ] && boot_live
+
+[ -d /mnt/rw/upper ] || : > /mnt/rw/claim
+mkdir -p /mnt/rw/upper /mnt/rw/work "/mnt/rw/upper/lib/modules/$KV"
+mount -t overlay overlay -o lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work /newroot \
+	|| rescue "overlay mount failed"
+[ -x /newroot/sbin/init ] || rescue "the system has no /sbin/init"
+[ -n "$MODSRC" ] && mount --bind "$MODSRC" "/newroot/lib/modules/$KV"
+
+mkdir -p /newroot/rom /newroot/overlay
+mount --move /mnt/ro /newroot/rom
+mount --move /mnt/rw /newroot/overlay
+# the volume stays mounted through /overlay; the system mounts it at /mnt/<name>
+[ "$LIVE" = 1 ] || umount -l /mnt/vol
+
+# hand the network back unconfigured: S40network brings it up again
+killall udhcpc 2>/dev/null
+ip addr flush dev eth0 2>/dev/null
+ip route flush dev eth0 2>/dev/null
+ip addr flush dev lo 2>/dev/null
+ip link set lo down 2>/dev/null
+
+umount /dev/pts /run 2>/dev/null
+umount /proc /sys
+mount --move /dev /newroot/dev 2>/dev/null || umount /dev
+exec switch_root /newroot /sbin/init

@@ -15,8 +15,54 @@ differs: the kernel, the initramfs and where the system lives.
 | urootfs (initramfs) | 6 488 064 bytes | 3 721 824 (test initramfs) |
 
 The system (squashfs, ~12 MB) does not fit into 8 MB of NOR, so ShareOS Lite
-keeps it on the disk (phase 2): the initramfs finds a ShareOS partition and
-starts `system-a.sqfs` with an overlay from there (A/B, swap on the disk).
+keeps it on a volume of the box (below).
+
+## The system on a volume (phase 2 – built, not yet run on hardware)
+
+    board/dlink/dns323/build.sh <linux-source> ShareOS-<ver>-DNS-320L-rev-Ax.sysupgrade.tar [outdir]
+
+builds `ShareOS-<ver>-DNS-323-Lite.bin` (kernel and start system, for the
+flash) and `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` (the same plus the
+system: updates, USB stick). The system is the DNS-320L one, unchanged; the
+start system carries every module of the Orion kernel (`6.18.x-lite`).
+
+The start system (`initramfs/init`) looks for `<volume>/.shareos/lite` on the
+ext4 volumes of the disks (also on a mirror) and starts from there:
+
+| In `.shareos/lite` | |
+|---|---|
+| `current` | the slot that runs: `a` or `b` |
+| `slot-a`, `slot-b` | `rootfs.squashfs`, `version` |
+| `trying` | a slot started for the first time after an update; the system removes it when it is up (`shareos-lite confirm`), otherwise the next start goes back |
+| `upper`, `work`, `upgrade` … | the settings – this folder is `/overlay` of the running system |
+| `modules-<id>` | the modules of the kernel in the flash, copied from the start system when the kernel is new |
+
+The volume is an ordinary ShareOS volume (swap partition + data, as
+`shareos-storage setup` makes it); it is mounted a second time at
+`/mnt/<name>`. `shareos-storage` refuses to erase a disk that carries the
+running system.
+
+**No system on a disk** (new box, new disks): the start system fetches the
+package into RAM – from a USB stick or disk (`ShareOS-*-DNS-323-Lite.sysupgrade.tar`,
+top folder or `shareos/`) or, signed, from GitHub – and starts it from
+there ("live"; `shareos-lite-fetch`). A package with another kernel than the
+flash is written to the flash first, so kernel, modules and system always
+come from one package. Live, nothing is kept: the web interface says so. As
+soon as an ext4 volume is created (Storage), `shareos-lite install` puts the
+system and the settings made so far on it; after a restart the box runs from
+the disk. In live mode only the modules the setup needs are loaded (no SMB
+or NFS server yet).
+
+**Updates** (`shareos-update`): the system is staged on the volume and put
+into the other slot by the start system; kernel and start system are only
+written to the NOR flash when the bundle has other ones (read back). There
+is one copy of them only – a failed write needs the serial RAM boot below.
+
+**Rescue**: if the system cannot be fetched the box waits with DHCP and the
+serial console; the reset button opens SSH (root / shareos) for 30 minutes,
+the right disk LED blinks.
+
+Host test: `tests/test-lite.sh`.
 
 ## Kernel (`linux.fragment`)
 

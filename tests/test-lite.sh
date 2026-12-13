@@ -1,0 +1,159 @@
+#!/bin/bash
+#
+# Host test of ShareOS Lite (system on a volume, DNS-323):
+#  - board.sh knows the box from /proc/cpuinfo (no device tree)
+#  - the start system (board/dlink/dns323/initramfs/init): which slot starts,
+#    a staged update, going back after a system that did not come up, the
+#    kernel's modules on the volume
+#  - shareos-lite in the system: install from RAM, confirm, holds
+#  - shareos-lite-fetch: a package from a folder, checked; a package with
+#    another kernel is written to the flash (files stand in for it)
+#
+#   tests/test-lite.sh
+#
+set -u
+TOP=$(cd "$(dirname "$0")/.." && pwd)
+O=$TOP/board/dlink/dns320l/rootfs-overlay
+INIT=$TOP/board/dlink/dns323/initramfs/init
+FETCH=$TOP/board/dlink/dns323/initramfs/usr/sbin/shareos-lite-fetch
+export SHAREOS_BOARD_LIB=$O/usr/lib/shareos/board.sh
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+pass=0; failed=0
+check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; [ -n "${3:-}" ] && echo "      $3"; failed=$((failed+1)); fi; }
+
+# a fake root of a DNS-323
+R=$T/root; mkdir -p "$R/proc" "$R/etc" "$R/tmp" "$R/lib/modules/$(uname -r)/kernel" "$R/sys/block"
+printf 'processor\t: 0\nHardware\t: D-Link DNS-323\nRevision\t: 0001\n' > "$R/proc/cpuinfo"
+echo abc123def456 > "$R/etc/shareos-kernel-id"
+echo mod > "$R/lib/modules/$(uname -r)/kernel/x.ko"
+S=$T/stub; mkdir -p "$S"
+printf '#!/bin/sh\nexit 0\n' > "$S/logger"; printf '#!/bin/sh\necho "$*" >> "%s/notify.log"\n' "$T" > "$S/shareos-notify"
+printf '#!/bin/sh\nexit 0\n' > "$S/sync"; chmod 755 "$S"/*
+export PATH=$S:$PATH
+
+# --- board.sh ------------------------------------------------------------------
+b() { SHAREOS_ROOT=$R sh -c ". $SHAREOS_BOARD_LIB; board_detect; echo \"\$$1\""; }
+check "board: DNS-323 from /proc/cpuinfo" '[ "$(b BOARD_ID)" = dns323 ]'
+check "board: release files are named DNS-323-Lite" '[ "$(b BOARD_FWNAME)" = DNS-323-Lite ]'
+check "board: the system lives on the disk" '[ "$(b BOARD_SYSTEM)" = disk ]'
+check "board: 64 MB count as small RAM, fan and temperature through the kernel" '[ "$(b BOARD_RAM_SMALL)$(b BOARD_CONTROL)" = 1hwmon ]'
+mkdir -p "$T/r2/proc/device-tree"; printf 'D-Link DNS-320L\0' > "$T/r2/proc/device-tree/model"
+check "board: a box with the system in flash says so" '[ "$(SHAREOS_ROOT=$T/r2 sh -c ". $SHAREOS_BOARD_LIB; board_detect; echo \$BOARD_SYSTEM")" = flash ]'
+
+# --- start system: slots ---------------------------------------------------------
+L=$T/vol/.shareos/lite
+init() { SHAREOS_ROOT=$R SHAREOS_INIT_ROOT=$R sh -c ". $INIT; $*" 2>>"$T/init.log"; }
+sqfs() { mkdir -p "$1"; printf 'hsqs%s' "$2" > "$1/rootfs.squashfs"; echo "$2" > "$1/version"; }
+fresh() { rm -rf "$T/vol"; mkdir -p "$L"; sqfs "$L/slot-a" 1.0; echo a > "$L/current"; }
+
+fresh
+check "start: the current slot" '[ "$(init pick_slot "$L")" = a ]'
+fresh; rm "$L/current"
+check "start: no marker means slot a" '[ "$(init pick_slot "$L")" = a ]'
+
+fresh; mkdir "$L/upgrade"; printf 'hsqs2.0' > "$L/upgrade/rootfs.squashfs"; echo 2.0 > "$L/upgrade/version"
+sha256sum "$L/upgrade/rootfs.squashfs" | sed "s|$L/upgrade/||" > "$L/upgrade/rootfs.squashfs.sha256"
+s=$(init pick_slot "$L")
+check "update: the staged system starts from the other slot" '[ "$s" = b ] && [ "$(cat "$L/slot-b/version")" = 2.0 ]'
+check "update: it is on trial, the current slot stays" '[ "$(cat "$L/trying")" = b ] && [ "$(cat "$L/current")" = a ] && [ ! -e "$L/upgrade" ]'
+check "update: the previous system is kept" '[ "$(cat "$L/slot-a/version")" = 1.0 ]'
+# the system came up and confirms (shareos-lite, /overlay = the lite folder)
+mkdir -p "$T/sysroot/proc" "$T/sysroot/tmp"; cp "$R/proc/cpuinfo" "$T/sysroot/proc/"; ln -s "$T/vol/.shareos/lite" "$T/sysroot/overlay"
+: > "$T/sysroot/proc/mounts"
+lite() { SHAREOS_ROOT=$T/sysroot sh "$O/usr/sbin/shareos-lite" "$@"; }
+lite confirm >/dev/null
+check "confirm: the new slot is the current one, the result is ok" '[ "$(cat "$L/current")" = b ] && [ ! -e "$L/trying" ] && grep -q "^ok 2.0" "$L/upgrade-result"'
+check "start: after the confirmation slot b" '[ "$(init pick_slot "$L")" = b ]'
+
+# a new system that never confirms: the next start goes back
+fresh; sqfs "$L/slot-b" 2.0; echo b > "$L/trying"
+s=$(init pick_slot "$L")
+check "fallback: a slot that was tried and not confirmed is left" '[ "$s" = a ] && [ ! -e "$L/trying" ]'
+check "fallback: the result says so" 'grep -q "^failed 2.0" "$L/upgrade-result"'
+
+fresh; mkdir "$L/upgrade"; printf 'hsqsBAD' > "$L/upgrade/rootfs.squashfs"; echo 0000 > "$L/upgrade/rootfs.squashfs.sha256"
+s=$(init pick_slot "$L")
+check "update: a damaged staged system is ignored" '[ "$s" = a ] && [ ! -e "$L/slot-b" ] && grep -q "^failed" "$L/upgrade-result"'
+
+fresh; printf 'junk' > "$L/slot-a/rootfs.squashfs"; sqfs "$L/slot-b" 0.9
+s=$(init pick_slot "$L")
+check "start: a broken current slot falls back to the other one" '[ "$s" = b ] && [ "$(cat "$L/current")" = b ]'
+fresh; printf 'junk' > "$L/slot-a/rootfs.squashfs"
+check "start: no usable slot is an error (the system is fetched again)" '! init pick_slot "$L" >/dev/null'
+
+# --- start system: modules ----------------------------------------------------------
+fresh; mkdir "$L/modules-old0000"
+m=$(init modules_dir "$L")
+check "modules: copied to the volume under the kernel's id" '[ "$m" = "$L/modules-abc123def456" ] && [ -f "$m/kernel/x.ko" ]'
+check "modules: those of an older kernel are removed" '[ ! -e "$L/modules-old0000" ]'
+echo keep > "$m/mark"; init modules_dir "$L" >/dev/null
+check "modules: not copied again for the same kernel" '[ -f "$m/mark" ]'
+
+# --- start system: where the system is looked for -----------------------------------
+printf 'major minor  #blocks  name\n   8  0  100 sda\n   8  1  10 sda1\n   8  2  90 sda2\n   9  127  90 md127\n   31  0  64 mtdblock0\n' > "$R/proc/partitions"
+check "search: arrays first, then partitions, no whole disks, no flash" '[ "$(init candidates | tr "\n" " ")" = "md127 sda1 sda2 " ]'
+check "search: disks that are there end the wait" 'SHAREOS_INIT_DISK_WAIT=3 init wait_disks'
+printf 'major minor  #blocks  name\n   31  0  64 mtdblock0\n' > "$R/proc/partitions"
+check "search: no disk is noticed" '! SHAREOS_INIT_DISK_WAIT=2 init wait_disks'
+
+# --- shareos-lite: install from RAM ---------------------------------------------------
+rm -rf "$T/sysroot"; SR=$T/sysroot; mkdir -p "$SR/proc" "$SR/tmp" "$SR/overlay/live" "$SR/overlay/upper/etc/config" "$SR/mnt/data"
+cp "$R/proc/cpuinfo" "$SR/proc/"
+printf 'hsqs%s' "$(head -c 2000 /dev/zero | tr '\0' x)" > "$SR/overlay/live/rootfs.squashfs"; echo 0.3.0 > "$SR/overlay/live/version"
+echo "config volume 'data'" > "$SR/overlay/upper/etc/config/storage"
+echo "/dev/sda2 /mnt/data ext4 rw 0 0" > "$SR/proc/mounts"
+check "lite: running from RAM is 'live'" '[ "$(lite status)" = "mode=live" ]'
+check "lite: a volume that is not mounted is refused" '! lite install nope >/dev/null 2>&1'
+lite install data > "$T/install.log" 2>&1
+D=$SR/mnt/data/.shareos/lite
+check "lite: install puts the system into slot a" 'cmp -s "$SR/overlay/live/rootfs.squashfs" "$D/slot-a/rootfs.squashfs" && [ "$(cat "$D/current")" = a ] && [ "$(cat "$D/slot-a/version")" = 0.3.0 ]' "$(cat "$T/install.log")"
+check "lite: the settings made so far go along" 'grep -q "volume .data" "$D/upper/etc/config/storage" && [ -d "$D/work" ]'
+check "lite: the web interface is told to restart" 'grep -q "lite-installed" "$T/notify.log"'
+check "lite: a box that was claimed stays claimed (no claim marker)" '[ ! -e "$D/claim" ]'
+echo changed > "$SR/overlay/upper/etc/config/network"; lite finish
+check "lite: at shutdown the settings are written once more" '[ "$(cat "$D/upper/etc/config/network")" = changed ]'
+check "lite: the start system finds this system" '[ "$(init pick_slot "$D")" = a ]'
+check "lite: nothing is erased while running from RAM" '! lite holds sda'
+
+# running from disk: /overlay is on sda2
+rm -rf "$SR/overlay"; ln -s "$D" "$SR/overlay"
+echo "/dev/sda2 /overlay ext4 rw 0 0" >> "$SR/proc/mounts"
+check "lite: running from a volume is 'disk'" 'lite status | grep -q "^mode=disk$" && lite status | grep -q "^version=0.3.0$"'
+check "lite: the disk of the system is held" 'lite holds sda && ! lite holds sdb'
+sed -i 's|^/dev/sda2 /overlay|/dev/md127 /overlay|' "$SR/proc/mounts"; mkdir -p "$SR/sys/block/md127/slaves/sdb2" "$SR/sys/block/md127/slaves/sda2"
+check "lite: both disks of a mirror are held" 'lite holds sda && lite holds sdb && ! lite holds sdc'
+check "lite: install is refused when not running from RAM" '! lite install data >/dev/null 2>&1'
+
+# --- shareos-lite-fetch ----------------------------------------------------------------
+P=$T/pkg; mkdir -p "$P" "$T/src" "$T/dev"
+uimg() { { printf '\047\005\031\126'; head -c 28 /dev/zero; printf '%-32s' "$1" | tr ' ' '\0'; printf '%s' "$2"; } > "$3"; }
+uimg "ShareOS-0.3.0 Lite, kernel" KERNEL1 "$P/uImage"; uimg "ShareOS-0.3.0 Lite, initrd" INITRD1 "$P/urootfs"
+printf 'hsqsSYSTEM' > "$P/rootfs.squashfs"
+printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-323-Lite"\n' > "$P/shareos-release"
+pack() { (cd "$P" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS && tar -cf "$T/src/ShareOS-0.3.0-$1.sysupgrade.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS); }
+pack DNS-323-Lite
+printf 'mtd2: 00180000 00010000 "Linux Kernel"\nmtd3: 00630000 00010000 "File System"\n' > "$T/mtd"
+printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
+flash() { cp "$P/uImage" "$T/dev/mtd2"; cp "$P/urootfs" "$T/dev/mtd3"; }
+fetch() { SHAREOS_ROOT=$R FI_SRC_DIR=$T/src FI_MTD=$T/mtd FI_DEV=$T/dev FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch FI_KEYS=/nonexistent sh "$FETCH" "$T/live" 2>>"$T/fetch.out"; }
+flash; fetch; rc=$?
+check "fetch: a package from a folder, same kernel as the flash" '[ $rc = 0 ] && [ "$(cat "$T/live/rootfs.squashfs")" = hsqsSYSTEM ] && [ "$(cat "$T/live/version")" = 0.3.0 ]' "$(cat "$T/fetch.err" 2>/dev/null)"
+uimg "ShareOS-0.3.0 Lite, kernel" KERNEL2 "$P/uImage"; pack DNS-323-Lite
+rm -rf "$T/live"; fetch; rc=$?
+check "fetch: another kernel is written to the flash, then a restart is asked for" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2" && [ ! -e "$T/live/rootfs.squashfs" ]'
+fetch; rc=$?
+check "fetch: after that the same package is used" '[ $rc = 0 ]'
+printf 'hsqsOTHER' > "$P/rootfs.squashfs"; (cd "$P" && tar -cf "$T/src/ShareOS-0.3.0-DNS-323-Lite.sysupgrade.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
+rm -rf "$T/live"; fetch; rc=$?
+check "fetch: a system that does not fit SHA256SUMS is refused" '[ $rc = 1 ] && grep -q damaged "$T/fetch.err"'
+printf 'hsqsSYSTEM' > "$P/rootfs.squashfs"; sed -i 's/DNS-323-Lite/DNS-325-rev-Ax/' "$P/shareos-release"; pack DNS-323-Lite
+fetch; rc=$?
+check "fetch: a package for another box is refused" '[ $rc = 1 ] && grep -q "another device" "$T/fetch.err"'
+sed -i 's/DNS-325-rev-Ax/DNS-323-Lite/' "$P/shareos-release"; uimg "Alt-F kernel" X "$P/uImage"; pack DNS-323-Lite; flash
+fetch; rc=$?
+check "fetch: a kernel that is not ShareOS is never written" '[ $rc = 1 ] && grep -q "not valid ShareOS" "$T/fetch.err"'
+rm -f "$T/src"/*; fetch; rc=$?
+check "fetch: no package and no network is an error with a reason" '[ $rc = 1 ] && [ -s "$T/fetch.err" ]'
+
+echo; echo "$pass passed, $failed failed"
+[ $failed = 0 ]

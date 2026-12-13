@@ -252,5 +252,39 @@ check "only the reserve key on the box: the check stays on" "$(run status)" "d['
 o=$(run download v0.4.0);check "only the reserve key: a release of the other key is rejected" "$o" "d['state']=='error' and 'not valid' in d['error']"
 rm -f "$ROOT/etc/shareos/release-reserve.pub"
 
+# --- ShareOS Lite (DNS-323): the system on a volume, NOR flash ---------------------
+# No device tree; board.env says where the system lives. The flash is written
+# as a plain device (no nandwrite) and only when the bundle has other images.
+run cancel >/dev/null
+rm -f "$ROOT/etc/shareos"/release*.pub "$ROOT/proc/device-tree/model"
+printf 'BOARD_ID="dns323"\nBOARD_NAME="D-Link DNS-323"\nBOARD_FWNAME="DNS-323-Lite"\nBOARD_MODEL="DNS-323"\nBOARD_SYSTEM="disk"\n' > "$ROOT/tmp/sys/board.env"
+printf 'dev:    size   erasesize  name\nmtd1: 00180000 00010000 "Linux Kernel"\nmtd2: 00630000 00010000 "File System"\n' > "$ROOT/proc/mtd"
+printf '#!/bin/sh\necho nandwrite must not run on NOR >&2; exit 1\n' > "$T/bin/nandwrite"
+rm -rf "$ROOT/overlay/upgrade" "$ROOT/overlay/upgrade-result"
+lite_bundle() { # name version [kernel size]
+	bundle "$1" "$2" DNS-323-Lite "ShareOS-$2 Lite, kernel" "${3:-1300000}"
+	(cd "$T/b/$1" && tar -cf "$ROOT/tmp/up.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
+}
+lite_bundle lite1 0.5.0
+mkdir -p "$ROOT/overlay/live"
+run local "$ROOT/tmp/up.tar" >/dev/null
+o=$(run apply local);    check "lite: no update while the system runs from RAM" "$o" "d['state']=='error' and 'runs from RAM' in d['error']"
+rmdir "$ROOT/overlay/live"
+lite_bundle lite1 0.5.0; run local "$ROOT/tmp/up.tar" >/dev/null
+o=$(run apply local);    check "lite: apply writes the NOR flash and stages the system on the volume" "$o" "d['state']=='flashed'"
+check "lite: kernel and start system are in their partitions" "{\"k\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/uImage")" "$T/b/lite1/uImage" "$ROOT/dev/mtd1" && echo 1 || echo 0),\"i\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/urootfs")" "$T/b/lite1/urootfs" "$ROOT/dev/mtd2" && echo 1 || echo 0)}" "d['k']==1 and d['i']==1"
+check "lite: the system waits for the start system (other slot)" "{\"v\":\"$(cat "$ROOT/overlay/upgrade/version")\"}" "d['v']=='0.5.0'"
+# the same kernel again: the flash is not touched (flash_erase would fail)
+printf '#!/bin/sh\necho flash_erase must not run >&2; exit 1\n' > "$T/bin/flash_erase"
+cp "$T/b/lite1/uImage" "$T/keep.uImage"; cp "$T/b/lite1/urootfs" "$T/keep.urootfs"
+{ printf hsqs; head -c 2000000 /dev/urandom; } > "$T/b/lite1/rootfs.squashfs"
+sed -i 's/0\.5\.0/0.5.1/' "$T/b/lite1/shareos-release"
+(cd "$T/b/lite1" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS && tar -cf "$ROOT/tmp/up.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
+run cancel >/dev/null; run local "$ROOT/tmp/up.tar" >/dev/null
+o=$(run apply local);    check "lite: a bundle with the same kernel leaves the flash alone" "$o" "d['state']=='flashed'"
+run cancel >/dev/null
+lite_bundle litebig 0.5.2 1600000; o=$(run local "$ROOT/tmp/up.tar")
+check "lite: a kernel larger than its partition is rejected" "$o" "d['state']=='error' and 'only loads' in d['error']"
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

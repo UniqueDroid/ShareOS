@@ -1,0 +1,9 @@
+#!/bin/sh
+# ShareOS Lite (system on a volume): at shutdown, while the volumes are still
+# mounted, a system that runs from RAM writes its settings to the volume it
+# was installed on.
+case "$1" in
+	stop) /usr/sbin/shareos-lite finish ;;
+	start|restart) ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

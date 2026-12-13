@@ -47,7 +47,8 @@ hwmon() {   # name of the hwmon device -> its folder
 }
 FAN_HW=; TEMP_HW=
 if [ "$BOARD_CONTROL" != mcu ]; then
-	FAN_HW=$(hwmon gpio_fan)
+	# gpio-fan, or the G760A fan controller of the DNS-323 (pwm 0..255)
+	FAN_HW=$(hwmon gpio_fan) || FAN_HW=$(hwmon g760a)
 	[ -n "$FAN_HW" ] && echo 1 > "$FAN_HW/pwm1_enable" 2>/dev/null
 fi
 [ "$BOARD_CONTROL" = hwmon ] && TEMP_HW=$(hwmon lm75)

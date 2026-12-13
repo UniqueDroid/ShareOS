@@ -254,3 +254,6 @@ CONFIG_HARDENED_USERCOPY=y
 # SLAB_FREELIST_RANDOM is not available with SLUB_TINY
 CONFIG_DEFAULT_MMAP_MIN_ADDR=32768
 CONFIG_SECURITY_DMESG_RESTRICT=y
+
+# own module folder next to the Kirkwood one of the shared system
+CONFIG_LOCALVERSION="-lite"

@@ -278,6 +278,10 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	for h in /sys/block/$disk/holders/* /sys/block/$disk/$disk*/holders/*; do
 		[ -e "$h" ] && die "$disk is still in use by ${h##*/} (RAID or another firmware) – restart the box and try again"
 	done
+	# ShareOS Lite: the system runs from a volume on this disk
+	if [ -x /usr/sbin/shareos-lite ] && shareos-lite holds "$disk"; then
+		die "$disk carries the running ShareOS system and cannot be erased"
+	fi
 	out=$(wipefs -q -a /dev/$disk 2>&1) || {
 		# the kernel may still hold the old partition table for a moment
 		sleep 2; blockdev --rereadpt /dev/$disk 2>/dev/null
@@ -326,6 +330,11 @@ apps_area() {   # first ext4/btrfs volume becomes the app area unless one is set
 	uci commit storage
 	# passable for the app users (autobrr, Transmission …), not listable
 	mkdir -p /mnt/$1/.shareos && chmod 711 /mnt/$1/.shareos
+	# ShareOS Lite running from RAM: this volume takes the system
+	if [ -x /usr/sbin/shareos-lite ] && [ "$(uci -q get storage.$1.fstype)" = ext4 ] \
+		&& shareos-lite status | grep -q '^mode=live$'; then
+		shareos-lite install "$1" || log "ShareOS Lite could not be installed on $1"
+	fi
 }
 
 mkfs_run() {   # dev name fs; what the tool said goes to $MKFS_ERR
