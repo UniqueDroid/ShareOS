@@ -267,6 +267,8 @@ function boot_mode() {
 	let mounts = readfile('/proc/mounts') ?? '';
 	// UBIFS on the Marvell boxes, JFFS2 in cfg2 on the DNS-1200-05
 	if (match(mounts, / \/overlay (ubifs|jffs2) /)) return 'flash';
+	// ShareOS Lite: the system and its settings are on a volume
+	if (match(mounts, / \/overlay ext4 /)) return 'disk';
 	if (match(readfile('/proc/cmdline') ?? '', /shareos\.netroot=/)) return 'netroot';
 	return 'ram';
 }

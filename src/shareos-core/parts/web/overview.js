@@ -69,7 +69,7 @@ const VIEWS = {
 		const t = i.temperature != null ? i.temperature / 1000 : null;
 		const ov = (i.filesystems || []).find((f) => f.mount === '/overlay');
 		const e = i.network?.eth0 || {};
-		const bootTxt = { flash: 'Flash (UBI)', netroot: 'Network (RAM)', ram: 'RAM' }[i.boot] || i.boot;
+		const bootTxt = { flash: 'Flash (UBI)', disk: 'Disk', netroot: 'Network (RAM)', ram: 'RAM' }[i.boot] || i.boot;
 		const svcUp = S.services ? S.services.filter((x) => x.running).length : null;
 		return html`${devtestBanner()}
 		<section class="sec" data-part="load">
@@ -103,7 +103,7 @@ const VIEWS = {
 			${secHead('status', 'STATUS')}
 			${statusTiles([
 				['Firmware', i.release?.version || '–', S.check?.update_available ? 'Update ' + S.check.latest + ' available' : S.check?.channel ? 'Channel ' + S.check.channel : 'not checked yet'],
-				['Booted from', bootTxt, i.boot === 'flash' ? 'Settings are kept' : 'Changes are lost on reboot'],
+				['Booted from', bootTxt, i.boot === 'flash' || i.boot === 'disk' ? 'Settings are kept' : 'Changes are lost on reboot'],
 				['Uptime', fmtUptime(i.uptime), 'since the last boot'],
 				['Services', svcUp == null ? '…' : `${svcUp} / ${S.services.length}`, 'running'],
 				['Flash free', ov ? fmtBytes(ov.avail, 0) : '–', 'for settings & packages'],
