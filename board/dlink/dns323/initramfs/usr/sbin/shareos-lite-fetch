@@ -28,7 +28,8 @@ REPO=${SHAREOS_REPO:-UniqueDroid/ShareOS}
 API=${FI_API:-https://api.github.com/repos/$REPO/releases}
 # test hooks: FI_SRC_DIR = folder to search instead of USB sticks/disks,
 # FI_API = release list (file:// works), FI_NO_NET = skip the network checks,
-# FI_MTD = file instead of /proc/mtd, FI_DEV = folder instead of /dev
+# FI_MTD = file instead of /proc/mtd, FI_DEV = folder instead of /dev;
+# FI_SRC_REMOVE = delete the package of FI_SRC_DIR once the system is out of it
 CA=/etc/ssl/certs/ca-certificates.crt
 PUBKEYS="${FI_KEYS:-/etc/shareos/release.pub /etc/shareos/release-reserve.pub}"
 W=${FI_WORK:-/tmp/lite-fetch}
@@ -143,17 +144,13 @@ log "ShareOS Lite $VERSION ($FWNAME)"
 load_storage
 PKG=$(find_local) || PKG=$(download) || exit 1
 log "checking the package"
-# the big parts go straight to where they are needed (RAM is short)
+# RAM is short (64 MB, the package alone has 18): kernel and start system
+# first, the system only after they are checked and gone again
 tar -xf "$PKG" -C "$W" uImage urootfs shareos-release SHA256SUMS 2>/dev/null || fail "package incomplete or damaged"
-tar -xf "$PKG" -C "$DEST" rootfs.squashfs 2>/dev/null || fail "package incomplete (rootfs.squashfs missing)"
-umount $SRC 2>/dev/null; rm -f "$W/pkg.tar"
 ( cd "$W" && grep -v '  rootfs\.squashfs$' SHA256SUMS | sha256sum -c - >/dev/null 2>&1 ) || fail "package damaged (SHA256SUMS)"
-want=$(sed -n 's/^\([0-9a-f]\{64\}\)  rootfs\.squashfs$/\1/p' "$W/SHA256SUMS")
-[ -n "$want" ] && [ "$(sha256sum "$DEST/rootfs.squashfs" | cut -c1-64)" = "$want" ] || fail "package damaged (rootfs.squashfs)"
 grep -q "^SHAREOS_FWNAME=\"\?$FWNAME\"\?\$" "$W/shareos-release" || fail "package is for another device"
 uimage_ok "$W/uImage" "Linux Kernel" && uimage_ok "$W/urootfs" "File System" \
 	|| fail "kernel or start system in the package are not valid ShareOS images for this flash"
-[ "$(head -c 4 "$DEST/rootfs.squashfs")" = hsqs ] || fail "system image is not a squashfs"
 newver=$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$W/shareos-release")
 log "package: ShareOS $newver"
 if ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "$W/urootfs"; then
@@ -161,9 +158,15 @@ if ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "
 	same_as_flash "File System" "$W/urootfs" || flash_part "File System" "$W/urootfs"
 	same_as_flash "Linux Kernel" "$W/uImage" || flash_part "Linux Kernel" "$W/uImage"
 	sync
-	rm -f "$DEST/rootfs.squashfs"
+	umount $SRC 2>/dev/null
 	exit 3
 fi
+rm -f "$W/uImage" "$W/urootfs"
+tar -xf "$PKG" -C "$DEST" rootfs.squashfs 2>/dev/null || fail "package incomplete (rootfs.squashfs missing)"
+umount $SRC 2>/dev/null; rm -f "$W/pkg.tar"; [ -n "${FI_SRC_REMOVE:-}" ] && rm -f "$PKG"
+want=$(sed -n 's/^\([0-9a-f]\{64\}\)  rootfs\.squashfs$/\1/p' "$W/SHA256SUMS")
+[ -n "$want" ] && [ "$(sha256sum "$DEST/rootfs.squashfs" | cut -c1-64)" = "$want" ] || { rm -f "$DEST/rootfs.squashfs"; fail "package damaged (rootfs.squashfs)"; }
+[ "$(head -c 4 "$DEST/rootfs.squashfs")" = hsqs ] || fail "system image is not a squashfs"
 echo "$newver" > "$DEST/version"
 rm -rf "$W"
 log "system $newver is in $DEST"

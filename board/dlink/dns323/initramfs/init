@@ -106,28 +106,59 @@ ssh_gate() {
 		log "SSH is closed again (reset button: open it once more)"
 	done
 }
-rescue() {
-	log "RESCUE MODE: $*"
+# $1 = what happened, $2 = 1: also say how to send the package with scp
+rescue_start() {
+	log "RESCUE MODE: $1"
 	led "$LED" timer
 	blink 500
 	ip -4 addr show eth0 2>/dev/null | grep -q 'inet ' || net_up \
 		|| udhcpc -i eth0 -b -s /usr/share/udhcpc/default.script -x hostname:shareos
 	ip=$(ip -4 addr show eth0 | sed -n 's/.*inet \([0-9.]*\).*/\1/p')
 	ssh_gate &
-	cat > /etc/motd <<-EOF
-
-	ShareOS Lite rescue system – $*
-	  press the reset button, then within $((RESCUE_SSH_TIME / 60)) minutes:
-	  ssh root@${ip:-<no ip>}   (password: shareos)
-	  shareos-lite-fetch /tmp/live       fetch the system again (log: /tmp/lite-fetch.log)
-	  shareos-deviceinfo > /tmp/info.txt hardware facts (scp)
-	  reboot
-
-	EOF
+	GATE=$!
+	{
+		echo
+		echo "ShareOS Lite rescue system – $1"
+		echo "  press the reset button, then within $((RESCUE_SSH_TIME / 60)) minutes:"
+		echo "  ssh root@${ip:-<no ip>}   (password: shareos)"
+		[ "$2" = 1 ] && echo "  scp -O ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar root@${ip:-<ip>}:/tmp/pkg/
+                                     send the package: the start goes on by itself"
+		echo "  shareos-deviceinfo > /tmp/info.txt hardware facts (scp)"
+		echo "  reboot"
+		echo
+	} > /etc/motd
 	cat /etc/motd
+}
+console_loop() {
 	while true; do
 		getty -L 115200 ttyS0 vt100
 		sleep 1
+	done
+}
+rescue() {
+	rescue_start "$1"
+	console_loop
+}
+
+# after a failed fetch: a package that is copied to /tmp/pkg (scp) is taken
+wait_package() {
+	mkdir -p /tmp/pkg
+	while :; do
+		sleep 5
+		f=$(ls /tmp/pkg/ShareOS-*.sysupgrade.tar 2>/dev/null | head -1)
+		[ -n "$f" ] || continue
+		# still being written?
+		a=$(stat -c %s "$f"); sleep 4; [ "$a" = "$(stat -c %s "$f" 2>/dev/null)" ] || continue
+		log "package ${f##*/} was copied to the box"
+		# the package goes away as soon as the system is out of it (RAM)
+		FI_SRC_DIR=/tmp/pkg FI_SRC_REMOVE=1 shareos-lite-fetch /mnt/rw/live
+		rc=$?
+		rm -rf /tmp/pkg; mkdir -p /tmp/pkg
+		case $rc in
+		0) return 0 ;;
+		3) log "kernel and start system were renewed – restarting"; sync; sleep 2; reboot -f ;;
+		*) log "this package cannot be used: $(cat /tmp/lite-fetch.err 2>/dev/null)" ;;
+		esac
 	done
 }
 
@@ -263,9 +294,18 @@ boot_live() {
 	case $? in
 	0) ;;
 	3) log "kernel and start system were renewed – restarting"; sync; sleep 2; reboot -f ;;
-	*) rescue "the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
-	  Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)
-	  and restart the box, or check the network cable. Log: /tmp/lite-fetch.log" ;;
+	*)	# wait in rescue mode: a USB stick after a restart, or the package by scp
+		rescue_start "the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
+  Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)
+  and restart the box, or check the network cable. Log: /tmp/lite-fetch.log" 1
+		console_loop &
+		CONS=$!
+		wait_package
+		kill "$GATE" "$CONS" 2>/dev/null
+		killall getty login dropbear 2>/dev/null
+		kill "$(cat "$RUN/dropbear.pid" 2>/dev/null)" 2>/dev/null
+		led "$LED" timer; blink 120
+		;;
 	esac
 	mount -t squashfs -o ro,loop /mnt/rw/live/rootfs.squashfs /mnt/ro || rescue "cannot mount the fetched system"
 	# what the setup needs is loaded now: live, the modules stay in the flash

@@ -60,7 +60,9 @@ is one copy of them only – a failed write needs the serial RAM boot below.
 
 **Rescue**: if the system cannot be fetched the box waits with DHCP and the
 serial console; the reset button opens SSH (root / shareos) for 30 minutes,
-the right disk LED blinks.
+the right disk LED blinks. A package copied to the box then
+(`scp -O ShareOS-…-DNS-323-Lite.sysupgrade.tar root@<ip>:/tmp/pkg/`) is
+taken and the start goes on – no USB stick needed.
 
 Host test: `tests/test-lite.sh`.
 
@@ -157,6 +159,7 @@ Causes found on the way:
 | modprobe: "can't open modules.dep" | depmod missing on the build host, the step was skipped | build-test.sh stops without depmod |
 | `mv643xx_eth`: -EBUSY, then a NULL pointer | the orion-mdio resource lies inside the Ethernet one (boards without device tree only) | `linux-patches/0002-mv643xx_eth-shared-ioremap.patch` |
 | "Support for command set 0002 not present" | `TRIM_UNUSED_KSYMS` drops `cfi_cmdset_*`, which gen_probe only finds with `symbol_get()` | `CONFIG_UNUSED_KSYMS_WHITELIST` = `ksyms-keep` |
+| loading `ehci-orion` oopses (NULL pointer), no USB | the probe takes the DMA mask from OF match data, a board file has none | `linux-patches/0004-ehci-orion-no-match-data.patch` |
 | no power button events, power-off ignored | rev B1: system-up flag, power LED and power-off line go to a 5 V Holtek HT48R05A; 3.3 V driven by the SoC is not a reliable "1" on every board | `linux-patches/0003-dns323-b1-release-pins.patch` (release the pins as the vendor firmware does, 1 s pulse) |
 
 `build-test.sh` applies `linux-patches/` to the given kernel source (and
