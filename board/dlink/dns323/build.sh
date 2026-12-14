@@ -110,6 +110,8 @@ if [ "${OVERLAY:-0}" = 1 ]; then
 		install -D -m 0755 "$TOP/$src" "$T/sys/$dst"
 	done
 	chmod 0644 "$T/sys/usr/lib/shareos/board.sh" "$T/sys/www/app.js" "$T/sys/usr/share/rpcd/ucode/shareos.uc"
+	# the translations of this tree's web interface
+	install -m 0644 "$TOP"/src/shareos-core/www/i18n/*.json "$T/sys/www/i18n/"
 	if [ -n "${LITE_VERSION:-}" ]; then
 		echo "$VERSION" > "$T/sys/www/version.txt"
 		sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$T/sys/etc/shareos-release"
@@ -155,6 +157,7 @@ install -D -m 0644 "$TOP/$OV/usr/lib/shareos/board.sh" "$R/usr/lib/shareos/board
 install -m 0755 "$BOARD/initramfs/init" "$R/init"
 install -D -m 0755 "$BOARD/initramfs/usr/sbin/shareos-lite-fetch" "$R/usr/sbin/shareos-lite-fetch"
 echo "$KID" > "$R/etc/shareos-kernel-id"
+[ -z "${LITE_VERSION:-}" ] || sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$R/etc/shareos-release"
 mkdir -p "$R/mnt/vol" "$R/mnt/ro" "$R/mnt/rw" "$R/mnt/src" "$R/newroot"
 make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$R" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
 rm -f "$R/lib/modules/$KVER/build" "$R/lib/modules/$KVER/source"
