@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "el primer puerto no se puede desactivar",
 		"the port with the gateway cannot be off": "el puerto con la puerta de enlace no puede estar desactivado",
 		"both ports have the same IP address": "ambos puertos tienen la misma dirección IP",
-		"invalid MTU (576–9000)": "MTU no válida (576–9000)"
+		"invalid MTU (576–9000)": "MTU no válida (576–9000)",
+		"ShareOS is installed on the drive.": "ShareOS está instalado en la unidad.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "Reinicia el equipo ahora: después funcionará desde la unidad y se conservarán los ajustes.",
+		"Restart now": "Reiniciar ahora",
+		"ShareOS is not installed yet.": "ShareOS aún no está instalado.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura una unidad: el sistema se instalará en ella.",
+		"Installation failed:": "La instalación ha fallado:",
+		"ShareOS is installed": "ShareOS está instalado",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "El sistema y los ajustes ya están en la unidad. Reinicia el equipo para que funcione desde la unidad; hasta entonces no se conserva nada más.",
+		"ShareOS starts from the drive": "ShareOS arranca desde la unidad",
+		"ShareOS could not be installed": "No se pudo instalar ShareOS",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS se instala en la unidad que se configura aquí. Necesita el sistema de archivos ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS se instala en la unidad: hasta entonces no se conserva nada.",
+		"No hard disk found.": "No se encontró ningún disco duro.",
+		"Insert a disk, then set it up under Storage.": "Inserta un disco y configúralo en Almacenamiento.",
+		"No file system found on the disks.": "No se encontró ningún sistema de archivos en los discos.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "Elige «Listo y configurar almacenamiento»: sin una unidad no hay recursos compartidos.",
+		"Data found on the disks.": "Se encontraron datos en los discos.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Se detectó un sistema de archivos o un RAID. Se puede adoptar sin borrar: elige «Listo y adoptar unidades». El asistente de almacenamiento borraría los discos.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Ninguno tiene ext4, que ShareOS necesita para sí mismo: configura otro disco para el sistema, o haz una copia de los datos y vuelve a configurar este disco.",
+		"Done & take over drives": "Listo y adoptar unidades"
 	},
 	"patterns": [
 		[

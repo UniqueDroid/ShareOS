@@ -19,7 +19,7 @@ beschrieben.
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **teilweise getestet** (rev A1 mit 0.3.0-beta.9: installiert, Weboberfläche; Temperatur und Lüftersteuerung mit der Korrektur aus 0.3.0-beta.11, [#163](https://github.com/UniqueDroid/ShareOS/issues/163)), weitere Tester gesucht – bis 0.2.0-beta.16 startet sie nach dem Flashen immer wieder neu (Adresse des Initramfs, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); 0.2.0-beta.17 oder neuer nehmen |
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **Devtest-Image** (root / shareos, Geräteinfo, siehe unten) aus dem Build des Pull Requests, **nicht auf Hardware probiert** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – die Platine des DNS-320 rev A als Videorekorder; Systempartition 70 MB, die NUUO-Partition bleibt unberührt. Vorderseite (D-Link-Handbuch): Ein/Aus-Taste, Power- und Festplatten-LEDs und ein USB-Anschluss für eine USV – **keine USB-Taste** – sobald es freigegeben ist, wird eine neue Box mit einem kurzen Druck (unter 5 s) auf die Reset-Taste hinten übernommen; das Devtest-Image braucht kein Übernehmen. Eine USB-LED gibt es nicht: Bei der Erstinstallation und im Rettungsmodus blinkt die **Power-LED** (schnell beim Installieren, langsam im Rettungsmodus). Es gibt eine zweite Version, den DNR-322L **rev B** (Gehäuse wie ein DNS-320L, vorne eine Lupen-Taste). Seine Platine ist noch nicht bekannt – vermutlich die des DNS-320L. Dieser Build ist nur für rev A (die Revision steht auf dem Aufkleber unten): **nicht auf einen rev B flashen**. Ein Boot-Log eines rev B (serielle Konsole oder `dmesg` unter Alt-F) würde zeigen, was er braucht. Ein erster Test braucht eine serielle Konsole in Reichweite (siehe unten) |
 | DNS-1200-05 Rev. A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **teilweise getestet** (Rev. A1 mit 0.3.0-beta.20: Installation über D-Links Weboberfläche, Beanspruchen, Einstellungen und SSH über Neustarts, USB, Tasten und Ausschalten, Rückweg zu D-Link). Das Update aus ShareOS in die andere Bank ist auf einer Box noch nicht ausprobiert – es entfernt D-Links Firmware. Siehe [unten](#cavium-octeon-d-link-dns-1200-05) |
-| DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` – noch nicht in den Releases (Artefakt `lite-dns323` des Builds) | 64 MB | **ShareOS Lite, in Entwicklung**: läuft auf einer Rev. B1 von ihrer Platte, einmal aus ShareOS aktualisiert. Die Installation über D-Links Weboberfläche ist noch nicht probiert. Siehe [unten](#shareos-lite-d-link-dns-323) |
+| DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` – noch nicht in den Releases (Artefakt `lite-dns323` des Builds) | 64 MB | **ShareOS Lite, in Entwicklung**: läuft auf einer Rev. B1 von ihrer Platte, über D-Links Weboberfläche installiert und einmal aus ShareOS aktualisiert. Siehe [unten](#shareos-lite-d-link-dns-323) |
 | DNS-327L | – | 512 MB | geplant (eigener Kernel und eigenes Flash-Layout) |
 
 Nicht unterstützt: DNS-321, DNS-343 (64 MB RAM, 8 MB Flash – ShareOS Lite wird nur für die DNS-323 gebaut).
@@ -477,6 +477,50 @@ auf einem gewöhnlichen Laufwerk, im Ordner `<Laufwerk>/.shareos/lite`.
   ohne sie startet die Box wieder live – die Datenlaufwerke bleiben unberührt.
 - Nie `saveenv` in U-Boot: Die Box läuft mit der eingebauten Umgebung.
 
+### Installation auf einer DNS-323
+
+Einen USB-Stick (FAT, exFAT oder ext4) mit
+`ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` bereithalten – solange kein Release
+die Lite-Dateien enthält, kann die Box sie nicht von GitHub holen.
+
+1. **Zuerst die Daten auf den Platten sichern**, wenn die Platte ShareOS
+   aufnehmen soll: Das System braucht ein Laufwerk mit ext4, und das Einrichten
+   löscht die Platte. Platten aus D-Links Firmware sind ext2 oder ext3 – sie
+   lassen sich ohne Löschen als Datenlaufwerk übernehmen (*Storage → Take over
+   …*), das System kann aber nicht darauf liegen. Mit zwei Platten kann eine
+   für ShareOS eingerichtet und die andere mit ihren Daten übernommen werden.
+2. In D-Links Weboberfläche: *Tools → Firmware*,
+   `ShareOS-<ver>-DNS-323-Lite.bin` hochladen und abwarten.
+3. Den USB-Stick einstecken und die Box neu starten. Sie startet ShareOS aus
+   dem Arbeitsspeicher; die Adresse kommt vom DHCP-Server (ohne: 192.168.0.32).
+4. Die Weboberfläche öffnen. Auf jeder Seite steht **ShareOS is not installed
+   yet** – nichts bleibt erhalten, bis ein Laufwerk das System aufgenommen hat.
+   Die Ersteinrichtung durchgehen; ihr letzter Schritt sagt, ob die Platten
+   Daten enthalten, die übernommen werden können, oder eingerichtet werden
+   müssen.
+5. *Storage*: eine Platte mit ext4 einrichten (oder ein ext4-Laufwerk
+   übernehmen). System und bisherige Einstellungen werden darauf kopiert, ein
+   Dialog fragt nach dem Neustart: **Restart now**.
+6. Nach dem Neustart läuft die Box vom Laufwerk (*Overview: Booted from Disk*).
+   Der Stick wird nicht mehr gebraucht.
+
+Nach dem Umstieg von D-Links Firmware kann die Uhr beim ersten Start eine
+Stunde oder mehr falsch gehen (D-Link hält die Ortszeit im Uhrenchip); sie
+stellt sich kurz darauf über das Netz.
+
+### Das Laufwerk mit dem System
+
+- **Gezogen oder ausgefallen:** Die Box startet wieder aus dem Arbeitsspeicher
+  (USB-Stick oder GitHub; ohne beides wartet sie im Rettungsmodus).
+  Einstellungen, Benutzer und Apps liegen auf diesem Laufwerk – sie sind wieder
+  da, wenn es wieder steckt, und mit einem ausgefallenen Laufwerk verloren,
+  wenn es keine Einstellungssicherung (*System → General → BACK UP*) gibt. Andere
+  Laufwerke und ihre Daten bleiben unberührt.
+- **Austauschen:** eine Einstellungssicherung machen, die neue Platte wie oben
+  einrichten, die Sicherung zurückspielen.
+- Es lässt sich unter *Storage* nicht löschen oder entfernen, solange das
+  System davon läuft.
+
 **Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
 13./14.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
 Ethernet mit 1 Gbit/s, SATA (eine SSD in Schacht 2; Schacht 1 nicht
@@ -485,12 +529,17 @@ Power-Taste, Ausschalten und Einschalten per Taste; das Paket von einem
 exFAT-USB-Stick; Einrichtung im Browser aus dem RAM; Laufwerk und Swap auf der
 SSD; Start von der Platte mit erhaltenen Einstellungen; ein Update auf Platz
 `b`, das sich bestätigt hat (gestartet mit `shareos-update` auf der
-Kommandozeile).
+Kommandozeile); und der ganze Weg einer neuen Box: zurück auf D-Links Firmware
+1.07, dort die Platte formatiert, `ShareOS-<ver>-DNS-323-Lite.bin` in D-Links
+Weboberfläche hochgeladen, ShareOS vom Stick, die Platte neu eingerichtet,
+Start vom Laufwerk.
 
 **Noch nicht geprüft:**
 
-- die Installation mit `ShareOS-<ver>-DNS-323-Lite.bin` über D-Links
-  Weboberfläche (die Testbox wurde über SSH und die serielle Konsole geflasht)
+- ein vorhandenes ext4-Laufwerk für das System übernehmen (probiert wurde nur
+  das Neueinrichten einer Platte) und die Hinweise der Weboberfläche für eine
+  Box, die aus dem Arbeitsspeicher läuft (Banner, Neustart-Dialog – nach dem
+  Test gebaut)
 - das Paket von GitHub (noch kein Release enthält die Lite-Dateien) und das im
   Rettungsmodus mit `scp` geschickte Paket
 - ein auf der Seite *System → Firmware* gestartetes Update

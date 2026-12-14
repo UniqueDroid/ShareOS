@@ -189,6 +189,7 @@ async function tick() {
 		}
 		S.info = info;
 		S.infoAt = Date.now();
+		liteWatch(prev);
 		reloadIfUpdated(info.release?.version);
 		setOffline(false);
 		renderHeader();

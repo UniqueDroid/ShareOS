@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "पहला पोर्ट बंद नहीं किया जा सकता",
 		"the port with the gateway cannot be off": "गेटवे वाला पोर्ट बंद नहीं हो सकता",
 		"both ports have the same IP address": "दोनों पोर्ट का IP पता एक ही है",
-		"invalid MTU (576–9000)": "अमान्य MTU (576–9000)"
+		"invalid MTU (576–9000)": "अमान्य MTU (576–9000)",
+		"ShareOS is installed on the drive.": "ShareOS ड्राइव पर इंस्टॉल हो गया है।",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "बॉक्स को अभी रीस्टार्ट करें: इसके बाद यह ड्राइव से चलता है और सेटिंग्स सुरक्षित रहती हैं।",
+		"Restart now": "अभी रीस्टार्ट करें",
+		"ShareOS is not installed yet.": "ShareOS अभी इंस्टॉल नहीं हुआ है।",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "बॉक्स मेमोरी से चल रहा है: अगले रीस्टार्ट पर सेटिंग्स खो जाएँगी। एक ड्राइव सेट करें – सिस्टम उसी पर इंस्टॉल होगा।",
+		"Installation failed:": "इंस्टॉलेशन विफल:",
+		"ShareOS is installed": "ShareOS इंस्टॉल हो गया है",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "सिस्टम और सेटिंग्स अब ड्राइव पर हैं। बॉक्स को रीस्टार्ट करें ताकि वह ड्राइव से चले – तब तक और कुछ भी सुरक्षित नहीं रहता।",
+		"ShareOS starts from the drive": "ShareOS ड्राइव से शुरू हो रहा है",
+		"ShareOS could not be installed": "ShareOS इंस्टॉल नहीं हो सका",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS उस ड्राइव पर इंस्टॉल होता है जो यहाँ सेट की जाती है। इसे ext4 फ़ाइल सिस्टम चाहिए।",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS ड्राइव पर इंस्टॉल होता है: तब तक कुछ भी सुरक्षित नहीं रहता।",
+		"No hard disk found.": "कोई हार्ड डिस्क नहीं मिली।",
+		"Insert a disk, then set it up under Storage.": "एक डिस्क लगाएँ, फिर उसे स्टोरेज में सेट करें।",
+		"No file system found on the disks.": "डिस्क पर कोई फ़ाइल सिस्टम नहीं मिला।",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "“पूरा करें और स्टोरेज सेट करें” चुनें – ड्राइव के बिना कोई शेयर नहीं होता।",
+		"Data found on the disks.": "डिस्क पर डेटा मिला।",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "एक फ़ाइल सिस्टम या RAID मिला। इसे बिना मिटाए अपनाया जा सकता है – “पूरा करें और ड्राइव अपनाएँ” चुनें। स्टोरेज विज़ार्ड डिस्क को मिटा देगा।",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "इनमें से किसी में ext4 नहीं है, जिसकी ShareOS को अपने लिए ज़रूरत है: सिस्टम के लिए दूसरी डिस्क सेट करें, या डेटा का बैकअप लेकर इस डिस्क को फिर से सेट करें।",
+		"Done & take over drives": "पूरा करें और ड्राइव अपनाएँ"
 	},
 	"patterns": [
 		[

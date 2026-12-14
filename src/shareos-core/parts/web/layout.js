@@ -422,7 +422,7 @@ function renderMain() {
 		// a page that fails must not leave the previous page standing (it looked
 		// as if the tab did not react): show the error instead
 		try {
-			main.innerHTML = v().s;
+			main.innerHTML = liteBanner().s + v().s;
 			VIEWS_AFTER[S.route.tab]?.();
 		} catch (e) {
 			console.error('render %s', location.hash, e);

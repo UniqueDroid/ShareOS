@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "первый порт нельзя отключить",
 		"the port with the gateway cannot be off": "порт со шлюзом нельзя отключить",
 		"both ports have the same IP address": "у обоих портов одинаковый IP-адрес",
-		"invalid MTU (576–9000)": "недопустимый MTU (576–9000)"
+		"invalid MTU (576–9000)": "недопустимый MTU (576–9000)",
+		"ShareOS is installed on the drive.": "ShareOS установлена на диск.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "Перезапустите устройство сейчас: после этого оно работает с диска, и настройки сохраняются.",
+		"Restart now": "Перезапустить сейчас",
+		"ShareOS is not installed yet.": "ShareOS ещё не установлена.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "Устройство работает из оперативной памяти: настройки будут потеряны при следующем перезапуске. Настройте диск – система будет установлена на него.",
+		"Installation failed:": "Установка не удалась:",
+		"ShareOS is installed": "ShareOS установлена",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "Система и настройки теперь на диске. Перезапустите устройство, чтобы оно работало с диска, – до этого больше ничего не сохраняется.",
+		"ShareOS starts from the drive": "ShareOS запускается с диска",
+		"ShareOS could not be installed": "Не удалось установить ShareOS",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS устанавливается на диск, который настраивается здесь. Ей нужна файловая система ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS устанавливается на диск: до этого ничего не сохраняется.",
+		"No hard disk found.": "Жёсткий диск не найден.",
+		"Insert a disk, then set it up under Storage.": "Вставьте диск, затем настройте его в разделе «Хранилище».",
+		"No file system found on the disks.": "На дисках не найдена файловая система.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "Выберите «Готово и настроить хранилище» – без диска нет общих папок.",
+		"Data found on the disks.": "На дисках найдены данные.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Обнаружена файловая система или RAID. Их можно подключить без стирания – выберите «Готово и подключить диски». Мастер хранилища стёр бы диски.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Ни на одном из них нет ext4, которая нужна самой ShareOS: настройте другой диск для системы или сохраните данные и настройте этот диск заново.",
+		"Done & take over drives": "Готово и подключить диски"
 	},
 	"patterns": [
 		[

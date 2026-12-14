@@ -2510,6 +2510,26 @@ E2061	der erste Anschluss lässt sich nicht ausschalten
 E2062	der Anschluss mit dem Gateway kann nicht aus sein
 E2063	beide Anschlüsse haben dieselbe IP-Adresse
 E2064	ungültige MTU (576–9000)
+E2065	ShareOS ist auf dem Laufwerk installiert.
+E2066	Die Box jetzt neu starten: Danach läuft sie vom Laufwerk und Einstellungen bleiben erhalten.
+E2067	Jetzt neu starten
+E2068	ShareOS ist noch nicht installiert.
+E2069	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Ein Laufwerk einrichten – das System wird darauf installiert.
+E2070	Installation fehlgeschlagen:
+E2071	ShareOS ist installiert
+E2072	System und Einstellungen liegen jetzt auf dem Laufwerk. Die Box neu starten, damit sie vom Laufwerk läuft – bis dahin bleibt nichts Weiteres erhalten.
+E2073	ShareOS startet vom Laufwerk
+E2074	ShareOS konnte nicht installiert werden
+E2075	ShareOS wird auf dem Laufwerk installiert, das hier eingerichtet wird. Es braucht das Dateisystem ext4.
+E2076	ShareOS wird auf dem Laufwerk installiert: Bis dahin bleibt nichts erhalten.
+E2077	Keine Festplatte gefunden.
+E2078	Eine Platte einsetzen und dann unter Speicher einrichten.
+E2079	Kein Dateisystem auf den Platten gefunden.
+E2080	„Fertig & Speicher einrichten“ wählen – ohne Laufwerk gibt es keine Freigaben.
+E2081	Daten auf den Platten gefunden.
+E2082	Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.
+E2083	Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.
+E2084	Fertig & Laufwerke übernehmen
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

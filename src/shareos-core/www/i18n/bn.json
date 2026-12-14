@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "প্রথম পোর্টটি বন্ধ করা যায় না",
 		"the port with the gateway cannot be off": "গেটওয়েযুক্ত পোর্টটি বন্ধ রাখা যায় না",
 		"both ports have the same IP address": "দুটি পোর্টের IP ঠিকানা একই",
-		"invalid MTU (576–9000)": "অবৈধ MTU (৫৭৬–৯০০০)"
+		"invalid MTU (576–9000)": "অবৈধ MTU (৫৭৬–৯০০০)",
+		"ShareOS is installed on the drive.": "ShareOS ড্রাইভে ইনস্টল হয়েছে।",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "এখনই বক্সটি রিস্টার্ট করুন: এরপর এটি ড্রাইভ থেকে চলে এবং সেটিংস সংরক্ষিত থাকে।",
+		"Restart now": "এখনই রিস্টার্ট করুন",
+		"ShareOS is not installed yet.": "ShareOS এখনও ইনস্টল হয়নি।",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "বক্সটি মেমরি থেকে চলছে: পরের রিস্টার্টে সেটিংস হারিয়ে যাবে। একটি ড্রাইভ সেট আপ করুন – সিস্টেম তাতেই ইনস্টল হবে।",
+		"Installation failed:": "ইনস্টলেশন ব্যর্থ হয়েছে:",
+		"ShareOS is installed": "ShareOS ইনস্টল হয়েছে",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "সিস্টেম ও সেটিংস এখন ড্রাইভে আছে। বক্সটি রিস্টার্ট করুন যাতে এটি ড্রাইভ থেকে চলে – ততক্ষণ আর কিছুই সংরক্ষিত থাকে না।",
+		"ShareOS starts from the drive": "ShareOS ড্রাইভ থেকে চালু হচ্ছে",
+		"ShareOS could not be installed": "ShareOS ইনস্টল করা যায়নি",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "এখানে যে ড্রাইভ সেট আপ করা হয় তাতেই ShareOS ইনস্টল হয়। এর জন্য ext4 ফাইল সিস্টেম দরকার।",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS ড্রাইভে ইনস্টল হয়: ততক্ষণ কিছুই সংরক্ষিত থাকে না।",
+		"No hard disk found.": "কোনো হার্ড ডিস্ক পাওয়া যায়নি।",
+		"Insert a disk, then set it up under Storage.": "একটি ডিস্ক লাগান, তারপর স্টোরেজে সেট আপ করুন।",
+		"No file system found on the disks.": "ডিস্কে কোনো ফাইল সিস্টেম পাওয়া যায়নি।",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "“শেষ করে স্টোরেজ সেট আপ করুন” বেছে নিন – ড্রাইভ ছাড়া কোনো শেয়ার নেই।",
+		"Data found on the disks.": "ডিস্কে ডেটা পাওয়া গেছে।",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "একটি ফাইল সিস্টেম বা RAID শনাক্ত হয়েছে। এটি না মুছেই গ্রহণ করা যায় – “শেষ করে ড্রাইভ গ্রহণ করুন” বেছে নিন। স্টোরেজ উইজার্ড ডিস্ক মুছে ফেলত।",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "এগুলোর কোনোটিতে ext4 নেই, যা ShareOS-এর নিজের জন্য দরকার: সিস্টেমের জন্য আরেকটি ডিস্ক সেট আপ করুন, অথবা ডেটার ব্যাকআপ নিয়ে এই ডিস্কটি আবার সেট আপ করুন।",
+		"Done & take over drives": "শেষ করে ড্রাইভ গ্রহণ করুন"
 	},
 	"patterns": [
 		[

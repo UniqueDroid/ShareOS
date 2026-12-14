@@ -337,9 +337,17 @@ apps_area() {   # first ext4/btrfs volume becomes the app area unless one is set
 	# passable for the app users (autobrr, Transmission …), not listable
 	mkdir -p /mnt/$1/.shareos && chmod 711 /mnt/$1/.shareos
 	# ShareOS Lite running from RAM: this volume takes the system
-	if [ -x /usr/sbin/shareos-lite ] && [ "$(uci -q get storage.$1.fstype)" = ext4 ] \
-		&& shareos-lite status | grep -q '^mode=live$'; then
-		shareos-lite install "$1" || log "ShareOS Lite could not be installed on $1"
+	# (the web interface shows the result: /tmp/shareos-lite.installed or .error)
+	if [ -x /usr/sbin/shareos-lite ] && shareos-lite status | grep -q '^mode=live$' \
+		&& [ ! -s /tmp/shareos-lite.installed ]; then
+		if [ "$(uci -q get storage.$1.fstype)" != ext4 ]; then
+			echo "drive $1 is $(uci -q get storage.$1.fstype): the system needs a drive with ext4" > /tmp/shareos-lite.error
+		elif err=$(shareos-lite install "$1" 2>&1); then
+			rm -f /tmp/shareos-lite.error
+		else
+			log "ShareOS Lite could not be installed on $1"
+			echo "$err" | tail -1 | sed 's/^ERROR: //' > /tmp/shareos-lite.error
+		fi
 	fi
 }
 

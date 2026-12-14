@@ -1016,6 +1016,19 @@ afterwards.** Test the way back first.
    restarts into the other bank; the firmware page shows the result, the
    settings are kept. `shareos-bank status` shows two ShareOS banks.
 
+## 14zg. First-time setup: what is on the disks
+
+The last step of the first-time setup (*System → General → Run first-time
+setup again* shows it again):
+
+1. Disks with a file system or RAID of another firmware (Alt-F, D-Link,
+   another ShareOS) and no drive set up yet: *Data found on the disks* with the
+   partitions; the button is *Done & take over drives* and leads to *Storage*
+   **without** the wizard (it would erase) – *Take over …* is at the disk.
+2. Blank disks: *No file system found on the disks*; the button is *Done & set
+   up storage* and opens the wizard.
+3. No disk: *No hard disk found.* Drives set up already: no banner.
+
 ## 14zf. ShareOS Lite on the DNS-323 (in development)
 
 Only with a serial console attached (115200 8N1): kernel and start system are
@@ -1030,10 +1043,13 @@ in the flash once. Files: artifact `lite-dns323` of the build. Never `saveenv`.
 2. **Without a stick and without a release on GitHub:** `RESCUE MODE`, the
    reset button opens SSH for 30 minutes; a package copied with
    `scp -O … root@<box>:/tmp/pkg/` is taken and the start goes on.
-3. **Live:** *Overview* says *Booted from RAM*; *System → Firmware* installs
-   nothing while the system runs from RAM.
-4. **Storage → set up a disk** with ext4. The message *ShareOS Lite is
-   installed on the volume …* appears; restart.
+3. **Live:** every page has the banner *ShareOS is not installed yet* with a
+   button to *Storage*; *Overview* says *Booted from RAM*; *System → Firmware*
+   installs nothing while the system runs from RAM.
+4. **Storage → set up a disk** with ext4 (the wizard says that the drive takes
+   the system). A dialog *ShareOS is installed* asks for the restart; after
+   *Cancel* the banner keeps the button *Restart now*. A drive with another
+   file system: the banner says *Installation failed* with the reason.
 5. **From the disk:** the console says `system: slot a, ShareOS <ver> on
    /dev/sd…`; settings and users are still there; *Overview* says *Booted from
    Disk*, *Settings are kept*; no message about file system errors.

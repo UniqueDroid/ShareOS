@@ -55,7 +55,10 @@ STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full
 
 DISK = lambda n, model, serial: {
     'name': n, 'type': 'disk', 'size': 4000787030016, 'model': model, 'serial': serial, 'tran': 'sata', 'rm': False, 'rota': True,
-    'children': [
+    'children': [] if os.environ.get('MOCK_DISKS') == 'empty' else [
+        {'name': n + '1', 'type': 'part', 'size': 542830592, 'fstype': 'swap'},
+        {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'ext3', 'uuid': '546e86ea-e6c2-41bf-9e76-' + n}]
+    if os.environ.get('MOCK_DISKS') == 'data' else [
         {'name': n + '1', 'type': 'part', 'size': 1073741824, 'fstype': 'swap', 'label': 'shareos-swap'},
         {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'linux_raid_member', 'label': 'shareos:data',
          'children': [{'name': 'md0', 'type': 'raid1', 'fstype': 'ext4', 'label': 'data', 'mountpoint': '/mnt/data'}]}],
@@ -86,7 +89,11 @@ SMART = {
 def info():
     up = time.time() - T0 + 5 * 86400
     return {
-        'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': 'flash',
+        'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': 'ram' if os.environ.get('MOCK_LITE') else 'flash',
+        # MOCK_LITE=live|installed|error: a ShareOS Lite box that still runs from memory
+        'lite': ({'mode': 'live', 'volume': 'data' if os.environ['MOCK_LITE'] == 'installed' else None,
+                  'error': 'volume data is too small for the system (104 MB needed)' if os.environ['MOCK_LITE'] == 'error' else None}
+                 if os.environ.get('MOCK_LITE') else None),
         'release': {'version': '0.1.0-beta.1', 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},
         'board': {'id': 'dns320l', 'name': 'D-Link DNS-320L rev A', 'fwname': 'DNS-320L-rev-Ax', 'tested': True, 'devtest': bool(os.environ.get('MOCK_DEVTEST'))},
         'time': int(time.time()), 'uptime': up, 'load': [0.42, 0.38, 0.35],
@@ -118,8 +125,10 @@ def storage():
                    if os.environ.get('MOCK_DEGRADED') and not STATE.get('repair_t') else
                    {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sdb2', 'sda2'], 'disks': 2, 'active': 2,
                     'health': 'UU', 'sync': {'action': 'recovery' if STATE.get('repair_t') else 'resync', 'percent': pct, 'finish': '412.5min'}}},
-        'volumes': [{'name': 'data', 'uuid': '1b4e28ba-2fa1-11d2-883f-0016d3cca427', 'fstype': 'ext4', 'layout': 'mirror', 'enabled': True,
-                     'device': '/dev/md0', 'mountpoint': '/mnt/data', 'mounted': True, 'size': 3936 << 30, 'used': 1210 << 30, 'avail': 2726 << 30}]
+        # MOCK_DISKS=empty|data: no volume set up yet (a new box) – blank disks, or disks of another firmware
+        'volumes': ([] if os.environ.get('MOCK_DISKS') else
+                    [{'name': 'data', 'uuid': '1b4e28ba-2fa1-11d2-883f-0016d3cca427', 'fstype': 'ext4', 'layout': 'mirror', 'enabled': True,
+                     'device': '/dev/md0', 'mountpoint': '/mnt/data', 'mounted': True, 'size': 3936 << 30, 'used': 1210 << 30, 'avail': 2726 << 30}])
                    + ([{'name': 'new', 'uuid': '9c1d', 'fstype': 'ext4', 'layout': 'single', 'enabled': True, 'device': '/dev/sdc2',
                         'mountpoint': '/mnt/new', 'mounted': True, 'size': 3700 << 30, 'used': 0, 'avail': 3600 << 30}] if os.environ.get('MOCK_NEW_DRIVE') else []),
         'spindown': 20, 'smart_schedule': STATE.get('smart_schedule', ''), 'job': STATE['job'], 'usb_copy': STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': mock_folder('usb'), 'last': None})}

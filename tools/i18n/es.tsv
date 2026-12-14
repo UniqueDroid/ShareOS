@@ -2526,6 +2526,26 @@ E2061	el primer puerto no se puede desactivar
 E2062	el puerto con la puerta de enlace no puede estar desactivado
 E2063	ambos puertos tienen la misma dirección IP
 E2064	MTU no válida (576–9000)
+E2065	ShareOS está instalado en la unidad.
+E2066	Reinicia el equipo ahora: después funcionará desde la unidad y se conservarán los ajustes.
+E2067	Reiniciar ahora
+E2068	ShareOS aún no está instalado.
+E2069	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura una unidad: el sistema se instalará en ella.
+E2070	La instalación ha fallado:
+E2071	ShareOS está instalado
+E2072	El sistema y los ajustes ya están en la unidad. Reinicia el equipo para que funcione desde la unidad; hasta entonces no se conserva nada más.
+E2073	ShareOS arranca desde la unidad
+E2074	No se pudo instalar ShareOS
+E2075	ShareOS se instala en la unidad que se configura aquí. Necesita el sistema de archivos ext4.
+E2076	ShareOS se instala en la unidad: hasta entonces no se conserva nada.
+E2077	No se encontró ningún disco duro.
+E2078	Inserta un disco y configúralo en Almacenamiento.
+E2079	No se encontró ningún sistema de archivos en los discos.
+E2080	Elige «Listo y configurar almacenamiento»: sin una unidad no hay recursos compartidos.
+E2081	Se encontraron datos en los discos.
+E2082	Se detectó un sistema de archivos o un RAID. Se puede adoptar sin borrar: elige «Listo y adoptar unidades». El asistente de almacenamiento borraría los discos.
+E2083	Ninguno tiene ext4, que ShareOS necesita para sí mismo: configura otro disco para el sistema, o haz una copia de los datos y vuelve a configurar este disco.
+E2084	Listo y adoptar unidades
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

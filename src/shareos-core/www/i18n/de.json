@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "der erste Anschluss lässt sich nicht ausschalten",
 		"the port with the gateway cannot be off": "der Anschluss mit dem Gateway kann nicht aus sein",
 		"both ports have the same IP address": "beide Anschlüsse haben dieselbe IP-Adresse",
-		"invalid MTU (576–9000)": "ungültige MTU (576–9000)"
+		"invalid MTU (576–9000)": "ungültige MTU (576–9000)",
+		"ShareOS is installed on the drive.": "ShareOS ist auf dem Laufwerk installiert.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "Die Box jetzt neu starten: Danach läuft sie vom Laufwerk und Einstellungen bleiben erhalten.",
+		"Restart now": "Jetzt neu starten",
+		"ShareOS is not installed yet.": "ShareOS ist noch nicht installiert.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Ein Laufwerk einrichten – das System wird darauf installiert.",
+		"Installation failed:": "Installation fehlgeschlagen:",
+		"ShareOS is installed": "ShareOS ist installiert",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "System und Einstellungen liegen jetzt auf dem Laufwerk. Die Box neu starten, damit sie vom Laufwerk läuft – bis dahin bleibt nichts Weiteres erhalten.",
+		"ShareOS starts from the drive": "ShareOS startet vom Laufwerk",
+		"ShareOS could not be installed": "ShareOS konnte nicht installiert werden",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS wird auf dem Laufwerk installiert, das hier eingerichtet wird. Es braucht das Dateisystem ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS wird auf dem Laufwerk installiert: Bis dahin bleibt nichts erhalten.",
+		"No hard disk found.": "Keine Festplatte gefunden.",
+		"Insert a disk, then set it up under Storage.": "Eine Platte einsetzen und dann unter Speicher einrichten.",
+		"No file system found on the disks.": "Kein Dateisystem auf den Platten gefunden.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "„Fertig & Speicher einrichten“ wählen – ohne Laufwerk gibt es keine Freigaben.",
+		"Data found on the disks.": "Daten auf den Platten gefunden.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.",
+		"Done & take over drives": "Fertig & Laufwerke übernehmen"
 	},
 	"patterns": [
 		[

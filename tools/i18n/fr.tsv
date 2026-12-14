@@ -2526,6 +2526,26 @@ E2061	le premier port ne peut pas être désactivé
 E2062	le port avec la passerelle ne peut pas être désactivé
 E2063	les deux ports ont la même adresse IP
 E2064	MTU invalide (576–9000)
+E2065	ShareOS est installé sur le lecteur.
+E2066	Redémarrez le boîtier maintenant : il fonctionnera ensuite depuis le lecteur et les réglages seront conservés.
+E2067	Redémarrer maintenant
+E2068	ShareOS n’est pas encore installé.
+E2069	Le boîtier fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez un lecteur – le système y sera installé.
+E2070	L’installation a échoué :
+E2071	ShareOS est installé
+E2072	Le système et les réglages sont maintenant sur le lecteur. Redémarrez le boîtier pour qu’il fonctionne depuis le lecteur – d’ici là, rien d’autre n’est conservé.
+E2073	ShareOS démarre depuis le lecteur
+E2074	ShareOS n’a pas pu être installé
+E2075	ShareOS est installé sur le lecteur configuré ici. Il lui faut le système de fichiers ext4.
+E2076	ShareOS est installé sur le lecteur : d’ici là, rien n’est conservé.
+E2077	Aucun disque dur trouvé.
+E2078	Insérez un disque, puis configurez-le dans Stockage.
+E2079	Aucun système de fichiers trouvé sur les disques.
+E2080	Choisissez « Terminé et configurer le stockage » – sans lecteur, il n’y a pas de partages.
+E2081	Des données ont été trouvées sur les disques.
+E2082	Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.
+E2083	Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.
+E2084	Terminé et reprendre les lecteurs
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

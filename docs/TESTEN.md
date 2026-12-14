@@ -1024,6 +1024,21 @@ Weg zurück also zuerst testen.
    zeigt das Ergebnis, die Einstellungen bleiben. `shareos-bank status` zeigt
    zwei ShareOS-Bänke.
 
+## 14zg. Ersteinrichtung: was auf den Platten ist
+
+Der letzte Schritt der Ersteinrichtung (*System → General → Run first-time
+setup again* zeigt sie erneut):
+
+1. Platten mit einem Dateisystem oder RAID einer anderen Firmware (Alt-F,
+   D-Link, ein anderes ShareOS) und noch kein Laufwerk eingerichtet: *Data
+   found on the disks* mit den Partitionen; der Knopf heißt *Done & take over
+   drives* und führt zu *Storage* **ohne** den Assistenten (er würde löschen) –
+   *Take over …* steht an der Platte.
+2. Leere Platten: *No file system found on the disks*; der Knopf heißt *Done &
+   set up storage* und öffnet den Assistenten.
+3. Keine Platte: *No hard disk found.* Laufwerke schon eingerichtet: kein
+   Hinweis.
+
 ## 14zf. ShareOS Lite auf der DNS-323 (in Entwicklung)
 
 Nur mit angeschlossener serieller Konsole (115200 8N1): Kernel und Startsystem
@@ -1039,10 +1054,14 @@ liegen einmal im Flash. Dateien: Artefakt `lite-dns323` des Builds. Nie
 2. **Ohne Stick und ohne Release auf GitHub:** `RESCUE MODE`, die Reset-Taste
    öffnet SSH für 30 Minuten; ein mit `scp -O … root@<Box>:/tmp/pkg/`
    kopiertes Paket wird übernommen, der Start läuft weiter.
-3. **Live:** *Overview* zeigt *Booted from RAM*; *System → Firmware*
-   installiert nichts, solange das System aus dem RAM läuft.
-4. **Storage → eine Platte einrichten** mit ext4. Die Meldung *ShareOS Lite
-   ist auf dem Volume … installiert* erscheint; neu starten.
+3. **Live:** Auf jeder Seite steht der Hinweis *ShareOS is not installed yet*
+   mit einem Knopf zu *Storage*; *Overview* zeigt *Booted from RAM*; *System →
+   Firmware* installiert nichts, solange das System aus dem RAM läuft.
+4. **Storage → eine Platte einrichten** mit ext4 (der Assistent sagt, dass das
+   Laufwerk das System aufnimmt). Ein Dialog *ShareOS is installed* fragt nach
+   dem Neustart; nach *Cancel* behält der Hinweis den Knopf *Restart now*. Ein
+   Laufwerk mit anderem Dateisystem: Der Hinweis zeigt *Installation failed*
+   mit dem Grund.
 5. **Von der Platte:** Die Konsole meldet `system: slot a, ShareOS <ver> on
    /dev/sd…`; Einstellungen und Benutzer sind noch da; *Overview* zeigt
    *Booted from Disk*, *Settings are kept*; keine Meldung über

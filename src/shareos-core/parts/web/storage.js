@@ -211,6 +211,7 @@ function wizardView(st) {
 	let body;
 	if (w.step === 0) {
 		body = html`<p class="mut" style="margin:0 0 12px;font-size:13px">Which disks should be set up? <b style="color:var(--amber)">Everything on these disks will be erased.</b></p>
+			${liteLive() ? html`<p class="note" style="margin:0 0 12px">ShareOS is installed on the drive that is set up here. It needs the file system ext4.</p>` : ''}
 			<div style="display:grid;gap:8px">${(disks.length ? disks : st.disks).map((d) => { const u = diskUse(st, d); return html`
 				<label class="chk" style="align-items:flex-start"><input type="checkbox" class="wiz-disk" value="${d.name}"${w.disks.includes(d.name) ? raw(' checked') : ''}>
 				<span><b>${d.name}</b> · ${d.model || ''} · ${fmtBytes(d.size)}<br><span class="mut" style="font-size:12px">${u.empty ? 'empty' : 'contains: ' + u.txt}</span></span></label>`; })}</div>`;

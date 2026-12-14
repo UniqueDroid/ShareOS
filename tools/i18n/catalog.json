@@ -2065,7 +2065,27 @@
 		"the first port cannot be switched off",
 		"the port with the gateway cannot be off",
 		"both ports have the same IP address",
-		"invalid MTU (576–9000)"
+		"invalid MTU (576–9000)",
+		"ShareOS is installed on the drive.",
+		"Restart the box now: after that it runs from the drive and settings are kept.",
+		"Restart now",
+		"ShareOS is not installed yet.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.",
+		"Installation failed:",
+		"ShareOS is installed",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.",
+		"ShareOS starts from the drive",
+		"ShareOS could not be installed",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.",
+		"No hard disk found.",
+		"Insert a disk, then set it up under Storage.",
+		"No file system found on the disks.",
+		"Choose “Done & set up storage” – without a drive there are no shares.",
+		"Data found on the disks.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.",
+		"Done & take over drives"
 	],
 	"patterns": [
 		[

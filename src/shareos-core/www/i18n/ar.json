@@ -2047,7 +2047,27 @@
 		"the first port cannot be switched off": "لا يمكن إيقاف المنفذ الأول",
 		"the port with the gateway cannot be off": "لا يمكن إيقاف المنفذ الذي يحمل البوابة",
 		"both ports have the same IP address": "للمنفذين عنوان IP نفسه",
-		"invalid MTU (576–9000)": "قيمة MTU غير صالحة (576–9000)"
+		"invalid MTU (576–9000)": "قيمة MTU غير صالحة (576–9000)",
+		"ShareOS is installed on the drive.": "تم تثبيت ShareOS على وحدة التخزين.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "أعد تشغيل الجهاز الآن: بعد ذلك يعمل من وحدة التخزين وتُحفظ الإعدادات.",
+		"Restart now": "إعادة التشغيل الآن",
+		"ShareOS is not installed yet.": "لم يُثبَّت ShareOS بعد.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "الجهاز يعمل من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. أعدّ وحدة تخزين – سيُثبَّت النظام عليها.",
+		"Installation failed:": "فشل التثبيت:",
+		"ShareOS is installed": "تم تثبيت ShareOS",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "النظام والإعدادات موجودة الآن على وحدة التخزين. أعد تشغيل الجهاز ليعمل من وحدة التخزين – وحتى ذلك الحين لا يُحفظ أي شيء آخر.",
+		"ShareOS starts from the drive": "ShareOS يبدأ من وحدة التخزين",
+		"ShareOS could not be installed": "تعذّر تثبيت ShareOS",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "يُثبَّت ShareOS على وحدة التخزين التي تُعدّ هنا. يحتاج إلى نظام الملفات ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "يُثبَّت ShareOS على وحدة التخزين: وحتى ذلك الحين لا يُحفظ شيء.",
+		"No hard disk found.": "لم يُعثر على قرص صلب.",
+		"Insert a disk, then set it up under Storage.": "أدخل قرصًا ثم أعدّه في «التخزين».",
+		"No file system found on the disks.": "لم يُعثر على نظام ملفات على الأقراص.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "اختر «تم وإعداد التخزين» – بدون وحدة تخزين لا توجد مشاركات.",
+		"Data found on the disks.": "عُثر على بيانات على الأقراص.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "اكتُشف نظام ملفات أو RAID. يمكن استلامه دون مسح – اختر «تم واستلام وحدات التخزين». معالج التخزين سيمسح الأقراص.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "لا يحتوي أي منها على ext4 الذي يحتاجه ShareOS لنفسه: أعدّ قرصًا آخر للنظام، أو انسخ البيانات احتياطيًا وأعد إعداد هذا القرص.",
+		"Done & take over drives": "تم واستلام وحدات التخزين"
 	},
 	"patterns": [
 		[
