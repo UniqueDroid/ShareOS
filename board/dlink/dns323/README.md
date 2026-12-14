@@ -17,7 +17,13 @@ differs: the kernel, the initramfs and where the system lives.
 The system (squashfs, ~12 MB) does not fit into 8 MB of NOR, so ShareOS Lite
 keeps it on a volume of the box (below).
 
-## The system on a volume (phase 2 – built, not yet run on hardware)
+## The system on a volume (phase 2)
+
+Run on a rev B1 on 13/14 Dec 2026: start from the flash, the package from an
+exFAT USB stick, ShareOS from RAM, a volume on an SSD, start from the disk
+(slot a), an update into slot b that confirmed itself. What is and is not
+checked: [docs/DEVICES.md](../../../docs/DEVICES.md#shareos-lite-d-link-dns-323).
+The build needs root (the start system is repacked with its device nodes).
 
     board/dlink/dns323/build.sh <linux-source> ShareOS-<ver>-DNS-320L-rev-Ax.sysupgrade.tar [outdir]
 

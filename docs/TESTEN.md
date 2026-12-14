@@ -1024,6 +1024,37 @@ Weg zurück also zuerst testen.
    zeigt das Ergebnis, die Einstellungen bleiben. `shareos-bank status` zeigt
    zwei ShareOS-Bänke.
 
+## 14zf. ShareOS Lite auf der DNS-323 (in Entwicklung)
+
+Nur mit angeschlossener serieller Konsole (115200 8N1): Kernel und Startsystem
+liegen einmal im Flash. Dateien: Artefakt `lite-dns323` des Builds. Nie
+`saveenv`.
+
+1. **Start ohne System auf einer Platte**, ein USB-Stick (FAT/exFAT/ext4) mit
+   `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` steckt. Die Konsole meldet
+   `no ShareOS system on a disk – fetching it into RAM (live)`, dann
+   `package on sdb1 …`, und ShareOS startet. Ein Paket mit einem anderen
+   Kernel als im Flash wird zuerst geschrieben (`writing uImage … do not
+   switch off`), die Box startet von selbst neu.
+2. **Ohne Stick und ohne Release auf GitHub:** `RESCUE MODE`, die Reset-Taste
+   öffnet SSH für 30 Minuten; ein mit `scp -O … root@<Box>:/tmp/pkg/`
+   kopiertes Paket wird übernommen, der Start läuft weiter.
+3. **Live:** *Overview* zeigt *Booted from RAM*; *System → Firmware*
+   installiert nichts, solange das System aus dem RAM läuft.
+4. **Storage → eine Platte einrichten** mit ext4. Die Meldung *ShareOS Lite
+   ist auf dem Volume … installiert* erscheint; neu starten.
+5. **Von der Platte:** Die Konsole meldet `system: slot a, ShareOS <ver> on
+   /dev/sd…`; Einstellungen und Benutzer sind noch da; *Overview* zeigt
+   *Booted from Disk*, *Settings are kept*; keine Meldung über
+   Dateisystemfehler.
+6. **Update** (*System → Firmware*, Datei-Upload mit der nächsten
+   `.sysupgrade.tar`): nach dem Neustart `update: system <ver> goes into slot
+   b`, `system: slot b …` und am Ende des Starts `system in slot b confirmed`.
+7. **Strom:** Aus über die Weboberfläche und über die Power-Taste (die Box
+   schaltet ab), Ein über die Taste – sie startet wieder von der Platte.
+8. Die Platte mit dem System lässt sich unter *Storage* nicht löschen, solange
+   es läuft.
+
 ## 15. Tasten
 
 - **Reset-Taste** (Loch hinten oder unten, je nach Modell), gedrückt halten und loslassen:

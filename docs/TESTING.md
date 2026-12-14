@@ -1016,6 +1016,35 @@ afterwards.** Test the way back first.
    restarts into the other bank; the firmware page shows the result, the
    settings are kept. `shareos-bank status` shows two ShareOS banks.
 
+## 14zf. ShareOS Lite on the DNS-323 (in development)
+
+Only with a serial console attached (115200 8N1): kernel and start system are
+in the flash once. Files: artifact `lite-dns323` of the build. Never `saveenv`.
+
+1. **Start without a system on a disk**, a USB stick (FAT/exFAT/ext4) with
+   `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` plugged in. The console says
+   `no ShareOS system on a disk – fetching it into RAM (live)`, then
+   `package on sdb1 …` and ShareOS starts. A package with another kernel than
+   the flash is written first (`writing uImage … do not switch off`) and the
+   box restarts by itself.
+2. **Without a stick and without a release on GitHub:** `RESCUE MODE`, the
+   reset button opens SSH for 30 minutes; a package copied with
+   `scp -O … root@<box>:/tmp/pkg/` is taken and the start goes on.
+3. **Live:** *Overview* says *Booted from RAM*; *System → Firmware* installs
+   nothing while the system runs from RAM.
+4. **Storage → set up a disk** with ext4. The message *ShareOS Lite is
+   installed on the volume …* appears; restart.
+5. **From the disk:** the console says `system: slot a, ShareOS <ver> on
+   /dev/sd…`; settings and users are still there; *Overview* says *Booted from
+   Disk*, *Settings are kept*; no message about file system errors.
+6. **Update** (*System → Firmware*, the file upload with the next
+   `.sysupgrade.tar`): after the restart `update: system <ver> goes into slot
+   b`, `system: slot b …`, and `system in slot b confirmed` at the end of the
+   start.
+7. **Power:** off from the web interface and by the power button (the box
+   switches off), on by the button – it starts from the disk again.
+8. The disk with the system cannot be erased under *Storage* while it runs.
+
 ## 15. Buttons
 
 - **Reset button** (pin hole at the back or underneath, depending on the model), hold and let go:
