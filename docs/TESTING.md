@@ -526,7 +526,21 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
-## 14zz9. Two network ports (DNS-1200-05)
+## 14zza. A volume on a USB disk (0.3.0-beta.24, #260)
+
+A USB stick or disk with ext4 that may be used for the test.
+
+1. Take it over as a volume. *Storage* shows USB disks as USB drives only, so over SSH (the partition is e.g. `sdc1`, mounted at `/mnt/usb-<name>`):
+   `umount /mnt/usb-<name>`
+   `shareos-storage adopt usbtest sdc1`
+2. Restart the box. Then
+   `grep sdc1 /proc/mounts`
+   has one line, `/mnt/usbtest` – none with `/mnt/usb-`.
+3. *Storage* shows the volume `usbtest` with used and total space (not "– free of –"), and *Messages* has no new "file system errors" for it.
+4. Pull the stick: `grep usbtest /proc/mounts` prints nothing (no line with `shutdown`). Plug it in again: after a few seconds the line with `/mnt/usbtest` is back.
+5. `shareos-storage forget usbtest`, then pull and plug in: it is a USB drive at `/mnt/usb-<name>` again.
+
+## 14zz9. Two network ports (DNS-1200-05, 0.3.0-beta.24)
 
 Cable in LAN 1 (as now). Optionally a second cable from LAN 2 to the same or another switch.
 

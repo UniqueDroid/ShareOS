@@ -531,7 +531,21 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
-## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05)
+## 14zza. Ein Laufwerk auf einer USB-Platte (0.3.0-beta.24, #260)
+
+Ein USB-Stick oder eine USB-Platte mit ext4, die für den Test benutzt werden darf.
+
+1. Als Laufwerk übernehmen. *Storage* zeigt USB-Platten nur als USB-Laufwerke, deshalb über SSH (die Partition ist z. B. `sdc1`, eingehängt unter `/mnt/usb-<name>`):
+   `umount /mnt/usb-<name>`
+   `shareos-storage adopt usbtest sdc1`
+2. Die Box neu starten. Danach hat
+   `grep sdc1 /proc/mounts`
+   eine Zeile, `/mnt/usbtest` – keine mit `/mnt/usb-`.
+3. *Storage* zeigt das Laufwerk `usbtest` mit belegtem und gesamtem Platz (nicht „– free of –“), und unter *Messages* steht dazu kein neuer Dateisystemfehler.
+4. Den Stick abziehen: `grep usbtest /proc/mounts` gibt nichts aus (keine Zeile mit `shutdown`). Wieder einstecken: nach ein paar Sekunden ist die Zeile mit `/mnt/usbtest` wieder da.
+5. `shareos-storage forget usbtest`, dann abziehen und einstecken: Es ist wieder ein USB-Laufwerk unter `/mnt/usb-<name>`.
+
+## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05, 0.3.0-beta.24)
 
 Kabel in LAN 1 (wie bisher). Wahlweise ein zweites Kabel von LAN 2 zum selben oder einem anderen Switch.
 
