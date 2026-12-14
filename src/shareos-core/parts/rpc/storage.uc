@@ -264,12 +264,15 @@ function volumes() {
 	let mps = map(filter(list, (v) => v.mounted), (v) => v.mountpoint);
 	if (length(mps)) {
 		let by = {};
-		for (let line in split(sh('df -k ' + join(' ', map(mps, shq))).out, '\n')) {
+		// -P: one line per file system, also with a long device name. A device
+		// that is mounted twice is named once, under its first mount point –
+		// so the rows are found by device, then by mount point.
+		for (let line in split(sh('df -kP ' + join(' ', map(mps, shq))).out, '\n')) {
 			let f = split(trim(line), /\s+/);
-			if (length(f) >= 6 && match(f[1], /^[0-9]+$/)) by[f[5]] = f;
+			if (length(f) >= 6 && match(f[1], /^[0-9]+$/)) { by[f[0]] ??= f; by[f[5]] = f; }
 		}
 		for (let v in list) {
-			let f = by[v.mountpoint];
+			let f = by[v.mountpoint] ?? (v.mounted && v.device ? by[v.device] : null);
 			if (f) { v.size = +f[1] * 1024; v.used = +f[2] * 1024; v.avail = +f[3] * 1024; }
 		}
 	}

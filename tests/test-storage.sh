@@ -296,6 +296,35 @@ check "usb: internal disks are not touched by mount-all" "! grep -q \" $R/mnt/us
 usb shareos-usb umount-all >/dev/null
 chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" ACTION=add MDEV=${C}p1 /usr/sbin/shareos-usb hotplug; sleep 4
 check "usb: plugged in (mdev hotplug) -> mounted" "grep -q \" $R/mnt/usb-mein_stick \" /proc/mounts"
+
+# --- a volume on a USB disk (#260): mounted once, at /mnt/<volume> -------------
+# The stick is mounted at /mnt/usb-mein_stick now, as the USB auto-mount of the
+# versions before left a volume's partition. Make its file system a volume.
+both() { chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' /bin/sh -c "$*" 2>&1; }
+nmounts() { grep -c "^/dev/${C}p1 " /proc/mounts; }
+vsize() { run ubus call shareos.storage status | tr -d '\n' | grep -o '"name": "usbvol"[^}]*' | grep -c '"size": [1-9]'; }
+UU=$(run blkid -s UUID -o value /dev/${C}p1)
+run "uci set storage.usbvol=volume; uci set storage.usbvol.uuid=$UU; uci set storage.usbvol.fstype=ext4; uci set storage.usbvol.layout=single; uci set storage.usbvol.enabled=1; uci commit storage" >/dev/null
+run '/etc/init.d/S12ubus start; /etc/init.d/S13rpcd start' >/dev/null; sleep 1
+mkdir -p "$R/mnt/usbvol"; chroot "$R" mount -t ext4 /dev/${C}p1 /mnt/usbvol
+check "usb volume: (the old state) mounted twice, sizes are reported all the same" "[ \$(nmounts) = 2 ] && [ \$(vsize) = 1 ]"
+chroot "$R" umount /mnt/usbvol
+o=$(both shareos-storage mount usbvol); [ -n "${VERBOSE:-}" ] && echo "$o"
+check "usb volume: mounting it releases /mnt/usb-*, one mount is left" "mounted usbvol && [ \$(nmounts) = 1 ] && [ ! -d $R/mnt/usb-mein_stick ]"
+check "usb volume: the file system was checked, no false error" "! echo \"\$o\" | grep -q 'left errors'"
+check "usb volume: size, used and free in the status" "[ \$(vsize) = 1 ]"
+run '/etc/init.d/S13rpcd stop; /etc/init.d/S12ubus stop' >/dev/null 2>&1
+both shareos-usb mount-all >/dev/null
+check "usb volume: mount-all leaves it to shareos-storage" "[ \$(nmounts) = 1 ] && ! grep -q \" $R/mnt/usb-\" /proc/mounts"
+chroot "$R" umount /mnt/usbvol
+chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' ACTION=add MDEV=${C}p1 /usr/sbin/shareos-usb hotplug; sleep 5
+check "usb volume: plugged in -> mounted as the volume, not as a USB drive" "mounted usbvol && [ \$(nmounts) = 1 ]"
+run "uci set storage.usbvol.enabled=0; uci commit storage" >/dev/null; chroot "$R" umount /mnt/usbvol
+both shareos-usb mount-all >/dev/null
+check "usb volume: switched off by the user -> stays unmounted" "[ \$(nmounts) = 0 ]"
+run "uci delete storage.usbvol; uci commit storage" >/dev/null; rmdir "$R/mnt/usbvol" 2>/dev/null
+usb shareos-usb mount-all >/dev/null
+check "usb volume: forgotten -> a USB drive again" "grep -q \" $R/mnt/usb-mein_stick \" /proc/mounts"
 # --- USB copy (short press of the USB button) ---------------------------------
 V=$(for v in daten backup; do grep -q " $R/mnt/$v " /proc/mounts && { echo $v; break; }; done)
 if [ -n "$V" ]; then

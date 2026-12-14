@@ -78,10 +78,23 @@ mount_args() {   # fs -> mount arguments (same as shareos-storage)
 	esac
 }
 
+volume_of() {   # device -> name of the volume its file system belongs to
+	u=$(blkid -s UUID -o value "$1" 2>/dev/null)
+	[ -n "$u" ] || return 0
+	uci -q show storage | sed -n "s/^storage\\.\\([^.]*\\)\\.uuid='$u'\$/\\1/p" | head -1
+}
+
 mount_one() {   # dev name (sdc1, sdc)
 	dev=/dev/$1
 	[ -b "$dev" ] || return 1
 	grep -q "^$dev " /proc/mounts && return 0
+	# the file system of a volume (Storage) belongs to shareos-storage: mounted
+	# at /mnt/<volume>, never a second time here
+	vol=$(volume_of "$dev")
+	if [ -n "$vol" ]; then
+		[ "$(uci -q get storage.$vol.enabled)" = 0 ] || /usr/sbin/shareos-storage mount "$vol" >/dev/null 2>&1
+		return 0
+	fi
 	fs=$(blkid -s TYPE -o value "$dev" 2>/dev/null)
 	args=$(mount_args "$fs") || return 1
 	label=$(blkid -s LABEL -o value "$dev" 2>/dev/null)
