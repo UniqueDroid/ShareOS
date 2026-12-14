@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "На дисках найдены данные.",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Обнаружена файловая система или RAID. Их можно подключить без стирания – выберите «Готово и подключить диски». Мастер хранилища стёр бы диски.",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Ни на одном из них нет ext4, которая нужна самой ShareOS: настройте другой диск для системы или сохраните данные и настройте этот диск заново.",
-		"Done & take over drives": "Готово и подключить диски"
+		"Done & take over drives": "Готово и подключить диски",
+		"ShareOS was started from memory with the reset button.": "ShareOS запущен из памяти кнопкой сброса.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "Система на диске не запускалась и не изменена. Перезапустите устройство, чтобы снова работать с диска. Чтобы установить ShareOS заново, примите или настройте диск в разделе «Хранилище» – сделанные здесь настройки заменят прежние.",
+		"The drive with ShareOS cannot be read.": "Диск с ShareOS не читается.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "Его файловая система повреждена, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Настройте диск заново в разделе «Хранилище» (он будет стёрт) – ShareOS установится на него.",
+		"The system on the drive is damaged.": "Система на диске повреждена.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "Устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» – ShareOS установится на него снова, данные на нём сохранятся.",
+		"The drive with ShareOS is full.": "Диск с ShareOS заполнен.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Модули ядра на нём не помещаются, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» и освободите место."
 	},
 	"patterns": [
 		[

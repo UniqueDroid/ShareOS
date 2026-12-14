@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "ডিস্কে ডেটা পাওয়া গেছে।",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "একটি ফাইল সিস্টেম বা RAID শনাক্ত হয়েছে। এটি না মুছেই গ্রহণ করা যায় – “শেষ করে ড্রাইভ গ্রহণ করুন” বেছে নিন। স্টোরেজ উইজার্ড ডিস্ক মুছে ফেলত।",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "এগুলোর কোনোটিতে ext4 নেই, যা ShareOS-এর নিজের জন্য দরকার: সিস্টেমের জন্য আরেকটি ডিস্ক সেট আপ করুন, অথবা ডেটার ব্যাকআপ নিয়ে এই ডিস্কটি আবার সেট আপ করুন।",
-		"Done & take over drives": "শেষ করে ড্রাইভ গ্রহণ করুন"
+		"Done & take over drives": "শেষ করে ড্রাইভ গ্রহণ করুন",
+		"ShareOS was started from memory with the reset button.": "ShareOS রিসেট বোতাম দিয়ে মেমরি থেকে চালু করা হয়েছে।",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "ড্রাইভের সিস্টেমটি চালু করা হয়নি এবং অপরিবর্তিত আছে। আবার ড্রাইভ থেকে চালাতে বক্সটি পুনরায় চালু করুন। ShareOS নতুন করে ইনস্টল করতে স্টোরেজে একটি ড্রাইভ গ্রহণ করুন বা সেট আপ করুন – তখন এখানে করা সেটিংস পুরোনোগুলোর জায়গা নেবে।",
+		"The drive with ShareOS cannot be read.": "ShareOS থাকা ড্রাইভটি পড়া যাচ্ছে না।",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "এর ফাইল সিস্টেম ক্ষতিগ্রস্ত, তাই বক্সটি মেমরি থেকে চলছে: পরের পুনরায় চালুতে সেটিংস হারিয়ে যাবে। স্টোরেজে ড্রাইভটি আবার সেট আপ করুন (এতে এটি মুছে যাবে) – ShareOS এতে ইনস্টল হবে।",
+		"The system on the drive is damaged.": "ড্রাইভের সিস্টেমটি ক্ষতিগ্রস্ত।",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "বক্সটি মেমরি থেকে চলছে: পরের পুনরায় চালুতে সেটিংস হারিয়ে যাবে। স্টোরেজে ড্রাইভটি গ্রহণ করুন – ShareOS এতে আবার ইনস্টল হবে এবং এর ডেটা থেকে যাবে।",
+		"The drive with ShareOS is full.": "ShareOS থাকা ড্রাইভটি ভরে গেছে।",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "কার্নেলের মডিউলগুলো আর এতে ধরছে না, তাই বক্সটি মেমরি থেকে চলছে: পরের পুনরায় চালুতে সেটিংস হারিয়ে যাবে। স্টোরেজে ড্রাইভটি গ্রহণ করুন এবং জায়গা খালি করুন।"
 	},
 	"patterns": [
 		[

@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "Des données ont été trouvées sur les disques.",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.",
-		"Done & take over drives": "Terminé et reprendre les lecteurs"
+		"Done & take over drives": "Terminé et reprendre les lecteurs",
+		"ShareOS was started from memory with the reset button.": "ShareOS a été démarré depuis la mémoire avec le bouton de réinitialisation.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "Le système sur le disque n’a pas été démarré et reste inchangé. Redémarrez la box pour fonctionner à nouveau depuis le disque. Pour réinstaller ShareOS, reprenez ou configurez un disque sous Stockage – les réglages faits ici remplacent alors les anciens.",
+		"The drive with ShareOS cannot be read.": "Le disque contenant ShareOS est illisible.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "Son système de fichiers est endommagé, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez à nouveau le disque sous Stockage (il sera effacé) – ShareOS y est installé.",
+		"The system on the drive is damaged.": "Le système sur le disque est endommagé.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.",
+		"The drive with ShareOS is full.": "Le disque contenant ShareOS est plein.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place."
 	},
 	"patterns": [
 		[

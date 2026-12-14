@@ -518,8 +518,49 @@ stellt sich kurz darauf über das Netz.
   Laufwerke und ihre Daten bleiben unberührt.
 - **Austauschen:** eine Einstellungssicherung machen, die neue Platte wie oben
   einrichten, die Sicherung zurückspielen.
+- **Sein Dateisystem ist beschädigt**, das System darauf ist es, oder es ist
+  voll: Die Box bleibt dort nicht stehen. Sie startet ebenfalls aus dem
+  Arbeitsspeicher, und die Weboberfläche nennt oben auf jeder Seite den Grund.
 - Es lässt sich unter *Storage* nicht löschen oder entfernen, solange das
   System davon läuft.
+
+### Ein USB-Stick als Ausweg
+
+Einen USB-Stick (FAT, exFAT oder ext4) mit dem aktuellen
+`ShareOS-<Version>-DNS-323-Lite.sysupgrade.tar` bereithalten – nur diese eine
+Datei, kein älteres Paket daneben. Der Stick darf in der Box stecken bleiben:
+Er wird nur gelesen, wenn kein Laufwerk startet.
+
+- **Kein Laufwerk startet** (keines da, keines mit System, das Dateisystem des
+  Laufwerks mit dem System beschädigt): Die Box nimmt das Paket vom Stick und
+  läuft aus dem Arbeitsspeicher. An den Laufwerken wird dadurch nichts
+  geändert.
+- **Ein Laufwerk startet, aber das System darauf ist nicht zu gebrauchen**
+  (keine Weboberfläche, eine Einstellung, die aussperrt): die **Reset-Taste
+  beim Einschalten gedrückt halten**, bis beide Platten-LEDs dreimal kurz
+  blinken. Die Box startet dann vom Stick, obwohl ein Laufwerk ein System hat.
+  Ein Neustart ohne Taste läuft wieder vom Laufwerk.
+- Von dort unter *Storage*: das Laufwerk übernehmen (die Daten bleiben) oder
+  neu einrichten (löscht es). ShareOS wird wieder darauf installiert, der
+  Neustart-Dialog kommt, und die in dieser Sitzung gemachten Einstellungen
+  ersetzen die alten – danach eine Einstellungssicherung zurückspielen, wenn
+  es eine gibt.
+- Ein Paket, das **neuer** ist als die Box, erneuert auch Kernel und
+  Startsystem im Flash (die Box startet einmal von selbst neu). Ein **älteres**
+  Paket wird abgelehnt, damit ein vergessener Stick die Box nicht zurücksetzt.
+  Absichtlich zurück: eine leere Datei `allow-older` neben das Paket legen.
+
+**Was die beiden Platten-LEDs beim Start sagen** (die Power-LED wird dafür
+nicht benutzt):
+
+| Links | Rechts | Bedeutung |
+|---|---|---|
+| – | schnell | das System wird in den Arbeitsspeicher geholt (Stick oder Netz) |
+| schnell | schnell, gleichzeitig | Kernel und Startsystem werden in den Flash geschrieben – nicht ausschalten |
+| abwechselnd mit rechts | abwechselnd mit links | das Laufwerk mit dem System ist nicht benutzbar: Stick einstecken und die Box neu einschalten |
+| – | langsam | Rettungsmodus: Die Box wartet auf einen Stick oder auf SSH (Reset-Taste) |
+| – | sehr schnell | Rettungsmodus, SSH ist offen |
+| dreimal kurz | dreimal kurz | die Reset-Taste wurde beim Start erkannt |
 
 **Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
 13./14.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
@@ -545,6 +586,9 @@ RAM als Spiegel eingerichtet, danach der Start vom Spiegel.
   Rettungsmodus mit `scp` geschickte Paket
 - ein auf der Seite *System → Firmware* gestartetes Update
 - der Rückweg nach einem Update, das nicht startet
+- der USB-Stick als Ausweg: die beim Start gehaltene Reset-Taste, ein Laufwerk
+  mit beschädigtem Dateisystem, die Zeichen der Platten-LEDs, ein älteres
+  Paket auf dem Stick (nach dem Test vom 14.12. gebaut)
 - der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
   hier NOR)
 - Rev. A1 und C1 (andere Pins, anderer Ethernet-PHY), Apps aus dem Store mit

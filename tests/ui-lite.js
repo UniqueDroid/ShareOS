@@ -27,7 +27,7 @@ async function box(b, env, setup, fn) {
 	const port = 19500 + Math.floor(Math.random() * 400);
 	const url = `http://127.0.0.1:${port}/`;
 	const e = { ...process.env };
-	for (const k of ['MOCK_LITE', 'MOCK_DISKS']) delete e[k];
+	for (const k of ['MOCK_LITE', 'MOCK_LITE_REASON', 'MOCK_DISKS']) delete e[k];
 	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...e, ...env } });
 	const rpc = (obj, method, args = {}) => fetch(url + 'ubus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json()).then((r) => r.result?.[1]);
@@ -68,6 +68,14 @@ async function lastStep(p) {
 			check('live: on the storage page the banner has no link to itself', await p.locator('main .banner a[href="#/storage"]').count() === 0);
 			await p.click('[data-act="wiz-start"]'); await sleep(300);
 			check('live: the storage wizard says that the drive takes the system', /installed on the drive that is set up here/.test(await p.locator('main').innerText()));
+		});
+		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'button', MOCK_DISKS: 'data' }, true, async (p) => {
+			const t = await p.locator('main .banner').first().innerText();
+			check('reset button: the banner says that the drive was left alone', /started from memory with the reset button/.test(t) && /unchanged/.test(t) && !/not installed yet/.test(t), t);
+		});
+		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'mount', MOCK_DISKS: 'data' }, true, async (p) => {
+			const t = await p.locator('main .banner').first().innerText();
+			check('damaged drive: the banner names it and what to do', /cannot be read/.test(t) && /md127/.test(t) && /Set the drive up again/.test(t), t);
 		});
 		await box(b, { MOCK_LITE: 'installed' }, true, async (p) => {
 			const d = p.locator('dialog.dlg');

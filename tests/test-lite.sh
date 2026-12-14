@@ -17,6 +17,7 @@ O=$TOP/board/dlink/dns320l/rootfs-overlay
 INIT=$TOP/board/dlink/dns323/initramfs/init
 FETCH=$TOP/board/dlink/dns323/initramfs/usr/sbin/shareos-lite-fetch
 export SHAREOS_BOARD_LIB=$O/usr/lib/shareos/board.sh
+export SHAREOS_SIGNAL_LIB=$TOP/board/dlink/dns323/initramfs/usr/lib/shareos/lite-signal.sh
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; [ -n "${3:-}" ] && echo "      $3"; failed=$((failed+1)); fi; }
@@ -135,7 +136,7 @@ pack DNS-323-Lite
 printf 'mtd2: 00180000 00010000 "Linux Kernel"\nmtd3: 00630000 00010000 "File System"\n' > "$T/mtd"
 printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
 flash() { cp "$P/uImage" "$T/dev/mtd2"; cp "$P/urootfs" "$T/dev/mtd3"; }
-fetch() { SHAREOS_ROOT=$R FI_SRC_DIR=$T/src FI_MTD=$T/mtd FI_DEV=$T/dev FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch FI_KEYS=/nonexistent sh "$FETCH" "$T/live" 2>>"$T/fetch.out"; }
+fetch() { SHAREOS_SIGNAL_LIB=/nonexistent SHAREOS_ROOT=$R FI_SRC_DIR=$T/src FI_MTD=$T/mtd FI_DEV=$T/dev FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch FI_KEYS=/nonexistent sh "$FETCH" "$T/live" 2>>"$T/fetch.out"; }
 flash; fetch; rc=$?
 check "fetch: a package from a folder, same kernel as the flash" '[ $rc = 0 ] && [ "$(cat "$T/live/rootfs.squashfs")" = hsqsSYSTEM ] && [ "$(cat "$T/live/version")" = 0.3.0 ]' "$(cat "$T/fetch.err" 2>/dev/null)"
 uimg "ShareOS-0.3.0 Lite, kernel" KERNEL2 "$P/uImage"; pack DNS-323-Lite
@@ -158,6 +159,45 @@ check "fetch: no package and no network is an error with a reason" '[ $rc = 1 ] 
 # the start system has no reboot link of its own (seen on the box: "reboot: not found")
 check "init: restarts through busybox and does not go on after it" '! grep "reboot -f" "$TOP/board/dlink/dns323/initramfs/init" | grep -qv "busybox reboot -f" && grep -q "busybox reboot -f" "$TOP/board/dlink/dns323/initramfs/init"'
 check "build: the rescue commands get their applet links" 'grep -q "for a in reboot poweroff" "$TOP/board/dlink/dns323/build.sh"'
+
+# --- the stick as the way out: older packages, the reset button, the LEDs --------
+ver() { SHAREOS_ROOT=$R FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch sh -c "$(sed -n '/^ver_older()/,/^}/p' "$FETCH"); ver_older $1 $2"; }
+check "fetch: versions are compared as releases" 'ver 0.3.0-beta.23 0.3.0-beta.23.2 && ver 0.3.0-beta.23.2 0.3.0 && ver 0.3.0-beta.9 0.3.0-beta.23 && ver 0.2.9 0.3.0-beta.1 && ! ver 0.3.0 0.3.0 && ! ver 0.3.0 0.3.0-rc.1 && ! ver 0.3.10 0.3.9 && ! ver 0.3.0-beta.23.2 0.3.0-beta.23'
+printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-323-Lite"\n' > "$P/shareos-release"
+uimg "ShareOS-0.3.0 Lite, kernel" KERNEL1 "$P/uImage"; uimg "ShareOS-0.3.0 Lite, initrd" INITRD1 "$P/urootfs"
+printf 'hsqsSYSTEM' > "$P/rootfs.squashfs"; rm -f "$T/src"/*; pack DNS-323-Lite
+uimg "ShareOS-0.4.0 Lite, kernel" KERNEL4 "$T/dev/mtd2"; uimg "ShareOS-0.4.0 Lite, initrd" INITRD4 "$T/dev/mtd3"
+cp "$T/dev/mtd2" "$T/mtd2.before"
+printf 'SHAREOS_VERSION="0.4.0"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
+rm -rf "$T/live"; fetch; rc=$?
+check "fetch: an older package is refused and the flash stays as it is" '[ $rc = 1 ] && grep -q "is older than the box" "$T/fetch.err" && cmp -s "$T/mtd2.before" "$T/dev/mtd2" && [ ! -e "$T/live/rootfs.squashfs" ]' "rc=$rc $(cat "$T/fetch.err" 2>/dev/null)"
+: > "$T/src/allow-older"; fetch; rc=$?
+check "fetch: going back on purpose (allow-older) writes it" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'
+rm -f "$T/src/allow-older"
+printf 'SHAREOS_VERSION="0.3.0-beta.1"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
+uimg "ShareOS-0.3.0-beta.1 Lite, kernel" KERNEL0 "$T/dev/mtd2"; fetch; rc=$?
+check "fetch: a newer package is written as before" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'
+
+check "start: the reset button held down is seen in the first event" 'init "key_reset_down \"0000000 1 2 3 4 1 408 1 0\""'
+check "start: other keys and a released button are not" '! init "key_reset_down \"0000000 1 2 3 4 1 116 1 0\"" && ! init "key_reset_down \"0000000 1 2 3 4 1 408 0 0\"" && ! init "key_reset_down \"0000000 1 2 3 4 0 0 0 0\""'
+check "start: the button makes the box start from RAM although a disk has a system" 'sed -n "/^key_watch\$/,/^fi\$/p" "$INIT" | grep -A2 "if key_held" | grep -q "REASON=button; signal ack; LIVE=1"'
+check "start: a volume that cannot be mounted is no dead end (RAM, not rescue)" '! grep -q "rescue \"cannot mount the system volume" "$INIT" && grep -q "REASON=mount; return 1" "$INIT" && grep -q "REASON=modules; return 1" "$INIT"'
+check "start: the reason is told for each case" '[ "$(init "REASON=button; live_why")" = "reset button held at the start – the disks stay as they are" ] && init "REASON=mount; VOLDEV=/dev/md127; live_why" | grep -q "/dev/md127) cannot be mounted" && [ "$(init live_why)" = "no ShareOS system on a disk" ]'
+check "start: the web interface gets the reason" 'grep -q "echo \"\${REASON:-none} \${VOLDEV#/dev/}\" > /mnt/rw/live-reason" "$INIT"'
+
+LD=$T/leds; mkdir -p "$LD/left:amber" "$LD/right:amber" "$T/run"
+for l in left right; do echo timer > "$LD/$l:amber/trigger"; echo 0 > "$LD/$l:amber/brightness"; done
+sig() { SHAREOS_ROOT=$R SHAREOS_LEDS=$LD SHAREOS_INIT_RUN=$T/run sh -c ". $SHAREOS_BOARD_LIB; board_detect; . $SHAREOS_SIGNAL_LIB; $*"; }
+seen() { n=0 out=; while [ $n -lt 12 ]; do out="$out$(cat "$LD/left:amber/brightness")$(cat "$LD/right:amber/brightness") "; sleep 0.1; n=$((n+1)); done; echo "$out"; }
+sig "signal broken; sleep 1.4" & sp=$!; sleep 0.1; o=$(seen); wait $sp
+check "LEDs: a drive that cannot be used blinks left and right in turn" 'echo "$o" | grep -q "10 " && echo "$o" | grep -q "01 " && ! echo "$o" | grep -q "11 "' "$o"
+kill "$(cat "$T/run/lite-signal.pid")" 2>/dev/null
+sig "signal flash; sleep 1.4" & sp=$!; sleep 0.1; o=$(seen); wait $sp
+check "LEDs: writing the flash blinks both together" 'echo "$o" | grep -q "11 " && echo "$o" | grep -q "00 " && ! echo "$o" | grep -q "10 "' "$o"
+sig "signal off"
+check "LEDs: off stops the sign and frees the LEDs" '[ ! -e "$T/run/lite-signal.pid" ] && [ "$(cat "$LD/left:amber/brightness")$(cat "$LD/right:amber/brightness")" = 00 ] && [ "$(cat "$LD/left:amber/trigger")" = none ]'
+check "fetch: the flash sign is set before the flash is written" 'grep -B1 -A8 "signal flash" "$FETCH" | grep -q flash_part'
+check "build: the LED signs are packed into the start system" 'grep -q "lite-signal.sh" "$TOP/board/dlink/dns323/build.sh"'
 
 echo; echo "$pass passed, $failed failed"
 [ $failed = 0 ]

@@ -1060,6 +1060,22 @@ in the flash once. Files: artifact `lite-dns323` of the build. Never `saveenv`.
 7. **Power:** off from the web interface and by the power button (the box
    switches off), on by the button – it starts from the disk again.
 8. The disk with the system cannot be erased under *Storage* while it runs.
+9. **The stick as the way out, reset button:** the box runs from a disk, the
+   stick with the current package is plugged in. Switch off, switch on and
+   hold the reset button until both disk LEDs flash three times. Console:
+   `reset button held at the start – the disks stay as they are – fetching it
+   into RAM (live)`. The banner says *ShareOS was started from memory with the
+   reset button.* Restart without the button: `system: slot …` from the disk,
+   settings as before.
+10. **An older package on the stick** (and none beside it): start as in 9.
+    The console says `the package (ShareOS <old>) is older than the box
+    (ShareOS <ver>) – not used`, the flash is not written, the box waits in
+    rescue mode (right disk LED slow).
+11. **Signs of the LEDs:** right fast while the system is fetched, both fast
+    together while `writing urootfs/uImage` is on the console (a newer
+    package), right slow in rescue mode. Left and right in turn belongs to a
+    drive whose file system cannot be mounted – only try it with a disk that
+    may be damaged on purpose.
 
 ## 15. Buttons
 

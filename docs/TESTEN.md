@@ -1073,6 +1073,23 @@ liegen einmal im Flash. Dateien: Artefakt `lite-dns323` des Builds. Nie
    schaltet ab), Ein über die Taste – sie startet wieder von der Platte.
 8. Die Platte mit dem System lässt sich unter *Storage* nicht löschen, solange
    es läuft.
+9. **Der Stick als Ausweg, Reset-Taste:** Die Box läuft von einer Platte, der
+   Stick mit dem aktuellen Paket steckt. Ausschalten, einschalten und die
+   Reset-Taste halten, bis beide Platten-LEDs dreimal kurz blinken. Konsole:
+   `reset button held at the start – the disks stay as they are – fetching it
+   into RAM (live)`. Der Hinweis oben lautet *ShareOS was started from memory
+   with the reset button.* Neustart ohne Taste: `system: slot …` von der
+   Platte, Einstellungen wie vorher.
+10. **Ein älteres Paket auf dem Stick** (und keines daneben): Start wie in 9.
+    Die Konsole meldet `the package (ShareOS <alt>) is older than the box
+    (ShareOS <ver>) – not used`, der Flash wird nicht geschrieben, die Box
+    wartet im Rettungsmodus (rechte Platten-LED langsam).
+11. **Zeichen der LEDs:** rechts schnell, während das System geholt wird; beide
+    schnell und gleichzeitig, während `writing urootfs/uImage` auf der Konsole
+    steht (ein neueres Paket); rechts langsam im Rettungsmodus. Links und
+    rechts abwechselnd gehört zu einem Laufwerk, dessen Dateisystem sich nicht
+    einhängen lässt – nur mit einer Platte probieren, die absichtlich
+    beschädigt werden darf.
 
 ## 15. Tasten
 

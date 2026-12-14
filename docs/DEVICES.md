@@ -491,9 +491,48 @@ the network a moment later.
   drive – they are back when the drive is, and gone with a drive that failed
   unless a settings backup (*System → General → BACK UP*) exists. Other drives and their
   data are not touched.
+- **Its file system is damaged**, the system on it is, or it is full: the box
+  does not stop there. It starts from memory as well and the web interface
+  says why at the top of every page.
 - **Replacing it:** make a settings backup, set the new disk up as above,
   restore the backup.
 - It cannot be erased or removed under *Storage* while the system runs from it.
+
+### A USB stick as the way out
+
+Keep a USB stick (FAT, exFAT or ext4) with the current
+`ShareOS-<version>-DNS-323-Lite.sysupgrade.tar` – only this one file, no older
+package beside it. The stick may stay in the box: it is only read when no
+drive starts.
+
+- **No drive starts** (none there, none with a system, the file system of the
+  drive with the system damaged): the box takes the package from the stick and
+  runs from memory. Nothing on the drives is changed by that.
+- **A drive starts, but the system on it is of no use** (no web interface, a
+  setting that locks you out): hold the **reset button while switching the
+  box on**, until both disk LEDs flash three times. The box then starts from
+  the stick although a drive holds a system. A restart without the button
+  runs from the drive again.
+- From there, under *Storage*: take over the drive (the data stays) or set it
+  up again (erases it). ShareOS is installed on it once more, the restart
+  dialog comes, and the settings made in this session replace the old ones –
+  restore a settings backup afterwards if there is one.
+- A package that is **newer** than the box also renews kernel and start system
+  in the flash (the box restarts once by itself). An **older** package is
+  refused, so that a forgotten stick cannot take the box back. Going back on
+  purpose: an empty file `allow-older` next to the package.
+
+**What the two disk LEDs say while the box starts** (the power LED is not used
+for it):
+
+| Left | Right | Meaning |
+|---|---|---|
+| – | fast | the system is fetched into memory (stick or network) |
+| fast | fast, together | kernel and start system are written to the flash – do not switch off |
+| in turn with right | in turn with left | the drive with the system cannot be used: put the stick in and switch the box on again |
+| – | slow | rescue mode: the box waits for a stick or for SSH (reset button) |
+| – | very fast | rescue mode, SSH is open |
+| three short flashes | three short flashes | the reset button was seen at the start |
 
 **Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13/14 Dec 2026,
 serial console attached): kernel 6.18 from the flash, 1 Gbit/s Ethernet, SATA
@@ -518,6 +557,9 @@ start from the mirror afterwards.
   sent with `scp` in rescue mode
 - an update started on the page *System → Firmware*
 - the way back after an update that does not start
+- the USB stick as the way out: the reset button held at the start, a drive
+  whose file system is damaged, the signs on the disk LEDs, an older package
+  on the stick (built after the test of 14 Dec)
 - the way back to D-Link's firmware from ShareOS (*Install firmware file*
   writes NOR here)
 - rev A1 and C1 (other pins, other Ethernet PHY), apps from the store with

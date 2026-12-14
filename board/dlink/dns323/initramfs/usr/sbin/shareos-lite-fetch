@@ -20,6 +20,10 @@
 #         were written ("Linux Kernel", "File System", read back) – restart,
 #         the new start system fetches again. Kernel, modules and system
 #         always come from one package that way.
+#         A package that is older than the start system is never written
+#         (an old package left on a stick would take the box back): it is
+#         refused. Going back on purpose: an empty file "allow-older" next to
+#         the package.
 # Exit 1: failed, the reason is in /tmp/lite-fetch.err (log: /tmp/lite-fetch.log)
 #
 export PATH=/sbin:/bin:/usr/sbin:/usr/bin
@@ -40,6 +44,9 @@ LOG=${FI_LOG:-/tmp/lite-fetch}
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
 FWNAME=${BOARD_FWNAME:-$SHAREOS_FWNAME}
+# the signs on the disk LEDs (the tests run without them)
+signal() { :; }
+[ -r "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}" ] && . "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}"
 VERSION=$SHAREOS_VERSION
 
 log() { echo "lite-fetch: $*" >&2; echo "$(date '+%H:%M:%S') $*" >> "$LOG.log"; }
@@ -121,6 +128,35 @@ download() {
 	echo "$W/pkg.tar"
 }
 
+# exit 0: version $1 is older than $2 (0.3.0-beta.23 < 0.3.0-beta.23.2 < 0.3.0)
+ver_older() {
+	[ "$1" != "$2" ] && awk -v a="$1" -v b="$2" '
+	function cmp(x, y) {
+		if (x ~ /^[0-9]+$/ && y ~ /^[0-9]+$/) return (x + 0) - (y + 0)
+		return (x "") < (y "") ? -1 : ((x "") > (y "") ? 1 : 0)
+	}
+	BEGIN {
+		sub(/\+.*/, "", a); sub(/\+.*/, "", b); pa = ""; pb = ""
+		if ((i = index(a, "-"))) { pa = substr(a, i + 1); a = substr(a, 1, i - 1) }
+		if ((i = index(b, "-"))) { pb = substr(b, i + 1); b = substr(b, 1, i - 1) }
+		n = split(a, A, "."); m = split(b, B, ".")
+		for (i = 1; i <= (n > m ? n : m); i++) {
+			d = cmp(i > n ? 0 : A[i], i > m ? 0 : B[i])
+			if (d) exit !(d < 0)
+		}
+		# the same release: one with a pre-release part is the older one
+		if (pa == "" || pb == "") exit !(pa != "" && pb == "")
+		n = split(pa, A, "."); m = split(pb, B, ".")
+		for (i = 1; i <= (n > m ? n : m); i++) {
+			if (i > n) exit 0
+			if (i > m) exit 1
+			d = cmp(A[i], B[i])
+			if (d) exit !(d < 0)
+		}
+		exit 1
+	}'
+}
+
 uimage_ok() {   # file partition: U-Boot magic, ShareOS name, fits the partition
 	[ "$(dd if="$1" bs=4 count=1 2>/dev/null)" = "$(printf '\047\005\031\126')" ] || return 1
 	dd if="$1" bs=1 skip=32 count=8 2>/dev/null | grep -q '^ShareOS-' || return 1
@@ -155,6 +191,10 @@ newver=$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$W/shareos-release")
 log "package: ShareOS $newver"
 if ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "$W/urootfs"; then
 	log "the package has another kernel or start system than the flash"
+	if ver_older "$newver" "$VERSION" && [ ! -e "${PKG%/*}/allow-older" ]; then
+		fail "the package (ShareOS $newver) is older than the box (ShareOS $VERSION) – not used. Put a current package on the stick; going back on purpose needs an empty file \"allow-older\" next to the package"
+	fi
+	signal flash
 	same_as_flash "File System" "$W/urootfs" || flash_part "File System" "$W/urootfs"
 	same_as_flash "Linux Kernel" "$W/uImage" || flash_part "Linux Kernel" "$W/uImage"
 	sync

@@ -22,9 +22,16 @@
 # "live". Nothing is kept until a volume is created in the web interface;
 # shareos-lite then installs the system on it and the box restarts from disk.
 #
+# The same happens when the drive with the system cannot be used (its file
+# system cannot be mounted, no usable slot, no room for the kernel's modules)
+# and when the reset button is held while the box starts: then the system is
+# fetched although a disk holds one, and the disks stay as they are. Why the
+# box runs from RAM is in <rw>/live-reason for the web interface.
+#
 # If anything fails, the box stays in rescue mode as the other boxes do:
 # DHCP, the serial console, SSH (root / shareos) after the reset button was
-# pressed (30 minutes), the right disk LED blinks.
+# pressed (30 minutes). The disk LEDs say what goes on: usr/lib/shareos/
+# lite-signal.sh.
 #
 export PATH=/sbin:/bin:/usr/sbin:/usr/bin
 
@@ -42,18 +49,17 @@ fi
 
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
-LED=${BOARD_LED_INSTALL:-$BOARD_LED_USB}
+. "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}"
+REASON=
 KID=$(cat "$T/etc/shareos-kernel-id" 2>/dev/null)
 KV=$(uname -r)
 RUN=${SHAREOS_INIT_RUN:-/run}
 RESCUE_SSH_TIME=${SHAREOS_INIT_SSH_TIME:-1800}
 
 log() { echo "shareos-init: $*"; }
-led() { [ -e "/sys/class/leds/$1/trigger" ] && echo "$2" > "/sys/class/leds/$1/trigger"; }
-blink() {
-	[ -d "/sys/class/leds/$LED" ] || return 0
-	for d in delay_on delay_off; do echo "$1" > "/sys/class/leds/$LED/$d"; done
-}
+# the drive with the system is there and cannot be used: its sign stays on
+# the LEDs while the box waits
+waiting() { case "$REASON" in mount|modules) signal broken ;; *) signal rescue ;; esac; }
 
 # every driver the start needs; the rest is loaded by the system
 load_modules() {
@@ -99,13 +105,40 @@ ssh_gate() {
 		case "$code" in 408|116) ;; *) continue ;; esac
 		log "button: SSH is open for $((RESCUE_SSH_TIME / 60)) minutes"
 		ssh_open
-		blink 100
+		signal ssh
 		sleep "$RESCUE_SSH_TIME"
 		kill "$(cat "$RUN/dropbear.pid" 2>/dev/null)" 2>/dev/null
-		blink 500
+		waiting
 		log "SSH is closed again (reset button: open it once more)"
 	done
 }
+# The reset button held while the box starts. gpio-keys reports the state of
+# its buttons when the device is opened, so a button that is down already
+# gives an event at once; one that is pressed a moment later gives it then.
+# $1 = one event as "od -d" prints it
+key_reset_down() {
+	# shellcheck disable=SC2086
+	set -- $1
+	[ "$6" = 1 ] && [ "$7" = 408 ] && [ "${8:-0}" != 0 ]
+}
+key_watch() {
+	rm -f "$RUN/key-reset"
+	dev=$(button_dev) || return 0
+	(
+		while :; do
+			ev=$(dd if="$dev" bs=16 count=1 2>/dev/null | od -d | head -n 1)
+			[ -n "$ev" ] || exit 0
+			key_reset_down "$ev" && { : > "$RUN/key-reset"; exit 0; }
+		done
+	) &
+	KEYW=$!
+}
+key_held() {
+	[ -n "$KEYW" ] && kill "$KEYW" 2>/dev/null
+	KEYW=
+	[ -e "$RUN/key-reset" ]
+}
+
 # $1 = what happened, $2 = 1: also say how to send the package with scp
 # restart for certain: the start system has no link for every busybox applet,
 # and going on after a renewed flash would start the old kernel's leftovers
@@ -116,8 +149,7 @@ restart() {
 }
 rescue_start() {
 	log "RESCUE MODE: $1"
-	led "$LED" timer
-	blink 500
+	waiting
 	ip -4 addr show eth0 2>/dev/null | grep -q 'inet ' || net_up \
 		|| udhcpc -i eth0 -b -s /usr/share/udhcpc/default.script -x hostname:shareos
 	ip=$(ip -4 addr show eth0 | sed -n 's/.*inet \([0-9.]*\).*/\1/p')
@@ -274,16 +306,20 @@ factory_reset() {
 	sync
 }
 
+# exit 1: the system on $VOLDEV cannot be started, REASON says why
 boot_disk() {
 	e2fsck -p "$VOLDEV" >/dev/null 2>&1
-	mount -t ext4 "$VOLDEV" /mnt/vol || rescue "cannot mount the system volume $VOLDEV"
+	mount -t ext4 "$VOLDEV" /mnt/vol || {
+		log "the volume with the system ($VOLDEV) cannot be mounted"; REASON=mount; return 1; }
 	L=/mnt/vol/.shareos/lite
 	factory_reset "$L"
-	slot=$(pick_slot "$L") || { umount /mnt/vol; return 1; }
+	slot=$(pick_slot "$L") || { umount /mnt/vol; REASON=slots; return 1; }
 	log "system: slot $slot, ShareOS $(cat "$L/slot-$slot/version" 2>/dev/null) on $VOLDEV"
 	mount -t squashfs -o ro,loop "$L/slot-$slot/rootfs.squashfs" /mnt/ro || {
-		log "slot $slot cannot be mounted"; umount /mnt/vol; return 1; }
-	M=$(modules_dir "$L") || rescue "cannot copy the kernel modules to the volume (full?)"
+		log "slot $slot cannot be mounted"; umount /mnt/vol; REASON=slots; return 1; }
+	M=$(modules_dir "$L") || {
+		log "the kernel modules do not fit on the volume $VOLDEV (full?)"
+		umount /mnt/ro; umount /mnt/vol; REASON=modules; return 1; }
 	mount --bind "$L" /mnt/rw
 	MODSRC=$M
 	# swap of the ShareOS disk layout: the 64 MB need it from the start
@@ -292,18 +328,30 @@ boot_disk() {
 }
 
 # --- live: the system in RAM ---------------------------------------------------
+# why the box does not run from a disk, for the log and the web interface
+live_why() {
+	case "$REASON" in
+	button)  echo "reset button held at the start – the disks stay as they are" ;;
+	mount)   echo "the volume with the system ($VOLDEV) cannot be mounted" ;;
+	slots)   echo "the system on $VOLDEV is damaged" ;;
+	modules) echo "no room for the kernel modules on $VOLDEV" ;;
+	*)       echo "no ShareOS system on a disk" ;;
+	esac
+}
 boot_live() {
-	log "no ShareOS system on a disk – fetching it into RAM (live)"
-	led "$LED" timer; blink 120
+	log "$(live_why) – fetching it into RAM (live)"
+	case "$REASON" in mount|modules) signal broken; sleep 3 ;; esac
+	signal fetch
 	net_up >/dev/null 2>&1 || log "no DHCP lease (only a USB stick or disk can be used)"
 	mount -t tmpfs -o mode=0755,size=40m tmpfs /mnt/rw
 	mkdir -p /mnt/rw/live
+	echo "${REASON:-none} ${VOLDEV#/dev/}" > /mnt/rw/live-reason
 	shareos-lite-fetch /mnt/rw/live
 	case $? in
 	0) ;;
 	3) log "kernel and start system were renewed – restarting"; restart ;;
 	*)	# wait in rescue mode: a USB stick after a restart, or the package by scp
-		rescue_start "the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
+		rescue_start "$(live_why); the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
   Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)
   and restart the box, or check the network cable. Log: /tmp/lite-fetch.log" 1
 		console_loop &
@@ -312,7 +360,7 @@ boot_live() {
 		kill "$GATE" "$CONS" 2>/dev/null
 		killall getty login dropbear 2>/dev/null
 		kill "$(cat "$RUN/dropbear.pid" 2>/dev/null)" 2>/dev/null
-		led "$LED" timer; blink 120
+		signal fetch
 		;;
 	esac
 	mount -t squashfs -o ro,loop /mnt/rw/live/rootfs.squashfs /mnt/ro || rescue "cannot mount the fetched system"
@@ -321,7 +369,7 @@ boot_live() {
 		modprobe "$m" 2>/dev/null
 	done
 	MODSRC=
-	led "$LED" none
+	signal off
 }
 
 # -------------------------------------------------------------------------------
@@ -330,15 +378,21 @@ boot_live() {
 load_modules
 grep -qw shareos.rescue /proc/cmdline && rescue "requested on the kernel command line"
 
+key_watch
 LIVE=0
 if wait_disks; then
 	# as shareos-storage does it: disks only, arrays of any host
 	printf 'DEVICE /dev/sd*\nHOMEHOST <ignore>\n' > /tmp/mdadm.conf
 	mdadm --assemble --scan --config=/tmp/mdadm.conf >/dev/null 2>&1
 	sleep 1
-	find_system && boot_disk || LIVE=1
+	if key_held; then
+		REASON=button; signal ack; LIVE=1
+	else
+		find_system && boot_disk || LIVE=1
+	fi
 else
 	log "no disk found"
+	key_held && { REASON=button; signal ack; }
 	LIVE=1
 fi
 [ "$LIVE" = 1 ] && boot_live
@@ -363,6 +417,7 @@ ip route flush dev eth0 2>/dev/null
 ip addr flush dev lo 2>/dev/null
 ip link set lo down 2>/dev/null
 
+sig_stop
 umount /dev/pts /run 2>/dev/null
 umount /proc /sys
 mount --move /dev /newroot/dev 2>/dev/null || umount /dev

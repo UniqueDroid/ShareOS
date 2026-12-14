@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "Dados encontrados nos discos.",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Foi detectado um sistema de arquivos ou RAID. Ele pode ser assumido sem apagar – escolha “Concluir e assumir unidades”. O assistente de armazenamento apagaria os discos.",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Nenhum deles tem ext4, de que o ShareOS precisa para si: configure outro disco para o sistema, ou faça backup dos dados e configure este disco novamente.",
-		"Done & take over drives": "Concluir e assumir unidades"
+		"Done & take over drives": "Concluir e assumir unidades",
+		"ShareOS was started from memory with the reset button.": "O ShareOS foi iniciado a partir da memória com o botão de reset.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "O sistema na unidade não foi iniciado e permanece inalterado. Reinicie o equipamento para voltar a funcionar a partir da unidade. Para instalar o ShareOS de novo, adote ou configure uma unidade em Armazenamento – as definições feitas aqui substituem então as antigas.",
+		"The drive with ShareOS cannot be read.": "Não é possível ler a unidade com o ShareOS.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "O sistema de ficheiros está danificado, por isso o equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Configure a unidade de novo em Armazenamento (isto apaga-a) – o ShareOS é instalado nela.",
+		"The system on the drive is damaged.": "O sistema na unidade está danificado.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "O equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Adote a unidade em Armazenamento – o ShareOS é instalado nela de novo e os dados permanecem.",
+		"The drive with ShareOS is full.": "A unidade com o ShareOS está cheia.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Os módulos do kernel já não cabem nela, por isso o equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Adote a unidade em Armazenamento e liberte espaço."
 	},
 	"patterns": [
 		[

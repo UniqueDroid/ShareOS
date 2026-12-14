@@ -2546,6 +2546,14 @@ E2081	Des données ont été trouvées sur les disques.
 E2082	Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.
 E2083	Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.
 E2084	Terminé et reprendre les lecteurs
+E2085	ShareOS a été démarré depuis la mémoire avec le bouton de réinitialisation.
+E2086	Le système sur le disque n’a pas été démarré et reste inchangé. Redémarrez la box pour fonctionner à nouveau depuis le disque. Pour réinstaller ShareOS, reprenez ou configurez un disque sous Stockage – les réglages faits ici remplacent alors les anciens.
+E2087	Le disque contenant ShareOS est illisible.
+E2088	Son système de fichiers est endommagé, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez à nouveau le disque sous Stockage (il sera effacé) – ShareOS y est installé.
+E2089	Le système sur le disque est endommagé.
+E2090	La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.
+E2091	Le disque contenant ShareOS est plein.
+E2092	Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

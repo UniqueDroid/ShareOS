@@ -2546,6 +2546,14 @@ E2081	Dados encontrados nos discos.
 E2082	Foi detectado um sistema de arquivos ou RAID. Ele pode ser assumido sem apagar – escolha “Concluir e assumir unidades”. O assistente de armazenamento apagaria os discos.
 E2083	Nenhum deles tem ext4, de que o ShareOS precisa para si: configure outro disco para o sistema, ou faça backup dos dados e configure este disco novamente.
 E2084	Concluir e assumir unidades
+E2085	O ShareOS foi iniciado a partir da memória com o botão de reset.
+E2086	O sistema na unidade não foi iniciado e permanece inalterado. Reinicie o equipamento para voltar a funcionar a partir da unidade. Para instalar o ShareOS de novo, adote ou configure uma unidade em Armazenamento – as definições feitas aqui substituem então as antigas.
+E2087	Não é possível ler a unidade com o ShareOS.
+E2088	O sistema de ficheiros está danificado, por isso o equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Configure a unidade de novo em Armazenamento (isto apaga-a) – o ShareOS é instalado nela.
+E2089	O sistema na unidade está danificado.
+E2090	O equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Adote a unidade em Armazenamento – o ShareOS é instalado nela de novo e os dados permanecem.
+E2091	A unidade com o ShareOS está cheia.
+E2092	Os módulos do kernel já não cabem nela, por isso o equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Adote a unidade em Armazenamento e liberte espaço.
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

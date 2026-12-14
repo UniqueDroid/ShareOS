@@ -2530,6 +2530,14 @@ E2081	Daten auf den Platten gefunden.
 E2082	Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.
 E2083	Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.
 E2084	Fertig & Laufwerke übernehmen
+E2085	ShareOS wurde mit der Reset-Taste aus dem Arbeitsspeicher gestartet.
+E2086	Das System auf dem Laufwerk wurde nicht gestartet und ist unverändert. Die Box neu starten, um wieder vom Laufwerk zu laufen. Um ShareOS neu zu installieren, unter Speicher ein Laufwerk übernehmen oder einrichten – die hier gemachten Einstellungen ersetzen dann die alten.
+E2087	Das Laufwerk mit ShareOS lässt sich nicht lesen.
+E2088	Sein Dateisystem ist beschädigt, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher neu einrichten (dabei wird es gelöscht) – ShareOS wird darauf installiert.
+E2089	Das System auf dem Laufwerk ist beschädigt.
+E2090	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen – ShareOS wird wieder darauf installiert, die Daten darauf bleiben.
+E2091	Das Laufwerk mit ShareOS ist voll.
+E2092	Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen.
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

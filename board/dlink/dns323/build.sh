@@ -156,6 +156,7 @@ done
 install -D -m 0644 "$TOP/$OV/usr/lib/shareos/board.sh" "$R/usr/lib/shareos/board.sh"
 install -m 0755 "$BOARD/initramfs/init" "$R/init"
 install -D -m 0755 "$BOARD/initramfs/usr/sbin/shareos-lite-fetch" "$R/usr/sbin/shareos-lite-fetch"
+install -D -m 0644 "$BOARD/initramfs/usr/lib/shareos/lite-signal.sh" "$R/usr/lib/shareos/lite-signal.sh"
 echo "$KID" > "$R/etc/shareos-kernel-id"
 [ -z "${LITE_VERSION:-}" ] || sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$R/etc/shareos-release"
 mkdir -p "$R/mnt/vol" "$R/mnt/ro" "$R/mnt/rw" "$R/mnt/src" "$R/newroot"

@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "Daten auf den Platten gefunden.",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.",
-		"Done & take over drives": "Fertig & Laufwerke übernehmen"
+		"Done & take over drives": "Fertig & Laufwerke übernehmen",
+		"ShareOS was started from memory with the reset button.": "ShareOS wurde mit der Reset-Taste aus dem Arbeitsspeicher gestartet.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "Das System auf dem Laufwerk wurde nicht gestartet und ist unverändert. Die Box neu starten, um wieder vom Laufwerk zu laufen. Um ShareOS neu zu installieren, unter Speicher ein Laufwerk übernehmen oder einrichten – die hier gemachten Einstellungen ersetzen dann die alten.",
+		"The drive with ShareOS cannot be read.": "Das Laufwerk mit ShareOS lässt sich nicht lesen.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "Sein Dateisystem ist beschädigt, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher neu einrichten (dabei wird es gelöscht) – ShareOS wird darauf installiert.",
+		"The system on the drive is damaged.": "Das System auf dem Laufwerk ist beschädigt.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen – ShareOS wird wieder darauf installiert, die Daten darauf bleiben.",
+		"The drive with ShareOS is full.": "Das Laufwerk mit ShareOS ist voll.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen."
 	},
 	"patterns": [
 		[

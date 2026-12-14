@@ -91,7 +91,9 @@ def info():
     return {
         'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': 'ram' if os.environ.get('MOCK_LITE') else 'flash',
         # MOCK_LITE=live|installed|error: a ShareOS Lite box that still runs from memory
-        'lite': ({'mode': 'live', 'volume': 'data' if os.environ['MOCK_LITE'] == 'installed' else None,
+        # MOCK_LITE_REASON=button|mount|slots|modules: a drive has a system, the box runs from memory all the same
+        'lite': ({'mode': 'live', 'reason': os.environ.get('MOCK_LITE_REASON', 'none'), 'device': 'md127' if os.environ.get('MOCK_LITE_REASON') else None,
+                  'volume': 'data' if os.environ['MOCK_LITE'] == 'installed' else None,
                   'error': 'volume data is too small for the system (104 MB needed)' if os.environ['MOCK_LITE'] == 'error' else None}
                  if os.environ.get('MOCK_LITE') else None),
         'release': {'version': '0.1.0-beta.1', 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},

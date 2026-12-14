@@ -2067,7 +2067,15 @@
 		"Data found on the disks.": "عُثر على بيانات على الأقراص.",
 		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "اكتُشف نظام ملفات أو RAID. يمكن استلامه دون مسح – اختر «تم واستلام وحدات التخزين». معالج التخزين سيمسح الأقراص.",
 		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "لا يحتوي أي منها على ext4 الذي يحتاجه ShareOS لنفسه: أعدّ قرصًا آخر للنظام، أو انسخ البيانات احتياطيًا وأعد إعداد هذا القرص.",
-		"Done & take over drives": "تم واستلام وحدات التخزين"
+		"Done & take over drives": "تم واستلام وحدات التخزين",
+		"ShareOS was started from memory with the reset button.": "تم تشغيل ShareOS من الذاكرة بزر إعادة الضبط.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "لم يُشغَّل النظام الموجود على القرص وبقي دون تغيير. أعد تشغيل الجهاز ليعمل من القرص مجددًا. لتثبيت ShareOS من جديد، اعتمد قرصًا أو أعدّه من «التخزين» – عندها تحل الإعدادات المضبوطة هنا محل القديمة.",
+		"The drive with ShareOS cannot be read.": "تعذّرت قراءة القرص الذي عليه ShareOS.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "نظام ملفاته تالف، لذلك يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. أعدّ القرص من جديد من «التخزين» (سيُمحى) – يُثبَّت ShareOS عليه.",
+		"The system on the drive is damaged.": "النظام الموجود على القرص تالف.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» – يُثبَّت ShareOS عليه مجددًا وتبقى بياناته.",
+		"The drive with ShareOS is full.": "القرص الذي عليه ShareOS ممتلئ.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "لم تعد وحدات النواة تتسع عليه، لذلك يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» وأفرغ مساحة."
 	},
 	"patterns": [
 		[
