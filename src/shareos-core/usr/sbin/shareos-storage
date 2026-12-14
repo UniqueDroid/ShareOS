@@ -123,17 +123,48 @@ volume_dev() {   # name -> block device of the file system (by UUID)
 
 is_mounted() { grep -q " $1 " /proc/mounts; }
 
+# One mount of a volume at a time: the boot and a USB disk that shows up
+# (shareos-usb hotplug) can both come for the same volume.
 mount_volume() {
-	local n=$1 dev fs rc
+	local l=$JOBDIR/mount-$1 i=0 rc
+	mkdir -p $JOBDIR
+	until mkdir "$l" 2>/dev/null; do
+		i=$((i + 1)); [ $i -gt 180 ] && break   # a lock left behind does not block for ever
+		sleep 1
+	done
+	mount_volume_now "$1"; rc=$?
+	rmdir "$l" 2>/dev/null
+	return $rc
+}
+
+mount_volume_now() {
+	local n=$1 dev fs rc m
 	[ "$(uci -q get storage.$n)" = volume ] || { echo "unknown volume $n" >&2; return 1; }
 	is_mounted /mnt/$n && return 0
 	dev=$(volume_dev $n) || { log "volume $n: file system not found"; return 1; }
 	fs=$(uci -q get storage.$n.fstype || echo ext4)
+	# A volume on a USB disk: the USB auto-mount of older versions took the
+	# partition first (/mnt/usb-<label>). The same device mounted twice hides
+	# the sizes (df names a device once) and keeps e2fsck from checking it.
+	for m in $(awk -v d="$dev" '$1 == d && $2 ~ /^\/mnt\/usb-/ { print $2 }' /proc/mounts); do
+		if umount "$m" 2>/dev/null; then
+			rmdir "$m" 2>/dev/null; rm -f "/tmp/shareos-usb/${m##*/}"
+			log "volume $n: $dev released from $m"
+		else
+			log "volume $n: $dev is in use at $m"
+		fi
+	done
 	# a quick check only fixes what is safe to fix; a dirty file system is still mounted
 	opts=noatime
 	if [ "$fs" = ext4 ]; then
-		e2fsck -p "$dev" >/dev/null 2>&1
-		rc=$?
+		# still mounted somewhere (in use): e2fsck refuses a mounted file system
+		# with exit 8, which is no error of the file system
+		if grep -q "^$dev " /proc/mounts; then
+			rc=0
+		else
+			e2fsck -p "$dev" >/dev/null 2>&1
+			rc=$?
+		fi
 		# 4 and above: errors are left that the automatic check must not fix
 		if [ $rc -ge 4 ]; then
 			log "volume $n: the file system check left errors (e2fsck exit $rc)"
