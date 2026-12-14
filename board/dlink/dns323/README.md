@@ -151,8 +151,8 @@ stays untouched, so a failed write is repaired with another RAM boot.
 Booted from RAM with the `DEBUG=1` build. Works: kernel, 64 MB, initramfs,
 serial console and SSH, Ethernet (1000 Mb/s, DHCP), NOR flash (5
 partitions), SATA (2 ports, `sata_mv`), fan (G760A), temperature (LM75),
-RTC (M41T80), LEDs, watchdog, reset and power button, power-off. Not tested yet:
-disks in bay 1 (an SSD in bay 2 works, about 52 MB/s reading, CPU bound).
+RTC (M41T80), LEDs, watchdog, reset and power button, power-off. Both bays
+work (an SSD in bay 2 reads about 52 MB/s, CPU bound).
 The power LED of the test box stays dark even in U-Boot (probably the
 LED itself).
 

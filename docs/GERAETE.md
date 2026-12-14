@@ -523,8 +523,7 @@ stellt sich kurz darauf über das Netz.
 
 **Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
 13./14.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
-Ethernet mit 1 Gbit/s, SATA (eine SSD in Schacht 2; Schacht 1 nicht
-probiert), USB, Temperatursensor und Lüfter, Uhr, LEDs, Reset- und
+Ethernet mit 1 Gbit/s, SATA (SSDs in beiden Schächten), USB, Temperatursensor und Lüfter, Uhr, LEDs, Reset- und
 Power-Taste, Ausschalten und Einschalten per Taste; das Paket von einem
 exFAT-USB-Stick; Einrichtung im Browser aus dem RAM; Laufwerk und Swap auf der
 SSD; Start von der Platte mit erhaltenen Einstellungen; ein Update auf Platz
@@ -532,7 +531,9 @@ SSD; Start von der Platte mit erhaltenen Einstellungen; ein Update auf Platz
 Kommandozeile); und der ganze Weg einer neuen Box: zurück auf D-Links Firmware
 1.07, dort die Platte formatiert, `ShareOS-<ver>-DNS-323-Lite.bin` in D-Links
 Weboberfläche hochgeladen, ShareOS vom Stick, die Platte neu eingerichtet,
-Start vom Laufwerk.
+Start vom Laufwerk. Mit einer zweiten Platte: Das System wird gefunden, obwohl
+das Laufwerk einen anderen Gerätenamen bekommen hat, und beide Platten aus dem
+RAM als Spiegel eingerichtet, danach der Start vom Spiegel.
 
 **Noch nicht geprüft:**
 
@@ -543,8 +544,7 @@ Start vom Laufwerk.
 - das Paket von GitHub (noch kein Release enthält die Lite-Dateien) und das im
   Rettungsmodus mit `scp` geschickte Paket
 - ein auf der Seite *System → Firmware* gestartetes Update
-- der Rückweg nach einem Update, das nicht startet; ein Spiegel (zwei Platten)
-  als Laufwerk des Systems
+- der Rückweg nach einem Update, das nicht startet
 - der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
   hier NOR)
 - Rev. A1 und C1 (andere Pins, anderer Ethernet-PHY), Apps aus dem Store mit

@@ -497,7 +497,7 @@ the network a moment later.
 
 **Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13/14 Dec 2026,
 serial console attached): kernel 6.18 from the flash, 1 Gbit/s Ethernet, SATA
-(an SSD in bay 2; bay 1 not tried), USB, temperature sensor and fan,
+(SSDs in both bays), USB, temperature sensor and fan,
 clock, LEDs, reset and power button, power-off and power-on by the button;
 the package from an exFAT USB stick; setup in the browser from RAM; volume
 and swap on the SSD; start from the disk with the settings kept; an update
@@ -505,7 +505,9 @@ into slot `b` that confirmed itself (started with `shareos-update` on the
 command line); and the whole way of a new box: back on D-Link's firmware 1.07,
 its disk formatted there, `ShareOS-<ver>-DNS-323-Lite.bin` uploaded in
 D-Link's web interface, ShareOS from the stick, the disk set up again, start
-from the drive.
+from the drive. With a second disk: the system is found although the drive
+got another device name, and both disks set up as a mirror from RAM, with the
+start from the mirror afterwards.
 
 **Not checked yet:**
 
@@ -515,8 +517,7 @@ from the drive.
 - the package from GitHub (no release has the Lite files yet) and the package
   sent with `scp` in rescue mode
 - an update started on the page *System → Firmware*
-- the way back after an update that does not start; a mirror (two disks) as
-  the volume of the system
+- the way back after an update that does not start
 - the way back to D-Link's firmware from ShareOS (*Install firmware file*
   writes NOR here)
 - rev A1 and C1 (other pins, other Ethernet PHY), apps from the store with
