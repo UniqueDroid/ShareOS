@@ -317,7 +317,11 @@ run '/etc/init.d/S13rpcd stop; /etc/init.d/S12ubus stop' >/dev/null 2>&1
 both shareos-usb mount-all >/dev/null
 check "usb volume: mount-all leaves it to shareos-storage" "[ \$(nmounts) = 1 ] && ! grep -q \" $R/mnt/usb-\" /proc/mounts"
 chroot "$R" umount /mnt/usbvol
-chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' ACTION=add MDEV=${C}p1 /usr/sbin/shareos-usb hotplug; sleep 5
+chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' ACTION=add MDEV=${C}p1 /usr/sbin/shareos-usb hotplug
+# the hotplug works in the background: 2 s, then shareos-storage with its check
+# (seconds here, far longer under the emulator on a busy CI machine)
+i=0; until mounted usbvol || [ $i -ge 90 ]; do sleep 1; i=$((i + 1)); done
+mounted usbvol || echo "      after ${i}s: $(grep "^/dev/${C}" /proc/mounts | tr '\n' ' ') | job dir: $(ls "$R/tmp/shareos-storage" 2>&1 | tr '\n' ' ') | volume: $(run uci -q show storage.usbvol | tr '\n' ' ') | blkid: $(run blkid /dev/${C}p1 | cut -c1-160)"
 check "usb volume: plugged in -> mounted as the volume, not as a USB drive" "mounted usbvol && [ \$(nmounts) = 1 ]"
 run "uci set storage.usbvol.enabled=0; uci commit storage" >/dev/null; chroot "$R" umount /mnt/usbvol
 both shareos-usb mount-all >/dev/null
