@@ -23,6 +23,8 @@
 #                                                  (updates, USB stick)
 #   uImage, urootfs                                for board/dlink/dns323/ramboot
 #
+# LITE_VERSION=<version>  another version than the DNS-320L bundle has (test
+#            builds between releases; with OVERLAY=1)
 # OVERLAY=1  put this tree's version of the files in SYSFILES into the system
 #            (a build between releases: the DNS-320L system of a release does
 #            not know the DNS-323 yet). Needs root or fakeroot.
@@ -79,6 +81,12 @@ KVER=$(make -s -C "$KSRC" O="$KO" kernelrelease)
 tar -xf "$SU" -C "$T" urootfs rootfs.squashfs shareos-release
 VERSION=$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$T/shareos-release")
 [ -n "$VERSION" ] || { echo "build: no version in $SU"; exit 1; }
+# a test build between two releases gets its own version: the web interface
+# loads its files by version, and with the same one a browser keeps the old ones
+if [ -n "${LITE_VERSION:-}" ]; then
+	[ "${OVERLAY:-0}" = 1 ] || { echo "build: LITE_VERSION needs OVERLAY=1 (the version is in the system too)"; exit 1; }
+	VERSION=$LITE_VERSION
+fi
 
 # U-Boot passes mach-id 526; the board file needs 1542 (0x606):
 # 'mov r1,#0x600; orr r1,r1,#6' in front of the zImage (Alt-F's prologue)
@@ -102,6 +110,10 @@ if [ "${OVERLAY:-0}" = 1 ]; then
 		install -D -m 0755 "$TOP/$src" "$T/sys/$dst"
 	done
 	chmod 0644 "$T/sys/usr/lib/shareos/board.sh" "$T/sys/www/app.js" "$T/sys/usr/share/rpcd/ucode/shareos.uc"
+	if [ -n "${LITE_VERSION:-}" ]; then
+		echo "$VERSION" > "$T/sys/www/version.txt"
+		sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$T/sys/etc/shareos-release"
+	fi
 	rm -f "$T/rootfs.squashfs"
 	mksquashfs "$T/sys" "$T/rootfs.squashfs" -comp xz -b 131072 -noappend -no-progress >/dev/null
 else
@@ -167,7 +179,7 @@ cmp "$T/k" "$OUT/uImage"; cmp "$T/i" "$OUT/urootfs"
 # 6. the bundle (as the other boxes': uImage, urootfs, rootfs.squashfs)
 P=$T/su; mkdir "$P"
 cp "$OUT/uImage" "$OUT/urootfs" "$P/"; mv "$T/rootfs.squashfs" "$P/rootfs.squashfs"
-sed "s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"$FWNAME\"/; s/^SHAREOS_BOARD=.*/SHAREOS_BOARD=\"dns323\"/" "$T/shareos-release" > "$P/shareos-release"
+sed "s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"$FWNAME\"/; s/^SHAREOS_BOARD=.*/SHAREOS_BOARD=\"dns323\"/; s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$T/shareos-release" > "$P/shareos-release"
 (cd "$P" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS \
 	&& tar -cf "$OUT/$NAME.sysupgrade.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
 (cd "$OUT" && sha256sum "$NAME.sysupgrade.tar" > "$NAME.sysupgrade.tar.sha256")
