@@ -323,6 +323,14 @@ chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]
 i=0; until mounted usbvol || [ $i -ge 90 ]; do sleep 1; i=$((i + 1)); done
 mounted usbvol || echo "      after ${i}s: $(grep "^/dev/${C}" /proc/mounts | tr '\n' ' ') | job dir: $(ls "$R/tmp/shareos-storage" 2>&1 | tr '\n' ' ') | volume: $(run uci -q show storage.usbvol | tr '\n' ' ') | blkid: $(run blkid /dev/${C}p1 | cut -c1-160)"
 check "usb volume: plugged in -> mounted as the volume, not as a USB drive" "mounted usbvol && [ \$(nmounts) = 1 ]"
+# pulled without unmounting (the device node is gone), then plugged in again
+mv /dev/${C}p1 /dev/${C}p1.gone
+chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' ACTION=remove MDEV=${C}p1 /usr/sbin/shareos-usb hotplug
+mv /dev/${C}p1.gone /dev/${C}p1
+check "usb volume: pulled -> its mount does not stay behind" "! mounted usbvol && [ \$(nmounts) = 0 ]"
+chroot "$R" /usr/bin/env SHAREOS_USB_DISKS="$C" SHAREOS_STORAGE_DISKS='loop[0-9]+' ACTION=add MDEV=${C}p1 /usr/sbin/shareos-usb hotplug
+i=0; until mounted usbvol || [ $i -ge 90 ]; do sleep 1; i=$((i + 1)); done
+check "usb volume: plugged in again -> mounted as the volume" "mounted usbvol && [ \$(nmounts) = 1 ]"
 run "uci set storage.usbvol.enabled=0; uci commit storage" >/dev/null; chroot "$R" umount /mnt/usbvol
 both shareos-usb mount-all >/dev/null
 check "usb volume: switched off by the user -> stays unmounted" "[ \$(nmounts) = 0 ]"
