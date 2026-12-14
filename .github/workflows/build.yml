@@ -202,9 +202,12 @@ jobs:
           K=$(sed -n 's/^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="\(.*\)"/\1/p' configs/shareos_dns320l_defconfig)
           W=$(mktemp -d); tar -xf dl/linux/linux-$K.tar.xz -C $W
           GCC=$(ls $PWD/output/dns320l/host/bin/arm-*-gcc | head -1)
-          CROSS_COMPILE=${GCC%gcc} board/dlink/dns323/build.sh $W/linux-$K \
+          # as root: the start system is unpacked and packed again with its
+          # device nodes (/dev/console, /dev/null)
+          sudo env CROSS_COMPILE=${GCC%gcc} board/dlink/dns323/build.sh $W/linux-$K \
             output/dns320l/images/ShareOS-*-DNS-320L-rev-Ax.sysupgrade.tar artifacts-lite
-          rm -rf artifacts-lite/kbuild $W
+          sudo rm -rf artifacts-lite/kbuild $W
+          sudo chown -R "$(id -u):$(id -g)" artifacts-lite
       - uses: actions/upload-artifact@v6
         if: matrix.board == 'dns320l'
         with:

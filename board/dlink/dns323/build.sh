@@ -53,6 +53,8 @@ src/shareos-core/www/app.js:www/app.js
 src/shareos-core/usr/share/rpcd/ucode/shareos.uc:usr/share/rpcd/ucode/shareos.uc
 "
 
+# the start system is unpacked and packed again with its device nodes
+[ "$(id -u)" = 0 ] || { echo "build: run as root (sudo) – the start system has device nodes (/dev/console)"; exit 1; }
 for t in "${CROSS_COMPILE}gcc" mkimage cpio xz depmod patch unsquashfs mksquashfs gcc; do
 	command -v "$t" >/dev/null || { echo "build: $t missing"; exit 1; }
 done
