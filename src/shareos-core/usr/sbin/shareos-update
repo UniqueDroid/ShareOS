@@ -81,6 +81,9 @@ const PUBKEYS = [ ROOT + '/etc/shareos/release.pub', ROOT + '/etc/shareos/releas
 const INSTALLED = ROOT + '/etc/shareos/installed.json';
 const UBOOT_MAX = 3145728;          // bytes U-Boot copies from uImage/ramdisk
 const CA = '/etc/ssl/certs/ca-certificates.crt';
+// GitHub's release list: releases per request, requests at most, and how many
+// releases for this box are enough
+const REL_PAGE = 3, REL_PAGES = 10, REL_ENOUGH = 10;
 const CURL = [ 'curl', '-fsSL', '--retry', '2', '--connect-timeout', '10',
 	...(stat(CA) ? [ '--cacert', CA ] : []) ];
 
@@ -293,10 +296,13 @@ function vcmp(a, b) {
 	return length(p) == length(q) ? 0 : (length(p) < length(q) ? -1 : 1);
 }
 
-function fetch_releases(cfg) {
+// One page of GitHub's release list. A release has well over a hundred
+// files and takes a quarter of a megabyte in the list: 30 at once were 3.7 MB
+// of text and about 23 MB as data – more than a box with 64 MB has free.
+function fetch_page(cfg, page) {
 	let r = capture([ ...CURL, '--max-time', '20',
 		'-H', 'Accept: application/vnd.github+json',
-		`${cfg.api}/repos/${cfg.repo}/releases?per_page=30` ]);
+		`${cfg.api}/repos/${cfg.repo}/releases?per_page=${REL_PAGE}&page=${page}` ]);
 	if (r.rc != 0) {
 		// first curl message line, e.g. "curl: (6) Could not resolve host: api.github.com"
 		let m = match(r.out, /curl: \([0-9]+\)[^\n]*/);
@@ -337,6 +343,28 @@ function releases_for_box(list, fwname, channel) {
 			sig_url: sig ? sig.browser_download_url : null
 		});
 	}
+	return found;
+}
+
+// The releases for this box, newest first: the list is read page by page and
+// each page is reduced to what the box needs before the next one is fetched.
+// It ends with the list, after REL_PAGES pages, or once REL_ENOUGH releases
+// for this box are known. A release that moves to the next page while the
+// list is read (a new one was published) counts once.
+function fetch_releases(cfg, fwname, channel) {
+	let found = [], seen = {};
+	for (let page = 1; page <= REL_PAGES; page++) {
+		let list = fetch_page(cfg, page);
+		if (type(list) != 'array') {
+			if (page == 1) return list;
+			break;
+		}
+		let n = length(list);
+		list = filter(list, (x) => !seen[x.tag_name]);
+		for (let x in list) seen[x.tag_name] = true;
+		for (let f in releases_for_box(list, fwname, channel)) push(found, f);
+		if (n < REL_PAGE || !length(list) || length(found) >= REL_ENOUGH) break;
+	}
 	return sort(found, (a, b) => vcmp(b.version, a.version));
 }
 
@@ -354,7 +382,7 @@ function cmd_check(channel, auto) {
 	if (!fwname)
 		fail(s, 'unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)');
 
-	let list = fetch_releases(cfg);
+	let list = fetch_releases(cfg, fwname, channel);
 	if (type(list) != 'array') {
 		if (auto) {
 			// noted, so the web interface does not ask again at every page load
@@ -369,7 +397,7 @@ function cmd_check(channel, auto) {
 	// the state may have changed while asking GitHub (a download started)
 	s = load_state();
 
-	let found = releases_for_box(list, fwname, channel);
+	let found = list;
 	let latest = found[0];
 
 	s.check = {

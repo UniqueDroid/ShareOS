@@ -451,6 +451,10 @@ fi
 
 [ -d /mnt/rw/upper ] || : > /mnt/rw/claim
 mkdir -p /mnt/rw/upper /mnt/rw/work "/mnt/rw/upper/lib/modules/$KV"
+# from memory the modules stay in the start system (boot_live loaded what the
+# setup needs): an empty list instead of "can't open modules.dep" at every
+# device that asks for a module
+[ -n "$MODSRC" ] || [ -e "/mnt/rw/upper/lib/modules/$KV/modules.dep" ] || : > "/mnt/rw/upper/lib/modules/$KV/modules.dep"
 mount -t overlay overlay -o lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work /newroot \
 	|| rescue "overlay mount failed"
 [ -x /newroot/sbin/init ] || rescue "the system has no /sbin/init"
