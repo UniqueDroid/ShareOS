@@ -158,7 +158,7 @@ check "fetch: no package and no network is an error with a reason" '[ $rc = 1 ] 
 
 # the start system has no reboot link of its own (seen on the box: "reboot: not found")
 check "init: restarts through busybox and does not go on after it" '! grep "reboot -f" "$TOP/board/dlink/dns323/initramfs/init" | grep -qv "busybox reboot -f" && grep -q "busybox reboot -f" "$TOP/board/dlink/dns323/initramfs/init"'
-check "build: the rescue commands get their applet links" 'grep -q "for a in reboot poweroff" "$TOP/board/dlink/dns323/build.sh"'
+check "build: reboot and poweroff of the rescue console are the forced calls" 'grep -q "exec busybox %s -f" "$TOP/board/dlink/dns323/build.sh" && grep -q "for a in reboot poweroff" "$TOP/board/dlink/dns323/build.sh"'
 
 # --- the stick as the way out: older packages, the reset button, the LEDs --------
 ver() { SHAREOS_ROOT=$R FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch sh -c "$(sed -n '/^ver_older()/,/^}/p' "$FETCH"); ver_older $1 $2"; }

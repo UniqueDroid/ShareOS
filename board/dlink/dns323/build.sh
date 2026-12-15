@@ -150,9 +150,17 @@ take() {   # path in the system, with what a link points to and the libraries it
 	done
 }
 for b in mdadm e2fsck blkid; do take "$(sysfile $b)"; done
-# applets the DNS-320L start system has no link for; the rescue help names reboot
-for a in reboot poweroff dmesg hexdump; do
+# applets the DNS-320L start system has no link for
+for a in dmesg hexdump; do
 	[ -e "$R/sbin/$a" ] || [ -e "$R/bin/$a" ] || [ -e "$R/usr/bin/$a" ] || ln -s ../bin/busybox "$R/sbin/$a"
+done
+# reboot and poweroff of the rescue console: PID 1 of the start system is a
+# script, which a plain "reboot" only asks – and it does not answer (seen on
+# the box). Always the forced call; nothing is mounted for writing there.
+for a in reboot poweroff; do
+	rm -f "$R/sbin/$a" "$R/bin/$a" "$R/usr/bin/$a" "$R/usr/sbin/$a"
+	printf '#!/bin/sh\nsync\nexec busybox %s -f\n' "$a" > "$R/sbin/$a"
+	chmod 0755 "$R/sbin/$a"
 done
 install -D -m 0644 "$TOP/$OV/usr/lib/shareos/board.sh" "$R/usr/lib/shareos/board.sh"
 install -m 0755 "$BOARD/initramfs/init" "$R/init"
