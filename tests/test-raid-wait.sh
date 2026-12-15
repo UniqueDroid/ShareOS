@@ -110,5 +110,24 @@ check "repair: the smaller disk of an unequal mirror fits (240 GB next to 250 GB
 check "repair: no longer measured by the partition of the disk that is left" "! sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | grep -q 'need=\$(cat /sys/class/block/\$sl/size)'"
 rm -rf $M/md; check "repair: no offset known – the data alone" "[ \"\$(fn 'mirror_member $M')\" = 466497536 ]"
 
+# a disk that was a member of the mirror before is taken back as it is
+O=$T/old; mkdir -p $O/bin $O/sys/sda $O/sys/sda1 $O/sys/sda2 $O/sys/sdb $O/sys/sdb2 $O/sys/sdaa1
+cat > $O/bin/mdadm <<SH
+#!/bin/sh
+case "\$*" in
+	"--detail --export /dev/md127") echo "MD_LEVEL=raid1"; echo "MD_UUID=$U1" ;;
+	"--examine --export /dev/sda2") echo "MD_UUID=$U1" ;;
+	"--examine --export /dev/sdc2") echo "MD_UUID=$U2" ;;
+	"--examine --export /dev/sdaa1") echo "MD_UUID=$U1" ;;
+esac
+exit 0
+SH
+chmod +x $O/bin/mdadm; mkdir -p $O/sys/sdc $O/sys/sdc2
+om() { PATH=$O/bin:$PATH dash -c "SYSBLOCK=$O/sys; $(sed -n '/^of_disk()/p; /^old_member()/,/^}/p' $SCRIPT); old_member $1 $2"; }
+check "repair: the old member of the mirror is found on the disk" "[ \"\$(om /dev/md127 sda)\" = /dev/sda2 ]"
+check "repair: a member of another array is not taken" "! om /dev/md127 sdc"
+check "repair: a disk without a member (and no array) gives nothing" "! om /dev/md127 sdb && ! om /dev/md0 sda"
+check "repair: the old member is taken back before anything is erased" "sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | awk '/old_member/{a=NR} /release_disk/{b=NR} END{exit !(a && b && a<b)}' && sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | grep -q -- '--re-add \$p'"
+
 echo "$pass passed, $fail failed"
 [ $fail = 0 ]
