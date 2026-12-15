@@ -489,13 +489,14 @@ themselves (2 × 512 MB, priority 10); the DNS filter (AdGuard Home) and other
 apps from the store running with 39 of 58 MB used and 10 MB in swap; an update
 that renews kernel and start system (six to eight minutes, announced on the
 page) and one that brings the same revision of them – under a minute, the
-flash not written, announced as such.
+flash not written, announced as such; and an update whose system does not
+start (a test package whose system waits three minutes and restarts the box):
+the start after it went back to the previous system by itself.
 
 **Not checked yet:**
 
 - the package from GitHub (no release has the Lite files yet) and the package
   sent with `scp` in rescue mode
-- the way back after an update that does not start
 - the other signs of the disk LEDs (three flashes for the reset button, both
   fast while the flash is written) – nobody watched for them
 - the way back to D-Link's own firmware from ShareOS (with Alt-F's file it

@@ -136,7 +136,7 @@ Flash hat keine zweite Kopie von Kernel und Startsystem.
 
 ## Updates
 
-*System → Firmware*, wie bei den anderen Boxen. Zwei Dinge sind anders:
+*System → Firmware*, wie bei den anderen Boxen. Das ist anders:
 
 - **Die meisten Updates fassen den Flash nicht an.** Sie ersetzen das System
   auf dem Laufwerk, dauern ein bis zwei Minuten, und ein Stromausfall dabei
@@ -151,6 +151,12 @@ Flash hat keine zweite Kopie von Kernel und Startsystem.
   ausschalten, solange die Seite das sagt.
 - Ohne Internet: das `.sysupgrade.tar` auf derselben Seite hochladen (*Install
   firmware file*).
+- **Ein neues System, das nicht hochkommt, wird wieder verlassen.** Die Box
+  behält das bisherige System neben dem neuen. Ist die Box zehn Minuten nach
+  einem Update nicht erreichbar, aus- und wieder einschalten (Strom trennen,
+  wenn die Taste nichts tut): Der nächste Start geht zurück zum System von
+  vorher, und *System → Firmware* sagt, dass das Update fehlgeschlagen ist. Auf
+  der Testbox ausprobiert.
 
 ## Einen USB-Stick als Ausweg bereithalten
 
@@ -298,8 +304,6 @@ gelaufen ist. Die technischen Unterschiede stehen in
 
 ## Was noch nicht fertig ist
 
-- Der Rückweg nach einem Update, dessen System nicht startet, ist auf keiner
-  Box probiert.
 - Das Paket liegt noch nicht in den GitHub-Releases, die Box kann es also von
   dort nicht selbst holen.
 - Apps aus dem Store: Der DNS-Filter und weitere laufen auf der Testbox; nicht
