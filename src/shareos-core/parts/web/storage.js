@@ -158,7 +158,7 @@ function storageView() {
 			</div>
 		</div>
 	</section>
-	<section class="sec">
+	${i.boot && i.boot !== 'flash' ? '' : html`<section class="sec">
 		<h2 class="gh">INTERNAL FLASH <span>NAND · UBI</span></h2>
 		<div class="tw"><table class="t" style="min-width:560px">
 			<thead><tr><th>AREA</th><th>MOUNTED</th><th>USED</th><th style="width:30%">LOAD</th></tr></thead>
@@ -168,7 +168,7 @@ function storageView() {
 				<td>${fmtBytes(f.used)} / ${fmtBytes(f.size)}</td>
 				<td><div class="bar"><i class="${f.mount === '/rom' ? '' : pct(f.used, f.size) > 90 ? 'crit' : pct(f.used, f.size) > 75 ? 'warn' : ''}" style="width:${pct(f.used, f.size).toFixed(0)}%"></i></div></td></tr>`)}
 			</tbody></table></div>
-	</section>`;
+	</section>`}`;
 }
 
 // internal disks that could replace the missing disk of a mirror (not part of it, not USB)

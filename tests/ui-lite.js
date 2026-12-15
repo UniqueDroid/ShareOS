@@ -71,6 +71,7 @@ async function lastStep(p) {
 		});
 		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'button', MOCK_DISKS: 'data' }, true, async (p) => {
 			const t = await p.locator('main .banner').first().innerText();
+			check('overview: no "Flash free" tile either', await p.getByText('Flash free', { exact: true }).count() === 0);
 			check('overview: no FLASH row on a box that does not run from the flash', await p.locator('.mbars').getByText('FLASH', { exact: true }).count() === 0);
 			check('reset button: the banner says that the drive was left alone', /started from memory with the reset button/.test(t) && /unchanged/.test(t) && !/not installed yet/.test(t), t);
 		});
