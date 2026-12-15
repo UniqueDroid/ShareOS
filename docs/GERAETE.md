@@ -557,7 +557,7 @@ nicht benutzt):
 |---|---|---|
 | – | schnell | das System wird in den Arbeitsspeicher geholt (Stick oder Netz) |
 | schnell | schnell, gleichzeitig | Kernel und Startsystem werden in den Flash geschrieben – nicht ausschalten |
-| abwechselnd mit rechts | abwechselnd mit links | das Laufwerk mit dem System ist nicht benutzbar: Stick einstecken und die Box neu einschalten |
+| abwechselnd mit rechts | abwechselnd mit links | das Laufwerk mit dem System ist nicht benutzbar: Stick einstecken, der Start geht von selbst weiter |
 | – | langsam | Rettungsmodus: Die Box wartet auf einen Stick oder auf SSH (Reset-Taste) |
 | – | sehr schnell | Rettungsmodus, SSH ist offen |
 | dreimal kurz | dreimal kurz | die Reset-Taste wurde beim Start erkannt |

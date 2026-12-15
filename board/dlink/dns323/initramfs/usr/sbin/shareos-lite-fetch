@@ -72,7 +72,16 @@ find_local() {
 	fi
 	mkdir -p $SRC
 	for d in $(sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z][a-z]*[0-9]*\)$/\1/p' /proc/partitions | sort); do
-		for t in vfat exfat ext4; do
+		# not a disk that has partitions, not a member of an array, no swap:
+		# the kernel would only complain about each of them
+		ls -d /sys/block/$d/$d* >/dev/null 2>&1 && continue
+		[ -z "$(ls /sys/class/block/$d/holders 2>/dev/null)" ] || continue
+		types="vfat exfat ext4"
+		case "$(blkid -s TYPE -o value "/dev/$d" 2>/dev/null)" in
+		linux_raid_member|swap) continue ;;
+		vfat) types=vfat ;; exfat) types=exfat ;; ext4) types=ext4 ;;
+		esac
+		for t in $types; do
 			# ext4 without writing: disks of another system are only looked at
 			o=ro; [ $t = ext4 ] && o=ro,noload
 			mount -t $t -o $o "/dev/$d" $SRC 2>/dev/null || continue
@@ -178,7 +187,12 @@ flash_part() {   # partition file (NOR: erase, write, read back)
 rm -rf "$W" "$LOG.err"; mkdir -p "$W" "$DEST"
 log "ShareOS Lite $VERSION ($FWNAME)"
 load_storage
-PKG=$(find_local) || PKG=$(download) || exit 1
+# FI_LOCAL_ONLY=1: a stick was plugged in while the box waits – no second try
+# on GitHub for it
+PKG=$(find_local) || {
+	[ -z "${FI_LOCAL_ONLY:-}" ] || fail "no package for $FWNAME on the USB stick"
+	PKG=$(download) || exit 1
+}
 log "checking the package"
 # RAM is short (64 MB, the package alone has 18): kernel and start system
 # first, the system only after they are checked and gone again

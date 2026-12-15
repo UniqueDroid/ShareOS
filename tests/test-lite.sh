@@ -184,6 +184,9 @@ check "start: the button makes the box start from RAM although a disk has a syst
 check "start: a volume that cannot be mounted is no dead end (RAM, not rescue)" '! grep -q "rescue \"cannot mount the system volume" "$INIT" && grep -q "REASON=mount; return 1" "$INIT" && grep -q "REASON=modules; return 1" "$INIT"'
 check "start: an ext4 drive that cannot be read is named as the reason" '[ "$(init "candidates() { echo md127; }; is_ext4() { :; }; mount() { return 1; }; find_system 2>/dev/null; echo \$? \$REASON \$VOLDEV" | tail -n 1)" = "1 mount /dev/md127" ]'
 check "start: disks without ext4 give no such reason" '[ "$(init "candidates() { echo sda1; }; is_ext4() { return 1; }; find_system; echo \$?/\$REASON/\$VOLDEV" | tail -n 1)" = "1//" ]'
+check "rescue: a stick that is plugged in is noticed" 'init "disk_added \"sda sdb \" \"sda sdb sdc \"" && ! init "disk_added \"sda sdb \" \"sda sdb \"" && ! init "disk_added \"sda sdb sdc \" \"sda sdb \"" && init "disk_added \"\" \"sda \""'
+check "rescue: the stick is searched without a second try on GitHub" 'sed -n "/^wait_package()/,/^}/p" "$INIT" | grep -q "FI_LOCAL_ONLY=1 shareos-lite-fetch" && grep -q "FI_LOCAL_ONLY" "$FETCH"'
+check "fetch: members of an array, swap and disks with partitions are not tried" 'sed -n "/^find_local()/,/^}/p" "$FETCH" | grep -q "linux_raid_member|swap) continue" && sed -n "/^find_local()/,/^}/p" "$FETCH" | grep -q "holders"'
 check "start: the reason is told for each case" '[ "$(init "REASON=button; live_why")" = "reset button held at the start – the disks stay as they are" ] && init "REASON=mount; VOLDEV=/dev/md127; live_why" | grep -q "/dev/md127) cannot be mounted" && [ "$(init live_why)" = "no ShareOS system on a disk" ]'
 check "start: the web interface gets the reason" 'grep -q "echo \"\${REASON:-none} \${VOLDEV#/dev/}\" > /mnt/rw/live-reason" "$INIT"'
 

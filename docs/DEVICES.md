@@ -529,8 +529,8 @@ for it):
 |---|---|---|
 | – | fast | the system is fetched into memory (stick or network) |
 | fast | fast, together | kernel and start system are written to the flash – do not switch off |
-| in turn with right | in turn with left | the drive with the system cannot be used: put the stick in and switch the box on again |
-| – | slow | rescue mode: the box waits for a stick or for SSH (reset button) |
+| in turn with right | in turn with left | the drive with the system cannot be used: put the stick in, the start goes on by itself |
+| – | slow | rescue mode: the box waits for a stick (plug it in) or for SSH (reset button) |
 | – | very fast | rescue mode, SSH is open |
 | three short flashes | three short flashes | the reset button was seen at the start |
 

@@ -180,10 +180,35 @@ rescue() {
 }
 
 # after a failed fetch: a package that is copied to /tmp/pkg (scp) is taken
+# the disks the kernel knows (a USB stick that is plugged in shows up here)
+disks_now() { sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z]*\)$/\1/p' "$T/proc/partitions" | tr '\n' ' '; }
+# exit 0: $2 has a disk that $1 does not have
+disk_added() {
+	for d in $2; do
+		case " $1 " in *" $d "*) ;; *) return 0 ;; esac
+	done
+	return 1
+}
 wait_package() {
 	mkdir -p /tmp/pkg
+	seen=$(disks_now)
 	while :; do
 		sleep 5
+		# a USB stick was plugged in: look on it (not on GitHub again)
+		now=$(disks_now)
+		if disk_added "$seen" "$now"; then
+			log "a disk was plugged in – looking for the package on it"
+			signal fetch
+			sleep 3
+			FI_LOCAL_ONLY=1 shareos-lite-fetch /mnt/rw/live
+			rc=$?
+			case $rc in
+			0) return 0 ;;
+			3) log "kernel and start system were renewed – restarting"; restart ;;
+			*) log "nothing to use on it: $(cat /tmp/lite-fetch.err 2>/dev/null)"; waiting ;;
+			esac
+		fi
+		seen=$now
 		f=$(ls /tmp/pkg/ShareOS-*.sysupgrade.tar 2>/dev/null | head -1)
 		[ -n "$f" ] || continue
 		# still being written?
@@ -354,10 +379,11 @@ boot_live() {
 	case $? in
 	0) ;;
 	3) log "kernel and start system were renewed – restarting"; restart ;;
-	*)	# wait in rescue mode: a USB stick after a restart, or the package by scp
+	*)	# wait in rescue mode: for a USB stick that is plugged in, or the package by scp
 		rescue_start "$(live_why); the system could not be fetched: $(cat /tmp/lite-fetch.err 2>/dev/null)
   Put ShareOS-<version>-$BOARD_FWNAME.sysupgrade.tar on a USB stick (FAT/exFAT/ext4)
-  and restart the box, or check the network cable. Log: /tmp/lite-fetch.log" 1
+  and plug it in – the start goes on by itself. Or check the network cable.
+  Log: /tmp/lite-fetch.log" 1
 		console_loop &
 		CONS=$!
 		wait_package
