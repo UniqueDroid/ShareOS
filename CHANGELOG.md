@@ -6,6 +6,8 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **Repairing a mirror of two unequal disks.** *Repair mirror* refused the smaller disk with "too small": it was measured by the partition of the disk that was left, which is the larger one, instead of by what the mirror holds (it is as large as its smaller disk). A 240 GB disk next to a 250 GB one could never be taken back. Found on a DNS-323 with two SSDs; the check is the same on every model. `tests/test-raid-wait.sh`.
+
 ## 0.3.0-beta.24
 
 Bugfix release: a volume on a USB disk, and the DNS-1200-05 (bays on the display, fan at idle, second network port).
