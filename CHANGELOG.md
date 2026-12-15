@@ -7,6 +7,8 @@ pre-releases for test devices only.
 ## Unreleased
 
 - **The update check needs a quarter of the memory.** The box asked GitHub for 30 releases at once. A release has about 150 files by now, so the answer was 3.7 MB of text and about 23 MB once read – on a DNS-323 with 64 MB the kernel ended the check for lack of memory, and the amount grew with every release. The list is read three releases at a time now, each page reduced to what the box needs before the next is fetched, and it ends once the ten newest releases for the box are known (usually four requests). Found on a DNS-323; the check is the same on every model. `tests/test-update.sh`.
+- **DNS-1200-05: the update shows its progress.** While the other bank is written, the page stayed at "Starting … (step 1 of 8)": it knew the flashing steps only by the partition names of the DNS-320L. The steps of every model are named now – on the DNS-1200-05 kernel, system and setting the start of the new bank. Found on a DNS-323 (ShareOS Lite), where it looked the same. `tests/ui-network.js`.
+
 ## 0.3.0-beta.24
 
 Bugfix release: a volume on a USB disk, and the DNS-1200-05 (bays on the display, fan at idle, second network port).

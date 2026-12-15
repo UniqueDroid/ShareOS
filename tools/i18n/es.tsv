@@ -2526,6 +2526,10 @@ E2061	el primer puerto no se puede desactivar
 E2062	el puerto con la puerta de enlace no puede estar desactivado
 E2063	ambos puertos tienen la misma dirección IP
 E2064	MTU no válida (576–9000)
+E2065	Sistema: borrando la flash
+E2066	Escribiendo el sistema
+E2067	Comprobando el sistema
+E2068	Ajustando el arranque del nuevo sistema
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

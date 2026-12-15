@@ -2047,7 +2047,11 @@
 		"the first port cannot be switched off": "der erste Anschluss lässt sich nicht ausschalten",
 		"the port with the gateway cannot be off": "der Anschluss mit dem Gateway kann nicht aus sein",
 		"both ports have the same IP address": "beide Anschlüsse haben dieselbe IP-Adresse",
-		"invalid MTU (576–9000)": "ungültige MTU (576–9000)"
+		"invalid MTU (576–9000)": "ungültige MTU (576–9000)",
+		"System: erasing flash": "System: Flash wird gelöscht",
+		"Writing the system": "System wird geschrieben",
+		"Checking the system": "System wird geprüft",
+		"Setting the start of the new system": "Start des neuen Systems wird gesetzt"
 	},
 	"patterns": [
 		[
