@@ -20,6 +20,38 @@ let pass = 0, fail = 0;
 function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Storage: what "Repair mirror" announces – a new disk is erased, a disk that
+// was a member of the mirror before comes back as it is
+async function repairDialog(b, back) {
+	const port = 18900 + Math.floor(Math.random() * 600), url = `http://127.0.0.1:${port}/`;
+	const env = { ...process.env, MOCK_DEGRADED: '1' };
+	delete env.MOCK_TWO_PORTS;
+	if (back) env.MOCK_BACK = '1'; else delete env.MOCK_BACK;
+	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env });
+	try {
+		for (let i = 0; i < 40; i++) { try { await fetch(url); break; } catch (e) { await sleep(150); } }
+		await fetch(url + 'ubus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, 'shareos.setup', 'apply', {}] }) });
+		const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
+		await p.goto(url);
+		await p.waitForSelector('#login-form');
+		if (await p.locator('[data-view="classic"]').count()) await p.click('[data-view="classic"]');
+		await p.fill('input[name=user]', 'root');
+		await p.fill('input[name=pass]', 'shareos');
+		await p.click('#login-form button[type=submit]');
+		await sleep(800);
+		await p.goto(url + '#/storage');
+		await p.waitForSelector('[data-act="vol-repair"]');
+		await p.click('[data-act="vol-repair"]');
+		await p.waitForSelector('dialog[open] p');
+		const t = await p.locator('dialog[open] p').innerText(), ok = await p.locator('dialog[open] button[value=yes]').innerText();
+		if (back) check('repair, a disk that was in the mirror before: nothing about erasing it at once', /sdb/.test(t) && /taken back as it is/.test(t) && /nothing on it is erased/.test(t) && !/is erased completely/.test(t) && /Repair mirror/i.test(ok), t + ' | ' + ok);
+		else check('repair, a new disk: the dialog says that it is erased', /sdb/.test(t) && /is erased completely/.test(t) && /Erase & repair/i.test(ok), t + ' | ' + ok);
+	} finally {
+		srv.kill();
+	}
+}
+
 async function run(b, two) {
 	const port = 18900 + Math.floor(Math.random() * 600);
 	const url = `http://127.0.0.1:${port}/`;
@@ -97,6 +129,8 @@ async function run(b, two) {
 	try {
 		await run(b, true);
 		await run(b, false);
+		await repairDialog(b, false);
+		await repairDialog(b, true);
 	} finally { await b.close(); }
 	console.log(`\n${pass} passed, ${fail} failed`);
 	process.exit(fail ? 1 : 0);

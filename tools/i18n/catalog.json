@@ -3763,6 +3763,10 @@
 		[
 			"^This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after (\\d+) seconds\\.$",
 			"This page reaches the box through the port you are switching off – it will not answer here any more, and without a confirmation from another address the previous settings apply again after $1 seconds."
+		],
+		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased. Should that not be possible, the disk is erased and set up for the mirror anew."
 		]
 	],
 	"words": [

@@ -414,8 +414,11 @@ Object.assign(ACTIONS, {
 		const name = el.dataset.name, st = S.storage, v = (st.volumes || []).find((x) => x.name === name);
 		const md = arrayOf(st, v?.device), cand = md ? repairCandidates(st, md) : [];
 		if (!cand.length) return;
-		const d = cand[0];
-		if (!await confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${d.model || ''} · ${fmtBytes(d.size)}) is erased completely and added to the mirror as the second disk. The data is then copied in the background (several hours for large disks); the volume stays usable.`, 'Erase & repair', true)) return;
+		// a disk that was a member of this mirror before comes back as it is
+		const back = cand.find((c) => (md.back || []).includes(c.name)), d = back || cand[0];
+		if (!await (back
+			? confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${d.model || ''} · ${fmtBytes(d.size)}) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased. Should that not be possible, the disk is erased and set up for the mirror anew.`, 'Repair mirror')
+			: confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${d.model || ''} · ${fmtBytes(d.size)}) is erased completely and added to the mirror as the second disk. The data is then copied in the background (several hours for large disks); the volume stays usable.`, 'Erase & repair', true))) return;
 		try { await rpc('shareos.storage', 'repair', { name, disk: d.name, confirm: true }); toast('Repair started.'); }
 		catch (e) { toast(`${name}: ${e.message}`, true); }
 		loadStorage();
