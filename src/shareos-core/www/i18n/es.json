@@ -2233,6 +2233,10 @@
 			"– sin confirmación la caja vuelve a los anteriores en $1 s."
 		],
 		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"falló ($1): el sistema nuevo no arrancó, funciona el anterior"
+		],
+		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",
 			"$1 ($2, $3) se borra por completo y se configura de nuevo como volumen «$4» ($5)."
 		],

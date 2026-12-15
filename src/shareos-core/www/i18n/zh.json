@@ -2233,6 +2233,10 @@
 			"– 未确认时，设备将在 $1 秒后恢复旧设置。"
 		],
 		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"失败（$1）：新系统未能启动，正在运行之前的系统"
+		],
+		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",
 			"$1 ($2, $3) 将被完全清除，并重新设置为卷“$4” ($5)。"
 		],

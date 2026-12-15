@@ -3805,6 +3805,10 @@
 		[
 			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
 			"Afterwards $1 starts. ShareOS stays on the drive and is no longer started. Back to ShareOS: install the ShareOS .bin there."
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"failed $1: the new system did not start, the previous one runs"
 		]
 	],
 	"words": [

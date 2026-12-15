@@ -66,11 +66,23 @@ lite confirm >/dev/null
 check "confirm: the new slot is the current one, the result is ok" '[ "$(cat "$L/current")" = b ] && [ ! -e "$L/trying" ] && grep -q "^ok 2.0" "$L/upgrade-result"'
 check "start: after the confirmation slot b" '[ "$(init pick_slot "$L")" = b ]'
 
-# a new system that never confirms: the next start goes back
+# the revisions ShareOS has not run on are announced once
+: > "$T/notify.log"; lite confirm >/dev/null
+check "revision: rev B1 gets no note" '! grep -q lite-rev "$T/notify.log"'
+sed -i 's/0001/0002/' "$T/sysroot/proc/cpuinfo"; lite confirm >/dev/null; lite confirm >/dev/null
+check "revision: rev C1 is told once that its fan is untested" '[ "$(grep -c "lite-rev.*rev C1: fan" "$T/notify.log")" = 1 ] && [ -e "$L/rev-note" ]'
+rm "$L/rev-note"; sed -i 's/0002/0000/' "$T/sysroot/proc/cpuinfo"; : > "$T/notify.log"; lite confirm >/dev/null
+check "revision: rev A1 is told that it is untested" 'grep -q "lite-rev.*rev A1: not tested" "$T/notify.log"'
+rm -f "$L/rev-note"; sed -i 's/0000/0001/' "$T/sysroot/proc/cpuinfo"
+
 fresh; sqfs "$L/slot-b" 2.0; echo b > "$L/trying"
 s=$(init pick_slot "$L")
 check "fallback: a slot that was tried and not confirmed is left" '[ "$s" = a ] && [ ! -e "$L/trying" ]'
 check "fallback: the result says so" 'grep -q "^failed 2.0" "$L/upgrade-result"'
+# the previous system is up again: nothing waits for a restart any more
+echo "2.0 slot-b" > "$L/upgrade-pending"
+lite confirm >/dev/null
+check "fallback: the previous system clears the pending restart and keeps the result" '[ ! -e "$L/upgrade-pending" ] && [ "$(cat "$L/current")" = a ] && grep -q "^failed 2.0" "$L/upgrade-result"'
 
 fresh; mkdir "$L/upgrade"; printf 'hsqsBAD' > "$L/upgrade/rootfs.squashfs"; echo 0000 > "$L/upgrade/rootfs.squashfs.sha256"
 s=$(init pick_slot "$L")

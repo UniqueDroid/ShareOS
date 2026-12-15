@@ -2551,3 +2551,4 @@ P422	LAN 2: $1
 P423	Diese Seite erreicht die Box über den Anschluss, den du ausschaltest – hier antwortet sie dann nicht mehr, und ohne Bestätigung von einer anderen Adresse gelten nach $1 Sekunden wieder die bisherigen Einstellungen.
 P424	$1 ($2 · $3) gehörte schon zu diesem Spiegel und wird unverändert wieder aufgenommen: Kopiert wird nur, was sich inzwischen geändert hat, gelöscht wird darauf nichts. Sollte das nicht möglich sein, wird die Platte gelöscht und neu für den Spiegel eingerichtet.
 P425	Danach startet $1. ShareOS bleibt auf dem Laufwerk und wird nicht mehr gestartet. Zurück zu ShareOS: dort die ShareOS-.bin installieren.
+P426	fehlgeschlagen ($1): das neue System ist nicht gestartet, das vorherige läuft

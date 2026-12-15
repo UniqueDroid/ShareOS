@@ -2567,3 +2567,4 @@ P422	LAN 2: $1
 P423	Esta página chega à box pela porta que está a desligar – deixará de responder aqui e, sem confirmação a partir de outro endereço, as definições anteriores voltam após $1 segundos.
 P424	$1 ($2 · $3) já fazia parte deste espelho e é retomado tal como está: só é copiado o que mudou entretanto, nada nele é apagado. Se isso não for possível, o disco é apagado e configurado de novo para o espelho.
 P425	Depois arranca $1. O ShareOS fica na unidade e deixa de ser iniciado. Voltar ao ShareOS: instalar lá o .bin do ShareOS.
+P426	falhou ($1): o novo sistema não iniciou, o anterior está em execução

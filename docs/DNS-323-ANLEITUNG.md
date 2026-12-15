@@ -291,7 +291,9 @@ zweierlei anders: Sie hat keine Reset-Taste, die das System lesen kann – den
 Start vom USB-Stick per Taste und das Herunterfahren per langem Druck gibt es
 dort nicht; und ihr Lüfter wird von einem Treiber gesteuert, der noch auf
 keiner Box gelaufen ist – in den ersten Stunden die Temperatur unter *Overview*
-im Auge behalten. Die technischen Unterschiede stehen in
+im Auge behalten. Auf beiden Revisionen zeigt ShareOS nach dem ersten Start
+eine Meldung, die sagt, was zu prüfen ist; bitte auf GitHub melden, wie es
+gelaufen ist. Die technischen Unterschiede stehen in
 [docs/GERAETE.md](GERAETE.md#die-drei-hardware-revisionen).
 
 ## Was noch nicht fertig ist

@@ -93,7 +93,30 @@ cmd_finish() {
 	sync
 }
 
+# The DNS-323 exists in three revisions and ShareOS has run on rev B1 only.
+# The kernel tells them apart (Revision in /proc/cpuinfo: 0000 = A1,
+# 0001 = B1, 0002 = C1). On the other two the owner is told once what is
+# untested; running from RAM, where nothing is kept, on every start.
+rev_note() {
+	[ "$BOARD_ID" = dns323 ] || return 0
+	[ -e "$OV/rev-note" ] && return 0
+	case "$(awk -F': *' '/^Revision/ { print $2 }' "$R/proc/cpuinfo" 2>/dev/null)" in
+	0000) notify warn system lite-rev \
+		"DNS-323 rev A1: noch nicht getestet" "DNS-323 rev A1: not tested yet" \
+		"ShareOS ist bisher nur auf rev B1 gelaufen. Prozessor und SATA-Chip dieser Revision sind andere, die Treiber dafür sind dabei. Bitte Lüfter, Temperatur (Übersicht), LEDs, Tasten und das Ausschalten prüfen und das Ergebnis auf GitHub melden." \
+		"ShareOS has run on rev B1 only so far. Processor and SATA chip of this revision are different ones, their drivers are included. Please check fan, temperature (Overview), LEDs, buttons and switching off, and report the result on GitHub." ;;
+	0002) notify warn system lite-rev \
+		"DNS-323 rev C1: Lüfter noch nicht getestet" "DNS-323 rev C1: fan not tested yet" \
+		"ShareOS ist bisher nur auf rev B1 gelaufen. Der Lüftertreiber dieser Revision ist neu und noch auf keiner Box gelaufen: in den ersten Stunden die Temperatur unter Übersicht beobachten und prüfen, ob der Lüfter anläuft. Die Reset-Taste kann das System auf dieser Revision nicht lesen. Bitte das Ergebnis auf GitHub melden." \
+		"ShareOS has run on rev B1 only so far. The fan driver of this revision is new and has not run on a box yet: watch the temperature under Overview during the first hours and check that the fan starts. The system cannot read the reset button on this revision. Please report the result on GitHub." ;;
+	*) return 0 ;;
+	esac
+	[ "$(mode)" = disk ] && : > "$OV/rev-note"
+	return 0
+}
+
 cmd_confirm() {
+	rev_note
 	case "$(mode)" in
 	live)
 		[ -s "$MARK" ] || notify warn system lite-live \
@@ -102,7 +125,9 @@ cmd_confirm() {
 			"Nothing is kept yet. Create a volume (ext4) under Storage: the system is installed on it, then restart the box."
 		;;
 	disk)
-		[ -s "$OV/trying" ] || return 0
+		# no slot on trial: this is the system that ran before. A restart that
+		# is still marked as pending belongs to an update that did not start.
+		[ -s "$OV/trying" ] || { rm -f "$OV/upgrade-pending"; return 0; }
 		s=$(cat "$OV/trying")
 		echo "$s" > "$OV/current" && rm -f "$OV/trying" "$OV/upgrade-pending"
 		echo "ok $(cat "$OV/slot-$s/version" 2>/dev/null)" > "$OV/upgrade-result"
