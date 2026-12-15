@@ -17,7 +17,9 @@
    the CHANGELOG section is appended by the build.
 4. GitHub Actions builds the firmware and tests it in the emulator (about
    75 minutes); the job `release` then signs the `.sysupgrade.tar` and `.bin`
-   files and attaches them with their `.sig` and checksums. Boxes see the
+   files and attaches them with their `.sig` and checksums – those of the
+   DNS-323 (`…-DNS-323-Lite.*`, built in the DNS-320L job from its system)
+   among them; a build without them publishes nothing. Boxes see the
    release on their next check (every 6 hours) or with *Check now*.
    The job `release` runs only when every other job passed (static analysis,
    backend tests, both firmware builds with their tests). If one fails, the

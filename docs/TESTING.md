@@ -1064,7 +1064,7 @@ setup again* shows it again):
 ## 14zf. ShareOS Lite on the DNS-323 (in development)
 
 Only with a serial console attached (115200 8N1): kernel and start system are
-in the flash once. Files: artifact `lite-dns323` of the build. Never `saveenv`.
+in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of a build. Never `saveenv`.
 
 1. **Start without a system on a disk**, a USB stick (FAT/exFAT/ext4) with
    `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` plugged in. The console says

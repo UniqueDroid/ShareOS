@@ -4,8 +4,8 @@ Eine Anleitung für Besitzer einer DNS-323: was ShareOS Lite ist, wie man es
 installiert, was die Box tut, wenn ein Laufwerk ausfällt, und wie man sie mit
 einem USB-Stick wieder in Gang bringt. ([English](DNS-323.md))
 
-> **In Entwicklung.** ShareOS Lite ist noch nicht in den Releases; die Dateien
-> stammen aus dem Build des Branches `lite/dns323`. Probiert wurde es auf einer
+> **Beta.** Die Releases enthalten die Dateien für die DNS-323 ab 0.4.0-beta.1
+> (`ShareOS-<Version>-DNS-323-Lite.*`). Probiert wurde es auf einer
 > Box, einer **Rev. B1**. Rev. A1 und C1 sind ungetestet. Was auf dieser Box
 > lief und was nicht, steht in
 > [GERAETE.md](GERAETE.md#shareos-lite-d-link-dns-323).
@@ -304,8 +304,9 @@ gelaufen ist. Die technischen Unterschiede stehen in
 
 ## Was noch nicht fertig ist
 
-- Das Paket liegt noch nicht in den GitHub-Releases, die Box kann es also von
-  dort nicht selbst holen.
+- Das Holen des Pakets aus den GitHub-Releases (die Update-Prüfung und das
+  Startsystem ohne USB-Stick) ist auf keiner Box probiert: Das erste Release
+  mit den Dateien ist 0.4.0-beta.1.
 - Apps aus dem Store: Der DNS-Filter und weitere laufen auf der Testbox; nicht
   jede App ist mit 64 MB RAM probiert.
 - Auf dieser Box nie `saveenv` in U-Boot ausführen: Sie läuft mit der

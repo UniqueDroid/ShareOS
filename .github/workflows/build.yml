@@ -196,7 +196,8 @@ jobs:
         run: tests/check-initrd-address.sh output/${{ matrix.board }}/images
 
       # ShareOS Lite (DNS-323): the same system, its own kernel and start
-      # system – built from this job's result. Not part of a release yet.
+      # system – built from this job's result. The artifact's name begins with
+      # "shareos-", so a release publishes and signs its files like the others.
       - name: Build ShareOS Lite for the DNS-323 (kernel and start system)
         if: matrix.board == 'dns320l'
         run: |
@@ -213,7 +214,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: matrix.board == 'dns320l'
         with:
-          name: lite-dns323
+          name: shareos-dns323-lite
           path: artifacts-lite/
 
       - name: Build system apps (nano, htop … as .sapp, with this toolchain)
@@ -368,6 +369,10 @@ jobs:
         run: |
           pub=src/shareos-core/etc/shareos/release.pub
           ls artifacts/*.sysupgrade.tar >/dev/null
+          # every box looks for the package of its model in a release
+          for m in DNS-320L-rev-Ax DNS-323-Lite; do
+            ls artifacts/ShareOS-*-$m.sysupgrade.tar >/dev/null 2>&1 || { echo "::error::no package for $m in the build"; exit 1; }
+          done
           if [ -z "$RELEASE_SIGNING_KEY" ]; then
             # boxes with the public key install nothing unsigned: no release then
             echo "::error::The secret RELEASE_SIGNING_KEY of the environment 'release' is empty – nothing published (see docs/RELEASE.md)"

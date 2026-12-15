@@ -1074,7 +1074,7 @@ setup again* zeigt sie erneut):
 ## 14zf. ShareOS Lite auf der DNS-323 (in Entwicklung)
 
 Nur mit angeschlossener serieller Konsole (115200 8N1): Kernel und Startsystem
-liegen einmal im Flash. Dateien: Artefakt `lite-dns323` des Builds. Nie
+liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-lite` eines Builds. Nie
 `saveenv`.
 
 1. **Start ohne System auf einer Platte**, ein USB-Stick (FAT/exFAT/ext4) mit
