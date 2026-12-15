@@ -171,7 +171,8 @@ Causes found on the way:
 | no power button events, power-off ignored | rev B1: system-up flag, power LED and power-off line go to a 5 V Holtek HT48R05A; 3.3 V driven by the SoC is not a reliable "1" on every board | `linux-patches/0003-dns323-b1-release-pins.patch` (release the pins as the vendor firmware does, 1 s pulse) |
 
 `build-test.sh` applies `linux-patches/` to the given kernel source (and
-skips patches that are already in).
+skips patches that are already in). `0005` is the fan driver of the rev C1
+(GPIO 18/19), which mainline lacks; it has not run on a box.
 
 ## Not planned for Lite (so far)
 

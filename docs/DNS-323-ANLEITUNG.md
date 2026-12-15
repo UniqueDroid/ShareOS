@@ -275,6 +275,17 @@ Firmware im Flash hat ShareOS nie angefasst.
 Ohne Weboberfläche, über SSH: `shareos-flash-bin info <Datei>` und
 `shareos-flash-bin write <Datei> --yes`.
 
+## Rev. A1 und C1
+
+Beide sind ungetestet. Rev. A1 unterscheidet sich nur in Prozessor und
+SATA-Chip, die Treiber für beide sind da. Auf einer **Rev. C1** ist für dich
+zweierlei anders: Sie hat keine Reset-Taste, die das System lesen kann – den
+Start vom USB-Stick per Taste und das Herunterfahren per langem Druck gibt es
+dort nicht; und ihr Lüfter wird von einem Treiber gesteuert, der noch auf
+keiner Box gelaufen ist – in den ersten Stunden die Temperatur unter *Overview*
+im Auge behalten. Die technischen Unterschiede stehen in
+[docs/GERAETE.md](GERAETE.md#die-drei-hardware-revisionen).
+
 ## Was noch nicht fertig ist
 
 - Der Rückweg nach einem Update, dessen System nicht startet, ist auf keiner

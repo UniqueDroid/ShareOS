@@ -63,7 +63,7 @@ waiting() { case "$REASON" in mount|modules) signal broken ;; *) signal rescue ;
 
 # every driver the start needs; the rest is loaded by the system
 load_modules() {
-	for m in mtd physmap mv643xx_eth marvell i2c-mv64xxx g760a lm75 gpio-fan rtc-m41t80 \
+	for m in mtd physmap mv643xx_eth marvell i2c-mv64xxx g760a dns323c-fan lm75 gpio-fan rtc-m41t80 \
 		gpio_keys leds-gpio evdev scsi_mod sd_mod libata sata_mv sata_sil md-mod raid1 \
 		ext4 squashfs overlay; do
 		modprobe "$m" 2>/dev/null

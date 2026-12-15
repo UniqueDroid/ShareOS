@@ -1,0 +1,236 @@
+hwmon: fan of the D-Link DNS-323 rev C1
+
+The board file registers the platform device "dns323c-fan", but mainline
+never got the driver for it: on a rev C1 the fan stays as the boot loader
+left it. This is Benjamin Herrenschmidt's driver of 2010 ("[PATCH 4/4]
+hwmon: DNS323 rev C1 fan support", carried by Alt-F), on today's hwmon
+interface. The fan has three settings (two GPIOs into a fixed PWM
+circuit); a PWM device is emulated: pwm1 0 = off, 1..127 = slow,
+128..255 = fast - the ranges ShareOS uses for its fans.
+
+Not run on a rev C1 yet.
+
+--- a/drivers/hwmon/Kconfig
++++ b/drivers/hwmon/Kconfig
+@@ -547,6 +547,18 @@
+ 	  This driver can also be built as a module. If so, the module
+ 	  will be called drivetemp.
+ 
++config SENSORS_DNS323C_FAN
++	tristate "D-Link DNS-323 rev C1 fan"
++	depends on MACH_DNS323 || COMPILE_TEST
++	depends on GPIOLIB_LEGACY
++	help
++	  Support for the fan of the D-Link DNS-323 hardware revision C1,
++	  which is switched by two GPIOs. A PWM device is emulated: pwm1 0
++	  stops the fan, 1..127 is the slow and 128..255 the fast setting.
++
++	  This driver can also be built as a module. If so, the module
++	  will be called dns323c-fan.
++
+ config SENSORS_DS620
+ 	tristate "Dallas Semiconductor DS620"
+ 	depends on I2C
+--- a/drivers/hwmon/Makefile
++++ b/drivers/hwmon/Makefile
+@@ -70,6 +70,7 @@
+ obj-$(CONFIG_SENSORS_DELL_SMM)	+= dell-smm-hwmon.o
+ obj-$(CONFIG_SENSORS_DME1737)	+= dme1737.o
+ obj-$(CONFIG_SENSORS_DRIVETEMP)	+= drivetemp.o
++obj-$(CONFIG_SENSORS_DNS323C_FAN) += dns323c-fan.o
+ obj-$(CONFIG_SENSORS_DS620)	+= ds620.o
+ obj-$(CONFIG_SENSORS_DS1621)	+= ds1621.o
+ obj-$(CONFIG_SENSORS_EMC1403)	+= emc1403.o
+--- /dev/null
++++ b/drivers/hwmon/dns323c-fan.c
+@@ -0,0 +1,190 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * dns323c_fan - fan control of the D-Link DNS-323 rev C1
++ *
++ * Copyright 2010 Benjamin Herrenschmidt
++ *
++ * The fan of this board has no controller: two GPIOs feed a fixed PWM
++ * circuit, which gives three settings - off, slow and fast. To work with
++ * fan control that expects a PWM device, one is emulated:
++ *
++ *	pwm1	  0		off	fan1_input    0
++ *		  1..127	slow		   3000
++ *		128..255	fast		   6000
++ *
++ * pwm1_enable 0 means "no control": the fan runs fast and pwm1 is refused
++ * until pwm1_enable is set again.
++ *
++ * Both bits set is not supported by the hardware (see the notes in
++ * arch/arm/mach-orion5x/dns323-setup.c): the bit that goes to 0 is always
++ * written first.
++ */
++
++#include <linux/err.h>
++#include <linux/gpio.h>
++#include <linux/hwmon.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/platform_device.h>
++
++#define DNS323C_GPIO_FAN_BIT1		18
++#define DNS323C_GPIO_FAN_BIT0		19
++
++enum fan_speed {
++	FAN_OFF,
++	FAN_LOW,
++	FAN_FAST,
++	FAN_FAST_LOCK,
++};
++
++struct dns323c_fan {
++	struct mutex	lock;
++	enum fan_speed	speed;
++};
++
++static void dns323c_fan_set(struct dns323c_fan *fan, enum fan_speed speed)
++{
++	if (speed == fan->speed)
++		return;
++
++	switch (speed) {
++	case FAN_OFF:
++		gpio_set_value(DNS323C_GPIO_FAN_BIT1, 0);
++		gpio_set_value(DNS323C_GPIO_FAN_BIT0, 0);
++		break;
++	case FAN_LOW:
++		gpio_set_value(DNS323C_GPIO_FAN_BIT1, 0);
++		gpio_set_value(DNS323C_GPIO_FAN_BIT0, 1);
++		break;
++	default:
++		gpio_set_value(DNS323C_GPIO_FAN_BIT0, 0);
++		gpio_set_value(DNS323C_GPIO_FAN_BIT1, 1);
++	}
++	fan->speed = speed;
++}
++
++static umode_t dns323c_fan_is_visible(const void *data,
++				      enum hwmon_sensor_types type,
++				      u32 attr, int channel)
++{
++	return type == hwmon_pwm ? 0644 : 0444;
++}
++
++static int dns323c_fan_read(struct device *dev, enum hwmon_sensor_types type,
++			    u32 attr, int channel, long *val)
++{
++	struct dns323c_fan *fan = dev_get_drvdata(dev);
++	enum fan_speed speed;
++
++	mutex_lock(&fan->lock);
++	speed = fan->speed;
++	mutex_unlock(&fan->lock);
++
++	if (type == hwmon_fan && attr == hwmon_fan_input) {
++		*val = speed == FAN_OFF ? 0 : speed == FAN_LOW ? 3000 : 6000;
++		return 0;
++	}
++	if (type == hwmon_pwm && attr == hwmon_pwm_input) {
++		*val = speed == FAN_OFF ? 0 : speed == FAN_LOW ? 63 : 255;
++		return 0;
++	}
++	if (type == hwmon_pwm && attr == hwmon_pwm_enable) {
++		*val = speed == FAN_FAST_LOCK ? 0 : 1;
++		return 0;
++	}
++	return -EOPNOTSUPP;
++}
++
++static int dns323c_fan_write(struct device *dev, enum hwmon_sensor_types type,
++			     u32 attr, int channel, long val)
++{
++	struct dns323c_fan *fan = dev_get_drvdata(dev);
++	int ret = 0;
++
++	if (type != hwmon_pwm)
++		return -EOPNOTSUPP;
++
++	mutex_lock(&fan->lock);
++	switch (attr) {
++	case hwmon_pwm_input:
++		if (val < 0 || val > 255)
++			ret = -EINVAL;
++		else if (fan->speed == FAN_FAST_LOCK)
++			ret = -EPERM;
++		else
++			dns323c_fan_set(fan, val == 0 ? FAN_OFF :
++					val < 128 ? FAN_LOW : FAN_FAST);
++		break;
++	case hwmon_pwm_enable:
++		if (val == 0)
++			dns323c_fan_set(fan, FAN_FAST_LOCK);
++		else if (fan->speed == FAN_FAST_LOCK)
++			dns323c_fan_set(fan, FAN_FAST);
++		break;
++	default:
++		ret = -EOPNOTSUPP;
++	}
++	mutex_unlock(&fan->lock);
++	return ret;
++}
++
++static const struct hwmon_channel_info * const dns323c_fan_info[] = {
++	HWMON_CHANNEL_INFO(fan, HWMON_F_INPUT),
++	HWMON_CHANNEL_INFO(pwm, HWMON_PWM_INPUT | HWMON_PWM_ENABLE),
++	NULL
++};
++
++static const struct hwmon_ops dns323c_fan_ops = {
++	.is_visible = dns323c_fan_is_visible,
++	.read = dns323c_fan_read,
++	.write = dns323c_fan_write,
++};
++
++static const struct hwmon_chip_info dns323c_fan_chip = {
++	.ops = &dns323c_fan_ops,
++	.info = dns323c_fan_info,
++};
++
++static int dns323c_fan_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct dns323c_fan *fan;
++	struct device *hwmon;
++	int ret;
++
++	fan = devm_kzalloc(dev, sizeof(*fan), GFP_KERNEL);
++	if (!fan)
++		return -ENOMEM;
++	mutex_init(&fan->lock);
++
++	/*
++	 * Outputs, slow: bit 1 first, as it is the one that is 0 - no
++	 * moment with both bits set.
++	 */
++	ret = devm_gpio_request_one(dev, DNS323C_GPIO_FAN_BIT1,
++				    GPIOF_OUT_INIT_LOW, "FAN1");
++	if (ret)
++		return dev_err_probe(dev, ret, "fan GPIO 1\n");
++	ret = devm_gpio_request_one(dev, DNS323C_GPIO_FAN_BIT0,
++				    GPIOF_OUT_INIT_HIGH, "FAN0");
++	if (ret)
++		return dev_err_probe(dev, ret, "fan GPIO 0\n");
++	fan->speed = FAN_LOW;
++
++	hwmon = devm_hwmon_device_register_with_info(dev, "dns323c_fan", fan,
++						     &dns323c_fan_chip, NULL);
++	return PTR_ERR_OR_ZERO(hwmon);
++}
++
++static struct platform_driver dns323c_fan_driver = {
++	.probe = dns323c_fan_probe,
++	.driver = {
++		.name = "dns323c-fan",
++	},
++};
++module_platform_driver(dns323c_fan_driver);
++
++MODULE_AUTHOR("Benjamin Herrenschmidt <benh@kernel.crashing.org>");
++MODULE_DESCRIPTION("DNS323 RevC1 Fan control");
++MODULE_LICENSE("GPL");
++MODULE_ALIAS("platform:dns323c-fan");

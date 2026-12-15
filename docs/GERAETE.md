@@ -519,8 +519,37 @@ eingesteckter Stick bemerkt und `reboot` funktioniert.
   schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
 - der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
   hier NOR)
-- Rev. A1 und C1 (andere Pins, anderer Ethernet-PHY), Apps aus dem Store mit
-  64 MB RAM
+- Rev. A1 und C1 (siehe Tabelle unten), Apps aus dem Store mit 64 MB RAM
+
+### Die drei Hardware-Revisionen
+
+Gelesen aus der Board-Datei des Kernels (`arch/arm/mach-orion5x/dns323-setup.c`)
+und Alt-Fs Patches; gelaufen ist nur Rev. B1.
+
+| | Rev. A1 | Rev. B1 | Rev. C1 |
+|---|---|---|---|
+| SoC | 88F5181 | 88F5182 | 88F5182 |
+| SATA | Chip am PCI-Bus (`sata_sil`) | im SoC (`sata_mv`) | im SoC (`sata_mv`) |
+| Ethernet-PHY | 88E1111 | 88E1111 | 88E1118 |
+| Lüfter | G760A (I²C) | G760A (I²C) | GPIO 18/19: aus, langsam, schnell |
+| Temperatur, Uhr | LM75, M41T80 | LM75, M41T80 | LM75, M41T80 |
+| Orange Platten-LEDs | GPIO 1/2 | GPIO 1/2 | GPIO 8/9 |
+| Power-LED | GPIO 4/5 | GPIO 4/5 | GPIO 17 |
+| Reset-Taste | GPIO 10 | GPIO 10 | dem Kernel nicht bekannt |
+| Power-Taste | GPIO 9 | GPIO 9 | GPIO 1 |
+| Ausschalten | GPIO 8 | GPIO 8, über einen Mikrocontroller | GPIO 2 |
+
+Der Kernel unterscheidet sie selbst (5181 = A1, sonst nach der Kennung des PHY).
+
+- **Rev. A1:** Jeder Treiber, den sie braucht, ist im Startsystem; im Code
+  steht nichts im Weg.
+- **Rev. C1:** Der Kernel hat keinen Treiber für ihren Lüfter –
+  `linux-patches/0005` bringt ihn mit (Benjamin Herrenschmidts Treiber von
+  2010, von Alt-F mitgeführt, auf der heutigen hwmon-Schnittstelle; `pwm1`
+  0 = aus, 1..127 = langsam, 128..255 = schnell). Ohne Reset-Taste gibt es den
+  Start vom USB-Stick per Taste und das Herunterfahren per langem Druck nicht.
+  Die LEDs an der Netzwerkbuchse können falsch leuchten (die LED-Einstellung
+  des PHY greift nur, wenn der PHY-Code fest im Kernel ist).
 
 Die Power-LED der Testbox bleibt dunkel, auch in U-Boot – vermutlich die LED
 selbst.

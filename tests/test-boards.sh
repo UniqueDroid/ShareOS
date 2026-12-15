@@ -115,6 +115,14 @@ check "DNS-325: lm75 temperature copied, 52 °C -> fan full on gpio-fan" "[ \"\$
 echo 30000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
 SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "DNS-325: 30 °C -> half speed" "[ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1)\" = 100 ]"
+# DNS-323 rev C1: no fan controller, two GPIOs behind the kernel's dns323c_fan
+# (a pwm1 with off, slow and fast); the box has no device tree
+box "x"; rm -f $SHAREOS_ROOT/proc/device-tree/model; printf 'Hardware\t: D-Link DNS-323\n' > $SHAREOS_ROOT/proc/cpuinfo
+hw hwmon0 lm75; hw hwmon1 dns323c_fan
+echo 52000 > $SHAREOS_ROOT/sys/class/hwmon/hwmon0/temp1_input
+SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
+check "DNS-323 rev C1: the fan of dns323c_fan is driven (52 °C -> full)" "[ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1)\" = 255 ] && [ \"\$(cat $SHAREOS_ROOT/sys/class/hwmon/hwmon1/pwm1_enable)\" = 1 ]"
+rm -f $SHAREOS_ROOT/proc/cpuinfo
 box "D-Link DNS-320L-rev-Ax NAS"; hw hwmon0 gpio_fan
 echo 56000 > $SHAREOS_ROOT/tmp/sys/temp1_input
 SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board

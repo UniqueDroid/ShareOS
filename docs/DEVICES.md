@@ -494,8 +494,36 @@ in is noticed and `reboot` works.
   fast while the flash is written) – nobody watched for them
 - the way back to D-Link's firmware from ShareOS (*Install firmware file*
   writes NOR here)
-- rev A1 and C1 (other pins, other Ethernet PHY), apps from the store with
-  64 MB RAM
+- rev A1 and C1 (see the table below), apps from the store with 64 MB RAM
+
+### The three hardware revisions
+
+Read from the kernel's board file (`arch/arm/mach-orion5x/dns323-setup.c`) and
+Alt-F's patches; only rev B1 has run.
+
+| | rev A1 | rev B1 | rev C1 |
+|---|---|---|---|
+| SoC | 88F5181 | 88F5182 | 88F5182 |
+| SATA | chip on the PCI bus (`sata_sil`) | in the SoC (`sata_mv`) | in the SoC (`sata_mv`) |
+| Ethernet PHY | 88E1111 | 88E1111 | 88E1118 |
+| Fan | G760A (I²C) | G760A (I²C) | GPIO 18/19: off, slow, fast |
+| Temperature, clock | LM75, M41T80 | LM75, M41T80 | LM75, M41T80 |
+| Amber disk LEDs | GPIO 1/2 | GPIO 1/2 | GPIO 8/9 |
+| Power LED | GPIO 4/5 | GPIO 4/5 | GPIO 17 |
+| Reset button | GPIO 10 | GPIO 10 | not known to the kernel |
+| Power button | GPIO 9 | GPIO 9 | GPIO 1 |
+| Power-off | GPIO 8 | GPIO 8, through a microcontroller | GPIO 2 |
+
+The kernel tells them apart by itself (5181 = A1, otherwise by the PHY's id).
+
+- **rev A1:** every driver it needs is in the start system; nothing in the
+  code stands in the way.
+- **rev C1:** mainline has no driver for its fan – `linux-patches/0005` adds
+  it (Benjamin Herrenschmidt's driver of 2010, carried by Alt-F, on today's
+  hwmon interface; `pwm1` 0 = off, 1..127 = slow, 128..255 = fast). Without a
+  reset button the start from the USB stick by button and the shutdown by a
+  long press are not there. The LEDs at the network socket may light wrongly
+  (the PHY's LED setup is only applied when the PHY code is built in).
 
 The power LED of the test box stays dark, also in U-Boot – probably the LED
 itself.
