@@ -481,20 +481,26 @@ seconds; a file system damaged on purpose – the start system names the drive,
 the disk LEDs blink in turn, the box starts from the stick, the banner leads
 into the storage wizard without the first-time setup in the way, the mirror is
 set up anew and the box starts from it; in rescue mode a stick that is plugged
-in is noticed and `reboot` works.
+in is noticed and `reboot` works. Later that day: from ShareOS to Alt-F 1.0
+with *Install firmware file* (about five minutes of writing) and back with
+Alt-F's *Firmware Updater*; Alt-F's ext4 drive taken over for the system
+without erasing, its files still there; Alt-F's swap partitions used by
+themselves (2 × 512 MB, priority 10); the DNS filter (AdGuard Home) and other
+apps from the store running with 39 of 58 MB used and 10 MB in swap; an update
+that renews kernel and start system (six to eight minutes, announced on the
+page) and one that brings the same revision of them – under a minute, the
+flash not written, announced as such.
 
 **Not checked yet:**
 
-- taking over an existing ext4 drive for the system (only setting a disk up
-  again was tried)
 - the package from GitHub (no release has the Lite files yet) and the package
   sent with `scp` in rescue mode
 - the way back after an update that does not start
 - the other signs of the disk LEDs (three flashes for the reset button, both
   fast while the flash is written) – nobody watched for them
-- the way back to D-Link's firmware from ShareOS (*Install firmware file*
-  writes NOR here)
-- rev A1 and C1 (see the table below), apps from the store with 64 MB RAM
+- the way back to D-Link's own firmware from ShareOS (with Alt-F's file it
+  ran)
+- rev A1 and C1 (see the table below)
 
 ### The three hardware revisions
 

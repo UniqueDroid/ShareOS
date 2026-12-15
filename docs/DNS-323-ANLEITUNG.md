@@ -144,7 +144,8 @@ Flash hat keine zweite Kopie von Kernel und Startsystem.
 - **Ab und zu erneuert ein Update auch Kernel und Startsystem im Flash** –
   wenn ein Release eine neue Revision davon mitbringt. Die Seite sagt das,
   bevor man es installiert. Das dauert bis zu zehn Minuten (der NOR-Flash
-  dieser Box löscht und schreibt langsam; 9 Minuten 20 auf der Testbox), und
+  dieser Box löscht und schreibt langsam; sechs bis neun Minuten auf der
+  Testbox), und
   die Box darf dabei nicht den Strom verlieren: Der Flash hält nur eine Kopie
   davon, und ohne sie braucht die Box eine serielle Konsole. Nicht
   ausschalten, solange die Seite das sagt.
@@ -299,6 +300,7 @@ im Auge behalten. Die technischen Unterschiede stehen in
   Box probiert.
 - Das Paket liegt noch nicht in den GitHub-Releases, die Box kann es also von
   dort nicht selbst holen.
-- Apps aus dem Store mit 64 MB RAM sind unprobiert.
+- Apps aus dem Store: Der DNS-Filter und weitere laufen auf der Testbox; nicht
+  jede App ist mit 64 MB RAM probiert.
 - Auf dieser Box nie `saveenv` in U-Boot ausführen: Sie läuft mit der
   eingebauten Umgebung.

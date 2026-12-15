@@ -506,20 +506,26 @@ absichtlich beschädigtes Dateisystem – das Startsystem nennt das Laufwerk, di
 Platten-LEDs blinken abwechselnd, die Box startet vom Stick, der Hinweis führt
 ohne die Ersteinrichtung davor in den Speicher-Assistenten, der Spiegel wird
 neu eingerichtet und die Box startet davon; im Rettungsmodus wird ein
-eingesteckter Stick bemerkt und `reboot` funktioniert.
+eingesteckter Stick bemerkt und `reboot` funktioniert. Später am selben Tag:
+von ShareOS zu Alt-F 1.0 mit *Install firmware file* (etwa fünf Minuten
+Schreiben) und zurück mit Alt-Fs *Firmware Updater*; Alt-Fs ext4-Laufwerk ohne
+Löschen für das System übernommen, seine Dateien noch da; Alt-Fs Swap-Bereiche
+von selbst benutzt (2 × 512 MB, Priorität 10); der DNS-Filter (AdGuard Home)
+und weitere Apps aus dem Store laufen bei 39 von 58 MB belegt und 10 MB im
+Swap; ein Update, das Kernel und Startsystem erneuert (sechs bis acht Minuten,
+auf der Seite angekündigt), und eines, das dieselbe Revision davon mitbringt –
+unter einer Minute, der Flash nicht geschrieben, so auch angekündigt.
 
 **Noch nicht geprüft:**
 
-- ein vorhandenes ext4-Laufwerk für das System übernehmen (probiert wurde nur
-  das Neueinrichten einer Platte)
 - das Paket von GitHub (noch kein Release enthält die Lite-Dateien) und das im
   Rettungsmodus mit `scp` geschickte Paket
 - der Rückweg nach einem Update, das nicht startet
 - die übrigen Zeichen der Platten-LEDs (dreimal kurz für die Reset-Taste, beide
   schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
-- der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
-  hier NOR)
-- Rev. A1 und C1 (siehe Tabelle unten), Apps aus dem Store mit 64 MB RAM
+- der Rückweg zu D-Links eigener Firmware aus ShareOS (mit Alt-Fs Datei ist er
+  gelaufen)
+- Rev. A1 und C1 (siehe Tabelle unten)
 
 ### Die drei Hardware-Revisionen
 
