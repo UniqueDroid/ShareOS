@@ -98,5 +98,17 @@ check "mdadm.conf of an older version: 'DEVICE partitions' becomes disks only, a
 setup $U1; need $U1 1; part sda1 $U1; boot
 check "a mirror left with one disk on purpose (superblock: 1 active) starts at once" "[ -e \$FAKE/st/running/$U1 ] && [ \$(slept) = 0 ]"
 
+# --- repair: what a new member of a mirror must hold --------------------------
+# a mirror made of a 240 GB and a 250 GB disk is as large as the smaller one;
+# with the smaller one gone, it must be accepted back (the partition of the
+# larger disk is not the measure)
+M=$T/md; mkdir -p $M/md/dev-sdb2; echo 466497536 > $M/size; echo 264192 > $M/md/dev-sdb2/offset
+fn() { dash -c "$(sed -n '/^mirror_data()/p; /^mirror_member()/,/^}/p' $SCRIPT); $1"; }
+check "repair: the measure is the data of the mirror" "[ \"\$(fn 'mirror_data $M')\" = 466497536 ]"
+check "repair: a member needs the data and what precedes it" "[ \"\$(fn 'mirror_member $M')\" = 466761728 ]"
+check "repair: the smaller disk of an unequal mirror fits (240 GB next to 250 GB)" "[ \$((468862128 - 1024 * 2048 - 4096)) -ge \$(fn 'mirror_data $M') ] && [ 466761728 -ge \$(fn 'mirror_member $M') ]"
+check "repair: no longer measured by the partition of the disk that is left" "! sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | grep -q 'need=\$(cat /sys/class/block/\$sl/size)'"
+rm -rf $M/md; check "repair: no offset known – the data alone" "[ \"\$(fn 'mirror_member $M')\" = 466497536 ]"
+
 echo "$pass passed, $fail failed"
 [ $fail = 0 ]

@@ -6,6 +6,12 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **Repairing a mirror of two unequal disks.** *Repair mirror* refused the smaller disk with "too small": it was measured by the partition of the disk that was left, which is the larger one, instead of by what the mirror holds (it is as large as its smaller disk). A 240 GB disk next to a 250 GB one could never be taken back. Found on a DNS-323 with two SSDs; the check is the same on every model. `tests/test-raid-wait.sh`.
+
+## 0.3.0-beta.24
+
+Bugfix release: a volume on a USB disk, and the DNS-1200-05 (bays on the display, fan at idle, second network port).
+
 - **First-time setup: the last step says what is on the disks.** With a file system or RAID of another firmware on them (Alt-F, D-Link, another ShareOS) it reads *Data found on the disks*, lists the partitions, and its button is *Done & take over drives* – it leads to *Storage* without the wizard, which would erase them. With blank disks it reads *No file system found* and says that the storage has to be set up; without a disk, *No hard disk found*.
 - **ShareOS Lite: a USB stick is the way out when the drive does not start.** A drive with a damaged file system, a damaged system or no room for the kernel's modules no longer ends in rescue mode: the box starts from memory (USB stick or GitHub) as it does without a system, and the banner of the web interface says why. Holding the **reset button while switching on** starts from the stick although a drive holds a system – the drives stay as they are. The two disk LEDs say what goes on (fetching, flash is written, drive cannot be used, rescue mode, button seen). A package that is older than the box is refused instead of being written to the flash (an empty file `allow-older` next to it allows going back). `docs/DEVICES.md`, `tests/test-lite.sh`. Not tried on a box yet.
 - **ShareOS Lite: the installation on a drive is part of the setup, not a message.** While the box still runs from memory every page says *ShareOS is not installed yet* – nothing is kept until then – with a button to *Storage*; the storage wizard says that the drive takes the system. Once it is on the drive a dialog asks for the restart (*Restart now* stays in the banner), and a drive that cannot take it (not ext4, too small) is named with the reason. `docs/DEVICES.md` has the installation step by step, what to back up before, and what happens when the drive with the system is pulled or fails.
