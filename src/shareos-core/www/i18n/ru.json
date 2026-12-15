@@ -2067,6 +2067,10 @@
 			"Устройство получает адрес от маршрутизатора. После этого оно может быть доступно по другому адресу (посмотрите в маршрутизаторе). Если изменение не подтверждено на устройстве в течение $1 секунд, снова действуют прежние настройки."
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) уже входил в это зеркало и возвращается как есть: копируется только то, что изменилось за это время, на нём ничего не стирается. Если это невозможно, диск будет стёрт и заново настроен для зеркала."
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"Веб-приложения работают на своём порту ($1) – отдельно от этого интерфейса, поэтому приложение не может воспользоваться вашим входом. Кто знает адрес, может открыть веб-приложение в сети; «видно» определяет, кто видит его в «Мой ShareOS»."
 		],

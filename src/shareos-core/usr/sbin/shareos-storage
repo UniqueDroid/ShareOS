@@ -496,6 +496,36 @@ cmd_setup() {
 	log "setup finished"
 }
 
+# What a new member of a mirror must hold, in sectors. The mirror is as large
+# as its smallest disk was when it was made – not as the partition of the
+# disk that is left, which may be the larger one (a 240 GB and a 250 GB disk:
+# the 240 GB one must be accepted back).
+# $1 = /sys/block/<md>
+mirror_data() { cat "$1/size"; }
+# the data plus what precedes it on a member (superblock, bitmap)
+mirror_member() {
+	local o=0 f
+	for f in "$1"/md/dev-*/offset; do
+		[ -r "$f" ] && { o=$(cat "$f"); break; }
+	done
+	echo $(( $(cat "$1/size") + o ))
+}
+
+# A partition of the disk $2 that is a member of the array $1 already: a disk
+# that was pulled (or dropped out) and is back. Prints the partition.
+old_member() {   # md device, disk
+	local u p
+	u=$(mdadm --detail --export "$1" 2>/dev/null | sed -n 's/^MD_UUID=//p')
+	[ -n "$u" ] || return 1
+	for p in "$SYSBLOCK"/$2*; do
+		[ -e "$p" ] || continue
+		p=${p##*/}
+		[ "$p" != "$2" ] && of_disk "$p" "$2" || continue
+		[ "$(mdadm --examine --export "/dev/$p" 2>/dev/null | sed -n 's/^MD_UUID=//p')" = "$u" ] && { echo "/dev/$p"; return 0; }
+	done
+	return 1
+}
+
 cmd_repair() {
 	name=$1 disk=$2; shift 2
 	yes=0
@@ -511,19 +541,37 @@ cmd_repair() {
 	b=${md#/dev/}
 	[ "$(cat /sys/block/$b/md/degraded 2>/dev/null || echo 0)" -ge 1 ] || die "mirror $name is complete – nothing to repair"
 	valid_disk "$disk" || die "invalid disk '$disk'"
-	need=0
 	for sl in /sys/block/$b/slaves/*; do
 		[ -e "$sl" ] || continue
-		sl=${sl##*/}
-		of_disk $sl $disk && die "$disk already belongs to $name"
-		need=$(cat /sys/class/block/$sl/size)
+		of_disk ${sl##*/} $disk && die "$disk already belongs to $name"
 	done
-	# room for the data partition: disk minus swap and the partition table (sectors)
+	# The disk was a member of this mirror before: take it back as it is. With
+	# the mirror's bitmap only what changed in between is copied (--re-add);
+	# without one, everything is (--add). Nothing on the disk is erased; only
+	# if neither works is it set up anew below.
+	if p=$(old_member $md $disk); then
+		step "adding $disk to $name"
+		mdadm --manage $md --remove failed >/dev/null 2>&1
+		mdadm --manage $md --remove detached >/dev/null 2>&1
+		if mdadm --manage $md --re-add $p >/dev/null 2>&1 || mdadm --manage $md --add $p >/dev/null 2>&1; then
+			write_mdconf
+			swap_on
+			job_set state done step "rebuilding $name"
+			log "repair of $name: $disk was a member before and was taken back ($p)"
+			return 0
+		fi
+		log "repair of $name: $p could not be taken back as it is – $disk is set up anew"
+	fi
+	# room for the data partition: disk minus swap and the partition table
+	# (sectors) – roughly here, exactly once the partition exists
+	need=$(mirror_data /sys/block/$b)
 	have=$(( $(cat /sys/block/$disk/size) - SWAP_MB * 2048 - 4096 ))
 	[ "$have" -ge "$need" ] || die "$disk is too small for $name"
+	need=$(mirror_member /sys/block/$b)
 	step "preparing $disk"
 	release_disk $disk
 	step "partitioning $disk"; partition $disk R; p=$DATA
+	[ "$(cat /sys/class/block/${p#/dev/}/size 2>/dev/null || echo 0)" -ge "$need" ] || die "$disk is too small for $name"
 	mdadm --manage $md --remove failed >/dev/null 2>&1
 	mdadm --manage $md --remove detached >/dev/null 2>&1
 	step "adding $disk to $name"

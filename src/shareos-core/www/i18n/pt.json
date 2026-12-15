@@ -2067,6 +2067,10 @@
 			"A caixa obtém o endereço do roteador. Depois ela pode estar em outro endereço (procure no roteador). Se a alteração não for confirmada na caixa em $1 segundos, as configurações anteriores voltam a valer."
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) já fazia parte deste espelho e é retomado tal como está: só é copiado o que mudou entretanto, nada nele é apagado. Se isso não for possível, o disco é apagado e configurado de novo para o espelho."
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"Apps web rodam em porta própria ($1) – separados desta interface, assim um app não pode usar seu login. Quem conhece o endereço pode abrir um app web na rede; \"visível para\" decide quem o vê em \"Meu ShareOS\"."
 		],

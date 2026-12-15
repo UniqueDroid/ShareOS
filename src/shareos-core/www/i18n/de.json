@@ -2067,6 +2067,10 @@
 			"Die Box holt sich ihre Adresse vom Router. Sie ist danach eventuell unter einer anderen Adresse erreichbar (im Router nachsehen). Wird die Änderung nicht innerhalb von $1 Sekunden von der Box aus bestätigt, gelten wieder die bisherigen Einstellungen."
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) gehörte schon zu diesem Spiegel und wird unverändert wieder aufgenommen: Kopiert wird nur, was sich inzwischen geändert hat, gelöscht wird darauf nichts. Sollte das nicht möglich sein, wird die Platte gelöscht und neu für den Spiegel eingerichtet."
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"Web-Apps laufen auf einem eigenen Port ($1) – getrennt von dieser Oberfläche, damit eine App deine Anmeldung nicht benutzen kann. Wer die Adresse kennt, kann eine Web-App im Netzwerk öffnen; „sichtbar für“ steuert, wem sie in „Mein ShareOS“ angezeigt wird."
 		],
