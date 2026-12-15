@@ -71,6 +71,9 @@ find_local() {
 		return 1
 	fi
 	mkdir -p $SRC
+	# the disks that are looked at now: one that is plugged in later (while
+	# GitHub is tried) is new for the start system that waits afterwards
+	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z]*\)$/\1/p' /proc/partitions | tr '\n' ' ' > "$LOG.disks"
 	for d in $(sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z][a-z]*[0-9]*\)$/\1/p' /proc/partitions | sort); do
 		# not a disk that has partitions, not a member of an array, no swap:
 		# the kernel would only complain about each of them

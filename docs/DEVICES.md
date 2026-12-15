@@ -534,7 +534,7 @@ for it):
 | – | very fast | rescue mode, SSH is open |
 | three short flashes | three short flashes | the reset button was seen at the start |
 
-**Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13/14 Dec 2026,
+**Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13–15 Dec 2026,
 serial console attached): kernel 6.18 from the flash, 1 Gbit/s Ethernet, SATA
 (SSDs in both bays), USB, temperature sensor and fan,
 clock, LEDs, reset and power button, power-off and power-on by the button;
@@ -546,20 +546,28 @@ its disk formatted there, `ShareOS-<ver>-DNS-323-Lite.bin` uploaded in
 D-Link's web interface, ShareOS from the stick, the disk set up again, start
 from the drive. With a second disk: the system is found although the drive
 got another device name, and both disks set up as a mirror from RAM, with the
-start from the mirror afterwards.
+start from the mirror afterwards. On 15 Dec, with the mirror as the system's
+drive: an update started on the page *System → Firmware* (about eight minutes,
+most of it the NOR flash); the hints of the web interface for a box that runs
+from memory (banner, restart dialog); the start from the USB stick with the
+reset button held, the drives untouched afterwards; an older package on the
+stick refused; the mirror with one SSD pulled (the system starts, *Storage*
+says that a disk is missing) and the SSD taken back with *Repair mirror* in
+seconds; a file system damaged on purpose – the start system names the drive,
+the disk LEDs blink in turn, the box starts from the stick, the banner leads
+into the storage wizard without the first-time setup in the way, the mirror is
+set up anew and the box starts from it; in rescue mode a stick that is plugged
+in is noticed and `reboot` works.
 
 **Not checked yet:**
 
 - taking over an existing ext4 drive for the system (only setting a disk up
-  again was tried), and the hints of the web interface for a box that runs
-  from memory (banner, restart dialog – built after the test)
+  again was tried)
 - the package from GitHub (no release has the Lite files yet) and the package
   sent with `scp` in rescue mode
-- an update started on the page *System → Firmware*
 - the way back after an update that does not start
-- the USB stick as the way out: the reset button held at the start, a drive
-  whose file system is damaged, the signs on the disk LEDs, an older package
-  on the stick (built after the test of 14 Dec)
+- the other signs of the disk LEDs (three flashes for the reset button, both
+  fast while the flash is written) – nobody watched for them
 - the way back to D-Link's firmware from ShareOS (*Install firmware file*
   writes NOR here)
 - rev A1 and C1 (other pins, other Ethernet PHY), apps from the store with

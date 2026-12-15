@@ -191,7 +191,8 @@ disk_added() {
 }
 wait_package() {
 	mkdir -p /tmp/pkg
-	seen=$(disks_now)
+	# what the search for the package saw; a stick plugged in since then counts as new
+	seen=$(cat /tmp/lite-fetch.disks 2>/dev/null) || seen=$(disks_now)
 	while :; do
 		sleep 5
 		# a USB stick was plugged in: look on it (not on GitHub again)

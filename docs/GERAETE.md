@@ -563,7 +563,7 @@ nicht benutzt):
 | dreimal kurz | dreimal kurz | die Reset-Taste wurde beim Start erkannt |
 
 **Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
-13./14.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
+13.–15.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
 Ethernet mit 1 Gbit/s, SATA (SSDs in beiden Schächten), USB, Temperatursensor und Lüfter, Uhr, LEDs, Reset- und
 Power-Taste, Ausschalten und Einschalten per Taste; das Paket von einem
 exFAT-USB-Stick; Einrichtung im Browser aus dem RAM; Laufwerk und Swap auf der
@@ -574,21 +574,29 @@ Kommandozeile); und der ganze Weg einer neuen Box: zurück auf D-Links Firmware
 Weboberfläche hochgeladen, ShareOS vom Stick, die Platte neu eingerichtet,
 Start vom Laufwerk. Mit einer zweiten Platte: Das System wird gefunden, obwohl
 das Laufwerk einen anderen Gerätenamen bekommen hat, und beide Platten aus dem
-RAM als Spiegel eingerichtet, danach der Start vom Spiegel.
+RAM als Spiegel eingerichtet, danach der Start vom Spiegel. Am 15.12., mit dem
+Spiegel als Laufwerk des Systems: ein auf der Seite *System → Firmware*
+gestartetes Update (etwa acht Minuten, das meiste davon der NOR-Flash); die
+Hinweise der Weboberfläche für eine Box, die aus dem Arbeitsspeicher läuft
+(Banner, Neustart-Dialog); der Start vom USB-Stick mit gehaltener Reset-Taste,
+die Laufwerke danach unverändert; ein älteres Paket auf dem Stick abgelehnt;
+der Spiegel mit einer gezogenen SSD (das System startet, *Storage* meldet die
+fehlende Platte) und die SSD mit *Repair mirror* in Sekunden zurückgeholt; ein
+absichtlich beschädigtes Dateisystem – das Startsystem nennt das Laufwerk, die
+Platten-LEDs blinken abwechselnd, die Box startet vom Stick, der Hinweis führt
+ohne die Ersteinrichtung davor in den Speicher-Assistenten, der Spiegel wird
+neu eingerichtet und die Box startet davon; im Rettungsmodus wird ein
+eingesteckter Stick bemerkt und `reboot` funktioniert.
 
 **Noch nicht geprüft:**
 
 - ein vorhandenes ext4-Laufwerk für das System übernehmen (probiert wurde nur
-  das Neueinrichten einer Platte) und die Hinweise der Weboberfläche für eine
-  Box, die aus dem Arbeitsspeicher läuft (Banner, Neustart-Dialog – nach dem
-  Test gebaut)
+  das Neueinrichten einer Platte)
 - das Paket von GitHub (noch kein Release enthält die Lite-Dateien) und das im
   Rettungsmodus mit `scp` geschickte Paket
-- ein auf der Seite *System → Firmware* gestartetes Update
 - der Rückweg nach einem Update, das nicht startet
-- der USB-Stick als Ausweg: die beim Start gehaltene Reset-Taste, ein Laufwerk
-  mit beschädigtem Dateisystem, die Zeichen der Platten-LEDs, ein älteres
-  Paket auf dem Stick (nach dem Test vom 14.12. gebaut)
+- die übrigen Zeichen der Platten-LEDs (dreimal kurz für die Reset-Taste, beide
+  schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
 - der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
   hier NOR)
 - Rev. A1 und C1 (andere Pins, anderer Ethernet-PHY), Apps aus dem Store mit
