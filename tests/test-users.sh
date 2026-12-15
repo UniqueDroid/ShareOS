@@ -191,8 +191,8 @@ check "access: unlocked, anna reaches the vault with her rights – jan, who did
 check "vault: folder open for anna (read only), not for jan" "vacl | grep -qx 'user:anna:r-x' && ! vacl | grep -q '^user:jan:'"
 check "vault: admin list shows who unlocked it" "rpc shareos.shares list '{}' | js \"[[o['user'] for o in s['vault_open']] for s in d['shares'] if s['name']=='tresor']==[['anna']]\""
 check "vault: admin locks it now" "rpc shareos.shares vault_lock '{\"name\":\"tresor\"}' | js \"[s['vault_open'] for s in d['shares'] if s['name']=='tresor']==[[]]\" && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf && ! vacl | grep -q '^user:anna:'"
-rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":5,\"password\":\"neu12345\"}" >/dev/null
 check "access: locked by the admin, gone again" "! run 'shareos-shares access anna' | grep -q '^tresor '"
+rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":5,\"password\":\"neu12345\"}" >/dev/null
 check "vault: anna locks it herself" "rpc shareos.me vault_lock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\"}' | js \"[s['vault_until'] for s in d['shares'] if s['name']=='tresor']==[0]\" && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf"
 rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":5,\"password\":\"neu12345\"}" >/dev/null
 echo "anna $(( $(date +%s) - 5 ))" > $R/tmp/shareos-vault/tresor
