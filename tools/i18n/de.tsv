@@ -2539,9 +2539,13 @@ E2090	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten
 E2091	Das Laufwerk mit ShareOS ist voll.
 E2092	Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen.
 E2093	, das dauert auf dieser Box bis zu 10 Minuten.
+E2094	Eine Firmware im D-Link-Format: D-Links eigene Firmware oder Alt-F. Kernel und Startsystem im Flash werden ersetzt; ShareOS und seine Einstellungen bleiben auf dem Laufwerk, die Box startet sie aber nicht mehr.
+E2095	es wurde kein Schreiben einer Firmware gestartet
+E2096	das Schreiben der Firmware ist fehlgeschlagen
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Diese Seite erreicht die Box über den Anschluss, den du ausschaltest – hier antwortet sie dann nicht mehr, und ohne Bestätigung von einer anderen Adresse gelten nach $1 Sekunden wieder die bisherigen Einstellungen.
 P424	$1 ($2 · $3) gehörte schon zu diesem Spiegel und wird unverändert wieder aufgenommen: Kopiert wird nur, was sich inzwischen geändert hat, gelöscht wird darauf nichts. Sollte das nicht möglich sein, wird die Platte gelöscht und neu für den Spiegel eingerichtet.
+P425	Danach startet $1. ShareOS bleibt auf dem Laufwerk und wird nicht mehr gestartet. Zurück zu ShareOS: dort die ShareOS-.bin installieren.

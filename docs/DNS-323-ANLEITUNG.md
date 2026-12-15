@@ -224,12 +224,30 @@ Anmeldung geht ohne Reset-Taste.
 
 ## Zurück zu D-Links Firmware
 
-Noch kein fertiger Ablauf. Auf der Testbox wurde es gemacht, indem D-Links
-Kernel und Dateisystem-Abbild über SSH zurück in die beiden Flash-Bereiche
-geschrieben wurden; D-Links Firmware startete und formatierte ihre Platte
-wieder. Aus der Weboberfläche von ShareOS (*Install firmware file* mit D-Links
-`.bin`) ist es nicht probiert. Bis dahin: vor dem Verlassen darauf in den
-Issues des Projekts nachfragen.
+**In dieser Form auf keiner Box probiert.** Auf der Testbox wurde der Rückweg
+von Hand über SSH gemacht; die Schritte unten tun dasselbe aus der
+Weboberfläche.
+
+1. *System → Firmware → INSTALL FIRMWARE FILE*: D-Links `.bin` für die DNS-323
+   auswählen – oder `Alt-F-1.0-DNS-323-rev-AxBxCx.bin` für den Weg zu Alt-F –
+   und *Upload & check*.
+2. ShareOS sagt, was die Datei ist (*Type*: other firmware oder Alt-F). Es
+   nimmt nur eine Datei an, die für die DNS-323 gemacht ist und deren Kernel
+   und Startsystem in ihre zwei Flash-Bereiche passen.
+3. *Install*. Die Box löscht beide Bereiche, schreibt sie und liest sie
+   zurück; die Seite wartet darauf. Das dauert mehrere Minuten – nicht
+   ausschalten. Meldet sie, dass ein Bereich sich nicht zurücklesen lässt,
+   ebenfalls nicht ausschalten: die Datei noch einmal hochladen.
+4. *Reboot*. Die andere Firmware startet, an der Adresse, die sie per DHCP
+   bekommt.
+
+ShareOS und die Einstellungen bleiben auf dem Laufwerk in `.shareos`, es
+startet sie aber nichts mehr. D-Links Firmware wollte auf der Testbox die
+Platten neu formatieren – vorher sichern. Die Einstellungen von D-Links
+Firmware im Flash hat ShareOS nie angefasst.
+
+Ohne Weboberfläche, über SSH: `shareos-flash-bin info <Datei>` und
+`shareos-flash-bin write <Datei> --yes`.
 
 ## Was noch nicht fertig ist
 

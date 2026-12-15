@@ -2076,7 +2076,10 @@
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.",
 		"The drive with ShareOS is full.": "Le disque contenant ShareOS est plein.",
 		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.",
-		", this takes up to 10 minutes on this box.": ", cela prend jusqu’à 10 minutes sur cette box."
+		", this takes up to 10 minutes on this box.": ", cela prend jusqu’à 10 minutes sur cette box.",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "Un firmware au format D-Link : le firmware de D-Link ou Alt-F. Le noyau et le système de démarrage en flash sont remplacés ; ShareOS et ses réglages restent sur le disque, mais le boîtier ne les démarre plus.",
+		"no firmware write was started": "aucune écriture de firmware n'a été lancée",
+		"writing the firmware failed": "l'écriture du firmware a échoué"
 	},
 	"patterns": [
 		[
@@ -2146,6 +2149,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"Les deux disques forment un volume l'un après l'autre avec $1 (même de tailles différentes). Si un disque tombe en panne, tout est perdu."
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"Ensuite, $1 démarre. ShareOS reste sur le disque et n'est plus démarré. Retour à ShareOS : y installer le .bin de ShareOS."
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",

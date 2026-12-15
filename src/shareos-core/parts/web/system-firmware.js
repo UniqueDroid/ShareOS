@@ -157,7 +157,7 @@ Object.assign(SYS, {
 					<div class="ph"><span class="pt">INSTALL FIRMWARE FILE</span><span class="tag ml">.tar · .bin</span></div>
 					<p class="note" style="margin:0 0 10px"><b>Update without internet:</b> upload the .sysupgrade.tar of a ShareOS release, preferably with its .sha256 file. It is checked like an update from GitHub.</p>
 					${u.signing ? html`<p class="note" style="margin:0 0 10px">With the .sig file of the release the signature is checked too; without it the file counts as unsigned.</p>` : ''}
-					<p class="note" style="margin:0 0 10px">A firmware in D-Link format, e.g. for the <b>switch back to Alt-F</b>. Kernel and boot system are written; the ShareOS system and settings stay in flash.</p>
+					${i.boot === 'disk' ? html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.</p>` : html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format, e.g. for the <b>switch back to Alt-F</b>. Kernel and boot system are written; the ShareOS system and settings stay in flash.</p>`}
 					<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>FILE</span><input type="file" name="file" accept=".tar,.bin" required></label>
 						<label class="f"><span>CHECKSUM (.SHA256, OPTIONAL)</span><input type="file" name="sha" accept=".sha256,.txt"></label>
 						${u.signing ? html`<label class="f"><span>SIGNATURE (.SIG, OPTIONAL)</span><input type="file" name="sig" accept=".sig"></label>` : ''}</div>
@@ -203,13 +203,21 @@ afterSystemPage('firmware', () => {
 				const kind = { shareos: 'ShareOS', altf: 'Alt-F', other: 'other firmware' }[i.kind] || i.kind;
 				box.innerHTML = html`<dl class="kv" style="margin-top:10px"><dt>Type</dt><dd><b>${kind}</b></dd><dt>Kernel</dt><dd>${i.kernel}</dd>
 					<dt>Size</dt><dd>${fmtBytes(+i.kernel_size)} + ${fmtBytes(+i.initramfs_size)}</dd></dl>
-					${i.kind === 'altf' || i.kind === 'other' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page. Back to ShareOS: flash the ShareOS .bin in Alt-F, system and settings are still there.</p>` : ''}
+					${(i.kind === 'altf' || i.kind === 'other') && (S.info || {}).boot === 'disk' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. ShareOS stays on the drive and is no longer started. Back to ShareOS: install the ShareOS .bin there.</p>` : i.kind === 'altf' || i.kind === 'other' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page. Back to ShareOS: flash the ShareOS .bin in Alt-F, system and settings are still there.</p>` : ''}
 					<div class="acts" style="margin-top:10px"><button class="btn danger" type="button" id="bin-write">Install</button></div>`.s;
 				$('#bin-write').addEventListener('click', async () => {
 					if (!await confirmDlg(`Install ${kind}?`, 'Kernel and boot system are replaced and checked. Do not switch the box off while writing.', 'Install', true)) return;
 					cover('Writing firmware', 'Kernel and boot system – please wait, do not switch off');
 					try {
-						await rpc('shareos.update', 'bin_write', { confirm: true });
+						const w = await rpc('shareos.update', 'bin_write', { confirm: true });
+						// a NOR flash takes minutes: the box writes on its own and is asked for the result
+						while (w && w.started) {
+							await new Promise(r => setTimeout(r, 3000));
+							let st;
+							try { st = await rpc('shareos.update', 'bin_status'); }
+							catch (err) { if (err.code === 'app') throw err; continue; }
+							if (!st.running) break;
+						}
 						uncover();
 						if (await confirmDlg('Written', `${kind} is in flash. Restart now?`, 'Reboot')) {
 							if (i.kind === 'shareos') await rebootBox('Rebooting', `${kind} is starting`);

@@ -89,7 +89,7 @@ SMART = {
 def info():
     up = time.time() - T0 + 5 * 86400
     return {
-        'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': 'ram' if os.environ.get('MOCK_LITE') else 'flash',
+        'model': 'D-Link DNS-320L-rev-Ax NAS', 'hostname': 'skynet-nas', 'kernel': '6.18.58', 'boot': os.environ.get('MOCK_BOOT') or ('ram' if os.environ.get('MOCK_LITE') else 'flash'),
         # MOCK_LITE=live|installed|error: a ShareOS Lite box that still runs from memory
         # MOCK_LITE_REASON=button|mount|slots|modules: a drive has a system, the box runs from memory all the same
         'lite': ({'mode': 'live', 'reason': os.environ.get('MOCK_LITE_REASON', 'none'), 'device': 'md127' if os.environ.get('MOCK_LITE_REASON') else None,
@@ -1115,6 +1115,13 @@ def call(obj, method, args):
         if method == 'bin_info':
             return {'kind': 'altf', 'kernel': 'Alt-F-1.0, kernel 4.4.86', 'initramfs': 'Alt-F-1.0, initrd',
                     'kernel_size': '2410000', 'initramfs_size': '3100000', 'sqimage_size': '0'}
+        if method == 'bin_status':
+            if time.time() - STATE.get('bin_t', 0) < 4:
+                return {'running': True}
+            return {'ok': True, 'kind': 'altf'}
+        if method == 'bin_write' and os.environ.get('MOCK_BOOT') == 'disk':
+            STATE['bin_t'] = time.time()
+            return {'started': True}
         if method == 'bin_write':
             time.sleep(2)
             return {'ok': True, 'kind': 'altf'}

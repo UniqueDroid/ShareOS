@@ -2076,7 +2076,10 @@
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» – يُثبَّت ShareOS عليه مجددًا وتبقى بياناته.",
 		"The drive with ShareOS is full.": "القرص الذي عليه ShareOS ممتلئ.",
 		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "لم تعد وحدات النواة تتسع عليه، لذلك يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» وأفرغ مساحة.",
-		", this takes up to 10 minutes on this box.": "، يستغرق ذلك حتى 10 دقائق على هذا الجهاز."
+		", this takes up to 10 minutes on this box.": "، يستغرق ذلك حتى 10 دقائق على هذا الجهاز.",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "برنامج ثابت بتنسيق D-Link: البرنامج الأصلي من D-Link أو Alt-F. يُستبدل النواة ونظام الإقلاع في الفلاش؛ يبقى ShareOS وإعداداته على القرص، لكن الجهاز لن يشغّلهما بعد ذلك.",
+		"no firmware write was started": "لم تبدأ أي عملية كتابة للبرنامج الثابت",
+		"writing the firmware failed": "فشلت كتابة البرنامج الثابت"
 	},
 	"patterns": [
 		[
@@ -2146,6 +2149,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"يصبح القرصان وحدة تخزين واحدة متتالية بسعة $1 (حتى مع أقراص مختلفة الحجم). إذا تعطل قرص يضيع كل شيء."
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"بعد ذلك يبدأ $1. يبقى ShareOS على القرص ولا يُشغَّل بعد ذلك. للعودة إلى ShareOS: ثبّت ملف ‎.bin‏ الخاص بـ ShareOS هناك."
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",

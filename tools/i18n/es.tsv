@@ -2555,9 +2555,13 @@ E2090	El equipo funciona desde la memoria: los ajustes se pierden en el próximo
 E2091	La unidad con ShareOS está llena.
 E2092	Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio.
 E2093	, tarda hasta 10 minutos en este equipo.
+E2094	Un firmware en formato D-Link: el firmware propio de D-Link o Alt-F. Se sustituyen el kernel y el sistema de arranque de la flash; ShareOS y sus ajustes siguen en la unidad, pero el equipo ya no los inicia.
+E2095	no se inició ninguna escritura de firmware
+E2096	la escritura del firmware falló
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.
 P424	$1 ($2 · $3) ya formaba parte de este espejo y se vuelve a incorporar tal como está: solo se copia lo que ha cambiado entretanto, no se borra nada en él. Si no es posible, el disco se borra y se configura de nuevo para el espejo.
+P425	Después arranca $1. ShareOS sigue en la unidad y ya no se inicia. Volver a ShareOS: instalar allí el .bin de ShareOS.

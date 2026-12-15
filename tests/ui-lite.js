@@ -27,7 +27,7 @@ async function box(b, env, setup, fn) {
 	const port = 19500 + Math.floor(Math.random() * 400);
 	const url = `http://127.0.0.1:${port}/`;
 	const e = { ...process.env };
-	for (const k of ['MOCK_LITE', 'MOCK_LITE_REASON', 'MOCK_DISKS']) delete e[k];
+	for (const k of ['MOCK_LITE', 'MOCK_LITE_REASON', 'MOCK_DISKS', 'MOCK_BOOT']) delete e[k];
 	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...e, ...env } });
 	const rpc = (obj, method, args = {}) => fetch(url + 'ubus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json()).then((r) => r.result?.[1]);
@@ -134,6 +134,22 @@ async function lastStep(p) {
 		await box(b, { MOCK_LITE: 'live', MOCK_DISKS: 'empty' }, false, async (p) => {
 			await p.waitForTimeout(1200);
 			check('first installation (no drive had a system): the first-time setup comes as before', await p.getByText('FIRST-TIME SETUP').count() === 1);
+		});
+		// a box that runs from its drive: another firmware file replaces what is
+		// in the NOR flash, which takes minutes – the box writes on its own
+		await box(b, { MOCK_BOOT: 'disk' }, true, async (p, url) => {
+			await p.goto(url + '#/system/firmware'); await p.waitForSelector('#f-bin');
+			const t = await p.locator('#f-bin').innerText();
+			check('firmware file on a Lite box: ShareOS stays on the drive, nothing about the flash', /stay on the drive/.test(t) && !/stay in flash/.test(t), t.slice(0, 300));
+			await p.setInputFiles('#f-bin input[name=file]', { name: 'Alt-F-1.0-DNS-323-rev-AxBxCx.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(4096) });
+			await p.click('#f-bin button[type=submit]'); await p.waitForSelector('#bin-write');
+			const n = await p.locator('#bin-info').innerText();
+			check('firmware file on a Lite box: the note says what starts afterwards', /Afterwards Alt-F starts\. ShareOS stays on the drive/.test(n) && !/extra packages/.test(n), n);
+			await p.click('#bin-write'); await p.locator('.modal .btn.danger, dialog .btn.danger').last().click();
+			await sleep(1500);
+			check('firmware file on a Lite box: the page waits while the box writes', await p.getByText('Writing firmware').count() === 1 && await p.getByText('Restart now?').count() === 0);
+			await p.waitForSelector('text=Restart now?', { timeout: 15000 }).catch(() => {});
+			check('firmware file on a Lite box: the result comes when the box is done', await p.getByText('Alt-F is in flash. Restart now?').count() === 1);
 		});
 		await box(b, {}, false, async (p) => {
 			await lastStep(p);

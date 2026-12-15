@@ -52,6 +52,8 @@ $OV/etc/init.d/S97lite:etc/init.d/S97lite
 src/shareos-core/usr/sbin/shareos-storage:usr/sbin/shareos-storage
 src/shareos-core/usr/sbin/shareos-update:usr/sbin/shareos-update
 src/shareos-core/usr/sbin/shareos-usb:usr/sbin/shareos-usb
+src/shareos-core/usr/sbin/shareos-flash-bin:usr/sbin/shareos-flash-bin
+src/shareos-core/usr/share/rpcd/acl.d/shareos.json:usr/share/rpcd/acl.d/shareos.json
 src/shareos-core/www/app.js:www/app.js
 src/shareos-core/usr/share/rpcd/ucode/shareos.uc:usr/share/rpcd/ucode/shareos.uc
 "

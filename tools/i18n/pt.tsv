@@ -2555,9 +2555,13 @@ E2090	O equipamento funciona a partir da memória: as definições perdem-se no 
 E2091	A unidade com o ShareOS está cheia.
 E2092	Os módulos do kernel já não cabem nela, por isso o equipamento funciona a partir da memória: as definições perdem-se no próximo reinício. Adote a unidade em Armazenamento e liberte espaço.
 E2093	, isso leva até 10 minutos neste equipamento.
+E2094	Um firmware em formato D-Link: o firmware da própria D-Link ou o Alt-F. O kernel e o sistema de arranque na flash são substituídos; o ShareOS e as suas definições ficam na unidade, mas o equipamento deixa de os iniciar.
+E2095	não foi iniciada nenhuma escrita de firmware
+E2096	a escrita do firmware falhou
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página chega à box pela porta que está a desligar – deixará de responder aqui e, sem confirmação a partir de outro endereço, as definições anteriores voltam após $1 segundos.
 P424	$1 ($2 · $3) já fazia parte deste espelho e é retomado tal como está: só é copiado o que mudou entretanto, nada nele é apagado. Se isso não for possível, o disco é apagado e configurado de novo para o espelho.
+P425	Depois arranca $1. O ShareOS fica na unidade e deixa de ser iniciado. Voltar ao ShareOS: instalar lá o .bin do ShareOS.
