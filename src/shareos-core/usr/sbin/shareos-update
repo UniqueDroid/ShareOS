@@ -623,22 +623,28 @@ function cmd_local(file, sha, sig) {
 // NOR flash (ShareOS Lite): no bad blocks, written and read as a plain device.
 // A partition that already holds the image is left alone – there is only one
 // copy of kernel and start system, every write is a risk.
+// the step the updater is in, and when it began (state: "steps") – on a slow
+// flash this shows where the minutes go
+function at_step(s, name) {
+	s.step = name;
+	s.steps ??= [];
+	push(s.steps, [ name, time() ]);
+	save_state(s);
+}
+
 function flash_part_nor(s, file, name, mtd, st) {
 	let same = [ 'sh', '-c', sprintf('head -c %d %s | cmp -s - %s', st.size, shq(mtd.dev), shq(file)) ];
 	if (capture(same).rc == 0)
 		return;
-	s.step = 'erase ' + name;
-	save_state(s);
+	at_step(s, 'erase ' + name);
 	let r = capture([ 'flash_erase', '-q', mtd.dev, '0', '0' ]);
 	if (r.rc != 0)
 		fail(s, 'flash_erase ' + name + ': ' + trim(r.out));
-	s.step = 'write ' + name;
-	save_state(s);
+	at_step(s, 'write ' + name);
 	r = capture([ 'sh', '-c', 'cat ' + shq(file) + ' > ' + shq(mtd.dev) ]);
 	if (r.rc != 0)
 		fail(s, 'writing ' + name + ': ' + trim(r.out));
-	s.step = 'verify ' + name;
-	save_state(s);
+	at_step(s, 'verify ' + name);
 	if (capture(same).rc != 0)
 		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
 }
@@ -767,13 +773,12 @@ function cmd_apply(tag, unsigned) {
 	// re-check right before writing; /tmp could have been touched. This takes
 	// a while on the box, so report it as the first step of flashing.
 	s.state = 'flashing';
-	s.step = 'check bundle';
-	save_state(s);
+	delete s.steps;
+	at_step(s, 'check bundle');
 	verify_image(s, dir, s.release);
 	let x = dir + '/x';
 
-	s.step = 'stage rootfs';
-	save_state(s);
+	at_step(s, 'stage rootfs');
 	let up = ROOT + '/overlay/upgrade';
 	capture([ 'rm', '-rf', up ]);
 	mkdir(up);
@@ -796,6 +801,7 @@ function cmd_apply(tag, unsigned) {
 	system('sync');
 
 	delete s.step;
+	if (s.steps) push(s.steps, [ 'done', time() ]);
 	s.state = 'flashed';
 	s.flashed = { tag: s.release.tag, time: time() };
 	// for the seal on the firmware page: this version came with a checked

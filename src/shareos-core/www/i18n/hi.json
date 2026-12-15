@@ -2075,7 +2075,8 @@
 		"The system on the drive is damaged.": "ड्राइव पर मौजूद सिस्टम क्षतिग्रस्त है।",
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को अपनाएँ – ShareOS उस पर फिर से इंस्टॉल हो जाएगा और उस पर मौजूद डेटा बना रहेगा।",
 		"The drive with ShareOS is full.": "ShareOS वाली ड्राइव भर गई है।",
-		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "कर्नेल के मॉड्यूल अब उस पर नहीं समाते, इसलिए बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को अपनाएँ और जगह खाली करें।"
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "कर्नेल के मॉड्यूल अब उस पर नहीं समाते, इसलिए बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को अपनाएँ और जगह खाली करें।",
+		", this takes up to 10 minutes on this box.": ", इस बॉक्स पर इसमें 10 मिनट तक लगते हैं।"
 	},
 	"patterns": [
 		[

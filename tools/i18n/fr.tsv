@@ -2554,6 +2554,7 @@ E2089	Le système sur le disque est endommagé.
 E2090	La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.
 E2091	Le disque contenant ShareOS est plein.
 E2092	Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.
+E2093	, cela prend jusqu’à 10 minutes sur cette box.
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

@@ -14,6 +14,14 @@ const FLASH_STEPS = {
 	'write uImage': [72, 'Writing the kernel'],
 	'verify uImage': [88, 'Checking the kernel']
 };
+// ShareOS Lite names the steps after its two flash partitions (the start
+// system first, then the kernel): the same six steps under other names
+function flashStep(step) {
+	const m = /^(erase|write|verify) (.+)$/.exec(step || '');
+	if (!m || FLASH_STEPS[step]) return step;
+	const keys = Object.keys(FLASH_STEPS), verb = ['erase', 'write', 'verify'].indexOf(m[1]);
+	return keys[2 + verb + (/kernel/i.test(m[2]) ? 3 : 0)];
+}
 function stepIndex(state) {
 	return { downloading: 0, verifying: 1, ready: 2, flashing: 3, flashed: 4 }[state] ?? -1;
 }
@@ -107,7 +115,7 @@ Object.assign(SYS, {
 						<div class="steps">${STEP_NAMES.map((n, k) => html`<div class="step ${k < si || u.state === 'flashed' ? 'done' : k === si ? 'act' : ''}"><div class="n">${k + 1}${k < si || (u.state === 'flashed' && k <= si) ? ' ✓' : k === si ? ' · RUNNING' : ''}</div>${n}</div>`)}</div>
 						${prog != null ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:${prog.toFixed(0)}%"></i></div><p class="note">${fmtBytes(u.progress.bytes)} of ${fmtBytes(u.progress.total)}</p>` : ''}
 						${u.state === 'verifying' ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Checking the bundle …</b> SHA-256 and contents, takes about half a minute.</p>` : ''}
-						${u.state === 'flashing' ? (() => { const [fp, fl] = FLASH_STEPS[u.step] || [2, 'Starting'], fn = Object.keys(FLASH_STEPS).indexOf(u.step) + 1; return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp}%"></i></div><p class="note"><b><span>${fl}</span> …</b> (step ${fn || 1} of ${Object.keys(FLASH_STEPS).length}) – <b>do not switch off</b>, this takes about 1–2 minutes.</p>`; })() : ''}
+						${u.state === 'flashing' ? (() => { const fs = flashStep(u.step), [fp, fl] = FLASH_STEPS[fs] || [2, 'Starting'], fn = Object.keys(FLASH_STEPS).indexOf(fs) + 1; return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp}%"></i></div><p class="note"><b><span>${fl}</span> …</b> (step ${fn || 1} of ${Object.keys(FLASH_STEPS).length}) – <b>do not switch off</b>${i.boot === 'disk' ? ', this takes up to 10 minutes on this box.' : ', this takes about 1–2 minutes.'}</p>`; })() : ''}
 						${u.state === 'flashed' ? html`<div class="bar big" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Installation finished</b> (100 %) – restart now.</p>` : ''}
 						${u.state === 'ready' ? html`<div class="acts" style="margin-top:14px"><button class="btn primary" type="button" data-act="apply" data-tag="${u.release.tag}" data-ver="${u.release.version}"${u.signing && u.release.signature !== 'valid' ? raw(' data-unsigned="1"') : ''} ${bootOk ? '' : 'disabled'}>Install ${svg(I.dl)}${u.release.version}</button><button class="btn ghost" type="button" data-act="cancel">Discard</button></div>
 							<p class="note"><span>${u.release.local ? (u.release.sha_checked ? 'Uploaded file – verified: SHA-256 of the .sha256 file, checksums of all parts, made for this device.' : 'Uploaded file – verified: checksums of all parts, made for this device (without .sha256 file).') : 'Verified: SHA-256, checksums of all parts, made for this device.'}</span> ${u.signing ? (u.release.signature === 'valid' ? html`<span>The signature of the ShareOS project is valid.</span>` : html`<b style="color:var(--amber)">Not signed by the ShareOS project.</b>`) : ''} <span>Settings and packages are kept.</span></p>` : ''}`

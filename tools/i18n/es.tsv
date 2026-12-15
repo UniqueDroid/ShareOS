@@ -2554,6 +2554,7 @@ E2089	El sistema de la unidad está dañado.
 E2090	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento: ShareOS se instala de nuevo en ella y sus datos se conservan.
 E2091	La unidad con ShareOS está llena.
 E2092	Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio.
+E2093	, tarda hasta 10 minutos en este equipo.
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

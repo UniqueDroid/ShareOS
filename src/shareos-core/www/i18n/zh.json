@@ -2075,7 +2075,8 @@
 		"The system on the drive is damaged.": "硬盘上的系统已损坏。",
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "设备从内存运行：设置将在下次重启时丢失。请在“存储”中接管该硬盘——ShareOS 将重新安装到其上，其中的数据保留。",
 		"The drive with ShareOS is full.": "装有 ShareOS 的硬盘已满。",
-		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "内核模块已无法放入，因此设备从内存运行：设置将在下次重启时丢失。请在“存储”中接管该硬盘并释放空间。"
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "内核模块已无法放入，因此设备从内存运行：设置将在下次重启时丢失。请在“存储”中接管该硬盘并释放空间。",
+		", this takes up to 10 minutes on this box.": "，在此设备上最多需要 10 分钟。"
 	},
 	"patterns": [
 		[

@@ -2075,7 +2075,8 @@
 		"The system on the drive is damaged.": "النظام الموجود على القرص تالف.",
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» – يُثبَّت ShareOS عليه مجددًا وتبقى بياناته.",
 		"The drive with ShareOS is full.": "القرص الذي عليه ShareOS ممتلئ.",
-		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "لم تعد وحدات النواة تتسع عليه، لذلك يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» وأفرغ مساحة."
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "لم تعد وحدات النواة تتسع عليه، لذلك يعمل الجهاز من الذاكرة: تُفقد الإعدادات عند إعادة التشغيل التالية. اعتمد القرص من «التخزين» وأفرغ مساحة.",
+		", this takes up to 10 minutes on this box.": "، يستغرق ذلك حتى 10 دقائق على هذا الجهاز."
 	},
 	"patterns": [
 		[

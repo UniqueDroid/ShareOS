@@ -2075,7 +2075,8 @@
 		"The system on the drive is damaged.": "Система на диске повреждена.",
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "Устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» – ShareOS установится на него снова, данные на нём сохранятся.",
 		"The drive with ShareOS is full.": "Диск с ShareOS заполнен.",
-		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Модули ядра на нём не помещаются, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» и освободите место."
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Модули ядра на нём не помещаются, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» и освободите место.",
+		", this takes up to 10 minutes on this box.": ", на этом устройстве это занимает до 10 минут."
 	},
 	"patterns": [
 		[

@@ -2075,7 +2075,8 @@
 		"The system on the drive is damaged.": "El sistema de la unidad está dañado.",
 		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento: ShareOS se instala de nuevo en ella y sus datos se conservan.",
 		"The drive with ShareOS is full.": "La unidad con ShareOS está llena.",
-		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio."
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio.",
+		", this takes up to 10 minutes on this box.": ", tarda hasta 10 minutos en este equipo."
 	},
 	"patterns": [
 		[

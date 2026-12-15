@@ -2538,6 +2538,7 @@ E2089	Das System auf dem Laufwerk ist beschädigt.
 E2090	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen – ShareOS wird wieder darauf installiert, die Daten darauf bleiben.
 E2091	Das Laufwerk mit ShareOS ist voll.
 E2092	Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen.
+E2093	, das dauert auf dieser Box bis zu 10 Minuten.
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

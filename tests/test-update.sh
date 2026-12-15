@@ -273,6 +273,7 @@ rmdir "$ROOT/overlay/live"; echo a > "$ROOT/overlay/current"
 lite_bundle lite1 0.5.0; rm -rf "$ROOT/tmp/shareos-update/dl"; run local "$ROOT/tmp/up.tar" >/dev/null
 check "lite: the package is kept on the volume, not in RAM" "{\"d\":$([ -s "$ROOT/overlay/upgrade-dl/fw.tar" ] && [ ! -e "$ROOT/tmp/shareos-update/dl/fw.tar" ] && echo 1 || echo 0)}" "d['d']==1"
 o=$(run apply local);    check "lite: apply writes the NOR flash and stages the system on the volume" "$o" "d['state']=='flashed'"
+o=$(run status);         check "lite: the steps and when they began are in the state" "$o" "[x[0] for x in d.get('steps',[])][:3]==['check bundle','stage rootfs','erase File System'] and d['steps'][-1][0]=='done' and all(isinstance(x[1],int) for x in d['steps'])"
 check "lite: kernel and start system are in their partitions" "{\"k\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/uImage")" "$T/b/lite1/uImage" "$ROOT/dev/mtd1" && echo 1 || echo 0),\"i\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/urootfs")" "$T/b/lite1/urootfs" "$ROOT/dev/mtd2" && echo 1 || echo 0)}" "d['k']==1 and d['i']==1"
 check "lite: the system waits for the start system (other slot)" "{\"v\":\"$(cat "$ROOT/overlay/upgrade/version")\"}" "d['v']=='0.5.0'"
 # the same kernel again: the flash is not touched (flash_erase would fail)
