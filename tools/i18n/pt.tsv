@@ -2526,6 +2526,10 @@ E2061	a primeira porta não pode ser desligada
 E2062	a porta com o gateway não pode estar desligada
 E2063	ambas as portas têm o mesmo endereço IP
 E2064	MTU inválida (576–9000)
+E2065	Sistema: a apagar a flash
+E2066	A escrever o sistema
+E2067	A verificar o sistema
+E2068	A definir o arranque do novo sistema
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

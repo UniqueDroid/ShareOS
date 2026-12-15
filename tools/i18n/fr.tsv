@@ -2526,6 +2526,10 @@ E2061	le premier port ne peut pas être désactivé
 E2062	le port avec la passerelle ne peut pas être désactivé
 E2063	les deux ports ont la même adresse IP
 E2064	MTU invalide (576–9000)
+E2065	Système : effacement de la flash
+E2066	Écriture du système
+E2067	Vérification du système
+E2068	Réglage du démarrage du nouveau système
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
