@@ -2047,7 +2047,11 @@
 		"the first port cannot be switched off": "el primer puerto no se puede desactivar",
 		"the port with the gateway cannot be off": "el puerto con la puerta de enlace no puede estar desactivado",
 		"both ports have the same IP address": "ambos puertos tienen la misma dirección IP",
-		"invalid MTU (576–9000)": "MTU no válida (576–9000)"
+		"invalid MTU (576–9000)": "MTU no válida (576–9000)",
+		"System: erasing flash": "Sistema: borrando la flash",
+		"Writing the system": "Escribiendo el sistema",
+		"Checking the system": "Comprobando el sistema",
+		"Setting the start of the new system": "Ajustando el arranque del nuevo sistema"
 	},
 	"patterns": [
 		[

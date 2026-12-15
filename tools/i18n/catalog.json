@@ -2065,7 +2065,11 @@
 		"the first port cannot be switched off",
 		"the port with the gateway cannot be off",
 		"both ports have the same IP address",
-		"invalid MTU (576–9000)"
+		"invalid MTU (576–9000)",
+		"System: erasing flash",
+		"Writing the system",
+		"Checking the system",
+		"Setting the start of the new system"
 	],
 	"patterns": [
 		[

@@ -2047,7 +2047,11 @@
 		"the first port cannot be switched off": "पहला पोर्ट बंद नहीं किया जा सकता",
 		"the port with the gateway cannot be off": "गेटवे वाला पोर्ट बंद नहीं हो सकता",
 		"both ports have the same IP address": "दोनों पोर्ट का IP पता एक ही है",
-		"invalid MTU (576–9000)": "अमान्य MTU (576–9000)"
+		"invalid MTU (576–9000)": "अमान्य MTU (576–9000)",
+		"System: erasing flash": "सिस्टम: फ़्लैश मिटाया जा रहा है",
+		"Writing the system": "सिस्टम लिखा जा रहा है",
+		"Checking the system": "सिस्टम की जाँच हो रही है",
+		"Setting the start of the new system": "नए सिस्टम का स्टार्ट सेट किया जा रहा है"
 	},
 	"patterns": [
 		[

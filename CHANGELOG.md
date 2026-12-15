@@ -8,6 +8,7 @@ pre-releases for test devices only.
 
 - **Repairing a mirror of two unequal disks.** *Repair mirror* refused the smaller disk with "too small": it was measured by the partition of the disk that was left, which is the larger one, instead of by what the mirror holds (it is as large as its smaller disk). A 240 GB disk next to a 250 GB one could never be taken back. Found on a DNS-323 with two SSDs; the check is the same on every model. `tests/test-raid-wait.sh`.
 - **Repair mirror takes a disk back that was a member before.** A disk that was pulled or dropped out and is there again still has its place in the mirror: it is added as it is, without erasing it, and with the mirror's bitmap only what changed in between is copied – seconds instead of hours. Only a disk that is new to the mirror is erased and set up; the dialog says which of the two it is.
+- **DNS-1200-05: the update shows its progress.** While the other bank is written, the page stayed at "Starting … (step 1 of 8)": it knew the flashing steps only by the partition names of the DNS-320L. The steps of every model are named now – on the DNS-1200-05 kernel, system and setting the start of the new bank. Found on a DNS-323 (ShareOS Lite), where it looked the same. `tests/ui-network.js`.
 
 ## 0.3.0-beta.24
 
