@@ -2047,7 +2047,11 @@
 		"the first port cannot be switched off": "первый порт нельзя отключить",
 		"the port with the gateway cannot be off": "порт со шлюзом нельзя отключить",
 		"both ports have the same IP address": "у обоих портов одинаковый IP-адрес",
-		"invalid MTU (576–9000)": "недопустимый MTU (576–9000)"
+		"invalid MTU (576–9000)": "недопустимый MTU (576–9000)",
+		"System: erasing flash": "Система: стирание флеш-памяти",
+		"Writing the system": "Запись системы",
+		"Checking the system": "Проверка системы",
+		"Setting the start of the new system": "Установка запуска новой системы"
 	},
 	"patterns": [
 		[

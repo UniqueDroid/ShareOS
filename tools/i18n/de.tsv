@@ -2510,6 +2510,10 @@ E2061	der erste Anschluss lässt sich nicht ausschalten
 E2062	der Anschluss mit dem Gateway kann nicht aus sein
 E2063	beide Anschlüsse haben dieselbe IP-Adresse
 E2064	ungültige MTU (576–9000)
+E2065	System: Flash wird gelöscht
+E2066	System wird geschrieben
+E2067	System wird geprüft
+E2068	Start des neuen Systems wird gesetzt
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

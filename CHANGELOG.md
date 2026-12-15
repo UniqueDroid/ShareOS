@@ -6,6 +6,8 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **DNS-1200-05: the update shows its progress.** While the other bank is written, the page stayed at "Starting … (step 1 of 8)": it knew the flashing steps only by the partition names of the DNS-320L. The steps of every model are named now – on the DNS-1200-05 kernel, system and setting the start of the new bank. Found on a DNS-323 (ShareOS Lite), where it looked the same. `tests/ui-network.js`.
+
 ## 0.3.0-beta.24
 
 Bugfix release: a volume on a USB disk, and the DNS-1200-05 (bays on the display, fan at idle, second network port).
