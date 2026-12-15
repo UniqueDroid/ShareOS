@@ -2092,6 +2092,10 @@
 			"يحصل الجهاز على عنوانه من الموجّه. بعدها قد يكون متاحًا على عنوان آخر (ابحث عنه في الموجّه). إذا لم يُؤكد التغيير على الجهاز خلال $1 ثانية، تعود الإعدادات السابقة."
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) كان جزءًا من هذه المرآة من قبل ويُعاد كما هو: يُنسخ فقط ما تغيّر في الأثناء، ولا يُمحى شيء عليه. وإن تعذّر ذلك يُمحى القرص ويُعدّ للمرآة من جديد."
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"تعمل تطبيقات الويب على منفذ خاص ($1) – منفصلة عن هذه الواجهة، فلا يستطيع أي تطبيق استخدام تسجيل دخولك. من يعرف العنوان يمكنه فتح تطبيق ويب في الشبكة؛ و«مرئي لـ» يحدد من يراه في «ShareOS الخاص بي»."
 		],

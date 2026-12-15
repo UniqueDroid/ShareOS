@@ -114,7 +114,9 @@ def storage():
         'swaps': [{'device': '/dev/sda1', 'size': 1 << 30, 'used': 12 << 20}, {'device': '/dev/sdb1', 'size': 1 << 30, 'used': 11 << 20}],
         'apps': 'data',
         # MOCK_DEGRADED=1: sdb is new/empty, the mirror runs on sda only
-        'arrays': {'md0': {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sda2'], 'disks': 2, 'active': 1, 'health': 'U_'}
+        # MOCK_BACK=1 with it: sdb was a member of the mirror before (pulled and put back)
+        'arrays': {'md0': {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sda2'], 'disks': 2, 'active': 1, 'health': 'U_',
+                           **({'back': ['sdb']} if os.environ.get('MOCK_BACK') else {})}
                    if os.environ.get('MOCK_DEGRADED') and not STATE.get('repair_t') else
                    {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sdb2', 'sda2'], 'disks': 2, 'active': 2,
                     'health': 'UU', 'sync': {'action': 'recovery' if STATE.get('repair_t') else 'resync', 'percent': pct, 'finish': '412.5min'}}},

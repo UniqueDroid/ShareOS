@@ -2560,5 +2560,6 @@ P420	$1 puertos
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.
-P424	Servidor FTP: $1
-P425	el servidor FTP no arrancó (¿está en uso el puerto $1?)
+P424	$1 ($2 · $3) ya formaba parte de este espejo y se vuelve a incorporar tal como está: solo se copia lo que ha cambiado entretanto, no se borra nada en él. Si no es posible, el disco se borra y se configura de nuevo para el espejo.
+P425	Servidor FTP: $1
+P426	el servidor FTP no arrancó (¿está en uso el puerto $1?)

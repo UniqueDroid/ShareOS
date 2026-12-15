@@ -214,6 +214,29 @@ function mdstat() {
 	return arrays;
 }
 
+// A mirror with a disk missing: disks that were a member of it before and are
+// there again (pulled, dropped out) – "back". shareos-storage repair takes
+// such a disk back as it is; the page says so instead of announcing an erase.
+function mark_back(arrays) {
+	for (let name, a in arrays) {
+		if (a.level != 'raid1' || !match(a.health ?? '', /_/)) continue;
+		let parts = filter(map(glob('/sys/class/block/sd[a-z]*[0-9]'), (p) => replace(p, /^.*\//, '')), (p) => index(a.members, p) < 0);
+		if (!length(parts)) continue;
+		a.back = memo('mdback:' + name, join(',', parts) + '|' + join(',', a.members), 120, () => {
+			let u = match(sh('mdadm --detail --export ' + shq('/dev/' + name) + ' 2>/dev/null').out, /MD_UUID=([0-9a-f:]+)/);
+			let back = [];
+			if (!u) return back;
+			for (let p in parts) {
+				let m = match(sh('mdadm --examine --export ' + shq('/dev/' + p) + ' 2>/dev/null').out, /MD_UUID=([0-9a-f:]+)/);
+				let disk = replace(p, /[0-9]+$/, '');
+				if (m && m[1] == u[1] && index(back, disk) < 0) push(back, disk);
+			}
+			return back;
+		});
+	}
+	return arrays;
+}
+
 function storage_job() {
 	let j = {};
 	for (let line in split(readfile(SMART_DIR + '/job') ?? '', '\n')) {
@@ -315,7 +338,7 @@ add_methods({
 					disks,
 					swaps,
 					apps: c.get('storage', 'global', 'apps'),
-					arrays: mdstat(),
+					arrays: mark_back(mdstat()),
 					volumes: volumes(),
 					spindown: +(c.get('storage', 'global', 'spindown') ?? 0),
 					smart_schedule: c.get('storage', 'global', 'smart_test') ?? '',
