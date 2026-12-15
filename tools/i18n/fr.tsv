@@ -2535,3 +2535,4 @@ P420	$1 ports
 P421	LAN $1 ($2)
 P422	LAN 2 : $1
 P423	Cette page atteint la box par le port que vous désactivez – elle ne répondra plus ici, et sans confirmation depuis une autre adresse, les réglages précédents reviennent après $1 secondes.
+P424	$1 ($2 · $3) faisait déjà partie de ce miroir et est repris tel quel : seul ce qui a changé entre-temps est copié, rien n’y est effacé. Si ce n’est pas possible, le disque est effacé et configuré à nouveau pour le miroir.

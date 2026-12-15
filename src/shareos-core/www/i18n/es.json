@@ -2067,6 +2067,10 @@
 			"La caja obtiene su dirección del router. Después puede ser accesible en otra dirección (búscala en el router). Si el cambio no se confirma en la caja en $1 segundos, vuelven a valer los ajustes anteriores."
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) ya formaba parte de este espejo y se vuelve a incorporar tal como está: solo se copia lo que ha cambiado entretanto, no se borra nada en él. Si no es posible, el disco se borra y se configura de nuevo para el espejo."
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"Las apps web funcionan en su propio puerto ($1) – separadas de esta interfaz, así una app no puede usar tu inicio de sesión. Quien conozca la dirección puede abrir una app web en la red; «visible para» decide quién la ve en «Mi ShareOS»."
 		],
