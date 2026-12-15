@@ -82,7 +82,7 @@ const VIEWS = {
 						${mrow('RAM', pct(used, m.memtotal), fmtBytes(used, 0))}
 						${mrow('TEMP', t == null ? 0 : pct(t, 65), t == null ? '–' : t.toFixed(0) + ' °C', t >= TEMP_WARN ? 'warn' : '')}
 						${mrow('FAN', i.fan_pwm == null ? 0 : pct(i.fan_pwm, 255), fanTxt(i.fan_pwm))}
-						${ov ? mrow('FLASH', pct(ov.used, ov.size), fmtBytes(ov.used, 0)) : ''}
+						${ov && i.boot === 'flash' ? mrow('FLASH', pct(ov.used, ov.size), fmtBytes(ov.used, 0)) : ''}
 					</div>
 					<p class="note">${i.model ? i.model + ' · ' : ''}Linux ${i.kernel} · Load ${(i.load || []).map((x) => x.toFixed(2)).join(' ')}</p>
 				</div>

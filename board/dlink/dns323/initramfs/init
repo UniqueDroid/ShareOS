@@ -253,6 +253,15 @@ is_ext4() { [ "$(blkid -s TYPE -o value "$1" 2>/dev/null)" = ext4 ]; }
 find_system() {
 	VOLDEV=
 	bad=
+	# a damaged file system makes the kernel write hundreds of lines for one
+	# failed look: keep them off the console (they stay in dmesg)
+	pk=/proc/sys/kernel/printk; old=
+	[ -z "$T" ] && [ -w $pk ] && { old=$(cut -f1 $pk); echo 3 > $pk; }
+	find_system_look; rc=$?
+	[ -n "$old" ] && echo "$old" > $pk
+	return $rc
+}
+find_system_look() {
 	for d in $(candidates); do
 		is_ext4 "/dev/$d" || continue
 		# look without writing (no journal replay on disks that are not ours)

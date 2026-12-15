@@ -14,6 +14,9 @@ const LITE_WHY = {
 	modules: ['The drive with ShareOS is full.', 'The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.']
 };
 
+// running from memory although a drive had a system: a repair, not a first installation
+function liteRepair(l) { return l?.mode === 'live' && !l.volume && !!LITE_WHY[l.reason]; }
+
 function liteBanner() {
 	const l = liteLive();
 	if (!l || isUser()) return html``;
@@ -24,7 +27,8 @@ function liteBanner() {
 		? html`<b>${w[0]}</b>${l.device && l.reason !== 'button' ? html` <span data-i18n-skip>(${l.device})</span>` : ''} <span>${w[1]}</span>`
 		: html`<b>ShareOS is not installed yet.</b> <span>The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.</span>`}
 		${l.error ? html`<br><b>Installation failed:</b> <span data-i18n-skip>${l.error}</span>` : ''}</span>
-		${S.route.tab === 'storage' ? '' : html`<a class="btn primary" href="#/storage">Storage</a>`}</div>`;
+		${l.reason === 'mount' ? (S.wiz ? '' : html`<button class="btn primary" type="button" data-act="lite-storage">Set up storage</button>`)
+			: S.route.tab === 'storage' ? '' : html`<a class="btn primary" href="#/storage">Storage</a>`}</div>`;
 }
 
 async function liteRestart() {
@@ -44,5 +48,10 @@ function liteWatch(prev) {
 }
 
 Object.assign(ACTIONS, {
-	'lite-restart'() { liteRestart(); }
+	'lite-restart'() { liteRestart(); },
+	// straight into the storage wizard (the drive has to be set up anew)
+	'lite-storage'() {
+		if (S.route.tab === 'storage' && S.storage) ACTIONS['wiz-start']();
+		else { S.wizAfterLoad = true; location.hash = '#/storage'; }
+	}
 });

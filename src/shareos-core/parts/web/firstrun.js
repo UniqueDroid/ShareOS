@@ -71,6 +71,13 @@ async function checkFirstRun(force = false, known = null) {
 	try {
 		const st = known || await rpc('shareos.setup', 'status');
 		if (st.done && !force) { if (S.fr?.loading) { S.fr = null; renderMain(); } return; }
+		// ShareOS Lite running from memory because the drive with the system
+		// cannot be used (or the reset button was held): first the drive – the
+		// banner leads there. The setup comes after the restart from the drive.
+		if (!force) {
+			const info = S.info || await rpc('shareos.system', 'info').catch(() => null);
+			if (liteRepair(info?.lite)) { if (S.fr?.loading) { S.fr = null; renderMain(); } return; }
+		}
 		const [z, a] = await Promise.all([rpc('shareos.setup', 'zones'), rpc('shareos.setup', 'altf').catch(() => ({ found: false }))]);
 		let step = 0;
 		try { step = +(sessionStorage.getItem('shareos.frstep') || 0); } catch (e) { }

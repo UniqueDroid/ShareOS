@@ -71,6 +71,7 @@ async function lastStep(p) {
 		});
 		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'button', MOCK_DISKS: 'data' }, true, async (p) => {
 			const t = await p.locator('main .banner').first().innerText();
+			check('overview: no FLASH row on a box that does not run from the flash', await p.locator('.mbars').getByText('FLASH', { exact: true }).count() === 0);
 			check('reset button: the banner says that the drive was left alone', /started from memory with the reset button/.test(t) && /unchanged/.test(t) && !/not installed yet/.test(t), t);
 		});
 		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'mount', MOCK_DISKS: 'data' }, true, async (p) => {
@@ -116,6 +117,20 @@ async function lastStep(p) {
 			await lastStep(p);
 			const t = await p.locator('main .banner').innerText();
 			check('setup on a Lite box, ext3 disks: it says that the system needs ext4', /None of them has ext4/.test(t), t);
+		});
+		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'mount', MOCK_DISKS: 'empty' }, false, async (p) => {
+			await p.waitForSelector('main .banner');
+			await p.waitForTimeout(800);
+			check('damaged drive, setup not done: no first-time setup in the way', await p.getByText('FIRST-TIME SETUP').count() === 0);
+			const t = await p.locator('main .banner').first().innerText();
+			check('damaged drive: the banner offers the storage wizard', /cannot be read/.test(t) && await p.locator('[data-act="lite-storage"]').count() === 1, t);
+			await p.locator('[data-act="lite-storage"]').click();
+			await p.waitForSelector('text=SET UP STORAGE · WIZARD', { timeout: 8000 }).catch(() => {});
+			check('damaged drive: the button opens the wizard on the storage page', /#\/storage/.test(p.url()) && await p.getByText('SET UP STORAGE · WIZARD').count() === 1, p.url());
+		});
+		await box(b, { MOCK_LITE: 'live', MOCK_DISKS: 'empty' }, false, async (p) => {
+			await p.waitForTimeout(1200);
+			check('first installation (no drive had a system): the first-time setup comes as before', await p.getByText('FIRST-TIME SETUP').count() === 1);
 		});
 		await box(b, {}, false, async (p) => {
 			await lastStep(p);
