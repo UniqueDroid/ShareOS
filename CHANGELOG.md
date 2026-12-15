@@ -6,6 +6,10 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+## 0.3.0-beta.24
+
+Bugfix release: a volume on a USB disk, and the DNS-1200-05 (bays on the display, fan at idle, second network port).
+
 - **A volume on a USB disk is mounted once** (#260). The USB auto-mount took the partition of a volume as well (`/mnt/usb-<label>`), and the storage service mounted it a second time at `/mnt/<volume>`. With two mounts of one device *Storage* showed "– free of –" (`df` names a device once, the sizes were looked up by mount point), the check at mounting ended in a false "file system errors" message (e2fsck refuses a mounted file system), and the file system was never checked. Now the USB auto-mount leaves the file system of a volume to the storage service – plugged in later, the disk comes up as its volume –, mounting a volume releases a `/mnt/usb-*` mount of its device first, and the sizes are found by device. A volume whose USB disk is pulled without unmounting no longer leaves its mount behind (it kept the disk from coming up as the volume again).
 - **DNS-1200-05: the bays on the display.** The frame that marks a bay as full or empty had its two values the wrong way round (the flag comes first, the bay is a bit: `FA 04 03 <0|1> 01 <1 << bay> FB`, as D-Link's `up_send_ctl` builds it). So "bay 2 with a disk" lit bay 1, and nothing else ever changed – with disks in bays 1 and 2 only bay 1 showed.
 - **DNS-1200-05: the fan no longer starts every few minutes at idle.** The CPU's emergency floor was 85 °C, but idle with the fan stopped the CPU diode settles at about 87–88 °C (measured for 40 minutes at 26 °C air) – so the fan ran for a minute every seven minutes in a quiet room. Now half speed from 92 °C until below 85 °C, full speed from 97 °C; idle the fan stays off, as under D-Link's firmware. The log names the CPU temperature with every change and marks when the CPU decided (`temperature 25000m°C, CPU 93000m°C, fan half (CPU)`).
