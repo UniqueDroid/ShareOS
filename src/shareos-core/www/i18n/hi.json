@@ -2092,6 +2092,10 @@
 			"डिवाइस अपना पता राउटर से लेता है। उसके बाद वह किसी दूसरे पते पर मिल सकता है (राउटर में देखें)। अगर $1 सेकंड में डिवाइस पर बदलाव की पुष्टि नहीं होती, तो पिछली सेटिंग्स फिर लागू होंगी।"
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) पहले से इस मिरर का हिस्सा थी और जैसी है वैसी वापस ली जाती है: केवल वही कॉपी होता है जो इस बीच बदला है, उस पर कुछ भी मिटाया नहीं जाता। यदि यह संभव न हो, तो डिस्क मिटाकर मिरर के लिए नए सिरे से सेट अप की जाती है।"
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"वेब ऐप्स अपने पोर्ट ($1) पर चलते हैं – इस इंटरफ़ेस से अलग, ताकि कोई ऐप आपके लॉग इन का उपयोग न कर सके। जिसे पता मालूम है वह नेटवर्क में वेब ऐप खोल सकता है; \"किसे दिखे\" तय करता है कि \"मेरा ShareOS\" में इसे कौन देखे।"
 		],

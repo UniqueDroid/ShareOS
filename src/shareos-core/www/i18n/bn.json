@@ -2092,6 +2092,10 @@
 			"ডিভাইস রাউটার থেকে ঠিকানা পায়। এরপর এটি অন্য ঠিকানায় থাকতে পারে (রাউটারে দেখুন)। $1 সেকেন্ডের মধ্যে ডিভাইসে পরিবর্তন নিশ্চিত না হলে আগের সেটিংস আবার কার্যকর হবে।"
 		],
 		[
+			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
+			"$1 ($2 · $3) আগে থেকেই এই মিররের অংশ ছিল এবং যেমন আছে তেমনই ফিরিয়ে নেওয়া হয়: শুধু এর মধ্যে যা বদলেছে তা কপি হয়, এতে কিছুই মোছা হয় না। তা সম্ভব না হলে ডিস্কটি মুছে মিররের জন্য নতুন করে সেট আপ করা হয়।"
+		],
+		[
 			"^Web apps run on their own port \\((\\d+)\\) – apart from this interface, so an app cannot use your login\\. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”\\.$",
 			"ওয়েব অ্যাপ নিজস্ব পোর্টে ($1) চলে – এই ইন্টারফেস থেকে আলাদা, তাই কোনো অ্যাপ আপনার লগ ইন ব্যবহার করতে পারে না। যে ঠিকানা জানে সে নেটওয়ার্কে ওয়েব অ্যাপ খুলতে পারে; \"কারা দেখবে\" ঠিক করে \"আমার ShareOS\"-এ এটি কে দেখবে।"
 		],
