@@ -519,6 +519,8 @@ eingesteckter Stick bemerkt und `reboot` funktioniert.
   schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
 - der Rückweg zu D-Links Firmware aus ShareOS (*Install firmware file* schreibt
   hier NOR)
+- die Installation aus Alt-F heraus (dessen *Firmware Updater* nimmt nach
+  seinem Code dieselbe `.bin` an; nie gelaufen)
 - Rev. A1 und C1 (andere Pins, anderer Ethernet-PHY), Apps aus dem Store mit
   64 MB RAM
 
