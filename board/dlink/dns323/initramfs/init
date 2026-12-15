@@ -242,6 +242,16 @@ wait_disks() {
 
 # partitions and arrays that may hold the system (arrays first: a member of a
 # mirror must never be mounted on its own)
+# swap partitions on the built-in disks: ShareOS' own (label shareos-swap) and
+# those another firmware left there (Alt-F, D-Link) – a drive that was taken
+# over has no other, and the 64 MB need swap from the start. Not on USB disks.
+swap_parts() {
+	for d in $(blkid -o device -t TYPE=swap 2>/dev/null); do
+		case "$(readlink -f "$T/sys/class/block/${d##*/}")" in */usb*) ;; *) echo "$d" ;; esac
+	done
+}
+swap_on() { for d in $(swap_parts); do swapon -p 10 "$d" 2>/dev/null; done; }
+
 candidates() {
 	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(md[0-9]*\)$/\1/p' "$T/proc/partitions"
 	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z][0-9][0-9]*\)$/\1/p' "$T/proc/partitions"
@@ -361,8 +371,7 @@ boot_disk() {
 		umount /mnt/ro; umount /mnt/vol; REASON=modules; return 1; }
 	mount --bind "$L" /mnt/rw
 	MODSRC=$M
-	# swap of the ShareOS disk layout: the 64 MB need it from the start
-	for d in $(blkid -o device -t LABEL=shareos-swap 2>/dev/null); do swapon -p 10 "$d" 2>/dev/null; done
+	swap_on
 	return 0
 }
 
@@ -382,6 +391,9 @@ boot_live() {
 	case "$REASON" in mount|modules) signal broken; sleep 3 ;; esac
 	signal fetch
 	net_up >/dev/null 2>&1 || log "no DHCP lease (only a USB stick or disk can be used)"
+	# the system in memory takes most of the 64 MB: with swap on a disk the
+	# web interface and the installation have room
+	swap_on
 	mount -t tmpfs -o mode=0755,size=40m tmpfs /mnt/rw
 	mkdir -p /mnt/rw/live
 	echo "${REASON:-none} ${VOLDEV#/dev/}" > /mnt/rw/live-reason

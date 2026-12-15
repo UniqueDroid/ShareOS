@@ -494,8 +494,6 @@ in is noticed and `reboot` works.
   fast while the flash is written) – nobody watched for them
 - the way back to D-Link's firmware from ShareOS (*Install firmware file*
   writes NOR here)
-- installing from Alt-F (its *Firmware Updater* accepts the same `.bin` by
-  its code; never run)
 - rev A1 and C1 (other pins, other Ethernet PHY), apps from the store with
   64 MB RAM
 

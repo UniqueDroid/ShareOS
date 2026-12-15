@@ -93,6 +93,12 @@ check "modules: not copied again for the same kernel" '[ -f "$m/mark" ]'
 # --- start system: where the system is looked for -----------------------------------
 printf 'major minor  #blocks  name\n   8  0  100 sda\n   8  1  10 sda1\n   8  2  90 sda2\n   9  127  90 md127\n   31  0  64 mtdblock0\n' > "$R/proc/partitions"
 check "search: arrays first, then partitions, no whole disks, no flash" '[ "$(init candidates | tr "\n" " ")" = "md127 sda1 sda2 " ]'
+# swap: every swap partition on a built-in disk, whatever its label – not on USB
+mkdir -p "$R/sys/devices/sata/host0/sda/sda1" "$R/sys/devices/sata/host1/sdb/sdb1" "$R/sys/devices/usb1/1-1/host2/sdc/sdc1" "$R/sys/class/block"
+ln -sfn ../../devices/sata/host0/sda/sda1 "$R/sys/class/block/sda1"; ln -sfn ../../devices/sata/host1/sdb/sdb1 "$R/sys/class/block/sdb1"
+ln -sfn ../../devices/usb1/1-1/host2/sdc/sdc1 "$R/sys/class/block/sdc1"
+# (the start script sets its own PATH: blkid is a function here)
+check "swap: partitions of another firmware on built-in disks are used, a USB disk is not" '[ "$(init "blkid() { [ \"\$*\" = \"-o device -t TYPE=swap\" ] && printf \"/dev/sda1\\n/dev/sdb1\\n/dev/sdc1\\n\"; }; swap_parts" | tr "\n" " ")" = "/dev/sda1 /dev/sdb1 " ]'
 check "search: disks that are there end the wait" 'SHAREOS_INIT_DISK_WAIT=3 init wait_disks'
 printf 'major minor  #blocks  name\n   31  0  64 mtdblock0\n' > "$R/proc/partitions"
 check "search: no disk is noticed" '! SHAREOS_INIT_DISK_WAIT=2 init wait_disks'

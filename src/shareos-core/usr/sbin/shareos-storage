@@ -32,7 +32,8 @@
 #   shareos-storage job                        state of the last setup job
 #
 # Disks are given as sda, sdb, ... (whole disks). Each disk gets an optional
-# swap partition (label shareos-swap, used with equal priority on all disks)
+# swap partition (label shareos-swap, used with equal priority on all disks;
+# swap partitions of another firmware on the built-in disks are used as well)
 # and a data partition. Volumes are mounted at /mnt/<name> and stored in
 # /etc/config/storage (UCI). ext4 has everything (owners, storage limit per
 # user); btrfs has owners but no storage limit; exfat and ntfs have neither
@@ -348,8 +349,17 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	DATA=$p
 }
 
+# swap partitions on the built-in disks: ShareOS' own (label shareos-swap) and
+# those another firmware left there (Alt-F, D-Link) – a drive that was taken
+# over has no other. Not on USB disks.
+swap_devs() {
+	local d
+	for d in $(find_dev TYPE=swap); do
+		case "$(readlink -f "/sys/class/block/${d##*/}")" in */usb*) ;; *) echo "$d" ;; esac
+	done
+}
 swap_on() {
-	for d in $(find_dev LABEL=shareos-swap); do
+	for d in $(swap_devs); do
 		grep -q "^$d " /proc/swaps || swapon -p 10 $d 2>/dev/null
 	done
 }
@@ -730,7 +740,7 @@ cmd_adopt() {   # name partition
 }
 
 cmd_shutdown() {
-	for sw in $(find_dev LABEL=shareos-swap); do swapoff $sw 2>/dev/null; done
+	for sw in $(swap_devs); do swapoff $sw 2>/dev/null; done
 	for n in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
 		umount_volume $n lazy
 	done

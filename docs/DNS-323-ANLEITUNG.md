@@ -85,6 +85,32 @@ falsch gehen; sie stellt sich gleich darauf über das Netz.
 
 ### Von Alt-F kommend
 
+Probiert auf einer rev B1 mit Alt-F 1.0 am 15.12.2026.
+
+1. Die `.sysupgrade.tar` wie oben auf den USB-Stick kopieren.
+2. In Alt-F den *Firmware Updater* öffnen und
+   `ShareOS-<Version>-DNS-323-Lite.bin` zusammen mit ihrer `.sha1`-Datei
+   hochladen.
+3. *FlashIt* ist grau, solange Alt-F aus dem Flash läuft: *SpecialReboot*
+   drücken, dann *Reboot*, den *Firmware Updater* erneut öffnen und beide
+   Dateien noch einmal hochladen.
+4. **Don't erase flashed settings** wählen – ShareOS benutzt diesen Teil des
+   Flash nicht – und *FlashIt* drücken. Warten, bis bei Kernel und rootfs
+   jeweils „Verifying... OK" steht.
+5. Stick einstecken und neu starten. Ab hier geht es wie oben ab Schritt 4
+   weiter.
+
+*TryIt* für ShareOS nicht benutzen; laut Alt-Fs eigenen Versionshinweisen
+funktioniert es auf dieser Box nicht.
+
+**Platten von Alt-F:** Ein Laufwerk mit ext4 wird ohne Löschen übernommen – in
+der Ersteinrichtung *Done & take over drives* wählen, dann unter *Storage* an
+der Platte *… take over* – und das System wird neben den Daten darauf
+installiert. Alt-Fs Swap-Bereiche werden so benutzt, wie sie sind. Laufwerke
+mit ext2 oder ext3 können nur Datenlaufwerke sein. Trotzdem vorher sichern.
+
+## Von Alt-F kommend
+
 **Noch nicht probiert** – so steht es im Code von Alt-Fs Updater, gelaufen ist
 es auf keiner Box.
 
@@ -224,9 +250,9 @@ Anmeldung geht ohne Reset-Taste.
 
 ## Zurück zu D-Links Firmware
 
-**In dieser Form auf keiner Box probiert.** Auf der Testbox wurde der Rückweg
-von Hand über SSH gemacht; die Schritte unten tun dasselbe aus der
-Weboberfläche.
+Probiert auf einer rev B1 am 15.12.2026 mit Alt-F 1.0 (das Schreiben dauerte
+etwa 5 Minuten); mit D-Links eigener `.bin` ist dieser Weg noch nicht
+probiert.
 
 1. *System → Firmware → INSTALL FIRMWARE FILE*: D-Links `.bin` für die DNS-323
    auswählen – oder `Alt-F-1.0-DNS-323-rev-AxBxCx.bin` für den Weg zu Alt-F –
