@@ -477,90 +477,10 @@ auf einem gewöhnlichen Laufwerk, im Ordner `<Laufwerk>/.shareos/lite`.
   ohne sie startet die Box wieder live – die Datenlaufwerke bleiben unberührt.
 - Nie `saveenv` in U-Boot: Die Box läuft mit der eingebauten Umgebung.
 
-### Installation auf einer DNS-323
-
-Einen USB-Stick (FAT, exFAT oder ext4) mit
-`ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` bereithalten – solange kein Release
-die Lite-Dateien enthält, kann die Box sie nicht von GitHub holen.
-
-1. **Zuerst die Daten auf den Platten sichern**, wenn die Platte ShareOS
-   aufnehmen soll: Das System braucht ein Laufwerk mit ext4, und das Einrichten
-   löscht die Platte. Platten aus D-Links Firmware sind ext2 oder ext3 – sie
-   lassen sich ohne Löschen als Datenlaufwerk übernehmen (*Storage → Take over
-   …*), das System kann aber nicht darauf liegen. Mit zwei Platten kann eine
-   für ShareOS eingerichtet und die andere mit ihren Daten übernommen werden.
-2. In D-Links Weboberfläche: *Tools → Firmware*,
-   `ShareOS-<ver>-DNS-323-Lite.bin` hochladen und abwarten.
-3. Den USB-Stick einstecken und die Box neu starten. Sie startet ShareOS aus
-   dem Arbeitsspeicher; die Adresse kommt vom DHCP-Server (ohne: 192.168.0.32).
-4. Die Weboberfläche öffnen. Auf jeder Seite steht **ShareOS is not installed
-   yet** – nichts bleibt erhalten, bis ein Laufwerk das System aufgenommen hat.
-   Die Ersteinrichtung durchgehen; ihr letzter Schritt sagt, ob die Platten
-   Daten enthalten, die übernommen werden können, oder eingerichtet werden
-   müssen.
-5. *Storage*: eine Platte mit ext4 einrichten (oder ein ext4-Laufwerk
-   übernehmen). System und bisherige Einstellungen werden darauf kopiert, ein
-   Dialog fragt nach dem Neustart: **Restart now**.
-6. Nach dem Neustart läuft die Box vom Laufwerk (*Overview: Booted from Disk*).
-   Der Stick wird nicht mehr gebraucht.
-
-Nach dem Umstieg von D-Links Firmware kann die Uhr beim ersten Start eine
-Stunde oder mehr falsch gehen (D-Link hält die Ortszeit im Uhrenchip); sie
-stellt sich kurz darauf über das Netz.
-
-### Das Laufwerk mit dem System
-
-- **Gezogen oder ausgefallen:** Die Box startet wieder aus dem Arbeitsspeicher
-  (USB-Stick oder GitHub; ohne beides wartet sie im Rettungsmodus).
-  Einstellungen, Benutzer und Apps liegen auf diesem Laufwerk – sie sind wieder
-  da, wenn es wieder steckt, und mit einem ausgefallenen Laufwerk verloren,
-  wenn es keine Einstellungssicherung (*System → General → BACK UP*) gibt. Andere
-  Laufwerke und ihre Daten bleiben unberührt.
-- **Austauschen:** eine Einstellungssicherung machen, die neue Platte wie oben
-  einrichten, die Sicherung zurückspielen.
-- **Sein Dateisystem ist beschädigt**, das System darauf ist es, oder es ist
-  voll: Die Box bleibt dort nicht stehen. Sie startet ebenfalls aus dem
-  Arbeitsspeicher, und die Weboberfläche nennt oben auf jeder Seite den Grund.
-- Es lässt sich unter *Storage* nicht löschen oder entfernen, solange das
-  System davon läuft.
-
-### Ein USB-Stick als Ausweg
-
-Einen USB-Stick (FAT, exFAT oder ext4) mit dem aktuellen
-`ShareOS-<Version>-DNS-323-Lite.sysupgrade.tar` bereithalten – nur diese eine
-Datei, kein älteres Paket daneben. Der Stick darf in der Box stecken bleiben:
-Er wird nur gelesen, wenn kein Laufwerk startet.
-
-- **Kein Laufwerk startet** (keines da, keines mit System, das Dateisystem des
-  Laufwerks mit dem System beschädigt): Die Box nimmt das Paket vom Stick und
-  läuft aus dem Arbeitsspeicher. An den Laufwerken wird dadurch nichts
-  geändert.
-- **Ein Laufwerk startet, aber das System darauf ist nicht zu gebrauchen**
-  (keine Weboberfläche, eine Einstellung, die aussperrt): die **Reset-Taste
-  beim Einschalten gedrückt halten**, bis beide Platten-LEDs dreimal kurz
-  blinken. Die Box startet dann vom Stick, obwohl ein Laufwerk ein System hat.
-  Ein Neustart ohne Taste läuft wieder vom Laufwerk.
-- Von dort unter *Storage*: das Laufwerk übernehmen (die Daten bleiben) oder
-  neu einrichten (löscht es). ShareOS wird wieder darauf installiert, der
-  Neustart-Dialog kommt, und die in dieser Sitzung gemachten Einstellungen
-  ersetzen die alten – danach eine Einstellungssicherung zurückspielen, wenn
-  es eine gibt.
-- Ein Paket, das **neuer** ist als die Box, erneuert auch Kernel und
-  Startsystem im Flash (die Box startet einmal von selbst neu). Ein **älteres**
-  Paket wird abgelehnt, damit ein vergessener Stick die Box nicht zurücksetzt.
-  Absichtlich zurück: eine leere Datei `allow-older` neben das Paket legen.
-
-**Was die beiden Platten-LEDs beim Start sagen** (die Power-LED wird dafür
-nicht benutzt):
-
-| Links | Rechts | Bedeutung |
-|---|---|---|
-| – | schnell | das System wird in den Arbeitsspeicher geholt (Stick oder Netz) |
-| schnell | schnell, gleichzeitig | Kernel und Startsystem werden in den Flash geschrieben – nicht ausschalten |
-| abwechselnd mit rechts | abwechselnd mit links | das Laufwerk mit dem System ist nicht benutzbar: Stick einstecken, der Start geht von selbst weiter |
-| – | langsam | Rettungsmodus: Die Box wartet auf einen Stick oder auf SSH (Reset-Taste) |
-| – | sehr schnell | Rettungsmodus, SSH ist offen |
-| dreimal kurz | dreimal kurz | die Reset-Taste wurde beim Start erkannt |
+**Für Besitzer:** Installation, Updates, der USB-Stick als Ausweg, die
+Zeichen der Platten-LEDs, der Rettungsmodus und was zu tun ist, wenn ein
+Laufwerk ausfällt, stehen in der Anleitung
+[ShareOS Lite auf der D-Link DNS-323](DNS-323-ANLEITUNG.md).
 
 **Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
 13.–15.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,

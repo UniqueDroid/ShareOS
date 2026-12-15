@@ -454,85 +454,9 @@ and lives on an ordinary volume, in the folder `<volume>/.shareos/lite`.
   without it the box starts live again – the data volumes are not touched.
 - Never `saveenv` in U-Boot: the box runs with the built-in environment.
 
-### Installing on a DNS-323
-
-Have a USB stick (FAT, exFAT or ext4) with
-`ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` ready – until a release carries the
-Lite files the box cannot fetch them from GitHub.
-
-1. **Back up the data on the disks first** if the disk is to take ShareOS: the
-   system needs a drive with ext4, and setting a disk up erases it. Disks of
-   D-Link's firmware are ext2 or ext3 – they can be taken over as data drives
-   without erasing (*Storage → Take over …*), but the system cannot live on
-   them. With two disks, one can be set up for ShareOS and the other one taken
-   over with its data.
-2. In D-Link's web interface: *Tools → Firmware*, upload
-   `ShareOS-<ver>-DNS-323-Lite.bin`, wait for it to finish.
-3. Plug the USB stick in and restart the box. It starts ShareOS from memory;
-   the address is the one from your DHCP server (without one: 192.168.0.32).
-4. Open the web interface. Every page says **ShareOS is not installed yet** –
-   nothing is kept until a drive has taken the system. Go through the
-   first-time setup; its last step says whether the disks hold data that can
-   be taken over or have to be set up.
-5. *Storage*: set up a disk with ext4 (or take over an ext4 drive). The system
-   and the settings made so far are copied to it, and a dialog asks for the
-   restart: **Restart now**.
-6. After the restart the box runs from the drive (*Overview: Booted from
-   Disk*). The stick is not needed any more.
-
-Coming from D-Link's firmware the clock can be an hour or more off at the
-first start (D-Link keeps local time in the clock chip); it sets itself over
-the network a moment later.
-
-### The drive with the system
-
-- **Pulled or failed:** the box starts from memory again (USB stick or GitHub;
-  without both it waits in rescue mode). Settings, users and apps are on that
-  drive – they are back when the drive is, and gone with a drive that failed
-  unless a settings backup (*System → General → BACK UP*) exists. Other drives and their
-  data are not touched.
-- **Its file system is damaged**, the system on it is, or it is full: the box
-  does not stop there. It starts from memory as well and the web interface
-  says why at the top of every page.
-- **Replacing it:** make a settings backup, set the new disk up as above,
-  restore the backup.
-- It cannot be erased or removed under *Storage* while the system runs from it.
-
-### A USB stick as the way out
-
-Keep a USB stick (FAT, exFAT or ext4) with the current
-`ShareOS-<version>-DNS-323-Lite.sysupgrade.tar` – only this one file, no older
-package beside it. The stick may stay in the box: it is only read when no
-drive starts.
-
-- **No drive starts** (none there, none with a system, the file system of the
-  drive with the system damaged): the box takes the package from the stick and
-  runs from memory. Nothing on the drives is changed by that.
-- **A drive starts, but the system on it is of no use** (no web interface, a
-  setting that locks you out): hold the **reset button while switching the
-  box on**, until both disk LEDs flash three times. The box then starts from
-  the stick although a drive holds a system. A restart without the button
-  runs from the drive again.
-- From there, under *Storage*: take over the drive (the data stays) or set it
-  up again (erases it). ShareOS is installed on it once more, the restart
-  dialog comes, and the settings made in this session replace the old ones –
-  restore a settings backup afterwards if there is one.
-- A package that is **newer** than the box also renews kernel and start system
-  in the flash (the box restarts once by itself). An **older** package is
-  refused, so that a forgotten stick cannot take the box back. Going back on
-  purpose: an empty file `allow-older` next to the package.
-
-**What the two disk LEDs say while the box starts** (the power LED is not used
-for it):
-
-| Left | Right | Meaning |
-|---|---|---|
-| – | fast | the system is fetched into memory (stick or network) |
-| fast | fast, together | kernel and start system are written to the flash – do not switch off |
-| in turn with right | in turn with left | the drive with the system cannot be used: put the stick in, the start goes on by itself |
-| – | slow | rescue mode: the box waits for a stick (plug it in) or for SSH (reset button) |
-| – | very fast | rescue mode, SSH is open |
-| three short flashes | three short flashes | the reset button was seen at the start |
+**For owners:** installing, updates, the USB stick as the way out, what the
+disk LEDs say, rescue mode and what to do when a drive fails are in the guide
+[ShareOS Lite on the D-Link DNS-323](DNS-323.md).
 
 **Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13–15 Dec 2026,
 serial console attached): kernel 6.18 from the flash, 1 Gbit/s Ethernet, SATA

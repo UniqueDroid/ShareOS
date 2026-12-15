@@ -23,6 +23,8 @@ Run on a rev B1 on 13/14 Dec 2026: start from the flash, the package from an
 exFAT USB stick, ShareOS from RAM, a volume on an SSD, start from the disk
 (slot a), an update into slot b that confirmed itself. What is and is not
 checked: [docs/DEVICES.md](../../../docs/DEVICES.md#shareos-lite-d-link-dns-323).
+The guide for owners (installing, USB stick, LEDs, rescue mode):
+[docs/DNS-323.md](../../../docs/DNS-323.md).
 The build needs root (the start system is repacked with its device nodes).
 
     board/dlink/dns323/build.sh <linux-source> ShareOS-<ver>-DNS-320L-rev-Ax.sysupgrade.tar [outdir]

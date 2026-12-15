@@ -13,6 +13,7 @@
     { key: 'SWITCHING', path: 'docs/SWITCHING.md', title: 'Install & switch back', group: 'Start', de: 'UMSTIEG' },
     { key: 'DEVICES', path: 'docs/DEVICES.md', title: 'Devices & testers', group: 'Start', de: 'GERAETE' },
     { key: 'TESTING', path: 'docs/TESTING.md', title: 'Testing guide', group: 'Start', de: 'TESTEN' },
+    { key: 'DNS-323', path: 'docs/DNS-323.md', title: 'DNS-323 (ShareOS Lite)', group: 'Start', de: 'DNS-323-ANLEITUNG' },
     { key: 'MONITORING', path: 'docs/MONITORING.md', title: 'Monitoring with Zabbix', group: 'Using ShareOS', de: 'UEBERWACHUNG' },
     { key: 'TRANSLATING', path: 'docs/TRANSLATING.md', title: 'Translating', group: 'Using ShareOS' },
     { key: 'DEVELOPMENT', path: 'docs/DEVELOPMENT.md', title: 'Development timeline', group: 'Development', de: 'ENTWICKLUNG' },
@@ -26,6 +27,7 @@
     { key: 'UMSTIEG', path: 'docs/UMSTIEG.md', title: 'Umstieg', en: 'SWITCHING', hidden: true },
     { key: 'GERAETE', path: 'docs/GERAETE.md', title: 'Geräte', en: 'DEVICES', hidden: true },
     { key: 'TESTEN', path: 'docs/TESTEN.md', title: 'Testen', en: 'TESTING', hidden: true },
+    { key: 'DNS-323-ANLEITUNG', path: 'docs/DNS-323-ANLEITUNG.md', title: 'DNS-323 (ShareOS Lite)', en: 'DNS-323', hidden: true },
     { key: 'UEBERWACHUNG', path: 'docs/UEBERWACHUNG.md', title: 'Überwachung', en: 'MONITORING', hidden: true },
     { key: 'ENTWICKLUNG', path: 'docs/ENTWICKLUNG.md', title: 'Entwicklung', en: 'DEVELOPMENT', hidden: true }
   ];
