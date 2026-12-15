@@ -36,6 +36,8 @@ X
 printf '#!/bin/sh\n[ "$1" = access ] && cat %s/access-$2 2>/dev/null\nexit 0\n' $T > $S/shareos-shares
 printf '#!/bin/sh\ncat %s/addrs 2>/dev/null\n' $T > $S/ip
 printf '#!/bin/sh\nexit 0\n' > $S/logger
+# the folders belong to root on the box; the test need not be root
+printf '#!/bin/sh\nexit 0\n' > $S/chown
 # tcpsvd: stays in the background, notes how it was called
 printf '#!/bin/sh\necho "tcpsvd $*" >> %s/calls\nsleep 300 & c=$!\ntrap "kill $c; exit 0" TERM\nwait\n' $T > $S/tcpsvd
 # start-stop-daemon -S -q -b -m -p <pid file> -x <program> -- <arguments>
