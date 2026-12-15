@@ -2048,6 +2048,35 @@
 		"the port with the gateway cannot be off": "a porta com o gateway não pode estar desligada",
 		"both ports have the same IP address": "ambas as portas têm o mesmo endereço IP",
 		"invalid MTU (576–9000)": "MTU inválida (576–9000)",
+		"System: erasing flash": "Sistema: a apagar a flash",
+		"Writing the system": "A escrever o sistema",
+		"Checking the system": "A verificar o sistema",
+		"Setting the start of the new system": "A definir o arranque do novo sistema",
+		"Loading FTP server …": "A carregar o servidor FTP …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "O servidor FTP é uma app de sistema: cada utilizador acede às partilhas e à pasta pessoal com um programa FTP, com o mesmo nome e a mesma palavra-passe que em todo o lado.",
+		"Install from the store (FTP server)": "Instalar da loja (servidor FTP)",
+		"FTP SERVER": "SERVIDOR FTP",
+		"only encrypted": "só cifrado",
+		"Address for FTP programs:": "Endereço para programas FTP:",
+		"CONNECTED": "LIGADOS",
+		"Nobody is connected.": "Ninguém está ligado.",
+		"The FTP server is switched off.": "O servidor FTP está desligado.",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "Cada utilizador inicia sessão com o nome e a palavra-passe da conta e vê as partilhas como por SMB, com os mesmos direitos, e a pasta pessoal como «home». root não pode iniciar sessão por FTP.",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "Só são aceites ligações da rede local e de VPN (WireGuard, OpenVPN, Tailscale), não da internet.",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "Sem cifra, o FTP envia a palavra-passe e os ficheiros legíveis para todos na rede: escolha «FTP sobre TLS (explícito)» no programa FTP, ou não permita mais nada aqui.",
+		"FTP server switched on (also starts after a restart)": "Servidor FTP ligado (também arranca após um reinício)",
+		"Only encrypted connections (FTP over TLS)": "Só ligações cifradas (FTP sobre TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "A interface web ainda não tem certificado, por isso o FTP não pode ser cifrado.",
+		"Passive mode uses the ports": "O modo passivo usa as portas",
+		"FTP server saved.": "Servidor FTP guardado.",
+		"Enter a port between 1 and 65535.": "Introduza uma porta entre 1 e 65535.",
+		"this port cannot be used": "esta porta não pode ser usada",
+		"FTP server": "Servidor FTP",
+		"vsftpd, shares and personal folders": "vsftpd, partilhas e pastas pessoais",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "o servidor FTP não está instalado (app de sistema «ftp» na loja)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "este firmware ainda não consegue executar o servidor FTP (falta o tcpsvd) – atualize o ShareOS",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "«só cifrado» precisa do certificado da interface web, e não existe nenhum",
+		"PORT": "PORTA",
 		"ShareOS is installed on the drive.": "O ShareOS está instalado na unidade.",
 		"Restart the box now: after that it runs from the drive and settings are kept.": "Reinicie o equipamento agora: depois disso ele funciona a partir da unidade e as configurações são mantidas.",
 		"Restart now": "Reiniciar agora",
@@ -2299,6 +2328,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 será apagado por completo e configurado como unidade \"$2\"."
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"o servidor FTP não arrancou (a porta $1 está em uso?)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3055,6 +3088,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"Filtro DNS: $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"Servidor FTP: $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

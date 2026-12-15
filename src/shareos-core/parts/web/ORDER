@@ -12,6 +12,7 @@ dnsfilter.js
 paperless.js
 cloud.js
 media.js
+ftp.js
 snapshots.js
 devices.js
 me.js

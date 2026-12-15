@@ -2048,6 +2048,35 @@
 		"the port with the gateway cannot be off": "গেটওয়েযুক্ত পোর্টটি বন্ধ রাখা যায় না",
 		"both ports have the same IP address": "দুটি পোর্টের IP ঠিকানা একই",
 		"invalid MTU (576–9000)": "অবৈধ MTU (৫৭৬–৯০০০)",
+		"System: erasing flash": "সিস্টেম: ফ্ল্যাশ মোছা হচ্ছে",
+		"Writing the system": "সিস্টেম লেখা হচ্ছে",
+		"Checking the system": "সিস্টেম পরীক্ষা করা হচ্ছে",
+		"Setting the start of the new system": "নতুন সিস্টেমের স্টার্ট সেট করা হচ্ছে",
+		"Loading FTP server …": "FTP সার্ভার লোড হচ্ছে …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "FTP সার্ভার একটি সিস্টেম অ্যাপ: প্রত্যেক ব্যবহারকারী FTP প্রোগ্রাম দিয়ে শেয়ার ও ব্যক্তিগত ফোল্ডারে পৌঁছায়, অন্য সব জায়গার মতো একই নাম ও পাসওয়ার্ডে।",
+		"Install from the store (FTP server)": "স্টোর থেকে ইনস্টল করুন (FTP সার্ভার)",
+		"FTP SERVER": "FTP সার্ভার",
+		"only encrypted": "শুধু এনক্রিপ্টেড",
+		"Address for FTP programs:": "FTP প্রোগ্রামের জন্য ঠিকানা:",
+		"CONNECTED": "সংযুক্ত",
+		"Nobody is connected.": "কেউ সংযুক্ত নেই।",
+		"The FTP server is switched off.": "FTP সার্ভার বন্ধ আছে।",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "প্রত্যেক ব্যবহারকারী অ্যাকাউন্টের নাম ও পাসওয়ার্ড দিয়ে সাইন ইন করে এবং SMB-এর মতোই শেয়ারগুলো দেখে, একই অধিকারে, আর ব্যক্তিগত ফোল্ডার দেখে “home” নামে। root FTP দিয়ে সাইন ইন করতে পারে না।",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "সংযোগ শুধু স্থানীয় নেটওয়ার্ক ও VPN (WireGuard, OpenVPN, Tailscale) থেকে গ্রহণ করা হয়, ইন্টারনেট থেকে নয়।",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "এনক্রিপশন ছাড়া FTP পাসওয়ার্ড ও ফাইল এমনভাবে পাঠায় যে নেটওয়ার্কের যে কেউ পড়তে পারে: FTP প্রোগ্রামে “FTP over TLS (explicit)” বেছে নিন, অথবা এখানে অন্য কিছু অনুমতি দেবেন না।",
+		"FTP server switched on (also starts after a restart)": "FTP সার্ভার চালু (রিস্টার্টের পরেও শুরু হয়)",
+		"Only encrypted connections (FTP over TLS)": "শুধু এনক্রিপ্টেড সংযোগ (FTP over TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "ওয়েব ইন্টারফেসের এখনও সার্টিফিকেট নেই, তাই FTP এনক্রিপ্ট করা যায় না।",
+		"Passive mode uses the ports": "প্যাসিভ মোড এই পোর্টগুলো ব্যবহার করে",
+		"FTP server saved.": "FTP সার্ভার সংরক্ষিত হয়েছে।",
+		"Enter a port between 1 and 65535.": "১ থেকে ৬৫৫৩৫-এর মধ্যে একটি পোর্ট লিখুন।",
+		"this port cannot be used": "এই পোর্ট ব্যবহার করা যাবে না",
+		"FTP server": "FTP সার্ভার",
+		"vsftpd, shares and personal folders": "vsftpd, শেয়ার ও ব্যক্তিগত ফোল্ডার",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP সার্ভার ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ “ftp”)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "এই ফার্মওয়্যার এখনও FTP সার্ভার চালাতে পারে না (tcpsvd নেই) – ShareOS আপডেট করুন",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "“শুধু এনক্রিপ্টেড”-এর জন্য ওয়েব ইন্টারফেসের সার্টিফিকেট দরকার, আর সেটি নেই",
+		"PORT": "পোর্ট",
 		"ShareOS is installed on the drive.": "ShareOS ড্রাইভে ইনস্টল হয়েছে।",
 		"Restart the box now: after that it runs from the drive and settings are kept.": "এখনই বক্সটি রিস্টার্ট করুন: এরপর এটি ড্রাইভ থেকে চলে এবং সেটিংস সংরক্ষিত থাকে।",
 		"Restart now": "এখনই রিস্টার্ট করুন",
@@ -2299,6 +2328,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 পুরোপুরি মুছে ড্রাইভ \"$2\" হিসেবে সেট আপ হবে।"
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"FTP সার্ভার শুরু হয়নি (পোর্ট $1 কি ব্যবহৃত হচ্ছে?)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3055,6 +3088,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"DNS ফিল্টার: $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"FTP সার্ভার: $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

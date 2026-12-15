@@ -2526,49 +2526,80 @@ E2061	le premier port ne peut pas être désactivé
 E2062	le port avec la passerelle ne peut pas être désactivé
 E2063	les deux ports ont la même adresse IP
 E2064	MTU invalide (576–9000)
-E2065	ShareOS est installé sur le lecteur.
-E2066	Redémarrez le boîtier maintenant : il fonctionnera ensuite depuis le lecteur et les réglages seront conservés.
-E2067	Redémarrer maintenant
-E2068	ShareOS n’est pas encore installé.
-E2069	Le boîtier fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez un lecteur – le système y sera installé.
-E2070	L’installation a échoué :
-E2071	ShareOS est installé
-E2072	Le système et les réglages sont maintenant sur le lecteur. Redémarrez le boîtier pour qu’il fonctionne depuis le lecteur – d’ici là, rien d’autre n’est conservé.
-E2073	ShareOS démarre depuis le lecteur
-E2074	ShareOS n’a pas pu être installé
-E2075	ShareOS est installé sur le lecteur configuré ici. Il lui faut le système de fichiers ext4.
-E2076	ShareOS est installé sur le lecteur : d’ici là, rien n’est conservé.
-E2077	Aucun disque dur trouvé.
-E2078	Insérez un disque, puis configurez-le dans Stockage.
-E2079	Aucun système de fichiers trouvé sur les disques.
-E2080	Choisissez « Terminé et configurer le stockage » – sans lecteur, il n’y a pas de partages.
-E2081	Des données ont été trouvées sur les disques.
-E2082	Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.
-E2083	Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.
-E2084	Terminé et reprendre les lecteurs
-E2085	ShareOS a été démarré depuis la mémoire avec le bouton de réinitialisation.
-E2086	Le système sur le disque n’a pas été démarré et reste inchangé. Redémarrez la box pour fonctionner à nouveau depuis le disque. Pour réinstaller ShareOS, reprenez ou configurez un disque sous Stockage – les réglages faits ici remplacent alors les anciens.
-E2087	Le disque contenant ShareOS est illisible.
-E2088	Son système de fichiers est endommagé, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez à nouveau le disque sous Stockage (il sera effacé) – ShareOS y est installé.
-E2089	Le système sur le disque est endommagé.
-E2090	La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.
-E2091	Le disque contenant ShareOS est plein.
-E2092	Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.
-E2093	, cela prend jusqu’à 10 minutes sur cette box.
-E2094	Un firmware au format D-Link : le firmware de D-Link ou Alt-F. Le noyau et le système de démarrage en flash sont remplacés ; ShareOS et ses réglages restent sur le disque, mais le boîtier ne les démarre plus.
-E2095	aucune écriture de firmware n'a été lancée
-E2096	l'écriture du firmware a échoué
-E2097	Cette mise à jour renouvelle aussi le noyau et le système de démarrage en flash : elle dure environ 10 minutes, et le boîtier ne doit pas perdre le courant pendant ce temps.
-E2098	Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite.
-E2099	Seulement si la version apporte un nouveau noyau ou un nouveau système de démarrage : les écrire dans la flash et les relire
-E2100	Préparer le nouveau système sur le disque
-E2101	Redémarrage : le système de démarrage lance le nouveau système à côté du précédent
-E2102	Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent.
+E2065	Système : effacement de la flash
+E2066	Écriture du système
+E2067	Vérification du système
+E2068	Réglage du démarrage du nouveau système
+E2069	Chargement du serveur FTP …
+E2070	Le serveur FTP est une application système : chaque utilisateur accède aux partages et à son dossier personnel avec un logiciel FTP, avec le même nom et le même mot de passe que partout ailleurs.
+E2071	Installer depuis le store (serveur FTP)
+E2072	SERVEUR FTP
+E2073	chiffré uniquement
+E2074	Adresse pour les logiciels FTP :
+E2075	CONNECTÉS
+E2076	Personne n'est connecté.
+E2077	Le serveur FTP est éteint.
+E2078	Chaque utilisateur se connecte avec le nom et le mot de passe du compte et voit les partages comme en SMB, avec les mêmes droits, et le dossier personnel sous « home ». root ne peut pas se connecter en FTP.
+E2079	Les connexions ne sont acceptées que depuis le réseau local et les VPN (WireGuard, OpenVPN, Tailscale), pas depuis Internet.
+E2080	Sans chiffrement, FTP envoie le mot de passe et les fichiers lisibles par tous sur le réseau : choisissez « FTP sur TLS (explicite) » dans le logiciel FTP, ou n'autorisez rien d'autre ici.
+E2081	Serveur FTP activé (démarre aussi après un redémarrage)
+E2082	Connexions chiffrées uniquement (FTP sur TLS)
+E2083	L'interface web n'a pas encore de certificat, FTP ne peut donc pas être chiffré.
+E2084	Le mode passif utilise les ports
+E2085	Serveur FTP enregistré.
+E2086	Saisissez un port entre 1 et 65535.
+E2087	ce port ne peut pas être utilisé
+E2088	Serveur FTP
+E2089	vsftpd, partages et dossiers personnels
+E2090	le serveur FTP n'est pas installé (application système « ftp » dans le store)
+E2091	ce firmware ne peut pas encore exécuter le serveur FTP (tcpsvd manque) – mettez ShareOS à jour
+E2092	« chiffré uniquement » nécessite le certificat de l'interface web, et il n'y en a pas
+E2093	PORT
+E2094	ShareOS est installé sur le lecteur.
+E2095	Redémarrez le boîtier maintenant : il fonctionnera ensuite depuis le lecteur et les réglages seront conservés.
+E2096	Redémarrer maintenant
+E2097	ShareOS n’est pas encore installé.
+E2098	Le boîtier fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez un lecteur – le système y sera installé.
+E2099	L’installation a échoué :
+E2100	ShareOS est installé
+E2101	Le système et les réglages sont maintenant sur le lecteur. Redémarrez le boîtier pour qu’il fonctionne depuis le lecteur – d’ici là, rien d’autre n’est conservé.
+E2102	ShareOS démarre depuis le lecteur
+E2103	ShareOS n’a pas pu être installé
+E2104	ShareOS est installé sur le lecteur configuré ici. Il lui faut le système de fichiers ext4.
+E2105	ShareOS est installé sur le lecteur : d’ici là, rien n’est conservé.
+E2106	Aucun disque dur trouvé.
+E2107	Insérez un disque, puis configurez-le dans Stockage.
+E2108	Aucun système de fichiers trouvé sur les disques.
+E2109	Choisissez « Terminé et configurer le stockage » – sans lecteur, il n’y a pas de partages.
+E2110	Des données ont été trouvées sur les disques.
+E2111	Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.
+E2112	Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.
+E2113	Terminé et reprendre les lecteurs
+E2114	ShareOS a été démarré depuis la mémoire avec le bouton de réinitialisation.
+E2115	Le système sur le disque n’a pas été démarré et reste inchangé. Redémarrez la box pour fonctionner à nouveau depuis le disque. Pour réinstaller ShareOS, reprenez ou configurez un disque sous Stockage – les réglages faits ici remplacent alors les anciens.
+E2116	Le disque contenant ShareOS est illisible.
+E2117	Son système de fichiers est endommagé, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez à nouveau le disque sous Stockage (il sera effacé) – ShareOS y est installé.
+E2118	Le système sur le disque est endommagé.
+E2119	La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.
+E2120	Le disque contenant ShareOS est plein.
+E2121	Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.
+E2122	, cela prend jusqu’à 10 minutes sur cette box.
+E2123	Un firmware au format D-Link : le firmware de D-Link ou Alt-F. Le noyau et le système de démarrage en flash sont remplacés ; ShareOS et ses réglages restent sur le disque, mais le boîtier ne les démarre plus.
+E2124	aucune écriture de firmware n'a été lancée
+E2125	l'écriture du firmware a échoué
+E2126	Cette mise à jour renouvelle aussi le noyau et le système de démarrage en flash : elle dure environ 10 minutes, et le boîtier ne doit pas perdre le courant pendant ce temps.
+E2127	Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite.
+E2128	Seulement si la version apporte un nouveau noyau ou un nouveau système de démarrage : les écrire dans la flash et les relire
+E2129	Préparer le nouveau système sur le disque
+E2130	Redémarrage : le système de démarrage lance le nouveau système à côté du précédent
+E2131	Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent.
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
 P422	LAN 2 : $1
 P423	Cette page atteint la box par le port que vous désactivez – elle ne répondra plus ici, et sans confirmation depuis une autre adresse, les réglages précédents reviennent après $1 secondes.
 P424	$1 ($2 · $3) faisait déjà partie de ce miroir et est repris tel quel : seul ce qui a changé entre-temps est copié, rien n’y est effacé. Si ce n’est pas possible, le disque est effacé et configuré à nouveau pour le miroir.
-P425	Ensuite, $1 démarre. ShareOS reste sur le disque et n'est plus démarré. Retour à ShareOS : y installer le .bin de ShareOS.
-P426	échec ($1) : le nouveau système n'a pas démarré, le précédent fonctionne
+P425	Serveur FTP : $1
+P426	le serveur FTP n'a pas démarré (le port $1 est-il utilisé ?)
+P427	Ensuite, $1 démarre. ShareOS reste sur le disque et n'est plus démarré. Retour à ShareOS : y installer le .bin de ShareOS.
+P428	échec ($1) : le nouveau système n'a pas démarré, le précédent fonctionne

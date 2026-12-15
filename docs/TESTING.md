@@ -526,7 +526,39 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
-## 14zz9. Two network ports (DNS-1200-05)
+## 14zzb. FTP server (0.4.0-beta.1, discussion #88)
+
+Needs the system app *FTP server* from the store, an account with a password (not root), a share it may write to, one it may only read, and an FTP program (FileZilla, WinSCP, `curl`). The box is `<box>` below.
+
+1. *Services → FTP server*: without the app the page leads to the store. Install *FTP server*, open the page again, tick *FTP server switched on*, *Save*: the panel says *running* and shows `ftp://<box>/`.
+2. Sign in with the account's name and password. The top folder shows one folder per share the account reaches over SMB and `home` – nothing else, and there is no way up from it.
+3. Upload a file into the share with write rights and into `home`: both work; the files belong to the account (*Shares → Files*).
+4. Upload into the share that is read-only for the account, and into the top folder: both are refused. Downloading from the read-only share works.
+5. Sign in as `root`, with a wrong password and without a name (anonymous): all three are refused.
+6. In the FTP program choose "FTP over TLS (explicit)": the certificate of the web interface is shown, sign-in and transfers work.
+7. Tick *Only encrypted connections*, *Save*: a plain FTP sign-in is refused now, FTP over TLS still works. The panel shows *only encrypted*.
+8. While a program is connected, the page lists the account and its address under *CONNECTED*.
+9. *Shares*: take the write right of the account away from the share (read only), *Save*. After a new listing in the FTP program an upload into it is refused. Remove the account from the share: its folder is gone.
+10. A vault: it is missing from the top folder while it is locked, there after unlocking it (*My ShareOS*), gone again after locking.
+11. Restart the box: the FTP server runs again. Untick *FTP server switched on*: the port is closed.
+12. From outside (only if the box can be reached from the internet at all, e.g. a port forwarding on the router for the test): the connection gets "421 Only from the local network or a VPN." and no question for a password. Over WireGuard, OpenVPN or Tailscale the sign-in works.
+13. *Storage*: unmount or eject a drive whose shares were shown over FTP – it goes without "still in use".
+
+## 14zza. A volume on a USB disk (0.3.0-beta.24, #260)
+
+A USB stick or disk with ext4 that may be used for the test.
+
+1. Take it over as a volume. *Storage* shows USB disks as USB drives only, so over SSH (the partition is e.g. `sdc1`, mounted at `/mnt/usb-<name>`):
+   `umount /mnt/usb-<name>`
+   `shareos-storage adopt usbtest sdc1`
+2. Restart the box. Then
+   `grep sdc1 /proc/mounts`
+   has one line, `/mnt/usbtest` – none with `/mnt/usb-`.
+3. *Storage* shows the volume `usbtest` with used and total space (not "– free of –"), and *Messages* has no new "file system errors" for it.
+4. Pull the stick: `grep usbtest /proc/mounts` prints nothing (no line with `shutdown`). Plug it in again: after a few seconds the line with `/mnt/usbtest` is back.
+5. `shareos-storage forget usbtest`, then pull and plug in: it is a USB drive at `/mnt/usb-<name>` again.
+
+## 14zz9. Two network ports (DNS-1200-05, 0.3.0-beta.24)
 
 Cable in LAN 1 (as now). Optionally a second cable from LAN 2 to the same or another switch.
 

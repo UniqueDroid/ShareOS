@@ -77,6 +77,9 @@
 				"shareos.dlna": [
 					"status"
 				],
+				"shareos.ftp": [
+					"status"
+				],
 				"shareos.snapshots": [
 					"status",
 					"log"
@@ -267,6 +270,9 @@
 				"shareos.dlna": [
 					"set",
 					"rescan"
+				],
+				"shareos.ftp": [
+					"set"
 				],
 				"shareos.snapshots": [
 					"job_set",

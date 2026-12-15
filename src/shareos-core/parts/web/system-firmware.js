@@ -4,23 +4,43 @@ const STEP_NAMES = ['Download', 'Verify', 'Ready', 'Write', 'Restart'];
 // flashing sub-steps reported by shareos-update -> [place of the bar, label].
 // The updater reports the step it is in, not a measured share: the page says
 // "step 3 of 8" and the bar only shows how far down the list that is.
-const FLASH_STEPS = {
-	'check bundle': [5, 'Checking the package again'],
-	'stage rootfs': [20, 'Preparing the system for the restart'],
-	'erase ramdisk': [45, 'Boot system: erasing flash'],
-	'write ramdisk': [50, 'Writing the boot system'],
-	'verify ramdisk': [58, 'Checking the boot system'],
-	'erase uImage': [64, 'Kernel: erasing flash'],
-	'write uImage': [72, 'Writing the kernel'],
-	'verify uImage': [88, 'Checking the kernel']
+// The steps carry the names of the box's flash partitions, which differ per
+// model: ramdisk and uImage (DNS-320L), the file system and the Linux kernel
+// partition of the NOR flash (ShareOS Lite), kernel1-initrd1 and app1 plus a
+// last step that sets the start of the new bank (DNS-1200-05). flashKind()
+// gives them one name each.
+const FLASH_TEXT = {
+	check: 'Checking the package again',
+	stage: 'Preparing the system for the restart',
+	'erase_boot': 'Boot system: erasing flash',
+	'write_boot': 'Writing the boot system',
+	'verify_boot': 'Checking the boot system',
+	'erase_kernel': 'Kernel: erasing flash',
+	'write_kernel': 'Writing the kernel',
+	'verify_kernel': 'Checking the kernel',
+	'erase_system': 'System: erasing flash',
+	'write_system': 'Writing the system',
+	'verify_system': 'Checking the system',
+	bank: 'Setting the start of the new system'
 };
-// ShareOS Lite names the steps after its two flash partitions (the start
-// system first, then the kernel): the same six steps under other names
-function flashStep(step) {
+const FLASH_ORDER = {
+	flash: ['check', 'stage', 'erase_boot', 'write_boot', 'verify_boot', 'erase_kernel', 'write_kernel', 'verify_kernel'],
+	bank: ['check', 'erase_kernel', 'write_kernel', 'verify_kernel', 'erase_system', 'write_system', 'verify_system', 'bank']
+};
+const FLASH_PCT = [5, 20, 45, 50, 58, 64, 72, 88];
+function flashKind(step) {
+	if (step === 'check bundle') return 'check';
+	if (step === 'stage rootfs') return 'stage';
+	if (/^start bank /.test(step || '')) return 'bank';
 	const m = /^(erase|write|verify) (.+)$/.exec(step || '');
-	if (!m || FLASH_STEPS[step]) return step;
-	const keys = Object.keys(FLASH_STEPS), verb = ['erase', 'write', 'verify'].indexOf(m[1]);
-	return keys[2 + verb + (/kernel/i.test(m[2]) ? 3 : 0)];
+	if (!m) return '';
+	return m[1] + '_' + (/^app\d/.test(m[2]) ? 'system' : /kernel|uimage/i.test(m[2]) ? 'kernel' : 'boot');
+}
+// -> { pct, text, n, of }; an unknown step stays at the beginning
+function flashProgress(step) {
+	const k = flashKind(step), bank = /^(erase|write|verify) (app\d|kernel\d+-initrd)|^start bank /.test(step || '');
+	const order = FLASH_ORDER[bank ? 'bank' : 'flash'], n = order.indexOf(k);
+	return n < 0 ? { pct: 2, text: 'Starting', n: 1, of: order.length } : { pct: FLASH_PCT[n], text: FLASH_TEXT[k], n: n + 1, of: order.length };
 }
 function stepIndex(state) {
 	return { downloading: 0, verifying: 1, ready: 2, flashing: 3, flashed: 4 }[state] ?? -1;
@@ -115,7 +135,7 @@ Object.assign(SYS, {
 						<div class="steps">${STEP_NAMES.map((n, k) => html`<div class="step ${k < si || u.state === 'flashed' ? 'done' : k === si ? 'act' : ''}"><div class="n">${k + 1}${k < si || (u.state === 'flashed' && k <= si) ? ' ✓' : k === si ? ' · RUNNING' : ''}</div>${n}</div>`)}</div>
 						${prog != null ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:${prog.toFixed(0)}%"></i></div><p class="note">${fmtBytes(u.progress.bytes)} of ${fmtBytes(u.progress.total)}</p>` : ''}
 						${u.state === 'verifying' ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Checking the bundle …</b> SHA-256 and contents, takes about half a minute.</p>` : ''}
-						${u.state === 'flashing' ? (() => { const fs = flashStep(u.step), [fp, fl] = FLASH_STEPS[fs] || [2, 'Starting'], fn = Object.keys(FLASH_STEPS).indexOf(fs) + 1; return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp}%"></i></div><p class="note"><b><span>${fl}</span> …</b> (step ${fn || 1} of ${Object.keys(FLASH_STEPS).length}) – <b>do not switch off</b>${i.boot === 'disk' && u.bundle?.flash !== false ? ', this takes up to 10 minutes on this box.' : ', this takes about 1–2 minutes.'}</p>`; })() : ''}
+						${u.state === 'flashing' ? (() => { const fp = flashProgress(u.step); return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp.pct}%"></i></div><p class="note"><b><span>${fp.text}</span> …</b> (step ${fp.n} of ${fp.of}) – <b>do not switch off</b>${i.boot === 'disk' && u.bundle?.flash !== false ? ', this takes up to 10 minutes on this box.' : ', this takes about 1–2 minutes.'}</p>`; })() : ''}
 						${u.state === 'flashed' ? html`<div class="bar big" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Installation finished</b> (100 %) – restart now.</p>` : ''}
 						${u.state === 'ready' && i.boot === 'disk' && u.bundle?.flash === true ? html`<p class="note" style="color:var(--amber)">This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.</p>` : ''}
 						${u.state === 'ready' && i.boot === 'disk' && u.bundle?.flash === false ? html`<p class="note">This update only replaces the system on the drive; the flash is not written.</p>` : ''}

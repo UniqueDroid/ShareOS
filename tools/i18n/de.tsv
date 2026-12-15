@@ -2510,49 +2510,80 @@ E2061	der erste Anschluss lässt sich nicht ausschalten
 E2062	der Anschluss mit dem Gateway kann nicht aus sein
 E2063	beide Anschlüsse haben dieselbe IP-Adresse
 E2064	ungültige MTU (576–9000)
-E2065	ShareOS ist auf dem Laufwerk installiert.
-E2066	Die Box jetzt neu starten: Danach läuft sie vom Laufwerk und Einstellungen bleiben erhalten.
-E2067	Jetzt neu starten
-E2068	ShareOS ist noch nicht installiert.
-E2069	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Ein Laufwerk einrichten – das System wird darauf installiert.
-E2070	Installation fehlgeschlagen:
-E2071	ShareOS ist installiert
-E2072	System und Einstellungen liegen jetzt auf dem Laufwerk. Die Box neu starten, damit sie vom Laufwerk läuft – bis dahin bleibt nichts Weiteres erhalten.
-E2073	ShareOS startet vom Laufwerk
-E2074	ShareOS konnte nicht installiert werden
-E2075	ShareOS wird auf dem Laufwerk installiert, das hier eingerichtet wird. Es braucht das Dateisystem ext4.
-E2076	ShareOS wird auf dem Laufwerk installiert: Bis dahin bleibt nichts erhalten.
-E2077	Keine Festplatte gefunden.
-E2078	Eine Platte einsetzen und dann unter Speicher einrichten.
-E2079	Kein Dateisystem auf den Platten gefunden.
-E2080	„Fertig & Speicher einrichten“ wählen – ohne Laufwerk gibt es keine Freigaben.
-E2081	Daten auf den Platten gefunden.
-E2082	Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.
-E2083	Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.
-E2084	Fertig & Laufwerke übernehmen
-E2085	ShareOS wurde mit der Reset-Taste aus dem Arbeitsspeicher gestartet.
-E2086	Das System auf dem Laufwerk wurde nicht gestartet und ist unverändert. Die Box neu starten, um wieder vom Laufwerk zu laufen. Um ShareOS neu zu installieren, unter Speicher ein Laufwerk übernehmen oder einrichten – die hier gemachten Einstellungen ersetzen dann die alten.
-E2087	Das Laufwerk mit ShareOS lässt sich nicht lesen.
-E2088	Sein Dateisystem ist beschädigt, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher neu einrichten (dabei wird es gelöscht) – ShareOS wird darauf installiert.
-E2089	Das System auf dem Laufwerk ist beschädigt.
-E2090	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen – ShareOS wird wieder darauf installiert, die Daten darauf bleiben.
-E2091	Das Laufwerk mit ShareOS ist voll.
-E2092	Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen.
-E2093	, das dauert auf dieser Box bis zu 10 Minuten.
-E2094	Eine Firmware im D-Link-Format: D-Links eigene Firmware oder Alt-F. Kernel und Startsystem im Flash werden ersetzt; ShareOS und seine Einstellungen bleiben auf dem Laufwerk, die Box startet sie aber nicht mehr.
-E2095	es wurde kein Schreiben einer Firmware gestartet
-E2096	das Schreiben der Firmware ist fehlgeschlagen
-E2097	Dieses Update erneuert auch Kernel und Startsystem im Flash: Das dauert etwa 10 Minuten, und die Box darf dabei nicht den Strom verlieren.
-E2098	Dieses Update ersetzt nur das System auf dem Laufwerk; der Flash wird nicht geschrieben.
-E2099	Nur wenn das Release einen neuen Kernel oder ein neues Startsystem mitbringt: in den Flash schreiben und zurücklesen
-E2100	Neues System auf dem Laufwerk bereitlegen
-E2101	Neustart: Das Startsystem startet das neue System neben dem bisherigen
-E2102	Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen.
+E2065	System: Flash wird gelöscht
+E2066	System wird geschrieben
+E2067	System wird geprüft
+E2068	Start des neuen Systems wird gesetzt
+E2069	FTP-Server wird geladen …
+E2070	Der FTP-Server ist eine System-App: Jeder Benutzer erreicht die Freigaben und den persönlichen Ordner mit einem FTP-Programm, mit demselben Namen und Passwort wie überall sonst.
+E2071	Im Store installieren (FTP-Server)
+E2072	FTP-SERVER
+E2073	nur verschlüsselt
+E2074	Adresse für FTP-Programme:
+E2075	VERBUNDEN
+E2076	Niemand ist verbunden.
+E2077	Der FTP-Server ist ausgeschaltet.
+E2078	Jeder Benutzer meldet sich mit Namen und Passwort des Kontos an und sieht die Freigaben wie über SMB, mit denselben Rechten, und den persönlichen Ordner als „home“. root kann sich über FTP nicht anmelden.
+E2079	Verbindungen werden nur aus dem lokalen Netzwerk und aus VPNs (WireGuard, OpenVPN, Tailscale) angenommen, nicht aus dem Internet.
+E2080	Ohne Verschlüsselung überträgt FTP das Passwort und die Dateien für jeden im Netzwerk lesbar: im FTP-Programm „FTP über TLS (explizit)“ wählen oder hier nichts anderes zulassen.
+E2081	FTP-Server eingeschaltet (startet auch nach einem Neustart)
+E2082	Nur verschlüsselte Verbindungen (FTP über TLS)
+E2083	Die Weboberfläche hat noch kein Zertifikat, FTP kann deshalb nicht verschlüsselt werden.
+E2084	Der passive Modus benutzt die Ports
+E2085	FTP-Server gespeichert.
+E2086	Einen Port zwischen 1 und 65535 eingeben.
+E2087	dieser Port kann nicht benutzt werden
+E2088	FTP-Server
+E2089	vsftpd, Freigaben und persönliche Ordner
+E2090	der FTP-Server ist nicht installiert (System-App „ftp“ im Store)
+E2091	diese Firmware kann den FTP-Server noch nicht ausführen (tcpsvd fehlt) – ShareOS aktualisieren
+E2092	„nur verschlüsselt“ braucht das Zertifikat der Weboberfläche, und es gibt keines
+E2093	PORT
+E2094	ShareOS ist auf dem Laufwerk installiert.
+E2095	Die Box jetzt neu starten: Danach läuft sie vom Laufwerk und Einstellungen bleiben erhalten.
+E2096	Jetzt neu starten
+E2097	ShareOS ist noch nicht installiert.
+E2098	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Ein Laufwerk einrichten – das System wird darauf installiert.
+E2099	Installation fehlgeschlagen:
+E2100	ShareOS ist installiert
+E2101	System und Einstellungen liegen jetzt auf dem Laufwerk. Die Box neu starten, damit sie vom Laufwerk läuft – bis dahin bleibt nichts Weiteres erhalten.
+E2102	ShareOS startet vom Laufwerk
+E2103	ShareOS konnte nicht installiert werden
+E2104	ShareOS wird auf dem Laufwerk installiert, das hier eingerichtet wird. Es braucht das Dateisystem ext4.
+E2105	ShareOS wird auf dem Laufwerk installiert: Bis dahin bleibt nichts erhalten.
+E2106	Keine Festplatte gefunden.
+E2107	Eine Platte einsetzen und dann unter Speicher einrichten.
+E2108	Kein Dateisystem auf den Platten gefunden.
+E2109	„Fertig & Speicher einrichten“ wählen – ohne Laufwerk gibt es keine Freigaben.
+E2110	Daten auf den Platten gefunden.
+E2111	Ein Dateisystem oder RAID wurde erkannt. Es lässt sich ohne Löschen übernehmen – „Fertig & Laufwerke übernehmen“ wählen. Der Speicher-Assistent würde die Platten löschen.
+E2112	Keines davon hat ext4, das ShareOS für sich selbst braucht: eine weitere Platte für das System einrichten, oder die Daten sichern und diese Platte neu einrichten.
+E2113	Fertig & Laufwerke übernehmen
+E2114	ShareOS wurde mit der Reset-Taste aus dem Arbeitsspeicher gestartet.
+E2115	Das System auf dem Laufwerk wurde nicht gestartet und ist unverändert. Die Box neu starten, um wieder vom Laufwerk zu laufen. Um ShareOS neu zu installieren, unter Speicher ein Laufwerk übernehmen oder einrichten – die hier gemachten Einstellungen ersetzen dann die alten.
+E2116	Das Laufwerk mit ShareOS lässt sich nicht lesen.
+E2117	Sein Dateisystem ist beschädigt, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher neu einrichten (dabei wird es gelöscht) – ShareOS wird darauf installiert.
+E2118	Das System auf dem Laufwerk ist beschädigt.
+E2119	Die Box läuft aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen – ShareOS wird wieder darauf installiert, die Daten darauf bleiben.
+E2120	Das Laufwerk mit ShareOS ist voll.
+E2121	Die Module des Kernels passen nicht mehr darauf, deshalb läuft die Box aus dem Arbeitsspeicher: Einstellungen gehen beim nächsten Neustart verloren. Das Laufwerk unter Speicher übernehmen und Platz schaffen.
+E2122	, das dauert auf dieser Box bis zu 10 Minuten.
+E2123	Eine Firmware im D-Link-Format: D-Links eigene Firmware oder Alt-F. Kernel und Startsystem im Flash werden ersetzt; ShareOS und seine Einstellungen bleiben auf dem Laufwerk, die Box startet sie aber nicht mehr.
+E2124	es wurde kein Schreiben einer Firmware gestartet
+E2125	das Schreiben der Firmware ist fehlgeschlagen
+E2126	Dieses Update erneuert auch Kernel und Startsystem im Flash: Das dauert etwa 10 Minuten, und die Box darf dabei nicht den Strom verlieren.
+E2127	Dieses Update ersetzt nur das System auf dem Laufwerk; der Flash wird nicht geschrieben.
+E2128	Nur wenn das Release einen neuen Kernel oder ein neues Startsystem mitbringt: in den Flash schreiben und zurücklesen
+E2129	Neues System auf dem Laufwerk bereitlegen
+E2130	Neustart: Das Startsystem startet das neue System neben dem bisherigen
+E2131	Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen.
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Diese Seite erreicht die Box über den Anschluss, den du ausschaltest – hier antwortet sie dann nicht mehr, und ohne Bestätigung von einer anderen Adresse gelten nach $1 Sekunden wieder die bisherigen Einstellungen.
 P424	$1 ($2 · $3) gehörte schon zu diesem Spiegel und wird unverändert wieder aufgenommen: Kopiert wird nur, was sich inzwischen geändert hat, gelöscht wird darauf nichts. Sollte das nicht möglich sein, wird die Platte gelöscht und neu für den Spiegel eingerichtet.
-P425	Danach startet $1. ShareOS bleibt auf dem Laufwerk und wird nicht mehr gestartet. Zurück zu ShareOS: dort die ShareOS-.bin installieren.
-P426	fehlgeschlagen ($1): das neue System ist nicht gestartet, das vorherige läuft
+P425	FTP-Server: $1
+P426	der FTP-Server ist nicht gestartet (ist Port $1 belegt?)
+P427	Danach startet $1. ShareOS bleibt auf dem Laufwerk und wird nicht mehr gestartet. Zurück zu ShareOS: dort die ShareOS-.bin installieren.
+P428	fehlgeschlagen ($1): das neue System ist nicht gestartet, das vorherige läuft

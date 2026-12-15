@@ -89,6 +89,13 @@ async function run(b, two) {
 			return;
 		}
 
+		// the update page names the flashing steps of every model (system-firmware.js)
+		const fp = await p.evaluate(() => typeof flashProgress !== 'function' ? null : ['check bundle', 'stage rootfs', 'write ramdisk', 'verify uImage', 'erase File System', 'write Linux Kernel',
+			'erase kernel2-initrd2', 'write app2', 'verify app1', 'start bank 2 once', 'something new'].map((s) => { const r = flashProgress(s); return r.n + '/' + r.of + ' ' + r.text; }));
+		check('update: DNS-320L steps as before', fp && fp[0] === '1/8 Checking the package again' && fp[1] === '2/8 Preparing the system for the restart' && fp[2] === '4/8 Writing the boot system' && fp[3] === '8/8 Checking the kernel', JSON.stringify(fp));
+		check('update: the NOR partitions of ShareOS Lite are the same steps', fp && fp[4] === '3/8 Boot system: erasing flash' && fp[5] === '7/8 Writing the kernel', JSON.stringify(fp));
+		check('update: the DNS-1200-05 walks through kernel, system and the start of the bank', fp && fp[6] === '2/8 Kernel: erasing flash' && fp[7] === '6/8 Writing the system' && fp[8] === '7/8 Checking the system' && fp[9] === '8/8 Setting the start of the new system', JSON.stringify(fp));
+		check('update: an unknown step stays at the beginning', fp && fp[10] === '1/8 Starting', JSON.stringify(fp));
 		check(`${tag}: a panel per port and the gateway choice`, await p.locator('select[name=l1_proto]').count() === 1
 			&& await p.locator('select[name=l2_proto]').count() === 1 && await p.locator('select[name=gwport]').count() === 1);
 		check(`${tag}: LAN 2 starts off, without MTU field`, await p.inputValue('select[name=l2_proto]') === 'off' && !await p.isVisible('select[name=l2_mtu]'));

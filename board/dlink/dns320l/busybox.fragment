@@ -16,5 +16,8 @@ CONFIG_IONICE=y
 # crontab (buildroot's default "/etc/cron" made crond read an empty
 # /etc/cron/crontabs – no scheduled job of ShareOS ran)
 CONFIG_FEATURE_CROND_DIR="/etc"
+# the FTP server (system app "ftp", shareos-ftp): holds the port and starts
+# vsftpd per connection, after the address was checked
+CONFIG_TCPSVD=y
 # the initramfs reads the USB button with it (rescue mode: SSH on demand)
 CONFIG_OD=y

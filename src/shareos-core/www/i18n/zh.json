@@ -2048,6 +2048,35 @@
 		"the port with the gateway cannot be off": "带网关的端口不能关闭",
 		"both ports have the same IP address": "两个端口的 IP 地址相同",
 		"invalid MTU (576–9000)": "无效 MTU（576–9000）",
+		"System: erasing flash": "系统：正在擦除闪存",
+		"Writing the system": "正在写入系统",
+		"Checking the system": "正在检查系统",
+		"Setting the start of the new system": "正在设置新系统的启动",
+		"Loading FTP server …": "正在加载 FTP 服务器 …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "FTP 服务器是一个系统应用：每个用户都可以用 FTP 程序访问共享和个人文件夹，用户名和密码与其他地方相同。",
+		"Install from the store (FTP server)": "从商店安装（FTP 服务器）",
+		"FTP SERVER": "FTP 服务器",
+		"only encrypted": "仅加密",
+		"Address for FTP programs:": "FTP 程序使用的地址：",
+		"CONNECTED": "已连接",
+		"Nobody is connected.": "没有人连接。",
+		"The FTP server is switched off.": "FTP 服务器已关闭。",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "每个用户用账户的名称和密码登录，看到的共享与 SMB 相同，权限也相同，个人文件夹显示为“home”。root 不能通过 FTP 登录。",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "只接受来自本地网络和 VPN（WireGuard、OpenVPN、Tailscale）的连接，不接受来自互联网的连接。",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "不加密时，FTP 传输的密码和文件对网络中的任何人都可读：请在 FTP 程序中选择“FTP over TLS（显式）”，或者在这里只允许加密连接。",
+		"FTP server switched on (also starts after a restart)": "FTP 服务器已开启（重启后也会启动）",
+		"Only encrypted connections (FTP over TLS)": "仅允许加密连接（FTP over TLS）",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "网页界面还没有证书，因此 FTP 无法加密。",
+		"Passive mode uses the ports": "被动模式使用端口",
+		"FTP server saved.": "FTP 服务器已保存。",
+		"Enter a port between 1 and 65535.": "请输入 1 到 65535 之间的端口。",
+		"this port cannot be used": "此端口不能使用",
+		"FTP server": "FTP 服务器",
+		"vsftpd, shares and personal folders": "vsftpd，共享和个人文件夹",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP 服务器未安装（商店中的系统应用“ftp”）",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "此固件还不能运行 FTP 服务器（缺少 tcpsvd）– 请更新 ShareOS",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "“仅加密”需要网页界面的证书，但目前没有",
+		"PORT": "端口",
 		"ShareOS is installed on the drive.": "ShareOS 已安装到存储卷。",
 		"Restart the box now: after that it runs from the drive and settings are kept.": "请立即重启设备：之后它将从存储卷运行，设置会被保留。",
 		"Restart now": "立即重启",
@@ -2299,6 +2328,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 将被完全清除，并设置为驱动器“$2”。"
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"FTP 服务器未启动（端口 $1 是否被占用？）"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3055,6 +3088,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"DNS 过滤：$1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"FTP 服务器：$1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

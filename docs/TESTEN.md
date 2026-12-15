@@ -531,7 +531,39 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
-## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05)
+## 14zzb. FTP-Server (0.4.0-beta.1, Discussion #88)
+
+Braucht die System-App *FTP server* aus dem Store, ein Konto mit Passwort (nicht root), eine Freigabe, in die es schreiben darf, eine, die es nur lesen darf, und ein FTP-Programm (FileZilla, WinSCP, `curl`). Die Box heißt unten `<box>`.
+
+1. *Services → FTP server*: Ohne die App führt die Seite in den Store. *FTP server* installieren, die Seite wieder öffnen, *FTP server switched on* ankreuzen, *Save*: Das Feld zeigt *running* und `ftp://<box>/`.
+2. Mit Namen und Passwort des Kontos anmelden. Der oberste Ordner zeigt je einen Ordner für jede Freigabe, die das Konto über SMB erreicht, und `home` – sonst nichts, und von dort führt kein Weg nach oben.
+3. Eine Datei in die Freigabe mit Schreibrecht und nach `home` hochladen: Beides geht; die Dateien gehören dem Konto (*Shares → Files*).
+4. In die Freigabe, die das Konto nur lesen darf, und in den obersten Ordner hochladen: Beides wird abgelehnt. Herunterladen aus der Nur-Lese-Freigabe geht.
+5. Als `root`, mit falschem Passwort und ohne Namen (anonym) anmelden: Alle drei werden abgelehnt.
+6. Im FTP-Programm „FTP über TLS (explizit)“ wählen: Das Zertifikat der Weboberfläche wird gezeigt, Anmeldung und Übertragungen gehen.
+7. *Only encrypted connections* ankreuzen, *Save*: Eine unverschlüsselte FTP-Anmeldung wird jetzt abgelehnt, FTP über TLS geht weiter. Das Feld zeigt *only encrypted*.
+8. Solange ein Programm verbunden ist, nennt die Seite unter *CONNECTED* das Konto und seine Adresse.
+9. *Shares*: dem Konto in der Freigabe das Schreibrecht nehmen (nur lesen), *Save*. Nach einer neuen Auflistung im FTP-Programm wird ein Upload dorthin abgelehnt. Das Konto aus der Freigabe entfernen: Ihr Ordner ist weg.
+10. Ein Tresor: Er fehlt im obersten Ordner, solange er gesperrt ist, ist da nach dem Entsperren (*My ShareOS*) und nach dem Sperren wieder weg.
+11. Box neu starten: Der FTP-Server läuft wieder. *FTP server switched on* abwählen: Der Port ist zu.
+12. Von außen (nur wenn die Box überhaupt aus dem Internet erreichbar ist, z. B. für den Test eine Portweiterleitung im Router): Die Verbindung bekommt „421 Only from the local network or a VPN.“ und keine Frage nach einem Passwort. Über WireGuard, OpenVPN oder Tailscale geht die Anmeldung.
+13. *Storage*: ein Laufwerk aushängen oder auswerfen, dessen Freigaben über FTP gezeigt wurden – es geht ohne „noch in Benutzung“.
+
+## 14zza. Ein Laufwerk auf einer USB-Platte (0.3.0-beta.24, #260)
+
+Ein USB-Stick oder eine USB-Platte mit ext4, die für den Test benutzt werden darf.
+
+1. Als Laufwerk übernehmen. *Storage* zeigt USB-Platten nur als USB-Laufwerke, deshalb über SSH (die Partition ist z. B. `sdc1`, eingehängt unter `/mnt/usb-<name>`):
+   `umount /mnt/usb-<name>`
+   `shareos-storage adopt usbtest sdc1`
+2. Die Box neu starten. Danach hat
+   `grep sdc1 /proc/mounts`
+   eine Zeile, `/mnt/usbtest` – keine mit `/mnt/usb-`.
+3. *Storage* zeigt das Laufwerk `usbtest` mit belegtem und gesamtem Platz (nicht „– free of –“), und unter *Messages* steht dazu kein neuer Dateisystemfehler.
+4. Den Stick abziehen: `grep usbtest /proc/mounts` gibt nichts aus (keine Zeile mit `shutdown`). Wieder einstecken: nach ein paar Sekunden ist die Zeile mit `/mnt/usbtest` wieder da.
+5. `shareos-storage forget usbtest`, dann abziehen und einstecken: Es ist wieder ein USB-Laufwerk unter `/mnt/usb-<name>`.
+
+## 14zz9. Zwei Netzwerkanschlüsse (DNS-1200-05, 0.3.0-beta.24)
 
 Kabel in LAN 1 (wie bisher). Wahlweise ein zweites Kabel von LAN 2 zum selben oder einem anderen Switch.
 

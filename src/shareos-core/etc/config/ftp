@@ -1,0 +1,9 @@
+# FTP server (vsftpd, system app "ftp") – managed by shareos-ftp
+# (web interface: Services -> FTP server).
+#
+#	option secure '1'   # logins and data only over TLS
+
+config ftp 'main'
+	option enabled '0'
+	option port '21'
+	option secure '0'

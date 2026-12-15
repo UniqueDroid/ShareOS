@@ -2526,49 +2526,80 @@ E2061	el primer puerto no se puede desactivar
 E2062	el puerto con la puerta de enlace no puede estar desactivado
 E2063	ambos puertos tienen la misma dirección IP
 E2064	MTU no válida (576–9000)
-E2065	ShareOS está instalado en la unidad.
-E2066	Reinicia el equipo ahora: después funcionará desde la unidad y se conservarán los ajustes.
-E2067	Reiniciar ahora
-E2068	ShareOS aún no está instalado.
-E2069	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura una unidad: el sistema se instalará en ella.
-E2070	La instalación ha fallado:
-E2071	ShareOS está instalado
-E2072	El sistema y los ajustes ya están en la unidad. Reinicia el equipo para que funcione desde la unidad; hasta entonces no se conserva nada más.
-E2073	ShareOS arranca desde la unidad
-E2074	No se pudo instalar ShareOS
-E2075	ShareOS se instala en la unidad que se configura aquí. Necesita el sistema de archivos ext4.
-E2076	ShareOS se instala en la unidad: hasta entonces no se conserva nada.
-E2077	No se encontró ningún disco duro.
-E2078	Inserta un disco y configúralo en Almacenamiento.
-E2079	No se encontró ningún sistema de archivos en los discos.
-E2080	Elige «Listo y configurar almacenamiento»: sin una unidad no hay recursos compartidos.
-E2081	Se encontraron datos en los discos.
-E2082	Se detectó un sistema de archivos o un RAID. Se puede adoptar sin borrar: elige «Listo y adoptar unidades». El asistente de almacenamiento borraría los discos.
-E2083	Ninguno tiene ext4, que ShareOS necesita para sí mismo: configura otro disco para el sistema, o haz una copia de los datos y vuelve a configurar este disco.
-E2084	Listo y adoptar unidades
-E2085	ShareOS se inició desde la memoria con el botón de reinicio.
-E2086	El sistema de la unidad no se inició y sigue sin cambios. Reinicia el equipo para volver a funcionar desde la unidad. Para instalar ShareOS de nuevo, adopta o configura una unidad en Almacenamiento: los ajustes hechos aquí sustituyen entonces a los anteriores.
-E2087	La unidad con ShareOS no se puede leer.
-E2088	Su sistema de archivos está dañado, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura la unidad de nuevo en Almacenamiento (esto la borra): ShareOS se instala en ella.
-E2089	El sistema de la unidad está dañado.
-E2090	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento: ShareOS se instala de nuevo en ella y sus datos se conservan.
-E2091	La unidad con ShareOS está llena.
-E2092	Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio.
-E2093	, tarda hasta 10 minutos en este equipo.
-E2094	Un firmware en formato D-Link: el firmware propio de D-Link o Alt-F. Se sustituyen el kernel y el sistema de arranque de la flash; ShareOS y sus ajustes siguen en la unidad, pero el equipo ya no los inicia.
-E2095	no se inició ninguna escritura de firmware
-E2096	la escritura del firmware falló
-E2097	Esta actualización también renueva el kernel y el sistema de arranque de la flash: tarda unos 10 minutos y el equipo no debe quedarse sin corriente mientras tanto.
-E2098	Esta actualización solo sustituye el sistema de la unidad; no se escribe en la flash.
-E2099	Solo si la versión trae un kernel o un sistema de arranque nuevos: escribirlos en la flash y volver a leerlos
-E2100	Preparar el nuevo sistema en la unidad
-E2101	Reinicio: el sistema de arranque inicia el nuevo sistema junto al anterior
-E2102	Los ajustes y los paquetes instalados se conservan. Un sistema nuevo que no arranca se abandona: el siguiente inicio vuelve al anterior.
+E2065	Sistema: borrando la flash
+E2066	Escribiendo el sistema
+E2067	Comprobando el sistema
+E2068	Ajustando el arranque del nuevo sistema
+E2069	Cargando servidor FTP …
+E2070	El servidor FTP es una app del sistema: cada usuario accede a los recursos compartidos y a su carpeta personal con un programa FTP, con el mismo nombre y la misma contraseña que en todas partes.
+E2071	Instalar desde la tienda (servidor FTP)
+E2072	SERVIDOR FTP
+E2073	solo cifrado
+E2074	Dirección para programas FTP:
+E2075	CONECTADOS
+E2076	No hay nadie conectado.
+E2077	El servidor FTP está apagado.
+E2078	Cada usuario inicia sesión con el nombre y la contraseña de la cuenta y ve los recursos compartidos como por SMB, con los mismos permisos, y la carpeta personal como «home». root no puede iniciar sesión por FTP.
+E2079	Solo se aceptan conexiones desde la red local y desde VPN (WireGuard, OpenVPN, Tailscale), no desde internet.
+E2080	Sin cifrado, FTP envía la contraseña y los archivos de forma legible para cualquiera en la red: elige «FTP sobre TLS (explícito)» en el programa FTP o no permitas otra cosa aquí.
+E2081	Servidor FTP encendido (también arranca tras un reinicio)
+E2082	Solo conexiones cifradas (FTP sobre TLS)
+E2083	La interfaz web aún no tiene certificado, por lo que FTP no se puede cifrar.
+E2084	El modo pasivo usa los puertos
+E2085	Servidor FTP guardado.
+E2086	Introduce un puerto entre 1 y 65535.
+E2087	este puerto no se puede usar
+E2088	Servidor FTP
+E2089	vsftpd, recursos compartidos y carpetas personales
+E2090	el servidor FTP no está instalado (app del sistema «ftp» en la tienda)
+E2091	este firmware aún no puede ejecutar el servidor FTP (falta tcpsvd): actualiza ShareOS
+E2092	«solo cifrado» necesita el certificado de la interfaz web, y no hay ninguno
+E2093	PUERTO
+E2094	ShareOS está instalado en la unidad.
+E2095	Reinicia el equipo ahora: después funcionará desde la unidad y se conservarán los ajustes.
+E2096	Reiniciar ahora
+E2097	ShareOS aún no está instalado.
+E2098	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura una unidad: el sistema se instalará en ella.
+E2099	La instalación ha fallado:
+E2100	ShareOS está instalado
+E2101	El sistema y los ajustes ya están en la unidad. Reinicia el equipo para que funcione desde la unidad; hasta entonces no se conserva nada más.
+E2102	ShareOS arranca desde la unidad
+E2103	No se pudo instalar ShareOS
+E2104	ShareOS se instala en la unidad que se configura aquí. Necesita el sistema de archivos ext4.
+E2105	ShareOS se instala en la unidad: hasta entonces no se conserva nada.
+E2106	No se encontró ningún disco duro.
+E2107	Inserta un disco y configúralo en Almacenamiento.
+E2108	No se encontró ningún sistema de archivos en los discos.
+E2109	Elige «Listo y configurar almacenamiento»: sin una unidad no hay recursos compartidos.
+E2110	Se encontraron datos en los discos.
+E2111	Se detectó un sistema de archivos o un RAID. Se puede adoptar sin borrar: elige «Listo y adoptar unidades». El asistente de almacenamiento borraría los discos.
+E2112	Ninguno tiene ext4, que ShareOS necesita para sí mismo: configura otro disco para el sistema, o haz una copia de los datos y vuelve a configurar este disco.
+E2113	Listo y adoptar unidades
+E2114	ShareOS se inició desde la memoria con el botón de reinicio.
+E2115	El sistema de la unidad no se inició y sigue sin cambios. Reinicia el equipo para volver a funcionar desde la unidad. Para instalar ShareOS de nuevo, adopta o configura una unidad en Almacenamiento: los ajustes hechos aquí sustituyen entonces a los anteriores.
+E2116	La unidad con ShareOS no se puede leer.
+E2117	Su sistema de archivos está dañado, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Configura la unidad de nuevo en Almacenamiento (esto la borra): ShareOS se instala en ella.
+E2118	El sistema de la unidad está dañado.
+E2119	El equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento: ShareOS se instala de nuevo en ella y sus datos se conservan.
+E2120	La unidad con ShareOS está llena.
+E2121	Los módulos del kernel ya no caben en ella, por eso el equipo funciona desde la memoria: los ajustes se pierden en el próximo reinicio. Adopta la unidad en Almacenamiento y libera espacio.
+E2122	, tarda hasta 10 minutos en este equipo.
+E2123	Un firmware en formato D-Link: el firmware propio de D-Link o Alt-F. Se sustituyen el kernel y el sistema de arranque de la flash; ShareOS y sus ajustes siguen en la unidad, pero el equipo ya no los inicia.
+E2124	no se inició ninguna escritura de firmware
+E2125	la escritura del firmware falló
+E2126	Esta actualización también renueva el kernel y el sistema de arranque de la flash: tarda unos 10 minutos y el equipo no debe quedarse sin corriente mientras tanto.
+E2127	Esta actualización solo sustituye el sistema de la unidad; no se escribe en la flash.
+E2128	Solo si la versión trae un kernel o un sistema de arranque nuevos: escribirlos en la flash y volver a leerlos
+E2129	Preparar el nuevo sistema en la unidad
+E2130	Reinicio: el sistema de arranque inicia el nuevo sistema junto al anterior
+E2131	Los ajustes y los paquetes instalados se conservan. Un sistema nuevo que no arranca se abandona: el siguiente inicio vuelve al anterior.
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.
 P424	$1 ($2 · $3) ya formaba parte de este espejo y se vuelve a incorporar tal como está: solo se copia lo que ha cambiado entretanto, no se borra nada en él. Si no es posible, el disco se borra y se configura de nuevo para el espejo.
-P425	Después arranca $1. ShareOS sigue en la unidad y ya no se inicia. Volver a ShareOS: instalar allí el .bin de ShareOS.
-P426	falló ($1): el sistema nuevo no arrancó, funciona el anterior
+P425	Servidor FTP: $1
+P426	el servidor FTP no arrancó (¿está en uso el puerto $1?)
+P427	Después arranca $1. ShareOS sigue en la unidad y ya no se inicia. Volver a ShareOS: instalar allí el .bin de ShareOS.
+P428	falló ($1): el sistema nuevo no arrancó, funciona el anterior

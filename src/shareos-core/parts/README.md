@@ -30,6 +30,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `paperless.js` | Paperless | 160 |
 | `cloud.js` | Cloud (admin and users) | 307 |
 | `media.js` | Media server, remote access for Transmission programs | 162 |
+| `ftp.js` | FTP server | 59 |
 | `snapshots.js` | Snapshots | 194 |
 | `devices.js` | Printers, UPS | 154 |
 | `me.js` | "My ShareOS" for plain users | 216 |
@@ -75,6 +76,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `files-jobs.uc` | copy, move and delete in the background: result, progress, stop | 78 |
 | `trash.uc` | trash of the file browser | 133 |
 | `media.uc` | shareos.dlna, appmedia, media jobs | 356 |
+| `ftp.uc` | shareos.ftp | 47 |
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |
 | `app-perms.uc` | permissions of apps: appsys, appnet, appvault, appnotify, appdocker, apptuya | 214 |
 | `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 418 |

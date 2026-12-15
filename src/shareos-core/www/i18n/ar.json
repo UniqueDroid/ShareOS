@@ -2048,6 +2048,35 @@
 		"the port with the gateway cannot be off": "لا يمكن إيقاف المنفذ الذي يحمل البوابة",
 		"both ports have the same IP address": "للمنفذين عنوان IP نفسه",
 		"invalid MTU (576–9000)": "قيمة MTU غير صالحة (576–9000)",
+		"System: erasing flash": "النظام: جارٍ مسح الفلاش",
+		"Writing the system": "جارٍ كتابة النظام",
+		"Checking the system": "جارٍ فحص النظام",
+		"Setting the start of the new system": "جارٍ ضبط إقلاع النظام الجديد",
+		"Loading FTP server …": "جارٍ تحميل خادم FTP …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "خادم FTP تطبيق نظام: يصل كل مستخدم إلى المشاركات والمجلد الشخصي ببرنامج FTP، بالاسم وكلمة المرور نفسيهما كما في كل مكان آخر.",
+		"Install from the store (FTP server)": "التثبيت من المتجر (خادم FTP)",
+		"FTP SERVER": "خادم FTP",
+		"only encrypted": "مشفّر فقط",
+		"Address for FTP programs:": "العنوان لبرامج FTP:",
+		"CONNECTED": "المتصلون",
+		"Nobody is connected.": "لا أحد متصل.",
+		"The FTP server is switched off.": "خادم FTP متوقف.",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "يسجّل كل مستخدم الدخول باسم الحساب وكلمة مروره ويرى المشاركات كما في SMB وبالصلاحيات نفسها، والمجلد الشخصي باسم «home». لا يمكن لـ root تسجيل الدخول عبر FTP.",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "تُقبل الاتصالات من الشبكة المحلية ومن شبكات VPN ‏(WireGuard وOpenVPN وTailscale) فقط، لا من الإنترنت.",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "بدون تشفير يرسل FTP كلمة المرور والملفات بشكل مقروء لكل من في الشبكة: اختر «FTP عبر TLS (صريح)» في برنامج FTP، أو لا تسمح هنا بغير ذلك.",
+		"FTP server switched on (also starts after a restart)": "خادم FTP مفعّل (يبدأ أيضًا بعد إعادة التشغيل)",
+		"Only encrypted connections (FTP over TLS)": "الاتصالات المشفّرة فقط (FTP عبر TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "واجهة الويب ليس لها شهادة بعد، لذلك لا يمكن تشفير FTP.",
+		"Passive mode uses the ports": "الوضع السلبي يستخدم المنافذ",
+		"FTP server saved.": "تم حفظ خادم FTP.",
+		"Enter a port between 1 and 65535.": "أدخل منفذًا بين 1 و65535.",
+		"this port cannot be used": "لا يمكن استخدام هذا المنفذ",
+		"FTP server": "خادم FTP",
+		"vsftpd, shares and personal folders": "vsftpd، المشاركات والمجلدات الشخصية",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "خادم FTP غير مثبّت (تطبيق النظام «ftp» في المتجر)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "هذا البرنامج الثابت لا يستطيع تشغيل خادم FTP بعد (tcpsvd مفقود) – حدّث ShareOS",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "«مشفّر فقط» يحتاج إلى شهادة واجهة الويب، ولا توجد شهادة",
+		"PORT": "المنفذ",
 		"ShareOS is installed on the drive.": "تم تثبيت ShareOS على وحدة التخزين.",
 		"Restart the box now: after that it runs from the drive and settings are kept.": "أعد تشغيل الجهاز الآن: بعد ذلك يعمل من وحدة التخزين وتُحفظ الإعدادات.",
 		"Restart now": "إعادة التشغيل الآن",
@@ -2299,6 +2328,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"سيُمسح $1 بالكامل ويُعد كوحدة تخزين «$2»."
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"لم يبدأ خادم FTP (هل المنفذ $1 مستخدم؟)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3055,6 +3088,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"مرشح DNS: $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"خادم FTP: $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",
