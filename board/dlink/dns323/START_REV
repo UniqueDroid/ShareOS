@@ -1,0 +1,7 @@
+# Revision of kernel and start system of ShareOS Lite (the two images in the
+# NOR flash). A release writes them to the flash of a box only when it brings
+# another revision than the box has; otherwise an update replaces the system
+# on the drive and never touches the flash. "sources" is the checksum of
+# start-sources.sh this revision stands for – see there when to raise "rev".
+rev=1
+sources=452d5fd3bfaca0ac264b535b61a49da5c4ceb0f3374d6da6676cadeb16d76c37

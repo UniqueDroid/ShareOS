@@ -138,9 +138,16 @@ Flash hat keine zweite Kopie von Kernel und Startsystem.
 
 *System → Firmware*, wie bei den anderen Boxen. Zwei Dinge sind anders:
 
-- **Es dauert bis zu zehn Minuten.** Der NOR-Flash dieser Box löscht und
-  schreibt langsam, und Kernel und Startsystem werden bei jedem Update
-  geschrieben. Die Box nicht ausschalten, solange die Seite das sagt.
+- **Die meisten Updates fassen den Flash nicht an.** Sie ersetzen das System
+  auf dem Laufwerk, dauern ein bis zwei Minuten, und ein Stromausfall dabei
+  schadet nicht: Die Box startet das System, das sie hatte.
+- **Ab und zu erneuert ein Update auch Kernel und Startsystem im Flash** –
+  wenn ein Release eine neue Revision davon mitbringt. Die Seite sagt das,
+  bevor man es installiert. Das dauert bis zu zehn Minuten (der NOR-Flash
+  dieser Box löscht und schreibt langsam; 9 Minuten 20 auf der Testbox), und
+  die Box darf dabei nicht den Strom verlieren: Der Flash hält nur eine Kopie
+  davon, und ohne sie braucht die Box eine serielle Konsole. Nicht
+  ausschalten, solange die Seite das sagt.
 - Ohne Internet: das `.sysupgrade.tar` auf derselben Seite hochladen (*Install
   firmware file*).
 

@@ -2079,7 +2079,9 @@
 		", this takes up to 10 minutes on this box.": "，在此设备上最多需要 10 分钟。",
 		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "D-Link 格式的固件：D-Link 自己的固件或 Alt-F。闪存中的内核和启动系统会被替换；ShareOS 及其设置保留在驱动器上，但设备不再启动它们。",
 		"no firmware write was started": "尚未开始写入固件",
-		"writing the firmware failed": "写入固件失败"
+		"writing the firmware failed": "写入固件失败",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "此更新还会更新闪存中的内核和启动系统：大约需要 10 分钟，期间设备不能断电。",
+		"This update only replaces the system on the drive; the flash is not written.": "此更新只替换驱动器上的系统；不会写入闪存。"
 	},
 	"patterns": [
 		[

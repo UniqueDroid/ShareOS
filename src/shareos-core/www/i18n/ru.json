@@ -2079,7 +2079,9 @@
 		", this takes up to 10 minutes on this box.": ", на этом устройстве это занимает до 10 минут.",
 		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "Прошивка в формате D-Link: собственная прошивка D-Link или Alt-F. Ядро и стартовая система во флеш-памяти заменяются; ShareOS и её настройки остаются на диске, но устройство их больше не запускает.",
 		"no firmware write was started": "запись прошивки не запускалась",
-		"writing the firmware failed": "не удалось записать прошивку"
+		"writing the firmware failed": "не удалось записать прошивку",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "Это обновление заменяет также ядро и стартовую систему во флеш-памяти: оно занимает около 10 минут, и в это время устройство нельзя обесточивать.",
+		"This update only replaces the system on the drive; the flash is not written.": "Это обновление заменяет только систему на диске; флеш-память не записывается."
 	},
 	"patterns": [
 		[

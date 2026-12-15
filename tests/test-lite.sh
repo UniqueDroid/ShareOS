@@ -180,6 +180,22 @@ check "fetch: an older package is refused and the flash stays as it is" '[ $rc =
 : > "$T/src/allow-older"; fetch; rc=$?
 check "fetch: going back on purpose (allow-older) writes it" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'
 rm -f "$T/src/allow-older"
+# the revision of kernel and start system decides before the content does
+revpkg() { printf 'SHAREOS_VERSION="%s"\nSHAREOS_FWNAME="DNS-323-Lite"\nSHAREOS_START_REV="%s"\n' "$1" "$2" > "$P/shareos-release"; rm -f "$T/src"/*.tar; pack DNS-323-Lite; }
+rfetch() { FI_START_REV=$T/own-rev fetch; }
+echo 3 > "$T/own-rev"
+uimg "ShareOS-0.4.0 Lite, kernel" KERNEL4 "$T/dev/mtd2"; uimg "ShareOS-0.4.0 Lite, initrd" INITRD4 "$T/dev/mtd3"; cp "$T/dev/mtd2" "$T/mtd2.before"
+uimg "ShareOS-0.5.0 Lite, kernel" KERNEL5 "$P/uImage"; uimg "ShareOS-0.5.0 Lite, initrd" INITRD5 "$P/urootfs"
+revpkg 0.5.0 3; rm -rf "$T/live"; rfetch; rc=$?
+check "fetch: the same revision – the flash stays although the images differ, the system is used" '[ $rc = 0 ] && cmp -s "$T/mtd2.before" "$T/dev/mtd2" && [ "$(cat "$T/live/version")" = 0.5.0 ]' "rc=$rc $(cat "$T/fetch.err" 2>/dev/null)"
+revpkg 0.5.0 2; rm -rf "$T/live"; rfetch; rc=$?
+check "fetch: a lower revision is older, whatever the version says – refused" '[ $rc = 1 ] && grep -q "is older than the box" "$T/fetch.err" && cmp -s "$T/mtd2.before" "$T/dev/mtd2"'
+revpkg 0.3.0 4; rm -rf "$T/live"; rfetch; rc=$?
+check "fetch: a higher revision is written to the flash" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'
+check "build: the revision goes into the start system and into the package" 'grep -q "shareos-start-rev" "$TOP/board/dlink/dns323/build.sh" && grep -q "SHAREOS_START_REV" "$TOP/board/dlink/dns323/build.sh" && grep -q "start-rev" "$TOP/board/dlink/dns323/initramfs/init"'
+check "START_REV names the sources of kernel and start system (see start-sources.sh when this fails)" '[ "$(sh "$TOP/board/dlink/dns323/start-sources.sh")" = "$(sed -n "s/^sources=//p" "$TOP/board/dlink/dns323/START_REV")" ] && grep -qE "^rev=[0-9]+$" "$TOP/board/dlink/dns323/START_REV"'
+printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-323-Lite"\n' > "$P/shareos-release"
+uimg "ShareOS-0.3.0 Lite, kernel" KERNEL1 "$P/uImage"; uimg "ShareOS-0.3.0 Lite, initrd" INITRD1 "$P/urootfs"; rm -f "$T/src"/*.tar; pack DNS-323-Lite
 printf 'SHAREOS_VERSION="0.3.0-beta.1"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
 uimg "ShareOS-0.3.0-beta.1 Lite, kernel" KERNEL0 "$T/dev/mtd2"; fetch; rc=$?
 check "fetch: a newer package is written as before" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'

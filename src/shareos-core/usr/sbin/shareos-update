@@ -41,7 +41,8 @@
 // volume); the start system puts it into the slot that is not running and
 // starts it once – if it does not come up, the next start goes back
 // (shareos-lite confirm). Kernel and start system are only written when the
-// bundle has other ones; there is no second copy of them in the flash.
+// bundle brings another revision of them (same_start); there is no second
+// copy of them in the flash.
 //
 // Safety checks:
 //   - signature of the bundle (<bundle>.sig of the release) against the public
@@ -438,6 +439,16 @@ function parse_release(text) {
 	return r;
 }
 
+// ShareOS Lite: kernel and start system have a revision of their own
+// (board/dlink/dns323/START_REV). The start system writes the one in the flash
+// to /overlay/start-rev at every start; a bundle that names the same one
+// leaves the flash alone – most releases only change the system on the drive.
+// Without a revision on either side the images are compared byte by byte.
+function same_start(info) {
+	let have = trim(readfile(ROOT + '/overlay/start-rev') ?? ''), brings = info?.SHAREOS_START_REV ?? '';
+	return have != '' && match(have, /^[0-9]+$/) != null && have == brings;
+}
+
 function rootfs_volume() {
 	for (let d in glob(ROOT + '/sys/class/ubi/ubi0_*')) {
 		if (trim(readfile(d + '/name') ?? '') == 'rootfs')
@@ -535,6 +546,9 @@ function verify_image(s, dir, rel) {
 	}
 
 	s.bundle = { version: info.SHAREOS_VERSION, rootfs: sq.size };
+	// ShareOS Lite: does this bundle write the flash? (the page says so before)
+	if (disk_root())
+		s.bundle.flash = !same_start(info);
 	return true;
 }
 
@@ -824,8 +838,13 @@ function cmd_apply(tag, unsigned) {
 	system('sync');
 
 	let names = part_names();
-	flash_part(s, x + '/urootfs', names.initrd);
-	flash_part(s, x + '/uImage', names.kernel);
+	if (disk_root() && same_start(parse_release(readfile(x + '/shareos-release'))))
+		s.flash_skipped = true;
+	else {
+		delete s.flash_skipped;
+		flash_part(s, x + '/urootfs', names.initrd);
+		flash_part(s, x + '/uImage', names.kernel);
+	}
 	system('sync');
 
 	delete s.step;

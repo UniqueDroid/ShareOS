@@ -39,6 +39,8 @@ FWNAME=DNS-323-Lite
 
 # limits of the stock U-Boot of the DNS-323 = its flash partitions
 KERNEL_MAX=1572864
+START_REV=$(sed -n 's/^rev=\([0-9][0-9]*\)$/\1/p' "$BOARD/START_REV")
+[ -n "$START_REV" ] || { echo "build: no revision in $BOARD/START_REV"; exit 1; }
 INITRD_MAX=6488064
 
 # files of the system that know ShareOS Lite (OVERLAY=1)
@@ -169,6 +171,7 @@ install -m 0755 "$BOARD/initramfs/init" "$R/init"
 install -D -m 0755 "$BOARD/initramfs/usr/sbin/shareos-lite-fetch" "$R/usr/sbin/shareos-lite-fetch"
 install -D -m 0644 "$BOARD/initramfs/usr/lib/shareos/lite-signal.sh" "$R/usr/lib/shareos/lite-signal.sh"
 echo "$KID" > "$R/etc/shareos-kernel-id"
+echo "$START_REV" > "$R/etc/shareos-start-rev"
 [ -z "${LITE_VERSION:-}" ] || sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$R/etc/shareos-release"
 mkdir -p "$R/mnt/vol" "$R/mnt/ro" "$R/mnt/rw" "$R/mnt/src" "$R/newroot"
 make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$R" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
@@ -194,7 +197,8 @@ cmp "$T/k" "$OUT/uImage"; cmp "$T/i" "$OUT/urootfs"
 # 6. the bundle (as the other boxes': uImage, urootfs, rootfs.squashfs)
 P=$T/su; mkdir "$P"
 cp "$OUT/uImage" "$OUT/urootfs" "$P/"; mv "$T/rootfs.squashfs" "$P/rootfs.squashfs"
-sed "s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"$FWNAME\"/; s/^SHAREOS_BOARD=.*/SHAREOS_BOARD=\"dns323\"/; s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/" "$T/shareos-release" > "$P/shareos-release"
+sed "s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"$FWNAME\"/; s/^SHAREOS_BOARD=.*/SHAREOS_BOARD=\"dns323\"/; s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/; /^SHAREOS_START_REV=/d" "$T/shareos-release" > "$P/shareos-release"
+echo "SHAREOS_START_REV=\"$START_REV\"" >> "$P/shareos-release"
 (cd "$P" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS \
 	&& tar -cf "$OUT/$NAME.sysupgrade.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
 (cd "$OUT" && sha256sum "$NAME.sysupgrade.tar" > "$NAME.sysupgrade.tar.sha256")

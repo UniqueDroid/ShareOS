@@ -170,6 +170,12 @@ Causes found on the way:
 | loading `ehci-orion` oopses (NULL pointer), no USB | the probe takes the DMA mask from OF match data, a board file has none | `linux-patches/0004-ehci-orion-no-match-data.patch` |
 | no power button events, power-off ignored | rev B1: system-up flag, power LED and power-off line go to a 5 V Holtek HT48R05A; 3.3 V driven by the SoC is not a reliable "1" on every board | `linux-patches/0003-dns323-b1-release-pins.patch` (release the pins as the vendor firmware does, 1 s pulse) |
 
+Kernel and start system have a revision (`START_REV`): an update writes them
+to the flash only when it brings another one than the box has. After a change
+to the kernel configuration, a patch or a file of the start system,
+`tests/test-lite.sh` asks for the file to be updated – `start-sources.sh` says
+when the revision has to be raised.
+
 `build-test.sh` applies `linux-patches/` to the given kernel source (and
 skips patches that are already in). `0005` is the fan driver of the rev C1
 (GPIO 18/19), which mainline lacks; it has not run on a box.

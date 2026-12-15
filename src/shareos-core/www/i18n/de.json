@@ -2079,7 +2079,9 @@
 		", this takes up to 10 minutes on this box.": ", das dauert auf dieser Box bis zu 10 Minuten.",
 		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "Eine Firmware im D-Link-Format: D-Links eigene Firmware oder Alt-F. Kernel und Startsystem im Flash werden ersetzt; ShareOS und seine Einstellungen bleiben auf dem Laufwerk, die Box startet sie aber nicht mehr.",
 		"no firmware write was started": "es wurde kein Schreiben einer Firmware gestartet",
-		"writing the firmware failed": "das Schreiben der Firmware ist fehlgeschlagen"
+		"writing the firmware failed": "das Schreiben der Firmware ist fehlgeschlagen",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "Dieses Update erneuert auch Kernel und Startsystem im Flash: Das dauert etwa 10 Minuten, und die Box darf dabei nicht den Strom verlieren.",
+		"This update only replaces the system on the drive; the flash is not written.": "Dieses Update ersetzt nur das System auf dem Laufwerk; der Flash wird nicht geschrieben."
 	},
 	"patterns": [
 		[

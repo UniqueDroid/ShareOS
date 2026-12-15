@@ -318,6 +318,33 @@ sed -i 's/0\.5\.0/0.5.1/' "$T/b/lite1/shareos-release"
 (cd "$T/b/lite1" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS && tar -cf "$ROOT/tmp/up.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
 run cancel >/dev/null; run local "$ROOT/tmp/up.tar" >/dev/null
 o=$(run apply local);    check "lite: a bundle with the same kernel leaves the flash alone" "$o" "d['state']=='flashed'"
+# the revision of kernel and start system: a bundle that brings the one the
+# box has leaves the flash alone, although its images differ (every build
+# differs) – flash_erase still fails here
+run cancel >/dev/null
+lite_rev() { # name version revision: a fresh bundle that names a revision
+	bundle "$1" "$2" DNS-323-Lite "ShareOS-$2 Lite, kernel" 1300000
+	echo "SHAREOS_START_REV=\"$3\"" >> "$T/b/$1/shareos-release"
+	(cd "$T/b/$1" && tar -cf "$ROOT/tmp/up.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
+}
+echo 3 > "$ROOT/overlay/start-rev"; cp "$ROOT/dev/mtd1" "$T/mtd1.before"; cp "$ROOT/dev/mtd2" "$T/mtd2.before"
+lite_rev rev3 0.6.0 3; o=$(run local "$ROOT/tmp/up.tar")
+check "lite: a bundle with the box's revision says that it will not write the flash" "$o" "d['state']=='ready' and d['bundle']['flash'] is False"
+o=$(run apply local)
+check "lite: same revision – only the system is staged, the flash is untouched" "{\"s\":$o,\"f\":$(cmp -s "$T/mtd1.before" "$ROOT/dev/mtd1" && cmp -s "$T/mtd2.before" "$ROOT/dev/mtd2" && ! cmp -s -n 1000 "$T/b/rev3/uImage" "$ROOT/dev/mtd1" && echo 1 || echo 0),\"v\":\"$(cat "$ROOT/overlay/upgrade/version")\"}" \
+	"d['s']['state']=='flashed' and d['f']==1 and d['v']=='0.6.0' and [x[0] for x in d['s']['steps']]==['check bundle','stage rootfs','done']"
+# another revision: written
+cat > "$T/bin/flash_erase" <<'X'
+#!/bin/sh
+for a; do case "$a" in */dev/*) : > "$a" ;; esac; done
+X
+run cancel >/dev/null; lite_rev rev4 0.6.1 4; o=$(run local "$ROOT/tmp/up.tar")
+check "lite: a bundle with another revision says that it writes the flash" "$o" "d['state']=='ready' and d['bundle']['flash'] is True"
+o=$(run apply local)
+check "lite: another revision – kernel and start system are written" "{\"s\":$o,\"k\":$(cmp -s -n "$(stat -c %s "$T/b/rev4/uImage")" "$T/b/rev4/uImage" "$ROOT/dev/mtd1" && cmp -s -n "$(stat -c %s "$T/b/rev4/urootfs")" "$T/b/rev4/urootfs" "$ROOT/dev/mtd2" && echo 1 || echo 0)}" "d['s']['state']=='flashed' and d['k']==1"
+# a start system from before the revision (no file): compared by content as before
+rm -f "$ROOT/overlay/start-rev"; run cancel >/dev/null; lite_rev rev4b 0.6.2 4; o=$(run local "$ROOT/tmp/up.tar")
+check "lite: a box whose start system names no revision gets the flash written" "$o" "d['bundle']['flash'] is True"
 run cancel >/dev/null
 lite_bundle litebig 0.5.2 1600000; o=$(run local "$ROOT/tmp/up.tar")
 check "lite: a kernel larger than its partition is rejected" "$o" "d['state']=='error' and 'only loads' in d['error']"

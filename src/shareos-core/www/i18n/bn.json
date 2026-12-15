@@ -2079,7 +2079,9 @@
 		", this takes up to 10 minutes on this box.": ", এই বক্সে এতে ১০ মিনিট পর্যন্ত লাগে।",
 		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "D-Link ফরম্যাটের ফার্মওয়্যার: D-Link-এর নিজস্ব ফার্মওয়্যার বা Alt-F। ফ্ল্যাশের কার্নেল ও স্টার্ট সিস্টেম বদলে যায়; ShareOS ও তার সেটিংস ড্রাইভে থাকে, কিন্তু বক্স আর সেগুলো চালু করে না।",
 		"no firmware write was started": "কোনো ফার্মওয়্যার লেখা শুরু করা হয়নি",
-		"writing the firmware failed": "ফার্মওয়্যার লেখা ব্যর্থ হয়েছে"
+		"writing the firmware failed": "ফার্মওয়্যার লেখা ব্যর্থ হয়েছে",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "এই আপডেট ফ্ল্যাশের কার্নেল ও স্টার্ট সিস্টেমও নতুন করে: এতে প্রায় ১০ মিনিট লাগে, এবং এ সময় বক্সের বিদ্যুৎ যাওয়া চলবে না।",
+		"This update only replaces the system on the drive; the flash is not written.": "এই আপডেট শুধু ড্রাইভের সিস্টেম বদলায়; ফ্ল্যাশে কিছু লেখা হয় না।"
 	},
 	"patterns": [
 		[

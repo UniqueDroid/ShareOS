@@ -48,6 +48,11 @@ FWNAME=${BOARD_FWNAME:-$SHAREOS_FWNAME}
 signal() { :; }
 [ -r "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}" ] && . "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}"
 VERSION=$SHAREOS_VERSION
+# Kernel and start system have a revision of their own (build.sh, START_REV):
+# a release leaves the flash alone as long as it brings the revision the box
+# has – most releases only change the system on the drive. Empty: a start
+# system or a package from before the revision, compared by content as ever.
+OWNREV=$(cat "${FI_START_REV:-/etc/shareos-start-rev}" 2>/dev/null)
 
 log() { echo "lite-fetch: $*" >&2; echo "$(date '+%H:%M:%S') $*" >> "$LOG.log"; }
 fail() { log "FAILED: $*"; echo "$*" > "$LOG.err"; umount $SRC 2>/dev/null; exit 1; }
@@ -115,11 +120,12 @@ download() {
 		set_clock || fail "cannot set the clock (NTP) – needed for HTTPS"
 	fi
 	log "looking for the system on GitHub ($REPO)"
-	fetch --max-time 30 -H 'Accept: application/vnd.github+json' "$API?per_page=30" > "$W/releases.json" \
+	# the newest release with a package for this box (the version of the start
+	# system says nothing: it stays while only the system is updated). A
+	# release takes a quarter of a megabyte in this list, RAM is short.
+	fetch --max-time 30 -H 'Accept: application/vnd.github+json' "$API?per_page=8" > "$W/releases.json" \
 		|| fail "GitHub not reachable"
-	want="ShareOS-$VERSION-$FWNAME.sysupgrade.tar"
-	url=$(grep -o "\"browser_download_url\": *\"[^\"]*/$want\"" "$W/releases.json" | head -1 | sed 's/.*": *"\([^"]*\)"$/\1/')
-	[ -n "$url" ] || url=$(grep -o "\"browser_download_url\": *\"[^\"]*-$FWNAME\.sysupgrade\.tar\"" "$W/releases.json" | head -1 | sed 's/.*": *"\([^"]*\)"$/\1/')
+	url=$(grep -o "\"browser_download_url\": *\"[^\"]*-$FWNAME\.sysupgrade\.tar\"" "$W/releases.json" | head -1 | sed 's/.*": *"\([^"]*\)"$/\1/')
 	[ -n "$url" ] || fail "no ShareOS package for $FWNAME on GitHub (and none on a USB stick)"
 	log "download ${url##*/}"
 	fetch --max-time 1800 -o "$W/pkg.tar" "$url" || fail "download failed"
@@ -205,10 +211,16 @@ grep -q "^SHAREOS_FWNAME=\"\?$FWNAME\"\?\$" "$W/shareos-release" || fail "packag
 uimage_ok "$W/uImage" "Linux Kernel" && uimage_ok "$W/urootfs" "File System" \
 	|| fail "kernel or start system in the package are not valid ShareOS images for this flash"
 newver=$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$W/shareos-release")
-log "package: ShareOS $newver"
-if ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "$W/urootfs"; then
+newrev=$(sed -n 's/^SHAREOS_START_REV="\?\([0-9]*\)"\?$/\1/p' "$W/shareos-release")
+log "package: ShareOS $newver${newrev:+, kernel and start system revision $newrev}"
+if [ -n "$newrev" ] && [ "$newrev" = "$OWNREV" ]; then
+	log "kernel and start system stay as they are (revision $OWNREV)"
+elif ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "$W/urootfs"; then
 	log "the package has another kernel or start system than the flash"
-	if ver_older "$newver" "$VERSION" && [ ! -e "${PKG%/*}/allow-older" ]; then
+	# older: by the revision when both have one, by the version otherwise
+	if [ -n "$newrev" ] && [ -n "$OWNREV" ]; then older=$([ "$newrev" -lt "$OWNREV" ] && echo 1)
+	else older=$(ver_older "$newver" "$VERSION" && echo 1); fi
+	if [ -n "$older" ] && [ ! -e "${PKG%/*}/allow-older" ]; then
 		fail "the package (ShareOS $newver) is older than the box (ShareOS $VERSION) – not used. Put a current package on the stick; going back on purpose needs an empty file \"allow-older\" next to the package"
 	fi
 	signal flash

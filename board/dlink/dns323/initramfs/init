@@ -52,6 +52,9 @@ board_detect
 . "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}"
 REASON=
 KID=$(cat "$T/etc/shareos-kernel-id" 2>/dev/null)
+# revision of kernel and start system (build.sh): the updater of the system
+# leaves the flash alone when a release brings the same
+START_REV=$(cat "$T/etc/shareos-start-rev" 2>/dev/null)
 KV=$(uname -r)
 RUN=${SHAREOS_INIT_RUN:-/run}
 RESCUE_SSH_TIME=${SHAREOS_INIT_SSH_TIME:-1800}
@@ -460,6 +463,7 @@ mount -t overlay overlay -o lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt
 [ -x /newroot/sbin/init ] || rescue "the system has no /sbin/init"
 [ -n "$MODSRC" ] && mount --bind "$MODSRC" "/newroot/lib/modules/$KV"
 
+echo "$START_REV" > /mnt/rw/start-rev
 mkdir -p /newroot/rom /newroot/overlay
 mount --move /mnt/ro /newroot/rom
 mount --move /mnt/rw /newroot/overlay
