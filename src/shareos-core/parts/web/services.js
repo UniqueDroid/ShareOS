@@ -57,6 +57,7 @@ async function loadServices() {
 Object.assign(VIEWS_AFTER, {
 	services() {
 		if (S.route.sub === 'dlna') { dlnaAfter(); return; }
+		if (S.route.sub === 'ftp') { ftpAfter(); return; }
 		if (S.route.sub === 'printer') { printerAfter(); return; }
 		if (S.route.sub === 'ups') { upsAfter(); return; }
 		if (S.route.sub === 'torrent') { tremoteAfter(); return; }

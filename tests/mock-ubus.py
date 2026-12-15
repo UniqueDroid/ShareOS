@@ -617,6 +617,16 @@ def call(obj, method, args):
         return {'chips': [{'id': 'svc:vpn', 'label': 'VPN', 'detail': '10.8.0.6', 'state': 'ok', 'app': 'nettunnel'},
                           {'id': 'svc:torrent', 'label': 'TORRENT', 'detail': '↓ 2 ↑ 1', 'state': 'ok', 'app': 'transmission'},
                           {'id': 'app:webpad', 'label': '2 ungespeichert', 'state': 'warn', 'app': 'webpad', 'name': 'Webpad'}]}
+    if obj == 'shareos.ftp':
+        # MOCK_FTP=missing: the system app is not installed
+        d = STATE.setdefault('ftp', {'installed': os.environ.get('MOCK_FTP') != 'missing', 'enabled': False, 'running': False, 'port': 21, 'secure': False,
+                                     'tls': True, 'pasv': '50000-50099', 'sessions': [], 'hostname': 'skynet-nas'})
+        if method == 'set':
+            if args.get('port') in (22, 80, 443, 445):
+                return {'error': 'this port cannot be used'}
+            d.update(enabled=bool(args.get('enabled')), running=bool(args.get('enabled')), port=int(args.get('port', 21)), secure=bool(args.get('secure')))
+            d['sessions'] = [{'user': 'anna', 'ip': '10.241.1.23'}] if d['running'] else []
+        return d
     if obj == 'shareos.dlna':
         d = STATE.setdefault('dlna', {'installed': True, 'enabled': True, 'running': True, 'scanning': False, 'audio': 4218, 'video': 312, 'image': 15873,
                                       'db': '/mnt/data/.shareos/minidlna', 'clients': [{'type': 'Samsung Series [CDEFJ]', 'ip': '10.241.1.40'}, {'type': 'Generic DLNA 1.5', 'ip': '10.241.1.52'}],

@@ -2514,8 +2514,35 @@ E2065	System: Flash wird gelöscht
 E2066	System wird geschrieben
 E2067	System wird geprüft
 E2068	Start des neuen Systems wird gesetzt
+E2069	FTP-Server wird geladen …
+E2070	Der FTP-Server ist eine System-App: Jeder Benutzer erreicht die Freigaben und den persönlichen Ordner mit einem FTP-Programm, mit demselben Namen und Passwort wie überall sonst.
+E2071	Im Store installieren (FTP-Server)
+E2072	FTP-SERVER
+E2073	nur verschlüsselt
+E2074	Adresse für FTP-Programme:
+E2075	VERBUNDEN
+E2076	Niemand ist verbunden.
+E2077	Der FTP-Server ist ausgeschaltet.
+E2078	Jeder Benutzer meldet sich mit Namen und Passwort des Kontos an und sieht die Freigaben wie über SMB, mit denselben Rechten, und den persönlichen Ordner als „home“. root kann sich über FTP nicht anmelden.
+E2079	Verbindungen werden nur aus dem lokalen Netzwerk und aus VPNs (WireGuard, OpenVPN, Tailscale) angenommen, nicht aus dem Internet.
+E2080	Ohne Verschlüsselung überträgt FTP das Passwort und die Dateien für jeden im Netzwerk lesbar: im FTP-Programm „FTP über TLS (explizit)“ wählen oder hier nichts anderes zulassen.
+E2081	FTP-Server eingeschaltet (startet auch nach einem Neustart)
+E2082	Nur verschlüsselte Verbindungen (FTP über TLS)
+E2083	Die Weboberfläche hat noch kein Zertifikat, FTP kann deshalb nicht verschlüsselt werden.
+E2084	Der passive Modus benutzt die Ports
+E2085	FTP-Server gespeichert.
+E2086	Einen Port zwischen 1 und 65535 eingeben.
+E2087	dieser Port kann nicht benutzt werden
+E2088	FTP-Server
+E2089	vsftpd, Freigaben und persönliche Ordner
+E2090	der FTP-Server ist nicht installiert (System-App „ftp“ im Store)
+E2091	diese Firmware kann den FTP-Server noch nicht ausführen (tcpsvd fehlt) – ShareOS aktualisieren
+E2092	„nur verschlüsselt“ braucht das Zertifikat der Weboberfläche, und es gibt keines
+E2093	PORT
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Diese Seite erreicht die Box über den Anschluss, den du ausschaltest – hier antwortet sie dann nicht mehr, und ohne Bestätigung von einer anderen Adresse gelten nach $1 Sekunden wieder die bisherigen Einstellungen.
+P424	FTP-Server: $1
+P425	der FTP-Server ist nicht gestartet (ist Port $1 belegt?)

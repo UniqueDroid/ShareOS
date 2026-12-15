@@ -10,6 +10,9 @@
 #   shareos-shares vault-lock <share> [<user>]
 #   shareos-shares vault-expire     lock what ran out (cron, every minute)
 #   shareos-shares vault-status     vault=<share>:<user>:<until (epoch)>
+#   shareos-shares access <user>    what the user reaches over the network now:
+#                                   lines "<name> <rw|ro> <path>" (the personal
+#                                   folder as "home"; a locked vault is left out)
 #
 # Access: SMB checks users and groups per share (valid/read/write lists).
 # The same rights are set as POSIX ACLs on the folder and everything in it
@@ -352,6 +355,7 @@ cmd_apply() {
 		smb_announce 1
 	else smb_stop; smb_announce 0; fi
 	if nfs_wanted; then nfs_start; else nfs_stop; fi
+	others_refresh
 	return 0
 }
 
@@ -380,6 +384,7 @@ cmd_vault_unlock() {   # share user minutes
 	vault_gate "$1" "$p"
 	write_smb
 	smb_wanted && { pidof ksmbd.mountd >/dev/null && smb_reload || smb_start; smb_announce 1; }
+	others_refresh
 	echo "until=$until"
 }
 
@@ -399,6 +404,7 @@ cmd_vault_lock() {   # share [user]
 	log "vault $1 locked${2:+ for $2}"
 	write_smb
 	pidof ksmbd.mountd >/dev/null && smb_reload
+	others_refresh
 	return 0
 }
 
@@ -419,9 +425,37 @@ cmd_vault_expire() {
 		p=$(share_path "$s") && volume_mounted "$(get "$s" volume)" && vault_gate "$s" "$p"
 		changed=1
 	done
-	if [ -n "$changed" ]; then write_smb; pidof ksmbd.mountd >/dev/null && smb_reload; fi
+	if [ -n "$changed" ]; then write_smb; pidof ksmbd.mountd >/dev/null && smb_reload; others_refresh; fi
 	return 0
 }
+
+# What a user reaches over the network right now, as SMB shows it: the
+# personal folder, the shares by their lists (guest shares to read), a vault
+# only while this user has it unlocked. For other servers that serve the same
+# folders (shareos-ftp).
+cmd_access() {   # user
+	echo "$1" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$1" >/dev/null 2>&1 || { echo "error: unknown user"; return 1; }
+	v=$(uci -q get accounts."$1".home)
+	[ -n "$v" ] && volume_mounted "$v" && [ -d "/mnt/$v/home/$1" ] && echo "home rw /mnt/$v/home/$1"
+	for s in $(shares); do
+		[ "$s" = home ] && continue
+		on "$s" smb || continue
+		p=$(share_path "$s") || continue
+		volume_mounted "$(get "$s" volume)" && [ -d "$p" ] || continue
+		case "$p" in /mnt/*/home|/mnt/*/home/*|/mnt/*/.shareos*) continue ;; esac
+		a=$(user_access "$s" "$1")
+		if vault "$s"; then
+			[ -n "$a" ] && vault_users "$s" | grep -qx "$1" || continue
+		elif [ -z "$a" ]; then
+			on "$s" guest && a=ro || continue
+		fi
+		echo "$s $a $p"
+	done
+	return 0
+}
+
+# other servers that show the shares follow a change (only when they run)
+others_refresh() { [ -x /usr/sbin/shareos-ftp ] && /usr/sbin/shareos-ftp refresh >/dev/null 2>&1; return 0; }
 
 cmd_vault_status() {
 	for s in $(shares); do
@@ -439,8 +473,9 @@ case "$1" in
 	vault-lock) cmd_vault_lock "$2" "$3" ;;
 	vault-expire) cmd_vault_expire ;;
 	vault-status) cmd_vault_status ;;
+	access) cmd_access "$2" ;;
 	start) cmd_apply ;;
 	stop) smb_stop; nfs_stop ;;
 	status) cmd_status ;;
-	*) sed -n '3,18s/^# \{0,1\}//p' "$0"; exit 2 ;;
+	*) sed -n '3,21s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

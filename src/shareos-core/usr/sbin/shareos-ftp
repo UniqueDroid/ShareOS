@@ -1,0 +1,266 @@
+#!/bin/sh
+#
+# shareos-ftp – the FTP server (vsftpd, system app "ftp")
+#
+#   shareos-ftp start | stop | restart
+#   shareos-ftp refresh           shares, rights or accounts changed: show every
+#                                 user the right folders again (when it runs)
+#   shareos-ftp release <volume>  let go of a drive that is unmounted
+#   shareos-ftp status            key=value lines for the web interface
+#   shareos-ftp boot              start at boot when it is switched on
+#   shareos-ftp stop-all          stop (system app removed, shutdown)
+#
+# shareos-service: boot start stop-all
+#
+# Settings: UCI ftp.main – enabled, port (21) and secure (1 = logins and data
+# only over TLS).
+#
+# Accounts: the ShareOS accounts with their passwords, never root, nobody
+# without a password. A user sees one folder per share he may reach over SMB
+# (shareos-shares access: the lists of the share, guest shares to read, a
+# vault only while he has it unlocked) and "home", the personal folder – and
+# cannot leave them: vsftpd locks him into $ROOTS/<user>, where these folders
+# are bind mounts. A share he may only read is mounted read-only, so that
+# holds on drives without Linux rights (exFAT, NTFS) too.
+#
+# Network: only addresses of private networks (also across routers and VLANs),
+# of the VPNs (WireGuard, OpenVPN: private ranges; Tailscale: 100.64.0.0/10)
+# and of the networks the box is in itself are let in; everything else is
+# turned away before a password is asked for. For that the port is held by
+# BusyBox' tcpsvd, which starts "shareos-ftp gate" per connection. IPv4 only.
+#
+# TLS: the certificate of the web interface (shareos-cert) is offered as
+# explicit TLS (AUTH TLS); with secure=1 nothing goes without it.
+#
+R=${SHAREOS_ROOT:-}                       # tests: a folder instead of /, their own PATH
+[ -n "$R" ] || PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[ -n "$R" ] && uci() { command uci -c "$R/etc/config" "$@"; }
+BIN=$R/opt/shareos/bin/vsftpd             # the starter shareos-apps wrote
+PROG=$R/opt/shareos/sysapps/ftp/bin/vsftpd
+RUN=$R/tmp/shareos-ftp
+SELF=${SHAREOS_FTP_SELF:-/usr/sbin/shareos-ftp}
+ROOTS=$RUN/roots
+CONF=$RUN/vsftpd.conf
+PID=$RUN/tcpsvd.pid
+STATE=$RUN/mounts          # lines "<target> <mode> <source>"
+PASV_MIN=50000 PASV_MAX=50099
+
+die() { echo "error: $*"; exit 1; }
+log() { logger -t shareos-ftp "$*" 2>/dev/null; }
+
+port() { p=$(uci -q get ftp.main.port); echo "$p" | grep -qE '^[0-9]{1,5}$' && [ "$p" -ge 1 ] && [ "$p" -le 65535 ] && echo "$p" || echo 21; }
+secure() { [ "$(uci -q get ftp.main.secure)" = 1 ]; }
+cert() {
+	CRT=$(uci -q get shareos.web.cert || echo $R/etc/ssl/shareos/server.crt)
+	KEY=$(uci -q get shareos.web.key || echo $R/etc/ssl/shareos/server.key)
+	[ -s "$CRT" ] && [ -s "$KEY" ]
+}
+
+pid_of() {
+	p=$(cat $PID 2>/dev/null)
+	[ -n "$p" ] && tr '\000' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q "tcpsvd.* $SELF gate" && echo "$p"
+}
+
+# the accounts of ShareOS that have a password (root never logs in over FTP)
+users() {
+	for u in $(uci -q show accounts | sed -n "s/^accounts\.\([^.=]*\)=user$/\1/p"); do
+		[ "$u" = root ] && continue
+		echo "$u" | grep -qE '^[a-z][a-z0-9_]{0,31}$' || continue
+		h=$(sed -n "s/^$u:\([^:]*\):.*/\1/p" $R/etc/shadow 2>/dev/null)
+		case "$h" in ''|'!'*|'*'*) continue ;; esac
+		echo "$u"
+	done
+}
+
+mounted() { grep -q " $1 " $R/proc/mounts; }
+drop() {   # target: unmount (detached when a session still sits in it), remove
+	if mounted "$1"; then umount "$1" 2>/dev/null || umount -l "$1" 2>/dev/null; fi
+	rmdir "$1" 2>/dev/null
+	return 0
+}
+
+# what every user is to see: lines "<target> <mode> <source>"
+wanted() {
+	for u in $(users); do
+		shareos-shares access "$u" 2>/dev/null | while read -r name mode src; do
+			case "$mode" in rw|ro) ;; *) continue ;; esac
+			echo "$name" | grep -qE '^[A-Za-z0-9_-]+$' || continue
+			echo "$ROOTS/$u/$name $mode $src"
+		done
+	done
+}
+
+# bring the folders of all users in line with the shares: unmount what is no
+# longer shown (or changed its rights or place), mount what is new
+sync_roots() {
+	mkdir -p "$ROOTS" && chmod 755 "$RUN" "$ROOTS"
+	wanted > $STATE.new
+	if [ -f $STATE ]; then
+		while read -r t mode src; do
+			grep -qxF "$t $mode $src" $STATE.new || drop "$t"
+		done < $STATE
+	fi
+	while read -r t mode src; do
+		d=${t%/*}
+		[ -d "$d" ] || { mkdir -p "$d" && chown root:root "$d" && chmod 755 "$d"; }
+		mounted "$t" && continue
+		mkdir -p "$t" && mount --bind "$src" "$t" || { log "cannot show $src as ${t#$ROOTS/}"; continue; }
+		[ "$mode" = ro ] && { mount -o remount,ro,bind "$t" || { drop "$t"; log "cannot protect ${t#$ROOTS/} against writing – left out"; }; }
+	done < $STATE.new
+	mv $STATE.new $STATE
+	# the folders of accounts that are gone
+	for d in "$ROOTS"/*; do
+		[ -d "$d" ] || continue
+		users | grep -qx "${d##*/}" || rmdir "$d" 2>/dev/null
+	done
+	users > $RUN/users.new && mv $RUN/users.new $RUN/users
+}
+
+drop_all() {   # [prefix of the source]
+	[ -f $STATE ] || return 0
+	: > $STATE.new
+	while read -r t mode src; do
+		case "$src" in "$1"*) drop "$t" ;; *) echo "$t $mode $src" >> $STATE.new ;; esac
+	done < $STATE
+	mv $STATE.new $STATE
+}
+
+write_conf() {
+	mkdir -p $RUN/empty && chmod 555 $RUN/empty
+	{
+		echo "listen=NO"
+		echo "background=NO"
+		echo "anonymous_enable=NO"
+		echo "local_enable=YES"
+		echo "write_enable=YES"
+		echo "local_umask=022"
+		echo "userlist_enable=YES"
+		echo "userlist_deny=NO"
+		echo "userlist_file=$RUN/users"
+		echo "check_shell=NO"
+		echo "chroot_local_user=YES"
+		echo "user_sub_token=\$USER"
+		echo "local_root=$ROOTS/\$USER"
+		echo "secure_chroot_dir=$RUN/empty"
+		echo "hide_ids=YES"
+		echo "use_localtime=YES"
+		echo "pasv_enable=YES"
+		echo "pasv_min_port=$PASV_MIN"
+		echo "pasv_max_port=$PASV_MAX"
+		echo "port_enable=YES"
+		echo "connect_from_port_20=NO"
+		echo "idle_session_timeout=600"
+		echo "data_connection_timeout=300"
+		echo "xferlog_enable=NO"
+		echo "syslog_enable=YES"
+		echo "setproctitle_enable=YES"
+		echo "seccomp_sandbox=NO"
+		echo "ftpd_banner=ShareOS FTP"
+		if cert; then
+			echo "ssl_enable=YES"
+			echo "rsa_cert_file=$CRT"
+			echo "rsa_private_key_file=$KEY"
+			echo "allow_anon_ssl=NO"
+			echo "ssl_sslv2=NO"
+			echo "ssl_sslv3=NO"
+			echo "ssl_tlsv1=NO"
+			echo "ssl_ciphers=HIGH"
+			echo "require_ssl_reuse=NO"
+			s=NO; secure && s=YES
+			echo "force_local_logins_ssl=$s"
+			echo "force_local_data_ssl=$s"
+		fi
+	} > $CONF.new
+	mv $CONF.new $CONF
+}
+
+# --- who is let in ---------------------------------------------------------
+# an IPv4 address as a number
+ip_num() { echo "$1" | grep -E '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' | awk -F. 'NF == 4 && $1 < 256 && $2 < 256 && $3 < 256 && $4 < 256 { printf "%.0f\n", $1 * 16777216 + $2 * 65536 + $3 * 256 + $4 }'; }
+# the networks the box is in itself: lines "<address>/<prefix length>"
+own_nets() { ip -o -4 addr show 2>/dev/null | awk '{ print $4 }'; }
+allowed() {   # address
+	n=$(ip_num "$1"); [ -n "$n" ] || return 1
+	case "$1" in 127.*|10.*|192.168.*|169.254.*) return 0 ;; esac
+	# 172.16.0.0/12 and 100.64.0.0/10 (Tailscale, carrier-grade NAT)
+	awk -v n="$n" 'BEGIN { exit !((n >= 2886729728 && n <= 2887778303) || (n >= 1681915904 && n <= 1686110207)) }' && return 0
+	for net in $(own_nets); do
+		b=$(ip_num "${net%/*}"); l=${net#*/}
+		[ -n "$b" ] && echo "$l" | grep -qE '^[0-9]+$' && [ "$l" -ge 1 ] && [ "$l" -le 32 ] || continue
+		awk -v n="$n" -v b="$b" -v l="$l" 'BEGIN { s = 2 ^ (32 - l); exit !(int(n / s) == int(b / s)) }' && return 0
+	done
+	return 1
+}
+# started by tcpsvd for every connection, the socket as stdin and stdout
+cmd_gate() {
+	if allowed "${TCPREMOTEIP:-}"; then exec $BIN $CONF; fi
+	log "connection from ${TCPREMOTEIP:-?} turned away (not a local or VPN address)"
+	printf '421 Only from the local network or a VPN.\r\n'
+	exit 0
+}
+
+cmd_start() {
+	[ -x $BIN ] || die "the FTP server is not installed (system app \"ftp\" in the store)"
+	TCPSVD=${SHAREOS_FTP_TCPSVD-$(command -v tcpsvd)}   # tests name their own, or none
+	[ -n "$TCPSVD" ] || die "this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS"
+	[ -n "$(pid_of)" ] && return 0
+	mkdir -p $RUN
+	secure && ! cert && die "\"only encrypted\" needs the certificate of the web interface, and there is none"
+	write_conf
+	sync_roots
+	start-stop-daemon -S -q -b -m -p $PID -x "$TCPSVD" -- -c 30 -C 10 0 "$(port)" "$SELF" gate
+	i=0; while [ $i -lt 20 ] && [ -z "$(pid_of)" ]; do sleep 0.2; i=$((i + 1)); done
+	[ -n "$(pid_of)" ] || { drop_all; die "the FTP server did not start (is port $(port) in use?)"; }
+	log "started on port $(port)$(secure && echo ', only encrypted')"
+}
+
+cmd_stop() {
+	p=$(pid_of)
+	if [ -n "$p" ]; then
+		kill "$p" 2>/dev/null
+		i=0; while [ $i -lt 25 ] && kill -0 "$p" 2>/dev/null; do sleep 0.2; i=$((i + 1)); done
+		kill -9 "$p" 2>/dev/null
+	fi
+	rm -f $PID
+	# the sessions that are open
+	for s in $(sessions); do kill "$s" 2>/dev/null; done
+	drop_all
+	return 0
+}
+
+# processes of vsftpd started with our configuration
+sessions() {
+	real=$(readlink -f $PROG 2>/dev/null) || return 0
+	for d in /proc/[0-9]*; do
+		[ "$(readlink "$d/exe" 2>/dev/null)" = "$real" ] && echo "${d#/proc/}"
+	done
+}
+
+cmd_status() {
+	echo "installed=$([ -x $BIN ] && echo 1 || echo 0)"
+	echo "enabled=$([ "$(uci -q get ftp.main.enabled)" = 1 ] && echo 1 || echo 0)"
+	echo "running=$([ -n "$(pid_of)" ] && echo 1 || echo 0)"
+	echo "port=$(port)"
+	echo "secure=$(secure && echo 1 || echo 0)"
+	echo "tls=$(cert && echo 1 || echo 0)"
+	echo "pasv=$PASV_MIN-$PASV_MAX"
+	[ -n "$(pid_of)" ] || return 0
+	# vsftpd names its sessions "vsftpd: <address>/<user>: <state>"
+	for s in $(sessions); do
+		t=$(tr '\000' ' ' < /proc/$s/cmdline 2>/dev/null | sed -n 's#^vsftpd: \([0-9.]*\)/\([a-z][a-z0-9_]*\): .*#\2|\1#p')
+		[ -n "$t" ] && echo "session=$t"
+	done | sort -u
+}
+
+case "$1" in
+	start) cmd_start ;;
+	stop|stop-all) cmd_stop ;;
+	restart) cmd_stop; cmd_start ;;
+	refresh) [ -n "$(pid_of)" ] && sync_roots ;;
+	release) [ -n "$2" ] && drop_all "$R/mnt/$2/" ;;
+	status) cmd_status ;;
+	gate) cmd_gate ;;
+	boot) [ "$(uci -q get ftp.main.enabled)" = 1 ] && [ -x $BIN ] && cmd_start ;;
+	*) sed -n '3,34s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+exit 0

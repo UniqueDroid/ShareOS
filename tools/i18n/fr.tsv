@@ -2530,8 +2530,35 @@ E2065	Système : effacement de la flash
 E2066	Écriture du système
 E2067	Vérification du système
 E2068	Réglage du démarrage du nouveau système
+E2069	Chargement du serveur FTP …
+E2070	Le serveur FTP est une application système : chaque utilisateur accède aux partages et à son dossier personnel avec un logiciel FTP, avec le même nom et le même mot de passe que partout ailleurs.
+E2071	Installer depuis le store (serveur FTP)
+E2072	SERVEUR FTP
+E2073	chiffré uniquement
+E2074	Adresse pour les logiciels FTP :
+E2075	CONNECTÉS
+E2076	Personne n'est connecté.
+E2077	Le serveur FTP est éteint.
+E2078	Chaque utilisateur se connecte avec le nom et le mot de passe du compte et voit les partages comme en SMB, avec les mêmes droits, et le dossier personnel sous « home ». root ne peut pas se connecter en FTP.
+E2079	Les connexions ne sont acceptées que depuis le réseau local et les VPN (WireGuard, OpenVPN, Tailscale), pas depuis Internet.
+E2080	Sans chiffrement, FTP envoie le mot de passe et les fichiers lisibles par tous sur le réseau : choisissez « FTP sur TLS (explicite) » dans le logiciel FTP, ou n'autorisez rien d'autre ici.
+E2081	Serveur FTP activé (démarre aussi après un redémarrage)
+E2082	Connexions chiffrées uniquement (FTP sur TLS)
+E2083	L'interface web n'a pas encore de certificat, FTP ne peut donc pas être chiffré.
+E2084	Le mode passif utilise les ports
+E2085	Serveur FTP enregistré.
+E2086	Saisissez un port entre 1 et 65535.
+E2087	ce port ne peut pas être utilisé
+E2088	Serveur FTP
+E2089	vsftpd, partages et dossiers personnels
+E2090	le serveur FTP n'est pas installé (application système « ftp » dans le store)
+E2091	ce firmware ne peut pas encore exécuter le serveur FTP (tcpsvd manque) – mettez ShareOS à jour
+E2092	« chiffré uniquement » nécessite le certificat de l'interface web, et il n'y en a pas
+E2093	PORT
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
 P422	LAN 2 : $1
 P423	Cette page atteint la box par le port que vous désactivez – elle ne répondra plus ici, et sans confirmation depuis une autre adresse, les réglages précédents reviennent après $1 secondes.
+P424	Serveur FTP : $1
+P425	le serveur FTP n'a pas démarré (le port $1 est-il utilisé ?)

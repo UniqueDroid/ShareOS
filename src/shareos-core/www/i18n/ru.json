@@ -2051,7 +2051,32 @@
 		"System: erasing flash": "Система: стирание флеш-памяти",
 		"Writing the system": "Запись системы",
 		"Checking the system": "Проверка системы",
-		"Setting the start of the new system": "Установка запуска новой системы"
+		"Setting the start of the new system": "Установка запуска новой системы",
+		"Loading FTP server …": "Загрузка FTP-сервера …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "FTP-сервер — системное приложение: каждый пользователь получает доступ к общим папкам и личной папке через FTP-программу, с тем же именем и паролем, что и везде.",
+		"Install from the store (FTP server)": "Установить из магазина (FTP-сервер)",
+		"FTP SERVER": "FTP-СЕРВЕР",
+		"only encrypted": "только с шифрованием",
+		"Address for FTP programs:": "Адрес для FTP-программ:",
+		"CONNECTED": "ПОДКЛЮЧЕНЫ",
+		"Nobody is connected.": "Никто не подключён.",
+		"The FTP server is switched off.": "FTP-сервер выключен.",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "Каждый пользователь входит с именем и паролем учётной записи и видит общие папки как по SMB, с теми же правами, а личную папку — как «home». root не может входить по FTP.",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "Подключения принимаются только из локальной сети и из VPN (WireGuard, OpenVPN, Tailscale), не из интернета.",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "Без шифрования FTP передаёт пароль и файлы в виде, читаемом для всех в сети: выберите в FTP-программе «FTP через TLS (явный)» или не разрешайте здесь ничего другого.",
+		"FTP server switched on (also starts after a restart)": "FTP-сервер включён (запускается и после перезагрузки)",
+		"Only encrypted connections (FTP over TLS)": "Только зашифрованные подключения (FTP через TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "У веб-интерфейса ещё нет сертификата, поэтому FTP нельзя зашифровать.",
+		"Passive mode uses the ports": "Пассивный режим использует порты",
+		"FTP server saved.": "FTP-сервер сохранён.",
+		"Enter a port between 1 and 65535.": "Введите порт от 1 до 65535.",
+		"this port cannot be used": "этот порт нельзя использовать",
+		"FTP server": "FTP-сервер",
+		"vsftpd, shares and personal folders": "vsftpd, общие и личные папки",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP-сервер не установлен (системное приложение «ftp» в магазине)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "эта прошивка пока не может запускать FTP-сервер (нет tcpsvd) – обновите ShareOS",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "для режима «только с шифрованием» нужен сертификат веб-интерфейса, а его нет",
+		"PORT": "ПОРТ"
 	},
 	"patterns": [
 		[
@@ -2253,6 +2278,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 будет полностью стёрт и настроен как том «$2»."
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"FTP-сервер не запустился (порт $1 занят?)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3009,6 +3038,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"DNS-фильтр: $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"FTP-сервер: $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

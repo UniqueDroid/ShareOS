@@ -21,6 +21,7 @@ files.uc
 files-jobs.uc
 trash.uc
 media.uc
+ftp.uc
 torrent.uc
 app-perms.uc
 app-services.uc

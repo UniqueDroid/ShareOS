@@ -143,6 +143,7 @@ Version in brackets = first release with the feature.
 - File dialog of the apps with the personal folder and the user's shares, also for accounts without file access (0.2.0-beta.11)
 - System apps declare their service in `app.json` (`"service"`), ShareOS starts and stops it through the firmware's controller; how to submit a system app: `sysapps/README.md` (0.2.0-beta.9)
 - Large system apps on the apps drive (link in `/opt`), the flash stays free (0.2.0-beta.7); the store offers a system app only for the box's processor and checks its programs before installing; on the DNS-1200-05 every app goes to the apps drive (0.3.0-beta.21)
+- FTP server (vsftpd as a system app): the shares and the personal folder with the account's name and password and the same rights as over SMB, FTP over TLS, only from the local network and VPNs (0.3.0-beta.25)
 - Media server (DLNA/UPnP AV, MiniDLNA as a system app): TVs and players play music, videos and pictures from chosen shares (0.2.0-beta.6) or subfolders of them (0.3.0-beta.2)
 - VPN for the box in both directions (OpenVPN as a system app, app NetTunnel, admins only): as client with cleaned profiles, as server with its own CA and a ready-made profile per device; status chips of services and apps in the header (0.2.0-beta.6)
 - WireGuard in the kernel (system app `wireguard`, app NetTunnel): devices connect to the box with a ready-made configuration, or the box connects to an endpoint ([#230](https://github.com/UniqueDroid/ShareOS/issues/230), 0.3.0-beta.20)

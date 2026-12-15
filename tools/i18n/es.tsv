@@ -2530,8 +2530,35 @@ E2065	Sistema: borrando la flash
 E2066	Escribiendo el sistema
 E2067	Comprobando el sistema
 E2068	Ajustando el arranque del nuevo sistema
+E2069	Cargando servidor FTP …
+E2070	El servidor FTP es una app del sistema: cada usuario accede a los recursos compartidos y a su carpeta personal con un programa FTP, con el mismo nombre y la misma contraseña que en todas partes.
+E2071	Instalar desde la tienda (servidor FTP)
+E2072	SERVIDOR FTP
+E2073	solo cifrado
+E2074	Dirección para programas FTP:
+E2075	CONECTADOS
+E2076	No hay nadie conectado.
+E2077	El servidor FTP está apagado.
+E2078	Cada usuario inicia sesión con el nombre y la contraseña de la cuenta y ve los recursos compartidos como por SMB, con los mismos permisos, y la carpeta personal como «home». root no puede iniciar sesión por FTP.
+E2079	Solo se aceptan conexiones desde la red local y desde VPN (WireGuard, OpenVPN, Tailscale), no desde internet.
+E2080	Sin cifrado, FTP envía la contraseña y los archivos de forma legible para cualquiera en la red: elige «FTP sobre TLS (explícito)» en el programa FTP o no permitas otra cosa aquí.
+E2081	Servidor FTP encendido (también arranca tras un reinicio)
+E2082	Solo conexiones cifradas (FTP sobre TLS)
+E2083	La interfaz web aún no tiene certificado, por lo que FTP no se puede cifrar.
+E2084	El modo pasivo usa los puertos
+E2085	Servidor FTP guardado.
+E2086	Introduce un puerto entre 1 y 65535.
+E2087	este puerto no se puede usar
+E2088	Servidor FTP
+E2089	vsftpd, recursos compartidos y carpetas personales
+E2090	el servidor FTP no está instalado (app del sistema «ftp» en la tienda)
+E2091	este firmware aún no puede ejecutar el servidor FTP (falta tcpsvd): actualiza ShareOS
+E2092	«solo cifrado» necesita el certificado de la interfaz web, y no hay ninguno
+E2093	PUERTO
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página llega al equipo por el puerto que vas a desactivar: dejará de responder aquí y, sin una confirmación desde otra dirección, volverá a la configuración anterior tras $1 segundos.
+P424	Servidor FTP: $1
+P425	el servidor FTP no arrancó (¿está en uso el puerto $1?)

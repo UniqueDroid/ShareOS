@@ -202,6 +202,8 @@ mount_volume_now() {
 umount_volume() {
 	is_mounted /mnt/$1 || return 0
 	sync
+	# the FTP server shows shares of this drive to its users as mounts of their own
+	[ -x /usr/sbin/shareos-ftp ] && /usr/sbin/shareos-ftp release "$1" >/dev/null 2>&1
 	# DNS-1200-05: the web apps of the apps drive, mounted over /www-apps
 	[ "$(uci -q get storage.global.apps)" = "$1" ] && grep -q ' /www-apps ' /proc/mounts && { umount /www-apps 2>/dev/null || umount -l /www-apps; }
 	if ! umount /mnt/$1 2>/dev/null; then
