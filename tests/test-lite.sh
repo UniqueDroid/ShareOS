@@ -182,6 +182,8 @@ check "start: the reset button held down is seen in the first event" 'init "key_
 check "start: other keys and a released button are not" '! init "key_reset_down \"0000000 1 2 3 4 1 116 1 0\"" && ! init "key_reset_down \"0000000 1 2 3 4 1 408 0 0\"" && ! init "key_reset_down \"0000000 1 2 3 4 0 0 0 0\""'
 check "start: the button makes the box start from RAM although a disk has a system" 'sed -n "/^key_watch\$/,/^fi\$/p" "$INIT" | grep -A2 "if key_held" | grep -q "REASON=button; signal ack; LIVE=1"'
 check "start: a volume that cannot be mounted is no dead end (RAM, not rescue)" '! grep -q "rescue \"cannot mount the system volume" "$INIT" && grep -q "REASON=mount; return 1" "$INIT" && grep -q "REASON=modules; return 1" "$INIT"'
+check "start: an ext4 drive that cannot be read is named as the reason" '[ "$(init "candidates() { echo md127; }; is_ext4() { :; }; mount() { return 1; }; find_system 2>/dev/null; echo \$? \$REASON \$VOLDEV" | tail -n 1)" = "1 mount /dev/md127" ]'
+check "start: disks without ext4 give no such reason" '[ "$(init "candidates() { echo sda1; }; is_ext4() { return 1; }; find_system; echo \$?/\$REASON/\$VOLDEV" | tail -n 1)" = "1//" ]'
 check "start: the reason is told for each case" '[ "$(init "REASON=button; live_why")" = "reset button held at the start – the disks stay as they are" ] && init "REASON=mount; VOLDEV=/dev/md127; live_why" | grep -q "/dev/md127) cannot be mounted" && [ "$(init live_why)" = "no ShareOS system on a disk" ]'
 check "start: the web interface gets the reason" 'grep -q "echo \"\${REASON:-none} \${VOLDEV#/dev/}\" > /mnt/rw/live-reason" "$INIT"'
 

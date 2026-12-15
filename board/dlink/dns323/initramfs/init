@@ -223,16 +223,20 @@ candidates() {
 is_ext4() { [ "$(blkid -s TYPE -o value "$1" 2>/dev/null)" = ext4 ]; }
 
 # -> VOLDEV: the device whose file system has .shareos/lite/current
+# No system found, but an ext4 file system that cannot even be read: that is
+# most likely the drive with the system (REASON=mount, VOLDEV names it).
 find_system() {
 	VOLDEV=
+	bad=
 	for d in $(candidates); do
 		is_ext4 "/dev/$d" || continue
 		# look without writing (no journal replay on disks that are not ours)
-		mount -t ext4 -o ro,noload "/dev/$d" /mnt/vol 2>/dev/null || continue
+		mount -t ext4 -o ro,noload "/dev/$d" /mnt/vol 2>/dev/null || { [ -n "$bad" ] || bad=/dev/$d; continue; }
 		[ -s /mnt/vol/.shareos/lite/current ] && VOLDEV=/dev/$d
 		umount /mnt/vol
 		[ -n "$VOLDEV" ] && return 0
 	done
+	[ -z "$bad" ] || { VOLDEV=$bad; REASON=mount; log "the file system on $bad cannot be read"; }
 	return 1
 }
 
