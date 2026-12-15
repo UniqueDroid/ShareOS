@@ -2560,6 +2560,10 @@ E2095	no se inició ninguna escritura de firmware
 E2096	la escritura del firmware falló
 E2097	Esta actualización también renueva el kernel y el sistema de arranque de la flash: tarda unos 10 minutos y el equipo no debe quedarse sin corriente mientras tanto.
 E2098	Esta actualización solo sustituye el sistema de la unidad; no se escribe en la flash.
+E2099	Solo si la versión trae un kernel o un sistema de arranque nuevos: escribirlos en la flash y volver a leerlos
+E2100	Preparar el nuevo sistema en la unidad
+E2101	Reinicio: el sistema de arranque inicia el nuevo sistema junto al anterior
+E2102	Los ajustes y los paquetes instalados se conservan. Un sistema nuevo que no arranca se abandona: el siguiente inicio vuelve al anterior.
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

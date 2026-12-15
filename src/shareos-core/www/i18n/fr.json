@@ -2081,7 +2081,11 @@
 		"no firmware write was started": "aucune écriture de firmware n'a été lancée",
 		"writing the firmware failed": "l'écriture du firmware a échoué",
 		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "Cette mise à jour renouvelle aussi le noyau et le système de démarrage en flash : elle dure environ 10 minutes, et le boîtier ne doit pas perdre le courant pendant ce temps.",
-		"This update only replaces the system on the drive; the flash is not written.": "Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite."
+		"This update only replaces the system on the drive; the flash is not written.": "Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "Seulement si la version apporte un nouveau noyau ou un nouveau système de démarrage : les écrire dans la flash et les relire",
+		"Stage the new system on the drive": "Préparer le nouveau système sur le disque",
+		"Reboot: the start system starts the new system next to the previous one": "Redémarrage : le système de démarrage lance le nouveau système à côté du précédent",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent."
 	},
 	"patterns": [
 		[

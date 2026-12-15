@@ -2544,6 +2544,10 @@ E2095	es wurde kein Schreiben einer Firmware gestartet
 E2096	das Schreiben der Firmware ist fehlgeschlagen
 E2097	Dieses Update erneuert auch Kernel und Startsystem im Flash: Das dauert etwa 10 Minuten, und die Box darf dabei nicht den Strom verlieren.
 E2098	Dieses Update ersetzt nur das System auf dem Laufwerk; der Flash wird nicht geschrieben.
+E2099	Nur wenn das Release einen neuen Kernel oder ein neues Startsystem mitbringt: in den Flash schreiben und zurücklesen
+E2100	Neues System auf dem Laufwerk bereitlegen
+E2101	Neustart: Das Startsystem startet das neue System neben dem bisherigen
+E2102	Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen.
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

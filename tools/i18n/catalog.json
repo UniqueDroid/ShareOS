@@ -2099,7 +2099,11 @@
 		"no firmware write was started",
 		"writing the firmware failed",
 		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.",
-		"This update only replaces the system on the drive; the flash is not written."
+		"This update only replaces the system on the drive; the flash is not written.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back",
+		"Stage the new system on the drive",
+		"Reboot: the start system starts the new system next to the previous one",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one."
 	],
 	"patterns": [
 		[

@@ -149,11 +149,13 @@ Object.assign(SYS, {
 					<div class="ph"><span class="pt">HOW AN UPDATE WORKS</span></div>
 					<ol class="plan" style="padding-left:20px">
 						<li>Download the bundle from GitHub and check it (SHA-256, device, sizes)</li>
-						<li>Write kernel and initramfs to flash and read them back</li>
+						${i.boot === 'disk' ? html`<li>Only when the release brings a new kernel or start system: write them to the flash and read them back</li>
+						<li>Stage the new system on the drive</li>
+						<li>Reboot: the start system starts the new system next to the previous one</li>` : html`<li>Write kernel and initramfs to flash and read them back</li>
 						<li>Stage the new system</li>
-						<li>Reboot: the initramfs installs the system, then ShareOS starts again</li>
+						<li>Reboot: the initramfs installs the system, then ShareOS starts again</li>`}
 					</ol>
-					<p class="note">Settings and installed packages are kept. If interrupted, the installation is repeated on the next boot.</p>
+					${i.boot === 'disk' ? html`<p class="note">Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.</p>` : html`<p class="note">Settings and installed packages are kept. If interrupted, the installation is repeated on the next boot.</p>`}
 				</div>
 				<form class="panel" id="f-bin" style="margin-top:16px">
 					<div class="ph"><span class="pt">INSTALL FIRMWARE FILE</span><span class="tag ml">.tar · .bin</span></div>

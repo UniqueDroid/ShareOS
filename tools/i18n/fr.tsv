@@ -2560,6 +2560,10 @@ E2095	aucune écriture de firmware n'a été lancée
 E2096	l'écriture du firmware a échoué
 E2097	Cette mise à jour renouvelle aussi le noyau et le système de démarrage en flash : elle dure environ 10 minutes, et le boîtier ne doit pas perdre le courant pendant ce temps.
 E2098	Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite.
+E2099	Seulement si la version apporte un nouveau noyau ou un nouveau système de démarrage : les écrire dans la flash et les relire
+E2100	Préparer le nouveau système sur le disque
+E2101	Redémarrage : le système de démarrage lance le nouveau système à côté du précédent
+E2102	Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent.
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

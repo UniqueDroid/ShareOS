@@ -2081,7 +2081,11 @@
 		"no firmware write was started": "لم تبدأ أي عملية كتابة للبرنامج الثابت",
 		"writing the firmware failed": "فشلت كتابة البرنامج الثابت",
 		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "هذا التحديث يجدّد أيضًا النواة ونظام الإقلاع في الفلاش: يستغرق نحو 10 دقائق، ويجب ألا ينقطع التيار عن الجهاز خلالها.",
-		"This update only replaces the system on the drive; the flash is not written.": "هذا التحديث يستبدل النظام على القرص فقط؛ لا تتم الكتابة في الفلاش."
+		"This update only replaces the system on the drive; the flash is not written.": "هذا التحديث يستبدل النظام على القرص فقط؛ لا تتم الكتابة في الفلاش.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "فقط عندما يجلب الإصدار نواة جديدة أو نظام إقلاع جديدًا: كتابتهما في الفلاش وقراءتهما للتحقق",
+		"Stage the new system on the drive": "تجهيز النظام الجديد على القرص",
+		"Reboot: the start system starts the new system next to the previous one": "إعادة التشغيل: نظام الإقلاع يشغّل النظام الجديد بجانب السابق",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "تبقى الإعدادات والحزم المثبتة. النظام الجديد الذي لا يبدأ يُترك: الإقلاع التالي يعود إلى النظام السابق."
 	},
 	"patterns": [
 		[

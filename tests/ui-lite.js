@@ -139,6 +139,8 @@ async function lastStep(p) {
 		// in the NOR flash, which takes minutes – the box writes on its own
 		await box(b, { MOCK_BOOT: 'disk' }, true, async (p, url) => {
 			await p.goto(url + '#/system/firmware'); await p.waitForSelector('#f-bin');
+			const plan = await p.locator('ol.plan').innerText(), kept = await p.locator('aside .panel').first().innerText();
+			check('update steps on a Lite box: the flash only for a new kernel or start system, and the way back is named', /Only when the release brings a new kernel or start system/.test(plan) && !/initramfs/.test(plan) && /goes back to the previous one/.test(kept), plan);
 			const t = await p.locator('#f-bin').innerText();
 			check('firmware file on a Lite box: ShareOS stays on the drive, nothing about the flash', /stay on the drive/.test(t) && !/stay in flash/.test(t), t.slice(0, 300));
 			await p.setInputFiles('#f-bin input[name=file]', { name: 'Alt-F-1.0-DNS-323-rev-AxBxCx.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(4096) });
