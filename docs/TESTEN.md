@@ -531,7 +531,7 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
-## 14zzb. FTP-Server (0.3.0-beta.25, Discussion #88)
+## 14zzb. FTP-Server (0.4.0-beta.1, Discussion #88)
 
 Braucht die System-App *FTP server* aus dem Store, ein Konto mit Passwort (nicht root), eine Freigabe, in die es schreiben darf, eine, die es nur lesen darf, und ein FTP-Programm (FileZilla, WinSCP, `curl`). Die Box heißt unten `<box>`.
 

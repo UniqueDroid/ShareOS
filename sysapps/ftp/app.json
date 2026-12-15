@@ -14,5 +14,5 @@
 	"category": "network",
 	"license": "GPL-2.0-only",
 	"homepage": "https://security.appspot.com/vsftpd.html",
-	"min_shareos": "0.3.0-beta.25"
+	"min_shareos": "0.4.0-beta.1"
 }
