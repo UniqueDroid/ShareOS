@@ -192,6 +192,17 @@ revpkg 0.5.0 2; rm -rf "$T/live"; rfetch; rc=$?
 check "fetch: a lower revision is older, whatever the version says – refused" '[ $rc = 1 ] && grep -q "is older than the box" "$T/fetch.err" && cmp -s "$T/mtd2.before" "$T/dev/mtd2"'
 revpkg 0.3.0 4; rm -rf "$T/live"; rfetch; rc=$?
 check "fetch: a higher revision is written to the flash" '[ $rc = 3 ] && cmp -s "$P/uImage" "$T/dev/mtd2"'
+# the button reader of the start system ends with it (seen on the box: sh, dd,
+# od and head of it still ran in the system)
+cat > "$T/keystop.sh" <<X
+. $INIT
+( sleep 300 | cat ) & KEYW=\$!
+sleep 0.5; kids=\$(grep -l "^[0-9]* (.*) [A-Z] \$KEYW " /proc/[0-9]*/stat 2>/dev/null | cut -d/ -f3 | tr '\n' ' ')
+key_stop; sleep 0.5
+for p in \$KEYW \$kids; do kill -0 \$p 2>/dev/null && echo "alive \$p"; done
+[ -n "\$kids" ] && echo "had-children"
+X
+check "start: the button reader and what it started are ended before the system takes over" '[ "$(SHAREOS_ROOT=$R SHAREOS_INIT_ROOT=$R sh "$T/keystop.sh" 2>/dev/null)" = had-children ] && grep -B1 "^exec switch_root" "$TOP/board/dlink/dns323/initramfs/init" | grep -qx key_stop'
 check "build: the revision goes into the start system and into the package" 'grep -q "shareos-start-rev" "$TOP/board/dlink/dns323/build.sh" && grep -q "SHAREOS_START_REV" "$TOP/board/dlink/dns323/build.sh" && grep -q "start-rev" "$TOP/board/dlink/dns323/initramfs/init"'
 check "START_REV names the sources of kernel and start system (see start-sources.sh when this fails)" '[ "$(sh "$TOP/board/dlink/dns323/start-sources.sh")" = "$(sed -n "s/^sources=//p" "$TOP/board/dlink/dns323/START_REV")" ] && grep -qE "^rev=[0-9]+$" "$TOP/board/dlink/dns323/START_REV"'
 printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-323-Lite"\n' > "$P/shareos-release"

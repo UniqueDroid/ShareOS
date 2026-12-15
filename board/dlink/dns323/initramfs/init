@@ -136,6 +136,18 @@ key_watch() {
 	) &
 	KEYW=$!
 }
+# the reader and what it started (dd, od, head) must not stay behind in the
+# system: they would wait for a key forever
+key_stop() {
+	[ -n "${KEYW:-}" ] || return 0
+	for st in /proc/[0-9]*/stat; do
+		# shellcheck disable=SC2046
+		set -- $(sed 's/^[0-9]* (.*) //' "$st" 2>/dev/null)
+		[ "${2:-}" = "$KEYW" ] && kill "$(echo "$st" | cut -d/ -f3)" 2>/dev/null
+	done
+	kill "$KEYW" 2>/dev/null
+	KEYW=
+}
 key_held() {
 	[ -n "$KEYW" ] && kill "$KEYW" 2>/dev/null
 	KEYW=
@@ -481,4 +493,5 @@ sig_stop
 umount /dev/pts /run 2>/dev/null
 umount /proc /sys
 mount --move /dev /newroot/dev 2>/dev/null || umount /dev
+key_stop
 exec switch_root /newroot /sbin/init
