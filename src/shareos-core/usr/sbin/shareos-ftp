@@ -108,12 +108,14 @@ sync_roots() {
 		[ "$mode" = ro ] && { mount -o remount,ro,bind "$t" || { drop "$t"; log "cannot protect ${t#$ROOTS/} against writing – left out"; }; }
 	done < $STATE.new
 	mv $STATE.new $STATE
-	# the folders of accounts that are gone
+	users > $RUN/users.new && mv $RUN/users.new $RUN/users
+	# the folders of accounts that are gone (the list from the file: grep -q
+	# ends at the first hit, and a list still being written into a pipe then
+	# fails with "I/O error" where SIGPIPE is ignored)
 	for d in "$ROOTS"/*; do
 		[ -d "$d" ] || continue
-		users | grep -qx "${d##*/}" || rmdir "$d" 2>/dev/null
+		grep -qx "${d##*/}" $RUN/users || rmdir "$d" 2>/dev/null
 	done
-	users > $RUN/users.new && mv $RUN/users.new $RUN/users
 }
 
 drop_all() {   # [prefix of the source]

@@ -445,7 +445,8 @@ cmd_access() {   # user
 		case "$p" in /mnt/*/home|/mnt/*/home/*|/mnt/*/.shareos*) continue ;; esac
 		a=$(user_access "$s" "$1")
 		if vault "$s"; then
-			[ -n "$a" ] && vault_users "$s" | grep -qx "$1" || continue
+			# (not grep -q: it ends at the first hit while the list is still written)
+			[ -n "$a" ] && [ -n "$(vault_users "$s" | grep -x "$1")" ] || continue
 		elif [ -z "$a" ]; then
 			on "$s" guest && a=ro || continue
 		fi
