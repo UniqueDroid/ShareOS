@@ -2530,9 +2530,36 @@ E2065	Sistema: a apagar a flash
 E2066	A escrever o sistema
 E2067	A verificar o sistema
 E2068	A definir o arranque do novo sistema
+E2069	A carregar o servidor FTP …
+E2070	O servidor FTP é uma app de sistema: cada utilizador acede às partilhas e à pasta pessoal com um programa FTP, com o mesmo nome e a mesma palavra-passe que em todo o lado.
+E2071	Instalar da loja (servidor FTP)
+E2072	SERVIDOR FTP
+E2073	só cifrado
+E2074	Endereço para programas FTP:
+E2075	LIGADOS
+E2076	Ninguém está ligado.
+E2077	O servidor FTP está desligado.
+E2078	Cada utilizador inicia sessão com o nome e a palavra-passe da conta e vê as partilhas como por SMB, com os mesmos direitos, e a pasta pessoal como «home». root não pode iniciar sessão por FTP.
+E2079	Só são aceites ligações da rede local e de VPN (WireGuard, OpenVPN, Tailscale), não da internet.
+E2080	Sem cifra, o FTP envia a palavra-passe e os ficheiros legíveis para todos na rede: escolha «FTP sobre TLS (explícito)» no programa FTP, ou não permita mais nada aqui.
+E2081	Servidor FTP ligado (também arranca após um reinício)
+E2082	Só ligações cifradas (FTP sobre TLS)
+E2083	A interface web ainda não tem certificado, por isso o FTP não pode ser cifrado.
+E2084	O modo passivo usa as portas
+E2085	Servidor FTP guardado.
+E2086	Introduza uma porta entre 1 e 65535.
+E2087	esta porta não pode ser usada
+E2088	Servidor FTP
+E2089	vsftpd, partilhas e pastas pessoais
+E2090	o servidor FTP não está instalado (app de sistema «ftp» na loja)
+E2091	este firmware ainda não consegue executar o servidor FTP (falta o tcpsvd) – atualize o ShareOS
+E2092	«só cifrado» precisa do certificado da interface web, e não existe nenhum
+E2093	PORTA
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)
 P422	LAN 2: $1
 P423	Esta página chega à box pela porta que está a desligar – deixará de responder aqui e, sem confirmação a partir de outro endereço, as definições anteriores voltam após $1 segundos.
 P424	$1 ($2 · $3) já fazia parte deste espelho e é retomado tal como está: só é copiado o que mudou entretanto, nada nele é apagado. Se isso não for possível, o disco é apagado e configurado de novo para o espelho.
+P425	Servidor FTP: $1
+P426	o servidor FTP não arrancou (a porta $1 está em uso?)

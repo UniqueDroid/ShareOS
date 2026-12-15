@@ -2069,7 +2069,32 @@
 		"System: erasing flash",
 		"Writing the system",
 		"Checking the system",
-		"Setting the start of the new system"
+		"Setting the start of the new system",
+		"Loading FTP server …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.",
+		"Install from the store (FTP server)",
+		"FTP SERVER",
+		"only encrypted",
+		"Address for FTP programs:",
+		"CONNECTED",
+		"Nobody is connected.",
+		"The FTP server is switched off.",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.",
+		"FTP server switched on (also starts after a restart)",
+		"Only encrypted connections (FTP over TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.",
+		"Passive mode uses the ports",
+		"FTP server saved.",
+		"Enter a port between 1 and 65535.",
+		"this port cannot be used",
+		"FTP server",
+		"vsftpd, shares and personal folders",
+		"the FTP server is not installed (system app \"ftp\" in the store)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none",
+		"PORT"
 	],
 	"patterns": [
 		[
@@ -3771,6 +3796,14 @@
 		[
 			"^(\\S+) \\((.*) · (.+)\\) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased\\. Should that not be possible, the disk is erased and set up for the mirror anew\\.$",
 			"$1 ($2 · $3) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased. Should that not be possible, the disk is erased and set up for the mirror anew."
+		],
+		[
+			"^FTP server: (.*)$",
+			"FTP server: $1"
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"the FTP server did not start (is port $1 in use?)"
 		]
 	],
 	"words": [

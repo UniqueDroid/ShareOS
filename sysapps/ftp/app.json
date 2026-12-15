@@ -1,0 +1,18 @@
+{
+	"id": "ftp",
+	"name": "FTP server",
+	"version": "3.0.5",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "FTP-Server (vsftpd): Jeder Benutzer erreicht mit einem FTP-Programm seine Freigaben und den persönlichen Ordner – mit demselben Namen und Passwort und denselben Rechten wie über SMB. Verschlüsselt über FTP mit TLS (Zertifikat der Weboberfläche), auf Wunsch nur so. Erreichbar aus dem lokalen Netzwerk und über VPN (WireGuard, OpenVPN, Tailscale), nicht aus dem Internet. Einstellungen unter Dienste → FTP-Server.",
+		"en": "FTP server (vsftpd): with an FTP program every user reaches the shares and the personal folder – with the same name and password and the same rights as over SMB. Encrypted with FTP over TLS (the certificate of the web interface), only that way if you like. Reachable from the local network and over a VPN (WireGuard, OpenVPN, Tailscale), not from the internet. Settings under Services → FTP server."
+	},
+	"type": "system",
+	"commands": [ "vsftpd" ],
+	"service": { "control": "ftp", "delay": 5 },
+	"icon": "icon.svg",
+	"category": "network",
+	"license": "GPL-2.0-only",
+	"homepage": "https://security.appspot.com/vsftpd.html",
+	"min_shareos": "0.4.0-beta.1"
+}

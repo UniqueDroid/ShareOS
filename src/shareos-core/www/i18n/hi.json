@@ -2051,7 +2051,32 @@
 		"System: erasing flash": "सिस्टम: फ़्लैश मिटाया जा रहा है",
 		"Writing the system": "सिस्टम लिखा जा रहा है",
 		"Checking the system": "सिस्टम की जाँच हो रही है",
-		"Setting the start of the new system": "नए सिस्टम का स्टार्ट सेट किया जा रहा है"
+		"Setting the start of the new system": "नए सिस्टम का स्टार्ट सेट किया जा रहा है",
+		"Loading FTP server …": "FTP सर्वर लोड हो रहा है …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "FTP सर्वर एक सिस्टम ऐप है: हर उपयोगकर्ता FTP प्रोग्राम से शेयर और निजी फ़ोल्डर तक पहुँचता है, उसी नाम और पासवर्ड से जो बाकी हर जगह चलता है।",
+		"Install from the store (FTP server)": "स्टोर से इंस्टॉल करें (FTP सर्वर)",
+		"FTP SERVER": "FTP सर्वर",
+		"only encrypted": "केवल एन्क्रिप्टेड",
+		"Address for FTP programs:": "FTP प्रोग्राम के लिए पता:",
+		"CONNECTED": "जुड़े हुए",
+		"Nobody is connected.": "कोई जुड़ा नहीं है।",
+		"The FTP server is switched off.": "FTP सर्वर बंद है।",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "हर उपयोगकर्ता खाते के नाम और पासवर्ड से साइन इन करता है और शेयर वैसे ही देखता है जैसे SMB पर, उन्हीं अधिकारों के साथ, और निजी फ़ोल्डर “home” के रूप में। root FTP से साइन इन नहीं कर सकता।",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "कनेक्शन केवल स्थानीय नेटवर्क और VPN (WireGuard, OpenVPN, Tailscale) से स्वीकार किए जाते हैं, इंटरनेट से नहीं।",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "एन्क्रिप्शन के बिना FTP पासवर्ड और फ़ाइलें ऐसे भेजता है कि नेटवर्क में कोई भी पढ़ सके: FTP प्रोग्राम में “FTP over TLS (explicit)” चुनें, या यहाँ और कुछ न होने दें।",
+		"FTP server switched on (also starts after a restart)": "FTP सर्वर चालू (रीस्टार्ट के बाद भी शुरू होता है)",
+		"Only encrypted connections (FTP over TLS)": "केवल एन्क्रिप्टेड कनेक्शन (FTP over TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "वेब इंटरफ़ेस के पास अभी प्रमाणपत्र नहीं है, इसलिए FTP एन्क्रिप्ट नहीं हो सकता।",
+		"Passive mode uses the ports": "पैसिव मोड इन पोर्ट का उपयोग करता है",
+		"FTP server saved.": "FTP सर्वर सहेजा गया।",
+		"Enter a port between 1 and 65535.": "1 से 65535 के बीच का पोर्ट दर्ज करें।",
+		"this port cannot be used": "यह पोर्ट उपयोग नहीं किया जा सकता",
+		"FTP server": "FTP सर्वर",
+		"vsftpd, shares and personal folders": "vsftpd, शेयर और निजी फ़ोल्डर",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP सर्वर इंस्टॉल नहीं है (स्टोर में सिस्टम ऐप “ftp”)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "यह फ़र्मवेयर अभी FTP सर्वर नहीं चला सकता (tcpsvd नहीं है) – ShareOS अपडेट करें",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "“केवल एन्क्रिप्टेड” के लिए वेब इंटरफ़ेस का प्रमाणपत्र चाहिए, और वह नहीं है",
+		"PORT": "पोर्ट"
 	},
 	"patterns": [
 		[
@@ -2257,6 +2282,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 पूरी तरह मिटकर ड्राइव \"$2\" के रूप में सेट होगी।"
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"FTP सर्वर शुरू नहीं हुआ (क्या पोर्ट $1 उपयोग में है?)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3013,6 +3042,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"DNS फ़िल्टर: $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"FTP सर्वर: $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

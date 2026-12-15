@@ -2051,7 +2051,32 @@
 		"System: erasing flash": "Système : effacement de la flash",
 		"Writing the system": "Écriture du système",
 		"Checking the system": "Vérification du système",
-		"Setting the start of the new system": "Réglage du démarrage du nouveau système"
+		"Setting the start of the new system": "Réglage du démarrage du nouveau système",
+		"Loading FTP server …": "Chargement du serveur FTP …",
+		"The FTP server is a system app: every user reaches the shares and the personal folder with an FTP program, with the same name and password as everywhere else.": "Le serveur FTP est une application système : chaque utilisateur accède aux partages et à son dossier personnel avec un logiciel FTP, avec le même nom et le même mot de passe que partout ailleurs.",
+		"Install from the store (FTP server)": "Installer depuis le store (serveur FTP)",
+		"FTP SERVER": "SERVEUR FTP",
+		"only encrypted": "chiffré uniquement",
+		"Address for FTP programs:": "Adresse pour les logiciels FTP :",
+		"CONNECTED": "CONNECTÉS",
+		"Nobody is connected.": "Personne n'est connecté.",
+		"The FTP server is switched off.": "Le serveur FTP est éteint.",
+		"Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.": "Chaque utilisateur se connecte avec le nom et le mot de passe du compte et voit les partages comme en SMB, avec les mêmes droits, et le dossier personnel sous « home ». root ne peut pas se connecter en FTP.",
+		"Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.": "Les connexions ne sont acceptées que depuis le réseau local et les VPN (WireGuard, OpenVPN, Tailscale), pas depuis Internet.",
+		"Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.": "Sans chiffrement, FTP envoie le mot de passe et les fichiers lisibles par tous sur le réseau : choisissez « FTP sur TLS (explicite) » dans le logiciel FTP, ou n'autorisez rien d'autre ici.",
+		"FTP server switched on (also starts after a restart)": "Serveur FTP activé (démarre aussi après un redémarrage)",
+		"Only encrypted connections (FTP over TLS)": "Connexions chiffrées uniquement (FTP sur TLS)",
+		"The web interface has no certificate yet, so FTP cannot be encrypted.": "L'interface web n'a pas encore de certificat, FTP ne peut donc pas être chiffré.",
+		"Passive mode uses the ports": "Le mode passif utilise les ports",
+		"FTP server saved.": "Serveur FTP enregistré.",
+		"Enter a port between 1 and 65535.": "Saisissez un port entre 1 et 65535.",
+		"this port cannot be used": "ce port ne peut pas être utilisé",
+		"FTP server": "Serveur FTP",
+		"vsftpd, shares and personal folders": "vsftpd, partages et dossiers personnels",
+		"the FTP server is not installed (system app \"ftp\" in the store)": "le serveur FTP n'est pas installé (application système « ftp » dans le store)",
+		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "ce firmware ne peut pas encore exécuter le serveur FTP (tcpsvd manque) – mettez ShareOS à jour",
+		"\"only encrypted\" needs the certificate of the web interface, and there is none": "« chiffré uniquement » nécessite le certificat de l'interface web, et il n'y en a pas",
+		"PORT": "PORT"
 	},
 	"patterns": [
 		[
@@ -2257,6 +2282,10 @@
 		[
 			"^(.+) will be erased completely and set up as drive \"(.+)\"\\.$",
 			"$1 sera entièrement effacé et configuré comme volume « $2 »."
+		],
+		[
+			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
+			"le serveur FTP n'a pas démarré (le port $1 est-il utilisé ?)"
 		],
 		[
 			"^zabbix_agentd, active and passive mode, port ([0-9]+)$",
@@ -3013,6 +3042,10 @@
 		[
 			"^DNS filter: (.*)$",
 			"Filtre DNS : $1"
+		],
+		[
+			"^FTP server: (.*)$",
+			"Serveur FTP : $1"
 		],
 		[
 			"^Take over (\\S+): (.*)$",

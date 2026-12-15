@@ -45,6 +45,7 @@ function pageChanged() {
 	if (S.route.tab !== 'storage' || S.route.sub !== 'snapshots') { clearTimeout(S.snapTimer); if (S.snap && !keep) { S.snap.edit = null; S.snap.log = null; } }
 	if (S.route.tab !== 'shares' && !keep) { S.shEdit = null; S.uEdit = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'dlna') clearTimeout(S.dlnaTimer);
+	if (S.route.tab !== 'services' || S.route.sub !== 'ftp') clearTimeout(S.ftpTimer);
 	if (S.route.tab !== 'services' || S.route.sub !== 'printer') { clearTimeout(S.prnTimer); S.prnTimer = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'ups') { clearTimeout(S.upsTimer); S.upsTimer = null; }
 	if (S.route.tab === 'services' && S.route.sub === 'torrent' && S.tremote) loadTremote();
