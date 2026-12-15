@@ -2,7 +2,7 @@
 
 const FTP = '/usr/sbin/shareos-ftp';
 // ports other services of the box listen on
-const FTP_PORTS_TAKEN = { 22: 1, 53: 1, 80: 1, 111: 1, 139: 1, 443: 1, 445: 1, 2049: 1, 8081: 1, 8200: 1 };
+const FTP_PORTS_TAKEN = [ 22, 53, 80, 111, 139, 443, 445, 2049, 8081, 8200 ];
 
 function ftp_status() {
 	let st = {}, sessions = [];
@@ -27,7 +27,7 @@ add_methods({
 			args: { enabled: false, port: 21, secure: false },
 			call: function(req) {
 				let a = req.args, port = a.port ?? 21;
-				if (type(port) != 'int' || port < 1 || port > 65535 || FTP_PORTS_TAKEN[port] || (port >= 50000 && port <= 50099))
+				if (type(port) != 'int' || port < 1 || port > 65535 || index(FTP_PORTS_TAKEN, port) >= 0 || (port >= 50000 && port <= 50099))
 					return { error: 'this port cannot be used' };
 				let c = cursor();
 				c.set('ftp', 'main', 'ftp');
