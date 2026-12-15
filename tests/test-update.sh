@@ -75,7 +75,24 @@ rel() { # tag prerelease body version
 	echo ' {"tag_name":"v0.0.5","draft":false,"prerelease":false,"assets":[{"name":"ShareOS-0.0.5-DNS-325-rev-Ax.sysupgrade.tar","size":1,"browser_download_url":"x"}]}'
 	echo ']'
 } > "$WEB/repos/UniqueDroid/ShareOS/releases"
-(cd "$WEB" && exec python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1) &
+# files as they are; the release list in pages like GitHub's (per_page, page),
+# every request for it noted in $T/pages
+cat > "$T/server.py" <<'PY'
+import http.server, json, os, sys, urllib.parse
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query)
+        if u.path.endswith('/releases') and 'per_page' in q:
+            n = int(q['per_page'][0]); p = int(q.get('page', ['1'])[0])
+            open(sys.argv[2], 'a').write('%d %d\n' % (n, p))
+            body = json.dumps(json.load(open('.' + u.path))[(p - 1) * n:p * n]).encode()
+            self.send_response(200); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+            return
+        super().do_GET()
+http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()
+PY
+(cd "$WEB" && exec python3 "$T/server.py" $PORT "$T/pages" >/dev/null 2>&1) &
 SRV=$!
 for i in $(seq 50); do curl -s -o /dev/null "$API/" && break; sleep 0.1; done
 
@@ -114,6 +131,23 @@ o=$(run check);          check "check stable: newest is v0.1.1, drafts/betas/oth
 	"d['latest']=='v0.1.1' and [r['tag'] for r in d['releases']]==['v0.1.1','v0.1.0','v0.0.9','v0.0.8','v0.0.7','v0.0.6'] and d['update_available']"
 o=$(run check beta);     check "check beta: v0.2.0-beta.10 first (numeric beta order)" "$o" \
 	"d['latest']=='v0.2.0-beta.10' and [r['tag'] for r in d['releases']][:3]==['v0.2.0-beta.10','v0.2.0-beta.9','v0.2.0-beta.1'] and len(d['releases'])==9"
+: > "$T/pages"; o=$(run check)
+check "check: with fewer releases for the box it reads on to the end of the list" "$o" \
+	"open('$T/pages').read()=='3 1\n3 2\n3 3\n3 4\n' and len(d['releases'])==6"
+: > "$T/pages"; o=$(run check beta)
+check "check: the list is read in pages of 3, no more of them than needed" "$o" \
+	"open('$T/pages').read()=='3 1\n3 2\n3 3\n3 4\n' and len(d['releases'])==9"
+# a long list: the newest ten for the box are enough, the rest is not fetched
+cp "$WEB/repos/UniqueDroid/ShareOS/releases" "$T/releases.keep"
+python3 - "$WEB/repos/UniqueDroid/ShareOS/releases" <<'PY'
+import json, sys
+l = json.load(open(sys.argv[1])); r = [x for x in l if x['tag_name'] == 'v0.1.0'][0]
+json.dump([dict(r, tag_name='v0.1.%d' % n) for n in range(40, 10, -1)] + l, open(sys.argv[1], 'w'))
+PY
+: > "$T/pages"; o=$(run check)
+check "check: of a long list only the newest ten for the box are fetched (4 requests instead of 14)" "$o" \
+	"open('$T/pages').read()=='3 1\n3 2\n3 3\n3 4\n' and len(d['releases'])==12 and d['latest']=='v0.1.40'"
+cp "$T/releases.keep" "$WEB/repos/UniqueDroid/ShareOS/releases"; run check beta >/dev/null
 o=$(run download v9.9);  check "download unknown tag is rejected" "$o" "d['state']=='error' and 'unknown release' in d['error']"
 o=$(run download v0.1.1);check "bundle for another box is rejected" "$o" "d['state']=='error' and 'DNS-325' in d['error']"
 o=$(run download v0.0.9);check "corrupted bundle is rejected (SHA-256)" "$o" "d['state']=='error' and 'SHA-256' in d['error']"
