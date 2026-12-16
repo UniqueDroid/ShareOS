@@ -366,7 +366,7 @@ mkapp $T/eb embedder 1.0.0 && python3 -c "import json; f='$T/eb/app.json'; d=jso
 mkapp $T/ew wide 1.0.0 && python3 -c "import json; f='$T/ew/app.json'; d=json.load(open(f)); d.update(window={'width': 99999}); json.dump(d,open(f,'w'))" && pack $T/ew $P/wide.sapp
 check "manifest: invalid file extension refused" "run 'shareos-apps install-file /tmp/pkg/embedder-bad.sapp' | grep -q 'invalid extension'"
 check "manifest: window size checked" "run 'shareos-apps install-file /tmp/pkg/wide.sapp' | grep -q 'window width'"
-check "manifest: window and opens accepted and listed" "run 'shareos-apps install-file /tmp/pkg/editor.sapp' | js \"d.get('ok')\" && run 'shareos-apps list' | js \"[a for a in d['apps'] if a['id']=='editor'][0]['opens'][0]=={'ext':['.txt','.md'],'mode':'edit','label':None} and [a for a in d['apps'] if a['id']=='editor'][0]['window']=={'width':900,'height':600}\""
+check "manifest: window and opens accepted and listed" "run 'shareos-apps install-file /tmp/pkg/editor.sapp' | js \"d.get('ok')\" && run 'shareos-apps list' | js \"[a for a in d['apps'] if a['id']=='editor'][0]['opens'][0]=={'ext':['.txt','.md','.board.json'],'mode':'edit','label':None} and [a for a in d['apps'] if a['id']=='editor'][0]['window']=={'width':900,'height':600}\""
 run "uci set storage.daten=volume; uci set storage.daten.uuid=0; uci commit storage; mkdir -p /mnt/daten /tmp/shareos-sessions" >/dev/null
 mount -t tmpfs tmpfs "$R/mnt/daten"
 printf 'Hallo Welt\n' > "$R/mnt/daten/notiz.txt"; printf 'x' > "$R/mnt/daten/bild.png"; printf 'x' > "$R/mnt/daten/archiv.zip"; printf '{}' > "$R/mnt/daten/Plan.Board.json"; printf '{}' > "$R/mnt/daten/config.json"; printf '{}' > "$R/mnt/daten/.board.json"
