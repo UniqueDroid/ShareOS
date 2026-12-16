@@ -43,7 +43,7 @@ years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
 
 ShareOS runs from flash on the DNS-320L (kernel, initramfs and the system in
 UBI with a persistent overlay for settings and packages). Test releases
-(`v0.3.0-beta.x`, before that `v0.2.0-beta.x` and `v0.1.0-beta.x`; pre-releases, for test devices
+(`v0.4.0-beta.x`, before that `v0.3.0-beta.x`, `v0.2.0-beta.x` and `v0.1.0-beta.x`; pre-releases, for test devices
 only) are published on
 [GitHub Releases](https://github.com/UniqueDroid/ShareOS/releases); a running
 ShareOS updates itself from there.

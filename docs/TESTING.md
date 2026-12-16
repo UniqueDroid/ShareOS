@@ -542,7 +542,7 @@ Needs the system app *FTP server* from the store, an account with a password (no
 10. A vault: it is missing from the top folder while it is locked, there after unlocking it (*My ShareOS*), gone again after locking.
 11. Restart the box: the FTP server runs again. Untick *FTP server switched on*: the port is closed.
 12. From outside (only if the box can be reached from the internet at all, e.g. a port forwarding on the router for the test): the connection gets "421 Only from the local network or a VPN." and no question for a password. Over WireGuard, OpenVPN or Tailscale the sign-in works.
-13. *Storage*: unmount or eject a drive whose shares were shown over FTP – it goes without "still in use".
+Steps 1–11 passed on a DNS-320L with 0.4.0-beta.1 (16 Dec 2026). That the FTP server lets go of a drive before it is unmounted is checked by `tests/test-ftp.sh`: on a box there is no drive with shares that can be unmounted while the box runs.
 
 ## 14zza. A volume on a USB disk (0.3.0-beta.24, #260)
 

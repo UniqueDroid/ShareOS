@@ -547,7 +547,7 @@ Braucht die System-App *FTP server* aus dem Store, ein Konto mit Passwort (nicht
 10. Ein Tresor: Er fehlt im obersten Ordner, solange er gesperrt ist, ist da nach dem Entsperren (*My ShareOS*) und nach dem Sperren wieder weg.
 11. Box neu starten: Der FTP-Server läuft wieder. *FTP server switched on* abwählen: Der Port ist zu.
 12. Von außen (nur wenn die Box überhaupt aus dem Internet erreichbar ist, z. B. für den Test eine Portweiterleitung im Router): Die Verbindung bekommt „421 Only from the local network or a VPN.“ und keine Frage nach einem Passwort. Über WireGuard, OpenVPN oder Tailscale geht die Anmeldung.
-13. *Storage*: ein Laufwerk aushängen oder auswerfen, dessen Freigaben über FTP gezeigt wurden – es geht ohne „noch in Benutzung“.
+Die Schritte 1–11 sind auf einer DNS-320L mit 0.4.0-beta.1 bestanden (16.12.2026). Dass der FTP-Server ein Laufwerk vor dem Aushängen freigibt, prüft `tests/test-ftp.sh`: Auf einer Box gibt es kein Laufwerk mit Freigaben, das sich im laufenden Betrieb aushängen ließe.
 
 ## 14zza. Ein Laufwerk auf einer USB-Platte (0.3.0-beta.24, #260)
 
