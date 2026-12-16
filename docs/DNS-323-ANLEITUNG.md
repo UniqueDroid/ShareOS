@@ -109,31 +109,6 @@ der Platte *… take over* – und das System wird neben den Daten darauf
 installiert. Alt-Fs Swap-Bereiche werden so benutzt, wie sie sind. Laufwerke
 mit ext2 oder ext3 können nur Datenlaufwerke sein. Trotzdem vorher sichern.
 
-## Von Alt-F kommend
-
-**Noch nicht probiert** – so steht es im Code von Alt-Fs Updater, gelaufen ist
-es auf keiner Box.
-
-- Alt-Fs *Firmware Updater* nimmt dieselbe `.bin` an: Sie trägt die Signatur
-  der DNS-323, und *FlashIt* schreibt Kernel und Startsystem in dieselben zwei
-  Flash-Bereiche wie D-Links Weboberfläche. Meldet Alt-F, dass es aus dem Flash
-  läuft, verlangt es zuerst *SpecialReboot*.
-- **Don't erase flashed settings** wählen. ShareOS benutzt diesen Teil des
-  Flash nicht; die Einstellungen von Alt-F und D-Link bleiben dort liegen.
-- *TryIt* für ShareOS nicht benutzen: Es startet den neuen Kernel aus dem
-  laufenden heraus statt über den Bootloader. Ob dieser Kernel so hochkommt,
-  weiß niemand, und die Installation braucht es nicht.
-- Der Rest ist wie oben ab Schritt 3: Stick einstecken, neu starten, ein
-  Laufwerk einrichten.
-- **Platten von Alt-F:** Ein Laufwerk mit ext4 lässt sich unter *Storage* ohne
-  Löschen übernehmen, das System wird dann neben den Daten darauf installiert –
-  das Übernehmen (statt Einrichten) für das System ist ebenfalls auf keiner Box
-  probiert. Laufwerke mit ext2 oder ext3 können nur Datenlaufwerke sein. Vorher
-  sichern.
-
-Wer es als Erster probiert, sollte eine serielle Konsole zur Hand haben: Der
-Flash hat keine zweite Kopie von Kernel und Startsystem.
-
 ## Updates
 
 *System → Firmware*, wie bei den anderen Boxen. Das ist anders:
