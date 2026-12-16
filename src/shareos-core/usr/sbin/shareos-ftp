@@ -193,10 +193,17 @@ allowed() {   # address
 	done
 	return 1
 }
+# The address of the other side. BusyBox' tcpsvd hands it over as
+# TCPREMOTEADDR=<address>:<port>; the tcpsvd of ipsvd as TCPREMOTEIP.
+remote_ip() {
+	[ -n "${TCPREMOTEADDR:-}" ] && { echo "${TCPREMOTEADDR%:*}"; return 0; }
+	echo "${TCPREMOTEIP:-}"
+}
 # started by tcpsvd for every connection, the socket as stdin and stdout
 cmd_gate() {
-	if allowed "${TCPREMOTEIP:-}"; then exec $BIN $CONF; fi
-	log "connection from ${TCPREMOTEIP:-?} turned away (not a local or VPN address)"
+	r=$(remote_ip)
+	if allowed "$r"; then exec $BIN $CONF; fi
+	log "connection from ${r:-?} turned away (not a local or VPN address)"
 	printf '421 Only from the local network or a VPN.\r\n'
 	exit 0
 }
