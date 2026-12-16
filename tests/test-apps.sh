@@ -361,7 +361,7 @@ check "remove: user, data, jobs and cron entries gone" "! grep -q '^app-ticker:'
 # --- app platform: theme/SDK, opening files in an app ---------------------------------
 check "SDK and theme served to the apps" "curl -s http://127.0.0.1:$PORT/_shareos/app.js | grep -q 'window.ShareOS' && curl -s http://127.0.0.1:$PORT/_shareos/theme.css | grep -q 'sos-menubar'"
 check "theme: the hidden attribute wins over display of a class" "curl -s http://127.0.0.1:$PORT/_shareos/theme.css | grep -q '^\[hidden\] { display: none !important; }'"
-mkapp $T/ed editor 1.0.0 && python3 -c "import json; f='$T/ed/app.json'; d=json.load(open(f)); d.update(window={'width': 900, 'height': 600}, opens=[{'ext': ['.txt', '.md'], 'mode': 'edit'}, {'ext': ['.png'], 'mode': 'view'}]); json.dump(d,open(f,'w'))" && pack $T/ed $P/editor.sapp
+mkapp $T/ed editor 1.0.0 && python3 -c "import json; f='$T/ed/app.json'; d=json.load(open(f)); d.update(window={'width': 900, 'height': 600}, opens=[{'ext': ['.txt', '.md', '.board.json'], 'mode': 'edit'}, {'ext': ['.png'], 'mode': 'view'}]); json.dump(d,open(f,'w'))" && pack $T/ed $P/editor.sapp
 mkapp $T/eb embedder 1.0.0 && python3 -c "import json; f='$T/eb/app.json'; d=json.load(open(f)); d.update(permissions=['embed'], opens=[{'ext': ['TXT']}]); json.dump(d,open(f,'w'))" && pack $T/eb $P/embedder-bad.sapp
 mkapp $T/ew wide 1.0.0 && python3 -c "import json; f='$T/ew/app.json'; d=json.load(open(f)); d.update(window={'width': 99999}); json.dump(d,open(f,'w'))" && pack $T/ew $P/wide.sapp
 check "manifest: invalid file extension refused" "run 'shareos-apps install-file /tmp/pkg/embedder-bad.sapp' | grep -q 'invalid extension'"
@@ -369,11 +369,14 @@ check "manifest: window size checked" "run 'shareos-apps install-file /tmp/pkg/w
 check "manifest: window and opens accepted and listed" "run 'shareos-apps install-file /tmp/pkg/editor.sapp' | js \"d.get('ok')\" && run 'shareos-apps list' | js \"[a for a in d['apps'] if a['id']=='editor'][0]['opens'][0]=={'ext':['.txt','.md'],'mode':'edit','label':None} and [a for a in d['apps'] if a['id']=='editor'][0]['window']=={'width':900,'height':600}\""
 run "uci set storage.daten=volume; uci set storage.daten.uuid=0; uci commit storage; mkdir -p /mnt/daten /tmp/shareos-sessions" >/dev/null
 mount -t tmpfs tmpfs "$R/mnt/daten"
-printf 'Hallo Welt\n' > "$R/mnt/daten/notiz.txt"; printf 'x' > "$R/mnt/daten/bild.png"; printf 'x' > "$R/mnt/daten/archiv.zip"
+printf 'Hallo Welt\n' > "$R/mnt/daten/notiz.txt"; printf 'x' > "$R/mnt/daten/bild.png"; printf 'x' > "$R/mnt/daten/archiv.zip"; printf '{}' > "$R/mnt/daten/Plan.Board.json"; printf '{}' > "$R/mnt/daten/config.json"; printf '{}' > "$R/mnt/daten/.board.json"
 SIDA=0123456789abcdef0123456789abcdef; echo root > "$R/tmp/shareos-sessions/$SIDA"
 s() { printf '{"ubus_rpc_session":"%s"%s}' "$SIDA" "${1:-}"; }
 check "openers: apps that open files" "rpc shareos.files openers '$(s)' | js \"[a['id'] for a in d['apps']]==['editor'] and d['port']==$PORT\""
 check "app ticket: file type the app does not open refused" "rpc shareos.files app_ticket '$(s ',"root":"daten","path":"","name":"archiv.zip","app":"editor"')' | grep -q 'does not open'"
+check "app ticket: an extension of two parts opens its file, whatever the case" "rpc shareos.files app_ticket '$(s ',"root":"daten","path":"","name":"Plan.Board.json","app":"editor"')' | js \"d.get('mode')=='edit'\""
+check "app ticket: a plain .json is not offered to an app that opens only .board.json" "rpc shareos.files app_ticket '$(s ',"root":"daten","path":"","name":"config.json","app":"editor"')' | grep -q 'does not open'"
+check "app ticket: a name that is only the extension is not taken for it" "rpc shareos.files app_ticket '$(s ',"root":"daten","path":"","name":".board.json","app":"editor"')' | grep -q 'does not open'"
 check "app ticket: unknown app refused" "rpc shareos.files app_ticket '$(s ',"root":"daten","path":"","name":"notiz.txt","app":"nope"')' | grep -q 'not available'"
 check "app ticket: without session refused" "rpc shareos.files app_ticket '{\"root\":\"daten\",\"name\":\"notiz.txt\",\"app\":\"editor\"}' | grep -q 'not allowed'"
 TK=$(rpc shareos.files app_ticket "$(s ',"root":"daten","path":"","name":"notiz.txt","app":"editor"')" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["ticket"] if d.get("mode")=="edit" else "")')
