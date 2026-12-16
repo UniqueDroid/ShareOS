@@ -133,13 +133,18 @@ check "boot starts it; a port that makes no sense falls back to 21" "run status 
 
 # --- the gate: who is let in
 printf '1: lo    inet 127.0.0.1/8 scope host lo\n2: eth0    inet 192.168.7.20/24 brd 192.168.7.255 scope global eth0\n3: eth1    inet 141.30.5.9/26 scope global eth1\n' > $T/addrs
-gate() { TCPREMOTEIP=$1 sh "$P" gate 2>&1; }
+# BusyBox' tcpsvd names the other side as TCPREMOTEADDR=<address>:<port>
+# (the tcpsvd of ipsvd as TCPREMOTEIP, see gate_ip below)
+gate() { TCPREMOTEADDR=$1:40123 sh "$P" gate 2>&1; }
+gate_ip() { TCPREMOTEIP=$1 sh "$P" gate 2>&1; }
 for a in 127.0.0.1 192.168.7.33 192.168.200.1 10.241.1.23 172.16.0.1 172.31.255.254 100.64.0.1 100.101.102.103 169.254.3.4 141.30.5.60; do
 	check "gate: $a is let in" "gate $a | grep -q '^vsftpd $C'"
 done
 for a in 8.8.8.8 172.32.0.1 172.15.255.255 100.63.255.255 100.128.0.1 141.30.5.70 193.99.144.80 '' 1.2.3 300.1.1.1 '10.0.0.1;id'; do
 	check "gate: '$a' is turned away" "gate '$a' | grep -q '^421 ' && ! gate '$a' | grep -q vsftpd"
 done
+check "gate: an address given as TCPREMOTEIP is read too" "gate_ip 10.241.1.23 | grep -q '^vsftpd $C' && gate_ip 8.8.8.8 | grep -q '^421 '"
+check "gate: without any address nobody is let in" "sh '$P' gate 2>&1 | grep -q '^421 '"
 run stop
 
 echo; echo "$pass passed, $failed failed"
