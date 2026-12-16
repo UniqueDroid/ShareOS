@@ -52,6 +52,11 @@
 //          file types the app opens from the file browser; "edit" may save
 //          back, "view" only reads. The app gets the file through the
 //          ShareOS app SDK (/_shareos/app.js) with a ticket bound to it.
+//          An extension may have up to three parts (".recipevault.json",
+//          ShareOS 0.4.0-beta.1+): an app that reads only its own files
+//          names them so, and is not offered for every other ".json". A
+//          general type (".json", ".txt" …) is for apps that open any file
+//          of that type. The longest matching extension is offered first.
 // System apps ("type": "system", ShareOS 0.2.0-beta.1+): native programs for
 // the terminal (System -> Terminal, SSH), e.g. nano or htop, built with the
 // firmware's toolchain (ShareOS repository: sysapps/, make sysapps-pack).
@@ -383,7 +388,8 @@ function check_ui(a) {
 	for (let o in a.opens) {
 		if (type(o) != 'object' || type(o.ext) != 'array' || !length(o.ext) || length(o.ext) > 32) return 'opens: ext must list file extensions';
 		for (let e in o.ext)
-			if (type(e) != 'string' || !match(e, /^\.[a-z0-9]{1,10}$/)) return 'opens: invalid extension ' + e + ' (like ".txt", lower case)';
+			if (type(e) != 'string' || length(e) > 32 || !match(e, /^(\.[a-z0-9]{1,16}){1,3}$/))
+				return 'opens: invalid extension ' + e + ' (like ".txt" or ".recipevault.json", lower case)';
 		if (o.mode != null && o.mode != 'view' && o.mode != 'edit') return 'opens: mode is "view" or "edit"';
 	}
 	return null;
