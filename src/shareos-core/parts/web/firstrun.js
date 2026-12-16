@@ -71,10 +71,19 @@ async function checkFirstRun(force = false, known = null) {
 	try {
 		const st = known || await rpc('shareos.setup', 'status');
 		if (st.done && !force) { if (S.fr?.loading) { S.fr = null; renderMain(); } return; }
+		// ShareOS Lite running from memory because the drive with the system
+		// cannot be used (or the reset button was held): first the drive – the
+		// banner leads there. The setup comes after the restart from the drive.
+		if (!force) {
+			const info = S.info || await rpc('shareos.system', 'info').catch(() => null);
+			if (liteRepair(info?.lite)) { if (S.fr?.loading) { S.fr = null; renderMain(); } return; }
+		}
 		const [z, a] = await Promise.all([rpc('shareos.setup', 'zones'), rpc('shareos.setup', 'altf').catch(() => ({ found: false }))]);
 		let step = 0;
 		try { step = +(sessionStorage.getItem('shareos.frstep') || 0); } catch (e) { }
-		S.fr = { step, st, zones: z.zones, altf: a, use_altf: !!a.found, hostname: a.found && a.hostname ? a.hostname : st.hostname,
+		// what is on the disks, for the last step (not fatal when it fails)
+		const storage = await rpc('shareos.storage', 'status').catch(() => null);
+		S.fr = { step, st, storage, zones: z.zones, altf: a, use_altf: !!a.found, hostname: a.found && a.hostname ? a.hostname : st.hostname,
 			timezone: a.found && a.timezone && z.zones.includes(a.timezone) ? a.timezone : st.timezone, channel: st.channel, password: '' };
 		renderMain();
 	} catch (e) {
@@ -135,18 +144,46 @@ function firstRunView() {
 				<dt>Time zone</dt><dd>${f.timezone}</dd>
 				<dt>Update channel</dt><dd>${f.channel === 'beta' ? 'Beta' : 'Stable'}</dd>
 			</dl>
-			<p class="note">Next, you can set up the hard disks right away.</p>`;
+			${frDisks()}`;
 	}
 	const last = f.step === 5;
+	const adopt = last && frFound().length > 0;
 	return html`<section class="sec"><div class="panel" style="border-color:var(--dim);box-shadow:var(--glow)">
 		<div class="ph"><span class="pt">FIRST-TIME SETUP</span><button class="btn sm ghost ml" type="button" data-act="fr-skip">Skip</button></div>
 		<div class="steps" style="margin-bottom:18px">${steps.map(([n, k], i) => html`<div class="step ${k < f.step ? 'done' : k === f.step ? 'act' : ''}"><div class="n">${i + 1}${k < f.step ? ' ✓' : ''}</div>${n}</div>`)}</div>
 		${body}
 		<div class="acts" style="margin-top:18px;justify-content:space-between">
 			<button class="btn ghost" type="button" data-act="fr-back" ${f.step === 0 ? 'disabled' : ''}>Back</button>
-			${last ? html`<div class="acts"><button class="btn" type="button" data-act="fr-finish" data-next="overview">Done</button><button class="btn primary" type="button" data-act="fr-finish" data-next="storage">Done & set up storage</button></div>`
+			${last ? html`<div class="acts"><button class="btn" type="button" data-act="fr-finish" data-next="overview">Done</button>${adopt
+					? html`<button class="btn primary" type="button" data-act="fr-finish" data-next="drives">Done & take over drives</button>`
+					: html`<button class="btn primary" type="button" data-act="fr-finish" data-next="storage">Done & set up storage</button>`}</div>`
 				: html`<button class="btn primary" type="button" data-act="fr-next">Next</button>`}
 		</div></div></section>`;
+}
+
+// The last step says what is on the disks: data that can be taken over (a
+// file system or RAID of Alt-F, D-Link's firmware or another ShareOS) – the
+// storage wizard would erase it – or nothing, and then the storage has to be
+// set up for the box to be of any use.
+function frFound() {
+	const st = S.fr?.storage;
+	if (!st || st.volumes.length) return [];
+	return st.disks.filter((d) => !d.usb && !d.rm && d.tran !== 'usb').flatMap((d) => adoptable(st, d));
+}
+
+function frDisks() {
+	const st = S.fr.storage, lite = liteLive();
+	if (!st) return html`<p class="note">Next, you can set up the hard disks right away.</p>`;
+	if (st.volumes.length) return html``;
+	const disks = st.disks.filter((d) => !d.usb && !d.rm && d.tran !== 'usb');
+	const liteNote = lite ? html` <span>ShareOS is installed on the drive: until then nothing is kept.</span>` : '';
+	if (!disks.length) return html`<div class="banner" style="margin:16px 0 0">${svg(I.warn)}<span style="flex:1"><b>No hard disk found.</b> <span>Insert a disk, then set it up under Storage.</span>${liteNote}</span></div>`;
+	const found = frFound();
+	if (!found.length) return html`<div class="banner" style="margin:16px 0 0">${svg(I.warn)}<span style="flex:1"><b>No file system found on the disks.</b> <span>Choose “Done & set up storage” – without a drive there are no shares.</span>${liteNote}</span></div>`;
+	return html`<div class="banner" style="margin:16px 0 0;border-color:var(--accent)">${svg(I.info)}<span style="flex:1"><b>Data found on the disks.</b>
+		<span data-i18n-skip>${found.map((p) => [p.name, FS_NAME[p.fstype] || p.fstype, fmtBytes(p.size)].join(' · ')).join(' | ')}</span><br>
+		<span>A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.</span>
+		${lite && !found.some((p) => p.fstype === 'ext4') ? html`<br><span>None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.</span>` : ''}</span></div>`;
 }
 
 function firstRunAfter() {
@@ -191,6 +228,7 @@ function frEnd(next) {
 	try { sessionStorage.removeItem('shareos.frstep'); } catch (e) { }
 	S.info = null; tick();
 	if (next === 'storage') { S.wizAfterLoad = true; location.hash = '#/storage'; }
+	else if (next === 'drives') location.hash = '#/storage';   // "Take over …" is at the disk; no wizard, it erases
 	else { location.hash = '#/overview'; renderMain(); }
 }
 

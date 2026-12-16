@@ -175,6 +175,7 @@
 					"ack",
 					"bin_ticket",
 					"bin_write",
+					"bin_status",
 					"local_ticket",
 					"local",
 					"set_channel"

@@ -2094,7 +2094,45 @@
 		"the FTP server is not installed (system app \"ftp\" in the store)",
 		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS",
 		"\"only encrypted\" needs the certificate of the web interface, and there is none",
-		"PORT"
+		"PORT",
+		"ShareOS is installed on the drive.",
+		"Restart the box now: after that it runs from the drive and settings are kept.",
+		"Restart now",
+		"ShareOS is not installed yet.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.",
+		"Installation failed:",
+		"ShareOS is installed",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.",
+		"ShareOS starts from the drive",
+		"ShareOS could not be installed",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.",
+		"No hard disk found.",
+		"Insert a disk, then set it up under Storage.",
+		"No file system found on the disks.",
+		"Choose “Done & set up storage” – without a drive there are no shares.",
+		"Data found on the disks.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.",
+		"Done & take over drives",
+		"ShareOS was started from memory with the reset button.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.",
+		"The drive with ShareOS cannot be read.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.",
+		"The system on the drive is damaged.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.",
+		"The drive with ShareOS is full.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.",
+		", this takes up to 10 minutes on this box.",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.",
+		"no firmware write was started",
+		"writing the firmware failed",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.",
+		"This update only replaces the system on the drive; the flash is not written.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back",
+		"Stage the new system on the drive",
+		"Reboot: the start system starts the new system next to the previous one",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one."
 	],
 	"patterns": [
 		[
@@ -3804,6 +3842,14 @@
 		[
 			"^the FTP server did not start \\(is port (\\d+) in use\\?\\)$",
 			"the FTP server did not start (is port $1 in use?)"
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"Afterwards $1 starts. ShareOS stays on the drive and is no longer started. Back to ShareOS: install the ShareOS .bin there."
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"failed $1: the new system did not start, the previous one runs"
 		]
 	],
 	"words": [

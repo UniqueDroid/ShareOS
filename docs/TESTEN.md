@@ -547,7 +547,7 @@ Braucht die System-App *FTP server* aus dem Store, ein Konto mit Passwort (nicht
 10. Ein Tresor: Er fehlt im obersten Ordner, solange er gesperrt ist, ist da nach dem Entsperren (*My ShareOS*) und nach dem Sperren wieder weg.
 11. Box neu starten: Der FTP-Server läuft wieder. *FTP server switched on* abwählen: Der Port ist zu.
 12. Von außen (nur wenn die Box überhaupt aus dem Internet erreichbar ist, z. B. für den Test eine Portweiterleitung im Router): Die Verbindung bekommt „421 Only from the local network or a VPN.“ und keine Frage nach einem Passwort. Über WireGuard, OpenVPN oder Tailscale geht die Anmeldung.
-13. *Storage*: ein Laufwerk aushängen oder auswerfen, dessen Freigaben über FTP gezeigt wurden – es geht ohne „noch in Benutzung“.
+Die Schritte 1–11 sind auf einer DNS-320L mit 0.4.0-beta.1 bestanden (16.12.2026). Dass der FTP-Server ein Laufwerk vor dem Aushängen freigibt, prüft `tests/test-ftp.sh`: Auf einer Box gibt es kein Laufwerk mit Freigaben, das sich im laufenden Betrieb aushängen ließe.
 
 ## 14zza. Ein Laufwerk auf einer USB-Platte (0.3.0-beta.24, #260)
 
@@ -1055,6 +1055,73 @@ Weg zurück also zuerst testen.
    als Datei). Die Box startet in die andere Bank neu; die Firmware-Seite
    zeigt das Ergebnis, die Einstellungen bleiben. `shareos-bank status` zeigt
    zwei ShareOS-Bänke.
+
+## 14zg. Ersteinrichtung: was auf den Platten ist
+
+Der letzte Schritt der Ersteinrichtung (*System → General → Run first-time
+setup again* zeigt sie erneut):
+
+1. Platten mit einem Dateisystem oder RAID einer anderen Firmware (Alt-F,
+   D-Link, ein anderes ShareOS) und noch kein Laufwerk eingerichtet: *Data
+   found on the disks* mit den Partitionen; der Knopf heißt *Done & take over
+   drives* und führt zu *Storage* **ohne** den Assistenten (er würde löschen) –
+   *Take over …* steht an der Platte.
+2. Leere Platten: *No file system found on the disks*; der Knopf heißt *Done &
+   set up storage* und öffnet den Assistenten.
+3. Keine Platte: *No hard disk found.* Laufwerke schon eingerichtet: kein
+   Hinweis.
+
+## 14zf. ShareOS Lite auf der DNS-323 (in Entwicklung)
+
+Nur mit angeschlossener serieller Konsole (115200 8N1): Kernel und Startsystem
+liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-lite` eines Builds. Nie
+`saveenv`.
+
+1. **Start ohne System auf einer Platte**, ein USB-Stick (FAT/exFAT/ext4) mit
+   `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` steckt. Die Konsole meldet
+   `no ShareOS system on a disk – fetching it into RAM (live)`, dann
+   `package on sdb1 …`, und ShareOS startet. Ein Paket mit einem anderen
+   Kernel als im Flash wird zuerst geschrieben (`writing uImage … do not
+   switch off`), die Box startet von selbst neu.
+2. **Ohne Stick und ohne Release auf GitHub:** `RESCUE MODE`, die Reset-Taste
+   öffnet SSH für 30 Minuten; ein mit `scp -O … root@<Box>:/tmp/pkg/`
+   kopiertes Paket wird übernommen, der Start läuft weiter.
+3. **Live:** Auf jeder Seite steht der Hinweis *ShareOS is not installed yet*
+   mit einem Knopf zu *Storage*; *Overview* zeigt *Booted from RAM*; *System →
+   Firmware* installiert nichts, solange das System aus dem RAM läuft.
+4. **Storage → eine Platte einrichten** mit ext4 (der Assistent sagt, dass das
+   Laufwerk das System aufnimmt). Ein Dialog *ShareOS is installed* fragt nach
+   dem Neustart; nach *Cancel* behält der Hinweis den Knopf *Restart now*. Ein
+   Laufwerk mit anderem Dateisystem: Der Hinweis zeigt *Installation failed*
+   mit dem Grund.
+5. **Von der Platte:** Die Konsole meldet `system: slot a, ShareOS <ver> on
+   /dev/sd…`; Einstellungen und Benutzer sind noch da; *Overview* zeigt
+   *Booted from Disk*, *Settings are kept*; keine Meldung über
+   Dateisystemfehler.
+6. **Update** (*System → Firmware*, Datei-Upload mit der nächsten
+   `.sysupgrade.tar`): nach dem Neustart `update: system <ver> goes into slot
+   b`, `system: slot b …` und am Ende des Starts `system in slot b confirmed`.
+7. **Strom:** Aus über die Weboberfläche und über die Power-Taste (die Box
+   schaltet ab), Ein über die Taste – sie startet wieder von der Platte.
+8. Die Platte mit dem System lässt sich unter *Storage* nicht löschen, solange
+   es läuft.
+9. **Der Stick als Ausweg, Reset-Taste:** Die Box läuft von einer Platte, der
+   Stick mit dem aktuellen Paket steckt. Ausschalten, einschalten und die
+   Reset-Taste halten, bis beide Platten-LEDs dreimal kurz blinken. Konsole:
+   `reset button held at the start – the disks stay as they are – fetching it
+   into RAM (live)`. Der Hinweis oben lautet *ShareOS was started from memory
+   with the reset button.* Neustart ohne Taste: `system: slot …` von der
+   Platte, Einstellungen wie vorher.
+10. **Ein älteres Paket auf dem Stick** (und keines daneben): Start wie in 9.
+    Die Konsole meldet `the package (ShareOS <alt>) is older than the box
+    (ShareOS <ver>) – not used`, der Flash wird nicht geschrieben, die Box
+    wartet im Rettungsmodus (rechte Platten-LED langsam).
+11. **Zeichen der LEDs:** rechts schnell, während das System geholt wird; beide
+    schnell und gleichzeitig, während `writing urootfs/uImage` auf der Konsole
+    steht (ein neueres Paket); rechts langsam im Rettungsmodus. Links und
+    rechts abwechselnd gehört zu einem Laufwerk, dessen Dateisystem sich nicht
+    einhängen lässt – nur mit einer Platte probieren, die absichtlich
+    beschädigt werden darf.
 
 ## 15. Tasten
 

@@ -1,0 +1,80 @@
+ARM: orion5x: dns323: rev B1 signals "1" to the power MCU by releasing the pin
+
+On rev B1 a Holtek HT48R05A microcontroller (5 V) switches the power and
+passes the power button on to GPIO 9. The system-up flag (GPIO 3), the
+power LED (GPIO 5) and the power-off line (GPIO 8) were driven high by
+the SoC (3.3 V). On some boards the microcontroller does not take that
+as a "1": no power button events, and the 100 ms power-off pulse is
+ignored (the box stays on and only reacts to the button again after the
+power was cut). The vendor firmware releases these pins (input) instead
+and holds the power-off line for a second. Do the same.
+
+Tested on a rev B1 board where neither worked before: the power button
+now gives KEY_POWER events, power-off switches the box off and the
+button switches it on again.
+
+--- a/arch/arm/mach-orion5x/dns323-setup.c
++++ b/arch/arm/mach-orion5x/dns323-setup.c
+@@ -276,12 +276,14 @@
+ 	},
+ };
+ 
+-/* B1 is the same but power LED is active high */
++/* B1 is the same but power LED is active high; "high" is the released
++ * pin (see dns323b_release()).
++ */
+ static struct gpiod_lookup_table dns323b1_leds_gpio_table = {
+ 	.dev_id = "leds-gpio",
+ 	.table = {
+ 		GPIO_LOOKUP_IDX("orion_gpio0", DNS323_GPIO_LED_POWER2, NULL,
+-				0, GPIO_ACTIVE_HIGH),
++				0, GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN),
+ 		GPIO_LOOKUP_IDX("orion_gpio0", DNS323_GPIO_LED_RIGHT_AMBER, NULL,
+ 				1, GPIO_ACTIVE_LOW),
+ 		GPIO_LOOKUP_IDX("orion_gpio0", DNS323_GPIO_LED_LEFT_AMBER, NULL,
+@@ -520,13 +522,33 @@
+ 	gpio_set_value(DNS323_GPIO_POWER_OFF, 1);
+ }
+ 
++/*
++ * On rev B1 the system-up flag, the power LED and the power-off line go
++ * to the power microcontroller (Holtek HT48R05A, 5 V). A pin driven high
++ * by the SoC (3.3 V) is not a reliable "1" for it: on some boards the
++ * power button then never reaches GPIO 9 and the power-off pulse is
++ * ignored. "1" therefore means: latch high, then release the pin (input)
++ * and let the pull-up do it.
++ */
++static void dns323b_release(unsigned int gpio)
++{
++	gpio_direction_output(gpio, 1);
++	gpio_direction_input(gpio);
++}
++
+ /* DNS-323 rev B specific power off method */
+ static void dns323b_power_off(void)
+ {
+ 	pr_info("DNS-323: Triggering power-off...\n");
+-	/* Pin has to be changed to 1 and back to 0 to do actual power off. */
+-	gpio_set_value(DNS323_GPIO_POWER_OFF, 1);
+-	mdelay(100);
++	/* System no longer up, power LED blinking (as at boot) */
++	orion_gpio_set_blink(DNS323_GPIO_LED_POWER1, 1);
++	gpio_direction_output(DNS323_GPIO_LED_POWER2, 0);
++	gpio_direction_output(DNS323_GPIO_SYSTEM_UP, 0);
++	/* The line has to go to 1 (released) for a second and back to 0. */
++	dns323b_release(DNS323_GPIO_POWER_OFF);
++	mdelay(1000);
++	gpio_direction_output(DNS323_GPIO_POWER_OFF, 1);
++	mdelay(1000);
+ 	gpio_set_value(DNS323_GPIO_POWER_OFF, 0);
+ }
+ 
+@@ -711,7 +733,7 @@
+ 		 * controlled via leds-gpio.
+ 		 */
+ 		if (gpio_request(DNS323_GPIO_SYSTEM_UP, "SYS_READY") == 0)
+-			gpio_direction_output(DNS323_GPIO_SYSTEM_UP, 1);
++			dns323b_release(DNS323_GPIO_SYSTEM_UP);
+ 
+ 		/* Poweroff GPIO */
+ 		if (gpio_request(DNS323_GPIO_POWER_OFF, "POWEROFF") != 0 ||

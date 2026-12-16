@@ -144,10 +144,33 @@ add_methods({
 			call: function(req) {
 				if (req.args.confirm !== true) return { error: 'confirm must be true' };
 				if (!stat('/tmp/shareos-fw/upload.bin')) return { error: 'no uploaded file' };
+				// a NOR flash takes minutes for this (ShareOS Lite): started
+				// detached, the page asks bin_status for the result
+				if (board().system == 'disk') {
+					unlink('/tmp/shareos-fw/bin.out');
+					writefile('/tmp/shareos-fw/bin.run', '');
+					system('start-stop-daemon -S -q -b -m -p /tmp/shareos-fw/bin.pid -x /bin/sh -- -c ' + shq('/usr/sbin/shareos-flash-bin write /tmp/shareos-fw/upload.bin --yes > /tmp/shareos-fw/bin.tmp 2>&1; echo "rc=$?" >> /tmp/shareos-fw/bin.tmp; rm -f /tmp/shareos-fw/upload.bin; mv /tmp/shareos-fw/bin.tmp /tmp/shareos-fw/bin.out; rm -f /tmp/shareos-fw/bin.run'));
+					return { started: true };
+				}
 				let r = sh('/usr/sbin/shareos-flash-bin write /tmp/shareos-fw/upload.bin --yes');
 				unlink('/tmp/shareos-fw/upload.bin');
 				if (r.rc != 0) return { error: replace(trim(r.out), /^error: /, '') };
 				let m = match(r.out, /kind=([a-z]+)/);
+				return { ok: true, kind: m ? m[1] : 'other' };
+			}
+		},
+
+		// result of a write that was started detached
+		bin_status: {
+			call: function() {
+				let out = readfile('/tmp/shareos-fw/bin.out');
+				if (out == null) return stat('/tmp/shareos-fw/bin.run') ? { running: true } : { error: 'no firmware write was started' };
+				let rc = match(out, /(^|\n)rc=([0-9]+)/);
+				if (!rc || rc[2] != '0') {
+					let e = match(out, /(^|\n)error: ([^\n]*)/);
+					return { error: e ? e[2] : 'writing the firmware failed' };
+				}
+				let m = match(out, /kind=([a-z]+)/);
 				return { ok: true, kind: m ? m[1] : 'other' };
 			}
 		}

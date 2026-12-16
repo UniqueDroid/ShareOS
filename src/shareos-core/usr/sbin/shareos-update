@@ -35,6 +35,15 @@
 // are shared by both banks. Whatever was in the other bank (D-Link's firmware
 // after the first installation) is gone afterwards.
 //
+// ShareOS Lite (DNS-323, BOARD_SYSTEM=disk): the system runs from a volume,
+// the NOR flash only holds kernel and start system ("Linux Kernel", "File
+// System"). apply stages rootfs.squashfs in /overlay/upgrade (that is on the
+// volume); the start system puts it into the slot that is not running and
+// starts it once – if it does not come up, the next start goes back
+// (shareos-lite confirm). Kernel and start system are only written when the
+// bundle brings another revision of them (same_start); there is no second
+// copy of them in the flash.
+//
 // Safety checks:
 //   - signature of the bundle (<bundle>.sig of the release) against the public
 //     keys of the project in /etc/shareos (release.pub, release-reserve.pub;
@@ -132,6 +141,24 @@ function banked() {
 
 // the text that names the board: the device-tree model, on the OCTEON box
 // (no device tree from its boot loader) the name board.sh found
+// ShareOS Lite: the system lives on a volume (board.sh: BOARD_SYSTEM=disk)
+function disk_root() {
+	return board_env().SYSTEM == 'disk';
+}
+
+// where a package is kept and unpacked: twice its size. In /tmp that is RAM,
+// which the 64 MB of a ShareOS Lite box do not have – there it is the volume
+// of the system.
+function dl_dir() {
+	if (disk_root() && !stat(ROOT + '/overlay/live') && stat(ROOT + '/overlay/current'))
+		return ROOT + '/overlay/upgrade-dl';
+	return STATE_DIR + '/dl';
+}
+// flash partitions of kernel and initramfs
+function part_names() {
+	return disk_root() ? { kernel: 'Linux Kernel', initrd: 'File System' } : { kernel: 'uImage', initrd: 'ramdisk' };
+}
+
 function board_text() {
 	let model = trim(replace(readfile(ROOT + '/proc/device-tree/model') ?? '', '\0', ''));
 	return model != '' ? model : (board_env().NAME ?? '');
@@ -412,6 +439,16 @@ function parse_release(text) {
 	return r;
 }
 
+// ShareOS Lite: kernel and start system have a revision of their own
+// (board/dlink/dns323/START_REV). The start system writes the one in the flash
+// to /overlay/start-rev at every start; a bundle that names the same one
+// leaves the flash alone – most releases only change the system on the drive.
+// Without a revision on either side the images are compared byte by byte.
+function same_start(info) {
+	let have = trim(readfile(ROOT + '/overlay/start-rev') ?? ''), brings = info?.SHAREOS_START_REV ?? '';
+	return have != '' && match(have, /^[0-9]+$/) != null && have == brings;
+}
+
 function rootfs_volume() {
 	for (let d in glob(ROOT + '/sys/class/ubi/ubi0_*')) {
 		if (trim(readfile(d + '/name') ?? '') == 'rootfs')
@@ -420,7 +457,8 @@ function rootfs_volume() {
 	return null;
 }
 
-function check_uimage(s, file, label) {
+function check_uimage(s, file, label, max) {
+	max ??= UBOOT_MAX;
 	let st = stat(file);
 	let head = readfile(file, 64) ?? '';
 	if (!st || length(head) < 64 || substr(head, 0, 4) != '\x27\x05\x19\x56')
@@ -428,8 +466,8 @@ function check_uimage(s, file, label) {
 	let name = trim(replace(substr(head, 32, 32), '\0', ''));
 	if (substr(name, 0, 8) != 'ShareOS-')
 		fail(s, label + ': image name "' + name + '" is not ShareOS');
-	if (st.size > UBOOT_MAX)
-		fail(s, sprintf('%s is %d bytes, the stock U-Boot only loads %d', label, st.size, UBOOT_MAX));
+	if (st.size > max)
+		fail(s, sprintf('%s is %d bytes, the stock U-Boot only loads %d', label, st.size, max));
 }
 
 function mtd_by_name(name) {
@@ -490,6 +528,14 @@ function verify_image(s, dir, rel) {
 			fail(s, sprintf('kernel.jffs2 is %d bytes, a bank holds %d', k.size, kp.size));
 		if (sq.size > ap.size)
 			fail(s, sprintf('rootfs is %d bytes, a bank holds %d', sq.size, ap.size));
+	} else if (disk_root()) {
+		// the stock U-Boot copies exactly these partitions
+		let n = part_names();
+		let kp = mtd_by_name(n.kernel), ip = mtd_by_name(n.initrd);
+		if (!kp || !ip)
+			fail(s, 'the flash partitions of kernel and start system are not in /proc/mtd');
+		check_uimage(s, x + '/uImage', 'kernel', kp.size);
+		check_uimage(s, x + '/urootfs', 'initramfs', ip.size);
 	} else {
 		check_uimage(s, x + '/uImage', 'kernel');
 		check_uimage(s, x + '/urootfs', 'initramfs');
@@ -500,6 +546,9 @@ function verify_image(s, dir, rel) {
 	}
 
 	s.bundle = { version: info.SHAREOS_VERSION, rootfs: sq.size };
+	// ShareOS Lite: does this bundle write the flash? (the page says so before)
+	if (disk_root())
+		s.bundle.flash = !same_start(info);
 	return true;
 }
 
@@ -509,7 +558,7 @@ function cmd_download(tag) {
 	if (!rel)
 		fail(s, 'unknown release ' + (tag ?? '(none)') + ' – run check first');
 
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 	mkdir(STATE_DIR);
 	mkdir(dir);
 	unlink(dir + '/fw.tar');
@@ -560,7 +609,7 @@ function cmd_local(file, sha, sig) {
 	let s = load_state();
 	if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
 		return out({ ...s, error: 'busy: ' + s.state });
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 	let st = file ? stat(file) : null;
 	if (!st || st.type != 'file') {
 		// e.g. the same command run twice: keep a package verified before
@@ -613,6 +662,35 @@ function cmd_local(file, sha, sig) {
 	return out(s);
 }
 
+// NOR flash (ShareOS Lite): no bad blocks, written and read as a plain device.
+// A partition that already holds the image is left alone – there is only one
+// copy of kernel and start system, every write is a risk.
+// the step the updater is in, and when it began (state: "steps") – on a slow
+// flash this shows where the minutes go
+function at_step(s, name) {
+	s.step = name;
+	s.steps ??= [];
+	push(s.steps, [ name, time() ]);
+	save_state(s);
+}
+
+function flash_part_nor(s, file, name, mtd, st) {
+	let same = [ 'sh', '-c', sprintf('head -c %d %s | cmp -s - %s', st.size, shq(mtd.dev), shq(file)) ];
+	if (capture(same).rc == 0)
+		return;
+	at_step(s, 'erase ' + name);
+	let r = capture([ 'flash_erase', '-q', mtd.dev, '0', '0' ]);
+	if (r.rc != 0)
+		fail(s, 'flash_erase ' + name + ': ' + trim(r.out));
+	at_step(s, 'write ' + name);
+	r = capture([ 'sh', '-c', 'cat ' + shq(file) + ' > ' + shq(mtd.dev) ]);
+	if (r.rc != 0)
+		fail(s, 'writing ' + name + ': ' + trim(r.out));
+	at_step(s, 'verify ' + name);
+	if (capture(same).rc != 0)
+		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
+}
+
 function flash_part(s, file, name) {
 	let mtd = mtd_by_name(name);
 	let st = stat(file);
@@ -620,6 +698,8 @@ function flash_part(s, file, name) {
 		fail(s, 'flash partition "' + name + '" not found');
 	if (st.size > mtd.size)
 		fail(s, name + ': image larger than the partition');
+	if (disk_root())
+		return flash_part_nor(s, file, name, mtd, st);
 
 	s.step = 'erase ' + name;
 	save_state(s);
@@ -700,7 +780,7 @@ function apply_bank(s, dir) {
 
 function cmd_apply(tag, unsigned) {
 	let s = load_state();
-	let dir = STATE_DIR + '/dl';
+	let dir = dl_dir();
 
 	if (s.state != 'ready' || s.release?.tag != tag)
 		fail(s, 'release ' + (tag ?? '(none)') + ' is not downloaded and verified');
@@ -726,19 +806,21 @@ function cmd_apply(tag, unsigned) {
 		return apply_bank(s, dir);
 
 	// the system is replaced on the next boot from /overlay/upgrade
-	if (mounted_on('/overlay') != 'ubifs')
+	if (disk_root()) {
+		if (stat(ROOT + '/overlay/live'))
+			fail(s, 'the system runs from RAM – create a volume first (Storage), restart, then update');
+	} else if (mounted_on('/overlay') != 'ubifs')
 		fail(s, 'not running from flash (no UBIFS on /overlay) – use shareos-install-ubi');
 
 	// re-check right before writing; /tmp could have been touched. This takes
 	// a while on the box, so report it as the first step of flashing.
 	s.state = 'flashing';
-	s.step = 'check bundle';
-	save_state(s);
+	delete s.steps;
+	at_step(s, 'check bundle');
 	verify_image(s, dir, s.release);
 	let x = dir + '/x';
 
-	s.step = 'stage rootfs';
-	save_state(s);
+	at_step(s, 'stage rootfs');
 	let up = ROOT + '/overlay/upgrade';
 	capture([ 'rm', '-rf', up ]);
 	mkdir(up);
@@ -755,11 +837,18 @@ function cmd_apply(tag, unsigned) {
 	unlink(ROOT + '/overlay/upgrade-result');
 	system('sync');
 
-	flash_part(s, x + '/urootfs', 'ramdisk');
-	flash_part(s, x + '/uImage', 'uImage');
+	let names = part_names();
+	if (disk_root() && same_start(parse_release(readfile(x + '/shareos-release'))))
+		s.flash_skipped = true;
+	else {
+		delete s.flash_skipped;
+		flash_part(s, x + '/urootfs', names.initrd);
+		flash_part(s, x + '/uImage', names.kernel);
+	}
 	system('sync');
 
 	delete s.step;
+	if (s.steps) push(s.steps, [ 'done', time() ]);
 	s.state = 'flashed';
 	s.flashed = { tag: s.release.tag, time: time() };
 	// for the seal on the firmware page: this version came with a checked
@@ -776,7 +865,7 @@ function cmd_apply(tag, unsigned) {
 function cmd_status() {
 	let s = load_state();
 	if (s.state == 'downloading') {
-		let st = stat(STATE_DIR + '/dl/fw.tar.part') ?? stat(STATE_DIR + '/dl/fw.tar');
+		let st = stat(dl_dir() + '/fw.tar.part') ?? stat(dl_dir() + '/fw.tar');
 		s.progress = { bytes: st?.size ?? 0, total: s.release?.size ?? 0 };
 	}
 	s.current = release_info().SHAREOS_VERSION;
@@ -803,7 +892,7 @@ function cmd_cancel() {
 	let s = load_state();
 	if (s.state == 'flashing')
 		fail(s, 'cannot cancel while flashing');
-	capture([ 'rm', '-rf', STATE_DIR + '/dl' ]);
+	capture([ 'rm', '-rf', dl_dir() ]);
 	s.state = 'idle';
 	delete s.release;
 	delete s.error;

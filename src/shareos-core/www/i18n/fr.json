@@ -2076,7 +2076,45 @@
 		"the FTP server is not installed (system app \"ftp\" in the store)": "le serveur FTP n'est pas installé (application système « ftp » dans le store)",
 		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "ce firmware ne peut pas encore exécuter le serveur FTP (tcpsvd manque) – mettez ShareOS à jour",
 		"\"only encrypted\" needs the certificate of the web interface, and there is none": "« chiffré uniquement » nécessite le certificat de l'interface web, et il n'y en a pas",
-		"PORT": "PORT"
+		"PORT": "PORT",
+		"ShareOS is installed on the drive.": "ShareOS est installé sur le lecteur.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "Redémarrez le boîtier maintenant : il fonctionnera ensuite depuis le lecteur et les réglages seront conservés.",
+		"Restart now": "Redémarrer maintenant",
+		"ShareOS is not installed yet.": "ShareOS n’est pas encore installé.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "Le boîtier fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez un lecteur – le système y sera installé.",
+		"Installation failed:": "L’installation a échoué :",
+		"ShareOS is installed": "ShareOS est installé",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "Le système et les réglages sont maintenant sur le lecteur. Redémarrez le boîtier pour qu’il fonctionne depuis le lecteur – d’ici là, rien d’autre n’est conservé.",
+		"ShareOS starts from the drive": "ShareOS démarre depuis le lecteur",
+		"ShareOS could not be installed": "ShareOS n’a pas pu être installé",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS est installé sur le lecteur configuré ici. Il lui faut le système de fichiers ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS est installé sur le lecteur : d’ici là, rien n’est conservé.",
+		"No hard disk found.": "Aucun disque dur trouvé.",
+		"Insert a disk, then set it up under Storage.": "Insérez un disque, puis configurez-le dans Stockage.",
+		"No file system found on the disks.": "Aucun système de fichiers trouvé sur les disques.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "Choisissez « Terminé et configurer le stockage » – sans lecteur, il n’y a pas de partages.",
+		"Data found on the disks.": "Des données ont été trouvées sur les disques.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Un système de fichiers ou un RAID a été détecté. Il peut être repris sans effacement – choisissez « Terminé et reprendre les lecteurs ». L’assistant de stockage effacerait les disques.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Aucun n’est en ext4, dont ShareOS a besoin pour lui-même : configurez un autre disque pour le système, ou sauvegardez les données et reconfigurez ce disque.",
+		"Done & take over drives": "Terminé et reprendre les lecteurs",
+		"ShareOS was started from memory with the reset button.": "ShareOS a été démarré depuis la mémoire avec le bouton de réinitialisation.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "Le système sur le disque n’a pas été démarré et reste inchangé. Redémarrez la box pour fonctionner à nouveau depuis le disque. Pour réinstaller ShareOS, reprenez ou configurez un disque sous Stockage – les réglages faits ici remplacent alors les anciens.",
+		"The drive with ShareOS cannot be read.": "Le disque contenant ShareOS est illisible.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "Son système de fichiers est endommagé, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Configurez à nouveau le disque sous Stockage (il sera effacé) – ShareOS y est installé.",
+		"The system on the drive is damaged.": "Le système sur le disque est endommagé.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "La box fonctionne depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage – ShareOS y est réinstallé et les données qu’il contient restent.",
+		"The drive with ShareOS is full.": "Le disque contenant ShareOS est plein.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Les modules du noyau n’y tiennent plus, la box fonctionne donc depuis la mémoire : les réglages sont perdus au prochain redémarrage. Reprenez le disque sous Stockage et libérez de la place.",
+		", this takes up to 10 minutes on this box.": ", cela prend jusqu’à 10 minutes sur cette box.",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "Un firmware au format D-Link : le firmware de D-Link ou Alt-F. Le noyau et le système de démarrage en flash sont remplacés ; ShareOS et ses réglages restent sur le disque, mais le boîtier ne les démarre plus.",
+		"no firmware write was started": "aucune écriture de firmware n'a été lancée",
+		"writing the firmware failed": "l'écriture du firmware a échoué",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "Cette mise à jour renouvelle aussi le noyau et le système de démarrage en flash : elle dure environ 10 minutes, et le boîtier ne doit pas perdre le courant pendant ce temps.",
+		"This update only replaces the system on the drive; the flash is not written.": "Cette mise à jour ne remplace que le système sur le disque ; la flash n'est pas écrite.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "Seulement si la version apporte un nouveau noyau ou un nouveau système de démarrage : les écrire dans la flash et les relire",
+		"Stage the new system on the drive": "Préparer le nouveau système sur le disque",
+		"Reboot: the start system starts the new system next to the previous one": "Redémarrage : le système de démarrage lance le nouveau système à côté du précédent",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent."
 	},
 	"patterns": [
 		[
@@ -2146,6 +2184,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"Les deux disques forment un volume l'un après l'autre avec $1 (même de tailles différentes). Si un disque tombe en panne, tout est perdu."
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"Ensuite, $1 démarre. ShareOS reste sur le disque et n'est plus démarré. Retour à ShareOS : y installer le .bin de ShareOS."
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",
@@ -2222,6 +2264,10 @@
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",
 			"– sans confirmation, le boîtier revient aux anciens dans $1 s."
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"échec ($1) : le nouveau système n'a pas démarré, le précédent fonctionne"
 		],
 		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",

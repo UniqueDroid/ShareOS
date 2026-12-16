@@ -1,0 +1,242 @@
+#!/bin/sh
+#
+# shareos-lite-fetch – get the ShareOS Lite system into a folder (the start
+# system of the DNS-323 runs it when no disk holds a system: "live")
+#
+#   shareos-lite-fetch <folder>
+#
+# Where the package ShareOS-<version>-<fwname>.sysupgrade.tar comes from, in
+# this order (as shareos-firstinstall of the boxes with the system in flash):
+#   1. a USB stick or a disk (top folder or folder "shareos"; FAT, exFAT, ext4)
+#      – put there by hand, taken without a signature
+#   2. GitHub: the release of this version (the newest one for development
+#      builds); its signature must fit a public key of the project in
+#      /etc/shareos and its .sha256 must match. Without a valid signature
+#      nothing from the network is used. (No key file: this check is off.)
+# The package is checked (SHA256SUMS, device, U-Boot headers, squashfs).
+#
+# Exit 0: <folder>/rootfs.squashfs and <folder>/version are there.
+# Exit 3: the package has another kernel or start system than the flash; they
+#         were written ("Linux Kernel", "File System", read back) – restart,
+#         the new start system fetches again. Kernel, modules and system
+#         always come from one package that way.
+#         A package that is older than the start system is never written
+#         (an old package left on a stick would take the box back): it is
+#         refused. Going back on purpose: an empty file "allow-older" next to
+#         the package.
+# Exit 1: failed, the reason is in /tmp/lite-fetch.err (log: /tmp/lite-fetch.log)
+#
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+DEST=${1:?folder}
+REPO=${SHAREOS_REPO:-UniqueDroid/ShareOS}
+API=${FI_API:-https://api.github.com/repos/$REPO/releases}
+# test hooks: FI_SRC_DIR = folder to search instead of USB sticks/disks,
+# FI_API = release list (file:// works), FI_NO_NET = skip the network checks,
+# FI_MTD = file instead of /proc/mtd, FI_DEV = folder instead of /dev;
+# FI_SRC_REMOVE = delete the package of FI_SRC_DIR once the system is out of it
+CA=/etc/ssl/certs/ca-certificates.crt
+PUBKEYS="${FI_KEYS:-/etc/shareos/release.pub /etc/shareos/release-reserve.pub}"
+W=${FI_WORK:-/tmp/lite-fetch}
+SRC=/mnt/src
+LOG=${FI_LOG:-/tmp/lite-fetch}
+
+. "${FI_RELEASE:-/etc/shareos-release}"
+. "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
+board_detect
+FWNAME=${BOARD_FWNAME:-$SHAREOS_FWNAME}
+# the signs on the disk LEDs (the tests run without them)
+signal() { :; }
+[ -r "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}" ] && . "${SHAREOS_SIGNAL_LIB:-/usr/lib/shareos/lite-signal.sh}"
+VERSION=$SHAREOS_VERSION
+# Kernel and start system have a revision of their own (build.sh, START_REV):
+# a release leaves the flash alone as long as it brings the revision the box
+# has – most releases only change the system on the drive. Empty: a start
+# system or a package from before the revision, compared by content as ever.
+OWNREV=$(cat "${FI_START_REV:-/etc/shareos-start-rev}" 2>/dev/null)
+
+log() { echo "lite-fetch: $*" >&2; echo "$(date '+%H:%M:%S') $*" >> "$LOG.log"; }
+fail() { log "FAILED: $*"; echo "$*" > "$LOG.err"; umount $SRC 2>/dev/null; exit 1; }
+mtd_by_name() { sed -n "s/^\(mtd[0-9]*\):.*\"$1\"\$/\1/p" "${FI_MTD:-/proc/mtd}"; }
+mtd_size() { echo $((0x$(sed -n "s/^mtd[0-9]*: \([0-9a-f]*\) .*\"$1\"\$/\1/p" "${FI_MTD:-/proc/mtd}"))); }
+
+load_storage() {
+	[ -n "${FI_SRC_DIR:-}" ] && return 0
+	for m in usb-common usbcore ehci-hcd ehci-orion usb-storage fat vfat exfat nls_cp437 nls_iso8859-1; do
+		modprobe "$m" 2>/dev/null
+	done
+	i=0; while [ $i -lt 10 ]; do ls /sys/bus/usb/drivers/usb-storage/*:* >/dev/null 2>&1 && { sleep 3; break; }; sleep 0.5; i=$((i+1)); done
+}
+
+newest() { ls "$1"/ShareOS-*-"$FWNAME".sysupgrade.tar "$1"/shareos/ShareOS-*-"$FWNAME".sysupgrade.tar 2>/dev/null | sort | tail -1; }
+
+find_local() {
+	if [ -n "${FI_SRC_DIR:-}" ]; then
+		f=$(newest "$FI_SRC_DIR")
+		[ -n "$f" ] && { log "package in $FI_SRC_DIR: ${f##*/}"; echo "$f"; return 0; }
+		return 1
+	fi
+	mkdir -p $SRC
+	# the disks that are looked at now: one that is plugged in later (while
+	# GitHub is tried) is new for the start system that waits afterwards
+	sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z]*\)$/\1/p' /proc/partitions | tr '\n' ' ' > "$LOG.disks"
+	for d in $(sed -n 's/^ *[0-9]* *[0-9]* *[0-9]* \(sd[a-z][a-z]*[0-9]*\)$/\1/p' /proc/partitions | sort); do
+		# not a disk that has partitions, not a member of an array, no swap:
+		# the kernel would only complain about each of them
+		ls -d /sys/block/$d/$d* >/dev/null 2>&1 && continue
+		[ -z "$(ls /sys/class/block/$d/holders 2>/dev/null)" ] || continue
+		types="vfat exfat ext4"
+		case "$(blkid -s TYPE -o value "/dev/$d" 2>/dev/null)" in
+		linux_raid_member|swap) continue ;;
+		vfat) types=vfat ;; exfat) types=exfat ;; ext4) types=ext4 ;;
+		esac
+		for t in $types; do
+			# ext4 without writing: disks of another system are only looked at
+			o=ro; [ $t = ext4 ] && o=ro,noload
+			mount -t $t -o $o "/dev/$d" $SRC 2>/dev/null || continue
+			f=$(newest $SRC)
+			if [ -n "$f" ]; then log "package on $d ($t): ${f##*/}"; echo "$f"; return 0; fi
+			umount $SRC
+			break
+		done
+	done
+	log "no package ShareOS-*-$FWNAME.sysupgrade.tar on a USB stick or disk"
+	return 1
+}
+
+net_ok() { ip -4 addr show eth0 2>/dev/null | grep -q 'inet '; }
+set_clock() {
+	[ "$(date +%Y)" -ge 2026 ] && return 0
+	hwclock -s 2>/dev/null; [ "$(date +%Y)" -ge 2026 ] && return 0
+	ntpd -q -n -p pool.ntp.org -p time.cloudflare.com >/dev/null 2>&1 && return 0
+	d=$(curl -sI --max-time 10 http://github.com 2>/dev/null | sed -n 's/^[Dd]ate: //p' | tr -d '\r')
+	[ -n "$d" ] && date -s "$(echo "$d" | awk '{m=index("JanFebMarAprMayJunJulAugSepOctNovDec",$3); printf "%04d-%02d-%02d %s", $4, (m+2)/3, $2, $5}')" >/dev/null 2>&1
+	[ "$(date +%Y)" -ge 2026 ]
+}
+fetch() { curl -fsSL --cacert $CA --retry 3 --connect-timeout 15 "$@"; }
+
+download() {
+	if [ -z "${FI_NO_NET:-}" ]; then
+		net_ok || fail "no network (DHCP) – plug in the network cable, or put the package on a USB stick"
+		set_clock || fail "cannot set the clock (NTP) – needed for HTTPS"
+	fi
+	log "looking for the system on GitHub ($REPO)"
+	# the newest release with a package for this box (the version of the start
+	# system says nothing: it stays while only the system is updated). A
+	# release takes a quarter of a megabyte in this list, RAM is short.
+	fetch --max-time 30 -H 'Accept: application/vnd.github+json' "$API?per_page=8" > "$W/releases.json" \
+		|| fail "GitHub not reachable"
+	url=$(grep -o "\"browser_download_url\": *\"[^\"]*-$FWNAME\.sysupgrade\.tar\"" "$W/releases.json" | head -1 | sed 's/.*": *"\([^"]*\)"$/\1/')
+	[ -n "$url" ] || fail "no ShareOS package for $FWNAME on GitHub (and none on a USB stick)"
+	log "download ${url##*/}"
+	fetch --max-time 1800 -o "$W/pkg.tar" "$url" || fail "download failed"
+	# shellcheck disable=SC2086
+	if grep -q 'BEGIN PUBLIC KEY' $PUBKEYS 2>/dev/null; then
+		fetch --max-time 30 -o "$W/pkg.tar.sig" "$url.sig" 2>/dev/null \
+			|| fail "this release is not signed – not used (put the package on a USB stick instead)"
+		ok=
+		for k in $PUBKEYS; do
+			grep -q 'BEGIN PUBLIC KEY' "$k" 2>/dev/null && pk_verify "$k" "$W/pkg.tar" >/dev/null 2>&1 && { ok=1; break; }
+		done
+		[ -n "$ok" ] || fail "the signature of the download is not valid – not used"
+		log "signature of the ShareOS project: valid"
+	fi
+	sum=$(fetch --max-time 30 "$url.sha256" | cut -c1-64)
+	[ -n "$sum" ] || fail "checksum file missing on GitHub"
+	[ "$(sha256sum "$W/pkg.tar" | cut -c1-64)" = "$sum" ] || fail "checksum of the download is wrong"
+	echo "$W/pkg.tar"
+}
+
+# exit 0: version $1 is older than $2 (0.3.0-beta.23 < 0.3.0-beta.23.2 < 0.3.0)
+ver_older() {
+	[ "$1" != "$2" ] && awk -v a="$1" -v b="$2" '
+	function cmp(x, y) {
+		if (x ~ /^[0-9]+$/ && y ~ /^[0-9]+$/) return (x + 0) - (y + 0)
+		return (x "") < (y "") ? -1 : ((x "") > (y "") ? 1 : 0)
+	}
+	BEGIN {
+		sub(/\+.*/, "", a); sub(/\+.*/, "", b); pa = ""; pb = ""
+		if ((i = index(a, "-"))) { pa = substr(a, i + 1); a = substr(a, 1, i - 1) }
+		if ((i = index(b, "-"))) { pb = substr(b, i + 1); b = substr(b, 1, i - 1) }
+		n = split(a, A, "."); m = split(b, B, ".")
+		for (i = 1; i <= (n > m ? n : m); i++) {
+			d = cmp(i > n ? 0 : A[i], i > m ? 0 : B[i])
+			if (d) exit !(d < 0)
+		}
+		# the same release: one with a pre-release part is the older one
+		if (pa == "" || pb == "") exit !(pa != "" && pb == "")
+		n = split(pa, A, "."); m = split(pb, B, ".")
+		for (i = 1; i <= (n > m ? n : m); i++) {
+			if (i > n) exit 0
+			if (i > m) exit 1
+			d = cmp(A[i], B[i])
+			if (d) exit !(d < 0)
+		}
+		exit 1
+	}'
+}
+
+uimage_ok() {   # file partition: U-Boot magic, ShareOS name, fits the partition
+	[ "$(dd if="$1" bs=4 count=1 2>/dev/null)" = "$(printf '\047\005\031\126')" ] || return 1
+	dd if="$1" bs=1 skip=32 count=8 2>/dev/null | grep -q '^ShareOS-' || return 1
+	[ "$(stat -c %s "$1")" -le "$(mtd_size "$2")" ]
+}
+
+same_as_flash() {   # partition file
+	m=$(mtd_by_name "$1"); [ -n "$m" ] || fail "flash partition \"$1\" not found"
+	head -c "$(stat -c %s "$2")" "${FI_DEV:-/dev}/$m" 2>/dev/null | cmp -s - "$2"
+}
+flash_part() {   # partition file (NOR: erase, write, read back)
+	m=$(mtd_by_name "$1")
+	log "$1: writing ${2##*/} ($(stat -c %s "$2") bytes) – do not switch off"
+	if [ -z "${FI_DEV:-}" ]; then flash_erase -q "/dev/$m" 0 0 || fail "erasing \"$1\" failed"; fi
+	cat "$2" > "${FI_DEV:-/dev}/$m" || fail "writing \"$1\" failed"
+	same_as_flash "$1" "$2" || fail "\"$1\" does not read back correctly – do not switch off, run shareos-lite-fetch again"
+}
+
+rm -rf "$W" "$LOG.err"; mkdir -p "$W" "$DEST"
+log "ShareOS Lite $VERSION ($FWNAME)"
+load_storage
+# FI_LOCAL_ONLY=1: a stick was plugged in while the box waits – no second try
+# on GitHub for it
+PKG=$(find_local) || {
+	[ -z "${FI_LOCAL_ONLY:-}" ] || fail "no package for $FWNAME on the USB stick"
+	PKG=$(download) || exit 1
+}
+log "checking the package"
+# RAM is short (64 MB, the package alone has 18): kernel and start system
+# first, the system only after they are checked and gone again
+tar -xf "$PKG" -C "$W" uImage urootfs shareos-release SHA256SUMS 2>/dev/null || fail "package incomplete or damaged"
+( cd "$W" && grep -v '  rootfs\.squashfs$' SHA256SUMS | sha256sum -c - >/dev/null 2>&1 ) || fail "package damaged (SHA256SUMS)"
+grep -q "^SHAREOS_FWNAME=\"\?$FWNAME\"\?\$" "$W/shareos-release" || fail "package is for another device"
+uimage_ok "$W/uImage" "Linux Kernel" && uimage_ok "$W/urootfs" "File System" \
+	|| fail "kernel or start system in the package are not valid ShareOS images for this flash"
+newver=$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$W/shareos-release")
+newrev=$(sed -n 's/^SHAREOS_START_REV="\?\([0-9]*\)"\?$/\1/p' "$W/shareos-release")
+log "package: ShareOS $newver${newrev:+, kernel and start system revision $newrev}"
+if [ -n "$newrev" ] && [ "$newrev" = "$OWNREV" ]; then
+	log "kernel and start system stay as they are (revision $OWNREV)"
+elif ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System" "$W/urootfs"; then
+	log "the package has another kernel or start system than the flash"
+	# older: by the revision when both have one, by the version otherwise
+	if [ -n "$newrev" ] && [ -n "$OWNREV" ]; then older=$([ "$newrev" -lt "$OWNREV" ] && echo 1)
+	else older=$(ver_older "$newver" "$VERSION" && echo 1); fi
+	if [ -n "$older" ] && [ ! -e "${PKG%/*}/allow-older" ]; then
+		fail "the package (ShareOS $newver) is older than the box (ShareOS $VERSION) – not used. Put a current package on the stick; going back on purpose needs an empty file \"allow-older\" next to the package"
+	fi
+	signal flash
+	same_as_flash "File System" "$W/urootfs" || flash_part "File System" "$W/urootfs"
+	same_as_flash "Linux Kernel" "$W/uImage" || flash_part "Linux Kernel" "$W/uImage"
+	sync
+	umount $SRC 2>/dev/null
+	exit 3
+fi
+rm -f "$W/uImage" "$W/urootfs"
+tar -xf "$PKG" -C "$DEST" rootfs.squashfs 2>/dev/null || fail "package incomplete (rootfs.squashfs missing)"
+umount $SRC 2>/dev/null; rm -f "$W/pkg.tar"; [ -n "${FI_SRC_REMOVE:-}" ] && rm -f "$PKG"
+want=$(sed -n 's/^\([0-9a-f]\{64\}\)  rootfs\.squashfs$/\1/p' "$W/SHA256SUMS")
+[ -n "$want" ] && [ "$(sha256sum "$DEST/rootfs.squashfs" | cut -c1-64)" = "$want" ] || { rm -f "$DEST/rootfs.squashfs"; fail "package damaged (rootfs.squashfs)"; }
+[ "$(head -c 4 "$DEST/rootfs.squashfs")" = hsqs ] || fail "system image is not a squashfs"
+echo "$newver" > "$DEST/version"
+rm -rf "$W"
+log "system $newver is in $DEST"
+exit 0

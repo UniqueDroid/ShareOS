@@ -158,7 +158,7 @@ function storageView() {
 			</div>
 		</div>
 	</section>
-	<section class="sec">
+	${i.boot && i.boot !== 'flash' ? '' : html`<section class="sec">
 		<h2 class="gh">INTERNAL FLASH <span>NAND · UBI</span></h2>
 		<div class="tw"><table class="t" style="min-width:560px">
 			<thead><tr><th>AREA</th><th>MOUNTED</th><th>USED</th><th style="width:30%">LOAD</th></tr></thead>
@@ -168,7 +168,7 @@ function storageView() {
 				<td>${fmtBytes(f.used)} / ${fmtBytes(f.size)}</td>
 				<td><div class="bar"><i class="${f.mount === '/rom' ? '' : pct(f.used, f.size) > 90 ? 'crit' : pct(f.used, f.size) > 75 ? 'warn' : ''}" style="width:${pct(f.used, f.size).toFixed(0)}%"></i></div></td></tr>`)}
 			</tbody></table></div>
-	</section>`;
+	</section>`}`;
 }
 
 // internal disks that could replace the missing disk of a mirror (not part of it, not USB)
@@ -211,6 +211,7 @@ function wizardView(st) {
 	let body;
 	if (w.step === 0) {
 		body = html`<p class="mut" style="margin:0 0 12px;font-size:13px">Which disks should be set up? <b style="color:var(--amber)">Everything on these disks will be erased.</b></p>
+			${liteLive() ? html`<p class="note" style="margin:0 0 12px">ShareOS is installed on the drive that is set up here. It needs the file system ext4.</p>` : ''}
 			<div style="display:grid;gap:8px">${(disks.length ? disks : st.disks).map((d) => { const u = diskUse(st, d); return html`
 				<label class="chk" style="align-items:flex-start"><input type="checkbox" class="wiz-disk" value="${d.name}"${w.disks.includes(d.name) ? raw(' checked') : ''}>
 				<span><b>${d.name}</b> · ${d.model || ''} · ${fmtBytes(d.size)}<br><span class="mut" style="font-size:12px">${u.empty ? 'empty' : 'contains: ' + u.txt}</span></span></label>`; })}</div>`;

@@ -39,10 +39,11 @@ years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
 **DNS-320L:** the main device, tested on hardware with every release; the white **DNS-320LW** (rev A2) is the same box and uses the DNS-320L files (tested with 0.2.0-beta.20).
 **More models** from 0.2.0-beta.3: DNS-320 rev B, DNS-325 rev A, DNS-320 rev A – built; the DNS-325 rev A1 boots from flash (from 0.2.0-beta.9) and its buttons work (from 0.2.0-beta.10), the DNS-320 rev A1 runs and has a first test report ([#185](https://github.com/UniqueDroid/ShareOS/issues/185)), the DNS-320 rev B is not tested yet; testers wanted: [docs/DEVICES.md](docs/DEVICES.md). A new model starts with a **devtest image** (root / `shareos`, no claiming) and the **device info** page `http://<box>/deviceinfo`, which collects what is needed to add it (0.3.0-beta.17).
 **DNS-1200-05** (ShareCenter Pro 1200, five bays, Cavium OCTEON) from 0.3.0-beta.20: installed through D-Link's own web interface, settings kept in its flash, updates from ShareOS into the second bank; tested on a rev A1 except the update from ShareOS; see [below](#install-on-the-dns-1200-05). From 0.3.0-beta.21 the store has system apps built for it (all but *Printer*, *autobrr* and *Syncthing*) and *Cloud*; apps live on the apps drive there, as its flash holds only the settings – *Cloud* and system apps such as nano installed and running on the rev A1.
+**DNS-323** (64 MB RAM, 8 MB flash): *ShareOS Lite* (beta, in the releases from 0.4.0-beta.1 on) – kernel and start system in the flash, the system on a volume of the disk. It was tested on one rev B1; rev A1 and C1 are untested; the guide for owners is [docs/DNS-323.md](docs/DNS-323.md) ([Deutsch](docs/DNS-323-ANLEITUNG.md)), what was checked is in [docs/DEVICES.md](docs/DEVICES.md#shareos-lite-d-link-dns-323).
 
 ShareOS runs from flash on the DNS-320L (kernel, initramfs and the system in
 UBI with a persistent overlay for settings and packages). Test releases
-(`v0.3.0-beta.x`, before that `v0.2.0-beta.x` and `v0.1.0-beta.x`; pre-releases, for test devices
+(`v0.4.0-beta.x`, before that `v0.3.0-beta.x`, `v0.2.0-beta.x` and `v0.1.0-beta.x`; pre-releases, for test devices
 only) are published on
 [GitHub Releases](https://github.com/UniqueDroid/ShareOS/releases); a running
 ShareOS updates itself from there.

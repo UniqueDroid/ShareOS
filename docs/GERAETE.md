@@ -19,9 +19,10 @@ beschrieben.
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **teilweise getestet** (rev A1 mit 0.3.0-beta.9: installiert, Weboberfläche; Temperatur und Lüftersteuerung mit der Korrektur aus 0.3.0-beta.11, [#163](https://github.com/UniqueDroid/ShareOS/issues/163)), weitere Tester gesucht – bis 0.2.0-beta.16 startet sie nach dem Flashen immer wieder neu (Adresse des Initramfs, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); 0.2.0-beta.17 oder neuer nehmen |
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **Devtest-Image** (root / shareos, Geräteinfo, siehe unten) aus dem Build des Pull Requests, **nicht auf Hardware probiert** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – die Platine des DNS-320 rev A als Videorekorder; Systempartition 70 MB, die NUUO-Partition bleibt unberührt. Vorderseite (D-Link-Handbuch): Ein/Aus-Taste, Power- und Festplatten-LEDs und ein USB-Anschluss für eine USV – **keine USB-Taste** – sobald es freigegeben ist, wird eine neue Box mit einem kurzen Druck (unter 5 s) auf die Reset-Taste hinten übernommen; das Devtest-Image braucht kein Übernehmen. Eine USB-LED gibt es nicht: Bei der Erstinstallation und im Rettungsmodus blinkt die **Power-LED** (schnell beim Installieren, langsam im Rettungsmodus). Es gibt eine zweite Version, den DNR-322L **rev B** (Gehäuse wie ein DNS-320L, vorne eine Lupen-Taste). Seine Platine ist noch nicht bekannt – vermutlich die des DNS-320L. Dieser Build ist nur für rev A (die Revision steht auf dem Aufkleber unten): **nicht auf einen rev B flashen**. Ein Boot-Log eines rev B (serielle Konsole oder `dmesg` unter Alt-F) würde zeigen, was er braucht. Ein erster Test braucht eine serielle Konsole in Reichweite (siehe unten) |
 | DNS-1200-05 Rev. A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **teilweise getestet** (Rev. A1 mit 0.3.0-beta.20: Installation über D-Links Weboberfläche, Beanspruchen, Einstellungen und SSH über Neustarts, USB, Tasten und Ausschalten, Rückweg zu D-Link). Das Update aus ShareOS in die andere Bank ist auf einer Box noch nicht ausprobiert – es entfernt D-Links Firmware. Siehe [unten](#cavium-octeon-d-link-dns-1200-05) |
+| DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` (ab 0.4.0-beta.1) | 64 MB | **ShareOS Lite, getestet auf einer Rev. B1**: über D-Links Weboberfläche und von Alt-F aus installiert, läuft von ihrer Platte, aus ShareOS aktualisiert, geht nach einem Update, das nicht startet, von selbst zurück. Rev. A1 und C1 ungetestet. Siehe [unten](#shareos-lite-d-link-dns-323) |
 | DNS-327L | – | 512 MB | geplant (eigener Kernel und eigenes Flash-Layout) |
 
-Nicht möglich: DNS-323, DNS-321, DNS-343 (64 MB RAM, 8 MB Flash).
+Nicht unterstützt: DNS-321, DNS-343 (64 MB RAM, 8 MB Flash – ShareOS Lite wird nur für die DNS-323 gebaut).
 
 ## DNS-325 rev A1: was geprüft wurde
 
@@ -449,3 +450,114 @@ installiert und laufen.
 **Regeln für diese Box:** nie `saveenv` oder `eraseenv` im U-Boot (seine
 Umgebung wurde nie gespeichert), die Firmware des Mikrocontrollers wird nie neu
 geschrieben, und die laufende D-Link-Firmware bleibt in ihrer Bank.
+
+## ShareOS Lite: D-Link DNS-323
+
+Die DNS-323 hat 64 MB RAM und 8 MB NOR-Flash – zu wenig für das System im
+Flash. **ShareOS Lite** hält dort nur den Kernel und ein kleines Startsystem
+(1,4 MB und 4,3 MB). Das System selbst ist das des DNS-320L-Builds und liegt
+auf einem gewöhnlichen Laufwerk, im Ordner `<Laufwerk>/.shareos/lite`.
+
+- **Noch kein System auf einer Platte:** Das Startsystem holt das Paket in den
+  RAM – von einem USB-Stick oder einer Platte
+  (`ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar`) oder signiert aus den
+  GitHub-Releases – und startet ShareOS von dort („live“: nichts bleibt
+  erhalten). Ein ext4-Laufwerk unter *Storage* anzulegen installiert System
+  und Einstellungen darauf; nach einem Neustart läuft die Box von der Platte.
+- **Zwei Plätze (`a`, `b`):** Ein Update kommt auf den anderen Platz und wird
+  einmal gestartet. Kommt es nicht hoch und bestätigt sich, geht der nächste
+  Start auf den Platz davor zurück.
+- **Kernel und Startsystem** liegen einmal im Flash, ohne Rückfall. Ein Update
+  schreibt sie nur, wenn sie sich unterscheiden, liest sie zurück und
+  vergleicht. Eine Box mit beschädigtem Flash braucht eine serielle Konsole
+  (siehe [`board/dlink/dns323`](../board/dlink/dns323/README.md)).
+- **Swap** auf der Platte gehört dazu (die Einrichtung legt 1 GB an); mit
+  64 MB RAM rechnet das System damit.
+- Die Platte mit dem System lässt sich aus dem laufenden System nicht löschen;
+  ohne sie startet die Box wieder live – die Datenlaufwerke bleiben unberührt.
+- Nie `saveenv` in U-Boot: Die Box läuft mit der eingebauten Umgebung.
+
+**Für Besitzer:** Installation, Updates, der USB-Stick als Ausweg, die
+Zeichen der Platten-LEDs, der Rettungsmodus und was zu tun ist, wenn ein
+Laufwerk ausfällt, stehen in der Anleitung
+[ShareOS Lite auf der D-Link DNS-323](DNS-323-ANLEITUNG.md).
+
+**Geprüft auf einer Rev. B1** (0.3.0-beta.23 mit dem Lite-Branch,
+13.–15.12.2026, serielle Konsole angeschlossen): Kernel 6.18 aus dem Flash,
+Ethernet mit 1 Gbit/s, SATA (SSDs in beiden Schächten), USB, Temperatursensor und Lüfter, Uhr, LEDs, Reset- und
+Power-Taste, Ausschalten und Einschalten per Taste; das Paket von einem
+exFAT-USB-Stick; Einrichtung im Browser aus dem RAM; Laufwerk und Swap auf der
+SSD; Start von der Platte mit erhaltenen Einstellungen; ein Update auf Platz
+`b`, das sich bestätigt hat (gestartet mit `shareos-update` auf der
+Kommandozeile); und der ganze Weg einer neuen Box: zurück auf D-Links Firmware
+1.07, dort die Platte formatiert, `ShareOS-<ver>-DNS-323-Lite.bin` in D-Links
+Weboberfläche hochgeladen, ShareOS vom Stick, die Platte neu eingerichtet,
+Start vom Laufwerk. Mit einer zweiten Platte: Das System wird gefunden, obwohl
+das Laufwerk einen anderen Gerätenamen bekommen hat, und beide Platten aus dem
+RAM als Spiegel eingerichtet, danach der Start vom Spiegel. Am 15.12., mit dem
+Spiegel als Laufwerk des Systems: ein auf der Seite *System → Firmware*
+gestartetes Update (etwa acht Minuten, das meiste davon der NOR-Flash); die
+Hinweise der Weboberfläche für eine Box, die aus dem Arbeitsspeicher läuft
+(Banner, Neustart-Dialog); der Start vom USB-Stick mit gehaltener Reset-Taste,
+die Laufwerke danach unverändert; ein älteres Paket auf dem Stick abgelehnt;
+der Spiegel mit einer gezogenen SSD (das System startet, *Storage* meldet die
+fehlende Platte) und die SSD mit *Repair mirror* in Sekunden zurückgeholt; ein
+absichtlich beschädigtes Dateisystem – das Startsystem nennt das Laufwerk, die
+Platten-LEDs blinken abwechselnd, die Box startet vom Stick, der Hinweis führt
+ohne die Ersteinrichtung davor in den Speicher-Assistenten, der Spiegel wird
+neu eingerichtet und die Box startet davon; im Rettungsmodus wird ein
+eingesteckter Stick bemerkt und `reboot` funktioniert. Später am selben Tag:
+von ShareOS zu Alt-F 1.0 mit *Install firmware file* (etwa fünf Minuten
+Schreiben) und zurück mit Alt-Fs *Firmware Updater*; Alt-Fs ext4-Laufwerk ohne
+Löschen für das System übernommen, seine Dateien noch da; Alt-Fs Swap-Bereiche
+von selbst benutzt (2 × 512 MB, Priorität 10); der DNS-Filter (AdGuard Home)
+und weitere Apps aus dem Store laufen bei 39 von 58 MB belegt und 10 MB im
+Swap; ein Update, das Kernel und Startsystem erneuert (sechs bis acht Minuten,
+auf der Seite angekündigt), und eines, das dieselbe Revision davon mitbringt –
+unter einer Minute, der Flash nicht geschrieben, so auch angekündigt; und ein
+Update, dessen System nicht startet (ein Testpaket, dessen System drei Minuten
+wartet und die Box neu startet): Der Start danach ging von selbst zurück zum
+vorherigen System.
+
+**Noch nicht geprüft:**
+
+- das Paket von GitHub (das erste Release mit den Lite-Dateien ist 0.4.0-beta.1) und das im
+  Rettungsmodus mit `scp` geschickte Paket
+- die übrigen Zeichen der Platten-LEDs (dreimal kurz für die Reset-Taste, beide
+  schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
+- der Rückweg zu D-Links eigener Firmware aus ShareOS (mit Alt-Fs Datei ist er
+  gelaufen)
+- Rev. A1 und C1 (siehe Tabelle unten)
+
+### Die drei Hardware-Revisionen
+
+Gelesen aus der Board-Datei des Kernels (`arch/arm/mach-orion5x/dns323-setup.c`)
+und Alt-Fs Patches; gelaufen ist nur Rev. B1.
+
+| | Rev. A1 | Rev. B1 | Rev. C1 |
+|---|---|---|---|
+| SoC | 88F5181 | 88F5182 | 88F5182 |
+| SATA | Chip am PCI-Bus (`sata_sil`) | im SoC (`sata_mv`) | im SoC (`sata_mv`) |
+| Ethernet-PHY | 88E1111 | 88E1111 | 88E1118 |
+| Lüfter | G760A (I²C) | G760A (I²C) | GPIO 18/19: aus, langsam, schnell |
+| Temperatur, Uhr | LM75, M41T80 | LM75, M41T80 | LM75, M41T80 |
+| Orange Platten-LEDs | GPIO 1/2 | GPIO 1/2 | GPIO 8/9 |
+| Power-LED | GPIO 4/5 | GPIO 4/5 | GPIO 17 |
+| Reset-Taste | GPIO 10 | GPIO 10 | dem Kernel nicht bekannt |
+| Power-Taste | GPIO 9 | GPIO 9 | GPIO 1 |
+| Ausschalten | GPIO 8 | GPIO 8, über einen Mikrocontroller | GPIO 2 |
+
+Der Kernel unterscheidet sie selbst (5181 = A1, sonst nach der Kennung des PHY).
+
+- **Rev. A1:** Jeder Treiber, den sie braucht, ist im Startsystem; im Code
+  steht nichts im Weg.
+- **Rev. C1:** Der Kernel hat keinen Treiber für ihren Lüfter –
+  `linux-patches/0005` bringt ihn mit (Benjamin Herrenschmidts Treiber von
+  2010, von Alt-F mitgeführt, auf der heutigen hwmon-Schnittstelle; `pwm1`
+  0 = aus, 1..127 = langsam, 128..255 = schnell). Ohne Reset-Taste gibt es den
+  Start vom USB-Stick per Taste und das Herunterfahren per langem Druck nicht.
+  Die LEDs an der Netzwerkbuchse können falsch leuchten (die LED-Einstellung
+  des PHY greift nur, wenn der PHY-Code fest im Kernel ist).
+
+Die Power-LED der Testbox bleibt dunkel, auch in U-Boot – vermutlich die LED
+selbst.

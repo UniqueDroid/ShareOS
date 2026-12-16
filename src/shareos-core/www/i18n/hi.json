@@ -2076,7 +2076,45 @@
 		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP सर्वर इंस्टॉल नहीं है (स्टोर में सिस्टम ऐप “ftp”)",
 		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "यह फ़र्मवेयर अभी FTP सर्वर नहीं चला सकता (tcpsvd नहीं है) – ShareOS अपडेट करें",
 		"\"only encrypted\" needs the certificate of the web interface, and there is none": "“केवल एन्क्रिप्टेड” के लिए वेब इंटरफ़ेस का प्रमाणपत्र चाहिए, और वह नहीं है",
-		"PORT": "पोर्ट"
+		"PORT": "पोर्ट",
+		"ShareOS is installed on the drive.": "ShareOS ड्राइव पर इंस्टॉल हो गया है।",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "बॉक्स को अभी रीस्टार्ट करें: इसके बाद यह ड्राइव से चलता है और सेटिंग्स सुरक्षित रहती हैं।",
+		"Restart now": "अभी रीस्टार्ट करें",
+		"ShareOS is not installed yet.": "ShareOS अभी इंस्टॉल नहीं हुआ है।",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "बॉक्स मेमोरी से चल रहा है: अगले रीस्टार्ट पर सेटिंग्स खो जाएँगी। एक ड्राइव सेट करें – सिस्टम उसी पर इंस्टॉल होगा।",
+		"Installation failed:": "इंस्टॉलेशन विफल:",
+		"ShareOS is installed": "ShareOS इंस्टॉल हो गया है",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "सिस्टम और सेटिंग्स अब ड्राइव पर हैं। बॉक्स को रीस्टार्ट करें ताकि वह ड्राइव से चले – तब तक और कुछ भी सुरक्षित नहीं रहता।",
+		"ShareOS starts from the drive": "ShareOS ड्राइव से शुरू हो रहा है",
+		"ShareOS could not be installed": "ShareOS इंस्टॉल नहीं हो सका",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS उस ड्राइव पर इंस्टॉल होता है जो यहाँ सेट की जाती है। इसे ext4 फ़ाइल सिस्टम चाहिए।",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS ड्राइव पर इंस्टॉल होता है: तब तक कुछ भी सुरक्षित नहीं रहता।",
+		"No hard disk found.": "कोई हार्ड डिस्क नहीं मिली।",
+		"Insert a disk, then set it up under Storage.": "एक डिस्क लगाएँ, फिर उसे स्टोरेज में सेट करें।",
+		"No file system found on the disks.": "डिस्क पर कोई फ़ाइल सिस्टम नहीं मिला।",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "“पूरा करें और स्टोरेज सेट करें” चुनें – ड्राइव के बिना कोई शेयर नहीं होता।",
+		"Data found on the disks.": "डिस्क पर डेटा मिला।",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "एक फ़ाइल सिस्टम या RAID मिला। इसे बिना मिटाए अपनाया जा सकता है – “पूरा करें और ड्राइव अपनाएँ” चुनें। स्टोरेज विज़ार्ड डिस्क को मिटा देगा।",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "इनमें से किसी में ext4 नहीं है, जिसकी ShareOS को अपने लिए ज़रूरत है: सिस्टम के लिए दूसरी डिस्क सेट करें, या डेटा का बैकअप लेकर इस डिस्क को फिर से सेट करें।",
+		"Done & take over drives": "पूरा करें और ड्राइव अपनाएँ",
+		"ShareOS was started from memory with the reset button.": "ShareOS को रीसेट बटन से मेमोरी से शुरू किया गया।",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "ड्राइव पर मौजूद सिस्टम शुरू नहीं किया गया और अपरिवर्तित है। फिर से ड्राइव से चलाने के लिए बॉक्स को पुनः आरंभ करें। ShareOS को नए सिरे से इंस्टॉल करने के लिए स्टोरेज में कोई ड्राइव अपनाएँ या सेट अप करें – तब यहाँ की गई सेटिंग्स पुरानी सेटिंग्स की जगह ले लेंगी।",
+		"The drive with ShareOS cannot be read.": "ShareOS वाली ड्राइव पढ़ी नहीं जा सकती।",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "इसका फ़ाइल सिस्टम क्षतिग्रस्त है, इसलिए बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को फिर से सेट अप करें (इससे वह मिट जाएगी) – ShareOS उस पर इंस्टॉल हो जाएगा।",
+		"The system on the drive is damaged.": "ड्राइव पर मौजूद सिस्टम क्षतिग्रस्त है।",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को अपनाएँ – ShareOS उस पर फिर से इंस्टॉल हो जाएगा और उस पर मौजूद डेटा बना रहेगा।",
+		"The drive with ShareOS is full.": "ShareOS वाली ड्राइव भर गई है।",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "कर्नेल के मॉड्यूल अब उस पर नहीं समाते, इसलिए बॉक्स मेमोरी से चल रहा है: अगले पुनः आरंभ पर सेटिंग्स खो जाएँगी। स्टोरेज में ड्राइव को अपनाएँ और जगह खाली करें।",
+		", this takes up to 10 minutes on this box.": ", इस बॉक्स पर इसमें 10 मिनट तक लगते हैं।",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "D-Link प्रारूप का फ़र्मवेयर: D-Link का अपना फ़र्मवेयर या Alt-F. फ़्लैश में कर्नेल और स्टार्ट सिस्टम बदल दिए जाते हैं; ShareOS और उसकी सेटिंग्स ड्राइव पर रहती हैं, लेकिन बॉक्स उन्हें अब शुरू नहीं करता।",
+		"no firmware write was started": "फ़र्मवेयर लिखना शुरू नहीं किया गया",
+		"writing the firmware failed": "फ़र्मवेयर लिखना विफल रहा",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "यह अपडेट फ़्लैश में कर्नेल और स्टार्ट सिस्टम भी बदलता है: इसमें लगभग 10 मिनट लगते हैं, और इस दौरान बॉक्स की बिजली नहीं जानी चाहिए।",
+		"This update only replaces the system on the drive; the flash is not written.": "यह अपडेट केवल ड्राइव पर सिस्टम बदलता है; फ़्लैश में कुछ नहीं लिखा जाता।",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "केवल तब जब रिलीज़ नया कर्नेल या स्टार्ट सिस्टम लाती है: उन्हें फ़्लैश में लिखकर वापस पढ़ना",
+		"Stage the new system on the drive": "ड्राइव पर नया सिस्टम तैयार करना",
+		"Reboot: the start system starts the new system next to the previous one": "रीस्टार्ट: स्टार्ट सिस्टम पिछले सिस्टम के साथ नया सिस्टम शुरू करता है",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "सेटिंग्स और इंस्टॉल किए गए पैकेज बने रहते हैं। जो नया सिस्टम शुरू नहीं होता उसे छोड़ दिया जाता है: अगला स्टार्ट पिछले सिस्टम पर लौटता है।"
 	},
 	"patterns": [
 		[
@@ -2146,6 +2184,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"दोनों डिस्क एक के बाद एक मिलकर $1 का वॉल्यूम बनती हैं (अलग आकार की डिस्क के साथ भी)। एक डिस्क खराब होने पर सब कुछ खो जाता है।"
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"इसके बाद $1 शुरू होता है। ShareOS ड्राइव पर रहता है और अब शुरू नहीं किया जाता। ShareOS पर वापस: वहाँ ShareOS की .bin इंस्टॉल करें।"
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",
@@ -2222,6 +2264,10 @@
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",
 			"– पुष्टि के बिना डिवाइस $1 सेकंड में पुरानी पर लौटेगा।"
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"विफल ($1): नया सिस्टम शुरू नहीं हुआ, पिछला सिस्टम चल रहा है"
 		],
 		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",

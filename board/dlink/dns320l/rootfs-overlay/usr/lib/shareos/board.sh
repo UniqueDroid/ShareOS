@@ -32,7 +32,10 @@
 #                       rescue mode; empty: BOARD_LED_USB
 #   BOARD_LED_DISK1, BOARD_LED_DISK2   disk LEDs (left, right)
 #   BOARD_LED_POWER     power LED; empty: driven by the MCU (/tmp/sys/power_led)
-#   BOARD_RAM_SMALL     1 on boxes with 128 MB RAM
+#   BOARD_RAM_SMALL     1 on boxes with 128 MB RAM or less
+#   BOARD_SYSTEM        where the system lives: flash (UBI, the default) or disk
+#                       (ShareOS Lite: on the first volume, the flash only
+#                       holds kernel and start system – see board/dlink/dns323)
 #   BOARD_TESTED        1 when tested on real hardware
 #   BOARD_DEVTEST       1 on a model that is being added (devtest image): root
 #                       keeps the password "shareos" (no claiming), the web
@@ -45,6 +48,7 @@
 board_detect() {
 	model=$( { tr -d '\000' < ${SHAREOS_ROOT:-}/proc/device-tree/model; } 2>/dev/null)
 	BOARD_POWER_BUTTON= BOARD_POWER_BACK= BOARD_LED_POWER= BOARD_RAM_SMALL=0 BOARD_TESTED=0 BOARD_DEVTEST=0
+	BOARD_LED_INSTALL= BOARD_SYSTEM=flash
 	# Cavium OCTEON: the bootloader passes no device tree and the kernel's own
 	# names no box; the board type it reports is the "system type" of
 	# /proc/cpuinfo. The DNS-1200-05 says it is Cavium's reference board EBH5200.
@@ -52,6 +56,11 @@ board_detect() {
 		case "$(sed -n 's/^system type[[:space:]]*: //p' ${SHAREOS_ROOT:-}/proc/cpuinfo 2>/dev/null)" in
 		EBH5200*) model="D-Link DNS-1200-05" ;;
 		esac
+	fi
+	# Marvell Orion (DNS-323): started by machine id from a board file, no
+	# device tree; the board file's name is the "Hardware" of /proc/cpuinfo
+	if [ -z "$model" ]; then
+		model=$(sed -n 's/^Hardware[[:space:]]*: //p' ${SHAREOS_ROOT:-}/proc/cpuinfo 2>/dev/null)
 	fi
 	case "$model" in
 	*DNS-1200-05*)
@@ -63,6 +72,16 @@ board_detect() {
 		BOARD_SIG= BOARD_MODEL=DNS-1200-05 BOARD_CONTROL=mcu1200 BOARD_RTC=kernel
 		BOARD_LED_STATUS= BOARD_LED_USB= BOARD_LED_DISK1= BOARD_LED_DISK2=
 		BOARD_TESTED=1 ;;
+	*DNS-323*)
+		# ShareOS Lite: 64 MB RAM, 8 MB NOR flash, the system on the disk.
+		# Fan: G760A (pwm), temperature: LM75, both through the kernel; the
+		# power LED cannot blink for the installation on every board, so the
+		# right disk LED does. Tested on rev B1; A1 and C1 are untested.
+		BOARD_ID=dns323 BOARD_NAME="D-Link DNS-323" BOARD_FWNAME=DNS-323-Lite
+		BOARD_SIG=FrodoII BOARD_MODEL=DNS-323 BOARD_CONTROL=hwmon BOARD_RTC=kernel
+		BOARD_LED_STATUS=power:blue BOARD_LED_USB= BOARD_LED_INSTALL=right:amber
+		BOARD_LED_DISK1=left:amber BOARD_LED_DISK2=right:amber
+		BOARD_RAM_SMALL=1 BOARD_SYSTEM=disk BOARD_TESTED=1 ;;
 	*DNS-320L*)
 		BOARD_ID=dns320l BOARD_NAME="D-Link DNS-320L rev A" BOARD_FWNAME=DNS-320L-rev-Ax
 		BOARD_SIG=DNS320L BOARD_MODEL=DNS-320L BOARD_CONTROL=mcu BOARD_RTC=mcu
@@ -122,7 +141,7 @@ board_detect() {
 # all variables as KEY=value lines (for /tmp/sys/board.env and shareos-boardinfo)
 board_env() {
 	for v in ID NAME FWNAME SIG MODEL CONTROL RTC POWER_BUTTON POWER_BACK \
-		LED_STATUS LED_USB LED_INSTALL LED_DISK1 LED_DISK2 LED_POWER RAM_SMALL TESTED DEVTEST; do
+		LED_STATUS LED_USB LED_INSTALL LED_DISK1 LED_DISK2 LED_POWER RAM_SMALL SYSTEM TESTED DEVTEST; do
 		eval "printf 'BOARD_%s=\"%s\"\n' $v \"\$BOARD_$v\""
 	done
 }

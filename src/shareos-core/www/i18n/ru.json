@@ -2076,7 +2076,45 @@
 		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP-сервер не установлен (системное приложение «ftp» в магазине)",
 		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "эта прошивка пока не может запускать FTP-сервер (нет tcpsvd) – обновите ShareOS",
 		"\"only encrypted\" needs the certificate of the web interface, and there is none": "для режима «только с шифрованием» нужен сертификат веб-интерфейса, а его нет",
-		"PORT": "ПОРТ"
+		"PORT": "ПОРТ",
+		"ShareOS is installed on the drive.": "ShareOS установлена на диск.",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "Перезапустите устройство сейчас: после этого оно работает с диска, и настройки сохраняются.",
+		"Restart now": "Перезапустить сейчас",
+		"ShareOS is not installed yet.": "ShareOS ещё не установлена.",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "Устройство работает из оперативной памяти: настройки будут потеряны при следующем перезапуске. Настройте диск – система будет установлена на него.",
+		"Installation failed:": "Установка не удалась:",
+		"ShareOS is installed": "ShareOS установлена",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "Система и настройки теперь на диске. Перезапустите устройство, чтобы оно работало с диска, – до этого больше ничего не сохраняется.",
+		"ShareOS starts from the drive": "ShareOS запускается с диска",
+		"ShareOS could not be installed": "Не удалось установить ShareOS",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS устанавливается на диск, который настраивается здесь. Ей нужна файловая система ext4.",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS устанавливается на диск: до этого ничего не сохраняется.",
+		"No hard disk found.": "Жёсткий диск не найден.",
+		"Insert a disk, then set it up under Storage.": "Вставьте диск, затем настройте его в разделе «Хранилище».",
+		"No file system found on the disks.": "На дисках не найдена файловая система.",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "Выберите «Готово и настроить хранилище» – без диска нет общих папок.",
+		"Data found on the disks.": "На дисках найдены данные.",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "Обнаружена файловая система или RAID. Их можно подключить без стирания – выберите «Готово и подключить диски». Мастер хранилища стёр бы диски.",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "Ни на одном из них нет ext4, которая нужна самой ShareOS: настройте другой диск для системы или сохраните данные и настройте этот диск заново.",
+		"Done & take over drives": "Готово и подключить диски",
+		"ShareOS was started from memory with the reset button.": "ShareOS запущен из памяти кнопкой сброса.",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "Система на диске не запускалась и не изменена. Перезапустите устройство, чтобы снова работать с диска. Чтобы установить ShareOS заново, примите или настройте диск в разделе «Хранилище» – сделанные здесь настройки заменят прежние.",
+		"The drive with ShareOS cannot be read.": "Диск с ShareOS не читается.",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "Его файловая система повреждена, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Настройте диск заново в разделе «Хранилище» (он будет стёрт) – ShareOS установится на него.",
+		"The system on the drive is damaged.": "Система на диске повреждена.",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "Устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» – ShareOS установится на него снова, данные на нём сохранятся.",
+		"The drive with ShareOS is full.": "Диск с ShareOS заполнен.",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "Модули ядра на нём не помещаются, поэтому устройство работает из памяти: настройки будут потеряны при следующем перезапуске. Примите диск в разделе «Хранилище» и освободите место.",
+		", this takes up to 10 minutes on this box.": ", на этом устройстве это занимает до 10 минут.",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "Прошивка в формате D-Link: собственная прошивка D-Link или Alt-F. Ядро и стартовая система во флеш-памяти заменяются; ShareOS и её настройки остаются на диске, но устройство их больше не запускает.",
+		"no firmware write was started": "запись прошивки не запускалась",
+		"writing the firmware failed": "не удалось записать прошивку",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "Это обновление заменяет также ядро и стартовую систему во флеш-памяти: оно занимает около 10 минут, и в это время устройство нельзя обесточивать.",
+		"This update only replaces the system on the drive; the flash is not written.": "Это обновление заменяет только систему на диске; флеш-память не записывается.",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "Только если выпуск содержит новое ядро или новую стартовую систему: записать их во flash и прочитать обратно",
+		"Stage the new system on the drive": "Подготовить новую систему на диске",
+		"Reboot: the start system starts the new system next to the previous one": "Перезагрузка: стартовая система запускает новую систему рядом с прежней",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Настройки и установленные пакеты сохраняются. Новая система, которая не запустилась, отбрасывается: следующий запуск возвращается к прежней."
 	},
 	"patterns": [
 		[
@@ -2146,6 +2184,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"Оба диска становятся одним томом друг за другом объёмом $1 (также с дисками разного размера). При отказе одного диска теряется всё."
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"После этого запускается $1. ShareOS остаётся на диске и больше не запускается. Назад к ShareOS: установить там файл .bin ShareOS."
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",
@@ -2222,6 +2264,10 @@
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",
 			"– без подтверждения устройство вернётся к прежним через $1 с."
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"сбой ($1): новая система не запустилась, работает предыдущая"
 		],
 		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",

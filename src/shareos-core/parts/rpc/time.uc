@@ -14,6 +14,19 @@ function board_read() {
 }
 function board() { return memo('board', fstamp('/tmp/sys/board.env'), 0, board_read); }
 
+// ShareOS Lite (the system lives on a volume): "live" while it still runs from
+// RAM – nothing is kept until a volume has taken it (shareos-lite install).
+// null on every other box.
+function lite_state() {
+	if (board().system != 'disk') return null;
+	if (!stat('/overlay/live')) return { mode: 'disk' };
+	// why the start system did not start from a drive: "<reason> <device>"
+	// (none, button, mount, slots, modules – board/dlink/dns323/initramfs/init)
+	let why = split(read_trim('/overlay/live-reason') || 'none', ' ');
+	return { mode: 'live', volume: read_trim('/tmp/shareos-lite.installed') || null, error: read_trim('/tmp/shareos-lite.error') || null,
+		reason: index(['button', 'mount', 'slots', 'modules'], why[0]) >= 0 ? why[0] : 'none', device: match(why[1] || '', /^[a-z0-9]+$/) ? why[1] : null };
+}
+
 // The box's temperature (m°C). A value older than TEMP_MAX_AGE seconds is not
 // shown: the MCU or the sensor does not answer any more (shareos-board and
 // shareos-notify use the same limit).

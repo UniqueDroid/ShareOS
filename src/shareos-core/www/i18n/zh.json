@@ -2076,7 +2076,45 @@
 		"the FTP server is not installed (system app \"ftp\" in the store)": "FTP 服务器未安装（商店中的系统应用“ftp”）",
 		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS": "此固件还不能运行 FTP 服务器（缺少 tcpsvd）– 请更新 ShareOS",
 		"\"only encrypted\" needs the certificate of the web interface, and there is none": "“仅加密”需要网页界面的证书，但目前没有",
-		"PORT": "端口"
+		"PORT": "端口",
+		"ShareOS is installed on the drive.": "ShareOS 已安装到存储卷。",
+		"Restart the box now: after that it runs from the drive and settings are kept.": "请立即重启设备：之后它将从存储卷运行，设置会被保留。",
+		"Restart now": "立即重启",
+		"ShareOS is not installed yet.": "ShareOS 尚未安装。",
+		"The box runs from memory: settings are lost at the next restart. Set up a drive – the system is installed on it.": "设备正在从内存运行：下次重启时设置会丢失。请设置一个存储卷，系统将安装到其中。",
+		"Installation failed:": "安装失败：",
+		"ShareOS is installed": "ShareOS 已安装",
+		"The system and the settings are on the drive now. Restart the box so that it runs from the drive – until then nothing else is kept.": "系统和设置现已位于存储卷上。请重启设备，使其从存储卷运行；在此之前不会保留其他任何内容。",
+		"ShareOS starts from the drive": "ShareOS 从存储卷启动",
+		"ShareOS could not be installed": "无法安装 ShareOS",
+		"ShareOS is installed on the drive that is set up here. It needs the file system ext4.": "ShareOS 将安装到此处设置的存储卷上。它需要 ext4 文件系统。",
+		"ShareOS is installed on the drive: until then nothing is kept.": "ShareOS 将安装到存储卷上：在此之前不会保留任何内容。",
+		"No hard disk found.": "未找到硬盘。",
+		"Insert a disk, then set it up under Storage.": "请插入硬盘，然后在“存储”中进行设置。",
+		"No file system found on the disks.": "硬盘上未找到文件系统。",
+		"Choose “Done & set up storage” – without a drive there are no shares.": "请选择“完成并设置存储”：没有存储卷就没有共享。",
+		"Data found on the disks.": "在硬盘上发现了数据。",
+		"A file system or RAID was detected. It can be taken over without erasing – choose “Done & take over drives”. The storage wizard would erase the disks.": "检测到文件系统或 RAID。可以不擦除直接接管：请选择“完成并接管存储卷”。存储向导会擦除硬盘。",
+		"None of them has ext4, which ShareOS needs for itself: set up another disk for the system, or back up the data and set this disk up again.": "其中没有 ShareOS 自身所需的 ext4：请为系统设置另一块硬盘，或备份数据后重新设置这块硬盘。",
+		"Done & take over drives": "完成并接管存储卷",
+		"ShareOS was started from memory with the reset button.": "ShareOS 已通过复位按钮从内存启动。",
+		"The system on the drive was not started and is unchanged. Restart the box to run from the drive again. To install ShareOS anew, take over or set up a drive under Storage – the settings made here then replace the old ones.": "硬盘上的系统未启动，保持不变。重启设备即可再次从硬盘运行。若要重新安装 ShareOS，请在“存储”中接管或设置硬盘——此处所做的设置将替换旧设置。",
+		"The drive with ShareOS cannot be read.": "无法读取装有 ShareOS 的硬盘。",
+		"Its file system is damaged, so the box runs from memory: settings are lost at the next restart. Set the drive up again under Storage (this erases it) – ShareOS is installed on it.": "其文件系统已损坏，因此设备从内存运行：设置将在下次重启时丢失。请在“存储”中重新设置该硬盘（会将其清空）——ShareOS 将安装到其上。",
+		"The system on the drive is damaged.": "硬盘上的系统已损坏。",
+		"The box runs from memory: settings are lost at the next restart. Take over the drive under Storage – ShareOS is installed on it again and the data on it stays.": "设备从内存运行：设置将在下次重启时丢失。请在“存储”中接管该硬盘——ShareOS 将重新安装到其上，其中的数据保留。",
+		"The drive with ShareOS is full.": "装有 ShareOS 的硬盘已满。",
+		"The modules of the kernel do not fit on it, so the box runs from memory: settings are lost at the next restart. Take over the drive under Storage and free some space.": "内核模块已无法放入，因此设备从内存运行：设置将在下次重启时丢失。请在“存储”中接管该硬盘并释放空间。",
+		", this takes up to 10 minutes on this box.": "，在此设备上最多需要 10 分钟。",
+		"A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.": "D-Link 格式的固件：D-Link 自己的固件或 Alt-F。闪存中的内核和启动系统会被替换；ShareOS 及其设置保留在驱动器上，但设备不再启动它们。",
+		"no firmware write was started": "尚未开始写入固件",
+		"writing the firmware failed": "写入固件失败",
+		"This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.": "此更新还会更新闪存中的内核和启动系统：大约需要 10 分钟，期间设备不能断电。",
+		"This update only replaces the system on the drive; the flash is not written.": "此更新只替换驱动器上的系统；不会写入闪存。",
+		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "仅当该版本带来新的内核或启动系统时：将其写入闪存并回读校验",
+		"Stage the new system on the drive": "在硬盘上准备新系统",
+		"Reboot: the start system starts the new system next to the previous one": "重启：启动系统在保留旧系统的同时启动新系统",
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "设置和已安装的软件包会保留。无法启动的新系统会被放弃：下次启动将回到之前的系统。"
 	},
 	"patterns": [
 		[
@@ -2146,6 +2184,10 @@
 		[
 			"^Both disks become one volume one after the other with (.+) \\(also with disks of different sizes\\)\\. If one disk fails, everything is lost\\.$",
 			"两块硬盘依次组成一个卷，容量 $1（硬盘大小不同也可以）。任一硬盘故障，所有数据都会丢失。"
+		],
+		[
+			"^Afterwards (.+) starts\\. ShareOS stays on the drive and is no longer started\\. Back to ShareOS: install the ShareOS \\.bin there\\.$",
+			"之后启动的是 $1。ShareOS 保留在驱动器上，不再被启动。返回 ShareOS：在那里安装 ShareOS 的 .bin。"
 		],
 		[
 			"^(\\S+) \\((.+), (.+)\\) is added as a drive as it is – nothing is erased\\. Name of the drive \\(a–z, 0–9, - and _, at most 16 characters\\):$",
@@ -2222,6 +2264,10 @@
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",
 			"– 未确认时，设备将在 $1 秒后恢复旧设置。"
+		],
+		[
+			"^failed (\\S+): the new system did not start, the previous one runs$",
+			"失败（$1）：新系统未能启动，正在运行之前的系统"
 		],
 		[
 			"^(.+) \\((.*), (.+)\\) is erased completely and set up again as volume “(.+)” \\((.+)\\)\\.$",

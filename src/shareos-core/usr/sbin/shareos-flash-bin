@@ -15,6 +15,11 @@
 #   - The D-Link firmware is best installed from Alt-F.
 #   - A ShareOS .bin keeps the system and settings in flash.
 #
+# ShareOS Lite (DNS-323, BOARD_SYSTEM=disk): the NOR flash holds nothing but
+# kernel ("Linux Kernel") and start system ("File System"), one copy of each,
+# and the boot loader loads all of both – the limit is the partition. This
+# is the way to D-Link's firmware or Alt-F; ShareOS stays on the drive.
+#
 PATH=${SHAREOS_TEST_PATH:+$SHAREOS_TEST_PATH:}/usr/sbin:/usr/bin:/sbin:/bin
 ROOT=${SHAREOS_ROOT:-}
 UBOOT_MAX=3145728
@@ -24,13 +29,27 @@ die() { echo "error: $*"; rm -rf "${T:-/nonexistent}"; exit 1; }
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
 mtd_by_name() { sed -n "s/^\(mtd[0-9]*\):.*\"$1\"\$/\1/p" $ROOT/proc/mtd; }
+mtd_size() { echo $((0x$(sed -n "s/^mtd[0-9]*: \([0-9a-f]*\) .*\"$1\"\$/\1/p" $ROOT/proc/mtd))); }
+if [ "$BOARD_SYSTEM" = disk ]; then
+	P_KERNEL="Linux Kernel" P_INITRD="File System" NOR=1
+else
+	P_KERNEL=uImage P_INITRD=ramdisk NOR=
+fi
+# room for the parts of the file: RAM is short on a ShareOS Lite box, the
+# drive of the system has it (not when the box runs from memory)
+workdir() {
+	if [ -n "$NOR" ] && [ -e "$ROOT/overlay/current" ] && [ ! -e "$ROOT/overlay/live" ]; then
+		T=$ROOT/overlay/flash-bin.$$; rm -rf "$T"; mkdir -p "$T" && return
+	fi
+	T=$(mktemp -d)
+}
 
 # U-Boot image: magic 27 05 19 56, image name at byte 32
 uimage_name() { [ "$(dd if="$1" bs=4 count=1 2>/dev/null)" = "$(printf '\047\005\031\126')" ] && dd if="$1" bs=1 skip=32 count=32 2>/dev/null | tr -d '\000'; }
 
 split_bin() {
 	[ -f "$1" ] || die "file not found"
-	T=$(mktemp -d)
+	workdir
 	if ! out=$(cd "$T" && dns323-fw -s -k kernel -i initramfs -a sqimage -d defaults "$1" 2>&1); then
 		echo "$out" | grep -q 'chksum is' && die "the file is damaged (checksum)"
 		die "not a D-Link firmware file"
@@ -43,8 +62,14 @@ split_bin() {
 	KN=$(uimage_name "$T/kernel") || die "kernel is not a U-Boot image"
 	IN=$(uimage_name "$T/initramfs") || die "initramfs is not a U-Boot image"
 	KS=$(stat -c %s "$T/kernel"); IS=$(stat -c %s "$T/initramfs")
-	[ "$KS" -le $UBOOT_MAX ] || die "kernel larger than the 3 MB the boot loader loads"
-	[ "$IS" -le $UBOOT_MAX ] || die "initramfs larger than the 3 MB the boot loader loads"
+	if [ -n "$NOR" ]; then
+		[ -n "$(mtd_by_name "$P_KERNEL")" ] && [ -n "$(mtd_by_name "$P_INITRD")" ] || die "flash partitions not found"
+		[ "$KS" -le "$(mtd_size "$P_KERNEL")" ] || die "kernel larger than its flash partition"
+		[ "$IS" -le "$(mtd_size "$P_INITRD")" ] || die "initramfs larger than its flash partition"
+	else
+		[ "$KS" -le $UBOOT_MAX ] || die "kernel larger than the 3 MB the boot loader loads"
+		[ "$IS" -le $UBOOT_MAX ] || die "initramfs larger than the 3 MB the boot loader loads"
+	fi
 	case "$KN" in
 		ShareOS-*) KIND=shareos ;;
 		*[Aa]lt-[Ff]*|*Alt-F*) KIND=altf ;;
@@ -69,6 +94,11 @@ flash() {   # partition file
 	m=$(mtd_by_name "$1"); [ -n "$m" ] || die "partition $1 not found"
 	n=$(stat -c %s "$2")
 	flash_erase -q $ROOT/dev/$m 0 0 || die "erasing $1 failed"
+	if [ -n "$NOR" ]; then
+		cat "$2" > $ROOT/dev/$m || die "writing $1 failed"
+		head -c "$n" $ROOT/dev/$m 2>/dev/null | cmp -s - "$2" || die "$1 does not read back correctly – do not switch off, write the file again"
+		return 0
+	fi
 	nandwrite -q -p $ROOT/dev/$m "$2" || die "writing $1 failed"
 	nanddump -q -l "$n" -f "$T/check" $ROOT/dev/$m || die "reading $1 back failed"
 	cmp -s "$T/check" "$2" || die "$1 does not read back correctly"
@@ -94,11 +124,13 @@ cmd_write() {
 	fi
 	echo $$ > "$LOCK/pid"
 	trap 'rm -rf "$LOCK"' EXIT
+	# parts left on the drive by a run that was cut off
+	[ -z "$NOR" ] || rm -rf "$ROOT"/overlay/flash-bin.*
 	split_bin "$1"
 	logger -t shareos-flash-bin "writing $KN" 2>/dev/null
 	# initramfs first: with a new initramfs and the old kernel the box still boots
-	flash ramdisk "$T/initramfs"
-	flash uImage "$T/kernel"
+	flash "$P_INITRD" "$T/initramfs"
+	flash "$P_KERNEL" "$T/kernel"
 	sync
 	echo "ok kind=$KIND kernel=$KN"
 	rm -rf "$T"

@@ -542,7 +542,7 @@ Needs the system app *FTP server* from the store, an account with a password (no
 10. A vault: it is missing from the top folder while it is locked, there after unlocking it (*My ShareOS*), gone again after locking.
 11. Restart the box: the FTP server runs again. Untick *FTP server switched on*: the port is closed.
 12. From outside (only if the box can be reached from the internet at all, e.g. a port forwarding on the router for the test): the connection gets "421 Only from the local network or a VPN." and no question for a password. Over WireGuard, OpenVPN or Tailscale the sign-in works.
-13. *Storage*: unmount or eject a drive whose shares were shown over FTP – it goes without "still in use".
+Steps 1–11 passed on a DNS-320L with 0.4.0-beta.1 (16 Dec 2026). That the FTP server lets go of a drive before it is unmounted is checked by `tests/test-ftp.sh`: on a box there is no drive with shares that can be unmounted while the box runs.
 
 ## 14zza. A volume on a USB disk (0.3.0-beta.24, #260)
 
@@ -1047,6 +1047,67 @@ afterwards.** Test the way back first.
    install a newer `.sysupgrade.tar` (from GitHub or as a file). The box
    restarts into the other bank; the firmware page shows the result, the
    settings are kept. `shareos-bank status` shows two ShareOS banks.
+
+## 14zg. First-time setup: what is on the disks
+
+The last step of the first-time setup (*System → General → Run first-time
+setup again* shows it again):
+
+1. Disks with a file system or RAID of another firmware (Alt-F, D-Link,
+   another ShareOS) and no drive set up yet: *Data found on the disks* with the
+   partitions; the button is *Done & take over drives* and leads to *Storage*
+   **without** the wizard (it would erase) – *Take over …* is at the disk.
+2. Blank disks: *No file system found on the disks*; the button is *Done & set
+   up storage* and opens the wizard.
+3. No disk: *No hard disk found.* Drives set up already: no banner.
+
+## 14zf. ShareOS Lite on the DNS-323 (in development)
+
+Only with a serial console attached (115200 8N1): kernel and start system are
+in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of a build. Never `saveenv`.
+
+1. **Start without a system on a disk**, a USB stick (FAT/exFAT/ext4) with
+   `ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar` plugged in. The console says
+   `no ShareOS system on a disk – fetching it into RAM (live)`, then
+   `package on sdb1 …` and ShareOS starts. A package with another kernel than
+   the flash is written first (`writing uImage … do not switch off`) and the
+   box restarts by itself.
+2. **Without a stick and without a release on GitHub:** `RESCUE MODE`, the
+   reset button opens SSH for 30 minutes; a package copied with
+   `scp -O … root@<box>:/tmp/pkg/` is taken and the start goes on.
+3. **Live:** every page has the banner *ShareOS is not installed yet* with a
+   button to *Storage*; *Overview* says *Booted from RAM*; *System → Firmware*
+   installs nothing while the system runs from RAM.
+4. **Storage → set up a disk** with ext4 (the wizard says that the drive takes
+   the system). A dialog *ShareOS is installed* asks for the restart; after
+   *Cancel* the banner keeps the button *Restart now*. A drive with another
+   file system: the banner says *Installation failed* with the reason.
+5. **From the disk:** the console says `system: slot a, ShareOS <ver> on
+   /dev/sd…`; settings and users are still there; *Overview* says *Booted from
+   Disk*, *Settings are kept*; no message about file system errors.
+6. **Update** (*System → Firmware*, the file upload with the next
+   `.sysupgrade.tar`): after the restart `update: system <ver> goes into slot
+   b`, `system: slot b …`, and `system in slot b confirmed` at the end of the
+   start.
+7. **Power:** off from the web interface and by the power button (the box
+   switches off), on by the button – it starts from the disk again.
+8. The disk with the system cannot be erased under *Storage* while it runs.
+9. **The stick as the way out, reset button:** the box runs from a disk, the
+   stick with the current package is plugged in. Switch off, switch on and
+   hold the reset button until both disk LEDs flash three times. Console:
+   `reset button held at the start – the disks stay as they are – fetching it
+   into RAM (live)`. The banner says *ShareOS was started from memory with the
+   reset button.* Restart without the button: `system: slot …` from the disk,
+   settings as before.
+10. **An older package on the stick** (and none beside it): start as in 9.
+    The console says `the package (ShareOS <old>) is older than the box
+    (ShareOS <ver>) – not used`, the flash is not written, the box waits in
+    rescue mode (right disk LED slow).
+11. **Signs of the LEDs:** right fast while the system is fetched, both fast
+    together while `writing urootfs/uImage` is on the console (a newer
+    package), right slow in rescue mode. Left and right in turn belongs to a
+    drive whose file system cannot be mounted – only try it with a disk that
+    may be damaged on purpose.
 
 ## 15. Buttons
 

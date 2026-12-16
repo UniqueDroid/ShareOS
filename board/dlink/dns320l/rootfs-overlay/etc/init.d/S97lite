@@ -1,0 +1,9 @@
+#!/bin/sh
+# ShareOS Lite (system on a volume): the system is up – a slot that was
+# started for the first time after an update is kept; running from RAM, the
+# web interface is told what to do.
+case "$1" in
+	start) /usr/sbin/shareos-lite confirm ;;
+	stop|restart) ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

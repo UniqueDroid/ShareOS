@@ -17,9 +17,10 @@ temperature sensor, buttons, LEDs, power-off) is described per model in
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **partly tested** (rev A1 with 0.3.0-beta.9: installed, web interface; temperature and fan control with the fix of 0.3.0-beta.11, [#163](https://github.com/UniqueDroid/ShareOS/issues/163)), more testers wanted – up to 0.2.0-beta.16 it restarts in a loop after flashing (initramfs address, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); use 0.2.0-beta.17 or newer |
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **devtest image** (root / shareos, device info, see below) from the build of the pull request, **not tried on hardware** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – the board of the DNS-320 rev A as a video recorder; system partition 70 MB, the NUUO partition is left alone. Front (D-Link manual): power button, power and disk LEDs and a USB port for a UPS – **no USB button** – once it is released, a new box is claimed with a short press (under 5 s) of the reset button on the back; the devtest image needs no claiming. There is no USB LED: the first installation and rescue mode blink the **power LED** (fast while installing, slowly in rescue mode). There is a second version, the DNR-322L **rev B** (case like a DNS-320L, a magnifier button on the front). Its board is not known yet – probably the one of the DNS-320L. This build is for rev A only (the rev is on the label underneath): **do not flash it on a rev B**. A boot log of a rev B (serial console or Alt-F's `dmesg`) would show what it needs. A first test needs a serial console at hand (see below) |
 | DNS-1200-05 rev A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **partly tested** (rev A1 with 0.3.0-beta.20: installation through D-Link's web interface, claiming, settings and SSH across restarts, USB, buttons and power-off, way back to D-Link). The update from ShareOS into the other bank is not tried on a box yet – it removes D-Link's firmware. See [below](#cavium-octeon-d-link-dns-1200-05) |
+| DNS-323 rev B1 | `ShareOS-<ver>-DNS-323-Lite.*` (from 0.4.0-beta.1 on) | 64 MB | **ShareOS Lite, tested on one rev B1**: installed through D-Link's web interface and from Alt-F, runs from its disk, updated from ShareOS, goes back by itself after an update that does not start. Rev A1 and C1 untested. See [below](#shareos-lite-d-link-dns-323) |
 | DNS-327L | – | 512 MB | planned (own kernel and flash layout) |
 
-Not possible: DNS-323, DNS-321, DNS-343 (64 MB RAM, 8 MB flash).
+Not supported: DNS-321, DNS-343 (64 MB RAM, 8 MB flash – ShareOS Lite is built for the DNS-323 only).
 
 ## DNS-325 rev A1: what has been checked
 
@@ -427,3 +428,109 @@ Without an apps drive the box refuses to install them. Tested on a rev A1:
 **Rules for this box:** never `saveenv` or `eraseenv` in U-Boot (its
 environment has never been saved), the firmware of the microcontroller is never
 rewritten, and D-Link's running firmware stays in its bank.
+
+## ShareOS Lite: D-Link DNS-323
+
+The DNS-323 has 64 MB RAM and 8 MB of NOR flash – too little for the system
+in the flash. **ShareOS Lite** keeps only the kernel and a small start system
+there (1.4 MB and 4.3 MB). The system itself is the one of the DNS-320L build
+and lives on an ordinary volume, in the folder `<volume>/.shareos/lite`.
+
+- **No system on a disk yet:** the start system fetches the package into RAM –
+  from a USB stick or disk (`ShareOS-<ver>-DNS-323-Lite.sysupgrade.tar`), or
+  signed from the GitHub releases – and starts ShareOS from there ("live":
+  nothing is kept). Creating an ext4 volume under *Storage* installs the
+  system and the settings on it; after a restart the box runs from the disk.
+- **Two slots (`a`, `b`):** an update goes into the other slot and is started
+  once. If it does not come up and confirm itself, the next start goes back to
+  the slot before.
+- **Kernel and start system** are in the flash once, without a fallback. An
+  update writes them only when they differ, reads them back and compares. A
+  box whose flash is damaged needs a serial console (see
+  [`board/dlink/dns323`](../board/dlink/dns323/README.md)).
+- **Swap** on the disk is part of it (the setup creates 1 GB); with 64 MB RAM
+  the system counts on it.
+- The disk with the system cannot be erased from the running system, and
+  without it the box starts live again – the data volumes are not touched.
+- Never `saveenv` in U-Boot: the box runs with the built-in environment.
+
+**For owners:** installing, updates, the USB stick as the way out, what the
+disk LEDs say, rescue mode and what to do when a drive fails are in the guide
+[ShareOS Lite on the D-Link DNS-323](DNS-323.md).
+
+**Checked on a rev B1** (0.3.0-beta.23 with the Lite branch, 13–15 Dec 2026,
+serial console attached): kernel 6.18 from the flash, 1 Gbit/s Ethernet, SATA
+(SSDs in both bays), USB, temperature sensor and fan,
+clock, LEDs, reset and power button, power-off and power-on by the button;
+the package from an exFAT USB stick; setup in the browser from RAM; volume
+and swap on the SSD; start from the disk with the settings kept; an update
+into slot `b` that confirmed itself (started with `shareos-update` on the
+command line); and the whole way of a new box: back on D-Link's firmware 1.07,
+its disk formatted there, `ShareOS-<ver>-DNS-323-Lite.bin` uploaded in
+D-Link's web interface, ShareOS from the stick, the disk set up again, start
+from the drive. With a second disk: the system is found although the drive
+got another device name, and both disks set up as a mirror from RAM, with the
+start from the mirror afterwards. On 15 Dec, with the mirror as the system's
+drive: an update started on the page *System → Firmware* (about eight minutes,
+most of it the NOR flash); the hints of the web interface for a box that runs
+from memory (banner, restart dialog); the start from the USB stick with the
+reset button held, the drives untouched afterwards; an older package on the
+stick refused; the mirror with one SSD pulled (the system starts, *Storage*
+says that a disk is missing) and the SSD taken back with *Repair mirror* in
+seconds; a file system damaged on purpose – the start system names the drive,
+the disk LEDs blink in turn, the box starts from the stick, the banner leads
+into the storage wizard without the first-time setup in the way, the mirror is
+set up anew and the box starts from it; in rescue mode a stick that is plugged
+in is noticed and `reboot` works. Later that day: from ShareOS to Alt-F 1.0
+with *Install firmware file* (about five minutes of writing) and back with
+Alt-F's *Firmware Updater*; Alt-F's ext4 drive taken over for the system
+without erasing, its files still there; Alt-F's swap partitions used by
+themselves (2 × 512 MB, priority 10); the DNS filter (AdGuard Home) and other
+apps from the store running with 39 of 58 MB used and 10 MB in swap; an update
+that renews kernel and start system (six to eight minutes, announced on the
+page) and one that brings the same revision of them – under a minute, the
+flash not written, announced as such; and an update whose system does not
+start (a test package whose system waits three minutes and restarts the box):
+the start after it went back to the previous system by itself.
+
+**Not checked yet:**
+
+- the package from GitHub (the first release with the Lite files is 0.4.0-beta.1) and the package
+  sent with `scp` in rescue mode
+- the other signs of the disk LEDs (three flashes for the reset button, both
+  fast while the flash is written) – nobody watched for them
+- the way back to D-Link's own firmware from ShareOS (with Alt-F's file it
+  ran)
+- rev A1 and C1 (see the table below)
+
+### The three hardware revisions
+
+Read from the kernel's board file (`arch/arm/mach-orion5x/dns323-setup.c`) and
+Alt-F's patches; only rev B1 has run.
+
+| | rev A1 | rev B1 | rev C1 |
+|---|---|---|---|
+| SoC | 88F5181 | 88F5182 | 88F5182 |
+| SATA | chip on the PCI bus (`sata_sil`) | in the SoC (`sata_mv`) | in the SoC (`sata_mv`) |
+| Ethernet PHY | 88E1111 | 88E1111 | 88E1118 |
+| Fan | G760A (I²C) | G760A (I²C) | GPIO 18/19: off, slow, fast |
+| Temperature, clock | LM75, M41T80 | LM75, M41T80 | LM75, M41T80 |
+| Amber disk LEDs | GPIO 1/2 | GPIO 1/2 | GPIO 8/9 |
+| Power LED | GPIO 4/5 | GPIO 4/5 | GPIO 17 |
+| Reset button | GPIO 10 | GPIO 10 | not known to the kernel |
+| Power button | GPIO 9 | GPIO 9 | GPIO 1 |
+| Power-off | GPIO 8 | GPIO 8, through a microcontroller | GPIO 2 |
+
+The kernel tells them apart by itself (5181 = A1, otherwise by the PHY's id).
+
+- **rev A1:** every driver it needs is in the start system; nothing in the
+  code stands in the way.
+- **rev C1:** mainline has no driver for its fan – `linux-patches/0005` adds
+  it (Benjamin Herrenschmidt's driver of 2010, carried by Alt-F, on today's
+  hwmon interface; `pwm1` 0 = off, 1..127 = slow, 128..255 = fast). Without a
+  reset button the start from the USB stick by button and the shutdown by a
+  long press are not there. The LEDs at the network socket may light wrongly
+  (the PHY's LED setup is only applied when the PHY code is built in).
+
+The power LED of the test box stays dark, also in U-Boot – probably the LED
+itself.

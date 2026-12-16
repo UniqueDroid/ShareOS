@@ -113,6 +113,7 @@ add_methods({
 					hostname: read_trim('/proc/sys/kernel/hostname'),
 					kernel: read_trim('/proc/sys/kernel/osrelease'),
 					boot: boot_mode(),
+					lite: lite_state(),
 					time: time(),
 					uptime: +up[0],
 					load: [ +load[0], +load[1], +load[2] ],

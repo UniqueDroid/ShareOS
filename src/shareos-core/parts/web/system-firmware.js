@@ -113,7 +113,7 @@ Object.assign(SYS, {
 		const busy = ['downloading', 'verifying', 'flashing'].includes(u.state);
 		const si = stepIndex(u.state);
 		const prog = u.state === 'downloading' && u.progress?.total ? pct(u.progress.bytes, u.progress.total) : null;
-		const bootOk = i.boot === 'flash';
+		const bootOk = i.boot === 'flash' || i.boot === 'disk';
 		return html`
 		${(u.pending_reboot || u.state === 'flashed') && !busy ? html`<div class="banner">${svg(I.reboot)}<span style="flex:1;min-width:240px"><b>Reboot needed</b> – the new system is installed on the next start (about 1 minute, do not switch off the box).</span><button class="btn primary" type="button" data-act="reboot">Reboot now</button></div>` : ''}
 		${u.last_upgrade ? html`<div class="banner" style="${u.last_upgrade.startsWith('ok') ? 'border-color:var(--dim)' : ''}">${svg(u.last_upgrade.startsWith('ok') ? I.ok : I.warn)}<span style="flex:1">Last update: <b>${u.last_upgrade.startsWith('ok') ? 'installed successfully (' + u.last_upgrade.slice(3) + ')' : u.last_upgrade}</b></span>${closeX('upd-ack')}</div>` : ''}
@@ -135,8 +135,10 @@ Object.assign(SYS, {
 						<div class="steps">${STEP_NAMES.map((n, k) => html`<div class="step ${k < si || u.state === 'flashed' ? 'done' : k === si ? 'act' : ''}"><div class="n">${k + 1}${k < si || (u.state === 'flashed' && k <= si) ? ' ✓' : k === si ? ' · RUNNING' : ''}</div>${n}</div>`)}</div>
 						${prog != null ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:${prog.toFixed(0)}%"></i></div><p class="note">${fmtBytes(u.progress.bytes)} of ${fmtBytes(u.progress.total)}</p>` : ''}
 						${u.state === 'verifying' ? html`<div class="bar big busy" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Checking the bundle …</b> SHA-256 and contents, takes about half a minute.</p>` : ''}
-						${u.state === 'flashing' ? (() => { const fp = flashProgress(u.step); return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp.pct}%"></i></div><p class="note"><b><span>${fp.text}</span> …</b> (step ${fp.n} of ${fp.of}) – <b>do not switch off</b>, this takes about 1–2 minutes.</p>`; })() : ''}
+						${u.state === 'flashing' ? (() => { const fp = flashProgress(u.step); return html`<div class="bar big busy" style="margin-top:12px"><i style="width:${fp.pct}%"></i></div><p class="note"><b><span>${fp.text}</span> …</b> (step ${fp.n} of ${fp.of}) – <b>do not switch off</b>${i.boot === 'disk' && u.bundle?.flash !== false ? ', this takes up to 10 minutes on this box.' : ', this takes about 1–2 minutes.'}</p>`; })() : ''}
 						${u.state === 'flashed' ? html`<div class="bar big" style="margin-top:12px"><i style="width:100%"></i></div><p class="note"><b>Installation finished</b> (100 %) – restart now.</p>` : ''}
+						${u.state === 'ready' && i.boot === 'disk' && u.bundle?.flash === true ? html`<p class="note" style="color:var(--amber)">This update also renews kernel and start system in the flash: it takes about 10 minutes, and the box must not lose power meanwhile.</p>` : ''}
+						${u.state === 'ready' && i.boot === 'disk' && u.bundle?.flash === false ? html`<p class="note">This update only replaces the system on the drive; the flash is not written.</p>` : ''}
 						${u.state === 'ready' ? html`<div class="acts" style="margin-top:14px"><button class="btn primary" type="button" data-act="apply" data-tag="${u.release.tag}" data-ver="${u.release.version}"${u.signing && u.release.signature !== 'valid' ? raw(' data-unsigned="1"') : ''} ${bootOk ? '' : 'disabled'}>Install ${svg(I.dl)}${u.release.version}</button><button class="btn ghost" type="button" data-act="cancel">Discard</button></div>
 							<p class="note"><span>${u.release.local ? (u.release.sha_checked ? 'Uploaded file – verified: SHA-256 of the .sha256 file, checksums of all parts, made for this device.' : 'Uploaded file – verified: checksums of all parts, made for this device (without .sha256 file).') : 'Verified: SHA-256, checksums of all parts, made for this device.'}</span> ${u.signing ? (u.release.signature === 'valid' ? html`<span>The signature of the ShareOS project is valid.</span>` : html`<b style="color:var(--amber)">Not signed by the ShareOS project.</b>`) : ''} <span>Settings and packages are kept.</span></p>` : ''}`
 					: ''}
@@ -167,17 +169,19 @@ Object.assign(SYS, {
 					<div class="ph"><span class="pt">HOW AN UPDATE WORKS</span></div>
 					<ol class="plan" style="padding-left:20px">
 						<li>Download the bundle from GitHub and check it (SHA-256, device, sizes)</li>
-						<li>Write kernel and initramfs to flash and read them back</li>
+						${i.boot === 'disk' ? html`<li>Only when the release brings a new kernel or start system: write them to the flash and read them back</li>
+						<li>Stage the new system on the drive</li>
+						<li>Reboot: the start system starts the new system next to the previous one</li>` : html`<li>Write kernel and initramfs to flash and read them back</li>
 						<li>Stage the new system</li>
-						<li>Reboot: the initramfs installs the system, then ShareOS starts again</li>
+						<li>Reboot: the initramfs installs the system, then ShareOS starts again</li>`}
 					</ol>
-					<p class="note">Settings and installed packages are kept. If interrupted, the installation is repeated on the next boot.</p>
+					${i.boot === 'disk' ? html`<p class="note">Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.</p>` : html`<p class="note">Settings and installed packages are kept. If interrupted, the installation is repeated on the next boot.</p>`}
 				</div>
 				<form class="panel" id="f-bin" style="margin-top:16px">
 					<div class="ph"><span class="pt">INSTALL FIRMWARE FILE</span><span class="tag ml">.tar · .bin</span></div>
 					<p class="note" style="margin:0 0 10px"><b>Update without internet:</b> upload the .sysupgrade.tar of a ShareOS release, preferably with its .sha256 file. It is checked like an update from GitHub.</p>
 					${u.signing ? html`<p class="note" style="margin:0 0 10px">With the .sig file of the release the signature is checked too; without it the file counts as unsigned.</p>` : ''}
-					<p class="note" style="margin:0 0 10px">A firmware in D-Link format, e.g. for the <b>switch back to Alt-F</b>. Kernel and boot system are written; the ShareOS system and settings stay in flash.</p>
+					${i.boot === 'disk' ? html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.</p>` : html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format, e.g. for the <b>switch back to Alt-F</b>. Kernel and boot system are written; the ShareOS system and settings stay in flash.</p>`}
 					<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>FILE</span><input type="file" name="file" accept=".tar,.bin" required></label>
 						<label class="f"><span>CHECKSUM (.SHA256, OPTIONAL)</span><input type="file" name="sha" accept=".sha256,.txt"></label>
 						${u.signing ? html`<label class="f"><span>SIGNATURE (.SIG, OPTIONAL)</span><input type="file" name="sig" accept=".sig"></label>` : ''}</div>
@@ -223,13 +227,21 @@ afterSystemPage('firmware', () => {
 				const kind = { shareos: 'ShareOS', altf: 'Alt-F', other: 'other firmware' }[i.kind] || i.kind;
 				box.innerHTML = html`<dl class="kv" style="margin-top:10px"><dt>Type</dt><dd><b>${kind}</b></dd><dt>Kernel</dt><dd>${i.kernel}</dd>
 					<dt>Size</dt><dd>${fmtBytes(+i.kernel_size)} + ${fmtBytes(+i.initramfs_size)}</dd></dl>
-					${i.kind === 'altf' || i.kind === 'other' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page. Back to ShareOS: flash the ShareOS .bin in Alt-F, system and settings are still there.</p>` : ''}
+					${(i.kind === 'altf' || i.kind === 'other') && (S.info || {}).boot === 'disk' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. ShareOS stays on the drive and is no longer started. Back to ShareOS: install the ShareOS .bin there.</p>` : i.kind === 'altf' || i.kind === 'other' ? html`<p class="note" style="color:var(--amber)">Afterwards ${kind} starts. Alt-F's extra packages are missing then – flash the same file once more in Alt-F's firmware page. Back to ShareOS: flash the ShareOS .bin in Alt-F, system and settings are still there.</p>` : ''}
 					<div class="acts" style="margin-top:10px"><button class="btn danger" type="button" id="bin-write">Install</button></div>`.s;
 				$('#bin-write').addEventListener('click', async () => {
 					if (!await confirmDlg(`Install ${kind}?`, 'Kernel and boot system are replaced and checked. Do not switch the box off while writing.', 'Install', true)) return;
 					cover('Writing firmware', 'Kernel and boot system – please wait, do not switch off');
 					try {
-						await rpc('shareos.update', 'bin_write', { confirm: true });
+						const w = await rpc('shareos.update', 'bin_write', { confirm: true });
+						// a NOR flash takes minutes: the box writes on its own and is asked for the result
+						while (w && w.started) {
+							await new Promise(r => setTimeout(r, 3000));
+							let st;
+							try { st = await rpc('shareos.update', 'bin_status'); }
+							catch (err) { if (err.code === 'app') throw err; continue; }
+							if (!st.running) break;
+						}
 						uncover();
 						if (await confirmDlg('Written', `${kind} is in flash. Restart now?`, 'Reboot')) {
 							if (i.kind === 'shareos') await rebootBox('Rebooting', `${kind} is starting`);

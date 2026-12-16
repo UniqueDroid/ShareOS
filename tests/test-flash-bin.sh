@@ -134,5 +134,63 @@ if [ -n "$REAL" ]; then
 	done
 	printf 'D-Link DNS-320L\0' > $R/proc/device-tree/model
 fi
+
+# --- ShareOS Lite on the DNS-323: NOR flash with kernel and start system only,
+# the limit is the partition, written with cat and read back
+rm -f $R/proc/device-tree/model
+printf 'Hardware\t: D-Link DNS-323\n' > $R/proc/cpuinfo
+printf 'dev:    size   erasesize  name\nmtd0: 00010000 00002000 "MTD1"\nmtd1: 00010000 00002000 "MTD2"\nmtd2: 00180000 00010000 "Linux Kernel"\nmtd3: 00630000 00010000 "File System"\nmtd4: 00030000 00010000 "u-boot"\n' > $R/proc/mtd
+# mk323 <file> <kernel name> [kernel size] [initramfs size]
+mk323() {
+	local d=$T/p; rm -rf $d; mkdir -p $d
+	head -c "${3:-1500000}" /dev/urandom > $d/z; head -c "${4:-6400000}" /dev/urandom > $d/i
+	"$H/mkimage" -A arm -O linux -T kernel -C none -a 0x8000 -e 0x8000 -n "$2" -d $d/z $d/k >/dev/null
+	"$H/mkimage" -A arm -O linux -T ramdisk -C none -a 0x800000 -e 0x800000 -n "${2%%,*}, initrd" -d $d/i $d/r >/dev/null
+	"$H/dns323-fw" -m -q -p 7 -c 1 -l 1 -u 1 -v 4 -t 0 -k $d/k -i $d/r "$1" >/dev/null 2>&1
+	cp $d/k "$1.kernel"; cp $d/r "$1.initramfs"
+}
+mk323 $T/altf323.bin "Alt-F-1.0, kernel 4.4.86"
+mk323 $T/dlink323.bin "Linux-2.6.12.6-arm1"
+fresh323() { for n in 0 1 2 3 4; do printf 'untouched %s' $n > $R/dev/mtd$n; done; rm -rf $R/overlay; }
+fresh323
+rc=$(run info $T/altf323.bin)
+check "DNS-323 info: Alt-F with a 6.4 MB start system accepted" "[ $rc = 0 ] && grep -qx kind=altf $T/out && grep -qx signature=FrodoII $T/out"
+rc=$(run info $T/dlink323.bin)
+check "DNS-323 info: D-Link's firmware is 'other'" "[ $rc = 0 ] && grep -qx kind=other $T/out"
+# the limit is what /proc/mtd says (dns323-fw makes no file beyond the real
+# sizes, so the partitions shrink here)
+cp $R/proc/mtd $T/mtd.323
+sed -i 's/00180000 \(.*Linux Kernel\)/00100000 \1/' $R/proc/mtd
+rc=$(run info $T/altf323.bin)
+check "DNS-323 info: kernel larger than its partition rejected" "[ $rc = 1 ] && grep -q 'kernel larger than its flash partition' $T/out"
+cp $T/mtd.323 $R/proc/mtd; sed -i 's/00630000 \(.*File System\)/00600000 \1/' $R/proc/mtd
+rc=$(run info $T/altf323.bin)
+check "DNS-323 info: start system larger than its partition rejected" "[ $rc = 1 ] && grep -q 'initramfs larger than its flash partition' $T/out"
+cp $T/mtd.323 $R/proc/mtd
+rc=$(run info $T/altf.bin)
+check "DNS-323 info: a DNS-320L file rejected" "[ $rc = 1 ] && grep -q 'another device' $T/out"
+rc=$(run write $T/altf323.bin --yes)
+check "DNS-323 write: kernel and start system in their partitions" "[ $rc = 0 ] && same $R/dev/mtd2 $T/altf323.bin.kernel && same $R/dev/mtd3 $T/altf323.bin.initramfs && grep -q '^ok kind=altf' $T/out"
+check "DNS-323 write: start system erased before the kernel, no NAND tool" "[ \"\$(tr '\n' ' ' < $CALLS)\" = 'erase mtd3 erase mtd2 ' ]"
+check "DNS-323 write: settings of D-Link and the boot loader untouched" "[ \"\$(cat $R/dev/mtd0 $R/dev/mtd1 $R/dev/mtd4)\" = 'untouched 0untouched 1untouched 4' ]"
+# the parts of the file go to the drive of the system, not into RAM
+fresh323; mkdir -p $R/overlay/current $R/overlay/flash-bin.999
+rm -f $S/dns323-fw   # a link to the real one: do not write through it
+cat > $S/dns323-fw <<X
+#!/bin/sh
+pwd > $T/where; exec "$H/dns323-fw" "\$@"
+X
+chmod 755 $S/dns323-fw
+rc=$(run write $T/altf323.bin --yes)
+check "DNS-323 write: parts unpacked on the drive, removed afterwards" "[ $rc = 0 ] && grep -q '^$R/overlay/flash-bin\.' $T/where && [ -z \"\$(ls -d $R/overlay/flash-bin.* 2>/dev/null)\" ]"
+mkdir -p $R/overlay/live; rc=$(run info $T/altf323.bin)
+check "DNS-323: from memory the parts stay out of the drive" "[ $rc = 0 ] && ! grep -q '^$R/overlay' $T/where"
+rm -f $S/dns323-fw; ln -s "$H/dns323-fw" $S/dns323-fw
+# a flash that does not take the data: read back catches it, the kernel stays
+fresh323; rm -f $R/dev/mtd3; ln -s /dev/null $R/dev/mtd3
+printf '#!/bin/sh\necho "erase ${2##*/}" >> "$CALLS"\n' > $S/flash_erase
+rc=$(run write $T/altf323.bin --yes)
+check "DNS-323 write: bad read back detected, kernel left alone" "[ $rc = 1 ] && grep -q 'File System does not read back' $T/out && [ \"\$(cat $R/dev/mtd2)\" = 'untouched 2' ]"
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

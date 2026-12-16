@@ -32,7 +32,8 @@
 #   shareos-storage job                        state of the last setup job
 #
 # Disks are given as sda, sdb, ... (whole disks). Each disk gets an optional
-# swap partition (label shareos-swap, used with equal priority on all disks)
+# swap partition (label shareos-swap, used with equal priority on all disks;
+# swap partitions of another firmware on the built-in disks are used as well)
 # and a data partition. Volumes are mounted at /mnt/<name> and stored in
 # /etc/config/storage (UCI). ext4 has everything (owners, storage limit per
 # user); btrfs has owners but no storage limit; exfat and ntfs have neither
@@ -157,8 +158,9 @@ mount_volume_now() {
 	# a quick check only fixes what is safe to fix; a dirty file system is still mounted
 	opts=noatime
 	if [ "$fs" = ext4 ]; then
-		# still mounted somewhere (in use): e2fsck refuses a mounted file system
-		# with exit 8, which is no error of the file system
+		# mounted already – by the start system (ShareOS Lite: the volume with
+		# the system, checked there) or still in use somewhere: e2fsck refuses a
+		# mounted file system with exit 8, which is no error of the file system
 		if grep -q "^$dev " /proc/mounts; then
 			rc=0
 		else
@@ -311,6 +313,10 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	for h in /sys/block/$disk/holders/* /sys/block/$disk/$disk*/holders/*; do
 		[ -e "$h" ] && die "$disk is still in use by ${h##*/} (RAID or another firmware) – restart the box and try again"
 	done
+	# ShareOS Lite: the system runs from a volume on this disk
+	if [ -x /usr/sbin/shareos-lite ] && shareos-lite holds "$disk"; then
+		die "$disk carries the running ShareOS system and cannot be erased"
+	fi
 	out=$(wipefs -q -a /dev/$disk 2>&1) || {
 		# the kernel may still hold the old partition table for a moment
 		sleep 2; blockdev --rereadpt /dev/$disk 2>/dev/null
@@ -345,8 +351,17 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	DATA=$p
 }
 
+# swap partitions on the built-in disks: ShareOS' own (label shareos-swap) and
+# those another firmware left there (Alt-F, D-Link) – a drive that was taken
+# over has no other. Not on USB disks.
+swap_devs() {
+	local d
+	for d in $(find_dev TYPE=swap); do
+		case "$(readlink -f "/sys/class/block/${d##*/}")" in */usb*) ;; *) echo "$d" ;; esac
+	done
+}
 swap_on() {
-	for d in $(find_dev LABEL=shareos-swap); do
+	for d in $(swap_devs); do
 		grep -q "^$d " /proc/swaps || swapon -p 10 $d 2>/dev/null
 	done
 }
@@ -359,6 +374,19 @@ apps_area() {   # first ext4/btrfs volume becomes the app area unless one is set
 	uci commit storage
 	# passable for the app users (autobrr, Transmission …), not listable
 	mkdir -p /mnt/$1/.shareos && chmod 711 /mnt/$1/.shareos
+	# ShareOS Lite running from RAM: this volume takes the system
+	# (the web interface shows the result: /tmp/shareos-lite.installed or .error)
+	if [ -x /usr/sbin/shareos-lite ] && shareos-lite status | grep -q '^mode=live$' \
+		&& [ ! -s /tmp/shareos-lite.installed ]; then
+		if [ "$(uci -q get storage.$1.fstype)" != ext4 ]; then
+			echo "drive $1 is $(uci -q get storage.$1.fstype): the system needs a drive with ext4" > /tmp/shareos-lite.error
+		elif err=$(shareos-lite install "$1" 2>&1); then
+			rm -f /tmp/shareos-lite.error
+		else
+			log "ShareOS Lite could not be installed on $1"
+			echo "$err" | tail -1 | sed 's/^ERROR: //' > /tmp/shareos-lite.error
+		fi
+	fi
 }
 
 mkfs_run() {   # dev name fs; what the tool said goes to $MKFS_ERR
@@ -714,7 +742,7 @@ cmd_adopt() {   # name partition
 }
 
 cmd_shutdown() {
-	for sw in $(find_dev LABEL=shareos-swap); do swapoff $sw 2>/dev/null; done
+	for sw in $(swap_devs); do swapoff $sw 2>/dev/null; done
 	for n in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
 		umount_volume $n lazy
 	done

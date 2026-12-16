@@ -63,6 +63,8 @@ jobs:
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-migrate.sh "$HOME/hostroot/bin/uci"
       - name: Rescue mode (SSH only after the USB button)
         run: tests/test-rescue.sh
+      - name: ShareOS Lite (system on a volume – slots, install from RAM, fetching the system)
+        run: tests/test-lite.sh
       - name: Size check of the flash partition in shareos-install-ubi
         run: tests/test-install-ubi.sh
       - name: Button tests (reset/USB)
@@ -192,6 +194,28 @@ jobs:
       - name: Initramfs load address of every model
         if: matrix.board == 'dns320l'
         run: tests/check-initrd-address.sh output/${{ matrix.board }}/images
+
+      # ShareOS Lite (DNS-323): the same system, its own kernel and start
+      # system – built from this job's result. The artifact's name begins with
+      # "shareos-", so a release publishes and signs its files like the others.
+      - name: Build ShareOS Lite for the DNS-323 (kernel and start system)
+        if: matrix.board == 'dns320l'
+        run: |
+          sudo apt-get install -y --no-install-recommends squashfs-tools u-boot-tools kmod
+          K=$(sed -n 's/^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="\(.*\)"/\1/p' configs/shareos_dns320l_defconfig)
+          W=$(mktemp -d); tar -xf dl/linux/linux-$K.tar.xz -C $W
+          GCC=$(ls $PWD/output/dns320l/host/bin/arm-*-gcc | head -1)
+          # as root: the start system is unpacked and packed again with its
+          # device nodes (/dev/console, /dev/null)
+          sudo env CROSS_COMPILE=${GCC%gcc} board/dlink/dns323/build.sh $W/linux-$K \
+            output/dns320l/images/ShareOS-*-DNS-320L-rev-Ax.sysupgrade.tar artifacts-lite
+          sudo rm -rf artifacts-lite/kbuild $W
+          sudo chown -R "$(id -u):$(id -g)" artifacts-lite
+      - uses: actions/upload-artifact@v6
+        if: matrix.board == 'dns320l'
+        with:
+          name: shareos-dns323-lite
+          path: artifacts-lite/
 
       - name: Build system apps (nano, htop … as .sapp, with this toolchain)
         if: matrix.board == 'dns320l'
@@ -345,6 +369,10 @@ jobs:
         run: |
           pub=src/shareos-core/etc/shareos/release.pub
           ls artifacts/*.sysupgrade.tar >/dev/null
+          # every box looks for the package of its model in a release
+          for m in DNS-320L-rev-Ax DNS-323-Lite; do
+            ls artifacts/ShareOS-*-$m.sysupgrade.tar >/dev/null 2>&1 || { echo "::error::no package for $m in the build"; exit 1; }
+          done
           if [ -z "$RELEASE_SIGNING_KEY" ]; then
             # boxes with the public key install nothing unsigned: no release then
             echo "::error::The secret RELEASE_SIGNING_KEY of the environment 'release' is empty – nothing published (see docs/RELEASE.md)"

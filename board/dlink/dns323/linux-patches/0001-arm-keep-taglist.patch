@@ -1,0 +1,18 @@
+ARM: keep the ATAG parser table with LD_DEAD_CODE_DATA_ELIMINATION
+
+.taglist.init is only reached through __tagtable_begin/__tagtable_end,
+so --gc-sections drops it: __tagtable_begin == __tagtable_end, the kernel
+ignores the mem, cmdline and initrd ATAGs of the boot loader and dies
+before the console is up. Seen on the D-Link DNS-323 (orion5x, ATAG boot).
+
+--- a/arch/arm/kernel/vmlinux.lds.S
++++ b/arch/arm/kernel/vmlinux.lds.S
+@@ -104,7 +104,7 @@
+ 	}
+ 	.init.tagtable : {
+ 		__tagtable_begin = .;
+-		*(.taglist.init)
++		KEEP(*(.taglist.init))
+ 		__tagtable_end = .;
+ 	}
+ #ifdef CONFIG_SMP_ON_UP
