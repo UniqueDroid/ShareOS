@@ -96,6 +96,17 @@ function files_roots(u) {
 	return roots;
 }
 
+// how an app opens a file of this name ("edit", "view" or null), by the
+// extensions of its manifest ("opens"); an extension may have several parts
+// (".recipevault.json"), the name must be longer than it
+function opens_mode(app, name) {
+	let n = lc(name), mode = null;
+	for (let o in app.opens ?? [])
+		for (let e in o.ext ?? [])
+			if (length(n) > length(e) && substr(n, length(n) - length(e)) == e && mode != 'edit') mode = o.mode ?? 'view';
+	return mode;
+}
+
 function name_ok(n) {
 	return type(n) == 'string' && length(n) >= 1 && length(n) <= 255 && n != '.' && n != '..' && !match(n, /[\/[:cntrl:]]/);
 }
@@ -365,9 +376,7 @@ add_methods({
 				if (!name_ok(a.name)) return { error: 'invalid name' };
 				let app = filter(apps_for(u), (x) => x.id == a.app)[0];
 				if (!app) return { error: 'app not available' };
-				let m = match(lc(a.name), /(\.[a-z0-9]{1,10})$/), mode = null;
-				for (let o in app.opens ?? [])
-					if (m && index(o.ext, m[1]) >= 0 && mode != 'edit') mode = o.mode;
+				let mode = opens_mode(app, a.name);
 				if (!mode) return { error: 'the app does not open this file type' };
 				let p = files_path(u, a.root, a.path, 'dir');
 				if (p.error) return p;

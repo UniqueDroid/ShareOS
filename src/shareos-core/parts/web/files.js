@@ -156,11 +156,20 @@ async function fbDownload(name) {
 }
 
 // apps that open this file (edit before view), from shareos.files openers
+// the apps that open a file of this name: the one with the longest matching
+// extension first (".recipevault.json" before ".json"), then editors before
+// viewers; an extension may have several parts, the name must be longer
 function fbOpeners(name) {
-	const m = /(\.[a-z0-9]{1,10})$/.exec(name.toLowerCase());
-	if (!m || !S.fbApps?.apps) return [];
-	const hit = (a, mode) => (a.opens || []).some((o) => o.ext.includes(m[1]) && (!mode || o.mode === mode));
-	return [...S.fbApps.apps.filter((a) => hit(a, 'edit')), ...S.fbApps.apps.filter((a) => !hit(a, 'edit') && hit(a))];
+	const n = name.toLowerCase();
+	if (!S.fbApps?.apps) return [];
+	const best = (a) => {
+		let len = 0, edit = false;
+		for (const o of a.opens || []) for (const e of o.ext || [])
+			if (n.length > e.length && n.endsWith(e) && e.length >= len) { edit = e.length > len ? o.mode === 'edit' : edit || o.mode === 'edit'; len = e.length; }
+		return { a, len, edit };
+	};
+	return S.fbApps.apps.map(best).filter((x) => x.len)
+		.sort((x, y) => (y.len - x.len) || (y.edit - x.edit)).map((x) => x.a);
 }
 async function loadOpeners() {
 	try { S.fbApps = await rpc('shareos.files', 'openers'); } catch (e) { S.fbApps = { apps: [] }; }
