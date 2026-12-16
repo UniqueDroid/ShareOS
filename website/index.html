@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShareOS – a modern system for your NAS</title>
-<meta name="description" content="ShareOS is a free, open source firmware for discontinued D-Link ShareCenter NAS boxes that no longer get updates from the vendor (DNS-320L, DNS-320, DNS-325, DNS-1200-05): Linux 6.18 LTS, SMB 3, app store, desktop view, DNS filter, cloud sync, Paperless-ngx and signed online updates from GitHub.">
+<meta name="description" content="ShareOS is a free, open source firmware for discontinued D-Link ShareCenter NAS boxes that no longer get updates from the vendor (DNS-320L, DNS-320, DNS-325, DNS-323, DNS-1200-05): Linux 6.18 LTS, SMB 3, FTP, app store, desktop view, DNS filter, cloud sync, Paperless-ngx and signed online updates from GitHub.">
 <meta property="og:title" content="ShareOS – a modern system for your NAS">
 <meta property="og:description" content="A current, maintained system for discontinued D-Link NAS boxes that the vendor no longer supports: Linux 6.18 LTS, SMB 3, app store, desktop view, cloud sync and signed online updates.">
 <meta property="og:image" content="https://uniquedroid.github.io/ShareOS/assets/icon-512.png">
@@ -58,7 +58,7 @@
     <div class="hero-text">
       <a class="pill" href="#releases" data-latest-pill><i></i><span>Latest test version</span> <b data-latest-tag>…</b></a>
       <h1>A modern system for your <span class="grad">NAS</span></h1>
-      <p class="lead">ShareOS is a free, open source firmware for discontinued D-Link ShareCenter boxes that have reached their end of support: the DNS-320L, DNS-320, DNS-325 and the five-bay DNS-1200-05.
+      <p class="lead">ShareOS is a free, open source firmware for discontinued D-Link ShareCenter boxes that have reached their end of support: the DNS-320L, DNS-320, DNS-325, the small DNS-323 and the five-bay DNS-1200-05.
         Current Linux, SMB&nbsp;3, an app store, a desktop in the browser, a DNS filter for the whole network and signed online updates – for hardware the vendor gave up on.</p>
       <div class="cta">
         <a class="btn primary" href="#releases" data-dl-btn>
@@ -111,7 +111,7 @@
       <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div>
         <h4>Storage</h4><p>Setup wizard for one disk, a mirror (RAID 1), RAID 0 or JBOD. ext4, Btrfs, exFAT, NTFS. Take over Alt-F disks as they are, snapshots of shares, SMART read by the box itself with self-tests. Sleeping disks stay asleep – also with the storage page open.</p></article>
       <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 013-3h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3z"/><path d="M8 12h8M12 8v8"/></svg></div>
-        <h4>Shares</h4><p>SMB 2/3 through ksmbd with the SoC's crypto engine, NFS v4. Rights per user and group, also as POSIX ACLs, storage limit per user, personal folders. <b>Vault shares</b>: locked and invisible until a user unlocks them with their password – for them only, for a set time.</p></article>
+        <h4>Shares</h4><p>SMB 2/3 through ksmbd with the SoC's crypto engine, NFS v4, and FTP (also over TLS) from the store with the same accounts and rights, only from the local network and VPNs. Rights per user and group, also as POSIX ACLs, storage limit per user, personal folders. <b>Vault shares</b>: locked and invisible until a user unlocks them with their password – for them only, for a set time.</p></article>
       <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
         <h4>App store</h4><p>Web apps and native system apps with one click: Transmission (also for remote programs like Transmission Remote GUI), Syncthing, MiniDLNA, FFmpeg, OpenVPN, Tailscale, autobrr, Zabbix agent and more. Apps get only the permissions they declare.</p></article>
       <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 8.5a4 4 0 01-.5 9.5z"/><path d="M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></div>
@@ -166,6 +166,7 @@
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-325 <small>rev A</small></h4><p>Boots from flash, buttons, LEDs, fan and updates work on rev A1. 256 MB RAM.</p><code>DNS-325-rev-Ax</code></div>
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-320 <small>rev A</small></h4><p>Installs and runs on rev A1; temperature and fan control since 0.3.0-beta.11. More testers welcome. 128 MB RAM.</p><code>DNS-320-rev-Ax</code></div>
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-1200-05 <small>rev A</small></h4><p>ShareCenter Pro 1200, five bays. Installed through D-Link's own web interface; settings, SSH, USB, buttons and the way back to D-Link work on rev A1. The update from ShareOS is not tried yet. 1 GB RAM.</p><code>DNS-1200-05-rev-Ax</code></div>
+      <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-323 <small>rev B1</small></h4><p><b>ShareOS Lite</b> (from 0.4.0-beta.1): kernel and start system in the 8 MB flash, the system on the disk. Installed from D-Link's or Alt-F's interface, updates with fallback tested on rev B1; rev A1 and C1 untested. 64 MB RAM. <a href="wiki.html#DNS-323">Guide</a></p><code>DNS-323-Lite</code></div>
       <div class="dev want"><span class="tag want">testers wanted</span><h4>DNS-320 <small>rev B</small></h4><p>Built with every release, not tested on hardware yet. 128 MB RAM.</p><code>DNS-320-rev-Bx</code></div>
       <div class="dev plan"><span class="tag plan">planned</span><h4>DNR-322L · DNS-327L</h4><p>The DNS-327L (Armada 370) needs its own kernel and flash layout and a tester.</p></div>
     </div>
@@ -188,6 +189,7 @@
     </ol>
     <div class="callouts">
       <div class="callout"><h4>Back to Alt-F</h4><p>System → Firmware → <i>Install firmware file</i> → the Alt-F <code>.bin</code>. ShareOS asks once more (the file is not signed by the project), checks it and reads it back after writing.</p></div>
+      <div class="callout"><h4>DNS-323</h4><p>ShareOS Lite installs differently – the system goes onto the disk: <a href="wiki.html#DNS-323">DNS-323 guide</a>.</p></div>
       <div class="callout"><h4>Step by step with pictures</h4><p>Details, troubleshooting and the way back to the D-Link firmware: <a href="wiki.html#SWITCHING">Switching guide</a> · <a href="wiki.html#TESTING">Testing</a>.</p></div>
     </div>
   </div>
@@ -234,7 +236,7 @@
       <table>
         <thead><tr><th></th><th>D-Link firmware</th><th>Alt-F</th><th class="hl">ShareOS</th></tr></thead>
         <tbody>
-          <tr><th>Last release</th><td>1.11, end of life</td><td>1.0 (2017)</td><td class="hl">0.3.0 betas (2026), updated continuously</td></tr>
+          <tr><th>Last release</th><td>1.11, end of life</td><td>1.0 (2017)</td><td class="hl">0.4.0 betas (2026), updated continuously</td></tr>
           <tr><th>Linux kernel</th><td>2.6.31</td><td>4.4 / 4.14 (trunk)</td><td class="hl"><b>6.18 LTS</b></td></tr>
           <tr><th>Toolchain</th><td>uClibc</td><td>buildroot 2009.08 fork, GCC 7.4</td><td class="hl">buildroot 2026.08, GCC 15.3, musl</td></tr>
           <tr><th>SMB</th><td>Samba 3.x, SMB1</td><td>Samba 3.6 (SMB1/2)</td><td class="hl">ksmbd: SMB 2.1/3</td></tr>

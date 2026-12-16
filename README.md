@@ -10,7 +10,7 @@
 ShareOS is a free, open source alternative firmware for discontinued
 D-Link ShareCenter NAS boxes that have reached their end of support and
 no longer get firmware from the vendor: the DNS-320L, DNS-320 (rev A/B),
-DNS-325 and the five-bay DNS-1200-05 (later perhaps more, e.g. the DNS-327L). It is not meant
+DNS-325, DNS-323 (as *ShareOS Lite*) and the five-bay DNS-1200-05 (later perhaps more, e.g. the DNS-327L). It is not meant
 for devices D-Link still sells or supports, and it is not a D-Link
 product – see [Trademarks and disclaimer](#trademarks-and-disclaimer).
 
