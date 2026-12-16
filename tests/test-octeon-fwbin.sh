@@ -96,7 +96,8 @@ cmp -s <(head -c $((164 + 11720672)) "$T/out.bin" | tail -c 11720672) "$T/k.uIma
 check "the kernel unchanged in the file" "[ $rc = 0 ]"
 
 cp "$T/out.bin" "$T/broken.bin"
-printf '\x01' | dd of="$T/broken.bin" bs=1 seek=20000000 conv=notrunc 2>/dev/null
+# flip the byte: the file is random data, a fixed value is already there once in 256 runs
+python3 -c 'import sys; f = open(sys.argv[1], "r+b"); f.seek(20000000); b = f.read(1)[0]; f.seek(20000000); f.write(bytes([b ^ 0xff]))' "$T/broken.bin"
 check "the check finds a changed byte" "! python3 $T/fwcheck.py $T/broken.bin >/dev/null"
 cp "$T/out.bin" "$T/tail.bin"
 printf '\x01' | dd of="$T/tail.bin" bs=1 seek=25832620 conv=notrunc 2>/dev/null

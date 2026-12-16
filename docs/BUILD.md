@@ -37,6 +37,13 @@ Output in `output/dns320l/images/`:
 | `zImage.kirkwood-dns320l` | kernel with appended device tree |
 | `modules.tar.xz` | kernel modules (not part of the phase-1 image) |
 
+The DNS-323 (*ShareOS Lite*, 64 MB RAM) has its own kernel and start system
+and takes the system of this build: `bash board/dlink/dns323/build.sh
+<linux source> <dns320l .sysupgrade.tar> <out>` writes
+`ShareOS-<ver>-DNS-323-Lite.bin` and `.sysupgrade.tar`; CI runs it in the
+DNS-320L job (artifact `shareos-dns323-lite`). See
+[board/dlink/dns323/README.md](../board/dlink/dns323/README.md).
+
 `make octeon` (`configs/shareos_octeon_defconfig`, MIPS64 big endian) writes
 `ShareOS-<ver>-DNS-1200-05-rev-Ax-devtest.bin`, `.uImage`, `.elf`, `.squashfs`,
 `.uRamdisk`, `.app1.img` and `.app1.txt` to `output/octeon/images/`: a small
