@@ -73,8 +73,8 @@ async function lastStep(p) {
 			const t = await p.locator('main .banner').first().innerText();
 			const fsn = await p.evaluate(() => typeof flashProgress === 'function' ? ['erase File System', 'write File System', 'verify Linux Kernel', 'write ramdisk', 'check bundle'].map(x => { const r = flashProgress(x); return r.n + '/' + r.of + ' ' + r.text; }) : null);
 			check('update: the steps of the two NOR partitions are shown as the known steps', JSON.stringify(fsn) === JSON.stringify(['3/8 Boot system: erasing flash', '4/8 Writing the boot system', '8/8 Checking the kernel', '4/8 Writing the boot system', '1/8 Checking the package again']), JSON.stringify(fsn));
-			check('overview: no "Flash free" tile either', await p.getByText('Flash free', { exact: true }).count() === 0);
-			check('overview: no FLASH row on a box that does not run from the flash', await p.locator('.mbars').getByText('FLASH', { exact: true }).count() === 0);
+			const all = await p.locator('main').innerText();
+			check('overview: free flash is about kernel and start system, not settings', /for kernel & start system/.test(all) && !/for settings & packages/.test(all));
 			check('reset button: the banner says that the drive was left alone', /started from memory with the reset button/.test(t) && /unchanged/.test(t) && !/not installed yet/.test(t), t);
 		});
 		await box(b, { MOCK_LITE: 'live', MOCK_LITE_REASON: 'mount', MOCK_DISKS: 'data' }, true, async (p) => {
@@ -138,6 +138,12 @@ async function lastStep(p) {
 		// a box that runs from its drive: another firmware file replaces what is
 		// in the NOR flash, which takes minutes – the box writes on its own
 		await box(b, { MOCK_BOOT: 'disk' }, true, async (p, url) => {
+			// the NOR flash: only kernel and start system are in it
+			await p.goto(url + '#/overview'); await p.waitForSelector('.mbars'); await sleep(800);
+			const bars = await p.locator('.mbars').innerText(), tiles = await p.locator('[data-part="status"], .stat, .kpi').allInnerTexts().catch(() => []);
+			const all = await p.locator('main, #main, body').first().innerText();
+			check('overview of a Lite box: a FLASH bar with what kernel and start system use of the flash', /FLASH\s+6 MB$/.test(bars), JSON.stringify(bars));
+			check('overview of a Lite box: free flash for kernel & start system', /FLASH FREE\s+2 MB\s+for kernel & start system/i.test(all) && !/for settings & packages/.test(all), tiles.join(' | ').slice(0, 300));
 			await p.goto(url + '#/system/firmware'); await p.waitForSelector('#f-bin');
 			const plan = await p.locator('ol.plan').innerText(), kept = await p.locator('aside .panel').first().innerText();
 			check('update steps on a Lite box: the flash only for a new kernel or start system, and the way back is named', /Only when the release brings a new kernel or start system/.test(plan) && !/initramfs/.test(plan) && /goes back to the previous one/.test(kept), plan);
