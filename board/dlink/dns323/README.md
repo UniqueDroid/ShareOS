@@ -100,9 +100,9 @@ initramfs (`test-init`) that loads the drivers, prints a hardware report
 (flash, disks, Ethernet, sensors, RTC, LEDs, keys, memory), gets an address
 by DHCP and starts SSH (root / shareos). It writes nothing to flash or disks.
 
-Boot it without flashing: from Alt-F on the DNS-323 with *TryIt* (kexec –
-works on Orion), or from the stock U-Boot over the serial console with
-`ramboot/` (below).
+Boot it without flashing: from the stock U-Boot over the serial console with
+`ramboot/` (below). Alt-F's *TryIt* (kexec) does not work on this box
+according to Alt-F's release notes.
 
 **Do not use Alt-F's FlashIt for it.** The image carries the real DNS-323
 signature, so FlashIt and the D-Link upgrade page accept it; afterwards the

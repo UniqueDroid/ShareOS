@@ -154,7 +154,9 @@ pack DNS-323-Lite
 printf 'mtd2: 00180000 00010000 "Linux Kernel"\nmtd3: 00630000 00010000 "File System"\n' > "$T/mtd"
 printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-320L-rev-Ax"\n' > "$T/release"
 flash() { cp "$P/uImage" "$T/dev/mtd2"; cp "$P/urootfs" "$T/dev/mtd3"; }
-fetch() { SHAREOS_SIGNAL_LIB=/nonexistent SHAREOS_ROOT=$R FI_SRC_DIR=$T/src FI_MTD=$T/mtd FI_DEV=$T/dev FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch FI_KEYS=/nonexistent sh "$FETCH" "$T/live" 2>>"$T/fetch.out"; }
+# FI_API: an address that is never reached – since 0.4.0-beta.1 the real
+# releases have packages for this box, and a CI runner has network
+fetch() { SHAREOS_SIGNAL_LIB=/nonexistent SHAREOS_ROOT=$R FI_API=http://127.0.0.1:9/releases FI_SRC_DIR=$T/src FI_MTD=$T/mtd FI_DEV=$T/dev FI_RELEASE=$T/release FI_WORK=$T/w FI_LOG=$T/fetch FI_KEYS=/nonexistent sh "$FETCH" "$T/live" 2>>"$T/fetch.out"; }
 flash; fetch; rc=$?
 check "fetch: a package from a folder, same kernel as the flash" '[ $rc = 0 ] && [ "$(cat "$T/live/rootfs.squashfs")" = hsqsSYSTEM ] && [ "$(cat "$T/live/version")" = 0.3.0 ]' "$(cat "$T/fetch.err" 2>/dev/null)"
 uimg "ShareOS-0.3.0 Lite, kernel" KERNEL2 "$P/uImage"; pack DNS-323-Lite
