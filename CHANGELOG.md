@@ -6,7 +6,7 @@ pre-releases for test devices only.
 
 ## Unreleased
 
-- **ShareOS Lite: the button reader of the start system really ends now.** 0.4.0-beta.1 was meant to stop it before the system takes over, but on the DNS-323 its `dd` and `od` still ran afterwards: the start system forgot the reader once it had asked for the button, the reader's `dd`, `od` and `head` are grandchildren the stop did not reach, and the stop came after `/proc` was gone. The whole tree is ended now, while `/proc` is there. This is revision 3 of kernel and start system: the update writes the flash once more. Found by Jan on the DNS-323 after the update to 0.4.0-beta.1.
+- **ShareOS Lite: the button reader of the start system really ends now.** 0.4.0-beta.1 was meant to stop it before the system takes over, but on the DNS-323 its `dd` and `od` still ran afterwards: the start system forgot the reader once it had asked for the button, the reader's `dd`, `od` and `head` are grandchildren the stop did not reach, and the stop came after `/proc` was gone. The whole tree is ended now, while `/proc` is there. Also in revision 3: on a rev B1 the kernel waits for the power to go after the power-off pulse, instead of finishing with a warning from `kernel/exit.c` on the console. This is revision 3 of kernel and start system: the update writes the flash once more. Found by Jan on the DNS-323 after the update to 0.4.0-beta.1.
 
 ## 0.4.0-beta.1
 

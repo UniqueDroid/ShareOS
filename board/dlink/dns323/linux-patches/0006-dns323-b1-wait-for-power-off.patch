@@ -1,0 +1,25 @@
+ARM: orion5x: dns323: rev B1 waits for the power to go
+
+The B1 power-off handler pulses the line to the power microcontroller and
+returned; the kernel then ends the reboot call with a warning from
+kernel/exit.c while the power goes. Wait for it instead, and halt if the
+power stays on.
+---
+--- a/arch/arm/mach-orion5x/dns323-setup.c
++++ b/arch/arm/mach-orion5x/dns323-setup.c
+@@ -550,6 +550,15 @@
+ 	gpio_direction_output(DNS323_GPIO_POWER_OFF, 1);
+ 	mdelay(1000);
+ 	gpio_set_value(DNS323_GPIO_POWER_OFF, 0);
++	/*
++	 * The microcontroller cuts the power a moment after the pulse. Wait for
++	 * it here: a power-off handler that returns makes the kernel finish the
++	 * reboot call with a warning (kernel/exit.c) while the power goes.
++	 */
++	mdelay(10000);
++	pr_emerg("DNS-323: the power stayed on, the system is halted\n");
++	while (1)
++		cpu_relax();
+ }
+ 
+ /* DNS-323 rev. C specific power off method */

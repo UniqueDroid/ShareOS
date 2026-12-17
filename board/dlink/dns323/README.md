@@ -178,7 +178,9 @@ when the revision has to be raised.
 
 `build-test.sh` applies `linux-patches/` to the given kernel source (and
 skips patches that are already in). `0005` is the fan driver of the rev C1
-(GPIO 18/19), which mainline lacks; it has not run on a box.
+(GPIO 18/19), which mainline lacks; it has not run on a box. `0006` lets
+the rev B1 wait for the power to go after the power-off pulse instead of
+returning (the kernel would warn from `kernel/exit.c`).
 
 ## Not planned for Lite (so far)
 
