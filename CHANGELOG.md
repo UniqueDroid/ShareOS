@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **ShareOS Lite: the overview shows the flash again.** On a box with the system on its drive the *Overview* had no FLASH bar and no *Flash free* tile, because the flash keeps no settings there. It holds kernel and start system, though, and how full it is matters for the next ones: the bar shows what the two images use of their partitions, the tile what is left, "for kernel & start system". The line below the bars names the box (from `/proc/cpuinfo` where there is no device tree, as on the DNS-323). Asked for by Jan.
+
 ## 0.4.0-beta.1
 
 A new model and a server: **ShareOS Lite for the D-Link DNS-323** (its files are in the releases from now on) and the **FTP server** as a system app. Besides: *Open with* offers only apps that can open the file, *Repair mirror* takes unequal disks and former members, the update check needs a quarter of the memory.
