@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **"Check now" no longer takes the web interface away.** The check for a new version asked GitHub inside the ubus call, and rpcd answers one call at a time. On a slow box (the DNS-323 needs about 20 seconds) every other call waited meanwhile: the header showed *Offline*, and when uhttpd's session check timed out the page went back to the login. The check now runs on the box in the background, as the automatic one already did, and the page waits for its result in the status; a check that gets no answer says why. Found by Jan on the DNS-323.
+
 ## 0.4.0-beta.1
 
 A new model and a server: **ShareOS Lite for the D-Link DNS-323** (its files are in the releases from now on) and the **FTP server** as a system app. Besides: *Open with* offers only apps that can open the file, *Repair mirror* takes unequal disks and former members, the update check needs a quarter of the memory.

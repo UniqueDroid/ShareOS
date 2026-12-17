@@ -1,0 +1,63 @@
+// "Check now" on System → Firmware, in Chromium with Playwright against the
+// mock box (tests/mock-ubus.py). The check runs on the box in the background
+// (check_auto) and the page waits for its result in the status: a check inside
+// the ubus call blocked rpcd, and on the DNS-323 the page went Offline and
+// back to the login meanwhile. Second run with MOCK_CHECK_FAIL: no internet.
+//
+//   node tests/ui-update-check.js        (needs playwright and python3)
+'use strict';
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path');
+
+const TOP = path.resolve(__dirname, '..');
+const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
+let pass = 0, fail = 0;
+function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function run(b, env) {
+	const port = 19700 + Math.floor(Math.random() * 90);
+	const url = `http://127.0.0.1:${port}/`;
+	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...process.env, ...env } });
+	const calls = [];
+	try {
+		for (let i = 0; i < 40; i++) { try { await fetch(url); break; } catch (err) { await sleep(150); } }
+		await fetch(url + 'ubus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, 'shareos.setup', 'apply', {}] }) });
+		const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
+		const errors = [];
+		p.on('pageerror', (err) => errors.push(err.message));
+		p.on('request', (r) => { if (r.url().endsWith('/ubus')) { try { const j = JSON.parse(r.postData()); calls.push(j.params[1] + '.' + j.params[2]); } catch (err) { /* not JSON */ } } });
+		await p.goto(url);
+		await p.waitForSelector('#login-form');
+		if (await p.locator('[data-view="classic"]').count()) await p.click('[data-view="classic"]');
+		await p.fill('input[name=user]', 'root');
+		await p.fill('input[name=pass]', 'shareos');
+		await p.click('#login-form button[type=submit]');
+		await sleep(1000);
+		await p.goto(url + '#/system/firmware');
+		await p.waitForSelector('[data-act="check"]');
+		await sleep(500);
+		calls.length = 0;
+		await p.click('[data-act="check"]');
+		const toast = await p.waitForFunction(() => [...document.querySelectorAll('.toast, #toasts *')].map((e) => e.textContent).join(' | ').match(/available|up to date|Check failed[^|]*/)?.[0], null, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => '');
+		return { toast, calls: [...calls], login: await p.locator('#login-form').isVisible(), errors };
+	} finally { srv.kill(); }
+}
+
+(async () => {
+	const b = await chromium.launch();
+	try {
+		let r = await run(b, {});
+		check('Check now starts the check in the background, not inside the ubus call', r.calls.includes('shareos.update.check_auto') && !r.calls.includes('shareos.update.check'), r.calls.join(' '));
+		check('its result arrives with the status and is shown', /available|up to date/.test(r.toast), r.toast);
+		check('the session stays', !r.login);
+		check('no script errors', !r.errors.length, r.errors.join(' | '));
+		r = await run(b, { MOCK_CHECK_FAIL: '1' });
+		check('no internet: the reason of the failed check is shown', /Check failed: curl: \(6\)/.test(r.toast), r.toast);
+		check('no internet: the session stays', !r.login);
+	} finally { await b.close(); }
+	console.log(`\n${pass} passed, ${fail} failed`);
+	process.exit(fail ? 1 : 0);
+})();

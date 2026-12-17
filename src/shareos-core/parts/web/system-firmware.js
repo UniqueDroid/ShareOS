@@ -48,11 +48,27 @@ function stepIndex(state) {
 
 /* ---------- update flow ----------------------------------------------------- */
 
+// The check runs on the box in the background (check_auto) and its result
+// arrives with the status: asking GitHub inside the ubus call blocked rpcd,
+// and on a slow box every other call failed meanwhile – Offline, then the login.
 async function checkUpdates(quiet = false) {
 	S.checking = true;
 	if (S.route.sub === 'firmware') renderMain();
 	try {
-		S.check = await rpc('shareos.update', 'check');
+		const before = await rpc('shareos.update', 'status');
+		const t0 = before.check?.time || 0, f0 = before.check_failed?.time || 0;
+		await rpc('shareos.update', 'check_auto', { channel: before.channel || '' });
+		let s = null;
+		for (const until = Date.now() + 150000; Date.now() < until;) {
+			await new Promise((r) => setTimeout(r, 2000));
+			try { s = await rpc('shareos.update', 'status'); } catch (e) { if (e.code === 'auth') throw e; continue; }
+			if ((s.check?.time || 0) > t0 || (s.check_failed?.time || 0) > f0) break;
+			s = null;
+		}
+		if (!s) throw new RpcError('no answer from the update check', 'app');
+		S.upd = s;
+		if ((s.check_failed?.time || 0) > f0 && !((s.check?.time || 0) > t0)) throw new RpcError(s.check_failed.error || 'no answer from GitHub', 'app');
+		S.check = { ...s.check, current: s.current };
 		if (!quiet) toast(S.check.update_available ? `Update ${S.check.latest} available.` : 'ShareOS is up to date.');
 	} catch (e) {
 		if (!quiet && e.code !== 'auth') toast('Check failed: ' + e.message, true);

@@ -2114,7 +2114,9 @@
 		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "Nur wenn das Release einen neuen Kernel oder ein neues Startsystem mitbringt: in den Flash schreiben und zurücklesen",
 		"Stage the new system on the drive": "Neues System auf dem Laufwerk bereitlegen",
 		"Reboot: the start system starts the new system next to the previous one": "Neustart: Das Startsystem startet das neue System neben dem bisherigen",
-		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen."
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen.",
+		"no answer from the update check": "keine Antwort von der Update-Prüfung",
+		"no answer from GitHub": "keine Antwort von GitHub"
 	},
 	"patterns": [
 		[

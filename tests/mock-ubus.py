@@ -1148,7 +1148,12 @@ def call(obj, method, args):
             return {'state': 'flashed', 'current': '0.1.0-beta.1', 'release': rel, 'pending_reboot': True}
         if method == 'status' and os.environ.get('MOCK_UPDATE_READY'):
             return {'state': 'ready', 'current': '0.1.0-beta.1', 'release': rel}
-        check = {'time': int(time.time()), 'channel': STATE['channel'], 'repo': 'UniqueDroid/ShareOS', 'releases': RELEASES,
+        if method == 'check_auto':
+            STATE['check_auto_t'] = time.time()
+            return {'started': True}
+        # MOCK_CHECK_FAIL: the check gets no answer from GitHub (no internet)
+        fails = os.environ.get('MOCK_CHECK_FAIL')
+        check = {'time': 1797000000 if fails else int(time.time()), 'channel': STATE['channel'], 'repo': 'UniqueDroid/ShareOS', 'releases': RELEASES,
                  'latest': 'v0.2.0-beta.1', 'update_available': True}
         if method == 'check':
             return {'current': '0.1.0-beta.1', 'fwname': 'DNS-320L-rev-Ax', **check}
@@ -1156,6 +1161,8 @@ def call(obj, method, args):
         r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1', 'signing': True}
         if os.environ.get('MOCK_INSTALLED_SIG', 'valid'):
             r['installed_signature'] = os.environ.get('MOCK_INSTALLED_SIG', 'valid')
+        if fails and STATE.get('check_auto_t'):
+            r['check_failed'] = {'time': int(STATE['check_auto_t']) + 1, 'error': 'curl: (6) Could not resolve host: api.github.com'}
         if STATE.get('acked'):
             del r['last_upgrade']
         return r

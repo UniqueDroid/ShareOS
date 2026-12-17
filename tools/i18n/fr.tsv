@@ -2593,6 +2593,8 @@ E2128	Seulement si la version apporte un nouveau noyau ou un nouveau système de
 E2129	Préparer le nouveau système sur le disque
 E2130	Redémarrage : le système de démarrage lance le nouveau système à côté du précédent
 E2131	Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent.
+E2132	pas de réponse de la vérification des mises à jour
+E2133	pas de réponse de GitHub
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

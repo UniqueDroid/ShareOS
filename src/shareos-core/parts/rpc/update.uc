@@ -26,9 +26,16 @@ add_methods({
 
 		// The check the interface starts by itself: in the background. Asking
 		// GitHub takes up to a minute on a box without internet, and rpcd
-		// answers one call at a time – the result comes with "status".
+		// answers one call at a time – the result comes with "status". Also
+		// "Check now" uses it: a check inside rpcd blocked every other call, on
+		// a slow box long enough for the session check of uhttpd to fail (the
+		// page showed Offline and then the login).
 		check_auto: {
-			call: function() { return spawn_updater([ 'auto' ]); }
+			args: { channel: '' },
+			call: function(req) {
+				let ch = req.args.channel;
+				return spawn_updater(channel_ok(ch) ? [ 'auto', ch ] : [ 'auto' ]);
+			}
 		},
 
 		status: {

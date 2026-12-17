@@ -2114,7 +2114,9 @@
 		"Only when the release brings a new kernel or start system: write them to the flash and read them back": "केवल तब जब रिलीज़ नया कर्नेल या स्टार्ट सिस्टम लाती है: उन्हें फ़्लैश में लिखकर वापस पढ़ना",
 		"Stage the new system on the drive": "ड्राइव पर नया सिस्टम तैयार करना",
 		"Reboot: the start system starts the new system next to the previous one": "रीस्टार्ट: स्टार्ट सिस्टम पिछले सिस्टम के साथ नया सिस्टम शुरू करता है",
-		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "सेटिंग्स और इंस्टॉल किए गए पैकेज बने रहते हैं। जो नया सिस्टम शुरू नहीं होता उसे छोड़ दिया जाता है: अगला स्टार्ट पिछले सिस्टम पर लौटता है।"
+		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "सेटिंग्स और इंस्टॉल किए गए पैकेज बने रहते हैं। जो नया सिस्टम शुरू नहीं होता उसे छोड़ दिया जाता है: अगला स्टार्ट पिछले सिस्टम पर लौटता है।",
+		"no answer from the update check": "अपडेट जाँच से कोई जवाब नहीं",
+		"no answer from GitHub": "GitHub से कोई जवाब नहीं"
 	},
 	"patterns": [
 		[
