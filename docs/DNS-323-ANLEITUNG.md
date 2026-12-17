@@ -96,7 +96,8 @@ Probiert auf einer rev B1 mit Alt-F 1.0 am 15.12.2026.
    Dateien noch einmal hochladen.
 4. **Don't erase flashed settings** wählen – ShareOS benutzt diesen Teil des
    Flash nicht – und *FlashIt* drücken. Warten, bis bei Kernel und rootfs
-   jeweils „Verifying... OK" steht.
+   jeweils „Verifying... OK" steht. Währenddessen nicht den Strom trennen:
+   Der Flash hat nur eine Kopie davon.
 5. Stick einstecken und neu starten. Ab hier geht es wie oben ab Schritt 4
    weiter.
 
