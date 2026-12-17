@@ -27,6 +27,33 @@ function lite_state() {
 		reason: index(['button', 'mount', 'slots', 'modules'], why[0]) >= 0 ? why[0] : 'none', device: match(why[1] || '', /^[a-z0-9]+$/) ? why[1] : null };
 }
 
+// ShareOS Lite: the NOR flash holds only kernel and start system, each a
+// uImage in its own partition. Size = both partitions, used = both images
+// (64 bytes of header and the length it names). Other boxes: null.
+function nor_part_used(dev) {
+	let f = fopen(dev, 'r');
+	let h = f?.read(64);
+	f?.close();
+	if (length(h) != 64 || substr(h, 0, 4) != '\x27\x05\x19\x56') return 0;
+	return 64 + ((ord(h, 12) << 24) | (ord(h, 13) << 16) | (ord(h, 14) << 8) | ord(h, 15));
+}
+function nor_flash_read() {
+	let size = 0, used = 0;
+	for (let l in split(readfile('/proc/mtd') ?? '', '\n')) {
+		let m = match(l, /^mtd([0-9]+): ([0-9a-f]+) [0-9a-f]+ "(Linux Kernel|File System)"$/);
+		if (!m) continue;
+		size += hex(m[2]);
+		used += nor_part_used('/dev/mtdblock' + m[1]);
+	}
+	return size ? { size, used } : null;
+}
+function nor_flash() {
+	if (board().system != 'disk') return null;
+	// the images change only with an update that writes them, and then the
+	// box starts again: read once per start (and after an hour)
+	return memo('nor', fstamp('/overlay/start-rev'), 3600, nor_flash_read);
+}
+
 // The box's temperature (m°C). A value older than TEMP_MAX_AGE seconds is not
 // shown: the MCU or the sensor does not answer any more (shareos-board and
 // shareos-notify use the same limit).

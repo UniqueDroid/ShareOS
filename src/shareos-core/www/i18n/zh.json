@@ -2115,6 +2115,7 @@
 		"Stage the new system on the drive": "在硬盘上准备新系统",
 		"Reboot: the start system starts the new system next to the previous one": "重启：启动系统在保留旧系统的同时启动新系统",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "设置和已安装的软件包会保留。无法启动的新系统会被放弃：下次启动将回到之前的系统。",
+		"for kernel & start system": "用于内核和启动系统",
 		"no answer from the update check": "更新检查无响应",
 		"no answer from GitHub": "GitHub 无响应"
 	},

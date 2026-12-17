@@ -2115,6 +2115,7 @@
 		"Stage the new system on the drive": "ড্রাইভে নতুন সিস্টেম প্রস্তুত করা",
 		"Reboot: the start system starts the new system next to the previous one": "রিস্টার্ট: স্টার্ট সিস্টেম আগের সিস্টেমের পাশে নতুন সিস্টেম চালু করে",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "সেটিংস ও ইনস্টল করা প্যাকেজ থেকে যায়। যে নতুন সিস্টেম চালু হয় না তা ছেড়ে দেওয়া হয়: পরের স্টার্ট আগের সিস্টেমে ফিরে যায়।",
+		"for kernel & start system": "কার্নেল ও স্টার্ট সিস্টেমের জন্য",
 		"no answer from the update check": "আপডেট যাচাই থেকে কোনো উত্তর নেই",
 		"no answer from GitHub": "GitHub থেকে কোনো উত্তর নেই"
 	},

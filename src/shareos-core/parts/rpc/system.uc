@@ -107,7 +107,9 @@ add_methods({
 				let load = split(read_trim('/proc/loadavg') ?? '', ' ');
 				let net = '/sys/class/net/eth0/';
 				return {
-					model: read_trim('/proc/device-tree/model'),
+					// a box without device tree (DNS-323): the name of its board file
+					model: read_trim('/proc/device-tree/model') ?? match(readfile('/proc/cpuinfo') ?? '', /\nHardware\s*: ([^\n]+)/)?.[1],
+					nor: nor_flash(),
 					board: { id: board().id ?? null, name: board().name ?? null, fwname: board().fwname ?? null, tested: board().tested == '1', devtest: devtest() },
 					release: release(),
 					hostname: read_trim('/proc/sys/kernel/hostname'),

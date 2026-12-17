@@ -96,6 +96,8 @@ def info():
                   'volume': 'data' if os.environ['MOCK_LITE'] == 'installed' else None,
                   'error': 'volume data is too small for the system (104 MB needed)' if os.environ['MOCK_LITE'] == 'error' else None}
                  if os.environ.get('MOCK_LITE') else None),
+        # ShareOS Lite (MOCK_BOOT=disk or MOCK_LITE): kernel and start system in the NOR flash
+        'nor': {'size': 8060928, 'used': 5679740} if os.environ.get('MOCK_BOOT') == 'disk' or os.environ.get('MOCK_LITE') else None,
         'release': {'version': '0.1.0-beta.1', 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},
         'board': {'id': 'dns320l', 'name': 'D-Link DNS-320L rev A', 'fwname': 'DNS-320L-rev-Ax', 'tested': True, 'devtest': bool(os.environ.get('MOCK_DEVTEST'))},
         'time': int(time.time()), 'uptime': up, 'load': [0.42, 0.38, 0.35],
