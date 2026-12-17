@@ -124,6 +124,8 @@ function fwSeal(title, small = false) {
 Object.assign(SYS, {
 	firmware() {
 		const i = S.info || {}, u = S.upd || {}, c = S.check;
+		// the channel set on the box; a check made with the other one shows that one
+		const ch = c?.channel || u.channel || 'stable';
 		const cur = i.release?.version || u.current || '–';
 		const latest = c?.releases?.[0];
 		const busy = ['downloading', 'verifying', 'flashing'].includes(u.state);
@@ -142,7 +144,7 @@ Object.assign(SYS, {
 						<div class="tile"><div class="k"><span>Installed</span>${u.installed_signature === 'valid' ? fwSeal('The signature of the ShareOS project was checked when this version was installed.') : ''}</div><div class="v">${cur}</div><div class="s">${u.installed_signature === 'none' ? 'Installed from a file without signature' : 'Kernel, initramfs and system'}</div></div>
 						<span class="arrow" aria-hidden="true">→</span>
 						<div class="tile"${c?.update_available ? raw(' style="border-color:color-mix(in srgb,var(--amber) 45%,transparent)"') : ''}>
-							<div class="k"><span>Latest · ${c ? (c.channel === 'beta' ? 'Beta' : 'Stable') : '–'}</span>${u.signing && latest?.sig_url ? fwSeal('Carries the signature of the ShareOS project. It is checked after the download.') : ''}</div>
+							<div class="k"><span>Latest · ${ch === 'beta' ? 'Beta' : 'Stable'}</span>${u.signing && latest?.sig_url ? fwSeal('Carries the signature of the ShareOS project. It is checked after the download.') : ''}</div>
 							<div class="v ${c?.update_available ? 'warn' : ''}">${latest ? latest.version : c ? 'none' : '?'}</div>
 							<div class="s">${c ? (c.update_available ? 'Update available' : latest ? 'up to date' : 'no release for this device yet') : 'not checked yet'}</div></div>
 					</div>
@@ -161,8 +163,8 @@ Object.assign(SYS, {
 					${u.state === 'error' ? html`<div class="banner" style="margin:16px 0 0">${svg(I.warn)}<span><b>Error:</b> ${u.error}</span><button class="btn sm ghost" type="button" data-act="cancel">OK</button></div>` : ''}
 					<div class="fields" style="margin-top:18px">
 						<label class="f"><span>UPDATE CHANNEL</span><select id="channel">
-							<option value="stable"${(c?.channel || 'stable') === 'stable' ? raw(' selected') : ''}>Stable (releases)</option>
-							<option value="beta"${c?.channel === 'beta' ? raw(' selected') : ''}>Beta (also pre-releases)</option></select></label>
+							<option value="stable"${ch !== 'beta' ? raw(' selected') : ''}>Stable (releases)</option>
+							<option value="beta"${ch === 'beta' ? raw(' selected') : ''}>Beta (also pre-releases)</option></select></label>
 					</div>
 					<div class="acts" style="margin-top:14px"><button class="btn" type="button" data-act="check" ${S.checking || busy ? 'disabled' : ''}>${S.checking ? 'Checking …' : 'Check now'}</button></div>
 				</div>

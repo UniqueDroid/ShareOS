@@ -6,6 +6,7 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **Firmware page: the update channel that is set.** After a restart, before the first check, *System → Firmware* showed *Stable* in the channel list and "LATEST · –" (not translated) above the newest version, whatever was set – the page took the channel from the last check only. The updater's status now names the channel that is set, and the page shows it. Found by Jan on the DNS-323 after the update to 0.4.0-beta.1.
 - **"Check now" no longer takes the web interface away.** The check for a new version asked GitHub inside the ubus call, and rpcd answers one call at a time. On a slow box (the DNS-323 needs about 20 seconds) every other call waited meanwhile: the header showed *Offline*, and when uhttpd's session check timed out the page went back to the login. The check now runs on the box in the background, as the automatic one already did, and the page waits for its result in the status; a check that gets no answer says why. Found by Jan on the DNS-323.
 
 ## 0.4.0-beta.1
