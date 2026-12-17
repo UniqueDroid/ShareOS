@@ -83,6 +83,7 @@ const VIEWS = {
 						${mrow('TEMP', t == null ? 0 : pct(t, 65), t == null ? '–' : t.toFixed(0) + ' °C', t >= TEMP_WARN ? 'warn' : '')}
 						${mrow('FAN', i.fan_pwm == null ? 0 : pct(i.fan_pwm, 255), fanTxt(i.fan_pwm))}
 						${ov && (i.boot === 'flash' || !i.boot) ? mrow('FLASH', pct(ov.used, ov.size), fmtBytes(ov.used, 0)) : ''}
+						${i.nor ? mrow('FLASH', pct(i.nor.used, i.nor.size), fmtBytes(i.nor.used, 0)) : ''}
 					</div>
 					<p class="note">${i.model ? i.model + ' · ' : ''}Linux ${i.kernel} · Load ${(i.load || []).map((x) => x.toFixed(2)).join(' ')}</p>
 				</div>
@@ -108,6 +109,8 @@ const VIEWS = {
 				['Services', svcUp == null ? '…' : `${svcUp} / ${S.services.length}`, 'running'],
 				// only a box that runs from its flash keeps settings there (ShareOS Lite: on a drive, or in memory)
 				i.boot === 'flash' || !i.boot ? ['Flash free', ov ? fmtBytes(ov.avail, 0) : '–', 'for settings & packages'] : null,
+				// ShareOS Lite: the flash holds only kernel and start system
+				i.nor ? ['Flash free', fmtBytes(i.nor.size - i.nor.used, 0), 'for kernel & start system'] : null,
 				['Drives', String((i.disks || []).length), (i.disks || []).length ? 'detected' : 'none attached']
 			].filter(Boolean), isTable('status'))}
 		</section>
