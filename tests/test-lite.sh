@@ -211,10 +211,24 @@ cat > "$T/keystop.sh" <<X
 ( sleep 300 | cat ) & KEYW=\$!
 sleep 0.5; kids=\$(grep -l "^[0-9]* (.*) [A-Z] \$KEYW " /proc/[0-9]*/stat 2>/dev/null | cut -d/ -f3 | tr '\n' ' ')
 key_stop; sleep 0.5
-for p in \$KEYW \$kids; do kill -0 \$p 2>/dev/null && echo "alive \$p"; done
+for p in \$KEYW \$kids; do grep -q "^[0-9]* (.*) [^Z] " /proc/\$p/stat 2>/dev/null && echo "alive \$p"; done
 [ -n "\$kids" ] && echo "had-children"
 X
-check "start: the button reader and what it started are ended before the system takes over" '[ "$(SHAREOS_ROOT=$R SHAREOS_INIT_ROOT=$R sh "$T/keystop.sh" 2>/dev/null)" = had-children ] && grep -B1 "^exec switch_root" "$TOP/board/dlink/dns323/initramfs/init" | grep -qx key_stop'
+# as on the box: the reader reads in a command substitution (its dd, od and
+# head are grandchildren), and key_held runs before key_stop
+cat > "$T/keyheld.sh" <<X
+. $INIT
+( while :; do ev=\$(sleep 300 | cat); done ) >/dev/null 2>&1 & KEYW=\$!
+sleep 0.5; all=\$KEYW; for i in 1 2 3; do for p in \$all; do all="\$all \$(grep -l "^[0-9]* (.*) [A-Z] \$p " /proc/[0-9]*/stat 2>/dev/null | cut -d/ -f3 | tr '\n' ' ')"; done; done
+key_held; key_stop; sleep 0.5
+# a process that has ended but is not reaped yet (Z) counts as gone
+n=0; for p in \$all; do grep -q "^[0-9]* (.*) [^Z] " /proc/\$p/stat 2>/dev/null && n=\$((n + 1)); done
+echo "\$(echo \$all | wc -w) \$n"
+X
+kh=$(SHAREOS_ROOT=$R SHAREOS_INIT_ROOT=$R sh "$T/keyheld.sh" 2>/dev/null)
+check "start: after the button was asked, no part of its reader stays behind" '[ "${kh% *}" -ge 4 ] && [ "${kh#* }" = 0 ]' "processes, still running: $kh"
+check "start: the button reader is ended while /proc is still there" 'awk "/^key_stop\$/ { k = NR } /^umount \\/proc/ { u = NR } END { exit !(k && u && k < u) }" "$TOP/board/dlink/dns323/initramfs/init"'
+check "start: the button reader and what it started are ended before the system takes over" '[ "$(SHAREOS_ROOT=$R SHAREOS_INIT_ROOT=$R sh "$T/keystop.sh" 2>/dev/null)" = had-children ] && sed -n "/^key_stop\$/,/^exec switch_root/p" "$TOP/board/dlink/dns323/initramfs/init" | grep -q "^exec switch_root"'
 check "build: the revision goes into the start system and into the package" 'grep -q "shareos-start-rev" "$TOP/board/dlink/dns323/build.sh" && grep -q "SHAREOS_START_REV" "$TOP/board/dlink/dns323/build.sh" && grep -q "start-rev" "$TOP/board/dlink/dns323/initramfs/init"'
 check "START_REV names the sources of kernel and start system (see start-sources.sh when this fails)" '[ "$(sh "$TOP/board/dlink/dns323/start-sources.sh")" = "$(sed -n "s/^sources=//p" "$TOP/board/dlink/dns323/START_REV")" ] && grep -qE "^rev=[0-9]+$" "$TOP/board/dlink/dns323/START_REV"'
 printf 'SHAREOS_VERSION="0.3.0"\nSHAREOS_FWNAME="DNS-323-Lite"\n' > "$P/shareos-release"
