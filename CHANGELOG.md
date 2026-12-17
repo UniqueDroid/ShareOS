@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **Firmware page: the update channel that is set.** After a restart, before the first check, *System → Firmware* showed *Stable* in the channel list and "LATEST · –" (not translated) above the newest version, whatever was set – the page took the channel from the last check only. The updater's status now names the channel that is set, and the page shows it. Found by Jan on the DNS-323 after the update to 0.4.0-beta.1.
+
 ## 0.4.0-beta.1
 
 A new model and a server: **ShareOS Lite for the D-Link DNS-323** (its files are in the releases from now on) and the **FTP server** as a system app. Besides: *Open with* offers only apps that can open the file, *Repair mirror* takes unequal disks and former members, the update check needs a quarter of the memory.

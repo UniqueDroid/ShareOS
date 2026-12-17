@@ -870,6 +870,8 @@ function cmd_status() {
 	}
 	s.current = release_info().SHAREOS_VERSION;
 	s.signing = signing();
+	// the channel that is set, also before the first check after a restart
+	s.channel = config().channel;
 	// only when it is about the version that runs now (not one still waiting
 	// for the reboot, not a system installed another way since)
 	let inst = null;

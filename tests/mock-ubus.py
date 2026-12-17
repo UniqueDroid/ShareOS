@@ -1153,7 +1153,11 @@ def call(obj, method, args):
         if method == 'check':
             return {'current': '0.1.0-beta.1', 'fwname': 'DNS-320L-rev-Ax', **check}
         # MOCK_INSTALLED_SIG: valid (default), none or '' – how the running version was installed
-        r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1', 'signing': True}
+        r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1', 'signing': True,
+             'channel': STATE['channel']}
+        # MOCK_NO_CHECK: no check yet since the box started (as after an update)
+        if os.environ.get('MOCK_NO_CHECK'):
+            del r['check']
         if os.environ.get('MOCK_INSTALLED_SIG', 'valid'):
             r['installed_signature'] = os.environ.get('MOCK_INSTALLED_SIG', 'valid')
         if STATE.get('acked'):
