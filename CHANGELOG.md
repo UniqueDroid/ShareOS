@@ -6,6 +6,7 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **The console says why root cannot sign in before the first-time setup.** Until then root has no password, and the login on the serial console only answered "bad salt". Above the login prompt the box now says that root can sign in after the first-time setup, with the address of the web interface. The start message names a missing network cable ("no network link") instead of "link -1 Mbit/s", and when a DHCP server answers later – the cable was plugged in after the start – the console names the new address instead of leaving the fallback address `192.168.0.32` as the last word. Found by Jan on the DNS-323 during a repair over the serial console.
 - **ShareOS Lite: the FLASH bar showed 0 B.** The overview read the images in the flash through `/dev/mtdblockN`, which the kernel of the DNS-323 does not have (`CONFIG_MTD_BLOCK` is off), so the bar stayed empty and *Flash free* showed the whole 8 MB. It reads `/dev/mtdN` now. Found by Jan on the DNS-323 with 0.4.0-beta.2.
 
 ## 0.4.0-beta.2
