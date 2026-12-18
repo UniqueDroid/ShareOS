@@ -526,6 +526,16 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zzc. Check now, update channel, flash of ShareOS Lite (0.4.0-beta.2)
+
+Best on a DNS-323 (the slowest box); steps 1–3 work on every model.
+
+1. *System → Firmware*, *Check now*: while the check runs, the header does not show *Offline* and the page does not go back to the login; other pages (*Overview*) can be opened meanwhile. At the end a message says whether an update is there.
+2. Choose the other update channel (*Beta* or *Stable*): the check starts by itself and ends the same way. Restart the box and open *System → Firmware* before the first check: the channel that is set is selected, the newest version is named with it.
+3. Without internet (unplug the router's internet line or set a wrong gateway under *System → Network*), *Check now*: after a while the message names the reason (e.g. *Could not resolve host*), and the session stays.
+4. DNS-323 only, *Overview*: there is a *FLASH* bar and a tile *Flash free – for kernel & start system*. The line below the bars names the box.
+5. DNS-323 only, after the update to this version (the flash is written once, up to ten minutes): in the terminal `ps | grep -E ' (dd|od) '` lists no `dd` or `od` of the start system. *System → Power & Reset → Power off*: the box switches off without a kernel warning on the serial console.
+
 ## 14zzb. FTP server (0.4.0-beta.1, discussion #88)
 
 Needs the system app *FTP server* from the store, an account with a password (not root), a share it may write to, one it may only read, and an FTP program (FileZilla, WinSCP, `curl`). The box is `<box>` below.

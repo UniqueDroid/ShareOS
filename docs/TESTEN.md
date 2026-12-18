@@ -531,6 +531,16 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zzc. Check now, Update-Kanal, Flash bei ShareOS Lite (0.4.0-beta.2)
+
+Am besten auf einer DNS-323 (der langsamsten Box); Schritte 1–3 gehen auf jedem Modell.
+
+1. *System → Firmware*, *Check now*: Während die Prüfung läuft, zeigt die Kopfzeile nicht *Offline* und die Seite springt nicht zur Anmeldung zurück; andere Seiten (*Overview*) lassen sich solange öffnen. Am Ende sagt eine Meldung, ob ein Update da ist.
+2. Den anderen Update-Kanal wählen (*Beta* oder *Stable*): Die Prüfung startet von selbst und endet genauso. Die Box neu starten und *System → Firmware* vor der ersten Prüfung öffnen: Der eingestellte Kanal ist ausgewählt, die neueste Version wird mit ihm genannt.
+3. Ohne Internet (Internetleitung am Router ziehen oder unter *System → Network* ein falsches Gateway setzen), *Check now*: Nach einer Weile nennt die Meldung den Grund (z. B. *Could not resolve host*), und die Sitzung bleibt bestehen.
+4. Nur DNS-323, *Overview*: Es gibt einen Balken *FLASH* und eine Kachel *Flash free – for kernel & start system*. Die Zeile unter den Balken nennt die Box.
+5. Nur DNS-323, nach dem Update auf diese Version (der Flash wird einmal geschrieben, bis zu zehn Minuten): Im Terminal listet `ps | grep -E ' (dd|od) '` kein `dd` oder `od` des Startsystems. *System → Power & Reset → Power off*: Die Box schaltet sich ohne Kernel-Warnung auf der seriellen Konsole aus.
+
 ## 14zzb. FTP-Server (0.4.0-beta.1, Discussion #88)
 
 Braucht die System-App *FTP server* aus dem Store, ein Konto mit Passwort (nicht root), eine Freigabe, in die es schreiben darf, eine, die es nur lesen darf, und ein FTP-Programm (FileZilla, WinSCP, `curl`). Die Box heißt unten `<box>`.

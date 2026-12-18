@@ -4,7 +4,9 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
-## Unreleased
+## 0.4.0-beta.2
+
+Fixes from the first days of 0.4.0-beta.1 on the DNS-323: *Check now* no longer takes the web interface away, the firmware page shows the update channel that is set, the overview of ShareOS Lite shows the flash again, and the button reader of the start system ends for good. A DNS-323 writes its flash once with this update (revision 3 of kernel and start system, up to ten minutes – do not switch it off meanwhile).
 
 - **Firmware page: the update channel that is set.** After a restart, before the first check, *System → Firmware* showed *Stable* in the channel list and "LATEST · –" (not translated) above the newest version, whatever was set – the page took the channel from the last check only. The updater's status now names the channel that is set, and the page shows it. Found by Jan on the DNS-323 after the update to 0.4.0-beta.1.
 - **ShareOS Lite: the overview shows the flash again.** On a box with the system on its drive the *Overview* had no FLASH bar and no *Flash free* tile, because the flash keeps no settings there. It holds kernel and start system, though, and how full it is matters for the next ones: the bar shows what the two images use of their partitions, the tile what is left, "for kernel & start system". The line below the bars names the box (from `/proc/cpuinfo` where there is no device tree, as on the DNS-323). Asked for by Jan.
