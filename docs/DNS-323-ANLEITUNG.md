@@ -155,7 +155,12 @@ Einstellungssicherung zurückspielen, wenn es eine gibt (*System → General →
 BACK UP*).
 
 **Ein Paket auf dem Stick, das neuer ist als die Box,** erneuert auch Kernel
-und Startsystem im Flash; die Box startet einmal von selbst neu. **Ein älteres
+und Startsystem im Flash – auch dann, wenn die Box nach einem Plattenwechsel
+vom Stick startet. Das dauert bis zu zehn Minuten, ohne Weboberfläche;
+**beide Platten-LEDs blinken schnell und gleichzeitig**. Die Box dann nicht
+ausschalten: Sie startet einmal von selbst neu, holt danach das System, und
+die Weboberfläche kommt. Wird sie dazwischen ausgeschaltet, startet sie nicht
+mehr (siehe [Der Kernel im Flash ist beschädigt](#der-kernel-im-flash-ist-beschädigt-bad-magic-number)). **Ein älteres
 Paket wird abgelehnt**, damit ein vergessener Stick die Box nicht zurücksetzt.
 Absichtlich zurück: eine leere Datei namens `allow-older` neben das Paket
 legen.
@@ -221,7 +226,9 @@ Anmeldung geht ohne Reset-Taste.
   System davon läuft.
 - **Austauschen** (eine einzelne Platte, kein Spiegel): eine
   Einstellungssicherung machen, mit der neuen Platte in der Box vom Stick
-  starten, sie einrichten, die Sicherung zurückspielen.
+  starten, sie einrichten, die Sicherung zurückspielen. Ist das Paket auf dem
+  Stick neuer als die Box, schreibt der Start zuerst den Flash: warten,
+  solange beide Platten-LEDs zusammen blinken (bis zu zehn Minuten).
 - Andere Laufwerke und ihre Daten werden von alledem nicht berührt.
 
 ## Wenn etwas schiefgeht
@@ -236,7 +243,88 @@ Anmeldung geht ohne Reset-Taste.
 | Rechte LED langsam, keine Weboberfläche | Rettungsmodus | Stick einstecken, oder SSH nach der Reset-Taste |
 | Der Update-Balken bewegt sich minutenlang nicht | der Flash wird geschrieben | warten, bis zu zehn Minuten; nicht ausschalten |
 | Keine Adresse vom DHCP | – | die Box antwortet unter `192.168.0.32` |
-| Gar nichts mehr nach einem Update des Kernels | der Flash hat keine zweite Kopie | serielle Konsole, siehe [`board/dlink/dns323`](../board/dlink/dns323/README.md) |
+| Beide Platten-LEDs blinken schnell und gleichzeitig, keine Weboberfläche | Kernel und Startsystem werden in den Flash geschrieben | bis zu zehn Minuten warten; die Box startet von selbst neu |
+| Gar nichts mehr, nachdem der Flash geschrieben wurde; auf einer seriellen Konsole sagt U-Boot *Bad Magic Number* | der Strom ging weg, während Kernel oder Startsystem geschrieben wurden; der Flash hat keine zweite Kopie | [Der Kernel im Flash ist beschädigt](#der-kernel-im-flash-ist-beschädigt-bad-magic-number) |
+
+## Der Kernel im Flash ist beschädigt (*Bad Magic Number*)
+
+Geht der Strom weg, während Kernel und Startsystem geschrieben werden, startet
+die Box nicht mehr: keine Zeichen an den Platten-LEDs, keine Weboberfläche. Auf
+einer seriellen Konsole endet U-Boot mit
+
+    ## Booting image at ff820000 ...
+    Bad Magic Number
+    Marvell>>
+
+U-Boot selbst schreibt ShareOS nie, deshalb lässt sich die Box über die
+serielle Konsole reparieren: Kernel und Startsystem werden in den
+Arbeitsspeicher geschickt, von dort gestartet und schreiben den Flash neu.
+Gemacht auf einer rev. B1 am 18.12.2026.
+
+Was man braucht:
+
+- einen USB-Seriell-Adapter mit **3,3-V**-Pegeln (ein paar Euro) – nie 5 V
+  oder RS-232-Pegel. Er wird am 4-poligen Stecker **CON4** an der Vorderkante
+  der Platine neben den LEDs angesteckt: Das Kabel erreicht ihn von vorn unter
+  den Plattenschächten, nichts muss geöffnet oder gelötet werden. 115200 Baud,
+  8N1:
+
+  | CON4-Pin (1 ist auf der Platine markiert) | Adapter |
+  |---|---|
+  | 1 – 3,3 V | frei lassen |
+  | 2 – TX der Box | RXD |
+  | 3 – RX der Box | TXD |
+  | 4 – GND | GND |
+
+  ![Wo CON4 auf der Platine einer DNS-323 rev. B1 sitzt (Seriennummer unkenntlich gemacht)](images/hw-dns323-board-con4.jpg)
+  ![CON4 mit gestecktem Kabel: Pin 1 links](images/hw-dns323-con4.jpg)
+  ![Das Kabel erreicht CON4 von vorn unter den Schächten; der Adapter am PC](images/hw-dns323-serial.jpg)
+
+- einen PC mit Linux und Python 3 mit pyserial (Paket `python3-serial`);
+- aus [`board/dlink/dns323/ramboot`](../board/dlink/dns323/ramboot/):
+  `dns323-ramboot.py` und `sosload.img` (gebaut mit `build-sosload.sh`; wer es
+  nicht bauen kann, fragt auf GitHub);
+- `uImage` und `urootfs` aus dem `.sysupgrade.tar` des aktuellen Release:
+  `tar xf ShareOS-<Version>-DNS-323-Lite.sysupgrade.tar uImage urootfs`.
+
+Bis Schritt 6 wird nichts in den Flash geschrieben.
+
+1. `uImage` und `urootfs` in den obersten Ordner des USB-Sticks kopieren –
+   **kein `.sysupgrade.tar` darauf**: Mit einem Paket startet das Startsystem
+   ShareOS aus dem Arbeitsspeicher statt des Rettungsmodus, und dort kann sich
+   root erst nach der Ersteinrichtung anmelden.
+2. Die Platten herausnehmen (so bleiben ihre Daten außen vor), das
+   Netzwerkkabel ziehen, den Stick einstecken, den Seriell-Adapter anschließen.
+   Ein Terminalprogramm, das den Adapter benutzt, schließen.
+3. Das Skript starten und die Box einschalten, wenn es dazu auffordert:
+   `sudo python3 dns323-ramboot.py /dev/ttyUSB0 sosload.img uImage urootfs`.
+   Es hält U-Boot an, schickt Kernel und Startsystem (etwa acht Minuten) und
+   startet sie; das Fenster ist danach die Konsole der Box.
+4. Das Startsystem findet keine Platte und kein Paket und geht in den
+   Rettungsmodus (*ShareOS Lite rescue system*). Als `root` mit dem Passwort
+   `shareos` anmelden.
+5. Den Stick einhängen (`blkid` nennt ihn; ohne Platten ist es `/dev/sda1`)
+   und die Partitionen prüfen – `mtd2` muss „Linux Kernel“ heißen, `mtd3`
+   „File System“:
+
+       mkdir -p /mnt/stick
+       mount -o ro /dev/sda1 /mnt/stick
+       cat /proc/mtd
+
+6. Kernel und Startsystem schreiben und zurücklesen. Jede Prüfung muss `OK`
+   ausgeben; wenn nicht, diesen Teil wiederholen – solange die Box läuft, ist
+   nichts verloren:
+
+       flash_erase /dev/mtd2 0 0
+       cat /mnt/stick/uImage > /dev/mtd2
+       head -c $(stat -c %s /mnt/stick/uImage) /dev/mtd2 | cmp - /mnt/stick/uImage && echo OK
+       flash_erase /dev/mtd3 0 0
+       cat /mnt/stick/urootfs > /dev/mtd3
+       head -c $(stat -c %s /mnt/stick/urootfs) /dev/mtd3 | cmp - /mnt/stick/urootfs && echo OK
+
+7. `umount /mnt/stick`, dann `poweroff`. Die Platten wieder einsetzen, das
+   `.sysupgrade.tar` wieder auf den Stick legen, das Netzwerkkabel einstecken
+   und die Box einschalten: Sie startet wieder aus dem Flash.
 
 ## Zurück zu D-Links Firmware
 
@@ -280,9 +368,10 @@ gelaufen ist. Die technischen Unterschiede stehen in
 
 ## Was noch nicht fertig ist
 
-- Das Holen des Pakets aus den GitHub-Releases (die Update-Prüfung und das
-  Startsystem ohne USB-Stick) ist auf keiner Box probiert: Das erste Release
-  mit den Dateien ist 0.4.0-beta.1.
+- Dass das Startsystem das Paket aus den GitHub-Releases holt (kein
+  USB-Stick, kein System auf einer Platte), ist auf keiner Box probiert. Das
+  Update von GitHub unter *System → Firmware* schon (0.4.0-beta.1,
+  16.12.2026).
 - Apps aus dem Store: Der DNS-Filter und weitere laufen auf der Testbox; nicht
   jede App ist mit 64 MB RAM probiert.
 - Auf dieser Box nie `saveenv` in U-Boot ausführen: Sie läuft mit der

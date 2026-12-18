@@ -43,6 +43,8 @@ STAGE = 0x03B00000      # where the loader image is assembled (U-Boot uses < 20 
 KERNEL_AT = 0x02000000  # uImage of the kernel (bootm copies it to 0x8000)
 INITRD_AT = 0x02800000  # uImage of the initramfs (load address = here + 64)
 FLASH = 0xFF820040      # the kernel in the flash: compressed, every byte value occurs
+FLASH_AREAS = (FLASH,   # then the start system and U-Boot, for a damaged kernel
+               0xFF9A0040, 0xFFFD0000)
 
 log = open('dns323-ramboot.log', 'ab')
 
@@ -126,17 +128,26 @@ def main():
     box.stop_autoboot()
 
     # 2. where is which byte value in the flash
+    # The kernel comes first; when it is erased or damaged (a write that did
+    # not finish, U-Boot says "Bad Magic Number") the start system and then
+    # U-Boot itself are read - only read, nothing is written.
     where = {}
-    a = FLASH
-    while len(where) < 256 and a < FLASH + 0x10000:
-        chunk = box.dump(a, 0x400)
-        for i, b in enumerate(chunk):
-            where.setdefault(b, a + i)
-        a += 0x400
-    missing = [v for v in range(256) if v not in where]
-    if any(b in missing for b in img):
-        raise SystemExit('byte values not found in the flash: %s' % missing)
-    say('byte table from %d bytes of flash' % (a - FLASH))
+    need = set(img)
+    read = 0
+    for start in FLASH_AREAS:
+        a = start
+        while not need <= set(where) and a < start + 0x10000:
+            chunk = box.dump(a, 0x400)
+            for i, b in enumerate(chunk):
+                where.setdefault(b, a + i)
+            a += 0x400
+            read += 0x400
+        if need <= set(where):
+            break
+    missing = sorted(need - set(where))
+    if missing:
+        raise SystemExit('byte values of the loader not found in the flash: %s' % missing)
+    say('byte table from %d bytes of flash' % read)
 
     # 3. assemble the loader
     for i, b in enumerate(img):

@@ -224,6 +224,8 @@ elif ! same_as_flash "Linux Kernel" "$W/uImage" || ! same_as_flash "File System"
 		fail "the package (ShareOS $newver) is older than the box (ShareOS $VERSION) – not used. Put a current package on the stick; going back on purpose needs an empty file \"allow-older\" next to the package"
 	fi
 	signal flash
+	log "kernel and start system are written to the flash now: up to ten minutes, both disk LEDs blink together."
+	log "DO NOT SWITCH THE BOX OFF – it restarts by itself when the flash is written."
 	same_as_flash "File System" "$W/urootfs" || flash_part "File System" "$W/urootfs"
 	same_as_flash "Linux Kernel" "$W/uImage" || flash_part "Linux Kernel" "$W/uImage"
 	sync
