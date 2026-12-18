@@ -138,19 +138,26 @@ key_watch() {
 }
 # the reader and what it started (dd, od, head) must not stay behind in the
 # system: they would wait for a key forever
-key_stop() {
-	[ -n "${KEYW:-}" ] || return 0
+# a process and everything below it: its children are found first, then it
+# is ended (so it starts nothing new), then they are; needs /proc
+kill_tree() {
+	local p=$1 kids= st
 	for st in /proc/[0-9]*/stat; do
 		# shellcheck disable=SC2046
 		set -- $(sed 's/^[0-9]* (.*) //' "$st" 2>/dev/null)
-		[ "${2:-}" = "$KEYW" ] && kill "$(echo "$st" | cut -d/ -f3)" 2>/dev/null
+		[ "${2:-}" = "$p" ] || continue
+		st=${st#/proc/}; kids="$kids ${st%/stat}"
 	done
-	kill "$KEYW" 2>/dev/null
+	kill "$p" 2>/dev/null
+	for st in $kids; do kill_tree "$st"; done
+}
+key_stop() {
+	[ -n "${KEYW:-}" ] && kill_tree "$KEYW"
 	KEYW=
+	return 0
 }
 key_held() {
-	[ -n "$KEYW" ] && kill "$KEYW" 2>/dev/null
-	KEYW=
+	key_stop
 	[ -e "$RUN/key-reset" ]
 }
 
@@ -490,8 +497,8 @@ ip addr flush dev lo 2>/dev/null
 ip link set lo down 2>/dev/null
 
 sig_stop
+key_stop
 umount /dev/pts /run 2>/dev/null
 umount /proc /sys
 mount --move /dev /newroot/dev 2>/dev/null || umount /dev
-key_stop
 exec switch_root /newroot /sbin/init
