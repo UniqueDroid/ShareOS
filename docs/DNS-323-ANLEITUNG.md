@@ -263,8 +263,23 @@ Gemacht auf einer rev. B1 am 18.12.2026.
 
 Was man braucht:
 
-- einen USB-Seriell-Adapter mit **3,3-V**-Pegeln am seriellen Anschluss der
-  Platine (115200 Baud, 8N1) – nie 5 V oder RS-232-Pegel;
+- einen USB-Seriell-Adapter mit **3,3-V**-Pegeln (ein paar Euro) – nie 5 V
+  oder RS-232-Pegel. Er wird am 4-poligen Stecker **CON4** an der Vorderkante
+  der Platine neben den LEDs angesteckt: Das Kabel erreicht ihn von vorn unter
+  den Plattenschächten, nichts muss geöffnet oder gelötet werden. 115200 Baud,
+  8N1:
+
+  | CON4-Pin (1 ist auf der Platine markiert) | Adapter |
+  |---|---|
+  | 1 – 3,3 V | frei lassen |
+  | 2 – TX der Box | RXD |
+  | 3 – RX der Box | TXD |
+  | 4 – GND | GND |
+
+  ![Wo CON4 auf der Platine einer DNS-323 rev. B1 sitzt (Seriennummer unkenntlich gemacht)](images/hw-dns323-board-con4.jpg)
+  ![CON4 mit gestecktem Kabel: Pin 1 links](images/hw-dns323-con4.jpg)
+  ![Das Kabel erreicht CON4 von vorn unter den Schächten; der Adapter am PC](images/hw-dns323-serial.jpg)
+
 - einen PC mit Linux und Python 3 mit pyserial (Paket `python3-serial`);
 - aus [`board/dlink/dns323/ramboot`](../board/dlink/dns323/ramboot/):
   `dns323-ramboot.py` und `sosload.img` (gebaut mit `build-sosload.sh`; wer es
