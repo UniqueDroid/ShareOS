@@ -4,4 +4,4 @@
 # on the drive and never touches the flash. "sources" is the checksum of
 # start-sources.sh this revision stands for – see there when to raise "rev".
 rev=3
-sources=0971fb64aa16e5765b78742719fdbf2bbdb4103dd5a880a87c843cfaeb275aa8
+sources=acb967039fff35e1307f58ea0d9f83d1a3c2775d56057ac25c99e8c35cc02ccb
