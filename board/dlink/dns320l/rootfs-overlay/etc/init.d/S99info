@@ -20,9 +20,22 @@ case "$1" in
 		BOARD_FWNAME=
 		[ -r /tmp/sys/board.env ] && . /tmp/sys/board.env
 		SHAREOS_FWNAME=${BOARD_FWNAME:-$SHAREOS_FWNAME}
-		msg="ShareOS ${SHAREOS_VERSION:-?}${SHAREOS_FWNAME:+ on $SHAREOS_FWNAME}: web interface http://${ip:-<no ip>}/, link ${speed:-?} Mbit/s."
+		# no cable: the kernel reports the speed as -1
+		case "$speed" in
+			''|-1) link="no network link" ;;
+			*) link="link $speed Mbit/s" ;;
+		esac
+		msg="ShareOS ${SHAREOS_VERSION:-?}${SHAREOS_FWNAME:+ on $SHAREOS_FWNAME}: web interface http://${ip:-<no ip>}/, $link."
 		echo "$msg"
 		echo "$msg" > /etc/motd
 		logger -t shareos "$msg"
+		# Before the first-time setup root has no password ("!" in
+		# /etc/shadow), and busybox login only says "bad salt": the console
+		# says why (getty shows /etc/issue above every login prompt)
+		if grep -q '^root:[!*]' /etc/shadow 2>/dev/null; then
+			printf 'ShareOS\nroot can sign in here after the first-time setup: http://%s/\n\n' "${ip:-<no ip>}" > /etc/issue
+		else
+			printf 'ShareOS\n' > /etc/issue
+		fi
 		;;
 esac

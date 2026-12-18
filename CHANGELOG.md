@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **The console says why root cannot sign in before the first-time setup.** Until then root has no password, and the login on the serial console only answered "bad salt". Above the login prompt the box now says that root can sign in after the first-time setup, with the address of the web interface. The start message names a missing network cable ("no network link") instead of "link -1 Mbit/s", and when a DHCP server answers later – the cable was plugged in after the start – the console names the new address instead of leaving the fallback address `192.168.0.32` as the last word. Found by Jan on the DNS-323 during a repair over the serial console.
+
 ## 0.4.0-beta.2
 
 Fixes from the first days of 0.4.0-beta.1 on the DNS-323: *Check now* no longer takes the web interface away, the firmware page shows the update channel that is set, the overview of ShareOS Lite shows the flash again, and the button reader of the start system ends for good. A DNS-323 writes its flash once with this update (revision 3 of kernel and start system, up to ten minutes – do not switch it off meanwhile).
