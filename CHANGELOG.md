@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **DNS-323: repairing a box whose kernel in the flash was damaged.** A power cut while kernel and start system are written leaves a box where U-Boot says *Bad Magic Number*. `docs/DNS-323.md` (German: `docs/DNS-323-ANLEITUNG.md`) has a new section for it: kernel and start system are sent into memory over the serial console, started in rescue mode, and write the flash again. `ramboot/dns323-ramboot.py` took the bytes for its loader from the kernel in the flash only; with that one damaged it now reads them from the start system or U-Boot. The guide also says more plainly that a newer package on the USB stick writes the flash first – also after a disk change – and that the box must not be switched off while both disk LEDs blink together; the start system says so on the console too (from the next revision of kernel and start system on). Repaired this way on the DNS-323 rev B1 on 18 Dec 2026 after Jan had switched it off during the write.
+
 ## 0.4.0-beta.2
 
 Fixes from the first days of 0.4.0-beta.1 on the DNS-323: *Check now* no longer takes the web interface away, the firmware page shows the update channel that is set, the overview of ShareOS Lite shows the flash again, and the button reader of the start system ends for good. A DNS-323 writes its flash once with this update (revision 3 of kernel and start system, up to ten minutes – do not switch it off meanwhile).

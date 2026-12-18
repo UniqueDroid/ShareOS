@@ -118,8 +118,9 @@ no standalone images; it has `md`, `cp`, `erase`, `bootm`, `printenv`,
 repeatedly (the script does that). `ramboot/dns323-ramboot.py`:
 
 1. puts the 256-byte loader `sosload` together in RAM with `cp.b`, one
-   byte at a time, copied from bytes of the compressed kernel in the flash,
-   and checks it with `md.b`;
+   byte at a time, copied from bytes of the compressed kernel in the flash
+   (when the kernel is damaged – U-Boot says *Bad Magic Number* – from the
+   start system and U-Boot; only read), and checks it with `md.b`;
 2. starts it with `bootm` – packed as a kernel image, which this U-Boot
    calls like a function, so the loader can return;
 3. sends the kernel (to 0x2000000) and the initramfs (to 0x2800000; its
@@ -129,7 +130,9 @@ repeatedly (the script does that). `ramboot/dns323-ramboot.py`:
 4. runs `bootm 2000000 2800000` and works as a terminal (log in on the
    console; Ctrl+] ends it, the box keeps running).
 
-Nothing is written to the flash. Build the loader with
+Nothing is written to the flash. A box whose kernel in the flash was
+damaged by a power cut is repaired this way: [docs/DNS-323.md](../../../docs/DNS-323.md#the-kernel-in-the-flash-is-damaged-bad-magic-number)
+(done on the rev B1 on 18 Dec 2026). Build the loader with
 `ramboot/build-sosload.sh`, check it without hardware with
 `ramboot/test-sosload.py` (unicorn).
 
