@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **ShareOS Lite: the FLASH bar showed 0 B.** The overview read the images in the flash through `/dev/mtdblockN`, which the kernel of the DNS-323 does not have (`CONFIG_MTD_BLOCK` is off), so the bar stayed empty and *Flash free* showed the whole 8 MB. It reads `/dev/mtdN` now. Found by Jan on the DNS-323 with 0.4.0-beta.2.
+
 ## 0.4.0-beta.2
 
 Fixes from the first days of 0.4.0-beta.1 on the DNS-323: *Check now* no longer takes the web interface away, the firmware page shows the update channel that is set, the overview of ShareOS Lite shows the flash again, and the button reader of the start system ends for good. A DNS-323 writes its flash once with this update (revision 3 of kernel and start system, up to ten minutes – do not switch it off meanwhile).
