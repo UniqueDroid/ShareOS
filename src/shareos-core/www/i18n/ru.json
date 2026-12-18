@@ -2115,7 +2115,9 @@
 		"Stage the new system on the drive": "Подготовить новую систему на диске",
 		"Reboot: the start system starts the new system next to the previous one": "Перезагрузка: стартовая система запускает новую систему рядом с прежней",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Настройки и установленные пакеты сохраняются. Новая система, которая не запустилась, отбрасывается: следующий запуск возвращается к прежней.",
-		"for kernel & start system": "для ядра и стартовой системы"
+		"for kernel & start system": "для ядра и стартовой системы",
+		"no answer from the update check": "нет ответа от проверки обновлений",
+		"no answer from GitHub": "нет ответа от GitHub"
 	},
 	"patterns": [
 		[

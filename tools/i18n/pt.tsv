@@ -2594,6 +2594,8 @@ E2129	Preparar o novo sistema na unidade
 E2130	Reinício: o sistema de arranque inicia o novo sistema ao lado do anterior
 E2131	As definições e os pacotes instalados são mantidos. Um sistema novo que não inicia é abandonado: o arranque seguinte volta ao anterior.
 E2132	para kernel e sistema de arranque
+E2133	sem resposta da verificação de atualizações
+E2134	sem resposta do GitHub
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

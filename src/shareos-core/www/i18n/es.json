@@ -2115,7 +2115,9 @@
 		"Stage the new system on the drive": "Preparar el nuevo sistema en la unidad",
 		"Reboot: the start system starts the new system next to the previous one": "Reinicio: el sistema de arranque inicia el nuevo sistema junto al anterior",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Los ajustes y los paquetes instalados se conservan. Un sistema nuevo que no arranca se abandona: el siguiente inicio vuelve al anterior.",
-		"for kernel & start system": "para kernel y sistema de arranque"
+		"for kernel & start system": "para kernel y sistema de arranque",
+		"no answer from the update check": "sin respuesta de la comprobación de actualizaciones",
+		"no answer from GitHub": "sin respuesta de GitHub"
 	},
 	"patterns": [
 		[

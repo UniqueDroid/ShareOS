@@ -2578,6 +2578,8 @@ E2129	Neues System auf dem Laufwerk bereitlegen
 E2130	Neustart: Das Startsystem startet das neue System neben dem bisherigen
 E2131	Einstellungen und installierte Pakete bleiben erhalten. Ein neues System, das nicht hochkommt, wird wieder verlassen: Der nächste Start geht zurück zum vorherigen.
 E2132	für Kernel & Startsystem
+E2133	keine Antwort von der Update-Prüfung
+E2134	keine Antwort von GitHub
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

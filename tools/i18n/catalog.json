@@ -2133,7 +2133,9 @@
 		"Stage the new system on the drive",
 		"Reboot: the start system starts the new system next to the previous one",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.",
-		"for kernel & start system"
+		"for kernel & start system",
+		"no answer from the update check",
+		"no answer from GitHub"
 	],
 	"patterns": [
 		[

@@ -132,7 +132,9 @@ let rpcId = 0;
 
 class RpcError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
 
-async function rpc(obj, method, args = {}, sid = S.sid) {
+// rpcData: the answer as it is, also one with an "error" field – for a status
+// that reports an error as part of its state (shareos.update status)
+async function rpcData(obj, method, args = {}, sid = S.sid) {
 	let res;
 	try {
 		res = await fetch('/ubus', {
@@ -152,8 +154,13 @@ async function rpc(obj, method, args = {}, sid = S.sid) {
 	const [code, data] = j.result;
 	if (code === 6) { sessionExpired(); throw new RpcError('No permission', 'auth'); }
 	if (code !== 0) throw new RpcError('ubus error ' + code, code);
-	if (data && data.error) throw new RpcError(data.error, 'app');
 	return data ?? {};
+}
+
+async function rpc(obj, method, args = {}, sid = S.sid) {
+	const data = await rpcData(obj, method, args, sid);
+	if (data.error) throw new RpcError(data.error, 'app');
+	return data;
 }
 
 /* ---------- state ----------------------------------------------------------- */

@@ -48,11 +48,32 @@ function stepIndex(state) {
 
 /* ---------- update flow ----------------------------------------------------- */
 
+// The check runs on the box in the background (check_auto) and its result
+// arrives with the status: asking GitHub inside the ubus call blocked rpcd,
+// and on a slow box every other call failed meanwhile – Offline, then the login.
 async function checkUpdates(quiet = false) {
 	S.checking = true;
 	if (S.route.sub === 'firmware') renderMain();
 	try {
-		S.check = await rpc('shareos.update', 'check');
+		const before = await rpcData('shareos.update', 'status');
+		// "different", not "newer": a box whose clock was set later (NTP) can
+		// stamp the new check earlier than the old one
+		const t0 = before.check?.time || 0, f0 = before.check_failed?.time || 0;
+		const e0 = before.state === 'error' ? before.error : null;
+		await rpc('shareos.update', 'check_auto', { channel: before.channel || '' });
+		let s = null;
+		for (const until = Date.now() + 150000; Date.now() < until;) {
+			await new Promise((r) => setTimeout(r, 2000));
+			try { s = await rpcData('shareos.update', 'status'); } catch (e) { if (e.code === 'auth') throw e; continue; }
+			if ((s.check?.time || 0) !== t0 || (s.check_failed?.time || 0) !== f0) break;
+			// the updater can also end with an error of its own (no firmware name)
+			if (s.state === 'error' && s.error && s.error !== e0) throw new RpcError(s.error, 'app');
+			s = null;
+		}
+		if (!s) throw new RpcError('no answer from the update check', 'app');
+		S.upd = s;
+		if ((s.check_failed?.time || 0) !== f0 && (s.check?.time || 0) === t0) throw new RpcError(s.check_failed.error || 'no answer from GitHub', 'app');
+		S.check = { ...s.check, current: s.current };
 		if (!quiet) toast(S.check.update_available ? `Update ${S.check.latest} available.` : 'ShareOS is up to date.');
 	} catch (e) {
 		if (!quiet && e.code !== 'auth') toast('Check failed: ' + e.message, true);
@@ -66,7 +87,7 @@ async function refreshUpdateStatus() {
 	clearTimeout(S.updTimer);
 	try {
 		const prev = S.upd?.state;
-		S.upd = await rpc('shareos.update', 'status');
+		S.upd = await rpcData('shareos.update', 'status');
 		// the updater runs as its own process: right after a click its status can
 		// still say 'ready'/'idle' for a moment – keep showing what was started
 		const pend = S.updPending;

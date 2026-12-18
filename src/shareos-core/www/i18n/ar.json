@@ -2115,7 +2115,9 @@
 		"Stage the new system on the drive": "تجهيز النظام الجديد على القرص",
 		"Reboot: the start system starts the new system next to the previous one": "إعادة التشغيل: نظام الإقلاع يشغّل النظام الجديد بجانب السابق",
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "تبقى الإعدادات والحزم المثبتة. النظام الجديد الذي لا يبدأ يُترك: الإقلاع التالي يعود إلى النظام السابق.",
-		"for kernel & start system": "للنواة ونظام الإقلاع"
+		"for kernel & start system": "للنواة ونظام الإقلاع",
+		"no answer from the update check": "لا رد من فحص التحديثات",
+		"no answer from GitHub": "لا رد من GitHub"
 	},
 	"patterns": [
 		[

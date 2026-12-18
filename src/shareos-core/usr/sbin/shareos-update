@@ -911,7 +911,8 @@ function cmd_ack() {
 let cmd = ARGV[0];
 switch (cmd) {
 case 'check':    cmd_check(ARGV[1]); break;
-case 'auto':     cmd_check(null, true); break;
+// the channels: the same list as channel_ok() of the plugin (parts/rpc)
+case 'auto':     cmd_check(ARGV[1] in [ 'stable', 'beta' ] ? ARGV[1] : null, true); break;
 case 'download': cmd_download(ARGV[1]); break;
 case 'apply':    cmd_apply(ARGV[1], ARGV[2]); break;
 case 'status':   cmd_status(); break;
