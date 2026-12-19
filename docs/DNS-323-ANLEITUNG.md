@@ -287,6 +287,14 @@ Was man braucht:
   ![CON4 mit gestecktem Kabel: Pin 1 links](images/hw-dns323-con4.jpg)
   ![Das Kabel erreicht CON4 von vorn unter den Schächten; der Adapter am PC](images/hw-dns323-serial.jpg)
 
+  **rev. A1** (88F5181 mit eigenem SATA-Chip): Ein 4-poliger Stecker der
+  gleichen Art sitzt direkt über dem Prozessor statt an der Vorderkante.
+  Seine Belegung ist auf einer A1 noch nicht geprüft – vor dem Anstecken
+  messen: GND hat Durchgang zum Metall der USB-Buchse, 3,3 V liegen bei
+  eingeschalteter Box dauerhaft an, TX flackert beim Start um 3 V. Unsicher:
+  zuerst nur GND und RXD des Adapters anschließen; das kann nichts
+  beschädigen.
+
 - einen PC mit Linux und Python 3 mit pyserial (Paket `python3-serial`);
 - aus [`board/dlink/dns323/ramboot`](../board/dlink/dns323/ramboot/):
   `dns323-ramboot.py` und `sosload.img` (gebaut mit `build-sosload.sh`; wer es
