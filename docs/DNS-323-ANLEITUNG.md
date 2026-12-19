@@ -266,8 +266,15 @@ Was man braucht:
 - einen USB-Seriell-Adapter mit **3,3-V**-Pegeln (ein paar Euro) – nie 5 V
   oder RS-232-Pegel. Er wird am 4-poligen Stecker **CON4** an der Vorderkante
   der Platine neben den LEDs angesteckt: Das Kabel erreicht ihn von vorn unter
-  den Plattenschächten, nichts muss geöffnet oder gelötet werden. 115200 Baud,
-  8N1:
+  den Plattenschächten, nichts muss geöffnet oder gelötet werden. Jeder
+  USB-TTL-Adapter geht, zum Beispiel mit CP2102-, CH340- oder FT232-Chip; hat
+  er einen Jumper oder Schalter für 3,3 V / 5 V, auf 3,3 V stellen. Nicht
+  geeignet: Adapter mit 9-poligem D-Sub-Stecker – das ist RS-232 und
+  beschädigt die Box. Jumperkabel liegen meist bei. Der Adapter dieser
+  Anleitung (Beispiele, Shopseiten ändern sich):
+  [Amazon.de](https://www.amazon.de/dp/B0CNGWS4J1),
+  [AliExpress](https://de.aliexpress.com/item/1005013670732619.html).
+  115200 Baud, 8N1:
 
   | CON4-Pin (1 ist auf der Platine markiert) | Adapter |
   |---|---|
