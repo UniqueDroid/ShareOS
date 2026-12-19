@@ -43,7 +43,9 @@ function nor_flash_read() {
 		let m = match(l, /^mtd([0-9]+): ([0-9a-f]+) [0-9a-f]+ "(Linux Kernel|File System)"$/);
 		if (!m) continue;
 		size += hex(m[2]);
-		used += nor_part_used('/dev/mtdblock' + m[1]);
+		// the character device: the kernel of the DNS-323 has no mtdblock
+		// (CONFIG_MTD_BLOCK is off), and reading /dev/mtdN works on NOR
+		used += nor_part_used('/dev/mtd' + m[1]);
 	}
 	return size ? { size, used } : null;
 }
