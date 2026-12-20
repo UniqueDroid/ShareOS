@@ -98,12 +98,14 @@ board_detect() {
 		BOARD_LED_DISK1=dns320l:red:sata0 BOARD_LED_DISK2=dns320l:red:sata1
 		BOARD_RAM_SMALL=1 ;;
 	*DNS-325*)
+		# tested on rev A1: serial console (0.2.0-beta.7–10), and two users
+		# running it from 0.3/0.4 betas (discussion #88)
 		BOARD_ID=dns325 BOARD_NAME="D-Link DNS-325 rev A" BOARD_FWNAME=DNS-325-rev-Ax
 		BOARD_SIG=DNS-325 BOARD_MODEL=DNS-325 BOARD_CONTROL=hwmon BOARD_RTC=kernel
 		BOARD_POWER_BACK=gpiochip1:5
 		BOARD_LED_STATUS=dns325:white:usb BOARD_LED_USB=dns325:red:usb
 		BOARD_LED_DISK1=dns325:red:l_hdd BOARD_LED_DISK2=dns325:red:r_hdd
-		BOARD_LED_POWER=dns325:white:power ;;
+		BOARD_LED_POWER=dns325:white:power BOARD_TESTED=1 ;;
 	*DNR-322L*)
 		# the board of the DNS-320 rev A as a video recorder: 256 MB RAM, a
 		# smaller system partition, a partition for the NUUO software
