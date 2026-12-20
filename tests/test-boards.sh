@@ -55,7 +55,9 @@ check "DNR-322L: devtest (being added)" "[ \"\$(info devtest)\" = 1 ]"
 box "D-Link DNS-320L-rev-Ax NAS"
 check "other models: no own install LED (the USB LED is used)" "info | grep -qx 'BOARD_LED_INSTALL=\"\"'"
 box "D-Link DNS-325 NAS (Rev A1)"
-check "only the DNS-320L counts as tested" "[ \"\$(info tested)\" = 0 ]"
+check "the DNS-325 counts as tested (users' boxes, discussion #88)" "[ \"\$(info tested)\" = 1 ]"
+box "D-Link DNS-320-rev-Bx NAS"
+check "an untested model (DNS-320 rev B) does not count as tested" "[ \"\$(info tested)\" = 0 ]"
 
 # --- devtest: a model that is being added, and an unknown one
 check "known models are no devtest" "[ \"\$(info devtest)\" = 0 ] && info | grep -qx 'BOARD_DEVTEST=\"0\"'"
