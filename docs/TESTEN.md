@@ -531,6 +531,15 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zzd. Store „New“, Flash bei ShareOS Lite, Konsole vor der Einrichtung, Geräteinfo (0.4.0-beta.3)
+
+1. *APPS → STORE* nach dem Update: keine Kategorie *New*, keine NEW-Markierungen und keine Zahl am Reiter *STORE* – die Box kennt alle Apps des Katalogs von vorher.
+2. Um es einmal zu sehen: im Terminal der Box `sed -i 's/"htop": *0, *//; s/, *"htop": *0//' /etc/shareos/apps-seen.json`, dann *Refresh now* im Store. *htop* bekommt eine NEW-Markierung, die Kategorie *New* zeigt es, und nach einem Wechsel zu *INSTALLED* steht am Reiter *STORE* eine `1`. Den Store wieder öffnen: Die Zahl ist weg, die NEW-Markierung bleibt.
+3. Nur DNS-323: Die Übersicht zeigt einen Balken *FLASH* von etwa 6 MB und *Flash free* von etwa 2 MB (nicht 0 B / 8 MB).
+4. Serielle Konsole vor der Ersteinrichtung: Über `login:` sagt die Box, dass root sich nach der Ersteinrichtung anmelden kann, mit der Adresse der Weboberfläche. Ohne Netzwerkkabel sagt die Startzeile „no network link“; das Kabel einstecken – nach etwa 30 s nennt die Konsole die Adresse vom DHCP-Server.
+5. `http://<box>/deviceinfo`: Der Abschnitt *GPIO chips* listet `gpiochip0` und `gpiochip1` mit ihrem Controller und `ngpio=…` (vorher: *(none)*).
+6. DNS-325: *System → General* sagt nicht mehr *not tested yet*.
+
 ## 14zzc. Check now, Update-Kanal, Flash bei ShareOS Lite (0.4.0-beta.2)
 
 Am besten auf einer DNS-323 (der langsamsten Box); Schritte 1–3 gehen auf jedem Modell.
