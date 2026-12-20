@@ -2117,7 +2117,9 @@
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Les réglages et les paquets installés sont conservés. Un nouveau système qui ne démarre pas est abandonné : le démarrage suivant revient au précédent.",
 		"for kernel & start system": "pour noyau et système de démarrage",
 		"no answer from the update check": "pas de réponse de la vérification des mises à jour",
-		"no answer from GitHub": "pas de réponse de GitHub"
+		"no answer from GitHub": "pas de réponse de GitHub",
+		"New": "Nouvelles",
+		"New apps since your last visit of the store": "Nouvelles apps depuis votre dernière visite du store"
 	},
 	"patterns": [
 		[

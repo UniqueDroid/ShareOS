@@ -119,6 +119,20 @@ C=$(run "shareos-apps catalog")
 check "catalog: stable channel shows release versions only" "echo '$C' | js \"[(a['id'],a['latest']) for a in d['apps']]==[('broken','1.0.0'),('hello','1.0.0'),('helper','1.0.0'),('nanox','1.0.0'),('needy','1.0.0'),('paperless','1.0.0')]\""
 check "catalog: a module keeps its field, only with its own id" "echo '$C' | js \"{a['id']:a['module'] for a in d['apps'] if a['type']=='system'}=={'paperless':'paperless','nanox':None} and all(a['module'] is None for a in d['apps'] if a['type']!='system')\""
 check "catalog: plain http package URLs are ignored" "! echo '$C' | grep -q insecure"
+# "New" in the store: the first catalog marks its apps as known (0), an app
+# that comes later gets the time the box first saw it, and keeps it
+check "new apps: the apps of the first catalog do not count as new" "echo '$C' | js \"d['apps'] and all(a['added']==0 for a in d['apps'])\""
+echo '{"hello": 0}' > $R/etc/shareos/apps-seen.json
+C1=$(run "shareos-apps catalog")
+check "new apps: an app the box did not know yet gets the time it was first seen" "echo '$C1' | js \"all((a['added']==0)==(a['id']=='hello') for a in d['apps']) and all(a['added']>1700000000 for a in d['apps'] if a['id']!='hello')\""
+sleep 1
+check "new apps: the next catalog keeps that time" "[ \"\$(echo '$C1' | python3 -c 'import json,sys; print(sorted((a[\"id\"],a[\"added\"]) for a in json.load(sys.stdin)[\"apps\"]))')\" = \"\$(run 'shareos-apps catalog' | python3 -c 'import json,sys; print(sorted((a[\"id\"],a[\"added\"]) for a in json.load(sys.stdin)[\"apps\"]))')\" ]"
+check "new apps: the cached catalog carries the times too" "run 'shareos-apps cached' | js \"[a['added']>0 for a in d['apps'] if a['id']=='helper']==[True]\""
+rm -f $R/etc/shareos/apps-seen.json
+SRC=$(run 'uci -q get apps.store.source')
+check "new apps: a refresh that finds no catalog writes nothing (no app counts as new afterwards)" "run \"uci -q delete apps.store.source; uci add_list apps.store.source=file:///tmp/pkg/missing.json; uci commit apps; shareos-apps catalog >/dev/null\"; [ ! -e $R/etc/shareos/apps-seen.json ]"
+run "uci -q delete apps.store.source; for u in $SRC; do uci add_list apps.store.source=\$u; done; uci commit apps; shareos-apps catalog" >/dev/null
+check "new apps: (cleanup) the sources are back, their apps known" "run 'shareos-apps cached' | js \"len(d['apps'])==6 and all(a['added']==0 for a in d['apps'])\""
 run "uci set apps.store.channel=beta; uci commit apps" >/dev/null
 check "catalog: beta channel offers the pre-release" "run 'shareos-apps cached' | js \"[a['latest'] for a in d['apps'] if a['id']=='hello']==['1.1.0']\""
 run "uci set apps.store.channel=stable; uci commit apps" >/dev/null

@@ -249,6 +249,20 @@ add_methods({
 			}
 		},
 
+		store_seen_set: {
+			// the account opened the store: apps the box saw before now no
+			// longer count as new for the counter on its tab
+			call: function(req) {
+				let u = session_user(req), c = cursor();
+				if (!u) return { error: 'session not bound' };
+				if (u != 'root' && c.get('accounts', u) != 'user') return { error: 'session not bound' };
+				let t = time();
+				c.set(u == 'root' ? 'shareos' : 'accounts', u == 'root' ? 'ui' : u, 'store_seen', '' + t);
+				c.commit(u == 'root' ? 'shareos' : 'accounts');
+				return { store_seen: t };
+			}
+		},
+
 		// desktop view (module "desktop"): layout of the account – window
 		// places, open windows, wallpaper; a small JSON object per account
 		desk_get: {

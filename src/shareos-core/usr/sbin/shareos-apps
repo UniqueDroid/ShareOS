@@ -135,6 +135,9 @@ const SYSBIN = ROOT + '/opt/shareos/bin';
 const CMD_RE = /^[a-z0-9][a-z0-9._+-]{0,31}$/;
 const MAX_CMDS = 8;
 const ST = ROOT + '/tmp/shareos-apps';
+// when the box first saw each app of the store ("New" in the store): kept
+// across restarts; written only when a catalog brings an app it did not know
+const SEEN = ROOT + '/etc/shareos/apps-seen.json';
 const CA = '/etc/ssl/certs/ca-certificates.crt';
 const CURL = [ 'curl', '-fsSL', '--retry', '2', '--connect-timeout', '10',
 	...(stat(CA) ? [ '--cacert', CA ] : []) ];
@@ -645,6 +648,31 @@ function trust_installed(cats) {
 	if (c) c.commit('apps');
 }
 
+// The first catalog the box gets marks its apps as known since ever (0), so
+// a new box or an update does not show the whole store as new; an app that
+// shows up later gets the time it was first seen. Only a catalog with apps
+// counts – a failed first refresh writes nothing.
+function seen_mark(apps) {
+	let m = jparse(readfile(SEEN) ?? '');
+	let first = type(m) != 'object';
+	if (first && !length(apps)) return;
+	if (first) m = {};
+	let changed = first;
+	for (let a in apps)
+		if (!(a.id in m)) { m[a.id] = first ? 0 : time(); changed = true; }
+	if (!changed) return;
+	mkdir(ROOT + '/etc/shareos');
+	writefile(SEEN + '.new', sprintf('%J', m));
+	rename(SEEN + '.new', SEEN);
+}
+
+function with_seen(apps) {
+	let m = jparse(readfile(SEEN) ?? '');
+	if (type(m) != 'object') m = {};
+	for (let a in apps) a.added = +(m[a.id] ?? 0);
+	return apps;
+}
+
 function cmd_catalog() {
 	let K = conf(), channel = K.channel, sources = K.sources;
 	let cats = [], errors = [];
@@ -657,7 +685,9 @@ function cmd_catalog() {
 	mkdir(ST);
 	writefile(ST + '/catalogs.json', sprintf('%J', cats));
 	trust_installed(cats);
-	let res = { time: time(), channel, sources, errors, apps: merge(cats, channel) };
+	let apps = merge(cats, channel);
+	seen_mark(apps);
+	let res = { time: time(), channel, sources, errors, apps: with_seen(apps) };
 	writefile(ST + '/catalog-errors.json', sprintf('%J', errors));
 	writefile(ST + '/catalog-time', '' + res.time);
 	return out(res);
@@ -667,7 +697,7 @@ function cmd_cached() {
 	let K = conf(), channel = K.channel, sources = K.sources;
 	let cats = jparse(readfile(ST + '/catalogs.json') ?? '[]') ?? [];
 	let errors = jparse(readfile(ST + '/catalog-errors.json') ?? '[]') ?? [];
-	return out({ time: +(readfile(ST + '/catalog-time') ?? 0), channel, sources, errors, apps: merge(cats, channel) });
+	return out({ time: +(readfile(ST + '/catalog-time') ?? 0), channel, sources, errors, apps: with_seen(merge(cats, channel)) });
 }
 
 /* ---------- install ---------- */

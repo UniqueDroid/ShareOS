@@ -181,7 +181,7 @@ def shares():
 def me(user):
     if user == 'root':
         return {'name': 'root', 'role': 'admin', 'fullname': 'Administrator', 'groups': [], 'quota': 0, 'home': None, 'usage': [], 'shares': [], 'host': 'skynet-nas',
-                'fav': FAV.setdefault('root', {'apps': [], 'bar': True, 'text': True})}
+                'fav': FAV.setdefault('root', {'apps': [], 'bar': True, 'text': True}), 'store_seen': STORE_SEEN.get('root', 0)}
     x = STATE['users'][user]
     mine = []
     for n, sh in sorted(STATE['shares'].items()):
@@ -199,10 +199,11 @@ def me(user):
             'apps': [{'id': a['id'], 'name': a['name'], 'entry': a['entry'], 'icon': a['icon'], 'description': a['description']}
                      for a in APPS['installed'].values() if a.get('type') != 'system' and ('*' in a['users'] or user in a['users'])],
             'apps_server': {'port': 8081, 'https_port': 8444, 'https': True},
-            'fav': FAV.setdefault(user, {'apps': [], 'bar': True, 'text': True})}
+            'fav': FAV.setdefault(user, {'apps': [], 'bar': True, 'text': True}), 'store_seen': STORE_SEEN.get(user, 0)}
 
 
 FAV = {}
+STORE_SEEN = {}
 
 
 PL_LOG = [
@@ -396,8 +397,11 @@ def apps_catalog():
         if not vs:
             continue
         i = APPS['installed'].get(a['id'])
+        # MOCK_NEW_APPS=<id,id>: apps the box first saw two days ago ("New" in the store)
+        new = os.environ.get('MOCK_NEW_APPS', '').split(',')
         out.append(dict(a, versions=vs, latest=vs[0]['version'], installed=i['version'] if i else None,
-                        update_available=bool(i) and i['version'] != vs[0]['version'], compatible=True, source=APPS['sources'][0]))
+                        update_available=bool(i) and i['version'] != vs[0]['version'], compatible=True, source=APPS['sources'][0],
+                        added=int(time.time()) - 2 * 86400 if a['id'] in new else 0))
     return {'time': APPS['refreshed'], 'channel': APPS['channel'], 'sources': APPS['sources'], 'errors': [], 'apps': out}
 
 
@@ -520,6 +524,9 @@ def call(obj, method, args):
                 DESK[u] = args['desk']
                 return {'ok': True}
             return {'desk': DESK.get(u, {})}
+        if method == 'store_seen_set':
+            STORE_SEEN[u] = int(time.time())
+            return {'store_seen': STORE_SEEN[u]}
         if method == 'fav_set':
             f = FAV.setdefault(u, {'apps': [], 'bar': True, 'text': True})
             if 'apps' in args:

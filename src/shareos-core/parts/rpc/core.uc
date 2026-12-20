@@ -6,7 +6,7 @@
 //   shareos.net      get | set | confirm   (network with automatic rollback)
 //   shareos.accounts list | add | set | passwd | del | group_add | group_del | import_altf
 //   shareos.shares   list | set | del | global | vault_lock
-//   shareos.me       bind | get | passwd | ui_set | fav_set | desk_get | desk_set   (the logged-in account, also for plain users)
+//   shareos.me       bind | get | passwd | ui_set | fav_set | store_seen_set | desk_get | desk_set   (the logged-in account, also for plain users)
 //   shareos.backup   offer | export | restore   (settings as JSON, optionally encrypted)
 //   shareos.recovery status | apply | discard | apps_install | apps_dismiss   (after a restore)
 //   shareos.paperless get | set_global | test | inbox_set | inbox_del | run | tags | log

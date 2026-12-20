@@ -2117,7 +2117,9 @@
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "सेटिंग्स और इंस्टॉल किए गए पैकेज बने रहते हैं। जो नया सिस्टम शुरू नहीं होता उसे छोड़ दिया जाता है: अगला स्टार्ट पिछले सिस्टम पर लौटता है।",
 		"for kernel & start system": "कर्नेल और स्टार्ट सिस्टम के लिए",
 		"no answer from the update check": "अपडेट जाँच से कोई जवाब नहीं",
-		"no answer from GitHub": "GitHub से कोई जवाब नहीं"
+		"no answer from GitHub": "GitHub से कोई जवाब नहीं",
+		"New": "नए",
+		"New apps since your last visit of the store": "स्टोर पर आपकी पिछली विज़िट के बाद नए ऐप"
 	},
 	"patterns": [
 		[

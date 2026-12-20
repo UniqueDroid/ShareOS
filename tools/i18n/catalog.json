@@ -2135,7 +2135,9 @@
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.",
 		"for kernel & start system",
 		"no answer from the update check",
-		"no answer from GitHub"
+		"no answer from GitHub",
+		"New",
+		"New apps since your last visit of the store"
 	],
 	"patterns": [
 		[

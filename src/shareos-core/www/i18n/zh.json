@@ -2117,7 +2117,9 @@
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "设置和已安装的软件包会保留。无法启动的新系统会被放弃：下次启动将回到之前的系统。",
 		"for kernel & start system": "用于内核和启动系统",
 		"no answer from the update check": "更新检查无响应",
-		"no answer from GitHub": "GitHub 无响应"
+		"no answer from GitHub": "GitHub 无响应",
+		"New": "新增",
+		"New apps since your last visit of the store": "自你上次访问商店以来的新应用"
 	},
 	"patterns": [
 		[
