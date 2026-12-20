@@ -93,9 +93,16 @@ printf 'dev:    size   erasesize  name\nmtd0: 00100000 00020000 "u-boot"\nmtd1: 
 printf 'ABCDbootcmd=nand read 0xa00000 0x100000 0x300000\0ethaddr=00:50:43:12:ab:cd\0serialno=XYZ123456\0\0' > $SHAREOS_ROOT/dev/mtd1
 printf 'console=ttyS0,115200\0' > $SHAREOS_ROOT/proc/cmdline
 printf '#!/bin/sh\necho "[    0.000] Booting Linux, MAC 00:50:43:12:ab:cd"\n' > $S/dmesg; chmod 755 $S/dmesg
+# GPIO chips as kernel 6.18 shows them without GPIO_SYSFS: /sys/bus/gpio
+# links to the controller, its device tree node has "ngpios"
+G=$SHAREOS_ROOT/sys/devices/platform/ocp/f1010100.gpio
+mkdir -p $G/gpiochip0/of_node $SHAREOS_ROOT/sys/bus/gpio/devices
+printf '\000\000\000\040' > $G/gpiochip0/of_node/ngpios
+ln -s ../../../devices/platform/ocp/f1010100.gpio/gpiochip0 $SHAREOS_ROOT/sys/bus/gpio/devices/gpiochip0
 sh $D > $T/di.txt 2>&1; sh $D --full > $T/full.txt 2>&1
 check "deviceinfo: model, flash, U-Boot environment, LEDs, kernel log" "grep -q 'DNR-322L' $T/di.txt && grep -q 'u-boot-env' $T/di.txt && grep -q 'bootcmd=nand read' $T/di.txt && grep -q 'dnr:blue:power: none' $T/di.txt && grep -q 'Booting Linux' $T/di.txt"
 check "deviceinfo: MAC addresses and serial numbers masked by default" "! grep -qi '00:50:43:12:ab:cd\\|XYZ123456\\|1234567890abcdef' $T/di.txt && grep -q 'xx:xx:xx:xx:ab:cd' $T/di.txt && grep -q 'serialno=(masked)' $T/di.txt"
+check "deviceinfo: GPIO chips from /sys/bus/gpio with controller and number of lines" "grep -qx 'gpiochip0: f1010100.gpio ngpio=32' $T/di.txt"
 check "deviceinfo --full: everything as it is" "grep -q 'ethaddr=00:50:43:12:ab:cd' $T/full.txt && grep -q 'serialno=XYZ123456' $T/full.txt && grep -q 'NOT MASKED' $T/full.txt"
 
 # --- LEDs

@@ -56,13 +56,20 @@ hwmon() {
 	[ $found = 1 ] || echo "(none)"
 }
 
+# The firmware's kernels have no /sys/class/gpio (no GPIO_SYSFS): the chips
+# are read from /sys/bus/gpio – the controller they belong to (the folder
+# above) and the number of lines from the device tree ("ngpios", 32 bits).
 gpio() {
 	sec "GPIO chips"
 	found=0
-	for c in "$R"/sys/class/gpio/gpiochip*; do
-		[ -d "$c" ] || continue
+	for c in "$R"/sys/bus/gpio/devices/gpiochip*; do
+		[ -e "$c" ] || continue
 		found=1
-		echo "${c##*/}: label=$(cat "$c/label" 2>/dev/null) base=$(cat "$c/base" 2>/dev/null) ngpio=$(cat "$c/ngpio" 2>/dev/null)"
+		ctl=$(readlink -f "$c" 2>/dev/null); ctl=${ctl%/*}; ctl=${ctl##*/}
+		# shellcheck disable=SC2046 # the four bytes become $1..$4
+		set -- $(od -An -tu1 "$c/of_node/ngpios" 2>/dev/null)
+		n=; [ $# = 4 ] && n=$(( ($1 << 24) + ($2 << 16) + ($3 << 8) + $4 ))
+		echo "${c##*/}: ${ctl:-?}${n:+ ngpio=$n}"
 	done
 	[ $found = 1 ] || echo "(none)"
 }
