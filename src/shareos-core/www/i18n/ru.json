@@ -2117,7 +2117,9 @@
 		"Settings and installed packages are kept. A new system that does not come up is left again: the next start goes back to the previous one.": "Настройки и установленные пакеты сохраняются. Новая система, которая не запустилась, отбрасывается: следующий запуск возвращается к прежней.",
 		"for kernel & start system": "для ядра и стартовой системы",
 		"no answer from the update check": "нет ответа от проверки обновлений",
-		"no answer from GitHub": "нет ответа от GitHub"
+		"no answer from GitHub": "нет ответа от GitHub",
+		"New": "Новые",
+		"New apps since your last visit of the store": "Новые приложения с вашего последнего посещения магазина"
 	},
 	"patterns": [
 		[

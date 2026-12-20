@@ -3,6 +3,12 @@
 const APP_SUBS = [['installed', 'INSTALLED'], ['store', 'STORE'], ['sources', 'SOURCES']];
 const APP_CAT = { tools: 'Tools', media: 'Media', office: 'Office', network: 'Network', system: 'System', download: 'Download', sync: 'Sync' };
 const APP_CAT_ORDER = ['media', 'office', 'network', 'download', 'sync', 'tools', 'system', 'other'];
+// "New" in the store: apps the box first saw in the last 30 days (added: time
+// of the first catalog that had them, 0 = known since the first catalog)
+const APP_NEW_DAYS = 30;
+const appIsNew = (a) => a.added > 0 && Date.now() / 1000 - a.added < APP_NEW_DAYS * 86400;
+// the counter on the STORE tab: apps that came after this account's last visit
+const appUnseen = () => (S.apps?.catalog?.apps || []).filter((a) => a.added > 0 && a.added > (S.me?.store_seen || 0)).length;
 const txtOf = (d) => (d && typeof d === 'object' ? d[LANG] || d.de || d.en || '' : d || '');
 
 // apps open under the box's name (set by hand, or the name of the installed
@@ -209,7 +215,8 @@ const JOB_TXT = { downloading: 'downloading', verifying: 'checking', installing:
 
 function appsView() {
 	const sub = S.route.sub, A = S.apps;
-	const nav = html`<nav class="subtabs" aria-label="Apps">${APP_SUBS.map(([id, label]) => html`<a class="st${sub === id ? ' on' : ''}" href="#/apps/${id}">${label}</a>`)}</nav>`;
+	const unseen = appUnseen();
+	const nav = html`<nav class="subtabs" aria-label="Apps">${APP_SUBS.map(([id, label]) => html`<a class="st${sub === id ? ' on' : ''}" href="#/apps/${id}">${label}${id === 'store' && unseen ? html` <span class="tag ok" title="New apps since your last visit of the store">${unseen}</span>` : ''}</a>`)}</nav>`;
 	if (!A?.installed) return html`${nav}<div class="panel"><div class="empty"><div class="spin" style="margin:0"></div><span>Loading …</span></div></div>`;
 	const job = A.job && JOB_TXT[A.job.state] ? html`<div class="banner" style="border-color:var(--dim)"><div class="spin" style="margin:0;width:20px;height:20px"></div><span><b>${A.job.id}</b> ${JOB_TXT[A.job.state]} …</span></div>` : '';
 	if (sub === 'run') return html`${nav}${appPageView(findApp(S.route.app), '#/apps/installed')}`;
@@ -344,15 +351,16 @@ function appStore() {
 	// sections (Rubriken): the categories of the catalog, a filter above the list
 	const apps = c.apps || [], catOf = (a) => APP_CAT[a.category] ? a.category : 'other';
 	const cats = APP_CAT_ORDER.filter((k) => apps.some((a) => catOf(a) === k));
-	const cat = cats.includes(A.cat) ? A.cat : 'all';
+	const fresh = apps.filter(appIsNew).sort((x, y) => y.added - x.added);
+	const cat = cats.includes(A.cat) || (A.cat === 'new' && fresh.length) ? A.cat : 'all';
 	const rows = [];
 	for (const k of cat === 'all' ? cats : [cat]) {
-		const list = apps.filter((a) => catOf(a) === k);
-		rows.push(html`<tr class="grp" data-cat="${k}"><td colspan="7">${APP_CAT[k] || 'Other'} <span class="mut">${list.length}</span></td></tr>`);
+		const list = k === 'new' ? fresh : apps.filter((a) => catOf(a) === k);
+		rows.push(html`<tr class="grp" data-cat="${k}"><td colspan="7">${k === 'new' ? 'New' : APP_CAT[k] || 'Other'} <span class="mut">${list.length}</span></td></tr>`);
 	for (const a of list) {
 		const v = a.versions[0];
 		rows.push(html`<tr data-cat="${k}" data-q="${(a.name + ' ' + a.id + ' ' + txtOf(a.description) + ' ' + (a.publisher || '')).toLowerCase()}"><td style="width:44px">${appIcon(a)}</td>
-			<td><b>${a.name}</b>${a.category ? html` <span class="tag">${APP_CAT[a.category] || a.category}</span>` : ''}${a.signed === false ? html` <span class="tag warn">not signed by the ShareOS project</span>` : ''}<div class="mut" style="font-size:12px;max-width:420px">${txtOf(a.description)}</div>${permTags(appPerms({ ...v, type: a.type, module: a.module }))}</td>
+			<td><b>${a.name}</b>${appIsNew(a) ? html` <span class="tag ok">NEW</span>` : ''}${a.category ? html` <span class="tag">${APP_CAT[a.category] || a.category}</span>` : ''}${a.signed === false ? html` <span class="tag warn">not signed by the ShareOS project</span>` : ''}<div class="mut" style="font-size:12px;max-width:420px">${txtOf(a.description)}</div>${permTags(appPerms({ ...v, type: a.type, module: a.module }))}</td>
 			<td><b>${v.version}</b>${v.prerelease ? html` <span class="tag">BETA</span>` : ''}</td>
 			<td class="mut">${a.publisher}</td><td class="mut">${fmtDate(v.date)}</td><td class="mut">${fmtBytes(v.size)}</td>
 			<td style="white-space:nowrap">${a.installed && !a.update_available ? html`<span class="tag ok">installed</span>`
@@ -380,7 +388,7 @@ function appStore() {
 			</form>
 		</div>
 		<h2 class="gh" style="margin-top:22px">AVAILABLE APPS <span>${apps.length}</span></h2>
-		${apps.length ? html`<div class="acts store-cats" style="margin-bottom:12px">${catBtn('all', 'All', apps.length)}${cats.map((k) => catBtn(k, APP_CAT[k] || 'Other', apps.filter((a) => catOf(a) === k).length))}
+		${apps.length ? html`<div class="acts store-cats" style="margin-bottom:12px">${catBtn('all', 'All', apps.length)}${fresh.length ? catBtn('new', 'New', fresh.length) : ''}${cats.map((k) => catBtn(k, APP_CAT[k] || 'Other', apps.filter((a) => catOf(a) === k).length))}
 			<input id="app-search" type="search" placeholder="Search …" autocomplete="off" spellcheck="false" value="${A.q || ''}" style="margin-left:auto;min-height:32px;min-width:180px;font:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 10px"></div>` : ''}
 		${rows.length ? html`<div class="tw"><table class="t store" style="min-width:820px"><thead><tr><th></th><th>APP</th><th>VERSION</th><th>PUBLISHER</th><th>DATE</th><th>SIZE</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
 			: html`<div class="panel"><div class="empty">${svg(I.cloud)}<span>${A.busy ? 'Loading the catalog …' : 'No apps found – check the internet connection and the sources.'}</span></div></div>`}
@@ -401,6 +409,13 @@ function appSources() {
 function appsAfter() {
 	if (!S.apps?.installed) { loadApps(); return; }
 	if (S.route.sub === 'installed' && !S.acc) rpc('shareos.accounts', 'list').then((a) => { S.acc = a; }).catch(() => {});
+	// the store was opened: its new apps count as seen from now on (the
+	// counter on the tab goes at the next render, the NEW tags stay)
+	if (S.route.sub !== 'store') S.apps.seenSent = false;
+	else if (!S.apps.seenSent && appUnseen()) {
+		S.apps.seenSent = true;
+		rpc('shareos.me', 'store_seen_set').then((r) => { if (S.me) S.me.store_seen = r.store_seen; }).catch(() => {});
+	}
 	// search filters the rows in place (no new render: the field keeps the focus)
 	const search = () => {
 		const q = (S.apps.q || '').trim().toLowerCase(), shown = {};

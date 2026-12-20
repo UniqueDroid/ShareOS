@@ -177,6 +177,8 @@ function me_info(u) {
 	info.apps_server = apps_server();
 	info.ui = u == 'root' ? null : { theme: c.get('accounts', u, 'theme') ?? null, accent: c.get('accounts', u, 'accent') ?? null, style: c.get('accounts', u, 'style') ?? null };
 	info.fav = fav_of(c, u);
+	// last visit of the store (counter of new apps on its tab)
+	info.store_seen = +(c.get(u == 'root' ? 'shareos' : 'accounts', u == 'root' ? 'ui' : u, 'store_seen') ?? 0);
 	info.paperless = area_on('paperless') && !!c.get('paperless', 'global', 'url') && c.get('paperless', 'global', 'enabled') != '0' && !!home;
 	return info;
 }
