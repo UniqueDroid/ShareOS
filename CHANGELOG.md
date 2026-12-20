@@ -4,7 +4,9 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
-## Unreleased
+## 0.4.0-beta.3
+
+Fixes and small additions from the last days, mostly from users' reports in discussion #88 and from repairing the DNS-323: the DNS-325 counts as tested, the store marks new apps, the DNS-323 shows its flash again and can be repaired over the serial console after a power cut during a flash write. Kernel and start system of the DNS-323 stay at revision 3 – its flash is **not** written by this update. Not affected by CVE-2026-145930 ("Dirty Wrap"): the kernels are built without kTLS, and the build now fails if that ever changes.
 
 - **DNS-325 rev A: tested.** Besides the first test over a serial console, two users run it day to day (discussion #88): installed coming from Alt-F, updates, SMB, FTP, torrents, a camera recording; one device info shows fan, sensor, LEDs, buttons and power-on after a power cut as expected. The box no longer shows *not tested yet* under *System → General*, and the guides and the website call it tested.
 - **Device info: the GPIO chips were missing.** The section *GPIO chips* read `/sys/class/gpio`, which the firmware's kernels do not have (no `GPIO_SYSFS`), and always said *(none)*. It reads `/sys/bus/gpio` now and names each chip's controller and number of lines (from the device tree). Seen in the device info of a DNS-325 in discussion #88.

@@ -526,6 +526,15 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zzd. Store "New", flash of ShareOS Lite, console before the setup, device info (0.4.0-beta.3)
+
+1. *APPS → STORE* after the update: no category *New*, no NEW tags and no number on the *STORE* tab – the box knows all apps of the catalog from before.
+2. To see it once: in the terminal of the box `sed -i 's/"htop": *0, *//; s/, *"htop": *0//' /etc/shareos/apps-seen.json`, then *Refresh now* in the store. *htop* gets a NEW tag, the category *New* lists it, and after going to *INSTALLED* the *STORE* tab shows `1`. Open the store again: the number is gone, the NEW tag stays.
+3. DNS-323 only: the overview shows a *FLASH* bar of about 6 MB and *Flash free* of about 2 MB (not 0 B / 8 MB).
+4. Serial console, before the first-time setup: above `login:` the box says that root can sign in after the first-time setup, with the address of the web interface. Without a network cable the start line says "no network link"; plug the cable in – within about 30 s the console names the address from the DHCP server.
+5. `http://<box>/deviceinfo`: the section *GPIO chips* lists `gpiochip0` and `gpiochip1` with their controller and `ngpio=…` (before: *(none)*).
+6. DNS-325: *System → General* no longer says *not tested yet*.
+
 ## 14zzc. Check now, update channel, flash of ShareOS Lite (0.4.0-beta.2)
 
 Best on a DNS-323 (the slowest box); steps 1–3 work on every model.
