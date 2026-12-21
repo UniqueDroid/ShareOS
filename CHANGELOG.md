@@ -4,7 +4,9 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
-## Unreleased
+## 0.4.0-beta.4
+
+Fixes from discussion #88 and a small addition: the FTP server no longer turns users away with "500 OOPS", an update no longer stays hidden behind system files changed on the box, and a share can be shared over FTP only. Kernel and start system of the DNS-323 stay at revision 3 – its flash is **not** written by this update.
 
 - **Shares: access via FTP per share.** The share editor has a section *ACCESS VIA FTP* ("Share via FTP", on for a new share), next to SMB and NFS: a share can be shared over FTP only (SMB off), or kept off FTP. The FTP server shows the shares switched on for it, with the same permissions as over SMB; a share saved before keeps following its SMB setting. The list tags such shares FTP. `tests/ui-share-ftp.js`, checks in `tests/test-users.sh`.
 - **Login page: a smaller logo** (at most 250 px wide instead of 300 px).

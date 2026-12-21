@@ -531,6 +531,19 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
+
+Schritt 1 **vor** dem Update auf 0.4.0-beta.4 (noch auf 0.4.0-beta.3), am besten auf einer Box der DNS-320L-Familie. Die DNS-323 legt Dateien erst mit der nächsten Revision ihres Startsystems beiseite.
+
+1. Im Terminal der Box (*System → Terminal*) eine Systemdatei ändern: `echo '# test' >> /usr/sbin/shareos-ftp`. Dann das Update auf 0.4.0-beta.4 installieren.
+2. Nach dem Neustart: *Messages* zeigt einmal „Changed system files set aside“ mit `/usr/sbin/shareos-ftp`. Im Terminal: `cat /overlay/replaced-*/.list` nennt die Datei, und `tail -n 1 /usr/sbin/shareos-ftp` zeigt nicht mehr `# test`. Nach einem weiteren Neustart kommt die Meldung nicht wieder.
+3. FTP-Server installiert und an: *Shares → New share*. Der Editor hat den Abschnitt *ACCESS VIA FTP*, „Share via FTP“ ist angehakt. Namen eingeben, *Share via SMB* abhaken, einem Benutzer Lesen und Schreiben geben, speichern. Die Liste zeigt die Freigabe mit dem Schild *FTP* (nicht „no protocol“).
+4. Mit einem FTP-Programm als dieser Benutzer anmelden: Die neue Freigabe ist da, schreiben geht. Im Windows-Explorer (`\\<box>`) fehlt sie.
+5. Bei einer anderen Freigabe *Share via FTP* abhaken und speichern: Nach der nächsten Anmeldung per FTP fehlt sie dort, per SMB ist sie weiter da.
+6. Freigaben von vor dem Update: Sie sind per FTP erreichbar, wenn SMB an ist – wie vorher.
+7. Ein Benutzer ohne Freigaben (oder eine Box, deren RAID beim Start noch zusammengebaut wird): Die Anmeldung per FTP klappt ohne „500 OOPS: cannot change directory“; er sieht seinen Ordner „home“ (falls vorhanden) bzw. einen leeren Ordner.
+8. Anmeldeseite: Das Logo ist kleiner (höchstens 250 px breit).
+
 ## 14zzd. Store „New“, Flash bei ShareOS Lite, Konsole vor der Einrichtung, Geräteinfo (0.4.0-beta.3)
 
 1. *APPS → STORE* nach dem Update: keine Kategorie *New*, keine NEW-Markierungen und keine Zahl am Reiter *STORE* – die Box kennt alle Apps des Katalogs von vorher.
