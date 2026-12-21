@@ -95,6 +95,13 @@ wanted() {
 sync_roots() {
 	mkdir -p "$ROOTS" && chmod 755 "$RUN" "$ROOTS"
 	wanted > $STATE.new
+	users > $RUN/users.new && mv $RUN/users.new $RUN/users
+	# every account gets its folder, also one that may reach no share yet (or
+	# whose drives are not mounted yet): vsftpd answers "500 OOPS: cannot
+	# change directory" to a login without one
+	while read -r u; do
+		[ -d "$ROOTS/$u" ] || { mkdir -p "$ROOTS/$u" && chown root:root "$ROOTS/$u" && chmod 755 "$ROOTS/$u"; }
+	done < $RUN/users
 	if [ -f $STATE ]; then
 		while read -r t mode src; do
 			grep -qxF "$t $mode $src" $STATE.new || drop "$t"
@@ -108,7 +115,6 @@ sync_roots() {
 		[ "$mode" = ro ] && { mount -o remount,ro,bind "$t" || { drop "$t"; log "cannot protect ${t#$ROOTS/} against writing – left out"; }; }
 	done < $STATE.new
 	mv $STATE.new $STATE
-	users > $RUN/users.new && mv $RUN/users.new $RUN/users
 	# the folders of accounts that are gone (the list from the file: grep -q
 	# ends at the first hit, and a list still being written into a pipe then
 	# fails with "I/O error" where SIGPIPE is ignored)

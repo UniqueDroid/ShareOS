@@ -58,10 +58,10 @@ mnt() { grep -c . $T/proc/mounts; }
 is() { grep -q "^$T$2 $T/tmp/shareos-ftp/roots/$1 none $3 " $T/proc/mounts; }   # user/name source mode
 C=$T/tmp/shareos-ftp/vsftpd.conf
 
-printf "config user 'root'\nconfig user 'anna'\nconfig user 'ben'\nconfig user 'gast'\nconfig user 'neu'\n" > $T/etc/config/accounts
+printf "config user 'root'\nconfig user 'anna'\nconfig user 'ben'\nconfig user 'gast'\nconfig user 'neu'\nconfig user 'carl'\n" > $T/etc/config/accounts
 : > $T/etc/config/shareos
 # gast is locked, neu has no password yet
-printf 'root:$6$x$y:1:0:99999:7:::\nanna:$6$a$b:1:0:99999:7:::\nben:$6$c$d:1:0:99999:7:::\ngast:!$6$e$f:1:0:99999:7:::\nneu::1:0:99999:7:::\n' > $T/etc/shadow
+printf 'root:$6$x$y:1:0:99999:7:::\nanna:$6$a$b:1:0:99999:7:::\nben:$6$c$d:1:0:99999:7:::\ngast:!$6$e$f:1:0:99999:7:::\nneu::1:0:99999:7:::\ncarl:$6$g$h:1:0:99999:7:::\n' > $T/etc/shadow
 printf 'home rw %s/mnt/data/home/anna\nfotos rw %s/mnt/data/fotos\nmusik ro %s/mnt/data/musik\nfilme ro %s/mnt/usb/filme\n' $T $T $T $T > $T/access-anna
 printf 'home rw %s/mnt/data/home/ben\nmusik ro %s/mnt/data/musik\n' $T $T > $T/access-ben
 printf 'home rw %s/mnt/data/home/anna\n' $T > $T/access-root; cp $T/access-root $T/access-gast; cp $T/access-root $T/access-neu
@@ -80,7 +80,8 @@ check "start: the port is held by tcpsvd, which starts the gate" "[ -z \"\$o\" ]
 check "a user is shown the personal folder and the shares" "is anna/home /mnt/data/home/anna rw && is anna/fotos /mnt/data/fotos rw && is ben/home /mnt/data/home/ben rw"
 check "a share a user may only read is mounted read-only" "is anna/musik /mnt/data/musik ro && is anna/filme /mnt/usb/filme ro && is ben/musik /mnt/data/musik ro"
 check "root, a locked account and one without a password get nothing" "[ \$(mnt) = 6 ] && [ ! -e $T/tmp/shareos-ftp/roots/root ] && [ ! -e $T/tmp/shareos-ftp/roots/gast ] && [ ! -e $T/tmp/shareos-ftp/roots/neu ]"
-check "only these accounts may sign in" "[ \"\$(tr '\n' ' ' < $T/tmp/shareos-ftp/users)\" = 'anna ben ' ]"
+check "only these accounts may sign in" "[ \"\$(tr '\n' ' ' < $T/tmp/shareos-ftp/users)\" = 'anna ben carl ' ]"
+check "an account that may reach no share still gets its (empty) folder – no \"500 OOPS\" at login" "[ -d $T/tmp/shareos-ftp/roots/carl ] && [ \"\$(stat -c %a $T/tmp/shareos-ftp/roots/carl)\" = 755 ] && ! grep -q 'roots/carl/' $T/proc/mounts"
 check "the folder a user is locked into belongs to root" "[ \"\$(stat -c %a $T/tmp/shareos-ftp/roots/anna)\" = 755 ]"
 
 # --- changes
@@ -93,7 +94,7 @@ check "refresh: rights taken away – read-only now" "is anna/fotos /mnt/data/fo
 check "refresh: a share that is no longer shown is gone, the folder too" "! grep -q 'roots/anna/musik ' $T/proc/mounts && [ ! -e $T/tmp/shareos-ftp/roots/anna/musik ] && is ben/musik /mnt/data/musik ro"
 sed -i '/ben/d' $T/etc/config/accounts
 run refresh
-check "refresh: an account that was removed loses its folders" "! grep -q 'roots/ben/' $T/proc/mounts && [ ! -e $T/tmp/shareos-ftp/roots/ben ] && [ \"\$(cat $T/tmp/shareos-ftp/users)\" = anna ]"
+check "refresh: an account that was removed loses its folders" "! grep -q 'roots/ben/' $T/proc/mounts && [ ! -e $T/tmp/shareos-ftp/roots/ben ] && [ \"\$(tr '\n' ' ' < $T/tmp/shareos-ftp/users)\" = 'anna carl ' ]"
 run release usb
 check "release: the mounts of a drive that is unmounted are let go, the others stay" "! grep -q '/mnt/usb/' $T/proc/mounts && is anna/home /mnt/data/home/anna rw && is anna/fotos /mnt/data/fotos ro"
 run refresh
