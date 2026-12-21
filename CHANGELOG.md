@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **FTP: "500 OOPS: cannot change directory" at login** (discussion #88, DNS-325). The FTP server gave a user his folder only when he could reach at least one share, and built the folders only when it started. A user without shares – or whose drive was mounted after the FTP server started, as a RAID still assembling at boot – could sign in, and vsftpd then had no folder to put him in. Every account now always gets its folder (empty if there is nothing to show), and mounting a drive tells a running FTP server to show its shares.
+
 ## 0.4.0-beta.3
 
 Fixes and small additions from the last days, mostly from users' reports in discussion #88 and from repairing the DNS-323: the DNS-325 counts as tested, the store marks new apps, the DNS-323 shows its flash again and can be repaired over the serial console after a power cut during a flash write. Kernel and start system of the DNS-323 stay at revision 3 – its flash is **not** written by this update. Not affected by CVE-2026-145930 ("Dirty Wrap"): the kernels are built without kTLS, and the build now fails if that ever changes.

@@ -194,6 +194,9 @@ mount_volume_now() {
 			|| { log "volume $n: mount failed"; return 1; }
 	fi
 	log "volume $n mounted ($dev)"
+	# the FTP server shows its users the shares of this drive (when it runs –
+	# a drive that comes up after the FTP server, e.g. a RAID still assembling)
+	[ -x /usr/sbin/shareos-ftp ] && /usr/sbin/shareos-ftp refresh >/dev/null 2>&1
 	# DNS-1200-05: its web apps over /www-apps (nothing elsewhere)
 	[ "$(uci -q get storage.global.apps)" = "$n" ] && [ -x /usr/sbin/shareos-apps ] && /usr/sbin/shareos-apps webapps-mount >/dev/null 2>&1
 	return 0
