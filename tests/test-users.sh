@@ -182,6 +182,15 @@ check "vault: shown to anna, locked" "rpc shareos.me get '{\"ubus_rpc_session\":
 # what a user reaches over the network (for servers beside SMB: shareos-ftp)
 check "access: a locked vault is not among what anna reaches" "! run 'shareos-shares access anna' | grep -q '^tresor '"
 check "access: an unknown account is an error" "run 'shareos-shares access ghost' | grep -q 'unknown user'"
+# FTP per share: on its own (without SMB), off for a share over SMB, and a
+# share saved before the switch existed follows SMB
+rpc shareos.shares set '{"name":"ftpnur","volume":"daten","smb":false,"ftp":true,"rw":["jan"]}' >/dev/null
+rpc shareos.shares set '{"name":"smbnur","volume":"daten","smb":true,"ftp":false,"rw":["jan"]}' >/dev/null
+check "FTP per share: an FTP-only share is reached over FTP, not shared over SMB" "run 'shareos-shares access jan' | grep -q '^ftpnur rw ' && ! grep -q '^\[ftpnur\]' $R/etc/ksmbd/ksmbd.conf"
+check "FTP per share: a share with FTP off is not reached over FTP" "! run 'shareos-shares access jan' | grep -q '^smbnur '"
+run "uci delete shares.smbnur.ftp; uci commit shares" >/dev/null
+check "FTP per share: a share saved before the switch follows SMB (list and access)" "run 'shareos-shares access jan' | grep -q '^smbnur rw ' && rpc shareos.shares list '{}' | js \"[x['ftp'] for x in d['shares'] if x['name']=='smbnur']==[True]\""
+rpc shareos.shares del '{"name":"ftpnur"}' >/dev/null; rpc shareos.shares del '{"name":"smbnur"}' >/dev/null
 check "vault: wrong password refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"password\":\"falsch\"}' | grep -q 'wrong password' && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf"
 check "vault: a share that is no vault cannot be unlocked" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"fotos\",\"password\":\"neu12345\"}' | grep -q 'not a vault'"
 U1=$(rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":10,\"password\":\"neu12345\"}")

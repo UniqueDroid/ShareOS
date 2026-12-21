@@ -2119,7 +2119,14 @@
 		"no answer from the update check": "لا رد من فحص التحديثات",
 		"no answer from GitHub": "لا رد من GitHub",
 		"New": "جديد",
-		"New apps since your last visit of the store": "تطبيقات جديدة منذ زيارتك الأخيرة للمتجر"
+		"New apps since your last visit of the store": "تطبيقات جديدة منذ زيارتك الأخيرة للمتجر",
+		"FTP": "FTP",
+		"ACCESS VIA FTP": "الوصول عبر FTP",
+		"With the same permissions as above, while the FTP server runs (": "بنفس الصلاحيات المذكورة أعلاه، طالما يعمل خادم FTP (",
+		"Services → FTP server": "الخدمات ← خادم FTP",
+		"). Without SMB the share is reachable over FTP only.": "). بدون SMB لا يمكن الوصول إلى المشاركة إلا عبر FTP.",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "يسجّل كل مستخدم الدخول باسم حسابه وكلمة مروره ويرى المشاركات المفعّلة لـ FTP (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), بنفس الصلاحيات كما عبر SMB، والمجلد الشخصي باسم “home”. لا يمكن لـ root تسجيل الدخول عبر FTP."
 	},
 	"patterns": [
 		[

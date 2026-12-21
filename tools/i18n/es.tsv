@@ -2598,6 +2598,13 @@ E2133	sin respuesta de la comprobación de actualizaciones
 E2134	sin respuesta de GitHub
 E2135	Nuevas
 E2136	Apps nuevas desde tu última visita a la tienda
+E2137	FTP
+E2138	ACCESO POR FTP
+E2139	Con los mismos permisos de arriba, mientras el servidor FTP esté en marcha (
+E2140	Servicios → Servidor FTP
+E2141	). Sin SMB, la carpeta compartida solo es accesible por FTP.
+E2142	Cada usuario inicia sesión con el nombre y la contraseña de su cuenta y ve las carpetas compartidas activadas para FTP (
+E2143	), con los mismos permisos que por SMB, y su carpeta personal como “home”. root no puede iniciar sesión por FTP.
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

@@ -2119,7 +2119,14 @@
 		"no answer from the update check": "আপডেট যাচাই থেকে কোনো উত্তর নেই",
 		"no answer from GitHub": "GitHub থেকে কোনো উত্তর নেই",
 		"New": "নতুন",
-		"New apps since your last visit of the store": "স্টোরে আপনার শেষ ভিজিটের পর নতুন অ্যাপ"
+		"New apps since your last visit of the store": "স্টোরে আপনার শেষ ভিজিটের পর নতুন অ্যাপ",
+		"FTP": "FTP",
+		"ACCESS VIA FTP": "FTP-এর মাধ্যমে অ্যাক্সেস",
+		"With the same permissions as above, while the FTP server runs (": "উপরের একই অনুমতিসহ, যতক্ষণ FTP সার্ভার চলে (",
+		"Services → FTP server": "সার্ভিস → FTP সার্ভার",
+		"). Without SMB the share is reachable over FTP only.": "). SMB ছাড়া শেয়ারটি কেবল FTP-এর মাধ্যমে পাওয়া যায়।",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "প্রত্যেক ব্যবহারকারী অ্যাকাউন্টের নাম ও পাসওয়ার্ড দিয়ে সাইন ইন করেন এবং FTP-এর জন্য চালু শেয়ারগুলো দেখেন (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB-এর মতো একই অনুমতিসহ, এবং ব্যক্তিগত ফোল্ডার “home” হিসেবে। root FTP-তে সাইন ইন করতে পারে না।"
 	},
 	"patterns": [
 		[

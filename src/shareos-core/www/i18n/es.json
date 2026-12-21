@@ -2119,7 +2119,14 @@
 		"no answer from the update check": "sin respuesta de la comprobación de actualizaciones",
 		"no answer from GitHub": "sin respuesta de GitHub",
 		"New": "Nuevas",
-		"New apps since your last visit of the store": "Apps nuevas desde tu última visita a la tienda"
+		"New apps since your last visit of the store": "Apps nuevas desde tu última visita a la tienda",
+		"FTP": "FTP",
+		"ACCESS VIA FTP": "ACCESO POR FTP",
+		"With the same permissions as above, while the FTP server runs (": "Con los mismos permisos de arriba, mientras el servidor FTP esté en marcha (",
+		"Services → FTP server": "Servicios → Servidor FTP",
+		"). Without SMB the share is reachable over FTP only.": "). Sin SMB, la carpeta compartida solo es accesible por FTP.",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "Cada usuario inicia sesión con el nombre y la contraseña de su cuenta y ve las carpetas compartidas activadas para FTP (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), con los mismos permisos que por SMB, y su carpeta personal como “home”. root no puede iniciar sesión por FTP."
 	},
 	"patterns": [
 		[

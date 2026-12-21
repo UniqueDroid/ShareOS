@@ -2582,6 +2582,13 @@ E2133	keine Antwort von der Update-Prüfung
 E2134	keine Antwort von GitHub
 E2135	Neu
 E2136	Neue Apps seit deinem letzten Besuch im Store
+E2137	FTP
+E2138	ZUGRIFF ÜBER FTP
+E2139	Mit denselben Rechten wie oben, solange der FTP-Server läuft (
+E2140	Dienste → FTP-Server
+E2141	). Ohne SMB ist die Freigabe nur über FTP erreichbar.
+E2142	Jeder Benutzer meldet sich mit Namen und Passwort seines Kontos an und sieht die für FTP eingeschalteten Freigaben (
+E2143	), mit denselben Rechten wie über SMB, und den persönlichen Ordner als „home“. root kann sich über FTP nicht anmelden.
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
