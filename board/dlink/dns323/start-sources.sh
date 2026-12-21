@@ -17,4 +17,6 @@ B=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$B/../../.." && pwd)
 	cd "$B" && for f in linux.fragment ksyms-keep $(ls linux-patches/*.patch | LC_ALL=C sort) $(find initramfs -type f | LC_ALL=C sort); do
 		echo "== $f"; cat "$f"
 	done
+	# sourced by its init (the rest comes with the start system of the DNS-320L)
+	echo "== overlay-set-aside.sh"; cat "$TOP/src/shareos-core/usr/lib/shareos/overlay-set-aside.sh"
 } | sha256sum | cut -c1-64

@@ -121,5 +121,13 @@ echo 'BOARD_CONTROL="none"' > "$R/tmp/sys/board.env"; rm -f "$R/tmp/sys/temp1_in
 N delete all >/dev/null; N check >/dev/null
 check "box without fan control and without a sensor: no message" "N list | js \"not any(x['key']=='temp-sensor' for x in d['items'])\""
 
+# changed system files set aside by an update (overlay-set-aside.sh): said once
+N delete all >/dev/null
+mkdir -p "$R/overlay/replaced-0.4.0-beta.4/usr/sbin"; printf '/usr/sbin/shareos-ftp\n/usr/bin/foo\n' > "$R/overlay/replaced-0.4.0-beta.4/.list"
+N check >/dev/null
+check "set aside by an update: one warning naming the files and the folder" "N list | js \"[x['key'] for x in d['items'] if x['key'].startswith('set-aside')]==['set-aside-0.4.0-beta.4'] and any('/usr/sbin/shareos-ftp' in (x.get('text_en') or x.get('text') or str(x)) and '/overlay/replaced-0.4.0-beta.4' in str(x) for x in d['items'])\"" "$(N list)"
+N delete all >/dev/null; N check >/dev/null
+check "set aside: said only once" "N list | js \"not any(x['key'].startswith('set-aside') for x in d['items'])\""
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

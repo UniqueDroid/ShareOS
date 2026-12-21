@@ -24,6 +24,7 @@ usr/bin/pk_verify
 FILES="
 etc/passwd etc/group etc/shadow etc/shells etc/shareos-release
 usr/lib/shareos/board.sh
+usr/lib/shareos/overlay-set-aside.sh
 usr/sbin/shareos-boardinfo
 usr/sbin/shareos-deviceinfo
 usr/share/udhcpc/default.script

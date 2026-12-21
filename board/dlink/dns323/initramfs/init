@@ -471,6 +471,12 @@ else
 fi
 [ "$LIVE" = 1 ] && boot_live
 
+# the system below changed (an update): system files changed on the box go
+# aside, so they do not hide the new ones (see overlay-set-aside.sh)
+if [ -f /usr/lib/shareos/overlay-set-aside.sh ]; then
+	. /usr/lib/shareos/overlay-set-aside.sh
+	m=$(overlay_set_aside /mnt/rw /mnt/ro); [ -n "$m" ] && log "$m"
+fi
 [ -d /mnt/rw/upper ] || : > /mnt/rw/claim
 mkdir -p /mnt/rw/upper /mnt/rw/work "/mnt/rw/upper/lib/modules/$KV"
 # from memory the modules stay in the start system (boot_live loaded what the
