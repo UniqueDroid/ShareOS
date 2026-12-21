@@ -2137,7 +2137,14 @@
 		"no answer from the update check",
 		"no answer from GitHub",
 		"New",
-		"New apps since your last visit of the store"
+		"New apps since your last visit of the store",
+		"FTP",
+		"ACCESS VIA FTP",
+		"With the same permissions as above, while the FTP server runs (",
+		"Services → FTP server",
+		"). Without SMB the share is reachable over FTP only.",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP."
 	],
 	"patterns": [
 		[

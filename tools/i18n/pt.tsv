@@ -2598,6 +2598,13 @@ E2133	sem resposta da verificação de atualizações
 E2134	sem resposta do GitHub
 E2135	Novas
 E2136	Apps novas desde a sua última visita à loja
+E2137	FTP
+E2138	ACESSO POR FTP
+E2139	Com as mesmas permissões acima, enquanto o servidor FTP estiver em execução (
+E2140	Serviços → Servidor FTP
+E2141	). Sem SMB, a partilha só é acessível por FTP.
+E2142	Cada utilizador inicia sessão com o nome e a palavra-passe da sua conta e vê as partilhas ativadas para FTP (
+E2143	), com as mesmas permissões que por SMB, e a pasta pessoal como “home”. root não pode iniciar sessão por FTP.
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

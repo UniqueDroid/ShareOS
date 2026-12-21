@@ -104,6 +104,8 @@ function share_list() {
 		push(list, {
 			name: n, volume: x.volume ?? '', path: x.path ?? n, comment: x.comment ?? '',
 			smb: x.smb == '1', nfs: x.nfs == '1', guest: x.guest == '1',
+			// FTP: a share made before the switch existed follows SMB
+			ftp: x.ftp != null ? x.ftp == '1' : x.smb == '1',
 			rw: list_of(x.rw), ro: list_of(x.ro), nfs_rw: x.nfs_rw == '1', nfs_hosts: list_of(x.nfs_hosts),
 			vault: x.vault == '1', vault_ttl: vault_ttl(x.vault_ttl), vault_open: x.vault == '1' ? (open[n] ?? []) : [],
 			fullpath: st[n]?.path ?? null, mounted: st[n]?.mounted ?? false
@@ -341,7 +343,7 @@ add_methods({
 
 		// create or change a share
 		set: {
-			args: { name: '', volume: '', path: '', comment: '', smb: true, nfs: false, guest: false,
+			args: { name: '', volume: '', path: '', comment: '', smb: true, ftp: true, nfs: false, guest: false,
 				rw: [], ro: [], nfs_rw: false, nfs_hosts: [], vault: false, vault_ttl: 0 },
 			call: function(req) {
 				let a = req.args, c = cursor();
@@ -383,6 +385,8 @@ add_methods({
 				c.set('shares', a.name, 'path', path);
 				c.set('shares', a.name, 'comment', a.comment ?? '');
 				for (let k in [ 'smb', 'nfs', 'guest', 'nfs_rw' ]) c.set('shares', a.name, k, a[k] ? '1' : '0');
+				// a caller that does not know the FTP switch: FTP follows SMB, as before
+				c.set('shares', a.name, 'ftp', (a.ftp ?? a.smb) ? '1' : '0');
 				for (let k in [ 'rw', 'ro', 'nfs_hosts' ]) {
 					c.delete('shares', a.name, k);
 					if (length(a[k] ?? [])) c.set('shares', a.name, k, a[k]);

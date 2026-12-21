@@ -84,7 +84,7 @@ function vaultTag(x) {
 	return html`<span class="tag warn">VAULT</span> ${open.length ? open.map((o) => html`<span class="tag ok">${o.user}: open until ${vaultTime(o.until)}</span> `) : html`<span class="tag">locked</span> `}`;
 }
 function shareTags(x) {
-	return html`${vaultTag(x)}${x.smb ? html`<span class="tag">SMB</span> ` : ''}${x.nfs ? html`<span class="tag">NFS${x.nfs_rw ? '' : ' (r)'}</span> ` : ''}${x.guest ? html`<span class="tag warn">GUEST</span>` : ''}${!x.smb && !x.nfs ? html`<span class="tag err">no protocol</span>` : ''}`;
+	return html`${vaultTag(x)}${x.smb ? html`<span class="tag">SMB</span> ` : ''}${x.ftp ? html`<span class="tag">FTP</span> ` : ''}${x.nfs ? html`<span class="tag">NFS${x.nfs_rw ? '' : ' (r)'}</span> ` : ''}${x.guest ? html`<span class="tag warn">GUEST</span>` : ''}${!x.smb && !x.nfs && !x.ftp ? html`<span class="tag err">no protocol</span>` : ''}`;
 }
 function shareActions(x) {
 	const me = S.me?.name, mine = (x.vault_open || []).some((o) => o.user === me);
@@ -115,6 +115,9 @@ function shareEditor(e) {
 			<tbody>${rows.map(([tag, label, icon]) => html`<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${svg(icon)}${label}</span></td>
 				<td><select class="acl" data-tag="${tag}" aria-label="Permission for ${label}">${['', 'ro', 'rw'].map((v) => html`<option value="${v}"${accessOf(x, tag) === v ? raw(' selected') : ''}>${ACCESS_TXT[v]}</option>`)}</select></td></tr>`)}</tbody></table></div>`
 			: html`<p class="note">No users yet – create them under <a href="#/shares/users">User</a> , or allow guest access.</p>`}
+		<div class="pt" style="margin:18px 0 8px">ACCESS VIA FTP</div>
+		<label class="chk"><input type="checkbox" name="ftp"${x.ftp ? raw(' checked') : ''}>Share via FTP</label>
+		<p class="note">With the same permissions as above, while the FTP server runs (<a href="#/services/ftp">Services → FTP server</a>). Without SMB the share is reachable over FTP only.</p>
 		<div class="pt" style="margin:18px 0 8px">VAULT</div>
 		<label class="chk"><input type="checkbox" name="vault"${x.vault ? raw(' checked') : ''}>As a vault: share only on request, for some minutes</label>
 		<div class="fields" style="grid-template-columns:1fr;margin-top:10px"><label class="f"><span>DEFAULT TIME WHEN UNLOCKING</span><select name="vault_ttl">${VAULT_TTLS.map((m) => html`<option value="${m}"${(x.vault_ttl || 15) === m ? raw(' selected') : ''}>${vaultMin(m)}</option>`)}</select></label></div>
@@ -253,7 +256,7 @@ Object.assign(VIEWS_AFTER, {
 			const f = e.target, rw = [], ro = [];
 			document.querySelectorAll('#f-share select.acl').forEach((s2) => { if (s2.value === 'rw') rw.push(s2.dataset.tag); if (s2.value === 'ro') ro.push(s2.dataset.tag); });
 			const args = { name: f.name.value.trim().toLowerCase(), volume: f.volume.value, path: f.path.value.trim() || f.name.value.trim().toLowerCase(), comment: f.comment.value.trim(),
-				smb: f.smb.checked, guest: f.guest.checked, nfs: f.nfs.checked, nfs_rw: f.nfs_rw.checked,
+				smb: f.smb.checked, ftp: f.ftp.checked, guest: f.guest.checked, nfs: f.nfs.checked, nfs_rw: f.nfs_rw.checked,
 				nfs_hosts: f.nfs_hosts.value.split(/[\s,;]+/).filter(Boolean), rw, ro, vault: f.vault.checked, vault_ttl: +f.vault_ttl.value };
 			if (args.vault) { args.guest = false; args.nfs = false; }
 			if (args.nfs && !args.nfs_hosts.length) { toast('Enter at least one client (IP or network) for NFS.', true); return; }
@@ -287,7 +290,7 @@ Object.assign(VIEWS_AFTER, {
 
 Object.assign(ACTIONS, {
 	'sh-new'() {
-		S.shEdit = { mode: 'new', data: { name: '', volume: S.vols[0]?.name || '', path: '', comment: '', smb: true, guest: false, nfs: false, nfs_rw: false, nfs_hosts: [], rw: [], ro: [] } };
+		S.shEdit = { mode: 'new', data: { name: '', volume: S.vols[0]?.name || '', path: '', comment: '', smb: true, ftp: true, guest: false, nfs: false, nfs_rw: false, nfs_hosts: [], rw: [], ro: [] } };
 		renderMain(); window.scrollTo(0, 0);
 	},
 	'sh-edit'(el) { S.shEdit = { mode: 'edit', data: structuredClone(S.shares.shares.find((x) => x.name === el.dataset.name)) }; renderMain(); window.scrollTo(0, 0); },

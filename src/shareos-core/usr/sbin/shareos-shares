@@ -44,6 +44,8 @@ log() { logger -t shareos-shares "$*"; echo "$*"; }
 shares() { uci -q show shares | sed -n "s/^shares\.\([^.=]*\)=share$/\1/p"; }
 get() { uci -q get shares."$1"."$2"; }
 on() { [ "$(get "$1" "$2")" = 1 ]; }
+# shown by the FTP server: option ftp; a share made before it existed follows smb
+ftp_on() { case "$(get "$1" ftp)" in 1) return 0 ;; '') on "$1" smb ;; *) return 1 ;; esac; }
 global() { uci -q get shares.global."$1"; }
 
 share_path() {   # name -> absolute path (or nothing when the volume is unknown)
@@ -429,17 +431,16 @@ cmd_vault_expire() {
 	return 0
 }
 
-# What a user reaches over the network right now, as SMB shows it: the
-# personal folder, the shares by their lists (guest shares to read), a vault
-# only while this user has it unlocked. For other servers that serve the same
-# folders (shareos-ftp).
+# What a user reaches over FTP right now: the personal folder, the shares
+# switched on for FTP by their lists (guest shares to read), a vault only
+# while this user has it unlocked (shareos-ftp).
 cmd_access() {   # user
 	echo "$1" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$1" >/dev/null 2>&1 || { echo "error: unknown user"; return 1; }
 	v=$(uci -q get accounts."$1".home)
 	[ -n "$v" ] && volume_mounted "$v" && [ -d "/mnt/$v/home/$1" ] && echo "home rw /mnt/$v/home/$1"
 	for s in $(shares); do
 		[ "$s" = home ] && continue
-		on "$s" smb || continue
+		ftp_on "$s" || continue
 		p=$(share_path "$s") || continue
 		volume_mounted "$(get "$s" volume)" && [ -d "$p" ] || continue
 		case "$p" in /mnt/*/home|/mnt/*/home/*|/mnt/*/.shareos*) continue ;; esac

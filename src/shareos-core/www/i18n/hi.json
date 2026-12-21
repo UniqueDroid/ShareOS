@@ -2119,7 +2119,14 @@
 		"no answer from the update check": "अपडेट जाँच से कोई जवाब नहीं",
 		"no answer from GitHub": "GitHub से कोई जवाब नहीं",
 		"New": "नए",
-		"New apps since your last visit of the store": "स्टोर पर आपकी पिछली विज़िट के बाद नए ऐप"
+		"New apps since your last visit of the store": "स्टोर पर आपकी पिछली विज़िट के बाद नए ऐप",
+		"FTP": "FTP",
+		"ACCESS VIA FTP": "FTP के ज़रिए एक्सेस",
+		"With the same permissions as above, while the FTP server runs (": "ऊपर दिए गए उन्हीं अधिकारों के साथ, जब तक FTP सर्वर चल रहा है (",
+		"Services → FTP server": "सेवाएँ → FTP सर्वर",
+		"). Without SMB the share is reachable over FTP only.": "). SMB के बिना यह शेयर केवल FTP से पहुँचा जा सकता है।",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "हर उपयोगकर्ता अपने खाते के नाम और पासवर्ड से साइन इन करता है और FTP के लिए चालू शेयर देखता है (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB जैसे ही अधिकारों के साथ, और निजी फ़ोल्डर “home” के रूप में। root FTP से साइन इन नहीं कर सकता।"
 	},
 	"patterns": [
 		[

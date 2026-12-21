@@ -275,7 +275,7 @@ dialog.dlg .acts{justify-content:flex-end}
 .banner .bx svg{width:16px;height:16px;color:inherit}
 /* Logo */
 .brandlogo{display:block;height:72px;width:auto}
-.login .brandlogo{height:auto;width:min(100%,300px);margin:0 auto 4px}
+.login .brandlogo{height:auto;width:min(100%,250px);margin:0 auto 4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:640px){.brandlogo{height:52px}}
 .btn.ghost.on{color:var(--accent);border-color:var(--dim)}

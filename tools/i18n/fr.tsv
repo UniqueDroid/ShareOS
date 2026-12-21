@@ -2598,6 +2598,13 @@ E2133	pas de réponse de la vérification des mises à jour
 E2134	pas de réponse de GitHub
 E2135	Nouvelles
 E2136	Nouvelles apps depuis votre dernière visite du store
+E2137	FTP
+E2138	ACCÈS PAR FTP
+E2139	Avec les mêmes droits que ci-dessus, tant que le serveur FTP tourne (
+E2140	Services → Serveur FTP
+E2141	). Sans SMB, le partage n’est accessible que par FTP.
+E2142	Chaque utilisateur se connecte avec le nom et le mot de passe de son compte et voit les partages activés pour FTP (
+E2143	), avec les mêmes droits que par SMB, et son dossier personnel sous le nom « home ». root ne peut pas se connecter par FTP.
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

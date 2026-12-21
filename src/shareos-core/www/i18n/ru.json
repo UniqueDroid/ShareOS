@@ -2119,7 +2119,14 @@
 		"no answer from the update check": "нет ответа от проверки обновлений",
 		"no answer from GitHub": "нет ответа от GitHub",
 		"New": "Новые",
-		"New apps since your last visit of the store": "Новые приложения с вашего последнего посещения магазина"
+		"New apps since your last visit of the store": "Новые приложения с вашего последнего посещения магазина",
+		"FTP": "FTP",
+		"ACCESS VIA FTP": "ДОСТУП ПО FTP",
+		"With the same permissions as above, while the FTP server runs (": "С теми же правами, что и выше, пока работает FTP-сервер (",
+		"Services → FTP server": "Службы → FTP-сервер",
+		"). Without SMB the share is reachable over FTP only.": "). Без SMB общая папка доступна только по FTP.",
+		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "Каждый пользователь входит с именем и паролем своей учётной записи и видит общие папки, включённые для FTP (",
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), с теми же правами, что и по SMB, а личную папку — как «home». root не может войти по FTP."
 	},
 	"patterns": [
 		[

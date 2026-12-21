@@ -27,7 +27,7 @@ function ftpView() {
 			</div>
 			<div class="panel">
 				<div class="ph"><span class="pt">NOTES</span></div>
-				<p class="mut" style="margin:0;font-size:13px;line-height:1.6"><span>Every user signs in with the name and password of the account and sees the shares as over SMB, with the same rights, and the personal folder as “home”. root cannot sign in over FTP.</span> <span>Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.</span> <span>Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.</span></p>
+				<p class="mut" style="margin:0;font-size:13px;line-height:1.6"><span>Every user signs in with the name and password of the account and sees the shares switched on for FTP (<a href="#/shares/shares">Shares</a>), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.</span> <span>Connections are accepted from the local network and from VPNs (WireGuard, OpenVPN, Tailscale) only, not from the internet.</span> <span>Without encryption FTP sends the password and the files readable for everyone in the network: choose “FTP over TLS (explicit)” in the FTP program, or allow nothing else here.</span></p>
 			</div>
 		</div>
 	</section>
