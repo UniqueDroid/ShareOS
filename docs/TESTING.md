@@ -526,6 +526,19 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
+
+Step 1 **before** the update to 0.4.0-beta.4 (still on 0.4.0-beta.3), best on a box of the DNS-320L family. The DNS-323 sets files aside only with the next revision of its start system.
+
+1. In the terminal of the box (*System → Terminal*) change a system file: `echo '# test' >> /usr/sbin/shareos-ftp`. Then install the update to 0.4.0-beta.4.
+2. After the restart: *Messages* shows "Changed system files set aside" once, naming `/usr/sbin/shareos-ftp`. In the terminal: `cat /overlay/replaced-*/.list` names the file, and `tail -n 1 /usr/sbin/shareos-ftp` no longer shows `# test`. After another restart the message does not come again.
+3. FTP server installed and running: *Shares → New share*. The editor has the section *ACCESS VIA FTP*, "Share via FTP" is ticked. Enter a name, untick *Share via SMB*, give a user read and write, save. The list shows the share with the tag *FTP* (not "no protocol").
+4. Sign in with an FTP program as that user: the new share is there, writing works. In Windows Explorer (`\\<box>`) it is missing.
+5. Untick *Share via FTP* for another share and save: at the next FTP sign-in it is missing there, over SMB it is still there.
+6. Shares from before the update: they are reachable over FTP when SMB is on – as before.
+7. A user without shares (or a box whose RAID is still being assembled at boot): the FTP sign-in works without "500 OOPS: cannot change directory"; he sees his folder "home" (if there is one) or an empty folder.
+8. Login page: the logo is smaller (at most 250 px wide).
+
 ## 14zzd. Store "New", flash of ShareOS Lite, console before the setup, device info (0.4.0-beta.3)
 
 1. *APPS → STORE* after the update: no category *New*, no NEW tags and no number on the *STORE* tab – the box knows all apps of the catalog from before.
