@@ -6,6 +6,7 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **An update sets aside system files changed on the box.** A file changed or deleted under `/usr`, `/bin`, `/sbin` or `/lib` (e.g. `sed -i` on a script) lives in the writable overlay and hid the new version of that file after every update – a fix in it never arrived (discussion #88: an edited `/usr/sbin/shareos-ftp`). When the system below changed, the start system now moves such copies – not deletes them – to `/overlay/replaced-<new version>/` (with a list in `.list`), and *Messages* names them once. Settings (`/etc`), `/root`, `/home`, `/opt`, the kernel modules of ShareOS Lite and the rclone link are not touched. DNS-320L family and DNS-1200-05 from this update on; the DNS-323 with the next revision of its start system (this one keeps revision 3).
 - **FTP: "500 OOPS: cannot change directory" at login** (discussion #88, DNS-325). The FTP server gave a user his folder only when he could reach at least one share, and built the folders only when it started. A user without shares – or whose drive was mounted after the FTP server started, as a RAID still assembling at boot – could sign in, and vsftpd then had no folder to put him in. Every account now always gets its folder (empty if there is nothing to show), and mounting a drive tells a running FTP server to show its shares.
 
 ## 0.4.0-beta.3

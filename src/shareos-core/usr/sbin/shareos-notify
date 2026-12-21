@@ -445,11 +445,29 @@ function check_devtest() {
 			'root keeps the password shareos – use the box only in your own network. Please send the device info: http://<box>/deviceinfo');
 }
 
+// an update set changed system files aside (overlay-set-aside.sh in the start
+// system): said once per update, with the files
+function check_set_aside() {
+	for (let l in glob(ROOT + '/overlay/replaced-*/.list') ?? []) {
+		let dir = substr(l, 0, -6);
+		if (stat(dir + '/.notified')) continue;
+		let files = filter(split(trim(readfile(l) ?? ''), '\n'), length);
+		if (!length(files)) continue;
+		let shown = join(', ', slice(files, 0, 5)) + (length(files) > 5 ? sprintf(' (+%d)', length(files) - 5) : '');
+		let at = substr(dir, length(ROOT));
+		cmd_send('warn', 'system', 'set-aside-' + substr(at, length('/overlay/replaced-')),
+			'Geänderte Systemdateien beiseitegelegt', 'Changed system files set aside',
+			sprintf('Das Update hat auf der Box geänderte Systemdateien nach %s verschoben, damit sie die neuen nicht verdecken: %s', at, shown),
+			sprintf('The update moved system files changed on the box to %s, so they do not hide the new ones: %s', at, shown));
+		writefile(dir + '/.notified', '');
+	}
+}
+
 function cmd_check() {
 	let n = conf().n;
 	// the output of the single sends is not wanted here
 	QUIET = true;
-	check_raid(); check_volumes(n); check_temp(n); check_smart(); check_update(); check_devtest();
+	check_raid(); check_volumes(n); check_temp(n); check_smart(); check_update(); check_devtest(); check_set_aside();
 	QUIET = false;
 	out({ ok: true });
 }

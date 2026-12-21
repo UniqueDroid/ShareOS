@@ -38,6 +38,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/storage $(TARGET_DIR)/etc/config/storage
 	$(INSTALL) -D -m 0755 $(@D)/etc/init.d/S20storage $(TARGET_DIR)/etc/init.d/S20storage
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-storage $(TARGET_DIR)/usr/sbin/shareos-storage
+	$(INSTALL) -D -m 0644 $(@D)/usr/lib/shareos/overlay-set-aside.sh $(TARGET_DIR)/usr/lib/shareos/overlay-set-aside.sh
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-usb $(TARGET_DIR)/usr/sbin/shareos-usb
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-app-notify $(TARGET_DIR)/usr/sbin/shareos-app-notify
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-supervise $(TARGET_DIR)/usr/sbin/shareos-supervise

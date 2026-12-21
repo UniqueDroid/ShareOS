@@ -28,7 +28,7 @@ copy() { # copy a path from the target, keeping symlinks
 
 copy bin/busybox
 # the applets init uses
-for a in sh mount umount mkdir cat sed sleep sync reboot switch_root echo dd printf rm; do
+for a in sh mount umount mkdir cat sed sleep sync reboot switch_root echo dd printf rm find mv rmdir grep; do
 	ln -sf busybox "$R/bin/$a"
 done
 mkdir -p "$R/sbin"
@@ -49,6 +49,8 @@ for _ in 1 2 3; do
 done
 
 copy etc/shareos-build-id
+# changed system files go aside after an update (sourced by init)
+copy usr/lib/shareos/overlay-set-aside.sh
 install -m 0755 "$BOARD/initramfs/init" "$R/init"
 mkdir -p "$R"/{proc,sys,dev,mnt,newroot}
 
