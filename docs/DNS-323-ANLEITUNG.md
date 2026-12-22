@@ -287,13 +287,19 @@ Was man braucht:
   ![CON4 mit gestecktem Kabel: Pin 1 links](images/hw-dns323-con4.jpg)
   ![Das Kabel erreicht CON4 von vorn unter den Schächten; der Adapter am PC](images/hw-dns323-serial.jpg)
 
-  **rev. A1** (88F5181 mit eigenem SATA-Chip): Ein 4-poliger Stecker der
-  gleichen Art sitzt direkt über dem Prozessor statt an der Vorderkante.
-  Seine Belegung ist auf einer A1 noch nicht geprüft – vor dem Anstecken
-  messen: GND hat Durchgang zum Metall der USB-Buchse, 3,3 V liegen bei
-  eingeschalteter Box dauerhaft an, TX flackert beim Start um 3 V. Unsicher:
-  zuerst nur GND und RXD des Adapters anschließen; das kann nichts
-  beschädigen.
+  **rev. A1** (88F5181 mit eigenem SATA-Chip): Der Stecker ist ebenfalls mit
+  **CON4** beschriftet, sitzt aber direkt über dem Prozessor statt an der
+  Vorderkante. Das [DNS-323-Wiki](http://dns323.kood.org/hardware:serial) nennt
+  dieselbe Reihenfolge der Pins wie in der Tabelle oben (Einschalter zu dir
+  gerichtet, von links nach rechts). Mit ShareOS ist das auf einer A1 noch
+  nicht geprüft, deshalb vor dem Anstecken messen: GND hat Durchgang zum
+  Metall der USB-Buchse, 3,3 V liegen bei eingeschalteter Box dauerhaft an,
+  TX flackert beim Start um 3 V. Unsicher: zuerst nur GND und RXD des
+  Adapters anschließen.
+
+  **Die 3,3-V-Leitung (oft rot) nicht anschließen.** Laut Wiki kann ein
+  USB-Adapter eine rev. A1 darüber mit Strom versorgen: Das Board startet
+  dann, ohne dass der Einschalter gedrückt wurde.
 
 - einen PC mit Linux und Python 3 mit pyserial (Paket `python3-serial`);
 - aus [`board/dlink/dns323/ramboot`](../board/dlink/dns323/ramboot/):
