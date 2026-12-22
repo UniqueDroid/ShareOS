@@ -246,7 +246,7 @@ write_smb() {
 			case "$(uci -q get storage."$v".fstype)" in vfat|exfat|ntfs) ;; *) echo "	vfs objects = streams_xattr" ;; esac
 			# Apple's SMB extensions, without which macOS does not back up to
 			# a share (kernel patch 0002-ksmbd-time-machine)
-			tm_on "$s" && echo "	time machine = yes"
+			if tm_on "$s"; then echo "	time machine = yes"; fi
 		done
 	} > $SMBCONF.new && mv $SMBCONF.new $SMBCONF
 }
