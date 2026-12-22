@@ -2126,7 +2126,12 @@
 		"Services → FTP server": "服务 → FTP 服务器",
 		"). Without SMB the share is reachable over FTP only.": "）。不启用 SMB 时，该共享只能通过 FTP 访问。",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "每个用户使用其账户的用户名和密码登录，看到为 FTP 启用的共享（",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "），权限与 SMB 相同，个人文件夹显示为“home”。root 不能通过 FTP 登录。"
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "），权限与 SMB 相同，个人文件夹显示为“home”。root 不能通过 FTP 登录。",
+		"Time Machine: Macs can back up to this share (experimental)": "Time Machine：Mac 可以备份到此共享（实验性）",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "如果未在 Mac 上设置磁盘使用上限，Time Machine 会占满驱动器。请为其使用单独的共享（ext4 或 Btrfs），并在依赖它之前测试恢复。",
+		"this model cannot be a Time Machine target": "此型号不能作为 Time Machine 目标",
+		"a Time Machine target is shared over SMB and is no vault": "Time Machine 目标通过 SMB 共享，且不能是保险库",
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine 需要 ext4 或 Btrfs 驱动器"
 	},
 	"patterns": [
 		[

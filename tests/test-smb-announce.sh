@@ -12,11 +12,11 @@ TOP=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/avahi/services"
 printf '#!/bin/sh\necho "$*" >> %s/avahi.calls\n' "$T" > "$T/bin/avahi-daemon"; chmod 755 "$T/bin/avahi-daemon"
-sed -n '/^smb_announce() {/,/^}/p' "$TOP/src/shareos-core/usr/sbin/shareos-shares" > "$T/fn.sh"
+sed -n '/^tm_shares() {/p; /^smb_announce() {/,/^}/p' "$TOP/src/shareos-core/usr/sbin/shareos-shares" > "$T/fn.sh"
 F=$T/avahi/services/smb.service
 pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; failed=$((failed+1)); fi; }
-A() { ( umask "$1"; PATH=$T/bin:$PATH; AVAHI_SMB=$F; . "$T/fn.sh"; smb_announce "$2" ); }
+A() { ( umask "$1"; PATH=$T/bin:$PATH; AVAHI_SMB=$F; SMBCONF=$T/ksmbd.conf; . "$T/fn.sh"; smb_announce "$2" ); }
 calls() { wc -l < "$T/avahi.calls" 2>/dev/null || echo 0; }
 
 check "the function was found" "grep -q '_smb._tcp' $T/fn.sh"
@@ -28,10 +28,19 @@ check "nothing to do: avahi left alone" "[ \"\$(calls)\" -eq 1 ]"
 chmod 600 "$F"
 A 022 1
 check "a file left unreadable by an older version is repaired" "[ \"\$(stat -c %a $F)\" = 644 ] && [ \"\$(calls)\" -eq 2 ]"
+check "no Time Machine share: none announced" "! grep -q _adisk $F"
+printf '[global]\n\tserver string = x\n\n[backup]\n\tpath = /mnt/d/b\n\ttime machine = yes\n\n[photos]\n\tpath = /mnt/d/p\n\n[mac2]\n\tpath = /mnt/d/m\n\ttime machine = yes\n' > "$T/ksmbd.conf"
+A 022 1
+check "Time Machine: its shares, and only those, are announced as backup disks" "grep -q '_adisk._tcp' $F && grep -q 'dk0=adVN=backup,adVF=0x82' $F && grep -q 'dk1=adVN=mac2,adVF=0x82' $F && ! grep -q photos $F && [ \"\$(calls)\" -eq 3 ]"
+check "the service file is well-formed XML" "python3 -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' $F"
+A 022 1
+check "unchanged: avahi left alone" "[ \"\$(calls)\" -eq 3 ]"
+: > "$T/ksmbd.conf"; A 022 1
+check "the last one switched off: no backup disk announced any more" "! grep -q _adisk $F && [ \"\$(calls)\" -eq 4 ]"
 A 022 0
-check "SMB off: file removed, avahi told" "[ ! -e $F ] && [ \"\$(calls)\" -eq 3 ]"
+check "SMB off: file removed, avahi told" "[ ! -e $F ] && [ \"\$(calls)\" -eq 5 ]"
 A 022 0
-check "already off: avahi left alone" "[ \"\$(calls)\" -eq 3 ]"
+check "already off: avahi left alone" "[ \"\$(calls)\" -eq 5 ]"
 rmdir "$T/avahi/services"
 A 022 1
 check "no avahi on the box: nothing written" "[ ! -e $T/avahi/services ]"

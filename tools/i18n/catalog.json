@@ -2144,7 +2144,12 @@
 		"Services → FTP server",
 		"). Without SMB the share is reachable over FTP only.",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP."
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.",
+		"Time Machine: Macs can back up to this share (experimental)",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.",
+		"this model cannot be a Time Machine target",
+		"a Time Machine target is shared over SMB and is no vault",
+		"Time Machine needs a drive with ext4 or Btrfs"
 	],
 	"patterns": [
 		[

@@ -2605,6 +2605,11 @@ E2140	服务 → FTP 服务器
 E2141	）。不启用 SMB 时，该共享只能通过 FTP 访问。
 E2142	每个用户使用其账户的用户名和密码登录，看到为 FTP 启用的共享（
 E2143	），权限与 SMB 相同，个人文件夹显示为“home”。root 不能通过 FTP 登录。
+E2144	Time Machine：Mac 可以备份到此共享（实验性）
+E2145	如果未在 Mac 上设置磁盘使用上限，Time Machine 会占满驱动器。请为其使用单独的共享（ext4 或 Btrfs），并在依赖它之前测试恢复。
+E2146	此型号不能作为 Time Machine 目标
+E2147	Time Machine 目标通过 SMB 共享，且不能是保险库
+E2148	Time Machine 需要 ext4 或 Btrfs 驱动器
 P419	LAN $1 · $2
 P420	$1 个端口
 P421	LAN $1（$2）

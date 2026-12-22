@@ -88,6 +88,10 @@ function vault_state() {
 	return st;
 }
 
+// Time Machine over SMB needs the ksmbd of this version: ShareOS Lite keeps
+// the kernel of its start system in the flash
+function tm_supported() { return !match(readfile('/etc/shareos-release') ?? '', /SHAREOS_BOARD="?dns323/); }
+
 function share_list() {
 	let c = cursor(), list = [];
 	// path and state as "shareos-shares status" gives them, worked out here:
@@ -106,6 +110,7 @@ function share_list() {
 			smb: x.smb == '1', nfs: x.nfs == '1', guest: x.guest == '1',
 			// FTP: a share made before the switch existed follows SMB
 			ftp: x.ftp != null ? x.ftp == '1' : x.smb == '1',
+			timemachine: x.timemachine == '1',
 			rw: list_of(x.rw), ro: list_of(x.ro), nfs_rw: x.nfs_rw == '1', nfs_hosts: list_of(x.nfs_hosts),
 			vault: x.vault == '1', vault_ttl: vault_ttl(x.vault_ttl), vault_open: x.vault == '1' ? (open[n] ?? []) : [],
 			fullpath: st[n]?.path ?? null, mounted: st[n]?.mounted ?? false
@@ -116,6 +121,7 @@ function share_list() {
 		workgroup: c.get('shares', 'global', 'workgroup') ?? 'WORKGROUP',
 		smb_enabled: (c.get('shares', 'global', 'smb') ?? '1') != '0',
 		smb_compat: c.get('shares', 'global', 'smb_compat') == '1',
+		tm_supported: tm_supported(),
 		nfs_enabled: (c.get('shares', 'global', 'nfs') ?? '1') != '0',
 		smb_running: running('ksmbd.mountd', names), nfs_running: running('rpc.mountd', names)
 	};
@@ -343,7 +349,7 @@ add_methods({
 
 		// create or change a share
 		set: {
-			args: { name: '', volume: '', path: '', comment: '', smb: true, ftp: true, nfs: false, guest: false,
+			args: { name: '', volume: '', path: '', comment: '', smb: true, ftp: true, timemachine: false, nfs: false, guest: false,
 				rw: [], ro: [], nfs_rw: false, nfs_hosts: [], vault: false, vault_ttl: 0 },
 			call: function(req) {
 				let a = req.args, c = cursor();
@@ -378,6 +384,13 @@ add_methods({
 				if (vault && (!a.smb || a.guest || a.nfs)) return { error: 'a vault is shared over SMB only, without guests and NFS' };
 				if (vault && !length([ ...(a.rw ?? []), ...(a.ro ?? []) ])) return { error: 'a vault needs at least one user or group' };
 				if (vault && !vault_fs_ok(c, a.volume)) return { error: VAULT_FS_ERR };
+				// Time Machine (#291): a caller that does not know the switch keeps it
+				let tm = a.timemachine ?? (c.get('shares', a.name, 'timemachine') == '1');
+				if (a.timemachine) {
+					if (!tm_supported()) return { error: 'this model cannot be a Time Machine target' };
+					if (!a.smb || vault) return { error: 'a Time Machine target is shared over SMB and is no vault' };
+					if (c.get('storage', a.volume, 'fstype') in [ 'vfat', 'exfat', 'ntfs' ]) return { error: 'Time Machine needs a drive with ext4 or Btrfs' };
+				}
 				if (a.vault_ttl != null && a.vault_ttl !== 0 && !(+a.vault_ttl >= 1 && +a.vault_ttl <= 480)) return { error: 'invalid time (1–480 minutes)' };
 				c.set('shares', 'global', 'global');
 				c.set('shares', a.name, 'share');
@@ -387,6 +400,7 @@ add_methods({
 				for (let k in [ 'smb', 'nfs', 'guest', 'nfs_rw' ]) c.set('shares', a.name, k, a[k] ? '1' : '0');
 				// a caller that does not know the FTP switch: FTP follows SMB, as before
 				c.set('shares', a.name, 'ftp', (a.ftp ?? a.smb) ? '1' : '0');
+				c.set('shares', a.name, 'timemachine', tm ? '1' : '0');
 				for (let k in [ 'rw', 'ro', 'nfs_hosts' ]) {
 					c.delete('shares', a.name, k);
 					if (length(a[k] ?? [])) c.set('shares', a.name, k, a[k]);

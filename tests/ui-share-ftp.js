@@ -1,6 +1,7 @@
 // "Access via FTP" in the share editor, in Chromium with Playwright against
 // the mock box (tests/mock-ubus.py): a share can be shared over FTP only, the
-// list tags it FTP, and the switch is sent with the share.
+// list tags it FTP, and the switch is sent with the share. Likewise the switch
+// for Time Machine (#291), which needs SMB.
 //
 //   node tests/ui-share-ftp.js        (needs playwright and python3)
 'use strict';
@@ -52,6 +53,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 		check('a share over FTP only is saved with smb off and ftp on', l && l.smb === false && l.ftp === true, JSON.stringify(l));
 		const row = await p.locator('.card', { hasText: 'ftponly' }).first().innerText();
 		check('it is tagged FTP, not "no protocol"', /FTP/.test(row) && !/no protocol/.test(row), row);
+
+		await p.click('[data-act="sh-new"]');
+		await p.waitForSelector('#f-share input[name=timemachine]');
+		check('Time Machine is off for a new share', !await p.isChecked('#f-share input[name=timemachine]'));
+		await p.check('#f-share input[name=timemachine]');
+		await p.uncheck('#f-share input[name=smb]');
+		check('without SMB there is no Time Machine', !await p.isChecked('#f-share input[name=timemachine]') && await p.isDisabled('#f-share input[name=timemachine]'));
+		await p.check('#f-share input[name=smb]');
+		await p.check('#f-share input[name=timemachine]');
+		await p.fill('#f-share input[name=name]', 'macs');
+		await p.click('#f-share button[type=submit]');
+		await sleep(900);
+		const m = (await call('shareos.shares', 'list', {})).result[1].shares.find((x) => x.name === 'macs');
+		check('a Time Machine share is saved with the switch on', m && m.timemachine === true && m.smb === true, JSON.stringify(m));
+		check('it is tagged TIME MACHINE', /TIME MACHINE/.test(await p.locator('.card', { hasText: 'macs' }).first().innerText()));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

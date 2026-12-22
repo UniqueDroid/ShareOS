@@ -2605,6 +2605,11 @@ E2140	Serviços → Servidor FTP
 E2141	). Sem SMB, a partilha só é acessível por FTP.
 E2142	Cada utilizador inicia sessão com o nome e a palavra-passe da sua conta e vê as partilhas ativadas para FTP (
 E2143	), com as mesmas permissões que por SMB, e a pasta pessoal como “home”. root não pode iniciar sessão por FTP.
+E2144	Time Machine: os Macs podem fazer backup nesta partilha (experimental)
+E2145	O Time Machine enche a unidade se não for definido um limite de uso do disco no Mac. Use uma partilha própria, em ext4 ou Btrfs, e teste a recuperação antes de confiar nela.
+E2146	este modelo não pode ser um destino do Time Machine
+E2147	um destino do Time Machine é partilhado por SMB e não é um cofre
+E2148	o Time Machine precisa de uma unidade com ext4 ou Btrfs
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

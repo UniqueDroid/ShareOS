@@ -1,0 +1,1839 @@
+From: ShareOS <noreply@anthropic.com>
+Subject: [PATCH] ksmbd: Time Machine over SMB (AAPL), backport from Linux 7.3
+
+macOS 27 backs up over the network to SMB shares only, and needs Apple's
+"AAPL" SMB2 extensions for it. Linux 7.3 has them in ksmbd, opt-in per share
+(KSMBD_SHARE_FLAG_TIME_MACHINE, "time machine = yes" in ksmbd-tools 3.5.7).
+This is that series on 6.18.70, together with the fixes that came after it.
+Drop this patch with a move to a kernel >= 7.3.
+
+Taken over (commits of Linux 7.3 / 7.3.10):
+
+  8482150a0743 ksmbd: support copychunk for alternate data streams
+  f4ce7da9b330 ksmbd: handle AAPL stream copy length mismatch
+  495ade881b5c ksmbd: route stream FileDispositionInformation through stream delete flag
+  a9417bb1889e ksmbd: report actual xattr value length for stream EndOfFile/AllocationSize
+  445b2244b699 ksmbd: route stream FileDispositionInformation through stream delete flag
+  86f901803080 ksmbd: don't check directory emptiness when deleting a stream
+  0480cee8cc3c ksmbd: validate COPYCHUNK source and target ranges
+  8f1b796ff113 ksmbd: add AAPL kAAPL_SERVER_QUERY create context support
+  eaff8e924f60 ksmbd: synthesize empty AFP_AfpInfo xattr on first probe
+  75d301b2301c ksmbd: fix AFP_AfpInfo header fields in synthesized xattr
+  9dfb2813839d ksmbd: send inline FinderInfo in FIND responses when READDIR_ATTR negotiated
+  aa38147e4f07 ksmbd: implement full-file copy for AAPL ChunkCount=0 COPYCHUNK
+  9907ed8457af ksmbd: add AAPL READDIR_ATTR V2 support
+  824a572c0f90 ksmbd: fix SMB2 CREATE response buffer overflow
+  7ec13d37f494 ksmbd: fix SMB2 CREATE response buffer overflow in compound requests
+  ece35b45ec17 ksmbd: enforce the read-only share flag when creating a stream
+
+and as one piece, in the state of 7.3.10:
+
+  152036e87 ksmbd: defer CHANGE_NOTIFY completion instead of STATUS_NOT_IMPLEMENTED
+  f49515470 ksmbd: retain connection for pending notify work
+  4818df5aa ksmbd: wait for deferred notify cancellation
+  (and the signing/encryption of deferred responses)
+
+Different from 7.3:
+
+  - A CHANGE_NOTIFY stays pending for Apple clients only (conn->is_aapl).
+    All others get STATUS_NOT_IMPLEMENTED as before.
+  - Not taken over: advertising sparse files (159e727f7), 6.18 does not.
+
+Four of the later fixes close holes the series itself opened: 0480cee8c
+(heap overwrite by a negative COPYCHUNK target offset), 824a572c0 and
+7ec13d37f (CREATE response larger than its buffer), ece35b45e (stream
+created on a read-only share).
+
+---
+diff --git a/fs/smb/common/cifsglob.h b/fs/smb/common/cifsglob.h
+index 371160fec1..b9e5305332 100644
+--- a/fs/smb/common/cifsglob.h
++++ b/fs/smb/common/cifsglob.h
+@@ -38,6 +38,8 @@ struct smb_version_values {
+ 	size_t		create_mxac_size;
+ 	size_t		create_disk_id_size;
+ 	size_t		create_posix_size;
++	size_t		create_aapl_size;
++	size_t		create_rsp_size;
+ };
+ 
+ static inline unsigned int get_rfc1002_len(void *buf)
+diff --git a/fs/smb/common/smb2pdu.h b/fs/smb/common/smb2pdu.h
+index 500c75a8c5..01e660d9a3 100644
+--- a/fs/smb/common/smb2pdu.h
++++ b/fs/smb/common/smb2pdu.h
+@@ -1284,6 +1284,38 @@ struct create_mxac_req {
+ 	__le64 Timestamp;
+ } __packed;
+ 
++/*
++ * AAPL flags. See Samba libcli/smb/smb2_create_ctx.h
++ */
++
++/* "AAPL" Context Command Codes */
++#define SMB2_CRTCTX_AAPL_SERVER_QUERY 1
++#define SMB2_CRTCTX_AAPL_RESOLVE_ID   2
++
++/* "AAPL" Server Query request/response bitmap */
++#define SMB2_CRTCTX_AAPL_SERVER_CAPS 1
++#define SMB2_CRTCTX_AAPL_VOLUME_CAPS 2
++#define SMB2_CRTCTX_AAPL_MODEL_INFO  4
++
++/* "AAPL" Client/Server Capabilities bitmap */
++#define SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR 1
++#define SMB2_CRTCTX_AAPL_SUPPORTS_OSX_COPYFILE  2
++#define SMB2_CRTCTX_AAPL_UNIX_BASED             4
++#define SMB2_CRTCTX_AAPL_SUPPORTS_NFS_ACE       8
++/*
++ * V2 extends the same inline-FinderInfo mechanism as
++ * SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR with an added flags field,
++ * confirmed byte-identical to V1 otherwise against AAPL's actual
++ * public client behavior.  Mutually exclusive with the V1 bit on
++ * the wire, not both set together.
++ */
++#define SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR_V2 16
++
++/* "AAPL" Volume Capabilities bitmap */
++#define SMB2_CRTCTX_AAPL_SUPPORT_RESOLVE_ID 1
++#define SMB2_CRTCTX_AAPL_CASE_SENSITIVE     2
++#define SMB2_CRTCTX_AAPL_FULL_SYNC          4
++
+ /*
+  * Flags
+  * See MS-SMB2 2.2.13.2.11
+diff --git a/fs/smb/server/connection.h b/fs/smb/server/connection.h
+index d6c116875b..2f5855bf8a 100644
+--- a/fs/smb/server/connection.h
++++ b/fs/smb/server/connection.h
+@@ -121,6 +121,8 @@ struct ksmbd_conn {
+ 	bool				binding;
+ 	atomic_t			refcnt;
+ 	bool				is_aapl;
++	bool				aapl_readdir_attr; /* READDIR_ATTR negotiated */
++	bool				aapl_readdir_attr_v2; /* V2 specifically */
+ 	struct work_struct		release_work;
+ };
+ 
+diff --git a/fs/smb/server/ksmbd_netlink.h b/fs/smb/server/ksmbd_netlink.h
+index 8ccd57fd90..e79ce8f4ce 100644
+--- a/fs/smb/server/ksmbd_netlink.h
++++ b/fs/smb/server/ksmbd_netlink.h
+@@ -113,7 +113,8 @@ struct ksmbd_startup_request {
+ 	__u32	max_connections;	/* Number of maximum simultaneous connections */
+ 	__s8	bind_interfaces_only;
+ 	__u32	max_ip_connections;	/* Number of maximum connection per ip address */
+-	__s8	reserved[499];		/* Reserved room */
++	__s8	aapl_model[32];		/* AAPL model string for Finder icon, e.g. "Xserve" */
++	__s8	reserved[467];		/* Reserved room */
+ 	__u32	ifc_list_sz;		/* interfaces list size */
+ 	__s8	____payload[];
+ } __packed;
+@@ -377,6 +378,7 @@ enum KSMBD_TREE_CONN_STATUS {
+ #define KSMBD_SHARE_FLAG_UPDATE				BIT(14)
+ #define KSMBD_SHARE_FLAG_CROSSMNT			BIT(15)
+ #define KSMBD_SHARE_FLAG_CONTINUOUS_AVAILABILITY	BIT(16)
++#define KSMBD_SHARE_FLAG_TIME_MACHINE			BIT(18)
+ 
+ /*
+  * Tree connect request flags.
+diff --git a/fs/smb/server/ksmbd_work.c b/fs/smb/server/ksmbd_work.c
+index 4a71f46d70..ca1daa697c 100644
+--- a/fs/smb/server/ksmbd_work.c
++++ b/fs/smb/server/ksmbd_work.c
+@@ -26,6 +26,7 @@ struct ksmbd_work *ksmbd_alloc_work_struct(void)
+ 		INIT_LIST_HEAD(&work->request_entry);
+ 		INIT_LIST_HEAD(&work->async_request_entry);
+ 		INIT_LIST_HEAD(&work->fp_entry);
++		INIT_LIST_HEAD(&work->notify_entry);
+ 		INIT_LIST_HEAD(&work->aux_read_list);
+ 		work->iov_alloc_cnt = 4;
+ 		work->iov = kcalloc(work->iov_alloc_cnt, sizeof(struct kvec),
+@@ -58,6 +59,8 @@ void ksmbd_free_work_struct(struct ksmbd_work *work)
+ 
+ 	if (work->async_id)
+ 		ksmbd_release_id(&work->conn->async_ida, work->async_id);
++	if (work->owns_conn_ref)
++		ksmbd_conn_put(work->conn);
+ 	kmem_cache_free(work_cache, work);
+ }
+ 
+diff --git a/fs/smb/server/ksmbd_work.h b/fs/smb/server/ksmbd_work.h
+index d36393ff83..127b996222 100644
+--- a/fs/smb/server/ksmbd_work.h
++++ b/fs/smb/server/ksmbd_work.h
+@@ -75,6 +75,8 @@ struct ksmbd_work {
+ 	bool                            encrypted:1;
+ 	/* Is this SYNC or ASYNC ksmbd_work */
+ 	bool                            asynchronous:1;
++	/* Work owns a reference to @conn. */
++	bool				owns_conn_ref:1;
+ 	bool                            need_invalidate_rkey:1;
+ 
+ 	unsigned int                    remote_key;
+@@ -89,6 +91,8 @@ struct ksmbd_work {
+ 	/* List head at conn->async_requests */
+ 	struct list_head                async_request_entry;
+ 	struct list_head                fp_entry;
++	/* List head at ksmbd_file->notify_pendings */
++	struct list_head                notify_entry;
+ };
+ 
+ /**
+diff --git a/fs/smb/server/oplock.c b/fs/smb/server/oplock.c
+index c6a6c1181b..91608f9b84 100644
+--- a/fs/smb/server/oplock.c
++++ b/fs/smb/server/oplock.c
+@@ -16,6 +16,7 @@
+ #include "mgmt/user_session.h"
+ #include "mgmt/share_config.h"
+ #include "mgmt/tree_connect.h"
++#include "server.h"
+ 
+ static LIST_HEAD(lease_table_list);
+ static DEFINE_RWLOCK(lease_list_lock);
+@@ -1987,6 +1988,90 @@ void create_posix_rsp_buf(char *cc, struct ksmbd_file *fp)
+ 		  SIDUNIX_GROUP, (struct smb_sid *)&buf->SidBuffer[28]);
+ }
+ 
++/**
++ * create_aapl_rsp_buf() - build AAPL kAAPL_SERVER_QUERY response
++ * @cc:         buffer to write the create context into (AAPL_RSP_MAX_SIZE bytes)
++ * @vol_caps:   volume capability flags (SMB2_CRTCTX_AAPL_* volume bits)
++ * @req_bitmap: the client's request bitmap, echoed back in reply_bitmap
++ *
++ * Response format follows the layout observed from macOS's own smbd, and
++ * matches the client-side parsing in AAPL's published public client kernel
++ * source (public client behavior reference, kAAPL_SERVER_QUERY
++ * case): reply_bitmap, then server_caps/vol_caps/model-info fields present
++ * only when their reply_bitmap bit is set:
++ *   reply_bitmap = req_bitmap masked to the fields we support
++ *   server_caps  = AAPL_SERVER_CAPS_KSMBD when requested
++ *   vol_caps     = caller-supplied
++ *   model string = server_conf.aapl_model (default "Xserve") in UTF-16LE,
++ *                  when SMB2_CRTCTX_AAPL_MODEL_INFO requested
++ *
++ * Sending reply_bitmap with MODEL_INFO set but no model string causes
++ * smbfs.kext to enter a broken disconnect path requiring a macOS reboot.
++ * @readdir_attr_v2: advertise SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR_V2
++ *                    instead of the V1 bit
++ */
++void create_aapl_rsp_buf(char *cc, __u64 vol_caps, __u64 req_bitmap,
++			 bool readdir_attr_v2)
++{
++	struct create_aapl_rsp *buf;
++	u64 reply_bitmap;
++	u64 server_caps;
++	u32 data_len;
++
++	buf = (struct create_aapl_rsp *)cc;
++	memset(buf, 0, AAPL_RSP_MAX_SIZE);
++
++	reply_bitmap = req_bitmap & (SMB2_CRTCTX_AAPL_SERVER_CAPS |
++				     SMB2_CRTCTX_AAPL_VOLUME_CAPS |
++				     SMB2_CRTCTX_AAPL_MODEL_INFO);
++
++	/* base data: cmd(4)+reserved(4)+reply_bitmap(8)+server_caps(8)+vol_caps(8) */
++	data_len = 32;
++	if (reply_bitmap & SMB2_CRTCTX_AAPL_MODEL_INFO)
++		data_len += 4 + 4 + AAPL_MODEL_UTF16_BYTES; /* pad2+model_bytes+string */
++
++	buf->ccontext.DataOffset = cpu_to_le16(offsetof(struct create_aapl_rsp, cmd));
++	buf->ccontext.DataLength = cpu_to_le32(data_len);
++	buf->ccontext.NameOffset = cpu_to_le16(offsetof(struct create_aapl_rsp, Name));
++	buf->ccontext.NameLength = cpu_to_le16(SMB2_CREATE_AAPL_LEN);
++	buf->Name[0] = 'A';
++	buf->Name[1] = 'A';
++	buf->Name[2] = 'P';
++	buf->Name[3] = 'L';
++
++	buf->cmd = cpu_to_le32(SMB2_CRTCTX_AAPL_SERVER_QUERY);
++	buf->reply_bitmap = cpu_to_le64(reply_bitmap);
++	server_caps = AAPL_SERVER_CAPS_KSMBD;
++	if (readdir_attr_v2)
++		server_caps = (server_caps & ~SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR) |
++			      SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR_V2;
++	buf->server_caps = (reply_bitmap & SMB2_CRTCTX_AAPL_SERVER_CAPS) ?
++			   cpu_to_le64(server_caps) : 0;
++	buf->vol_caps = (reply_bitmap & SMB2_CRTCTX_AAPL_VOLUME_CAPS) ?
++			cpu_to_le64(vol_caps) : 0;
++
++	if (reply_bitmap & SMB2_CRTCTX_AAPL_MODEL_INFO) {
++		__le32 *p = (__le32 *)((u8 *)buf + sizeof(*buf));
++		__le16 *model_str = (__le16 *)(p + 2);
++		const char *src = server_conf.aapl_model[0] ?
++				  server_conf.aapl_model : "Xserve";
++		int i, model_bytes = 0;
++
++		/* Convert ASCII model string to UTF-16LE in-place */
++		for (i = 0; src[i] && i < AAPL_MODEL_MAX_CHARS; i++) {
++			model_str[i] = cpu_to_le16((unsigned char)src[i]);
++			model_bytes += 2;
++		}
++
++		p[0] = 0; /* pad2 */
++		p[1] = cpu_to_le32(model_bytes);
++
++		/* Update DataLength to reflect actual model string size */
++		buf->ccontext.DataLength =
++			cpu_to_le32(data_len - AAPL_MODEL_UTF16_BYTES + model_bytes);
++	}
++}
++
+ /*
+  * Find lease object(opinfo) for given lease key/fid from lease
+  * break/file close path.
+diff --git a/fs/smb/server/oplock.h b/fs/smb/server/oplock.h
+index 6e8680c06d..cc0f5fa12e 100644
+--- a/fs/smb/server/oplock.h
++++ b/fs/smb/server/oplock.h
+@@ -114,6 +114,8 @@ void create_durable_v2_rsp_buf(char *cc, struct ksmbd_file *fp);
+ void create_mxac_rsp_buf(char *cc, int maximal_access);
+ void create_disk_id_rsp_buf(char *cc, __u64 file_id, __u64 vol_id);
+ void create_posix_rsp_buf(char *cc, struct ksmbd_file *fp);
++void create_aapl_rsp_buf(char *cc, __u64 vol_caps, __u64 req_bitmap,
++			 bool readdir_attr_v2);
+ struct create_context *smb2_find_context_vals(void *open_req, const char *tag, int tag_len);
+ struct oplock_info *lookup_lease_in_table(struct ksmbd_conn *conn,
+ 					  char *lease_key);
+diff --git a/fs/smb/server/server.h b/fs/smb/server/server.h
+index b8a7317be8..4d4d268b59 100644
+--- a/fs/smb/server/server.h
++++ b/fs/smb/server/server.h
+@@ -48,6 +48,8 @@ struct ksmbd_server_config {
+ 	char			*conf[SERVER_CONF_WORK_GROUP + 1];
+ 	struct task_struct	*dh_task;
+ 	bool			bind_interfaces_only;
++	/* AAPL model string for Finder icon, e.g. "Xserve" */
++	char			aapl_model[32];
+ };
+ 
+ extern struct ksmbd_server_config server_conf;
+diff --git a/fs/smb/server/smb2ops.c b/fs/smb/server/smb2ops.c
+index 5aa8e63f31..5b4461940b 100644
+--- a/fs/smb/server/smb2ops.c
++++ b/fs/smb/server/smb2ops.c
+@@ -12,6 +12,35 @@
+ #include "smb_common.h"
+ #include "server.h"
+ 
++/*
++ * work->response_sz includes the RFC1002 length field while smb_get_msg()
++ * skips over it. Durable v1 and v2 response contexts are mutually exclusive,
++ * and POSIX CREATE contexts are only negotiated for SMB3.1.1.
++ */
++#define SMB2_CREATE_RSP_SIZE(lease_size, durable_size)			\
++	(sizeof(__be32) + offsetof(struct smb2_create_rsp, Buffer) +	\
++	 (lease_size) + (durable_size) +				\
++	 sizeof(struct create_mxac_rsp) +				\
++	 sizeof(struct create_disk_id_rsp) +				\
++	 AAPL_RSP_MAX_SIZE)
++
++#define SMB21_CREATE_RSP_SIZE						\
++	SMB2_CREATE_RSP_SIZE(sizeof(struct create_lease),		\
++			     sizeof(struct create_durable_rsp))
++
++#define SMB3_CREATE_DURABLE_RSP_SIZE					\
++	((sizeof(struct create_durable_rsp) >				\
++	  sizeof(struct create_durable_rsp_v2)) ?			\
++	 sizeof(struct create_durable_rsp) :				\
++	 sizeof(struct create_durable_rsp_v2))
++
++#define SMB3_CREATE_RSP_SIZE						\
++	SMB2_CREATE_RSP_SIZE(sizeof(struct create_lease_v2),		\
++			     SMB3_CREATE_DURABLE_RSP_SIZE)
++
++#define SMB311_CREATE_RSP_SIZE						\
++	(SMB3_CREATE_RSP_SIZE + sizeof(struct create_posix_rsp))
++
+ static struct smb_version_values smb21_server_values = {
+ 	.version_string = SMB21_VERSION_STRING,
+ 	.protocol_id = SMB21_PROT_ID,
+@@ -36,6 +65,8 @@ static struct smb_version_values smb21_server_values = {
+ 	.create_mxac_size = sizeof(struct create_mxac_rsp),
+ 	.create_disk_id_size = sizeof(struct create_disk_id_rsp),
+ 	.create_posix_size = sizeof(struct create_posix_rsp),
++	.create_aapl_size = AAPL_RSP_MAX_SIZE,
++	.create_rsp_size = SMB21_CREATE_RSP_SIZE,
+ };
+ 
+ static struct smb_version_values smb30_server_values = {
+@@ -63,6 +94,8 @@ static struct smb_version_values smb30_server_values = {
+ 	.create_mxac_size = sizeof(struct create_mxac_rsp),
+ 	.create_disk_id_size = sizeof(struct create_disk_id_rsp),
+ 	.create_posix_size = sizeof(struct create_posix_rsp),
++	.create_aapl_size = AAPL_RSP_MAX_SIZE,
++	.create_rsp_size = SMB3_CREATE_RSP_SIZE,
+ };
+ 
+ static struct smb_version_values smb302_server_values = {
+@@ -90,6 +123,8 @@ static struct smb_version_values smb302_server_values = {
+ 	.create_mxac_size = sizeof(struct create_mxac_rsp),
+ 	.create_disk_id_size = sizeof(struct create_disk_id_rsp),
+ 	.create_posix_size = sizeof(struct create_posix_rsp),
++	.create_aapl_size = AAPL_RSP_MAX_SIZE,
++	.create_rsp_size = SMB3_CREATE_RSP_SIZE,
+ };
+ 
+ static struct smb_version_values smb311_server_values = {
+@@ -117,6 +152,8 @@ static struct smb_version_values smb311_server_values = {
+ 	.create_mxac_size = sizeof(struct create_mxac_rsp),
+ 	.create_disk_id_size = sizeof(struct create_disk_id_rsp),
+ 	.create_posix_size = sizeof(struct create_posix_rsp),
++	.create_aapl_size = AAPL_RSP_MAX_SIZE,
++	.create_rsp_size = SMB311_CREATE_RSP_SIZE,
+ };
+ 
+ static struct smb_version_ops smb2_0_server_ops = {
+diff --git a/fs/smb/server/smb2pdu.c b/fs/smb/server/smb2pdu.c
+index 69a3338070..80f2dbe87f 100644
+--- a/fs/smb/server/smb2pdu.c
++++ b/fs/smb/server/smb2pdu.c
+@@ -42,6 +42,10 @@
+ #include "ndr.h"
+ #include "transport_tcp.h"
+ 
++static struct ksmbd_work *smb2_notify_cancel_claim(void **argv);
++static void smb2_notify_cancel_fn(void **argv);
++static void smb2_complete_notify_cancel(struct ksmbd_work *in_work);
++
+ static void __wbuf(struct ksmbd_work *work, void **req, void **rsp)
+ {
+ 	if (work->next_smb2_rcv_hdr_off) {
+@@ -464,6 +468,9 @@ bool is_chained_smb2_message(struct ksmbd_work *work)
+ 	hdr = ksmbd_req_buf_next(work);
+ 	next_cmd = le32_to_cpu(hdr->NextCommand);
+ 	if (next_cmd > 0) {
++		size_t next_rsp_sz = MAX_CIFS_SMALL_BUFFER_SIZE;
++		struct smb2_hdr *next_hdr;
++
+ 		if ((u64)work->next_smb2_rcv_hdr_off + next_cmd +
+ 			__SMB2_HEADER_STRUCTURE_SIZE >
+ 		    get_rfc1002_len(work->request_buf)) {
+@@ -472,8 +479,19 @@ bool is_chained_smb2_message(struct ksmbd_work *work)
+ 			goto last_rsp;
+ 		}
+ 
+-		if ((u64)get_rfc1002_len(work->response_buf) + MAX_CIFS_SMALL_BUFFER_SIZE >
+-		    work->response_sz) {
++		/*
++		 * The next response starts at the 8-byte aligned end of this one.
++		 * smb2_open() appends create contexts without checking the space
++		 * left, so reserve the largest CREATE response for a chained
++		 * CREATE, as smb2_allocate_rsp_buf() does for a single one.
++		 */
++		next_hdr = (struct smb2_hdr *)((char *)hdr + next_cmd);
++		if (le16_to_cpu(next_hdr->Command) == SMB2_CREATE_HE)
++			next_rsp_sz = max_t(size_t, next_rsp_sz,
++					    work->conn->vals->create_rsp_size);
++
++		if ((u64)ALIGN(get_rfc1002_len(work->response_buf), 8) +
++		    next_rsp_sz > work->response_sz) {
+ 			pr_err("next response offset exceeds response buffer size\n");
+ 			goto last_rsp;
+ 		}
+@@ -542,14 +560,18 @@ int init_smb2_rsp_hdr(struct ksmbd_work *work)
+ int smb2_allocate_rsp_buf(struct ksmbd_work *work)
+ {
+ 	struct smb2_hdr *hdr = smb_get_msg(work->request_buf);
++	struct smb_version_values *vals = work->conn->vals;
+ 	size_t small_sz = MAX_CIFS_SMALL_BUFFER_SIZE;
+-	size_t large_sz = small_sz + work->conn->vals->max_trans_size;
++	size_t large_sz = small_sz + vals->max_trans_size;
+ 	size_t sz = small_sz, pad_sz = 0;
+ 	int cmd = le16_to_cpu(hdr->Command);
+ 
+ 	if (cmd == SMB2_IOCTL_HE || cmd == SMB2_QUERY_DIRECTORY_HE)
+ 		sz = large_sz;
+ 
++	if (cmd == SMB2_CREATE_HE)
++		sz = max_t(size_t, sz, vals->create_rsp_size);
++
+ 	if (cmd == SMB2_QUERY_INFO_HE) {
+ 		struct smb2_query_info_req *req;
+ 
+@@ -724,6 +746,24 @@ void release_async_work(struct ksmbd_work *work)
+ 	}
+ }
+ 
++static int smb2_send_interim_work(struct ksmbd_work *in_work,
++				  struct ksmbd_work *work)
++{
++	int err = 0;
++
++	in_work->encrypted = work->encrypted;
++	if (work->encrypted && work->sess && work->sess->enc &&
++	    work->conn->ops->encrypt_resp) {
++		in_work->sess = work->sess;
++		err = work->conn->ops->encrypt_resp(in_work);
++		in_work->sess = NULL;
++	}
++	if (err)
++		return err;
++
++	return ksmbd_conn_write(in_work);
++}
++
+ void smb2_send_interim_resp(struct ksmbd_work *work, __le32 status)
+ {
+ 	struct smb2_hdr *rsp_hdr;
+@@ -748,7 +788,8 @@ void smb2_send_interim_resp(struct ksmbd_work *work, __le32 status)
+ 	smb2_set_err_rsp(in_work);
+ 	rsp_hdr->Status = status;
+ 
+-	ksmbd_conn_write(in_work);
++	if (smb2_send_interim_work(in_work, work))
++		ksmbd_debug(SMB, "failed to send interim response\n");
+ 	ksmbd_free_work_struct(in_work);
+ }
+ 
+@@ -2575,6 +2616,32 @@ static noinline int smb2_set_stream_name_xattr(const struct path *path,
+ 		return rc;
+ 
+ 	if (fp->cdoption == FILE_OPEN_LE) {
++		if (!strcmp(stream_name, "AFP_AfpInfo") &&
++		    test_share_config_flag(fp->tcon->share_conf,
++					   KSMBD_SHARE_FLAG_TIME_MACHINE) &&
++		    test_tree_conn_flag(fp->tcon, KSMBD_TREE_CONN_FLAG_WRITABLE)) {
++			/*
++			 * Synthesize an empty AFP_AfpInfo xattr on first access.
++			 * type=0/creator=0 tells macOS to use the file extension
++			 * for icon and type detection.
++			 *
++			 * Scoped to TIME_MACHINE shares, matching the rest of
++			 * the AAPL series -- conn->is_aapl alone isn't a safe
++			 * gate here, since the pre-existing narrow UniqueId=0
++			 * path can also set it on ordinary, non-Time-Machine
++			 * shares whenever a Mac client happens to negotiate
++			 * AAPL there too.
++			 */
++			static const u8 afpinfo_empty[60] = {
++				'A', 'F', 'P', 0x00,	/* signature */
++				0x00, 0x00, 0x01, 0x00,	/* version */
++				[15] = 0x80,		/* backup time */
++			};
++			rc = ksmbd_vfs_setxattr(idmap, path, xattr_stream_name,
++						(void *)afpinfo_empty,
++						sizeof(afpinfo_empty), 0, false);
++			return rc < 0 ? rc : 0;
++		}
+ 		ksmbd_debug(SMB, "XATTR stream name lookup failed: %d\n", rc);
+ 		return -EBADF;
+ 	}
+@@ -2590,6 +2657,22 @@ static noinline int smb2_set_stream_name_xattr(const struct path *path,
+ 	return 0;
+ }
+ 
++/*
++ * fp->stream.size is the byte length of the mangled xattr *name*
++ * (used as attr_name_len when looking the xattr up), not the size of
++ * the xattr's value. Reporting it as EndOfFile/AllocationSize for a
++ * stream handle is wrong -- query the xattr's actual value length
++ * instead.
++ */
++static loff_t ksmbd_stream_eof(struct ksmbd_file *fp)
++{
++	ssize_t slen = ksmbd_vfs_casexattr_len(file_mnt_idmap(fp->filp),
++					       fp->filp->f_path.dentry,
++					       fp->stream.name,
++					       fp->stream.size, NULL);
++	return slen < 0 ? 0 : (loff_t)slen;
++}
++
+ static int smb2_remove_smb_xattrs(const struct path *path)
+ {
+ 	struct mnt_idmap *idmap = mnt_idmap(path->mnt);
+@@ -3004,6 +3087,8 @@ int smb2_open(struct ksmbd_work *work)
+ 	int rc = 0;
+ 	int contxt_cnt = 0, query_disk_id = 0;
+ 	bool maximal_access_ctxt = false, posix_ctxt = false;
++	bool aapl_ctxt = false;
++	__u64 aapl_req_bitmap = 0, aapl_client_caps = 0;
+ 	int s_type = 0;
+ 	int next_off = 0;
+ 	char *name = NULL;
+@@ -3765,7 +3850,32 @@ int smb2_open(struct ksmbd_work *work)
+ 			query_disk_id = 1;
+ 		}
+ 
+-		if (conn->is_aapl == false) {
++		if (test_share_config_flag(share, KSMBD_SHARE_FLAG_TIME_MACHINE)) {
++			context = smb2_find_context_vals(req, SMB2_CREATE_AAPL, 4);
++			if (IS_ERR(context)) {
++				rc = PTR_ERR(context);
++				goto err_out1;
++			} else if (context) {
++				struct aapl_server_query_req *aapl_req;
++
++				if (le32_to_cpu(context->DataLength) <
++				    sizeof(struct aapl_server_query_req)) {
++					rc = -EINVAL;
++					goto err_out1;
++				}
++
++				aapl_req = (struct aapl_server_query_req *)
++					((char *)context +
++					 le16_to_cpu(context->DataOffset));
++				if (le32_to_cpu(aapl_req->cmd) ==
++				    SMB2_CRTCTX_AAPL_SERVER_QUERY) {
++					conn->is_aapl = true;
++					aapl_ctxt = true;
++					aapl_req_bitmap = le64_to_cpu(aapl_req->req_bitmap);
++					aapl_client_caps = le64_to_cpu(aapl_req->client_caps);
++				}
++			}
++		} else if (conn->is_aapl == false) {
+ 			context = smb2_find_context_vals(req, SMB2_CREATE_AAPL, 4);
+ 			if (IS_ERR(context)) {
+ 				rc = PTR_ERR(context);
+@@ -3846,10 +3956,17 @@ reconnected_fp:
+ 	 * using the raw on-disk block count, which can include filesystem
+ 	 * preallocation and metadata rounding.
+ 	 */
+-	if (!S_ISDIR(stat.mode) && stat.size > fp->allocation_size)
+-		fp->allocation_size = round_up(stat.size, stat.blksize);
+-	rsp->AllocationSize = cpu_to_le64(fp->allocation_size);
+-	rsp->EndofFile = S_ISDIR(stat.mode) ? 0 : cpu_to_le64(stat.size);
++	if (ksmbd_stream_fd(fp)) {
++		loff_t seof = ksmbd_stream_eof(fp);
++
++		rsp->AllocationSize = cpu_to_le64((u64)seof);
++		rsp->EndofFile = cpu_to_le64((u64)seof);
++	} else {
++		if (!S_ISDIR(stat.mode) && stat.size > fp->allocation_size)
++			fp->allocation_size = round_up(stat.size, stat.blksize);
++		rsp->AllocationSize = cpu_to_le64(fp->allocation_size);
++		rsp->EndofFile = S_ISDIR(stat.mode) ? 0 : cpu_to_le64(stat.size);
++	}
+ 	rsp->FileAttributes = fp->f_ci->m_fattr;
+ 
+ 	rsp->Reserved2 = 0;
+@@ -3948,6 +4065,10 @@ reconnected_fp:
+ 	}
+ 
+ 	if (posix_ctxt) {
++		struct create_context *posix_ccontext;
++
++		posix_ccontext = (struct create_context *)(rsp->Buffer +
++				le32_to_cpu(rsp->CreateContextsLength));
+ 		contxt_cnt++;
+ 		create_posix_rsp_buf(rsp->Buffer +
+ 				le32_to_cpu(rsp->CreateContextsLength),
+@@ -3957,6 +4078,40 @@ reconnected_fp:
+ 		iov_len += conn->vals->create_posix_size;
+ 		if (next_ptr)
+ 			*next_ptr = cpu_to_le32(next_off);
++		next_ptr = &posix_ccontext->Next;
++		next_off = conn->vals->create_posix_size;
++	}
++
++	/*
++	 * AAPL create context response: see smb2pdu.h for the capability
++	 * rationale. Scoped to TIME_MACHINE shares only.
++	 */
++	if (aapl_ctxt) {
++		if (aapl_client_caps & SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR)
++			conn->aapl_readdir_attr = true;
++		/*
++		 * V2 extends the same inline-FinderInfo mechanism (see
++		 * smb2pdu.h), so a V2-requesting client also gets
++		 * aapl_readdir_attr treatment -- the reply just advertises
++		 * the V2 bit instead of the V1 one (create_aapl_rsp_buf).
++		 */
++		if (aapl_client_caps & SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR_V2) {
++			conn->aapl_readdir_attr = true;
++			conn->aapl_readdir_attr_v2 = true;
++		}
++
++		contxt_cnt++;
++		create_aapl_rsp_buf(rsp->Buffer +
++				le32_to_cpu(rsp->CreateContextsLength),
++				SMB2_CRTCTX_AAPL_FULL_SYNC,
++				aapl_req_bitmap,
++				conn->aapl_readdir_attr_v2);
++		le32_add_cpu(&rsp->CreateContextsLength,
++			     conn->vals->create_aapl_size);
++		iov_len += conn->vals->create_aapl_size;
++		if (next_ptr)
++			*next_ptr = cpu_to_le32(next_off);
++		/* AAPL is last; next_ptr need not be updated */
+ 	}
+ 
+ 	if (contxt_cnt > 0) {
+@@ -4271,17 +4426,83 @@ static int smb2_populate_readdir_entry(struct ksmbd_conn *conn, int info_level,
+ 
+ 		fibdinfo = (struct file_id_both_directory_info *)kstat;
+ 		fibdinfo->FileNameLength = cpu_to_le32(conv_len);
+-		fibdinfo->EaSize =
+-			smb2_get_reparse_tag_special_file(ksmbd_kstat->kstat->mode);
+-		if (fibdinfo->EaSize)
+-			fibdinfo->ExtFileAttributes = FILE_ATTRIBUTE_REPARSE_POINT_LE;
+ 		if (conn->is_aapl)
+ 			fibdinfo->UniqueId = 0;
+ 		else
+ 			fibdinfo->UniqueId = cpu_to_le64(ksmbd_kstat->kstat->ino);
+ 		fibdinfo->ShortNameLength = 0;
+ 		fibdinfo->Reserved = 0;
+-		fibdinfo->Reserved2 = cpu_to_le16(0);
++		if (conn->aapl_readdir_attr) {
++			/*
++			 * READDIR_ATTR wire format, confirmed against reference server's
++			 * reference implementation marshalling (reference implementation behavior):
++			 *   EaSize           = max_access (expanded specific
++			 *                      rights, simplified to "grant all")
++			 *   ShortNameLength  = 24 (fixed; not 0, despite the spec)
++			 *   ShortName[0..7]  = resource fork size (uint64 LE, 0 = no rfork)
++			 *   ShortName[8..23] = compressed FinderInfo (type+creator+flags+
++			 *                      ext_flags+date_added, 16 bytes LE; all
++			 *                      zeros means type=0/creator=0, i.e. use
++			 *                      the file extension for icon lookup)
++			 *   Reserved2        = Unix mode bits (uint16 LE)
++			 * Reparse-point tag is indicated via ExtFileAttributes, not EaSize.
++			 *
++			 * V2 (conn->aapl_readdir_attr_v2): ShortNameLength+Reserved
++			 * are read as a single flags field instead of being ignored
++			 * -- see smb2pdu.h for the wire-format confirmation and
++			 * AAPL_READDIR_ATTR_V2_NO_XATTR's meaning.
++			 */
++			__le32 reparse_tag =
++				smb2_get_reparse_tag_special_file(ksmbd_kstat->kstat->mode);
++
++			if (reparse_tag)
++				fibdinfo->ExtFileAttributes = FILE_ATTRIBUTE_REPARSE_POINT_LE;
++			/*
++			 * FILE_GENERIC_ALL_LE (0x10000000) is the raw
++			 * "generic all" meta-bit -- valid only in a
++			 * client's requested access mask, for the server
++			 * to expand. It has none of the specific FILE_*
++			 * rights bits set (FILE_LIST_DIRECTORY, FILE_TRAVERSE,
++			 * etc.), so reporting it here as max_access would make
++			 * macOS's bit-by-bit access checks fail on every
++			 * entry -> permanent "no entry" badges in Finder.
++			 * Report the actual expanded rights instead, same
++			 * as smb_map_generic_desired_access() does when
++			 * translating a client's GENERIC_ALL request.
++			 */
++			fibdinfo->EaSize = cpu_to_le32(GENERIC_ALL_FLAGS);
++			/*
++			 * The spec says ShortNameLength should be 0 when
++			 * there's no short name; 24 here instead matches
++			 * reference implementation marshalling (reference
++			 * behavior) for server-to-server wire parity.
++			 * V2 repurposes it as a flags field that is
++			 * interpreted; V1 doesn't. Either value is safe
++			 * here, so keep 24 for parity.
++			 */
++			if (conn->aapl_readdir_attr_v2) {
++				/*
++				 * V2 repurposes this field as flags (see comment
++				 * above) -- 24 is a V1-only convention that real
++				 * macOS clients ignore outright, so don't reuse it
++				 * here as a base value for a field V2 clients
++				 * actually interpret.
++				 */
++				fibdinfo->ShortNameLength = 0;
++				if (!ksmbd_kstat->has_ads_stream)
++					fibdinfo->ShortNameLength = AAPL_READDIR_ATTR_V2_NO_XATTR;
++			} else {
++				fibdinfo->ShortNameLength = 24;
++			}
++			memset(fibdinfo->ShortName, 0, sizeof(fibdinfo->ShortName));
++			fibdinfo->Reserved2 = cpu_to_le16(ksmbd_kstat->kstat->mode & 0xffff);
++		} else {
++			fibdinfo->EaSize =
++				smb2_get_reparse_tag_special_file(ksmbd_kstat->kstat->mode);
++			if (fibdinfo->EaSize)
++				fibdinfo->ExtFileAttributes = FILE_ATTRIBUTE_REPARSE_POINT_LE;
++			fibdinfo->Reserved2 = cpu_to_le16(0);
++		}
+ 		if (d_info->hide_dot_file && d_info->name[0] == '.')
+ 			fibdinfo->ExtFileAttributes |= FILE_ATTRIBUTE_HIDDEN_LE;
+ 		memcpy(fibdinfo->FileName, conv_name, conv_len);
+@@ -5169,8 +5390,10 @@ static int get_file_standard_info(struct smb2_query_info_rsp *rsp,
+ 		sinfo->AllocationSize = cpu_to_le64(fp->allocation_size);
+ 		sinfo->EndOfFile = S_ISDIR(stat.mode) ? 0 : cpu_to_le64(stat.size);
+ 	} else {
+-		sinfo->AllocationSize = cpu_to_le64(fp->stream.size);
+-		sinfo->EndOfFile = cpu_to_le64(fp->stream.size);
++		loff_t seof = ksmbd_stream_eof(fp);
++
++		sinfo->AllocationSize = cpu_to_le64((u64)seof);
++		sinfo->EndOfFile = cpu_to_le64((u64)seof);
+ 	}
+ 	sinfo->NumberOfLinks = cpu_to_le32(get_nlink(&stat) - delete_pending);
+ 	sinfo->DeletePending = delete_pending;
+@@ -5247,8 +5470,10 @@ static int get_file_all_info(struct ksmbd_work *work,
+ 		file_info->AllocationSize = cpu_to_le64(fp->allocation_size);
+ 		file_info->EndOfFile = S_ISDIR(stat.mode) ? 0 : cpu_to_le64(stat.size);
+ 	} else {
+-		file_info->AllocationSize = cpu_to_le64(fp->stream.size);
+-		file_info->EndOfFile = cpu_to_le64(fp->stream.size);
++		loff_t seof = ksmbd_stream_eof(fp);
++
++		file_info->AllocationSize = cpu_to_le64((u64)seof);
++		file_info->EndOfFile = cpu_to_le64((u64)seof);
+ 	}
+ 	file_info->NumberOfLinks =
+ 			cpu_to_le32(get_nlink(&stat) - delete_pending);
+@@ -5502,8 +5727,10 @@ static int get_file_network_open_info(struct smb2_query_info_rsp *rsp,
+ 		file_info->AllocationSize = cpu_to_le64(fp->allocation_size);
+ 		file_info->EndOfFile = S_ISDIR(stat.mode) ? 0 : cpu_to_le64(stat.size);
+ 	} else {
+-		file_info->AllocationSize = cpu_to_le64(fp->stream.size);
+-		file_info->EndOfFile = cpu_to_le64(fp->stream.size);
++		loff_t seof = ksmbd_stream_eof(fp);
++
++		file_info->AllocationSize = cpu_to_le64((u64)seof);
++		file_info->EndOfFile = cpu_to_le64((u64)seof);
+ 	}
+ 	file_info->Reserved = cpu_to_le32(0);
+ 	rsp->OutputBufferLength =
+@@ -5628,8 +5855,10 @@ static int find_file_posix_info(struct smb2_query_info_rsp *rsp,
+ 		file_info->EndOfFile = cpu_to_le64(stat.size);
+ 		file_info->AllocationSize = cpu_to_le64(fp->allocation_size);
+ 	} else {
+-		file_info->EndOfFile = cpu_to_le64(fp->stream.size);
+-		file_info->AllocationSize = cpu_to_le64(fp->stream.size);
++		loff_t seof = ksmbd_stream_eof(fp);
++
++		file_info->EndOfFile = cpu_to_le64((u64)seof);
++		file_info->AllocationSize = cpu_to_le64((u64)seof);
+ 	}
+ 	file_info->HardLinks = cpu_to_le32(stat.nlink);
+ 	file_info->Mode = cpu_to_le32(stat.mode & 0777);
+@@ -6790,7 +7019,7 @@ static int set_file_disposition_info(struct ksmbd_work *work,
+ 
+ 	inode = file_inode(fp->filp);
+ 	if (file_info->DeletePending) {
+-		if (S_ISDIR(inode->i_mode)) {
++		if (S_ISDIR(inode->i_mode) && !ksmbd_stream_fd(fp)) {
+ 			mutex_lock(&fp->readdir_lock);
+ 			err = ksmbd_vfs_empty_dir(fp);
+ 			mutex_unlock(&fp->readdir_lock);
+@@ -6798,9 +7027,9 @@ static int set_file_disposition_info(struct ksmbd_work *work,
+ 				return -EBUSY;
+ 		}
+ 		smb_break_all_levII_oplock(work, fp, 0);
+-		ksmbd_set_inode_pending_delete(fp);
++		ksmbd_fd_set_delete_pending(fp);
+ 	} else {
+-		ksmbd_clear_inode_pending_delete(fp);
++		ksmbd_fd_clear_delete_pending(fp);
+ 	}
+ 	return 0;
+ }
+@@ -7710,6 +7939,7 @@ int smb2_cancel(struct ksmbd_work *work)
+ 	struct smb2_hdr *hdr = smb_get_msg(work->request_buf);
+ 	struct smb2_hdr *chdr;
+ 	struct ksmbd_work *iter;
++	struct ksmbd_work *cancelled_notify = NULL;
+ 	struct list_head *command_list;
+ 
+ 	if (work->next_smb2_rcv_hdr_off)
+@@ -7746,11 +7976,23 @@ int smb2_cancel(struct ksmbd_work *work)
+ 				    le64_to_cpu(hdr->Id.AsyncId),
+ 				    le16_to_cpu(chdr->Command));
+ 			iter->state = KSMBD_WORK_CANCELLED;
+-			if (iter->cancel_fn)
++			if (iter->cancel_fn == smb2_notify_cancel_fn)
++				cancelled_notify =
++					smb2_notify_cancel_claim(iter->cancel_argv);
++			else if (iter->cancel_fn)
+ 				iter->cancel_fn(iter->cancel_argv);
+ 			break;
+ 		}
+ 		spin_unlock(&conn->request_lock);
++
++		/*
++		 * Complete a cancelled notify before this CANCEL handler returns.
++		 * Deferring it to the system workqueue lets a following request and
++		 * its response overtake STATUS_CANCELLED, leaving clients waiting
++		 * for the original notify even though the cancellation was accepted.
++		 */
++		if (cancelled_notify)
++			smb2_complete_notify_cancel(cancelled_notify);
+ 	} else {
+ 		command_list = &conn->requests;
+ 
+@@ -8290,23 +8532,44 @@ static int fsctl_copychunk(struct ksmbd_work *work,
+ 		cpu_to_le32(ksmbd_server_side_copy_max_total_size());
+ 
+ 	chunk_count = le32_to_cpu(ci_req->ChunkCount);
+-	if (chunk_count == 0)
++	/*
++	 * ChunkCount=0 is the standard SMB2 "query my copy limits" request
++	 * (no data copied) -- but macOS Finder's Cmd+D duplicate sends
++	 * FSCTL_SRV_COPYCHUNK with ChunkCount=0 meaning "copy the whole
++	 * file", relying on the AAPL-negotiated server to do a full copy
++	 * instead. Keep the standard no-op behavior for everyone else.
++	 *
++	 * Gate on the TIME_MACHINE share flag, not just conn->is_aapl:
++	 * that flag alone has ambiguous provenance -- the pre-existing
++	 * narrow UniqueId=0 path can also set it on ordinary,
++	 * non-Time-Machine shares, and this series' stated design keeps
++	 * every AAPL-driven behavior opt-in per share.
++	 */
++	if (chunk_count == 0 &&
++	    !(work->conn->is_aapl &&
++	      test_share_config_flag(work->tcon->share_conf,
++				     KSMBD_SHARE_FLAG_TIME_MACHINE)))
+ 		goto out;
+ 	total_size_written = 0;
++	i = 0;
+ 
+-	/* verify the SRV_COPYCHUNK_COPY packet */
+-	if (chunk_count > ksmbd_server_side_copy_max_chunk_count() ||
+-	    input_count < struct_size(ci_req, Chunks, chunk_count)) {
+-		rsp->hdr.Status = STATUS_INVALID_PARAMETER;
+-		return -EINVAL;
+-	}
++	if (chunk_count) {
++		/* verify the SRV_COPYCHUNK_COPY packet */
++		if (chunk_count > ksmbd_server_side_copy_max_chunk_count() ||
++		    input_count < struct_size(ci_req, Chunks, chunk_count)) {
++			rsp->hdr.Status = STATUS_INVALID_PARAMETER;
++			return -EINVAL;
++		}
+ 
+-	chunks = &ci_req->Chunks[0];
+-	for (i = 0; i < chunk_count; i++) {
+-		if (le32_to_cpu(chunks[i].Length) == 0 ||
+-		    le32_to_cpu(chunks[i].Length) > ksmbd_server_side_copy_max_chunk_size())
+-			break;
+-		total_size_written += le32_to_cpu(chunks[i].Length);
++		chunks = &ci_req->Chunks[0];
++		for (i = 0; i < chunk_count; i++) {
++			if (le32_to_cpu(chunks[i].Length) == 0 ||
++			    le32_to_cpu(chunks[i].Length) > ksmbd_server_side_copy_max_chunk_size())
++				break;
++			total_size_written += le32_to_cpu(chunks[i].Length);
++		}
++	} else {
++		chunks = &ci_req->Chunks[0];
+ 	}
+ 
+ 	if (i < chunk_count ||
+@@ -9353,16 +9616,152 @@ int smb2_oplock_break(struct ksmbd_work *work)
+ 	return 0;
+ }
+ 
++/*
++ * Cancel handler for a deferred CHANGE_NOTIFY. Races against
++ * __ksmbd_close_fd()'s notify_pendings drain (vfs_cache.c), which can run
++ * concurrently on a different connection closing the same handle -- only
++ * one of the two may claim and free in_work, so both sides check
++ * list_empty() under fp->f_lock before touching it (list_del_init()
++ * leaves a node empty, so whichever side removes it first is the owner;
++ * the loser must not touch in_work again, since the winner may already be
++ * freeing it).
++ *
++ * smb2_cancel() holds conn->request_lock (a spinlock) for the entire
++ * time it walks conn->async_requests and calls this function -- so this
++ * runs with preemption disabled and must not sleep or re-acquire that
++ * same lock. release_async_work() does both (it takes conn->request_lock
++ * itself, and frees things that can involve sleeping paths), so calling
++ * it from here would self-deadlock the very thread processing the
++ * client's CANCEL command. ksmbd_conn_write() can also sleep (it takes
++ * conn's write mutex). So: do only the non-sleeping, no-relock cleanup
++ * inline here. smb2_cancel() sends and frees the claimed notify after it
++ * drops request_lock, preserving response order for a client CANCEL. The
++ * connection teardown caller has no such post-unlock path, so its wrapper
++ * defers the send and free to a workqueue.
++ */
++struct notify_cancel_ctx {
++	struct work_struct	work;
++	struct ksmbd_work	*in_work;
++};
++
++static void smb2_send_notify_cancelled(struct ksmbd_work *work)
++{
++	struct smb2_hdr *hdr = smb_get_msg(work->response_buf);
++	struct ksmbd_conn *conn = work->conn;
++	struct ksmbd_session *sess;
++
++	sess = ksmbd_session_lookup(conn, le64_to_cpu(hdr->SessionId));
++	if (sess) {
++		work->sess = sess;
++		if (work->encrypted && sess->enc && conn->ops->encrypt_resp) {
++			conn->ops->encrypt_resp(work);
++		} else if (conn->ops->is_sign_req && conn->ops->set_sign_rsp &&
++			   conn->ops->is_sign_req(work,
++						 conn->ops->get_cmd_val(work))) {
++			conn->ops->set_sign_rsp(work);
++		}
++	}
++
++	ksmbd_conn_write(work);
++	if (sess) {
++		ksmbd_user_session_put(sess);
++		work->sess = NULL;
++	}
++}
++
++static void smb2_notify_cancel_deferred(struct work_struct *w)
++{
++	struct notify_cancel_ctx *ctx =
++		container_of(w, struct notify_cancel_ctx, work);
++	struct ksmbd_conn *conn = ctx->in_work->conn;
++
++	smb2_complete_notify_cancel(ctx->in_work);
++	kfree(ctx);
++	/*
++	 * The connection teardown waits for r_count before destroying
++	 * connection sessions and their proc entries.
++	 */
++	ksmbd_conn_r_count_dec(conn);
++}
++
++static struct ksmbd_work *smb2_notify_cancel_claim(void **argv)
++{
++	struct ksmbd_work *in_work = (struct ksmbd_work *)argv[0];
++	struct ksmbd_file *fp = (struct ksmbd_file *)argv[1];
++	bool claimed;
++
++	spin_lock(&fp->f_lock);
++	claimed = !list_empty(&in_work->notify_entry);
++	if (claimed)
++		list_del_init(&in_work->notify_entry);
++	spin_unlock(&fp->f_lock);
++
++	if (!claimed)
++		return NULL;
++
++	/* conn->request_lock is held by smb2_cancel() or connection teardown. */
++	in_work->cancel_fn = NULL;
++	kfree(in_work->cancel_argv);
++	in_work->cancel_argv = NULL;
++	return in_work;
++}
++
++static void smb2_complete_notify_cancel(struct ksmbd_work *in_work)
++{
++	struct smb2_hdr *in_hdr = smb_get_msg(in_work->response_buf);
++
++	in_hdr->Status = STATUS_CANCELLED;
++	smb2_send_notify_cancelled(in_work);
++	release_async_work(in_work);
++	ksmbd_free_work_struct(in_work);
++}
++
++static void smb2_notify_cancel_fn(void **argv)
++{
++	struct ksmbd_work *in_work = smb2_notify_cancel_claim(argv);
++	struct ksmbd_conn *conn;
++	struct notify_cancel_ctx *ctx;
++
++	if (!in_work)
++		return;
++	conn = in_work->conn;
++
++	ctx = kmalloc(sizeof(*ctx), GFP_ATOMIC);
++	if (!ctx) {
++		/* Can't defer the response -- free without sending one. */
++		list_del_init(&in_work->async_request_entry);
++		in_work->asynchronous = false;
++		if (in_work->async_id) {
++			ksmbd_release_id(&conn->async_ida, in_work->async_id);
++			in_work->async_id = 0;
++		}
++		ksmbd_free_work_struct(in_work);
++		return;
++	}
++	ctx->in_work = in_work;
++	INIT_WORK(&ctx->work, smb2_notify_cancel_deferred);
++	/*
++	 * This deferred work can outlive the connection handler's receive loop.
++	 * Keep teardown from destroying the connection's sessions until the
++	 * deferred response has finished using them.
++	 */
++	ksmbd_conn_r_count_inc(conn);
++	schedule_work(&ctx->work);
++}
++
+ /**
+  * smb2_notify() - handler for smb2 notify request
+  * @work:   smb work containing notify command buffer
+  *
+- * Return:      0
++ * Return:      0 on success, otherwise error
+  */
+ int smb2_notify(struct ksmbd_work *work)
+ {
+ 	struct smb2_change_notify_req *req;
+ 	struct smb2_change_notify_rsp *rsp;
++	struct ksmbd_work *in_work;
++	struct smb2_hdr *in_hdr;
++	struct ksmbd_file *fp;
+ 
+ 	ksmbd_debug(SMB, "Received smb2 notify\n");
+ 
+@@ -9374,8 +9773,160 @@ int smb2_notify(struct ksmbd_work *work)
+ 		return 0;
+ 	}
+ 
+-	smb2_set_err_rsp(work);
+-	rsp->hdr.Status = STATUS_NOT_IMPLEMENTED;
++	/*
++	 * ShareOS: only for Apple clients. All others keep getting the answer
++	 * this kernel always gave them.
++	 */
++	if (!work->conn->is_aapl) {
++		smb2_set_err_rsp(work);
++		rsp->hdr.Status = STATUS_NOT_IMPLEMENTED;
++		return 0;
++	}
++
++	/*
++	 * macOS backupd sends CHANGE_NOTIFY with FileId=FFFF...FFFF (share-root
++	 * sentinel) to watch for changes on the share root without holding an
++	 * open handle. Respond STATUS_PENDING + STATUS_NOTIFY_CLEANUP immediately;
++	 * without this, backupd aborts Time Machine setup on STATUS_FILE_CLOSED.
++	 */
++	if (req->VolatileFileId == SMB2_NO_FID &&
++	    req->PersistentFileId == SMB2_NO_FID) {
++		in_work = ksmbd_alloc_work_struct();
++		if (!in_work || allocate_interim_rsp_buf(in_work)) {
++			if (in_work)
++				ksmbd_free_work_struct(in_work);
++			rsp->hdr.Status = STATUS_INSUFFICIENT_RESOURCES;
++			smb2_set_err_rsp(work);
++			return 0;
++		}
++		if (setup_async_work(work, NULL, NULL)) {
++			ksmbd_free_work_struct(in_work);
++			rsp->hdr.Status = STATUS_INSUFFICIENT_RESOURCES;
++			smb2_set_err_rsp(work);
++			return 0;
++		}
++		smb2_send_interim_resp(work, STATUS_PENDING);
++		in_work->conn = work->conn;
++		in_hdr = smb_get_msg(in_work->response_buf);
++		memcpy(in_hdr, ksmbd_resp_buf_next(work),
++		       __SMB2_HEADER_STRUCTURE_SIZE);
++		in_hdr->Flags |= SMB2_FLAGS_ASYNC_COMMAND;
++		in_hdr->Id.AsyncId = cpu_to_le64(work->async_id);
++		smb2_set_err_rsp(in_work);
++		in_hdr->Status = STATUS_NOTIFY_CLEANUP;
++		in_work->async_id = work->async_id;
++		work->async_id = 0;
++		release_async_work(work);
++		if (smb2_send_interim_work(in_work, work))
++			ksmbd_debug(SMB, "failed to send notify cleanup\n");
++		ksmbd_free_work_struct(in_work);
++		work->send_no_response = 1;
++		return 0;
++	}
++
++	/*
++	 * KSMBD does not implement a real change-notification backend.
++	 * Genuine SMB2 servers (and macOS smbfs) never complete a
++	 * CHANGE_NOTIFY spontaneously: it is satisfied only by a real
++	 * directory change, or with STATUS_NOTIFY_CLEANUP when the watched
++	 * handle is closed. Completing it early (e.g. on a timer) makes
++	 * Finder treat the cleanup as "directory changed" and re-enumerate
++	 * the directory forever, leaving items unopenable. Returning
++	 * STATUS_NOT_IMPLEMENTED here (like stock ksmbd) makes macOS smbfs
++	 * hard-freeze on unmount, so this must stay deferred.
++	 */
++	fp = ksmbd_lookup_fd_slow(work, req->VolatileFileId, req->PersistentFileId);
++	if (!fp) {
++		rsp->hdr.Status = STATUS_FILE_CLOSED;
++		smb2_set_err_rsp(work);
++		return 0;
++	}
++
++	in_work = ksmbd_alloc_work_struct();
++	if (!in_work || allocate_interim_rsp_buf(in_work)) {
++		if (in_work)
++			ksmbd_free_work_struct(in_work);
++		ksmbd_fd_put(work, fp);
++		rsp->hdr.Status = STATUS_INSUFFICIENT_RESOURCES;
++		smb2_set_err_rsp(work);
++		return 0;
++	}
++	/*
++	 * in_work is synthetic (not from the normal request-receiving
++	 * pipeline), so it has no request_buf of its own. It gets registered
++	 * into conn->async_requests below, and smb2_cancel() unconditionally
++	 * computes smb_get_msg(iter->request_buf) for every entry in that
++	 * list while searching for a match -- give it its own small buffer
++	 * (not an alias of response_buf: ksmbd_free_work_struct() kvfree()s
++	 * both separately, so aliasing them would double-free) so that stays
++	 * a harmless read instead of a near-NULL dereference.
++	 */
++	in_work->request_buf = kzalloc(MAX_CIFS_SMALL_BUFFER_SIZE, KSMBD_DEFAULT_GFP);
++	if (!in_work->request_buf) {
++		ksmbd_free_work_struct(in_work);
++		ksmbd_fd_put(work, fp);
++		rsp->hdr.Status = STATUS_INSUFFICIENT_RESOURCES;
++		smb2_set_err_rsp(work);
++		return 0;
++	}
++	memcpy(smb_get_msg(in_work->request_buf), req,
++	       __SMB2_HEADER_STRUCTURE_SIZE);
++
++	if (setup_async_work(work, NULL, NULL)) {
++		ksmbd_free_work_struct(in_work);
++		ksmbd_fd_put(work, fp);
++		rsp->hdr.Status = STATUS_INSUFFICIENT_RESOURCES;
++		smb2_set_err_rsp(work);
++		return 0;
++	}
++
++	smb2_send_interim_resp(work, STATUS_PENDING);
++
++	/* Keep the async IDA alive until the deferred work is released. */
++	in_work->conn = ksmbd_conn_get(work->conn);
++	in_work->owns_conn_ref = true;
++	in_work->encrypted = work->encrypted;
++	in_hdr = smb_get_msg(in_work->response_buf);
++	memcpy(in_hdr, ksmbd_resp_buf_next(work), __SMB2_HEADER_STRUCTURE_SIZE);
++	in_hdr->Flags |= SMB2_FLAGS_ASYNC_COMMAND;
++	in_hdr->Id.AsyncId = cpu_to_le64(work->async_id);
++	smb2_set_err_rsp(in_work);
++	in_hdr->Status = STATUS_NOTIFY_CLEANUP;
++
++	/*
++	 * Transfer ownership of the async id to in_work; it stays reserved
++	 * until in_work is freed after the deferred response is sent on
++	 * close, so it can't be reused for an unrelated async response.
++	 */
++	in_work->async_id = work->async_id;
++	work->async_id = 0;
++	release_async_work(work);
++
++	/*
++	 * work itself is about to be recycled by the normal request-processing
++	 * pipeline, so it can't stay the target of a future CANCEL -- register
++	 * in_work instead, reusing the same async_id, so a client-sent CANCEL
++	 * for this notify actually finds something to cancel instead of
++	 * silently doing nothing until the handle eventually closes.
++	 */
++	in_work->asynchronous = true;
++	in_work->cancel_argv = kmalloc_array(2, sizeof(void *), KSMBD_DEFAULT_GFP);
++	if (in_work->cancel_argv) {
++		in_work->cancel_argv[0] = in_work;
++		in_work->cancel_argv[1] = fp;
++		in_work->cancel_fn = smb2_notify_cancel_fn;
++	}
++
++	spin_lock(&work->conn->request_lock);
++	list_add_tail(&in_work->async_request_entry, &work->conn->async_requests);
++	spin_unlock(&work->conn->request_lock);
++
++	spin_lock(&fp->f_lock);
++	list_add_tail(&in_work->notify_entry, &fp->notify_pendings);
++	spin_unlock(&fp->f_lock);
++
++	ksmbd_fd_put(work, fp);
++	work->send_no_response = 1;
+ 	return 0;
+ }
+ 
+diff --git a/fs/smb/server/smb2pdu.h b/fs/smb/server/smb2pdu.h
+index 8072d330ff..5591577947 100644
+--- a/fs/smb/server/smb2pdu.h
++++ b/fs/smb/server/smb2pdu.h
+@@ -66,6 +66,80 @@ struct preauth_integrity_info {
+ /* Apple Defined Contexts */
+ #define SMB2_CREATE_AAPL		"AAPL"
+ 
++/*
++ * AAPL SMB2 extension -- kAAPL_SERVER_QUERY create context.
++ *
++ * Command code and bitmap values are the existing
++ * SMB2_CRTCTX_AAPL_* constants in fs/smb/common/smb2pdu.h.
++ *
++ * Omitting the model string when reply_bitmap includes
++ * SMB2_CRTCTX_AAPL_MODEL_INFO causes smbfs.kext to enter a broken
++ * disconnect path requiring a reboot.
++ *
++ * Layout: ccontext(16) + Name[4] + Pad[4] + cmd(4) + reserved(4) +
++ *         reply_bitmap(8) + server_caps(8) + vol_caps(8)
++ * When MODEL_INFO requested, appended: pad2(4) + model_bytes(4) + UTF-16LE
++ */
++#define SMB2_CREATE_AAPL_LEN	4
++
++/*
++ * Server capability flags (server_caps field) -- SMB2_CRTCTX_AAPL_UNIX_BASED:
++ * prevents macOS Windows-compat mode (question-mark icons).
++ * SMB2_CRTCTX_AAPL_SUPPORTS_OSX_COPYFILE: enables server-side file copy via
++ * FSCTL_SRV_COPYCHUNK. SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR: inline
++ * FinderInfo per FIND entry, set when client also advertises the bit;
++ * format: EaSize=max_access, ShortName[0..7]=rfork_size,
++ * ShortName[8..23]=FinderInfo(16B), Reserved2=unix_mode.
++ */
++#define AAPL_SERVER_CAPS_KSMBD	(SMB2_CRTCTX_AAPL_UNIX_BASED | \
++				 SMB2_CRTCTX_AAPL_SUPPORTS_OSX_COPYFILE | \
++				 SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR)
++
++/*
++ * READDIR_ATTR_V2 (SMB2_CRTCTX_AAPL_SUPPORTS_READ_DIR_ATTR_V2, see
++ * fs/smb/common/smb2pdu.h) extends the same inline-FinderInfo mechanism
++ * above with a flags field, confirmed byte-identical to V1 otherwise
++ * against AAPL's actual public client behavior. When a client's own
++ * client_caps requests V2, the server advertises V2 instead of V1 in
++ * its own server_caps reply; V1 and V2 are mutually exclusive on the
++ * wire, not both set together. The wire format's ShortNameLength+Reserved
++ * (ignored in V1) become a single flags field in V2 --
++ * AAPL_READDIR_ATTR_V2_NO_XATTR is the only flag bit currently defined,
++ * signaling the item has no xattrs/streams so the client can skip a
++ * separate query.
++ */
++#define AAPL_READDIR_ATTR_V2_NO_XATTR	0x01
++
++/* Model string: up to 31 ASCII chars */
++#define AAPL_MODEL_MAX_CHARS	31
++#define AAPL_MODEL_UTF16_BYTES	(AAPL_MODEL_MAX_CHARS * 2)
++
++/*
++ * Max AAPL response: header(24) + base data(32) + pad2(4) + model_bytes(4)
++ * + model(62), 8-byte aligned: ALIGN(126, 8) = 128 bytes.
++ */
++#define AAPL_RSP_MAX_SIZE	128
++
++/* AAPL server query request (client->server) */
++struct aapl_server_query_req {
++	__le32 cmd;
++	__le32 reserved;
++	__le64 req_bitmap;
++	__le64 client_caps;
++} __packed;
++
++struct create_aapl_rsp {
++	struct create_context_hdr ccontext;
++	__u8   Name[4];
++	__u8   Pad[4];
++	__le32 cmd;
++	__le32 reserved;
++	__le64 reply_bitmap;
++	__le64 server_caps;
++	__le64 vol_caps;
++	/* when MODEL_INFO requested: __le32 pad2; __le32 model_bytes; __le16 model[] */
++} __packed;
++
+ #define DURABLE_HANDLE_MAX_TIMEOUT	300000
+ 
+ struct create_alloc_size_req {
+diff --git a/fs/smb/server/transport_ipc.c b/fs/smb/server/transport_ipc.c
+index 2d30dc3eeb..684c55bc09 100644
+--- a/fs/smb/server/transport_ipc.c
++++ b/fs/smb/server/transport_ipc.c
+@@ -323,6 +323,15 @@ static int ipc_server_config_on_startup(struct ksmbd_startup_request *req)
+ 		goto out;
+ 	}
+ 	server_conf.share_fake_fscaps = req->share_fake_fscaps;
++
++	/* AAPL model string for Finder icon */
++	if (req->aapl_model[0])
++		strscpy(server_conf.aapl_model, req->aapl_model,
++			sizeof(server_conf.aapl_model));
++	else
++		strscpy(server_conf.aapl_model, "Xserve",
++			sizeof(server_conf.aapl_model));
++
+ 	ksmbd_init_domain(req->sub_auth);
+ 
+ 	if (req->smb2_max_read)
+diff --git a/fs/smb/server/vfs.c b/fs/smb/server/vfs.c
+index 3c04c6929e..42d3be2a8f 100644
+--- a/fs/smb/server/vfs.c
++++ b/fs/smb/server/vfs.c
+@@ -1875,6 +1875,35 @@ int ksmbd_vfs_fill_dentry_attrs(struct ksmbd_work *work,
+ 		}
+ 	}
+ 
++	/*
++	 * Only pay for this when it'll actually be used: AAPL
++	 * READDIR_ATTR_V2's flags field (AAPL_READDIR_ATTR_V2_NO_XATTR) is
++	 * the only consumer. XATTR_NAME_STREAM ("user.DosStream.") is a
++	 * reliable, distinct prefix for genuine ADS/stream xattrs -- unlike
++	 * DOSATTRIB or ACL xattrs, which live under different prefixes, so
++	 * this can't false-positive into telling Finder a file has no extra
++	 * data when it actually does.
++	 */
++	ksmbd_kstat->has_ads_stream = false;
++	if (work->conn->aapl_readdir_attr_v2) {
++		char *xattr_list = NULL, *name;
++		ssize_t xattr_list_len;
++
++		xattr_list_len = ksmbd_vfs_listxattr(dentry, &xattr_list);
++		if (xattr_list_len > 0) {
++			for (name = xattr_list;
++			     name - xattr_list < xattr_list_len;
++			     name += strlen(name) + 1) {
++				if (!strncmp(name, XATTR_NAME_STREAM,
++					     XATTR_NAME_STREAM_LEN)) {
++					ksmbd_kstat->has_ads_stream = true;
++					break;
++				}
++			}
++		}
++		kvfree(xattr_list);
++	}
++
+ 	return 0;
+ }
+ 
+@@ -1934,6 +1963,76 @@ int ksmbd_vfs_xattr_stream_name(char *stream_name, char **xattr_stream_name,
+ 	return 0;
+ }
+ 
++static ssize_t ksmbd_vfs_copy_file_range_buffered(struct ksmbd_work *work,
++						  struct ksmbd_file *src_fp,
++						  struct ksmbd_file *dst_fp,
++						  loff_t src_off,
++						  loff_t dst_off, size_t len)
++{
++	size_t buf_size = min_t(size_t, len, SZ_1M);
++	size_t copied = 0;
++	char *buf;
++	ssize_t ret = 0;
++
++	buf = kvmalloc(buf_size, KSMBD_DEFAULT_GFP);
++	if (!buf)
++		return -ENOMEM;
++
++	while (copied < len) {
++		size_t chunk_size = min(buf_size, len - copied);
++		size_t done = 0;
++		loff_t src_pos, dst_pos;
++
++		if (dst_off > src_off) {
++			src_pos = src_off + len - copied - chunk_size;
++			dst_pos = dst_off + len - copied - chunk_size;
++		} else {
++			src_pos = src_off + copied;
++			dst_pos = dst_off + copied;
++		}
++
++		while (done < chunk_size) {
++			loff_t pos = src_pos + done;
++
++			ret = ksmbd_vfs_read(work, src_fp, chunk_size - done,
++					     &pos, buf + done);
++			if (ret <= 0) {
++				if (!ret)
++					ret = -EIO;
++				goto out;
++			}
++			done += ret;
++		}
++
++		done = 0;
++		while (done < chunk_size) {
++			loff_t pos = dst_pos + done;
++			ssize_t written = 0;
++
++			ret = ksmbd_vfs_write(work, dst_fp, buf + done,
++					      chunk_size - done, &pos, false,
++					      &written);
++			if (ret < 0)
++				goto out;
++			if (!written) {
++				ret = -EIO;
++				goto out;
++			}
++			done += written;
++		}
++		copied += chunk_size;
++	}
++	ret = copied;
++out:
++	kvfree(buf);
++	return ret;
++}
++
++static bool ksmbd_vfs_copy_range_valid(loff_t offset, size_t len)
++{
++	return offset >= 0 && (loff_t)len <= MAX_LFS_FILESIZE - offset;
++}
++
+ int ksmbd_vfs_copy_file_ranges(struct ksmbd_work *work,
+ 			       struct ksmbd_file *src_fp,
+ 			       struct ksmbd_file *dst_fp,
+@@ -1961,9 +2060,6 @@ int ksmbd_vfs_copy_file_ranges(struct ksmbd_work *work,
+ 		return -EACCES;
+ 	}
+ 
+-	if (ksmbd_stream_fd(src_fp) || ksmbd_stream_fd(dst_fp))
+-		return -EBADF;
+-
+ 	smb_break_all_levII_oplock(work, dst_fp, 1);
+ 
+ 	if (!work->tcon->posix_extensions) {
+@@ -1972,6 +2068,10 @@ int ksmbd_vfs_copy_file_ranges(struct ksmbd_work *work,
+ 			dst_off = le64_to_cpu(chunks[i].TargetOffset);
+ 			len = le32_to_cpu(chunks[i].Length);
+ 
++			if (!ksmbd_vfs_copy_range_valid(src_off, len) ||
++			    !ksmbd_vfs_copy_range_valid(dst_off, len))
++				return -E2BIG;
++
+ 			if (check_lock_range(src_fp->filp, src_off,
+ 					     src_off + len - 1, READ))
+ 				return -EAGAIN;
+@@ -1981,35 +2081,139 @@ int ksmbd_vfs_copy_file_ranges(struct ksmbd_work *work,
+ 		}
+ 	}
+ 
+-	src_file_size = i_size_read(file_inode(src_fp->filp));
++	if (ksmbd_stream_fd(src_fp)) {
++		const struct cred *saved_cred;
++
++		saved_cred = override_creds(src_fp->filp->f_cred);
++		src_file_size = ksmbd_vfs_casexattr_len(
++				file_mnt_idmap(src_fp->filp),
++				src_fp->filp->f_path.dentry,
++				src_fp->stream.name, src_fp->stream.size, NULL);
++		revert_creds(saved_cred);
++		if (src_file_size < 0)
++			return src_file_size;
++	} else {
++		src_file_size = i_size_read(file_inode(src_fp->filp));
++	}
++
++	/*
++	 * macOS Finder's Cmd+D duplicate sends FSCTL_SRV_COPYCHUNK with
++	 * ChunkCount=0 meaning "copy the whole file/stream", not the
++	 * standard SMB2 "query my copy limits, no data" semantics --
++	 * fsctl_copychunk() only reaches here with chunk_count == 0 for
++	 * AAPL-negotiated connections, so this doesn't affect compliant
++	 * non-AAPL clients. Without this, the destination stays at its
++	 * just-created 0 bytes / empty stream: the for loop below is a
++	 * no-op when chunk_count is 0, since it never has an iteration to
++	 * treat as "copy everything".
++	 */
++	if (chunk_count == 0 && work->conn->is_aapl) {
++		loff_t off = 0;
++
++		while (off < src_file_size) {
++			size_t remaining = src_file_size - off;
++			ssize_t copied;
++
++			/* Same source/destination offset here: an in-place,
++			 * same-inode copy at matching offsets is a degenerate
++			 * no-op range, not a real overlap, but vfs_copy_file_range
++			 * still doesn't support streams -- route those (and the
++			 * same-inode case defensively) through the buffered path.
++			 */
++			if (ksmbd_stream_fd(src_fp) || ksmbd_stream_fd(dst_fp) ||
++			    file_inode(src_fp->filp) == file_inode(dst_fp->filp)) {
++				copied = ksmbd_vfs_copy_file_range_buffered(work, src_fp, dst_fp,
++									    off, off, remaining);
++			} else {
++				copied = vfs_copy_file_range(src_fp->filp, off,
++							     dst_fp->filp, off,
++							     remaining, 0);
++				if (copied == -EOPNOTSUPP || copied == -EXDEV)
++					copied = vfs_copy_file_range(src_fp->filp, off,
++								     dst_fp->filp, off,
++								     remaining,
++								     COPY_FILE_SPLICE);
++			}
++			if (copied < 0)
++				return copied;
++			if (copied == 0)
++				break;
++			off += copied;
++		}
++
++		/*
++		 * This is a synthesized whole-file copy, not a response to
++		 * any chunk descriptor the client actually sent (it sent
++		 * none -- chunk_count is 0). Report zero chunks/chunk-bytes
++		 * rather than inventing a chunk that doesn't correspond to
++		 * anything in the request; only total_size_written (bytes
++		 * actually copied) is meaningful here.
++		 */
++		*chunk_count_written = 0;
++		*chunk_size_written = 0;
++		*total_size_written = off;
++		return 0;
++	}
+ 
+ 	for (i = 0; i < chunk_count; i++) {
++		bool stream_len_mismatch = false;
++		size_t copy_len;
++
+ 		src_off = le64_to_cpu(chunks[i].SourceOffset);
+ 		dst_off = le64_to_cpu(chunks[i].TargetOffset);
+ 		len = le32_to_cpu(chunks[i].Length);
++		copy_len = len;
+ 
+-		if (src_off + len > src_file_size)
++		if (!ksmbd_vfs_copy_range_valid(src_off, len) ||
++		    !ksmbd_vfs_copy_range_valid(dst_off, len))
+ 			return -E2BIG;
+ 
++		if (src_off > src_file_size || len > src_file_size - src_off) {
++			/*
++			 * macOS can reuse the main file's chunk list when copying
++			 * streams, so the requested range can exceed the size of
++			 * the xattr-backed stream. For an AAPL connection, copy the
++			 * available stream data and report the requested length to
++			 * avoid a copy length mismatch.
++			 */
++			if (!work->conn->is_aapl ||
++			    !ksmbd_stream_fd(src_fp) ||
++			    !ksmbd_stream_fd(dst_fp))
++				return -E2BIG;
++
++			stream_len_mismatch = true;
++			if (src_off < src_file_size)
++				copy_len = src_file_size - src_off;
++			else
++				copy_len = 0;
++		}
++
+ 		/*
+-		 * vfs_copy_file_range does not allow overlapped copying
+-		 * within the same file.
++		 * vfs_copy_file_range does not support streams or overlapping
++		 * ranges within the same file.
+ 		 */
+-		if (file_inode(src_fp->filp) == file_inode(dst_fp->filp) &&
+-				dst_off + len > src_off &&
+-				dst_off < src_off + len)
+-			ret = do_splice_direct(src_fp->filp, &src_off,
+-					dst_fp->filp, &dst_off,
+-					min_t(size_t, len, MAX_RW_COUNT), 0);
+-		else
+-			ret = vfs_copy_file_range(src_fp->filp, src_off,
+-					dst_fp->filp, dst_off, len, 0);
+-		if (ret == -EOPNOTSUPP || ret == -EXDEV)
++		if (!copy_len) {
++			ret = 0;
++		} else if (ksmbd_stream_fd(src_fp) || ksmbd_stream_fd(dst_fp) ||
++		    (file_inode(src_fp->filp) == file_inode(dst_fp->filp) &&
++		     dst_off + copy_len > src_off &&
++		     dst_off < src_off + copy_len)) {
++			ret = ksmbd_vfs_copy_file_range_buffered(work, src_fp,
++							  dst_fp, src_off,
++							  dst_off, copy_len);
++		} else {
+ 			ret = vfs_copy_file_range(src_fp->filp, src_off,
+-						  dst_fp->filp, dst_off, len,
+-						  COPY_FILE_SPLICE);
++					dst_fp->filp, dst_off, copy_len, 0);
++			if (ret == -EOPNOTSUPP || ret == -EXDEV)
++				ret = vfs_copy_file_range(src_fp->filp, src_off,
++							  dst_fp->filp, dst_off,
++							  copy_len,
++							  COPY_FILE_SPLICE);
++		}
+ 		if (ret < 0)
+ 			return ret;
++		if (stream_len_mismatch)
++			ret = len;
+ 
+ 		*chunk_count_written += 1;
+ 		*total_size_written += ret;
+diff --git a/fs/smb/server/vfs.h b/fs/smb/server/vfs.h
+index ca5048ebb1..6e8a23507e 100644
+--- a/fs/smb/server/vfs.h
++++ b/fs/smb/server/vfs.h
+@@ -70,6 +70,7 @@ struct ksmbd_kstat {
+ 	struct kstat		*kstat;
+ 	unsigned long long	create_time;
+ 	__le32			file_attributes;
++	bool			has_ads_stream; /* AAPL READDIR_ATTR V2 xattr-presence flag */
+ };
+ 
+ int ksmbd_vfs_lock_parent(struct dentry *parent, struct dentry *child);
+diff --git a/fs/smb/server/vfs_cache.c b/fs/smb/server/vfs_cache.c
+index 52389fff3d..f762e7547f 100644
+--- a/fs/smb/server/vfs_cache.c
++++ b/fs/smb/server/vfs_cache.c
+@@ -134,6 +134,22 @@ bool ksmbd_inode_pending_delete(struct ksmbd_file *fp)
+ 	struct ksmbd_inode *ci = fp->f_ci;
+ 	int ret;
+ 
++	/*
++	 * Stream delete-pending is tracked per-handle (see
++	 * ksmbd_fd_set_delete_pending()), not on the shared inode -- the
++	 * whole-file flags checked below would never see it set, and would
++	 * also incorrectly report a whole-file pending-delete as applying
++	 * to an unrelated stream handle on the same inode.
++	 */
++	if (ksmbd_stream_fd(fp)) {
++		bool pending;
++
++		spin_lock(&fp->f_lock);
++		pending = fp->stream_del_pending;
++		spin_unlock(&fp->f_lock);
++		return pending;
++	}
++
+ 	down_read(&ci->m_lock);
+ 	ret = (ci->m_flags & S_DEL_PENDING);
+ 	up_read(&ci->m_lock);
+@@ -172,6 +188,40 @@ void ksmbd_fd_set_delete_on_close(struct ksmbd_file *fp,
+ 	up_write(&ci->m_lock);
+ }
+ 
++/*
++ * FileDispositionInformation (SET_INFO) on a stream handle must only
++ * mark the stream for deletion, not the whole file -- otherwise
++ * deleting a single alternate data stream (e.g. AFP_AfpInfo) deletes
++ * the entire file's data along with it.
++ *
++ * This is tracked on fp itself (stream_del_pending), not the shared
++ * ksmbd_inode: the inode-wide S_DEL_ON_CLS_STREAM flag used by
++ * ksmbd_fd_set_delete_on_close() can't record *which* stream should be
++ * deleted, so if a different stream handle on the same file closed
++ * first, it would delete the wrong stream.
++ */
++void ksmbd_fd_set_delete_pending(struct ksmbd_file *fp)
++{
++	if (ksmbd_stream_fd(fp)) {
++		spin_lock(&fp->f_lock);
++		fp->stream_del_pending = true;
++		spin_unlock(&fp->f_lock);
++	} else {
++		ksmbd_set_inode_pending_delete(fp);
++	}
++}
++
++void ksmbd_fd_clear_delete_pending(struct ksmbd_file *fp)
++{
++	if (ksmbd_stream_fd(fp)) {
++		spin_lock(&fp->f_lock);
++		fp->stream_del_pending = false;
++		spin_unlock(&fp->f_lock);
++	} else {
++		ksmbd_clear_inode_pending_delete(fp);
++	}
++}
++
+ static void ksmbd_inode_hash(struct ksmbd_inode *ci)
+ {
+ 	struct hlist_head *b = inode_hashtable +
+@@ -292,6 +342,19 @@ static void __ksmbd_inode_close(struct ksmbd_file *fp)
+ 		}
+ 		up_write(&ci->m_lock);
+ 
++		/*
++		 * Per-handle delete-pending from ksmbd_fd_set_delete_pending()
++		 * (FileDispositionInformation on this stream) -- separate from
++		 * the inode-wide flag above, which only ever meant "some
++		 * stream on this file" with no way to say which one.
++		 */
++		spin_lock(&fp->f_lock);
++		if (fp->stream_del_pending) {
++			fp->stream_del_pending = false;
++			remove_stream_xattr = true;
++		}
++		spin_unlock(&fp->f_lock);
++
+ 		if (remove_stream_xattr) {
+ 			const struct cred *saved_cred;
+ 
+@@ -375,6 +438,7 @@ static void __ksmbd_close_fd(struct ksmbd_file_table *ft, struct ksmbd_file *fp)
+ {
+ 	struct file *filp;
+ 	struct ksmbd_lock *smb_lock, *tmp_lock;
++	struct ksmbd_work *cn_work;
+ 
+ 	fd_limit_close();
+ 	ksmbd_remove_durable_fd(fp);
+@@ -409,6 +473,52 @@ static void __ksmbd_close_fd(struct ksmbd_file_table *ft, struct ksmbd_file *fp)
+ 		kfree(smb_lock);
+ 	}
+ 
++	/*
++	 * Complete any CHANGE_NOTIFY left pending on this handle now that
++	 * it is closed. KSMBD never completes CHANGE_NOTIFY spontaneously
++	 * (no real change-notification backend), only on close -- matching
++	 * genuine SMB2/macOS smbfs semantics and avoiding the Finder
++	 * "directory changed, re-enumerate everything" loop.
++	 *
++	 * smb2_notify() on another connection can be adding to
++	 * notify_pendings under fp->f_lock at the same time this handle is
++	 * closed, and a client-sent CANCEL can concurrently be racing to
++	 * claim the same entry via smb2_notify_cancel_fn() (smb2pdu.c).
++	 * Pop one entry at a time under the lock via list_del_init() rather
++	 * than a bulk list_splice_init(): list_del_init() leaves the node
++	 * self-linked ("empty"), which is what the cancel path checks under
++	 * the same lock to tell whether it lost the race -- a bulk splice
++	 * would instead relink every entry into a shared local list, so an
++	 * entry claimed here would still read as "not empty" to a racing
++	 * cancel_fn, and both sides could end up freeing the same work.
++	 * ksmbd_conn_write() can sleep (it takes conn's write mutex), so it
++	 * must not be called while fp->f_lock is held -- release the lock
++	 * before processing each popped entry, then reacquire it for the
++	 * next.
++	 */
++	for (;;) {
++		spin_lock(&fp->f_lock);
++		if (list_empty(&fp->notify_pendings)) {
++			spin_unlock(&fp->f_lock);
++			break;
++		}
++		cn_work = list_first_entry(&fp->notify_pendings,
++					   struct ksmbd_work, notify_entry);
++		list_del_init(&cn_work->notify_entry);
++		spin_unlock(&fp->f_lock);
++
++		ksmbd_conn_write(cn_work);
++		/*
++		 * release_async_work() removes cn_work from
++		 * conn->async_requests, frees cancel_argv, and releases+zeroes
++		 * async_id -- all needed before ksmbd_free_work_struct(), which
++		 * only releases async_id itself if still nonzero (i.e. if this
++		 * hadn't already been done).
++		 */
++		release_async_work(cn_work);
++		ksmbd_free_work_struct(cn_work);
++	}
++
+ 	/*
+ 	 * Drop fp's strong reference on conn (taken in ksmbd_open_fd() /
+ 	 * ksmbd_reopen_durable_fd()).  Durable fps that reached the
+@@ -763,6 +873,7 @@ struct ksmbd_file *ksmbd_open_fd(struct ksmbd_work *work, struct file *filp)
+ 	INIT_LIST_HEAD(&fp->blocked_works);
+ 	INIT_LIST_HEAD(&fp->node);
+ 	INIT_LIST_HEAD(&fp->lock_list);
++	INIT_LIST_HEAD(&fp->notify_pendings);
+ 	spin_lock_init(&fp->f_lock);
+ 	mutex_init(&fp->readdir_lock);
+ 	atomic_set(&fp->refcount, 1);
+diff --git a/fs/smb/server/vfs_cache.h b/fs/smb/server/vfs_cache.h
+index c39deb10d2..021af4cfd8 100644
+--- a/fs/smb/server/vfs_cache.h
++++ b/fs/smb/server/vfs_cache.h
+@@ -119,6 +119,13 @@ struct ksmbd_file {
+ 	struct list_head		node;
+ 	struct list_head		blocked_works;
+ 	struct list_head		lock_list;
++	/*
++	 * Per-handle FileDispositionInformation delete-pending state for a
++	 * stream handle -- separate from ksmbd_inode's inode-wide m_flags,
++	 * which have no way to record which stream on a multi-stream file
++	 * was actually marked for deletion. See ksmbd_fd_set_delete_pending().
++	 */
++	bool				stream_del_pending;
+ 
+ 	unsigned int			durable_timeout;
+ 	unsigned int			durable_scavenger_timeout;
+@@ -135,6 +142,12 @@ struct ksmbd_file {
+ 
+ 	bool                            is_posix_ctxt;
+ 	struct durable_owner		owner;
++
++	/*
++	 * Pending CHANGE_NOTIFY completions for this handle, sent with
++	 * STATUS_NOTIFY_CLEANUP when the handle is closed.
++	 */
++	struct list_head		notify_pendings;
+ };
+ 
+ static inline void set_ctx_actor(struct dir_context *ctx,
+@@ -211,6 +224,8 @@ void ksmbd_set_inode_pending_delete(struct ksmbd_file *fp);
+ void ksmbd_clear_inode_pending_delete(struct ksmbd_file *fp);
+ void ksmbd_fd_set_delete_on_close(struct ksmbd_file *fp,
+ 				  int file_info);
++void ksmbd_fd_set_delete_pending(struct ksmbd_file *fp);
++void ksmbd_fd_clear_delete_pending(struct ksmbd_file *fp);
+ int ksmbd_reopen_durable_fd(struct ksmbd_work *work, struct ksmbd_file *fp);
+ int ksmbd_validate_name_reconnect(struct ksmbd_share_config *share,
+ 				  struct ksmbd_file *fp, char *name);

@@ -4,6 +4,12 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **Time Machine over SMB (experimental, #291).** macOS 27 backs up over the network to SMB shares only, and ksmbd could not serve it. A share can now be switched on for it (*Shares*, "Time Machine: Macs can back up to this share"): the SMB server then speaks Apple's extensions on that share, and the box announces it as a backup disk (`_adisk._tcp`). The kernel part is the series from Linux 7.3 on our 6.18, with the fixes that came after it – four of them close memory and rights errors of the series itself (`patches/linux/0002-ksmbd-time-machine.patch`); ksmbd-tools is 3.5.7 now. Off by default; not on a vault, not on FAT/exFAT/NTFS drives, not on the DNS-323. Set a disk usage limit on the Mac and test restoring.
+- **SMB: deleting a named stream deleted the whole file.** A client that removed only an extra stream of a file (macOS keeps Finder data in such streams) marked the file itself for deletion. Fixed for all shares with the same patch.
+- **Kernel 6.18.70** (from 6.18.66), with more fixes of the SMB server. The kernel and start system of the DNS-323 stay at revision 3: boxes keep theirs, an update does not write the flash.
+
 ## 0.4.0-beta.4
 
 Fixes from discussion #88 and a small addition: the FTP server no longer turns users away with "500 OOPS", an update no longer stays hidden behind system files changed on the box, and a share can be shared over FTP only. Kernel and start system of the DNS-323 stay at revision 3 – its flash is **not** written by this update.

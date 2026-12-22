@@ -190,6 +190,15 @@ check "FTP per share: an FTP-only share is reached over FTP, not shared over SMB
 check "FTP per share: a share with FTP off is not reached over FTP" "! run 'shareos-shares access jan' | grep -q '^smbnur '"
 run "uci delete shares.smbnur.ftp; uci commit shares" >/dev/null
 check "FTP per share: a share saved before the switch follows SMB (list and access)" "run 'shareos-shares access jan' | grep -q '^smbnur rw ' && rpc shareos.shares list '{}' | js \"[x['ftp'] for x in d['shares'] if x['name']=='smbnur']==[True]\""
+# Time Machine (#291): in ksmbd.conf for that share only; needs SMB
+check "Time Machine: off for a share that does not ask for it" "! grep -q 'time machine' $R/etc/ksmbd/ksmbd.conf"
+rpc shareos.shares set '{"name":"tmziel","volume":"daten","smb":true,"timemachine":true,"rw":["jan"]}' >/dev/null
+check "Time Machine: written for its share" "[ \$(grep -c 'time machine = yes' $R/etc/ksmbd/ksmbd.conf) = 1 ] && sed -n '/^\[tmziel\]/,/^\[/p' $R/etc/ksmbd/ksmbd.conf | grep -q 'time machine = yes'"
+check "Time Machine: ksmbd-tools of the firmware knows the option" "grep -q 'time machine' $R/usr/libexec/ksmbd.tools"
+rpc shareos.shares set '{"name":"tmziel","volume":"daten","smb":true,"rw":["jan"]}' >/dev/null
+check "Time Machine: kept when a caller does not know the switch" "rpc shareos.shares list '{}' | js \"[x['timemachine'] for x in d['shares'] if x['name']=='tmziel']==[True]\""
+check "Time Machine: refused without SMB" "rpc shareos.shares set '{\"name\":\"tmziel\",\"volume\":\"daten\",\"smb\":false,\"timemachine\":true}' | grep -q 'shared over SMB'"
+rpc shareos.shares del '{"name":"tmziel"}' >/dev/null
 rpc shareos.shares del '{"name":"ftpnur"}' >/dev/null; rpc shareos.shares del '{"name":"smbnur"}' >/dev/null
 check "vault: wrong password refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"password\":\"falsch\"}' | grep -q 'wrong password' && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf"
 check "vault: a share that is no vault cannot be unlocked" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"fotos\",\"password\":\"neu12345\"}' | grep -q 'not a vault'"
