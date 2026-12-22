@@ -110,6 +110,7 @@
 	"SMART",
 	"SMB",
 	"FTP",
+	"X–X dpi",
 	"TIME MACHINE",
 	"SMB (WINDOWS, MACOS, LINUX)",
 	"SNAPSHOTS",
@@ -245,5 +246,11 @@
 	"· off",
 	"LAN X · X",
 	"LAN X (X)",
-	"PORT"
+	"PORT",
+	"FORMAT",
+	"Letter",
+	"SCANNER",
+	"Scan:",
+	"Scanner",
+	"Scanner:"
 ]

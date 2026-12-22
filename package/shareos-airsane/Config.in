@@ -1,0 +1,18 @@
+config BR2_PACKAGE_SHAREOS_AIRSANE
+	bool "shareos-airsane"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_MMU # sane-backends
+	depends on !BR2_STATIC_LIBS # sane-backends
+	select BR2_PACKAGE_JPEG
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_LIBUSB
+	select BR2_PACKAGE_SANE_BACKENDS
+	help
+	  AirSane for the system app "scanner" (#294): makes USB scanners
+	  with a SANE driver available in the network as eSCL (AirScan)
+	  scanners, which current systems use without a driver. DNS-SD
+	  through static avahi service files, as the firmware's
+	  avahi-daemon has no D-Bus.
+
+	  https://github.com/SimulPiscator/AirSane

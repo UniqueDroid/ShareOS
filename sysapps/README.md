@@ -40,7 +40,8 @@ Per app, `sysapps/<id>/` holds
 - `icon.svg`;
 - `pack.json` – what goes into the package, paths in the buildroot target:
   `"bin"` programs (become `bin/<name>`), `"share"` folders (become
-  `share/<name>`). Libraries the programs need and the firmware lacks are added
+  `share/<name>`), `"libs"` patterns of libraries a program loads by itself at
+  run time (SANE's drivers; become `lib/<name>`). Libraries the programs need and the firmware lacks are added
   to `lib/` by themselves (read from the ELF headers).
 
 On the box `shareos-apps` unpacks a system app to `/opt/shareos/sysapps/<id>`

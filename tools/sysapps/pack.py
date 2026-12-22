@@ -17,7 +17,7 @@ Libraries: every DT_NEEDED of the programs (and of those libraries) that the
 firmware does not have (FIRMWARE_TARGET, default output/dns320l/target) is
 taken from <target-dir>. Links are resolved – a package has regular files only.
 """
-import gzip, hashlib, io, json, os, re, struct, sys, tarfile
+import glob, gzip, hashlib, io, json, os, re, struct, sys, tarfile
 
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RECIPES = os.path.join(TOP, 'sysapps')
@@ -125,6 +125,15 @@ def build(rid, target, firmware, out):
             raise SystemExit('%s: %s missing – is its package enabled in the configuration?' % (rid, b))
         files['bin/' + os.path.basename(b)] = os.path.realpath(p)
         progs.append(os.path.realpath(p))
+    # libraries a program loads by itself while it runs (dlopen), as patterns:
+    # not in its ELF header, so they are named; they go to lib/ like the others
+    for pat in spec.get('libs', []):
+        found = sorted(glob.glob(os.path.join(target, pat)))
+        if not found:
+            raise SystemExit('%s: no library %s' % (rid, pat))
+        for p in found:
+            files['lib/' + os.path.basename(p)] = os.path.realpath(p)
+            progs.append(os.path.realpath(p))
     for c in a.get('commands', []):
         if not CMD_RE.match(c) or 'bin/' + c not in files:
             raise SystemExit('%s: command %s is not a program of the package' % (rid, c))

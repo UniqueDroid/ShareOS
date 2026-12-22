@@ -2610,6 +2610,49 @@ E2145	Time Machine remplit le disque si aucune limite d’utilisation n’est d�
 E2146	ce modèle ne peut pas être une destination Time Machine
 E2147	une destination Time Machine est partagée par SMB et n’est pas un coffre-fort
 E2148	Time Machine nécessite un disque en ext4 ou Btrfs
+E2149	SCANNERS
+E2150	Scanner
+E2151	Chargement des scanners …
+E2152	Les scanners sont une application système : un scanner USB – même ancien, sans pilote pour le Windows actuel, comme le CanoScan LiDE – numérise par le réseau ou, avec le bouton Numériser ici, directement dans un partage.
+E2153	Installer depuis la boutique (SANE + AirSane)
+E2154	Rechercher à nouveau
+E2155	inutilisable
+E2156	ici seulement
+E2157	Résolution
+E2158	Le scanner a été trouvé, mais il ne répond pas. Débranchez-le, rebranchez-le et relancez la recherche.
+E2159	Recherche de scanners …
+E2160	Aucun scanner USB trouvé. Branchez-en un – il apparaît ici après quelques secondes. Les imprimantes multifonctions avec IPP over USB se trouvent sous Imprimantes.
+E2161	NUMÉRISER
+E2162	SCANNER
+E2163	ENREGISTRER DANS
+E2164	COULEURS
+E2165	RÉSOLUTION
+E2166	PAGE
+E2167	FORMAT
+E2168	Numériser
+E2169	300 dpi conviennent aux documents. Les résolutions supérieures prennent plusieurs minutes sur le boîtier.
+E2170	Il n’y a pas encore de partage où enregistrer une page. Créez-en un sous
+E2171	Partager les scanners sur le réseau (démarre aussi après un redémarrage)
+E2172	Windows 10/11 (application « Scanner »), macOS, Mopria Scan sur Android et NAPS2 trouvent alors le scanner d’eux-mêmes, sans pilote. Tout le monde sur le réseau peut numériser sans se connecter – y compris une page oubliée sur la vitre.
+E2173	Couleur
+E2174	Niveaux de gris
+E2175	Noir et blanc
+E2176	Lettre
+E2177	Toute la vitre
+E2178	Le scanner chauffe …
+E2179	La numérisation a été annulée.
+E2180	enregistré
+E2181	Scanners enregistrés.
+E2182	destination inconnue
+E2183	scanner introuvable
+E2184	une numérisation est déjà en cours
+E2185	pas dans un coffre-fort
+E2186	le dossier n’existe pas
+E2187	le dossier est un lien
+E2188	le scanner n’a pas ce mode
+E2189	impossible d’écrire le fichier (disque plein ?)
+E2190	la numérisation a été arrêtée
+E2191	l’application système « scanner » n’est pas installée (boutique)
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
@@ -2620,3 +2663,6 @@ P425	Serveur FTP : $1
 P426	le serveur FTP n'a pas démarré (le port $1 est-il utilisé ?)
 P427	Ensuite, $1 démarre. ShareOS reste sur le disque et n'est plus démarré. Retour à ShareOS : y installer le .bin de ShareOS.
 P428	échec ($1) : le nouveau système n'a pas démarré, le précédent fonctionne
+P429	Numérisation … $1 %
+P430	Scanner : $1
+P431	Numérisation : $1

@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "يملأ Time Machine القرص ما لم تضبط حدًا لاستخدام القرص على جهاز Mac. استخدم له مشاركة خاصة على ext4 أو Btrfs، واختبر الاستعادة قبل الاعتماد عليه.",
 		"this model cannot be a Time Machine target": "لا يمكن لهذا الطراز أن يكون وجهة لـ Time Machine",
 		"a Time Machine target is shared over SMB and is no vault": "وجهة Time Machine تُشارك عبر SMB وليست خزنة",
-		"Time Machine needs a drive with ext4 or Btrfs": "يحتاج Time Machine إلى قرص بنظام ext4 أو Btrfs"
+		"Time Machine needs a drive with ext4 or Btrfs": "يحتاج Time Machine إلى قرص بنظام ext4 أو Btrfs",
+		"SCANNERS": "الماسحات الضوئية",
+		"Scanner": "الماسح الضوئي",
+		"Loading scanners …": "جارٍ تحميل الماسحات الضوئية …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "الماسحات الضوئية تطبيق نظام: ماسح USB – حتى القديم الذي لا يتوفر له برنامج تشغيل لنظام Windows الحالي مثل CanoScan LiDE – يمسح عبر الشبكة، أو بزر «مسح» هنا مباشرة إلى مشاركة.",
+		"Install from the store (SANE + AirSane)": "التثبيت من المتجر (SANE + AirSane)",
+		"Search again": "البحث مجددًا",
+		"not usable": "غير قابل للاستخدام",
+		"only here": "هنا فقط",
+		"Resolution": "الدقة",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "عُثر على الماسح لكنه لا يستجيب. افصله ثم صِله مجددًا وابحث مرة أخرى.",
+		"Looking for scanners …": "جارٍ البحث عن ماسحات …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "لم يُعثر على ماسح USB. صِل واحدًا – يظهر هنا بعد ثوانٍ. الطابعات متعددة الوظائف مع IPP over USB تتبع قسم الطابعات.",
+		"SCAN": "مسح ضوئي",
+		"SCANNER": "الماسح",
+		"SAVE TO": "الحفظ في",
+		"COLORS": "الألوان",
+		"RESOLUTION": "الدقة",
+		"PAGE": "الصفحة",
+		"FORMAT": "التنسيق",
+		"Scan": "مسح",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "دقة 300 dpi مناسبة للمستندات. الدقة الأعلى تستغرق عدة دقائق على الجهاز.",
+		"There is no share yet that a page could be saved to. Create one under": "لا توجد مشاركة بعد يمكن حفظ صفحة فيها. أنشئ واحدة ضمن",
+		"Share scanners in the network (also starts after a restart)": "مشاركة الماسحات في الشبكة (تبدأ أيضًا بعد إعادة التشغيل)",
+		"Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "عندها يعثر Windows 10/11 (تطبيق «المسح») وmacOS وMopria Scan على Android وNAPS2 على الماسح تلقائيًا دون برنامج تشغيل. يستطيع أي شخص في الشبكة المسح دون تسجيل الدخول – حتى صفحة تُركت على الزجاج.",
+		"Color": "ملون",
+		"Gray": "رمادي",
+		"Black and white": "أبيض وأسود",
+		"Letter": "Letter",
+		"Whole glass": "كامل الزجاج",
+		"The scanner warms up …": "الماسح يسخن …",
+		"The scan was canceled.": "أُلغي المسح.",
+		"saved": "حُفظ",
+		"Scanners saved.": "حُفظت إعدادات الماسحات.",
+		"unknown target": "وجهة غير معروفة",
+		"no such scanner": "الماسح غير موجود",
+		"a scan is already running": "هناك مسح قيد التنفيذ",
+		"not into a vault": "ليس إلى خزنة",
+		"the folder does not exist": "المجلد غير موجود",
+		"the folder is a link": "المجلد رابط",
+		"the scanner does not have this mode": "لا يدعم الماسح هذا الوضع",
+		"could not write the file (drive full?)": "تعذرت كتابة الملف (هل القرص ممتلئ؟)",
+		"the scan was stopped": "توقف المسح",
+		"the system app \"scanner\" is not installed (store)": "تطبيق النظام «scanner» غير مثبت (المتجر)"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"(الخطوة $1 من $2) –"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"جارٍ المسح … $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"كلمة مرور $1"
 		],
@@ -3399,6 +3446,10 @@
 			"الطابعة: $1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"الماسح: $1"
+		],
+		[
 			"^(\\d+) created$",
 			"أُنشئ $1"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"الشعار: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"المسح: $1"
 		],
 		[
 			"^(\\d+) jobs$",

@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "O Time Machine enche a unidade se não for definido um limite de uso do disco no Mac. Use uma partilha própria, em ext4 ou Btrfs, e teste a recuperação antes de confiar nela.",
 		"this model cannot be a Time Machine target": "este modelo não pode ser um destino do Time Machine",
 		"a Time Machine target is shared over SMB and is no vault": "um destino do Time Machine é partilhado por SMB e não é um cofre",
-		"Time Machine needs a drive with ext4 or Btrfs": "o Time Machine precisa de uma unidade com ext4 ou Btrfs"
+		"Time Machine needs a drive with ext4 or Btrfs": "o Time Machine precisa de uma unidade com ext4 ou Btrfs",
+		"SCANNERS": "SCANNERS",
+		"Scanner": "Scanner",
+		"Loading scanners …": "A carregar scanners …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "Os scanners são uma aplicação do sistema: um scanner USB – mesmo antigo, sem controlador para o Windows atual, como o CanoScan LiDE – digitaliza pela rede ou, com o botão Digitalizar aqui, diretamente para uma partilha.",
+		"Install from the store (SANE + AirSane)": "Instalar da loja (SANE + AirSane)",
+		"Search again": "Procurar novamente",
+		"not usable": "não utilizável",
+		"only here": "só aqui",
+		"Resolution": "Resolução",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "O scanner foi encontrado, mas não responde. Desligue-o, volte a ligá-lo e procure novamente.",
+		"Looking for scanners …": "A procurar scanners …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "Nenhum scanner USB encontrado. Ligue um – aparece aqui após alguns segundos. As impressoras multifunções com IPP over USB pertencem a Impressoras.",
+		"SCAN": "DIGITALIZAR",
+		"SCANNER": "SCANNER",
+		"SAVE TO": "GUARDAR EM",
+		"COLORS": "CORES",
+		"RESOLUTION": "RESOLUÇÃO",
+		"PAGE": "PÁGINA",
+		"FORMAT": "FORMATO",
+		"Scan": "Digitalizar",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "300 dpi são adequados para documentos. Resoluções mais altas demoram vários minutos na caixa.",
+		"There is no share yet that a page could be saved to. Create one under": "Ainda não há nenhuma partilha onde guardar uma página. Crie uma em",
+		"Share scanners in the network (also starts after a restart)": "Partilhar scanners na rede (também arranca após reiniciar)",
+		"Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "O Windows 10/11 (aplicação «Digitalizador»), o macOS, o Mopria Scan no Android e o NAPS2 encontram então o scanner sozinhos, sem controlador. Qualquer pessoa na rede pode digitalizar sem iniciar sessão – também uma página esquecida no vidro.",
+		"Color": "Cor",
+		"Gray": "Cinzentos",
+		"Black and white": "Preto e branco",
+		"Letter": "Carta",
+		"Whole glass": "Vidro inteiro",
+		"The scanner warms up …": "O scanner está a aquecer …",
+		"The scan was canceled.": "A digitalização foi cancelada.",
+		"saved": "guardado",
+		"Scanners saved.": "Scanners guardados.",
+		"unknown target": "destino desconhecido",
+		"no such scanner": "o scanner não existe",
+		"a scan is already running": "já há uma digitalização em curso",
+		"not into a vault": "não para um cofre",
+		"the folder does not exist": "a pasta não existe",
+		"the folder is a link": "a pasta é uma ligação",
+		"the scanner does not have this mode": "o scanner não tem este modo",
+		"could not write the file (drive full?)": "não foi possível escrever o ficheiro (unidade cheia?)",
+		"the scan was stopped": "a digitalização foi interrompida",
+		"the system app \"scanner\" is not installed (store)": "a aplicação do sistema «scanner» não está instalada (loja)"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"(etapa $1 de $2) –"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"A digitalizar … $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"Senha de $1"
 		],
@@ -3399,6 +3446,10 @@
 			"Impressora: $1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"Scanner: $1"
+		],
+		[
 			"^(\\d+) created$",
 			"$1 criado"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"Logotipo: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"Digitalização: $1"
 		],
 		[
 			"^(\\d+) jobs$",

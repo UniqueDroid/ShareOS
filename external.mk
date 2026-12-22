@@ -32,6 +32,15 @@ RSYNC_DEPENDENCIES := $(filter-out openssl,$(RSYNC_DEPENDENCIES))
 NUT_CONF_OPTS += --without-ssl
 NUT_DEPENDENCIES := $(filter-out openssl,$(NUT_DEPENDENCIES))
 
+# SANE (system app "scanner"): only drivers of USB scanners, not all 80 – and
+# "test", the virtual scanner of the tests (tests/test-scanner.sh)
+SHAREOS_SANE_BACKENDS = canon630u canon_lide70 epson2 genesys hp3500 hp3900 hp5400 \
+	mustek_usb mustek_usb2 pixma plustek u12 umax1220u test
+SANE_BACKENDS_CONF_ENV += BACKENDS="$(SHAREOS_SANE_BACKENDS)"
+SANE_BACKENDS_CONF_OPTS += --disable-locking
+# scanimage writes PNG when it finds libpng, which Buildroot does not order
+SANE_BACKENDS_DEPENDENCIES += $(if $(BR2_PACKAGE_LIBPNG),libpng)
+
 # Cavium OCTEON boxes (DNS-1200-05): the system is a squashfs in a bank of the
 # flash (rootfs.squashfs); the kernel only carries a small initramfs that
 # mounts it. buildroot builds the kernel's initramfs from rootfs.cpio, so that

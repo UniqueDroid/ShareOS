@@ -1,0 +1,18 @@
+{
+	"id": "scanner",
+	"name": "SANE + AirSane",
+	"version": "1.0.0",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "USB-Scanner im Netzwerk: Auch ältere Flachbettscanner wie Canon CanoScan LiDE, für die es unter Windows 10/11 keinen Treiber mehr gibt, scannen wieder – Windows, macOS und Mopria finden sie von selbst, ohne Treiber (eSCL/AirScan). Oder ganz ohne Programm: Knopf „Scannen“ in der Weboberfläche, das Bild landet in einer Freigabe oder im Paperless-Eingang. Einstellungen unter Dienste → Scanner.",
+		"en": "USB scanners in the network: older flatbed scanners such as the Canon CanoScan LiDE, which have no driver for Windows 10/11 any more, scan again – Windows, macOS and Mopria find them by themselves, without a driver (eSCL/AirScan). Or with no program at all: the Scan button in the web interface puts the page into a share or a Paperless inbox. Settings under Services → Scanners."
+	},
+	"type": "system",
+	"commands": [ "airsaned", "scanimage" ],
+	"service": { "control": "scanner", "delay": 8 },
+	"icon": "icon.svg",
+	"category": "system",
+	"license": "GPL-3.0-or-later, GPL-2.0-or-later with SANE exception",
+	"homepage": "https://github.com/SimulPiscator/AirSane",
+	"min_shareos": "0.4.0-beta.5"
+}

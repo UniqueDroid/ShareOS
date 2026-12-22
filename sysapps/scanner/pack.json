@@ -1,0 +1,1 @@
+{ "bin": [ "usr/sbin/airsaned", "usr/bin/scanimage" ], "libs": [ "usr/lib/sane/libsane-[!d]*.so.1" ], "share": [ "usr/share/shareos-scanner/sane.d" ] }

@@ -2610,6 +2610,49 @@ E2145	Time Machine llena la unidad si no se fija un límite de uso del disco en 
 E2146	este modelo no puede ser destino de Time Machine
 E2147	un destino de Time Machine se comparte por SMB y no es una caja fuerte
 E2148	Time Machine necesita una unidad con ext4 o Btrfs
+E2149	ESCÁNERES
+E2150	Escáner
+E2151	Cargando escáneres …
+E2152	Los escáneres son una aplicación del sistema: un escáner USB – también uno antiguo sin controlador para el Windows actual, como el CanoScan LiDE – escanea por la red o, con el botón Escanear de aquí, directamente a un recurso compartido.
+E2153	Instalar desde la tienda (SANE + AirSane)
+E2154	Buscar de nuevo
+E2155	no utilizable
+E2156	solo aquí
+E2157	Resolución
+E2158	El escáner se encontró, pero no responde. Desconéctelo, vuelva a conectarlo y busque de nuevo.
+E2159	Buscando escáneres …
+E2160	No se encontró ningún escáner USB. Conecte uno – aparece aquí en unos segundos. Las impresoras multifunción con IPP over USB pertenecen a Impresoras.
+E2161	ESCANEAR
+E2162	ESCÁNER
+E2163	GUARDAR EN
+E2164	COLORES
+E2165	RESOLUCIÓN
+E2166	PÁGINA
+E2167	FORMATO
+E2168	Escanear
+E2169	300 dpi son adecuados para documentos. Las resoluciones más altas tardan varios minutos en el equipo.
+E2170	Todavía no hay ningún recurso compartido donde guardar una página. Cree uno en
+E2171	Compartir escáneres en la red (también arranca tras reiniciar)
+E2172	Windows 10/11 (aplicación «Escáner»), macOS, Mopria Scan en Android y NAPS2 encuentran entonces el escáner por sí solos, sin controlador. Cualquiera en la red puede escanear sin iniciar sesión – también una página olvidada en el cristal.
+E2173	Color
+E2174	Grises
+E2175	Blanco y negro
+E2176	Carta
+E2177	Todo el cristal
+E2178	El escáner se está calentando …
+E2179	El escaneo se canceló.
+E2180	guardado
+E2181	Escáneres guardados.
+E2182	destino desconocido
+E2183	el escáner no existe
+E2184	ya hay un escaneo en curso
+E2185	no en una caja fuerte
+E2186	la carpeta no existe
+E2187	la carpeta es un enlace
+E2188	el escáner no tiene este modo
+E2189	no se pudo escribir el archivo (¿unidad llena?)
+E2190	el escaneo se detuvo
+E2191	la aplicación del sistema «scanner» no está instalada (tienda)
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
@@ -2620,3 +2663,6 @@ P425	Servidor FTP: $1
 P426	el servidor FTP no arrancó (¿está en uso el puerto $1?)
 P427	Después arranca $1. ShareOS sigue en la unidad y ya no se inicia. Volver a ShareOS: instalar allí el .bin de ShareOS.
 P428	falló ($1): el sistema nuevo no arrancó, funciona el anterior
+P429	Escaneando … $1 %
+P430	Escáner: $1
+P431	Escaneo: $1

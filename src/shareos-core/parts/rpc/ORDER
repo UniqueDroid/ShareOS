@@ -13,6 +13,7 @@ me.uc
 paperless.uc
 cloud.uc
 devices.uc
+scanner.uc
 snapshots.uc
 migrate.uc
 deviceinfo.uc
