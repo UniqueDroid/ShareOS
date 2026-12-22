@@ -38,9 +38,9 @@ STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full
                    'anna': {'role': 'user', 'fullname': 'Anna', 'groups': ['family'], 'home': 'data', 'quota': 200000, 'web': True, 'cloud': True, 'files': True, 'pw': 'anna123'},
                    'tv': {'role': 'share', 'fullname': 'TV', 'groups': ['media'], 'home': '', 'quota': 0, 'web': True, 'pw': 'tv1234'}},
          'groups': {'family': 'Family', 'media': 'Media devices'},
-         'shares': {'photos': {'volume': 'data', 'path': 'Photos', 'comment': 'Family photos', 'smb': True, 'ftp': True, 'nfs': False, 'guest': False, 'rw': ['jan'], 'ro': ['@family'], 'nfs_rw': False, 'nfs_hosts': []},
-                    'media': {'volume': 'data', 'path': 'Media', 'comment': 'Films and music', 'smb': True, 'ftp': False, 'nfs': True, 'guest': True, 'rw': ['jan'], 'ro': ['@media'], 'nfs_rw': False, 'nfs_hosts': ['10.241.1.0/24']},
-                    'vault': {'volume': 'data', 'path': 'Vault', 'comment': 'Contracts and IDs', 'smb': True, 'ftp': False, 'nfs': False, 'guest': False, 'rw': ['jan', 'anna'], 'ro': [], 'nfs_rw': False, 'nfs_hosts': [], 'vault': True, 'vault_ttl': 30}},
+         'shares': {'photos': {'volume': 'data', 'path': 'Photos', 'comment': 'Family photos', 'smb': True, 'ftp': True, 'timemachine': False, 'nfs': False, 'guest': False, 'rw': ['jan'], 'ro': ['@family'], 'nfs_rw': False, 'nfs_hosts': []},
+                    'media': {'volume': 'data', 'path': 'Media', 'comment': 'Films and music', 'smb': True, 'ftp': False, 'timemachine': False, 'nfs': True, 'guest': True, 'rw': ['jan'], 'ro': ['@media'], 'nfs_rw': False, 'nfs_hosts': ['10.241.1.0/24']},
+                    'vault': {'volume': 'data', 'path': 'Vault', 'comment': 'Contracts and IDs', 'smb': True, 'ftp': False, 'timemachine': False, 'nfs': False, 'guest': False, 'rw': ['jan', 'anna'], 'ro': [], 'nfs_rw': False, 'nfs_hosts': [], 'vault': True, 'vault_ttl': 30}},
          'sessions': {},
          'widget': {'enabled': False, 'token': ''},
          'pl': {'url': 'http://10.241.1.20:8000', 'enabled': True, 'interval': 2, 'after': 'delete',
@@ -175,7 +175,7 @@ def vault_open(n):
 def shares():
     return {'shares': [{'name': n, 'vault': False, 'vault_ttl': 15, **x, 'vault_open': vault_open(n) if x.get('vault') else [],
                         'fullpath': f"/mnt/{x['volume']}/{x['path']}", 'mounted': True} for n, x in sorted(STATE['shares'].items())],
-            'workgroup': 'WORKGROUP', 'smb_enabled': True, 'smb_compat': False, 'nfs_enabled': True, 'smb_running': True, 'nfs_running': True}
+            'workgroup': 'WORKGROUP', 'smb_enabled': True, 'smb_compat': False, 'tm_supported': True, 'nfs_enabled': True, 'smb_running': True, 'nfs_running': True}
 
 
 def me(user):

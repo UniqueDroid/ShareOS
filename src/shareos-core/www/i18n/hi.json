@@ -2126,7 +2126,12 @@
 		"Services → FTP server": "सेवाएँ → FTP सर्वर",
 		"). Without SMB the share is reachable over FTP only.": "). SMB के बिना यह शेयर केवल FTP से पहुँचा जा सकता है।",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "हर उपयोगकर्ता अपने खाते के नाम और पासवर्ड से साइन इन करता है और FTP के लिए चालू शेयर देखता है (",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB जैसे ही अधिकारों के साथ, और निजी फ़ोल्डर “home” के रूप में। root FTP से साइन इन नहीं कर सकता।"
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB जैसे ही अधिकारों के साथ, और निजी फ़ोल्डर “home” के रूप में। root FTP से साइन इन नहीं कर सकता।",
+		"Time Machine: Macs can back up to this share (experimental)": "Time Machine: Mac इस शेयर पर बैकअप ले सकते हैं (प्रायोगिक)",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "यदि Mac पर डिस्क उपयोग की सीमा तय न हो, तो Time Machine ड्राइव को भर देता है। इसके लिए ext4 या Btrfs पर एक अलग शेयर रखें और उस पर भरोसा करने से पहले पुनर्स्थापना जाँच लें।",
+		"this model cannot be a Time Machine target": "यह मॉडल Time Machine का लक्ष्य नहीं बन सकता",
+		"a Time Machine target is shared over SMB and is no vault": "Time Machine का लक्ष्य SMB से साझा होता है और वॉल्ट नहीं होता",
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine को ext4 या Btrfs वाली ड्राइव चाहिए"
 	},
 	"patterns": [
 		[

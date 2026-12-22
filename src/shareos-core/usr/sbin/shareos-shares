@@ -47,6 +47,15 @@ on() { [ "$(get "$1" "$2")" = 1 ]; }
 # shown by the FTP server: option ftp; a share made before it existed follows smb
 ftp_on() { case "$(get "$1" ftp)" in 1) return 0 ;; '') on "$1" smb ;; *) return 1 ;; esac; }
 global() { uci -q get shares.global."$1"; }
+# Time Machine target (option timemachine, #291): over SMB only, on a drive with
+# extended attributes, no vault. ShareOS Lite keeps the kernel of its start
+# system, whose ksmbd does not have it.
+tm_on() {
+	on "$1" timemachine && on "$1" smb && ! vault "$1" || return 1
+	grep -q '^SHAREOS_BOARD="\{0,1\}dns323' /etc/shareos-release 2>/dev/null && return 1
+	case "$(uci -q get storage."$(get "$1" volume)".fstype)" in vfat|exfat|ntfs) return 1 ;; esac
+	return 0
+}
 
 share_path() {   # name -> absolute path (or nothing when the volume is unknown)
 	v=$(get "$1" volume)
@@ -235,6 +244,9 @@ write_smb() {
 			# iOS 18 and newer shows the share read-only (#112); not on file
 			# systems without user xattrs (FAT, exFAT, NTFS volumes)
 			case "$(uci -q get storage."$v".fstype)" in vfat|exfat|ntfs) ;; *) echo "	vfs objects = streams_xattr" ;; esac
+			# Apple's SMB extensions, without which macOS does not back up to
+			# a share (kernel patch 0002-ksmbd-time-machine)
+			tm_on "$s" && echo "	time machine = yes"
 		done
 	} > $SMBCONF.new && mv $SMBCONF.new $SMBCONF
 }
@@ -297,26 +309,41 @@ smb_stop() {
 }
 smb_reload() { ksmbd.control -r >/dev/null 2>&1 || { smb_stop; smb_start; }; }
 
-# announce the SMB server in the network (Finder, Linux file managers)
+# the shares ksmbd offers for Time Machine, one per line
+tm_shares() { sed -n 's/^\[\(.*\)\]$/\1/; t name; /^	time machine = yes$/ { x; p; x; }; b; :name; h' "$SMBCONF" 2>/dev/null; }
+
+# announce the SMB server in the network (Finder, Linux file managers) and the
+# shares for Time Machine (_adisk._tcp: macOS offers only those as backup disks)
 smb_announce() {   # 1 | 0
 	[ -d "${AVAHI_SMB%/*}" ] || return 0
 	if [ "$1" = 1 ]; then
-		# avahi runs as its own user and must be able to read the file: it
-		# got the umask of whoever called first and then stayed that way (seen
-		# with 0600 on a box), so also repair one that is already there
-		[ -f $AVAHI_SMB ] && [ "$(stat -c %a $AVAHI_SMB)" = 644 ] && return 0
-		[ -f $AVAHI_SMB ] || cat > $AVAHI_SMB <<'X'
+		n=0
+		{
+			cat <<'X'
 <?xml version="1.0" standalone='no'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
   <name replace-wildcards="yes">%h</name>
   <service><type>_smb._tcp</type><port>445</port></service>
-</service-group>
 X
-		chmod 644 $AVAHI_SMB
+			for tm in $(tm_shares); do
+				[ $n = 0 ] && echo "  <service><type>_adisk._tcp</type><port>9</port><txt-record>sys=waMa=0,adVF=0x100</txt-record>"
+				# adVF 0x82: Time Machine over SMB
+				echo "    <txt-record>dk$n=adVN=$tm,adVF=0x82</txt-record>"
+				n=$((n + 1))
+			done
+			[ $n = 0 ] || echo "  </service>"
+			echo "</service-group>"
+		} > "$AVAHI_SMB.new"
+		# avahi runs as its own user and must be able to read the file: it
+		# got the umask of whoever called first and then stayed that way (seen
+		# with 0600 on a box), so also repair one that is already there
+		if [ -f "$AVAHI_SMB" ] && [ "$(cat "$AVAHI_SMB.new")" = "$(cat "$AVAHI_SMB")" ] && [ "$(stat -c %a "$AVAHI_SMB")" = 644 ]; then rm -f "$AVAHI_SMB.new"; return 0; fi
+		chmod 644 "$AVAHI_SMB.new"
+		mv "$AVAHI_SMB.new" "$AVAHI_SMB"
 	else
-		[ -f $AVAHI_SMB ] || return 0
-		rm -f $AVAHI_SMB
+		[ -f "$AVAHI_SMB" ] || return 0
+		rm -f "$AVAHI_SMB"
 	fi
 	avahi-daemon -r >/dev/null 2>&1
 	return 0

@@ -2126,7 +2126,12 @@
 		"Services → FTP server": "Servicios → Servidor FTP",
 		"). Without SMB the share is reachable over FTP only.": "). Sin SMB, la carpeta compartida solo es accesible por FTP.",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "Cada usuario inicia sesión con el nombre y la contraseña de su cuenta y ve las carpetas compartidas activadas para FTP (",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), con los mismos permisos que por SMB, y su carpeta personal como “home”. root no puede iniciar sesión por FTP."
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), con los mismos permisos que por SMB, y su carpeta personal como “home”. root no puede iniciar sesión por FTP.",
+		"Time Machine: Macs can back up to this share (experimental)": "Time Machine: los Mac pueden hacer copias en este recurso (experimental)",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "Time Machine llena la unidad si no se fija un límite de uso del disco en el Mac. Use para ello un recurso propio, en ext4 o Btrfs, y pruebe la restauración antes de confiar en ella.",
+		"this model cannot be a Time Machine target": "este modelo no puede ser destino de Time Machine",
+		"a Time Machine target is shared over SMB and is no vault": "un destino de Time Machine se comparte por SMB y no es una caja fuerte",
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine necesita una unidad con ext4 o Btrfs"
 	},
 	"patterns": [
 		[

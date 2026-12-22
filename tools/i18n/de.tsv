@@ -2589,6 +2589,11 @@ E2140	Dienste → FTP-Server
 E2141	). Ohne SMB ist die Freigabe nur über FTP erreichbar.
 E2142	Jeder Benutzer meldet sich mit Namen und Passwort seines Kontos an und sieht die für FTP eingeschalteten Freigaben (
 E2143	), mit denselben Rechten wie über SMB, und den persönlichen Ordner als „home“. root kann sich über FTP nicht anmelden.
+E2144	Time Machine: Macs können auf diese Freigabe sichern (experimentell)
+E2145	Time Machine füllt das Laufwerk, wenn am Mac keine Obergrenze für den Speicherplatz eingestellt ist. Dafür eine eigene Freigabe auf ext4 oder Btrfs nehmen und das Wiederherstellen testen, bevor man sich darauf verlässt.
+E2146	dieses Modell kann kein Time-Machine-Ziel sein
+E2147	ein Time-Machine-Ziel wird über SMB freigegeben und ist kein Tresor
+E2148	Time Machine braucht ein Laufwerk mit ext4 oder Btrfs
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

@@ -84,7 +84,7 @@ function vaultTag(x) {
 	return html`<span class="tag warn">VAULT</span> ${open.length ? open.map((o) => html`<span class="tag ok">${o.user}: open until ${vaultTime(o.until)}</span> `) : html`<span class="tag">locked</span> `}`;
 }
 function shareTags(x) {
-	return html`${vaultTag(x)}${x.smb ? html`<span class="tag">SMB</span> ` : ''}${x.ftp ? html`<span class="tag">FTP</span> ` : ''}${x.nfs ? html`<span class="tag">NFS${x.nfs_rw ? '' : ' (r)'}</span> ` : ''}${x.guest ? html`<span class="tag warn">GUEST</span>` : ''}${!x.smb && !x.nfs && !x.ftp ? html`<span class="tag err">no protocol</span>` : ''}`;
+	return html`${vaultTag(x)}${x.smb ? html`<span class="tag">SMB</span> ` : ''}${x.timemachine ? html`<span class="tag">TIME MACHINE</span> ` : ''}${x.ftp ? html`<span class="tag">FTP</span> ` : ''}${x.nfs ? html`<span class="tag">NFS${x.nfs_rw ? '' : ' (r)'}</span> ` : ''}${x.guest ? html`<span class="tag warn">GUEST</span>` : ''}${!x.smb && !x.nfs && !x.ftp ? html`<span class="tag err">no protocol</span>` : ''}`;
 }
 function shareActions(x) {
 	const me = S.me?.name, mine = (x.vault_open || []).some((o) => o.user === me);
@@ -110,11 +110,13 @@ function shareEditor(e) {
 		<div style="display:grid;gap:6px">
 			<label class="chk"><input type="checkbox" name="smb"${x.smb ? raw(' checked') : ''}>Share via SMB (Windows, macOS, Linux)</label>
 			<label class="chk"><input type="checkbox" name="guest"${x.guest ? raw(' checked') : ''}>Guests may read without a password</label>
+			${S.shares.tm_supported ? html`<label class="chk"><input type="checkbox" name="timemachine"${x.timemachine ? raw(' checked') : ''}>Time Machine: Macs can back up to this share (experimental)</label>` : ''}
 		</div>
 		${rows.length ? html`<div class="tw" style="margin-top:12px"><table class="t" style="min-width:420px"><thead><tr><th>USER / GROUP</th><th style="width:220px">PERMISSION</th></tr></thead>
 			<tbody>${rows.map(([tag, label, icon]) => html`<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${svg(icon)}${label}</span></td>
 				<td><select class="acl" data-tag="${tag}" aria-label="Permission for ${label}">${['', 'ro', 'rw'].map((v) => html`<option value="${v}"${accessOf(x, tag) === v ? raw(' selected') : ''}>${ACCESS_TXT[v]}</option>`)}</select></td></tr>`)}</tbody></table></div>`
 			: html`<p class="note">No users yet – create them under <a href="#/shares/users">User</a> , or allow guest access.</p>`}
+		${S.shares.tm_supported ? html`<p class="note">Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.</p>` : ''}
 		<div class="pt" style="margin:18px 0 8px">ACCESS VIA FTP</div>
 		<label class="chk"><input type="checkbox" name="ftp"${x.ftp ? raw(' checked') : ''}>Share via FTP</label>
 		<p class="note">With the same permissions as above, while the FTP server runs (<a href="#/services/ftp">Services → FTP server</a>). Without SMB the share is reachable over FTP only.</p>
@@ -248,15 +250,18 @@ Object.assign(VIEWS_AFTER, {
 			for (const n of ['guest', 'nfs', 'nfs_rw']) { if (v) f[n].checked = false; f[n].disabled = v; }
 			if (v) f.smb.checked = true;
 			f.smb.disabled = v; f.vault_ttl.disabled = !v;
+			// Time Machine: over SMB, no vault
+			if (f.timemachine) { const no = v || !f.smb.checked; if (no) f.timemachine.checked = false; f.timemachine.disabled = no; }
 		};
 		$('#f-share input[name=vault]')?.addEventListener('change', vaultSync);
+		$('#f-share input[name=smb]')?.addEventListener('change', vaultSync);
 		vaultSync();
 		$('#f-share')?.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			const f = e.target, rw = [], ro = [];
 			document.querySelectorAll('#f-share select.acl').forEach((s2) => { if (s2.value === 'rw') rw.push(s2.dataset.tag); if (s2.value === 'ro') ro.push(s2.dataset.tag); });
 			const args = { name: f.name.value.trim().toLowerCase(), volume: f.volume.value, path: f.path.value.trim() || f.name.value.trim().toLowerCase(), comment: f.comment.value.trim(),
-				smb: f.smb.checked, ftp: f.ftp.checked, guest: f.guest.checked, nfs: f.nfs.checked, nfs_rw: f.nfs_rw.checked,
+				smb: f.smb.checked, ftp: f.ftp.checked, timemachine: !!f.timemachine?.checked, guest: f.guest.checked, nfs: f.nfs.checked, nfs_rw: f.nfs_rw.checked,
 				nfs_hosts: f.nfs_hosts.value.split(/[\s,;]+/).filter(Boolean), rw, ro, vault: f.vault.checked, vault_ttl: +f.vault_ttl.value };
 			if (args.vault) { args.guest = false; args.nfs = false; }
 			if (args.nfs && !args.nfs_hosts.length) { toast('Enter at least one client (IP or network) for NFS.', true); return; }

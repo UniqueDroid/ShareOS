@@ -2126,7 +2126,12 @@
 		"Services → FTP server": "الخدمات ← خادم FTP",
 		"). Without SMB the share is reachable over FTP only.": "). بدون SMB لا يمكن الوصول إلى المشاركة إلا عبر FTP.",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "يسجّل كل مستخدم الدخول باسم حسابه وكلمة مروره ويرى المشاركات المفعّلة لـ FTP (",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), بنفس الصلاحيات كما عبر SMB، والمجلد الشخصي باسم “home”. لا يمكن لـ root تسجيل الدخول عبر FTP."
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), بنفس الصلاحيات كما عبر SMB، والمجلد الشخصي باسم “home”. لا يمكن لـ root تسجيل الدخول عبر FTP.",
+		"Time Machine: Macs can back up to this share (experimental)": "Time Machine: يمكن لأجهزة Mac النسخ الاحتياطي إلى هذه المشاركة (تجريبي)",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "يملأ Time Machine القرص ما لم تضبط حدًا لاستخدام القرص على جهاز Mac. استخدم له مشاركة خاصة على ext4 أو Btrfs، واختبر الاستعادة قبل الاعتماد عليه.",
+		"this model cannot be a Time Machine target": "لا يمكن لهذا الطراز أن يكون وجهة لـ Time Machine",
+		"a Time Machine target is shared over SMB and is no vault": "وجهة Time Machine تُشارك عبر SMB وليست خزنة",
+		"Time Machine needs a drive with ext4 or Btrfs": "يحتاج Time Machine إلى قرص بنظام ext4 أو Btrfs"
 	},
 	"patterns": [
 		[

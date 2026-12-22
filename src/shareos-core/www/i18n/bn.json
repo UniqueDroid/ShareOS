@@ -2126,7 +2126,12 @@
 		"Services → FTP server": "সার্ভিস → FTP সার্ভার",
 		"). Without SMB the share is reachable over FTP only.": "). SMB ছাড়া শেয়ারটি কেবল FTP-এর মাধ্যমে পাওয়া যায়।",
 		"Every user signs in with the name and password of the account and sees the shares switched on for FTP (": "প্রত্যেক ব্যবহারকারী অ্যাকাউন্টের নাম ও পাসওয়ার্ড দিয়ে সাইন ইন করেন এবং FTP-এর জন্য চালু শেয়ারগুলো দেখেন (",
-		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB-এর মতো একই অনুমতিসহ, এবং ব্যক্তিগত ফোল্ডার “home” হিসেবে। root FTP-তে সাইন ইন করতে পারে না।"
+		"), with the same rights as over SMB, and the personal folder as “home”. root cannot sign in over FTP.": "), SMB-এর মতো একই অনুমতিসহ, এবং ব্যক্তিগত ফোল্ডার “home” হিসেবে। root FTP-তে সাইন ইন করতে পারে না।",
+		"Time Machine: Macs can back up to this share (experimental)": "Time Machine: Mac এই শেয়ারে ব্যাকআপ নিতে পারে (পরীক্ষামূলক)",
+		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "Mac-এ ডিস্ক ব্যবহারের সীমা ঠিক না করলে Time Machine ড্রাইভ ভরে ফেলে। এর জন্য ext4 বা Btrfs-এ আলাদা একটি শেয়ার রাখুন এবং ভরসা করার আগে পুনরুদ্ধার পরীক্ষা করুন।",
+		"this model cannot be a Time Machine target": "এই মডেল Time Machine-এর গন্তব্য হতে পারে না",
+		"a Time Machine target is shared over SMB and is no vault": "Time Machine-এর গন্তব্য SMB দিয়ে শেয়ার হয় এবং ভল্ট নয়",
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine-এর জন্য ext4 বা Btrfs ড্রাইভ দরকার"
 	},
 	"patterns": [
 		[
