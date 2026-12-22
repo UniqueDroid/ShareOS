@@ -240,6 +240,8 @@ jobs:
       - name: Scanners (SANE's virtual scanner, scan into shares and over the network)
         run: |
           d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
+          # the emulator breaks the address lookup on MIPS64, see tests/getifaddrs-lo.c
+          [ "${{ matrix.board }}" = octeon ] && export TARGET_CC=$(ls "$PWD"/output/octeon/host/bin/mips64-buildroot-linux-musl-gcc)
           tests/test-scanner.sh "$(ls "$d"/scanner-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
 
       - name: Collect images

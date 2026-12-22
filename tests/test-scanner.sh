@@ -10,6 +10,7 @@
 #
 # <unpacked app>: folder with bin/, lib/ and share/ of the .sapp, or the .sapp.
 # Needs python3, curl and uci in PATH (else the firmware's, with <qemu-user>).
+# TARGET_CC=<compiler for the target>: needed for MIPS64, see getifaddrs-lo.c.
 #
 set -u
 TOP=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,9 +23,14 @@ mkdir -p "$T/app"
 if [ -d "$SRC" ]; then cp -r "$SRC/." "$T/app/"; else tar -xzf "$SRC" -C "$T/app"; fi
 if [ -n "${2:-}" ]; then
 	FW=$(cd "$3" && pwd)
+	PRE=
+	if [ -n "${TARGET_CC:-}" ]; then
+		$TARGET_CC -shared -fPIC -o "$T/getifaddrs-lo.so" "$TOP/tests/getifaddrs-lo.c" || exit 1
+		PRE="-E LD_PRELOAD=$T/getifaddrs-lo.so"
+	fi
 	for b in airsaned scanimage; do
 		mv "$T/app/bin/$b" "$T/app/bin/$b.elf"
-		printf '#!/bin/sh\nexec %s -L %s -E LD_LIBRARY_PATH=%s:%s:%s %s "$@"\n' "$2" "$FW" "$T/app/lib" "$FW/lib" "$FW/usr/lib" "$T/app/bin/$b.elf" > "$T/app/bin/$b"
+		printf '#!/bin/sh\nexec %s -L %s %s -E LD_LIBRARY_PATH=%s:%s:%s %s "$@"\n' "$2" "$FW" "$PRE" "$T/app/lib" "$FW/lib" "$FW/usr/lib" "$T/app/bin/$b.elf" > "$T/app/bin/$b"
 		chmod 755 "$T/app/bin/$b"
 	done
 	if ! command -v uci >/dev/null; then   # the firmware's own
