@@ -80,7 +80,7 @@ async function box(b, env, fn) {
 			check('Cancel', !(await p.isDisabled('#f-scan button[type=submit]')));
 			await p.check('#f-scn input[name=enabled]');
 			await p.click('#f-scn button[type=submit]');
-			await p.waitForSelector('text=in the network');
+			await p.waitForSelector('.tag.ok:text("in the network")');   // (the label of the switch says it too)
 			check('shared in the network', await p.isChecked('#f-scn input[name=enabled]') && await p.locator('.tag.ok:text("in the network")').count() === 2);
 			// the page looks again by itself while a list is open: not redrawn
 			await p.focus(f('size'));
