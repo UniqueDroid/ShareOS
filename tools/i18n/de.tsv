@@ -2617,7 +2617,7 @@ E2168	Scannen
 E2169	300 dpi passen für Dokumente. Höhere Auflösungen dauern auf der Box mehrere Minuten.
 E2170	Es gibt noch keine Freigabe, in die eine Seite gespeichert werden könnte. Anlegen unter
 E2171	Scanner im Netzwerk freigeben (startet auch nach einem Neustart)
-E2172	Windows 10/11 (App „Scannen“), macOS, Mopria Scan auf Android und NAPS2 finden den Scanner dann von selbst, ohne Treiber. Jeder im Netzwerk kann scannen, ohne Anmeldung – auch eine Seite, die auf dem Glas liegen geblieben ist.
+E2172	macOS, Mopria Scan auf Android und NAPS2 finden den Scanner dann von selbst, ohne Treiber. In Windows 10/11 einmal hinzufügen: Einstellungen → Drucker & Scanner → Gerät hinzufügen; danach kennt ihn die App „Scannen“. Jeder im Netzwerk kann scannen, ohne Anmeldung – auch eine Seite, die auf dem Glas liegen geblieben ist.
 E2173	Farbe
 E2174	Graustufen
 E2175	Schwarzweiß
