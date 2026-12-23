@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "Панель (капсула со звездой)",
 		"invalid quick links": "недопустимые быстрые ссылки",
 		"Choose file": "Выбрать файл",
-		"No file chosen": "Файл не выбран"
+		"No file chosen": "Файл не выбран",
+		"ACCESS DATA": "ДАННЫЕ ДОСТУПА",
+		"ADD DEVICE": "ДОБАВИТЬ УСТРОЙСТВО",
+		"FOR ESPHOME": "ДЛЯ ESPHOME",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "Для домашней сети: MQTT не шифруется, поэтому не открывайте этот порт в роутере.",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "Вставляется в файл устройства вместо блока «api:». После этого каждый датчик в нём сам отправляет свои значения.",
+		"Install from the store (Mosquitto)": "Установить из магазина (Mosquitto)",
+		"KIND": "ТИП",
+		"Loading MQTT …": "Загрузка MQTT …",
+		"MAY": "МОЖЕТ",
+		"MQTT BROKER": "БРОКЕР MQTT",
+		"MQTT broker": "Брокер MQTT",
+		"MQTT broker saved.": "Брокер MQTT сохранён.",
+		"MQTT broker switched on (also starts after a restart)": "Брокер MQTT включён (запускается и после перезагрузки)",
+		"Messages stay in memory and do not wake up sleeping drives.": "Сообщения остаются в памяти и не будят спящие диски.",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto, сообщения датчиков и устройств умного дома",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "Имя: строчные буквы a–z, цифры, - и _. Home Assistant, Zigbee2MQTT, Tasmota и Shelly нужно «всё»: они используют собственные топики.",
+		"New password": "Новый пароль",
+		"No device yet. Nobody can sign in without one.": "Устройств пока нет. Без них никто не может войти.",
+		"Please select and copy the text yourself.": "Выделите и скопируйте текст самостоятельно.",
+		"Port": "Порт",
+		"Program: everything": "Программа: всё",
+		"REFUSED": "ОТКЛОНЕНО",
+		"Sensor: own values only": "Датчик: только свои значения",
+		"Server": "Сервер",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "Брокер MQTT — системное приложение: датчики и устройства умного дома в домашней сети, например ESP32 с ESPHome, отправляют значения на устройство, а программы вроде Home Assistant читают их там.",
+		"The device can no longer sign in; an open connection ends.": "Устройство больше не сможет войти; открытое соединение завершится.",
+		"The old one stops working at once; the device has to get the new one.": "Старый сразу перестаёт действовать; устройству нужен новый.",
+		"The password is shown only now. The box keeps just a check value of it.": "Пароль показывается только сейчас. Устройство хранит лишь его контрольное значение.",
+		"Topics": "Топики",
+		"User name": "Имя пользователя",
+		"Wrong name or password:": "Неверное имя или пароль:",
+		"at most 64 devices": "не более 64 устройств",
+		"empty: the box makes one": "пусто: создаст устройство",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "имя: до 32 символов a-z 0-9 - _, первой идёт буква",
+		"no password": "нет пароля",
+		"not connected": "не подключено",
+		"only its own values:": "только свои значения:",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "пароль: от 8 до 64 символов, только латиница, без пробелов и двоеточий",
+		"read and send everything": "читать и отправлять всё",
+		"unknown device": "неизвестное устройство"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"не удаётся получить выпуски с $1 ($2): $3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"брокер MQTT не запустился: $1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1: больше не запускается при включении"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"оба диска активны ($1)"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"Новый пароль для «$1»?"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",

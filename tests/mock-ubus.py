@@ -649,6 +649,25 @@ def call(obj, method, args):
             d.update(enabled=bool(args.get('enabled')), running=bool(args.get('enabled')), port=int(args.get('port', 21)), secure=bool(args.get('secure')))
             d['sessions'] = [{'user': 'anna', 'ip': '10.241.1.23'}] if d['running'] else []
         return d
+    if obj == 'shareos.mqtt':
+        # MOCK_MQTT=missing: the system app is not installed
+        d = STATE.setdefault('mqtt', {'installed': os.environ.get('MOCK_MQTT') != 'missing', 'enabled': False, 'running': False, 'port': 1883, 'devices': [], 'refused': []})
+        known = [x for x in d['devices'] if x['name'] == args.get('name')]
+        if method == 'set':
+            if args.get('port') in (8081, 8200):
+                return {'error': 'this port cannot be used'}
+            d.update(enabled=bool(args.get('enabled')), running=bool(args.get('enabled')), port=int(args.get('port', 1883)))
+            d['refused'] = [{'ip': '10.241.1.77', 'time': 1798042057, 'count': 3}] if d['running'] else []
+        if method == 'add':
+            if known:
+                return {'error': 'this name is taken'}
+            d['devices'].append({'name': args['name'], 'full': bool(args.get('full')), 'password': True,
+                                 'connected': {'ip': '10.241.1.61', 'since': 1798042057} if d['running'] else None})
+        if method == 'remove':
+            d['devices'] = [x for x in d['devices'] if x['name'] != args['name']]
+        if method in ('add', 'password'):
+            return {**d, 'name': args['name'], 'password': args.get('password') or 'Kq7mWz3TnXb9RdH4'}
+        return d
     if obj == 'shareos.dlna':
         d = STATE.setdefault('dlna', {'installed': True, 'enabled': True, 'running': True, 'scanning': False, 'audio': 4218, 'video': 312, 'image': 15873,
                                       'db': '/mnt/data/.shareos/minidlna', 'clients': [{'type': 'Samsung Series [CDEFJ]', 'ip': '10.241.1.40'}, {'type': 'Generic DLNA 1.5', 'ip': '10.241.1.52'}],

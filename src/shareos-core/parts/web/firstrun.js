@@ -3,7 +3,7 @@
 /* ---------- recovery mode (after restoring a settings backup) ---------- */
 
 const REC_SERVICES = { dnsfilter: 'DNS filter (AdGuard Home)', paperless: 'Paperless connection', cloud: 'Cloud storage', snapshots: 'Snapshots', dlna: 'Media server (DLNA)',
-	dockerhosts: 'Docker hosts', zabbix: 'Zabbix agent', printer: 'Printer', scanner: 'Scanner', ups: 'UPS' };
+	dockerhosts: 'Docker hosts', zabbix: 'Zabbix agent', printer: 'Printer', scanner: 'Scanner', ups: 'UPS', mqtt: 'MQTT broker' };
 
 // admin only: shareos.recovery is not granted to other accounts
 async function checkRecovery() {

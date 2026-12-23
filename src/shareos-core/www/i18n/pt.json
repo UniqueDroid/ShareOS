@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "Barra (uma cápsula com estrela)",
 		"invalid quick links": "acessos rápidos inválidos",
 		"Choose file": "Escolher ficheiro",
-		"No file chosen": "Nenhum escolhido"
+		"No file chosen": "Nenhum escolhido",
+		"ACCESS DATA": "DADOS DE ACESSO",
+		"ADD DEVICE": "ADICIONAR DISPOSITIVO",
+		"FOR ESPHOME": "PARA ESPHOME",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "Para a rede doméstica: o MQTT não é cifrado, por isso não abras esta porta no router.",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "Vai para o ficheiro do dispositivo, no lugar de um bloco «api:». Cada sensor nele envia então os seus valores sozinho.",
+		"Install from the store (Mosquitto)": "Instalar a partir da loja (Mosquitto)",
+		"KIND": "TIPO",
+		"Loading MQTT …": "A carregar MQTT …",
+		"MAY": "PODE",
+		"MQTT BROKER": "BROKER MQTT",
+		"MQTT broker": "Broker MQTT",
+		"MQTT broker saved.": "Broker MQTT guardado.",
+		"MQTT broker switched on (also starts after a restart)": "Broker MQTT ligado (também arranca após um reinício)",
+		"Messages stay in memory and do not wake up sleeping drives.": "As mensagens ficam na memória e não acordam discos adormecidos.",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto, mensagens de sensores e dispositivos domésticos inteligentes",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "Nome: minúsculas a–z, algarismos, - e _. Home Assistant, Zigbee2MQTT, Tasmota e Shelly precisam de «tudo»: usam tópicos próprios.",
+		"New password": "Nova palavra-passe",
+		"No device yet. Nobody can sign in without one.": "Ainda não há dispositivos. Sem um, ninguém pode iniciar sessão.",
+		"Please select and copy the text yourself.": "Seleciona e copia o texto manualmente.",
+		"Port": "Porta",
+		"Program: everything": "Programa: tudo",
+		"REFUSED": "RECUSADOS",
+		"Sensor: own values only": "Sensor: só os seus valores",
+		"Server": "Servidor",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "O broker MQTT é uma app de sistema: sensores e dispositivos inteligentes da rede doméstica, por exemplo um ESP32 com ESPHome, enviam os seus valores para o equipamento, e programas como o Home Assistant leem-nos aí.",
+		"The device can no longer sign in; an open connection ends.": "O dispositivo deixa de poder iniciar sessão; uma ligação aberta termina.",
+		"The old one stops working at once; the device has to get the new one.": "A antiga deixa logo de funcionar; o dispositivo tem de receber a nova.",
+		"The password is shown only now. The box keeps just a check value of it.": "A palavra-passe só é mostrada agora. O equipamento guarda apenas um valor de verificação.",
+		"Topics": "Tópicos",
+		"User name": "Nome de utilizador",
+		"Wrong name or password:": "Nome ou palavra-passe errados:",
+		"at most 64 devices": "no máximo 64 dispositivos",
+		"empty: the box makes one": "vazio: o equipamento cria uma",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "nome: até 32 de a-z 0-9 - _, primeiro uma letra",
+		"no password": "sem palavra-passe",
+		"not connected": "não ligado",
+		"only its own values:": "só os seus próprios valores:",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "palavra-passe: 8 a 64 caracteres sem acentos, espaços e dois pontos",
+		"read and send everything": "ler e enviar tudo",
+		"unknown device": "dispositivo desconhecido"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"não é possível obter as versões de $1 ($2): $3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"o broker MQTT não arrancou: $1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1: já não arranca ao ligar"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"ambos os discos ativos ($1)"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"Nova palavra-passe para «$1»?"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",

@@ -23,6 +23,7 @@ files-jobs.uc
 trash.uc
 media.uc
 ftp.uc
+mqtt.uc
 torrent.uc
 app-perms.uc
 app-services.uc

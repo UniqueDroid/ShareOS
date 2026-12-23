@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "栏（带星标的胶囊）",
 		"invalid quick links": "快捷链接无效",
 		"Choose file": "选择文件",
-		"No file chosen": "未选择文件"
+		"No file chosen": "未选择文件",
+		"ACCESS DATA": "访问信息",
+		"ADD DEVICE": "添加设备",
+		"FOR ESPHOME": "用于 ESPHOME",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "仅用于家庭网络：MQTT 未加密，请勿在路由器上开放此端口。",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "放入设备的配置文件，替换“api:”部分。其中的每个传感器随后会自动发送数值。",
+		"Install from the store (Mosquitto)": "从商店安装 (Mosquitto)",
+		"KIND": "类型",
+		"Loading MQTT …": "正在加载 MQTT …",
+		"MAY": "权限",
+		"MQTT BROKER": "MQTT 代理",
+		"MQTT broker": "MQTT 代理",
+		"MQTT broker saved.": "MQTT 代理已保存。",
+		"MQTT broker switched on (also starts after a restart)": "启用 MQTT 代理（重启后也会启动）",
+		"Messages stay in memory and do not wake up sleeping drives.": "消息保存在内存中，不会唤醒休眠的硬盘。",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto，传感器和智能家居设备的消息",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "名称：小写字母 a–z、数字、- 和 _。Home Assistant、Zigbee2MQTT、Tasmota 和 Shelly 需要“全部”：它们使用自己的主题。",
+		"New password": "新密码",
+		"No device yet. Nobody can sign in without one.": "还没有设备。没有设备就无人能登录。",
+		"Please select and copy the text yourself.": "请自行选择并复制文本。",
+		"Port": "端口",
+		"Program: everything": "程序：全部",
+		"REFUSED": "已拒绝",
+		"Sensor: own values only": "传感器：仅自身数值",
+		"Server": "服务器",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "MQTT 代理是系统应用：家庭网络中的传感器和智能家居设备（例如装有 ESPHome 的 ESP32）把数值发送到本机，Home Assistant 等程序在此读取。",
+		"The device can no longer sign in; an open connection ends.": "该设备将无法再登录；已打开的连接会断开。",
+		"The old one stops working at once; the device has to get the new one.": "旧密码立即失效；设备需要使用新密码。",
+		"The password is shown only now. The box keeps just a check value of it.": "密码仅现在显示。本机只保留其校验值。",
+		"Topics": "主题",
+		"User name": "用户名",
+		"Wrong name or password:": "名称或密码错误：",
+		"at most 64 devices": "最多 64 个设备",
+		"empty: the box makes one": "留空：由本机生成",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "名称：最多 32 个字符 a-z 0-9 - _，以字母开头",
+		"no password": "无密码",
+		"not connected": "未连接",
+		"only its own values:": "仅自身数值：",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "密码：8 到 64 个字符，不含特殊字母、空格和冒号",
+		"read and send everything": "读取和发送全部内容",
+		"unknown device": "未知设备"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"无法从 $1（$2）获取版本：$3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"MQTT 代理未启动：$1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1：开机时不再启动"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"两块磁盘均在运行（$1）"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"为“$1”设置新密码？"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",

@@ -2682,6 +2682,46 @@ E2217	Barre (une capsule avec une étoile)
 E2218	accès rapides non valides
 E2219	Choisir un fichier
 E2220	Aucun choisi
+E2221	DONNÉES D’ACCÈS
+E2222	AJOUTER UN APPAREIL
+E2223	POUR ESPHOME
+E2224	Pour le réseau domestique : MQTT n’est pas chiffré, n’ouvre donc pas ce port sur le routeur.
+E2225	À mettre dans le fichier de l’appareil à la place d’un bloc « api: ». Chaque capteur qu’il contient envoie alors ses valeurs tout seul.
+E2226	Installer depuis la boutique (Mosquitto)
+E2227	TYPE
+E2228	Chargement de MQTT …
+E2229	PEUT
+E2230	BROKER MQTT
+E2231	Broker MQTT
+E2232	Broker MQTT enregistré.
+E2233	Broker MQTT activé (démarre aussi après un redémarrage)
+E2234	Les messages restent en mémoire et ne réveillent pas les disques en veille.
+E2235	Mosquitto, messages des capteurs et appareils domotiques
+E2236	Nom : minuscules a–z, chiffres, - et _. Home Assistant, Zigbee2MQTT, Tasmota et Shelly ont besoin de « tout » : ils utilisent leurs propres topics.
+E2237	Nouveau mot de passe
+E2238	Pas encore d’appareil. Sans cela, personne ne peut se connecter.
+E2239	Sélectionne et copie le texte toi-même.
+E2240	Port
+E2241	Programme : tout
+E2242	REFUSÉS
+E2243	Capteur : ses valeurs seulement
+E2244	Serveur
+E2245	Le broker MQTT est une app système : les capteurs et appareils domotiques du réseau, par exemple un ESP32 avec ESPHome, envoient leurs valeurs au boîtier, où des programmes comme Home Assistant les lisent.
+E2246	L’appareil ne pourra plus se connecter ; une connexion ouverte prend fin.
+E2247	L’ancien cesse aussitôt de fonctionner ; l’appareil doit recevoir le nouveau.
+E2248	Le mot de passe n’est affiché que maintenant. Le boîtier n’en garde qu’une valeur de contrôle.
+E2249	Topics
+E2250	Nom d’utilisateur
+E2251	Nom ou mot de passe incorrect :
+E2252	64 appareils au maximum
+E2253	vide : le boîtier en crée un
+E2254	nom : jusqu’à 32 caractères a-z 0-9 - _, d’abord une lettre
+E2255	pas de mot de passe
+E2256	non connecté
+E2257	seulement ses propres valeurs :
+E2258	mot de passe : 8 à 64 caractères sans accents, espaces ni deux-points
+E2259	tout lire et envoyer
+E2260	appareil inconnu
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
@@ -2698,3 +2738,5 @@ P431	Numérisation : $1
 P432	Supprimer le scanner « $1 » ?
 P433	le scanner a refusé la tâche ($1)
 P434	LIEN $1
+P435	Nouveau mot de passe pour « $1 » ?
+P436	le broker MQTT n’a pas démarré : $1

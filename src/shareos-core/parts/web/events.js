@@ -48,6 +48,7 @@ function pageChanged() {
 	if (S.route.tab !== 'services' || S.route.sub !== 'ftp') clearTimeout(S.ftpTimer);
 	if (S.route.tab !== 'services' || S.route.sub !== 'printer') { clearTimeout(S.prnTimer); S.prnTimer = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'scanner') { clearTimeout(S.scnTimer); S.scnTimer = null; if (!keep) S.scn = null; }
+	if (S.route.tab !== 'services' || S.route.sub !== 'mqtt') { clearTimeout(S.mqttTimer); S.mqttTimer = null; S.mqttNew = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'ups') { clearTimeout(S.upsTimer); S.upsTimer = null; }
 	if (S.route.tab === 'services' && S.route.sub === 'torrent' && S.tremote) loadTremote();
 	// the DNS filter may have been switched elsewhere (Services, another window): fresh state, not the form of the last visit

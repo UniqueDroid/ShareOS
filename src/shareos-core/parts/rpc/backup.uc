@@ -14,10 +14,10 @@ const RECOVERY = '/etc/shareos/recovery.json';
 const RECOVERY_APPS = '/etc/shareos/recovery-apps';
 const RESTORE_APPS = '/usr/sbin/shareos-restore-apps';
 const BACKUP_ESSENTIAL = [ 'shareos', 'network', 'storage' ];
-const BACKUP_SERVICES = [ 'paperless', 'cloud', 'snapshots', 'dlna', 'ftp', 'dockerhosts', 'zabbix', 'printer', 'scanner', 'ups', 'dnsfilter' ];
+const BACKUP_SERVICES = [ 'paperless', 'cloud', 'snapshots', 'dlna', 'ftp', 'dockerhosts', 'zabbix', 'printer', 'scanner', 'ups', 'dnsfilter', 'mqtt' ];
 const BACKUP_CONFIGS = [ ...BACKUP_ESSENTIAL, 'accounts', 'shares', 'apps', ...BACKUP_SERVICES ];
 const BACKUP_FILES = [ '/etc/hostname', '/etc/timezone', '/etc/ksmbd/ksmbdpwd.db', '/etc/shareos/zabbix.psk',
-	'/etc/shareos/dnsfilter.pass', '/etc/shareos/dnsfilter/AdGuardHome.yaml' ];
+	'/etc/shareos/mqtt.passwd', '/etc/shareos/dnsfilter.pass', '/etc/shareos/dnsfilter/AdGuardHome.yaml' ];
 const CERT_CRT = '/etc/ssl/shareos/server.crt', CERT_KEY = '/etc/ssl/shareos/server.key';
 const CA_DIR = '/etc/shareos/ca';
 const CA_FILE = /^(ca\.(crt|key)|certs\/[A-Za-z0-9*._-]{1,64}\.(crt|key))$/;

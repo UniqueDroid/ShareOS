@@ -1,0 +1,13 @@
+# MQTT broker (Mosquitto, system app "mosquitto") – managed by shareos-mqtt
+# (web interface: Services -> MQTT).
+#
+# One section per device or program that may sign in; its password is kept as
+# a hash in /etc/shareos/mqtt.passwd:
+#
+#	config device
+#		option name 'room1'
+#		option full '1'     # may read and write everything, not only sensors/room1/
+
+config mqtt 'main'
+	option enabled '0'
+	option port '1883'

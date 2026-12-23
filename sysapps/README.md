@@ -108,7 +108,9 @@ windows.
 
 ## Example 2: a service
 
-[`docs/examples/sysapps/mosquitto`](../docs/examples/sysapps/mosquitto) – the MQTT broker Mosquitto:
+[`docs/examples/sysapps/mosquitto`](../docs/examples/sysapps/mosquitto) – the MQTT broker Mosquitto in
+its simplest form (the one in the store is [`sysapps/mosquitto`](mosquitto), with
+a password per device and a page of its own):
 
 ```json
 {
@@ -217,6 +219,7 @@ installed (ShareOS 0.3.0-beta.3+). [`sysapps/paperless`](paperless):
 | `zabbix-agent` | `zabbix` | `shareos-zabbix` (user `zabbix`, active mode) | `shareos-zabbix set` on the command line, see [docs/MONITORING.md](../docs/MONITORING.md) |
 | `syncthing` | `syncthing` | `shareos-syncthing` (one per account) | app Syncthing (permission `syncthing`) |
 | `autobrr` | `autobrr` | `shareos-autobrr` (one for the box, user `autobrr`) | an app with the permission `autobrr` (admins), or autobrr's own web interface on port 7474 |
+| `mosquitto` | `mqtt` | `shareos-mqtt` (user `mosquitto`) | *Services → MQTT* |
 | `mediamtx`, `go2rtc` | `camera` (both, only one runs) | `shareos-camera` (one for the box, user `camera`) | an app with the permission `camera` (admins); `shareos-camera` on the command line |
 
 `zabbix-agent` is built from `package/shareos-zabbix-agent` (the classic

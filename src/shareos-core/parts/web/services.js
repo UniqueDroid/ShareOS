@@ -61,6 +61,7 @@ Object.assign(VIEWS_AFTER, {
 		if (S.route.sub === 'printer') { printerAfter(); return; }
 		if (S.route.sub === 'scanner') { scannerAfter(); return; }
 		if (S.route.sub === 'ups') { upsAfter(); return; }
+		if (S.route.sub === 'mqtt') { mqttAfter(); return; }
 		if (S.route.sub === 'torrent') { tremoteAfter(); return; }
 		loadServicesFresh();
 		document.querySelectorAll('.as-toggle').forEach((c) => c.addEventListener('change', async () => {

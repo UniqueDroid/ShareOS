@@ -50,11 +50,11 @@ async function widgetSet(a) {
 	renderMain();
 }
 
-async function copyText(t) {
+async function copyText(t, field = '#widget-url') {
 	try { await navigator.clipboard.writeText(t); toast('Copied.'); }
 	catch (e) {
-		const i = $('#widget-url'); i?.select();
-		try { document.execCommand('copy'); toast('Copied.'); } catch (e2) { toast('Please select and copy the address yourself.', true); }
+		const i = $(field); i?.select();
+		try { document.execCommand('copy'); toast('Copied.'); } catch (e2) { toast('Please select and copy the text yourself.', true); }
 	}
 }
 

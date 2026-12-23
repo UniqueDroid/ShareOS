@@ -1,0 +1,1 @@
+{ "bin": [ "usr/sbin/mosquitto", "usr/bin/mosquitto_passwd", "usr/bin/mosquitto_pub", "usr/bin/mosquitto_sub" ] }

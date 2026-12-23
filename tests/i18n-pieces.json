@@ -253,5 +253,15 @@
 	"Scan:",
 	"Scanner",
 	"Scanner:",
-	"LINK X"
+	"LINK X",
+	"Topics",
+	"Server",
+	"Port",
+	"  topic_prefix: sensors/",
+	"  discovery: false",
+	"  log_topic: null",
+	"topic_prefix: sensors/",
+	"discovery: false",
+	"log_topic: null",
+	"sensors/X/\u2026"
 ]

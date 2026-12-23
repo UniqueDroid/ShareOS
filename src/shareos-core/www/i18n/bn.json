@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "বার (তারকাসহ ক্যাপসুল)",
 		"invalid quick links": "অবৈধ দ্রুত লিঙ্ক",
 		"Choose file": "ফাইল বাছুন",
-		"No file chosen": "কোনো ফাইল বাছা হয়নি"
+		"No file chosen": "কোনো ফাইল বাছা হয়নি",
+		"ACCESS DATA": "অ্যাক্সেস তথ্য",
+		"ADD DEVICE": "ডিভাইস যোগ করুন",
+		"FOR ESPHOME": "ESPHOME-এর জন্য",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "হোম নেটওয়ার্কের জন্য: MQTT এনক্রিপ্ট করা নয়, তাই রাউটারে এই পোর্ট খুলবেন না।",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "এটি ডিভাইসের ফাইলে “api:” ব্লকের জায়গায় বসে। এরপর এর প্রতিটি সেন্সর নিজে থেকেই মান পাঠায়।",
+		"Install from the store (Mosquitto)": "স্টোর থেকে ইনস্টল করুন (Mosquitto)",
+		"KIND": "ধরন",
+		"Loading MQTT …": "MQTT লোড হচ্ছে …",
+		"MAY": "অনুমতি",
+		"MQTT BROKER": "MQTT ব্রোকার",
+		"MQTT broker": "MQTT ব্রোকার",
+		"MQTT broker saved.": "MQTT ব্রোকার সংরক্ষিত হয়েছে।",
+		"MQTT broker switched on (also starts after a restart)": "MQTT ব্রোকার চালু (রিস্টার্টের পরেও শুরু হয়)",
+		"Messages stay in memory and do not wake up sleeping drives.": "বার্তা মেমরিতে থাকে এবং ঘুমন্ত ড্রাইভ জাগায় না।",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto, সেন্সর ও স্মার্ট হোম ডিভাইসের বার্তা",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "নাম: ছোট হাতের অক্ষর a–z, সংখ্যা, - এবং _। Home Assistant, Zigbee2MQTT, Tasmota ও Shelly-র “সবকিছু” দরকার: তারা নিজস্ব টপিক ব্যবহার করে।",
+		"New password": "নতুন পাসওয়ার্ড",
+		"No device yet. Nobody can sign in without one.": "এখনও কোনো ডিভাইস নেই। ডিভাইস ছাড়া কেউ সাইন ইন করতে পারে না।",
+		"Please select and copy the text yourself.": "অনুগ্রহ করে লেখাটি নিজে নির্বাচন করে কপি করুন।",
+		"Port": "পোর্ট",
+		"Program: everything": "প্রোগ্রাম: সবকিছু",
+		"REFUSED": "প্রত্যাখ্যাত",
+		"Sensor: own values only": "সেন্সর: শুধু নিজের মান",
+		"Server": "সার্ভার",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "MQTT ব্রোকার একটি সিস্টেম অ্যাপ: হোম নেটওয়ার্কের সেন্সর ও স্মার্ট হোম ডিভাইস, যেমন ESPHome-সহ ESP32, বক্সে মান পাঠায় এবং Home Assistant-এর মতো প্রোগ্রাম সেখান থেকে পড়ে।",
+		"The device can no longer sign in; an open connection ends.": "ডিভাইসটি আর সাইন ইন করতে পারবে না; খোলা সংযোগ বন্ধ হবে।",
+		"The old one stops working at once; the device has to get the new one.": "পুরোনোটি সঙ্গে সঙ্গে অকার্যকর হয়; ডিভাইসে নতুনটি দিতে হবে।",
+		"The password is shown only now. The box keeps just a check value of it.": "পাসওয়ার্ড শুধু এখনই দেখানো হচ্ছে। বক্স এর কেবল একটি যাচাই মান রাখে।",
+		"Topics": "টপিক",
+		"User name": "ব্যবহারকারীর নাম",
+		"Wrong name or password:": "ভুল নাম বা পাসওয়ার্ড:",
+		"at most 64 devices": "সর্বোচ্চ ৬৪টি ডিভাইস",
+		"empty: the box makes one": "খালি: বক্স তৈরি করবে",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "নাম: a-z 0-9 - _ থেকে সর্বোচ্চ ৩২টি, প্রথমে একটি অক্ষর",
+		"no password": "পাসওয়ার্ড নেই",
+		"not connected": "সংযুক্ত নয়",
+		"only its own values:": "শুধু নিজের মান:",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "পাসওয়ার্ড: ৮ থেকে ৬৪ অক্ষর, শুধু ইংরেজি বর্ণ, স্পেস ও কোলন ছাড়া",
+		"read and send everything": "সবকিছু পড়া ও পাঠানো",
+		"unknown device": "অজানা ডিভাইস"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"$1 ($2) থেকে রিলিজ আনা যাচ্ছে না: $3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"MQTT ব্রোকার শুরু হয়নি: $1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1: চালু হলে আর শুরু হবে না"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"দুটি ডিস্কই সক্রিয় ($1)"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"“$1”-এর জন্য নতুন পাসওয়ার্ড?"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",

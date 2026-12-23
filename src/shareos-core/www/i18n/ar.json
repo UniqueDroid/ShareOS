@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "شريط (كبسولة بنجمة)",
 		"invalid quick links": "روابط سريعة غير صالحة",
 		"Choose file": "اختيار ملف",
-		"No file chosen": "لم يتم اختيار ملف"
+		"No file chosen": "لم يتم اختيار ملف",
+		"ACCESS DATA": "بيانات الدخول",
+		"ADD DEVICE": "إضافة جهاز",
+		"FOR ESPHOME": "لـ ESPHOME",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "للشبكة المنزلية: ‏MQTT غير مشفَّر، لذا لا تفتح هذا المنفذ في الموجّه.",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "يوضع في ملف الجهاز بدلًا من كتلة «api:». بعدها يرسل كل مستشعر فيه قيمه تلقائيًا.",
+		"Install from the store (Mosquitto)": "التثبيت من المتجر (Mosquitto)",
+		"KIND": "النوع",
+		"Loading MQTT …": "جارٍ تحميل MQTT …",
+		"MAY": "الصلاحية",
+		"MQTT BROKER": "وسيط MQTT",
+		"MQTT broker": "وسيط MQTT",
+		"MQTT broker saved.": "تم حفظ وسيط MQTT.",
+		"MQTT broker switched on (also starts after a restart)": "وسيط MQTT مفعَّل (يبدأ أيضًا بعد إعادة التشغيل)",
+		"Messages stay in memory and do not wake up sleeping drives.": "تبقى الرسائل في الذاكرة ولا توقظ الأقراص النائمة.",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto، رسائل المستشعرات وأجهزة المنزل الذكي",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "الاسم: أحرف صغيرة a–z وأرقام و- و_. تحتاج Home Assistant وZigbee2MQTT وTasmota وShelly إلى «كل شيء» لأنها تستخدم مواضيعها الخاصة.",
+		"New password": "كلمة مرور جديدة",
+		"No device yet. Nobody can sign in without one.": "لا يوجد جهاز بعد. بدونه لا يمكن لأحد تسجيل الدخول.",
+		"Please select and copy the text yourself.": "يرجى تحديد النص ونسخه بنفسك.",
+		"Port": "المنفذ",
+		"Program: everything": "برنامج: كل شيء",
+		"REFUSED": "مرفوض",
+		"Sensor: own values only": "مستشعر: قيمه فقط",
+		"Server": "الخادم",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "وسيط MQTT تطبيق نظام: ترسل المستشعرات وأجهزة المنزل الذكي في الشبكة المنزلية، مثل ESP32 مع ESPHome، قيمها إلى الجهاز، وتقرؤها هناك برامج مثل Home Assistant.",
+		"The device can no longer sign in; an open connection ends.": "لن يتمكن الجهاز من تسجيل الدخول بعد الآن، وينتهي الاتصال المفتوح.",
+		"The old one stops working at once; the device has to get the new one.": "تتوقف القديمة عن العمل فورًا، ويجب أن يحصل الجهاز على الجديدة.",
+		"The password is shown only now. The box keeps just a check value of it.": "تُعرض كلمة المرور الآن فقط. لا يحتفظ الجهاز إلا بقيمة تحقق منها.",
+		"Topics": "المواضيع",
+		"User name": "اسم المستخدم",
+		"Wrong name or password:": "اسم أو كلمة مرور خاطئة:",
+		"at most 64 devices": "64 جهازًا كحد أقصى",
+		"empty: the box makes one": "فارغ: ينشئها الجهاز",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "الاسم: حتى 32 من a-z 0-9 - _، ويبدأ بحرف",
+		"no password": "بلا كلمة مرور",
+		"not connected": "غير متصل",
+		"only its own values:": "قيمه الخاصة فقط:",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "كلمة المرور: من 8 إلى 64 حرفًا لاتينيًا بلا مسافات أو نقطتين",
+		"read and send everything": "قراءة وإرسال كل شيء",
+		"unknown device": "جهاز غير معروف"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"تعذّر جلب الإصدارات من $1 ($2): $3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"لم يبدأ وسيط MQTT: ‏$1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1: لم يعد يبدأ عند التشغيل"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"كلا القرصين نشطان ($1)"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"كلمة مرور جديدة لـ «$1»؟"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",
