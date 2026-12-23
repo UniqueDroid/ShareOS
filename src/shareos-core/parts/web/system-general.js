@@ -251,6 +251,7 @@ Object.assign(SYS, {
 			<div style="display:grid;gap:6px">${favBarOpt()}</div>
 			<p class="note">The star on an app tile makes it a favourite. The bar sits above “Status” in the overview and above the installed apps.</p>
 		</div>
+		${quickPanel()}
 		${chipsPanel()}
 		<div class="panel" style="max-width:560px;margin-top:16px">
 			<div class="ph"><span class="pt">LANGUAGE</span><span class="tag ml">applies to everyone</span></div>
@@ -451,6 +452,7 @@ afterSystemPage('appearance', () => {
 				location.reload();
 			} catch (err) { toast('Language: ' + err.message, true); }
 		});
+		quickAfter();
 		$('#opt-logo').addEventListener('change', async (e) => {
 			const on = e.target.checked;
 			try {

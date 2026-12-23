@@ -2193,7 +2193,15 @@
 		"the scanner does not say what it can do": "扫描仪没有说明其功能",
 		"a private IPv4 address, for example 192.168.0.20": "私有 IPv4 地址，例如 192.168.0.20",
 		"at most 8 network scanners": "最多 8 台网络扫描仪",
-		"added": "已添加"
+		"added": "已添加",
+		"Quick links": "快捷链接",
+		"QUICK LINKS": "快捷链接",
+		"– none –": "– 无 –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.": "主菜单右侧最多三个页面，一键直达。空间不足时只显示图标。",
+		"Tiles (icon above the name)": "磁贴（图标在名称上方）",
+		"Outline (like the menu, see-through)": "轮廓（与菜单相同，透明）",
+		"Bar (one capsule with a star)": "栏（带星标的胶囊）",
+		"invalid quick links": "快捷链接无效"
 	},
 	"patterns": [
 		[
@@ -3847,6 +3855,10 @@
 		[
 			"^File (\\d+)$",
 			"文件 $1"
+		],
+		[
+			"^LINK (.)$",
+			"链接 $1"
 		],
 		[
 			"^USER (.+)$",

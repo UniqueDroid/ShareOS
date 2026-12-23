@@ -2193,7 +2193,15 @@
 		"the scanner does not say what it can do": "لا يذكر الماسح ما يمكنه فعله",
 		"a private IPv4 address, for example 192.168.0.20": "عنوان IPv4 خاص، مثل 192.168.0.20",
 		"at most 8 network scanners": "8 ماسحات شبكية كحد أقصى",
-		"added": "مضاف"
+		"added": "مضاف",
+		"Quick links": "روابط سريعة",
+		"QUICK LINKS": "روابط سريعة",
+		"– none –": "– بلا –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.": "حتى ثلاث صفحات في طرف القائمة الرئيسية بنقرة واحدة. عند ضيق المساحة تظهر الأيقونات فقط.",
+		"Tiles (icon above the name)": "بلاطات (الأيقونة فوق الاسم)",
+		"Outline (like the menu, see-through)": "إطار (كالقائمة، شفاف)",
+		"Bar (one capsule with a star)": "شريط (كبسولة بنجمة)",
+		"invalid quick links": "روابط سريعة غير صالحة"
 	},
 	"patterns": [
 		[
@@ -3847,6 +3855,10 @@
 		[
 			"^File (\\d+)$",
 			"ملف $1"
+		],
+		[
+			"^LINK (.)$",
+			"الرابط $1"
 		],
 		[
 			"^USER (.+)$",

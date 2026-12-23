@@ -18,6 +18,8 @@ config ui 'ui'
 	# accent blue | green | red | white | grey | violet | orange | teal,
 	# style classic | glass (translucent panes)
 	option theme 'dark'
+	# quick links at the right of the main menu: option quick 'services/dlna shares/files'
+	# (up to three pages), option quick_style tile | outline | bar
 	option accent 'blue'
 	option style 'classic'
 

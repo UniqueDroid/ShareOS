@@ -2193,7 +2193,15 @@
 		"the scanner does not say what it can do": "сканер не сообщает, что он умеет",
 		"a private IPv4 address, for example 192.168.0.20": "частный адрес IPv4, например 192.168.0.20",
 		"at most 8 network scanners": "не более 8 сетевых сканеров",
-		"added": "добавлен"
+		"added": "добавлен",
+		"Quick links": "Быстрые ссылки",
+		"QUICK LINKS": "БЫСТРЫЕ ССЫЛКИ",
+		"– none –": "– нет –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.": "До трёх страниц справа в главном меню, в один щелчок. Если места мало, видны только значки.",
+		"Tiles (icon above the name)": "Плитки (значок над названием)",
+		"Outline (like the menu, see-through)": "Контур (как меню, прозрачный)",
+		"Bar (one capsule with a star)": "Панель (капсула со звездой)",
+		"invalid quick links": "недопустимые быстрые ссылки"
 	},
 	"patterns": [
 		[
@@ -3847,6 +3855,10 @@
 		[
 			"^File (\\d+)$",
 			"Файл $1"
+		],
+		[
+			"^LINK (.)$",
+			"ССЫЛКА $1"
 		],
 		[
 			"^USER (.+)$",

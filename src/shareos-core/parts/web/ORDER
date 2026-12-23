@@ -21,6 +21,7 @@ storage.js
 lite.js
 migrate.js
 smart.js
+quick.js
 system-general.js
 system-network.js
 system-firmware.js

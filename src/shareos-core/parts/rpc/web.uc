@@ -48,7 +48,9 @@ function ui_settings() {
 		areas,
 		theme: THEMES[theme] ? theme : 'dark',
 		accent: ACCENTS[accent] ? accent : 'blue',
-		style: STYLES[style] ? style : 'classic'
+		style: STYLES[style] ? style : 'classic',
+		quick: map(split(c.get('shareos', 'ui', 'quick') ?? '', ' '), (x) => x == '-' ? '' : x),
+		quick_style: c.get('shareos', 'ui', 'quick_style') ?? 'tile'
 	};
 }
 
@@ -62,7 +64,7 @@ add_methods({
 		},
 
 		set: {
-			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {} },
+			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, quick: [], quick_style: '' },
 			call: function(req) {
 				let c = cursor();
 				c.set('shareos', 'ui', 'ui');   // section may be missing in configs from older versions
@@ -90,6 +92,15 @@ add_methods({
 				if (req.args.style) {
 					if (!STYLES[req.args.style]) return { error: 'invalid style' };
 					c.set('shareos', 'ui', 'style', req.args.style);
+				}
+				// quick links in the main menu: up to three pages ("services/scanner"), "-" for an empty place
+				if (type(req.args.quick) == 'array') {
+					if (length(req.args.quick) > 3 || length(filter(req.args.quick, (x) => type(x) != 'string' || !match(x, /^([a-z]{1,20}\/[a-z]{1,20})?$/)))) return { error: 'invalid quick links' };
+					c.set('shareos', 'ui', 'quick', join(' ', map(req.args.quick, (x) => x || '-')));
+				}
+				if (req.args.quick_style) {
+					if (!(req.args.quick_style in { tile: 1, outline: 1, bar: 1 })) return { error: 'invalid style' };
+					c.set('shareos', 'ui', 'quick_style', req.args.quick_style);
 				}
 				c.commit('shareos');
 				if (length(changed)) {
