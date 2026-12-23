@@ -12,6 +12,7 @@ async function loadUiSettings() {
 		const r = await rpc('shareos.ui', 'get', {}, ZERO_SID);
 		if (r.logo !== S.logo) { S.logo = r.logo; store.set('logo', r.logo ? '1' : '0'); }
 		if (r.areas) S.areas = r.areas;
+		S.quick = r.quick || []; S.quickStyle = r.quick_style;
 		S.defaultPw = !!r.default_password;
 		if (r.theme) { S.theme = r.theme; store.set('theme', r.theme); }
 		if (r.accent) { S.accent = r.accent; store.set('accent', r.accent); }
@@ -277,7 +278,8 @@ const tabOn = (id) => !S.areas || S.areas[id] !== false;
 function renderTabs() {
 	if (S.desk) return;
 	$('#tabs').innerHTML = TABS.filter(([id]) => tabOn(id)).map(([id, label, isNew]) =>
-		html`<a class="tab${S.route.tab === id ? ' on' : ''}" href="#/${id}"${S.route.tab === id ? raw(' aria-current="page"') : ''}><span class="tl">${label}</span>${isNew ? html` <span class="nb">NEW</span>` : ''}</a>`.s).join('');
+		html`<a class="tab${S.route.tab === id ? ' on' : ''}" href="#/${id}"${S.route.tab === id ? raw(' aria-current="page"') : ''}><span class="tl">${label}</span>${isNew ? html` <span class="nb">NEW</span>` : ''}</a>`.s).join('') + quickHtml();
+	fitQuick();
 }
 
 // the page of an address (#/tab/sub); hash: an address other than the current one

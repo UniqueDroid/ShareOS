@@ -2211,7 +2211,15 @@
 		"the scanner does not say what it can do",
 		"a private IPv4 address, for example 192.168.0.20",
 		"at most 8 network scanners",
-		"added"
+		"added",
+		"Quick links",
+		"QUICK LINKS",
+		"– none –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.",
+		"Tiles (icon above the name)",
+		"Outline (like the menu, see-through)",
+		"Bar (one capsule with a star)",
+		"invalid quick links"
 	],
 	"patterns": [
 		[
@@ -3934,7 +3942,8 @@
 		["^Scanner: (.*)$", "Scanner: $1"],
 		["^Scan: (.*)$", "Scan: $1"],
 		["^Remove scanner “(.*)”\\?$", "Remove scanner “$1”?"],
-		["^the scanner refused the job \\((.*)\\)$", "the scanner refused the job ($1)"]
+		["^the scanner refused the job \\((.*)\\)$", "the scanner refused the job ($1)"],
+		["^LINK (.)$", "LINK $1"]
 	],
 	"words": [
 		[

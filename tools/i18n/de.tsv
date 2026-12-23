@@ -2656,6 +2656,14 @@ E2207	der Scanner meldet nicht, was er kann
 E2208	eine private IPv4-Adresse, zum Beispiel 192.168.0.20
 E2209	höchstens 8 Netzwerk-Scanner
 E2210	hinzugefügt
+E2211	Schnellzugriff
+E2212	SCHNELLZUGRIFF
+E2213	– keiner –
+E2214	Bis zu drei Seiten rechts in der Navigation, mit einem Klick erreichbar. Reicht der Platz nicht, erscheinen nur die Symbole.
+E2215	Kacheln (Symbol über dem Namen)
+E2216	Umriss (wie die Navigation, durchsichtig)
+E2217	Leiste (eine Kapsel mit Stern)
+E2218	ungültiger Schnellzugriff
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
@@ -2671,3 +2679,4 @@ P430	Scanner: $1
 P431	Scan: $1
 P432	Scanner „$1“ entfernen?
 P433	der Scanner hat den Auftrag abgelehnt ($1)
+P434	LINK $1

@@ -2672,6 +2672,14 @@ E2207	el escáner no indica qué puede hacer
 E2208	una dirección IPv4 privada, por ejemplo 192.168.0.20
 E2209	como máximo 8 escáneres de red
 E2210	añadido
+E2211	Accesos rápidos
+E2212	ACCESOS RÁPIDOS
+E2213	– ninguno –
+E2214	Hasta tres páginas a la derecha del menú principal, a un clic. Si no hay espacio, solo se muestran los iconos.
+E2215	Mosaicos (icono sobre el nombre)
+E2216	Contorno (como el menú, transparente)
+E2217	Barra (una cápsula con estrella)
+E2218	accesos rápidos no válidos
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
@@ -2687,3 +2695,4 @@ P430	Escáner: $1
 P431	Escaneo: $1
 P432	¿Quitar el escáner «$1»?
 P433	el escáner rechazó el trabajo ($1)
+P434	ENLACE $1

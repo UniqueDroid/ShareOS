@@ -78,7 +78,7 @@ function i18nText(s) {
 
 // node -> text we wrote; keeps already translated text from being translated twice
 const I18N_DONE = new WeakMap();
-const I18N_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+const I18N_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'label'];
 
 function i18nNode(n) {
 	if (I18N_DONE.get(n) === n.nodeValue) return;

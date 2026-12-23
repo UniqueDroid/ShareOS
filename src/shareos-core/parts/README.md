@@ -37,6 +37,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `me.js` | "My ShareOS" for plain users | 216 |
 | `storage.js` | Drives, set-up wizard, USB | 432 |
 | `smart.js` | Disk health (SMART) | 203 |
+| `quick.js` | Quick links in the main menu | 107 |
 | `system-general.js` | System: General, Appearance, Time, Power & reset, Terminal | 508 |
 | `system-network.js` | System: Network, HTTPS, dynamic DNS, own CA | 382 |
 | `system-firmware.js` | System: Firmware, update flow | 245 |

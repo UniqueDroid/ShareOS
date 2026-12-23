@@ -2193,7 +2193,15 @@
 		"the scanner does not say what it can do": "স্ক্যানার জানায় না সে কী পারে",
 		"a private IPv4 address, for example 192.168.0.20": "একটি ব্যক্তিগত IPv4 ঠিকানা, যেমন 192.168.0.20",
 		"at most 8 network scanners": "সর্বোচ্চ 8টি নেটওয়ার্ক স্ক্যানার",
-		"added": "যোগ হয়েছে"
+		"added": "যোগ হয়েছে",
+		"Quick links": "দ্রুত লিঙ্ক",
+		"QUICK LINKS": "দ্রুত লিঙ্ক",
+		"– none –": "– নেই –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.": "প্রধান মেনুর ডানদিকে সর্বোচ্চ তিনটি পৃষ্ঠা, এক ক্লিকে। জায়গা কম হলে শুধু আইকন দেখা যায়।",
+		"Tiles (icon above the name)": "টাইল (নামের উপরে আইকন)",
+		"Outline (like the menu, see-through)": "রূপরেখা (মেনুর মতো, স্বচ্ছ)",
+		"Bar (one capsule with a star)": "বার (তারকাসহ ক্যাপসুল)",
+		"invalid quick links": "অবৈধ দ্রুত লিঙ্ক"
 	},
 	"patterns": [
 		[
@@ -3847,6 +3855,10 @@
 		[
 			"^File (\\d+)$",
 			"ফাইল $1"
+		],
+		[
+			"^LINK (.)$",
+			"লিঙ্ক $1"
 		],
 		[
 			"^USER (.+)$",

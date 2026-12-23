@@ -832,11 +832,15 @@ def call(obj, method, args):
             for k in ('theme', 'accent', 'style'):
                 if args.get(k):
                     STATE[k] = args[k]
+            for k in ('quick', 'quick_style'):
+                if args.get(k):
+                    STATE[k] = args[k]
             for k, v in (args.get('areas') or {}).items():
                 if k == 'apps':
                     STATE.setdefault('areas', {'apps': True})[k] = bool(v)
         # modules (Paperless): on while the system app is installed
         return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
+                'quick': STATE.get('quick', []), 'quick_style': STATE.get('quick_style', 'tile'),
                 'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter', 'desktop')}}, 'default_password': True}
     if obj == 'shareos.net':
         two = bool(os.environ.get('MOCK_TWO_PORTS'))

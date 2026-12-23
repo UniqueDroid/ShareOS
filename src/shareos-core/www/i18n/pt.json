@@ -2193,7 +2193,15 @@
 		"the scanner does not say what it can do": "o scanner não indica o que consegue fazer",
 		"a private IPv4 address, for example 192.168.0.20": "um endereço IPv4 privado, por exemplo 192.168.0.20",
 		"at most 8 network scanners": "no máximo 8 scanners de rede",
-		"added": "adicionado"
+		"added": "adicionado",
+		"Quick links": "Acessos rápidos",
+		"QUICK LINKS": "ACESSOS RÁPIDOS",
+		"– none –": "– nenhum –",
+		"Up to three pages at the right of the main menu, one click away. Without enough room they show only their icons.": "Até três páginas à direita do menu principal, a um clique. Sem espaço suficiente, mostram apenas os ícones.",
+		"Tiles (icon above the name)": "Mosaicos (ícone por cima do nome)",
+		"Outline (like the menu, see-through)": "Contorno (como o menu, transparente)",
+		"Bar (one capsule with a star)": "Barra (uma cápsula com estrela)",
+		"invalid quick links": "acessos rápidos inválidos"
 	},
 	"patterns": [
 		[
@@ -3847,6 +3855,10 @@
 		[
 			"^File (\\d+)$",
 			"Arquivo $1"
+		],
+		[
+			"^LINK (.)$",
+			"LIGAÇÃO $1"
 		],
 		[
 			"^USER (.+)$",
