@@ -9,7 +9,7 @@
 #   e.g. tests/test-scanner.sh app qemu-arm-static output/dns320l/target
 #
 # <unpacked app>: folder with bin/, lib/ and share/ of the .sapp, or the .sapp.
-# Needs python3, curl and uci in PATH (else the firmware's, with <qemu-user>).
+# Needs python3, curl, ucode and uci in PATH (else the firmware's, with <qemu-user>).
 # TARGET_CC=<compiler for the target>: needed for MIPS64, see getifaddrs-lo.c.
 #
 set -u
@@ -33,15 +33,18 @@ if [ -n "${2:-}" ]; then
 		printf '#!/bin/sh\nexec %s -L %s %s -E LD_LIBRARY_PATH=%s:%s:%s %s "$@"\n' "$2" "$FW" "$PRE" "$T/app/lib" "$FW/lib" "$FW/usr/lib" "$T/app/bin/$b.elf" > "$T/app/bin/$b"
 		chmod 755 "$T/app/bin/$b"
 	done
+	mkdir -p "$T/host"
+	printf '#!/bin/sh\nexec %s -L %s -E LD_LIBRARY_PATH=%s:%s %s -L "%s/usr/lib/ucode/*.so" "$@"\n' "$2" "$FW" "$FW/lib" "$FW/usr/lib" "$FW/usr/bin/ucode" "$FW" > "$T/host/ucode"
+	chmod 755 "$T/host/ucode"; PATH=$T/host:$PATH
 	if ! command -v uci >/dev/null; then   # the firmware's own
-		mkdir -p "$T/host"
 		printf '#!/bin/sh\nexec %s -L %s -E LD_LIBRARY_PATH=%s:%s %s "$@"\n' "$2" "$FW" "$FW/lib" "$FW/usr/lib" "$(find "$FW/sbin/uci" "$FW/usr/bin/uci" "$FW/usr/sbin/uci" "$FW/bin/uci" 2>/dev/null | head -1)" > "$T/host/uci"
-		chmod 755 "$T/host/uci"; PATH=$T/host:$PATH
+		chmod 755 "$T/host/uci"
 	fi
 fi
 mkdir -p "$T/etc/config" "$T/sys/bus/usb/devices/1-1" "$T/sys/bus/usb/devices/1-1:1.0" "$T/mnt/data/scans" "$T/mnt/data/tresor" "$T/mnt/data/home/anna/Paperless" "$T/conf"
 # only the virtual scanner
 cp "$T"/app/share/sane.d/*.conf "$T/conf/"; echo test > "$T/conf/dll.conf"
+export SHAREOS_SCANNER_JPEGPDF="$TOP/src/shareos-core/usr/share/shareos/jpeg-pdf.uc"
 export SHAREOS_ROOT=$T SHAREOS_SCANNER_SYS=$T/sys SHAREOS_SCANNER_APP=$T/app SHAREOS_SCANNER_CONF=$T/conf SHAREOS_SCANNER_AS_ROOT=1 SHAREOS_SCANNER_PORT=$((18095 + RANDOM % 500))
 pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass + 1)); else echo "FAIL  $1"; failed=$((failed + 1)); fi; }
@@ -90,10 +93,13 @@ for f in pdf jpeg png; do
 	run scan test:0 color 75 $f a4 share:scans
 	r=$(waitjob); n=$(st job_file)
 	check "scan as $f into a share" "[ '$r' = done ] && echo '$n' | grep -qE '^Scan_[0-9-]+_[0-9-]+\.$ext\$' && file -b '$T/mnt/data/scans/$n' | grep -q '$magic'"
+	[ $f = pdf ] || check "the $f is whole, to its last byte" "python3 -c 'import sys; b=open(sys.argv[1],\"rb\").read(); sys.exit(not b.endswith((b\"\\xff\\xd9\", b\"IEND\\xaeB\\x60\\x82\")))' '$T/mnt/data/scans/$n'"
+	[ $f = pdf ] && check "the PDF is whole: table, lengths, size of the page" "'$TOP/tests/check-pdf.py' '$T/mnt/data/scans/$n' 200 200"
 done
 check "no half-written file is left" "[ \"\$(ls -A $T/mnt/data/scans | wc -l)\" = 1 ]"
 run scan test:0 gray 100 pdf full inbox:u_anna; r=$(waitjob)
 check "scan into a personal Paperless inbox" "[ $r = done ] && [ -s \"$T/mnt/data/home/anna/Paperless/\$(st job_file)\" ]"
+check "a gray page as PDF: whole too" "'$TOP/tests/check-pdf.py' \"$T/mnt/data/home/anna/Paperless/\$(st job_file)\" 200 200"
 run scan test:0 gray 75 pdf a5 inbox:office; r=$(waitjob)
 check "scan into a shared Paperless inbox" "[ $r = done ] && [ -s \"$T/mnt/data/scans/\$(st job_file)\" ]"
 
@@ -135,6 +141,8 @@ kill "$(cat "$T/tmp/shareos-scanner/airsaned.pid")"; sleep 1; run apply
 J=$(curl -s -D - -o /dev/null -X POST -H 'Content-Type: text/xml' --data '<?xml version="1.0"?><scan:ScanSettings xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm"><pwg:Version>2.0</pwg:Version><pwg:ScanRegions><pwg:ScanRegion><pwg:XOffset>0</pwg:XOffset><pwg:YOffset>0</pwg:YOffset><pwg:Width>1200</pwg:Width><pwg:Height>1200</pwg:Height><pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits></pwg:ScanRegion></pwg:ScanRegions><pwg:InputSource>Platen</pwg:InputSource><scan:ColorMode>RGB24</scan:ColorMode><scan:XResolution>75</scan:XResolution><scan:YResolution>75</scan:YResolution><pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat></scan:ScanSettings>' "$U/ScanJobs" | tr -d '\r' | sed -n 's/^[Ll]ocation: *//p' | sed 's#^.*/eSCL#/eSCL#')
 curl -s --max-time 120 -o "$T/net.jpg" "${U%/eSCL}$J/NextDocument"
 check "eSCL: a page scanned over the network is a JPEG" "file -b $T/net.jpg | grep -q 'JPEG image'"
+
+check "eSCL: that JPEG is whole" "python3 -c 'import sys; sys.exit(not open(sys.argv[1],\"rb\").read().endswith(b\"\\xff\\xd9\"))' $T/net.jpg"
 
 # --- unplugged, switched off
 a=$(cat "$T/tmp/shareos-scanner/airsaned.pid"); run apply
