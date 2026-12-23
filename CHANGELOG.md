@@ -12,6 +12,7 @@ pre-releases for test devices only.
 - **DNS-1200-05: sockets of ucode programs work.** On 64-bit big-endian boxes the socket module of ucode used file descriptor 0 for every socket; the search for scanners found nothing, and the VPN status could not talk to OpenVPN. Upstream fix taken over (`package/ucode/0001-…`).
 - **Files saved out of an app keep their name.** The browser called them "file", without an extension.
 - **Quick links in the main menu.** Up to three pages of the menus – for example *Files*, *Media server* or *Logs* – sit at the right of the main menu, one click away. Chosen under *System → Appearance → Quick links*, for everyone; three looks: tiles, outline or bar. Without enough room they show only their icons, on a phone they get a line of their own. Nothing changes until a page is chosen. `tests/ui-quick.js`.
+- **File fields speak the language of ShareOS.** The button for choosing a file (firmware, checksum, signature, app package, settings backup, certificate) came from the browser and stayed in the browser's language. `tests/ui-file-fields.js`.
 - **SMB: deleting a named stream deleted the whole file.** A client that removed only an extra stream of a file (macOS keeps Finder data in such streams) marked the file itself for deletion. Fixed for all shares with the same patch.
 - **Kernel 6.18.70** (from 6.18.66), with more fixes of the SMB server. The kernel and start system of the DNS-323 stay at revision 3: boxes keep theirs, an update does not write the flash.
 

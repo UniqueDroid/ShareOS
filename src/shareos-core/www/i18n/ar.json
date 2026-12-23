@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "بلاطات (الأيقونة فوق الاسم)",
 		"Outline (like the menu, see-through)": "إطار (كالقائمة، شفاف)",
 		"Bar (one capsule with a star)": "شريط (كبسولة بنجمة)",
-		"invalid quick links": "روابط سريعة غير صالحة"
+		"invalid quick links": "روابط سريعة غير صالحة",
+		"Choose file": "اختيار ملف",
+		"No file chosen": "لم يتم اختيار ملف"
 	},
 	"patterns": [
 		[

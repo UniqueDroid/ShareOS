@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "Kacheln (Symbol über dem Namen)",
 		"Outline (like the menu, see-through)": "Umriss (wie die Navigation, durchsichtig)",
 		"Bar (one capsule with a star)": "Leiste (eine Kapsel mit Stern)",
-		"invalid quick links": "ungültiger Schnellzugriff"
+		"invalid quick links": "ungültiger Schnellzugriff",
+		"Choose file": "Datei auswählen",
+		"No file chosen": "Keine gewählt"
 	},
 	"patterns": [
 		[

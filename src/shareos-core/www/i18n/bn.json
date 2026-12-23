@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "টাইল (নামের উপরে আইকন)",
 		"Outline (like the menu, see-through)": "রূপরেখা (মেনুর মতো, স্বচ্ছ)",
 		"Bar (one capsule with a star)": "বার (তারকাসহ ক্যাপসুল)",
-		"invalid quick links": "অবৈধ দ্রুত লিঙ্ক"
+		"invalid quick links": "অবৈধ দ্রুত লিঙ্ক",
+		"Choose file": "ফাইল বাছুন",
+		"No file chosen": "কোনো ফাইল বাছা হয়নি"
 	},
 	"patterns": [
 		[

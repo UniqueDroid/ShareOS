@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "磁贴（图标在名称上方）",
 		"Outline (like the menu, see-through)": "轮廓（与菜单相同，透明）",
 		"Bar (one capsule with a star)": "栏（带星标的胶囊）",
-		"invalid quick links": "快捷链接无效"
+		"invalid quick links": "快捷链接无效",
+		"Choose file": "选择文件",
+		"No file chosen": "未选择文件"
 	},
 	"patterns": [
 		[

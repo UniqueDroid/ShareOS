@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "Mosaicos (icono sobre el nombre)",
 		"Outline (like the menu, see-through)": "Contorno (como el menú, transparente)",
 		"Bar (one capsule with a star)": "Barra (una cápsula con estrella)",
-		"invalid quick links": "accesos rápidos no válidos"
+		"invalid quick links": "accesos rápidos no válidos",
+		"Choose file": "Elegir archivo",
+		"No file chosen": "Ninguno elegido"
 	},
 	"patterns": [
 		[

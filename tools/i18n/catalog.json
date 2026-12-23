@@ -2219,7 +2219,9 @@
 		"Tiles (icon above the name)",
 		"Outline (like the menu, see-through)",
 		"Bar (one capsule with a star)",
-		"invalid quick links"
+		"invalid quick links",
+		"Choose file",
+		"No file chosen"
 	],
 	"patterns": [
 		[

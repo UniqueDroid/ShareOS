@@ -84,7 +84,7 @@ Object.assign(SYS, {
 			<form class="panel" id="f-restore">
 				<div class="ph"><span class="pt">RESTORE</span></div>
 				<div class="fields" style="grid-template-columns:1fr">
-					<label class="f"><span>BACKUP FILE</span><input name="file" type="file" accept=".json,application/json" required></label>
+					<label class="f"><span>BACKUP FILE</span>${filePick('name="file" accept=".json,application/json" required')}</label>
 					<label class="f"><span>PASSWORD (IF ENCRYPTED)</span><input name="pw" type="password" autocomplete="off"></label>
 				</div>
 				<div id="restore-preview"></div>
