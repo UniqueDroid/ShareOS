@@ -2653,6 +2653,24 @@ E2188	le scanner n’a pas ce mode
 E2189	impossible d’écrire le fichier (disque plein ?)
 E2190	la numérisation a été arrêtée
 E2191	l’application système « scanner » n’est pas installée (boutique)
+E2192	Le scanner numérise …
+E2193	Aucun trouvé. Un scanner dans un autre réseau ne répond pas à la recherche – saisissez son adresse.
+E2194	SCANNERS DU RÉSEAU
+E2195	scanner réseau
+E2196	SCANNERS USB
+E2197	Recherche …
+E2198	Rechercher sur le réseau
+E2199	Scanner ajouté.
+E2200	Il peut être ajouté à nouveau à tout moment.
+E2201	aucun scanner ne répond à cette adresse
+E2202	La plupart des imprimantes multifonctions des dernières années numérisent par le réseau sans pilote (AirPrint, Mopria). Ajoutez la vôtre, et le bouton Numériser dépose les pages directement dans un partage ou une boîte Paperless. Attribuez-lui une adresse fixe dans le routeur.
+E2203	le scanner est occupé
+E2204	le scanner ne répond pas
+E2205	le scanner n’a envoyé aucune page
+E2206	le scanner n’a pas de vitre, seulement un chargeur
+E2207	le scanner n’indique pas ce qu’il sait faire
+E2208	une adresse IPv4 privée, par exemple 192.168.0.20
+E2209	8 scanners réseau au maximum
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
@@ -2666,3 +2684,5 @@ P428	échec ($1) : le nouveau système n'a pas démarré, le précédent fonctio
 P429	Numérisation … $1 %
 P430	Scanner : $1
 P431	Numérisation : $1
+P432	Supprimer le scanner « $1 » ?
+P433	le scanner a refusé la tâche ($1)

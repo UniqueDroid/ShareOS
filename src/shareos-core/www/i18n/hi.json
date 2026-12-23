@@ -2174,7 +2174,25 @@
 		"the scanner does not have this mode": "स्कैनर में यह मोड नहीं है",
 		"could not write the file (drive full?)": "फ़ाइल नहीं लिखी जा सकी (ड्राइव भरी है?)",
 		"the scan was stopped": "स्कैन रोक दिया गया",
-		"the system app \"scanner\" is not installed (store)": "सिस्टम ऐप “scanner” इंस्टॉल नहीं है (स्टोर)"
+		"the system app \"scanner\" is not installed (store)": "सिस्टम ऐप “scanner” इंस्टॉल नहीं है (स्टोर)",
+		"The scanner is scanning …": "स्कैनर स्कैन कर रहा है …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "कुछ नहीं मिला। दूसरे नेटवर्क का स्कैनर खोज का जवाब नहीं देता – उसका पता दर्ज करें।",
+		"SCANNERS IN THE NETWORK": "नेटवर्क में स्कैनर",
+		"network scanner": "नेटवर्क स्कैनर",
+		"USB SCANNERS": "USB स्कैनर",
+		"Searching …": "खोज जारी …",
+		"Search the network": "नेटवर्क में खोजें",
+		"Scanner added.": "स्कैनर जोड़ा गया।",
+		"It can be added again at any time.": "इसे कभी भी फिर से जोड़ा जा सकता है।",
+		"no scanner answers at this address": "इस पते पर कोई स्कैनर जवाब नहीं देता",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "पिछले कुछ वर्षों के अधिकतर मल्टीफ़ंक्शन प्रिंटर बिना ड्राइवर नेटवर्क से स्कैन कर सकते हैं (AirPrint, Mopria)। अपना जोड़ें, फिर “स्कैन करें” बटन पृष्ठों को सीधे किसी शेयर या Paperless इनबॉक्स में रखता है। राउटर में इसे एक स्थायी पता दें।",
+		"the scanner is busy": "स्कैनर व्यस्त है",
+		"the scanner does not answer": "स्कैनर जवाब नहीं देता",
+		"the scanner sent no page": "स्कैनर ने कोई पृष्ठ नहीं भेजा",
+		"the scanner has no glass, only a feeder": "स्कैनर में काँच नहीं, केवल फ़ीडर है",
+		"the scanner does not say what it can do": "स्कैनर नहीं बताता कि वह क्या कर सकता है",
+		"a private IPv4 address, for example 192.168.0.20": "एक निजी IPv4 पता, जैसे 192.168.0.20",
+		"at most 8 network scanners": "अधिकतम 8 नेटवर्क स्कैनर"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2548,10 @@
 			"“$1” का पासवर्ड रद्द किया गया।"
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"स्कैनर ने काम अस्वीकार किया ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"विफल ($1): तैयार की गई इमेज क्षतिग्रस्त है"
 		],
@@ -2812,6 +2834,10 @@
 		[
 			"^folder not found: (.+)$",
 			"फ़ोल्डर नहीं मिला: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"स्कैनर “$1” हटाएँ?"
 		],
 		[
 			"^(\\d+) old ones removed$",

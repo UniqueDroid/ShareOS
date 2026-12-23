@@ -2174,7 +2174,25 @@
 		"the scanner does not have this mode": "el escáner no tiene este modo",
 		"could not write the file (drive full?)": "no se pudo escribir el archivo (¿unidad llena?)",
 		"the scan was stopped": "el escaneo se detuvo",
-		"the system app \"scanner\" is not installed (store)": "la aplicación del sistema «scanner» no está instalada (tienda)"
+		"the system app \"scanner\" is not installed (store)": "la aplicación del sistema «scanner» no está instalada (tienda)",
+		"The scanner is scanning …": "El escáner está escaneando …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "No se encontró ninguno. Un escáner en otra red no responde a la búsqueda – introduzca su dirección.",
+		"SCANNERS IN THE NETWORK": "ESCÁNERES EN LA RED",
+		"network scanner": "escáner de red",
+		"USB SCANNERS": "ESCÁNERES USB",
+		"Searching …": "Buscando …",
+		"Search the network": "Buscar en la red",
+		"Scanner added.": "Escáner añadido.",
+		"It can be added again at any time.": "Se puede volver a añadir en cualquier momento.",
+		"no scanner answers at this address": "ningún escáner responde en esta dirección",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "La mayoría de las impresoras multifunción de los últimos años pueden escanear por la red sin controlador (AirPrint, Mopria). Añada la suya y el botón Escanear guardará las páginas directamente en un recurso compartido o en una bandeja de Paperless. Asígnele una dirección fija en el router.",
+		"the scanner is busy": "el escáner está ocupado",
+		"the scanner does not answer": "el escáner no responde",
+		"the scanner sent no page": "el escáner no envió ninguna página",
+		"the scanner has no glass, only a feeder": "el escáner no tiene cristal, solo alimentador",
+		"the scanner does not say what it can do": "el escáner no indica qué puede hacer",
+		"a private IPv4 address, for example 192.168.0.20": "una dirección IPv4 privada, por ejemplo 192.168.0.20",
+		"at most 8 network scanners": "como máximo 8 escáneres de red"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2548,10 @@
 			"Contraseña de «$1» revocada."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"el escáner rechazó el trabajo ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"falló ($1): la imagen preparada está dañada"
 		],
@@ -2812,6 +2834,10 @@
 		[
 			"^folder not found: (.+)$",
 			"carpeta no encontrada: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"¿Quitar el escáner «$1»?"
 		],
 		[
 			"^(\\d+) old ones removed$",

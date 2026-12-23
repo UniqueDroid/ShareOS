@@ -2174,7 +2174,25 @@
 		"the scanner does not have this mode": "diesen Modus hat der Scanner nicht",
 		"could not write the file (drive full?)": "die Datei konnte nicht geschrieben werden (Laufwerk voll?)",
 		"the scan was stopped": "der Scan wurde beendet",
-		"the system app \"scanner\" is not installed (store)": "die System-App „scanner“ ist nicht installiert (Store)"
+		"the system app \"scanner\" is not installed (store)": "die System-App „scanner“ ist nicht installiert (Store)",
+		"The scanner is scanning …": "Der Scanner scannt …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "Nichts gefunden. Ein Scanner in einem anderen Netz antwortet nicht auf die Suche – dann die Adresse eingeben.",
+		"SCANNERS IN THE NETWORK": "SCANNER IM NETZWERK",
+		"network scanner": "Netzwerk-Scanner",
+		"USB SCANNERS": "USB-SCANNER",
+		"Searching …": "Suche …",
+		"Search the network": "Im Netzwerk suchen",
+		"Scanner added.": "Scanner hinzugefügt.",
+		"It can be added again at any time.": "Er kann jederzeit wieder hinzugefügt werden.",
+		"no scanner answers at this address": "unter dieser Adresse antwortet kein Scanner",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "Die meisten Multifunktionsdrucker der letzten Jahre können ohne Treiber über das Netzwerk scannen (AirPrint, Mopria). Einmal hinzugefügt, legt der Knopf „Scannen“ die Seiten direkt in eine Freigabe oder einen Paperless-Eingang. Dem Gerät im Router am besten eine feste Adresse geben.",
+		"the scanner is busy": "der Scanner ist beschäftigt",
+		"the scanner does not answer": "der Scanner antwortet nicht",
+		"the scanner sent no page": "der Scanner hat keine Seite geliefert",
+		"the scanner has no glass, only a feeder": "der Scanner hat keine Glasfläche, nur einen Einzug",
+		"the scanner does not say what it can do": "der Scanner meldet nicht, was er kann",
+		"a private IPv4 address, for example 192.168.0.20": "eine private IPv4-Adresse, zum Beispiel 192.168.0.20",
+		"at most 8 network scanners": "höchstens 8 Netzwerk-Scanner"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2548,10 @@
 			"Passwort von „$1“ entzogen."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"der Scanner hat den Auftrag abgelehnt ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"fehlgeschlagen ($1): das vorbereitete System ist beschädigt"
 		],
@@ -2812,6 +2834,10 @@
 		[
 			"^folder not found: (.+)$",
 			"Ordner nicht gefunden: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"Scanner „$1“ entfernen?"
 		],
 		[
 			"^(\\d+) old ones removed$",

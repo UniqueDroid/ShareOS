@@ -1,6 +1,7 @@
 /* ---------- scanners (system app "scanner": SANE, AirSane; #294) ---------- */
 
 const SCANNER = '/usr/sbin/shareos-scanner';
+const ESCL = '/usr/sbin/shareos-escl';   // scanners in the network, without the app
 
 // where the Scan button can put a page: shares (no vault), Paperless inboxes
 function scanner_targets(c) {
@@ -28,13 +29,14 @@ function scanner_status() {
 				modes: [ ...(has(/^colou?r/i) ? [ 'color' ] : []), ...(has(/^gr[ae]y/i) ? [ 'gray' ] : []),
 					...(length(modes) && has(/^(lineart|binary|black)/i) ? [ 'lineart' ] : []) ],
 				resolutions: map(filter(split(f[4] ?? '', ','), (x) => x != ''), (x) => +x),
-				width: +(f[5] || 0), height: +(f[6] || 0) });
+				width: +(f[5] || 0), height: +(f[6] || 0),
+				formats: f[7] ? split(f[7], ',') : [ 'pdf', 'jpeg', 'png' ], address: f[8] || null });
 		}
 		else st[m[1]] = m[2];
 	}
 	return { installed: st.installed == '1', enabled: st.enabled == '1', running: st.running == '1', searching: st.searching == '1',
 		port: +(st.port ?? 0), scanners, targets: scanner_targets(cursor()),
-		job: st.job_state ? { state: st.job_state, file: st.job_file || null, target: st.job_dest || null, error: st.job_error || null,
+		job: st.job_state ? { state: st.job_state, file: st.job_file || null, target: st.job_dest || null, scanner: st.job_scanner || null, error: st.job_error || null,
 			percent: st.job_percent ? +st.job_percent : null } : null };
 }
 
@@ -65,6 +67,39 @@ add_methods({
 			call: function() {
 				system(SCANNER + ' refresh >/dev/null 2>&1 &');
 				sleep(300);
+				return scanner_status();
+			}
+		},
+
+		// scanners in the network: look for them (about 3 s), keep one, forget it
+		find: {
+			call: function() {
+				let known = {}, out = [];
+				for (let x in scanner_status().scanners) if (x.address) known[x.address] = true;
+				for (let l in split(sh(ESCL + ' find').out, '\n')) {
+					let f = split(l, '|');
+					if (length(f) == 2) push(out, { address: f[0], name: f[1], known: !!known[f[0]] });
+				}
+				return { found: out };
+			}
+		},
+		add: {
+			args: { address: '' },
+			call: function(req) {
+				let a = trim(req.args.address ?? '');
+				if (length(a) > 100) return { error: 'no scanner answers at this address' };
+				let r = sh(ESCL + ' add ' + shq(a)), m = match(r.out, /error: ([^\n]*)/);
+				if (m || r.rc != 0) return { error: m ? m[1] : 'failed' };
+				return scanner_status();
+			}
+		},
+		remove: {
+			args: { scanner: '' },
+			call: function(req) {
+				let m = match(req.args.scanner ?? '', /^escl:(net[0-9]+)$/);
+				if (!m) return { error: 'no such scanner' };
+				let r = sh(ESCL + ' remove ' + m[1]), e = match(r.out, /error: ([^\n]*)/);
+				if (e || r.rc != 0) return { error: e ? e[1] : 'failed' };
 				return scanner_status();
 			}
 		},

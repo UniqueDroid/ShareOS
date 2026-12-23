@@ -339,6 +339,9 @@
 				"shareos.scanner": [
 					"set",
 					"refresh",
+					"find",
+					"add",
+					"remove",
 					"scan",
 					"cancel"
 				],

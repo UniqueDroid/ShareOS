@@ -2174,7 +2174,25 @@
 		"the scanner does not have this mode": "স্ক্যানারে এই মোড নেই",
 		"could not write the file (drive full?)": "ফাইল লেখা যায়নি (ড্রাইভ পূর্ণ?)",
 		"the scan was stopped": "স্ক্যান থামানো হয়েছে",
-		"the system app \"scanner\" is not installed (store)": "সিস্টেম অ্যাপ “scanner” ইনস্টল করা নেই (স্টোর)"
+		"the system app \"scanner\" is not installed (store)": "সিস্টেম অ্যাপ “scanner” ইনস্টল করা নেই (স্টোর)",
+		"The scanner is scanning …": "স্ক্যানার স্ক্যান করছে …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "কিছু পাওয়া যায়নি। অন্য নেটওয়ার্কের স্ক্যানার অনুসন্ধানে সাড়া দেয় না – তার ঠিকানা লিখুন।",
+		"SCANNERS IN THE NETWORK": "নেটওয়ার্কের স্ক্যানার",
+		"network scanner": "নেটওয়ার্ক স্ক্যানার",
+		"USB SCANNERS": "USB স্ক্যানার",
+		"Searching …": "খোঁজা হচ্ছে …",
+		"Search the network": "নেটওয়ার্কে খুঁজুন",
+		"Scanner added.": "স্ক্যানার যোগ হয়েছে।",
+		"It can be added again at any time.": "যেকোনো সময় আবার যোগ করা যায়।",
+		"no scanner answers at this address": "এই ঠিকানায় কোনো স্ক্যানার সাড়া দেয় না",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "গত কয়েক বছরের বেশিরভাগ মাল্টিফাংশন প্রিন্টার ড্রাইভার ছাড়াই নেটওয়ার্কে স্ক্যান করতে পারে (AirPrint, Mopria)। আপনারটি যোগ করুন, “স্ক্যান করুন” বোতাম পৃষ্ঠাগুলি সরাসরি শেয়ারে বা Paperless ইনবক্সে রাখবে। রাউটারে এটিকে একটি স্থায়ী ঠিকানা দিন।",
+		"the scanner is busy": "স্ক্যানার ব্যস্ত",
+		"the scanner does not answer": "স্ক্যানার সাড়া দেয় না",
+		"the scanner sent no page": "স্ক্যানার কোনো পৃষ্ঠা পাঠায়নি",
+		"the scanner has no glass, only a feeder": "স্ক্যানারে কাচ নেই, শুধু ফিডার",
+		"the scanner does not say what it can do": "স্ক্যানার জানায় না সে কী পারে",
+		"a private IPv4 address, for example 192.168.0.20": "একটি ব্যক্তিগত IPv4 ঠিকানা, যেমন 192.168.0.20",
+		"at most 8 network scanners": "সর্বোচ্চ 8টি নেটওয়ার্ক স্ক্যানার"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2548,10 @@
 			"“$1”-এর পাসওয়ার্ড প্রত্যাহার করা হয়েছে।"
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"স্ক্যানার কাজটি প্রত্যাখ্যান করেছে ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"ব্যর্থ ($1): প্রস্তুত ইমেজটি নষ্ট"
 		],
@@ -2812,6 +2834,10 @@
 		[
 			"^folder not found: (.+)$",
 			"ফোল্ডার পাওয়া যায়নি: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"স্ক্যানার “$1” সরাবেন?"
 		],
 		[
 			"^(\\d+) old ones removed$",

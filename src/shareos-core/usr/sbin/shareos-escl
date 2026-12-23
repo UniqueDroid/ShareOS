@@ -1,0 +1,230 @@
+#!/usr/bin/ucode -S
+// shareos-escl – scanners that are in the network by themselves (eSCL,
+// "AirScan"): most multifunction printers since about 2012. Needs no system app.
+//
+//   shareos-escl find            look for them with mDNS (about 2.5 s), lines
+//                                <address>|<name>
+//   shareos-escl add <address>   ask the scanner what it can do and keep it;
+//                                prints its id, or "error: …"
+//   shareos-escl remove <id>
+//   shareos-escl list            escl:<id>|<vendor>|<model>|<modes>|<resolutions>|
+//                                <width mm>|<height mm>|<formats>|<address>|<version>
+//
+// <address>: 192.168.0.20, 192.168.0.20:8080 or http(s)://192.168.0.20:80/eSCL.
+// IPv4 and private addresses only: the box asks nobody in the internet, and a
+// name could lead somewhere else the next time.
+//
+// Kept in UCI scanner.<id>=network. shareos-scanner does the scanning.
+//   SHAREOS_ROOT=<dir>           fake root for files (tests), allows 127.0.0.1
+//   SHAREOS_ESCL_MDNS=<ip:port>  instead of 224.0.0.251:5353 (tests)
+
+'use strict';
+
+import { popen, readfile } from 'fs';
+import { cursor } from 'uci';
+import * as socket from 'socket';
+
+const ROOT = getenv('SHAREOS_ROOT') || '';
+const MAX = 8, MAXDPI = 600;
+
+function fail(msg) { print('error: ' + msg + '\n'); exit(1); }
+function conf() { return ROOT ? cursor(ROOT + '/etc/config', ROOT + '/tmp/.uci') : cursor(); }
+// names from the device: no separators, quotes or control characters
+function clean(s) { return trim(substr(replace(replace(s ?? '', /[|'"`\\<>[:cntrl:]]/g, ' '), /  +/g, ' '), 0, 64)); }
+
+function private_ip(ip) {
+	let m = match(ip, /^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$/);
+	if (!m) return false;
+	let a = +m[1], b = +m[2];
+	if (a > 255 || b > 255 || +m[3] > 255 || +m[4] > 255) return false;
+	return a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || (a == 169 && b == 254)
+		|| (a == 100 && b >= 64 && b <= 127) || (a == 127 && ROOT != '');
+}
+
+// the addresses to try for what was entered or found
+function candidates(s) {
+	let m = match(s, /^(https?):\/\/([0-9.]+)(:([0-9]{1,5}))?((\/[A-Za-z0-9_-]+)*)\/?$/);
+	if (m) return private_ip(m[2]) ? [ sprintf('%s://%s:%d%s', m[1], m[2], m[4] ? +m[4] : m[1] == 'https' ? 443 : 80, m[5] || '/eSCL') ] : null;
+	m = match(s, /^([0-9.]+)(:([0-9]{1,5}))?$/);
+	if (!m || !private_ip(m[1])) return null;
+	if (m[3]) return [ sprintf('http://%s:%d/eSCL', m[1], +m[3]), sprintf('https://%s:%d/eSCL', m[1], +m[3]) ];
+	return [ `http://${m[1]}:80/eSCL`, `https://${m[1]}:443/eSCL`, `http://${m[1]}:8080/eSCL` ];
+}
+
+// (the address holds only what candidates() lets through; certificates of
+// printers are their own, there is nothing to check them against)
+function fetch(url) {
+	let p = popen(`curl -sfk --noproxy '*' --proto =http,https --connect-timeout 3 -m 7 --max-filesize 500000 '${url}' 2>/dev/null | head -c 500000`);
+	let s = p?.read('all') ?? '';
+	p?.close();
+	return s;
+}
+
+function tag(xml, name) { return match(xml, regexp('<([A-Za-z]+:)?' + name + '>([^<]*)<'))?.[2]; }
+function tags(xml, name) { return map(match(xml, regexp('<([A-Za-z]+:)?' + name + '>([^<]*)<', 'g')) ?? [], (m) => trim(m[2])); }
+
+function parse(xml) {
+	if (index(xml, 'ScannerCapabilities') < 0) return null;
+	// the glass only; a feeder comes after it or before it
+	let from = match(xml, /<([A-Za-z]+:)?Platen>/)?.[0], to = match(xml, /<\/([A-Za-z]+:)?Platen>/)?.[0];
+	if (!from || !to) return { error: 'the scanner has no glass, only a feeder' };
+	let glass = substr(xml, index(xml, from));
+	glass = substr(glass, 0, index(glass, to));
+	let modes = tags(glass, 'ColorMode'), fmts = [ ...tags(glass, 'DocumentFormat'), ...tags(glass, 'DocumentFormatExt') ];
+	let res = uniq(sort(filter(map(tags(glass, 'XResolution'), (x) => +x), (x) => x >= 50 && x <= MAXDPI), (a, b) => a - b));
+	if (!length(res)) {   // a range instead of single values
+		let r = match(glass, /<([A-Za-z]+:)?XResolutionRange>(.*)/)?.[2] ?? '';
+		let lo = +(tag(r, 'Min') ?? 0), hi = +(tag(r, 'Max') ?? 0);
+		res = filter([ 75, 100, 150, 200, 300, 400, 600 ], (x) => lo > 0 && x >= lo && x <= hi);
+	}
+	let model = clean(tag(xml, 'MakeAndModel')), vendor = clean(tag(xml, 'Manufacturer'));
+	if (vendor != '' && index(lc(model), lc(vendor) + ' ') == 0) model = substr(model, length(vendor) + 1);
+	let mm = (name) => sprintf('%.1f', +(tag(glass, name) ?? 0) * 25.4 / 300);
+	let out = {
+		vendor, model: model || 'eSCL', version: match(tag(xml, 'Version') ?? '', /^[0-9.]{1,8}$/)?.[0] ?? '2.0',
+		uuid: replace(lc(tag(xml, 'UUID') ?? ''), /[^0-9a-f-]/g, ''),
+		modes: join('+', [ ...('RGB24' in modes ? [ 'Color' ] : []), ...('Grayscale8' in modes ? [ 'Gray' ] : []), ...('BlackAndWhite1' in modes ? [ 'Black' ] : []) ]),
+		resolutions: join(',', res), width: mm('MaxWidth'), height: mm('MaxHeight'),
+		formats: join(',', [ ...('application/pdf' in fmts ? [ 'pdf' ] : []), ...('image/jpeg' in fmts ? [ 'jpeg' ] : []) ])
+	};
+	if (out.modes == '' || !length(res) || out.formats == '' || +out.width < 10 || +out.height < 10) return { error: 'the scanner does not say what it can do' };
+	return out;
+}
+
+function add(s) {
+	let list = candidates(s ?? '');
+	if (!list) fail('a private IPv4 address, for example 192.168.0.20');
+	let d, url;
+	for (let u in list) {
+		d = parse(fetch(u + '/ScannerCapabilities'));
+		if (d) { url = u; break; }
+	}
+	if (!d) fail('no scanner answers at this address');
+	if (d.error) fail(d.error);
+	let c = conf(), id = null, n = 0, used = {};
+	c.foreach('scanner', 'network', (x) => {
+		n++; used[x['.name']] = true;
+		// known already, perhaps with another address
+		if (x.url == url || (d.uuid != '' && x.uuid == d.uuid)) id = x['.name'];
+	});
+	if (!id) {
+		if (n >= MAX) fail(`at most ${MAX} network scanners`);
+		for (let i = 1; !id; i++) if (!used['net' + i]) id = 'net' + i;
+	}
+	c.set('scanner', id, 'network');
+	c.set('scanner', id, 'url', url);
+	for (let k, v in d) if (v != '') c.set('scanner', id, k, v); else c.delete('scanner', id, k);
+	c.commit('scanner');
+	print(id + '\n');
+}
+
+/* --- mDNS: one question, answers for a moment (RFC 6762, 5.1 and 6.7) --- */
+
+function u16(b, i) { return (ord(b, i) ?? 0) * 256 + (ord(b, i + 1) ?? 0); }
+
+// a name at offset i: [ labels, offset behind it ]
+function dname(b, i) {
+	let out = [], end = null;
+	for (let hops = 0; hops < 64; hops++) {
+		let n = ord(b, i);
+		if (n == null) return null;
+		if (n == 0) return [ out, end ?? i + 1 ];
+		if (n >= 192) { end ??= i + 2; i = (n - 192) * 256 + (ord(b, i + 1) ?? 0); continue; }
+		if (n > 63) return null;
+		push(out, substr(b, i + 1, n));
+		i += n + 1;
+	}
+	return null;
+}
+
+function answers(b, rec) {
+	let i = 12, q = u16(b, 4), n = u16(b, 6) + u16(b, 8) + u16(b, 10);
+	for (; q > 0; q--) { let d = dname(b, i); if (!d) return; i = d[1] + 4; }
+	for (; n > 0; n--) {
+		let d = dname(b, i);
+		if (!d) return;
+		i = d[1];
+		let type = u16(b, i), len = u16(b, i + 8), at = i + 10, key = lc(join('.', d[0]));
+		if (at + len > length(b)) return;
+		i = at + len;
+		if (type == 12) { let t = dname(b, at); if (t && match(key, /^_uscans?\._tcp\.local$/)) rec.ptr[lc(join('.', t[0]))] = { name: t[0][0], tls: index(key, '_uscans.') == 0 }; }
+		else if (type == 33) { let t = dname(b, at + 6); if (t) rec.srv[key] = { port: u16(b, at + 4), host: lc(join('.', t[0])) }; }
+		else if (type == 1 && len == 4) (rec.a[key] ??= []), push(rec.a[key], join('.', [ ord(b, at), ord(b, at + 1), ord(b, at + 2), ord(b, at + 3) ]));
+		else if (type == 16) {
+			let t = {};
+			for (let p = at; p < at + len; p += (ord(b, p) ?? 0) + 1) {
+				let m = match(substr(b, p + 1, ord(b, p) ?? 0), /^([A-Za-z]+)=(.*)$/);
+				if (m) t[lc(m[1])] = m[2];
+			}
+			rec.txt[key] = t;
+		}
+	}
+}
+
+function question(names) {
+	let b = chr(0, 0, 0, 0) + chr(0, length(names)) + chr(0, 0, 0, 0, 0, 0);
+	for (let q in names) {
+		for (let l in q[0]) b += chr(length(l)) + l;
+		b += chr(0, 0, q[1], 0, 1);
+	}
+	return b;
+}
+
+function find() {
+	let to = split(getenv('SHAREOS_ESCL_MDNS') || '224.0.0.251:5353', ':');
+	let sk = socket.create(socket.AF_INET, socket.SOCK_DGRAM, 0), rec = { ptr: {}, srv: {}, txt: {}, a: {} };
+	if (!sk) return;
+	let addr = { family: socket.AF_INET, address: to[0], port: +to[1] };
+	let now = () => { let t = clock(true); return t[0] * 1000 + t[1] / 1000000; };
+	let ask = () => sk.send(question([ [ [ '_uscan', '_tcp', 'local' ], 12 ], [ [ '_uscans', '_tcp', 'local' ], 12 ] ]), 0, addr);
+	let start = now(), again = false, asked = {};
+	ask();
+	for (let left = 2500; left > 0; left = 2500 - (now() - start)) {
+		if (!again && left < 1500) { again = true; ask(); }
+		let r = socket.poll(int(min(left, 300)), [ sk, socket.POLLIN ]);
+		if (!r || !length(r) || !(r[0][1] & socket.POLLIN)) continue;
+		let b = sk.recv(9000);
+		if (!b || length(b) < 12) continue;
+		answers(b, rec);
+		// what an answer left out
+		for (let k, p in rec.ptr) {
+			let labels = [ p.name, p.tls ? '_uscans' : '_uscan', '_tcp', 'local' ], s = rec.srv[k];
+			if (!s && !asked[k]) { asked[k] = true; sk.send(question([ [ labels, 33 ], [ labels, 16 ] ]), 0, addr); }
+			else if (s && !rec.a[s.host] && !asked[s.host]) { asked[s.host] = true; sk.send(question([ [ split(s.host, '.'), 1 ] ]), 0, addr); }
+		}
+	}
+	sk.close();
+	// not the scanners this box shares itself
+	let own = {}, seen = {};
+	let p = popen('ip -4 -o addr show 2>/dev/null');
+	for (let m in match(p?.read('all') ?? '', /inet ([0-9.]+)/g) ?? []) if (!ROOT) own[m[1]] = true;
+	p?.close();
+	// plain first: the same device often is there twice
+	for (let tls in [ false, true ])
+		for (let k, x in rec.ptr) {
+			let s = rec.srv[k], ip = filter(rec.a[s?.host] ?? [], (a) => private_ip(a) && !own[a])[0];
+			if (x.tls != tls || !ip || seen[ip + x.name]) continue;
+			let path = match(rec.txt[k]?.rs ?? '', /^\/?([A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*)\/?$/)?.[1] ?? 'eSCL';
+			seen[ip + x.name] = true;
+			print(sprintf('%s://%s:%d/%s|%s\n', tls ? 'https' : 'http', ip, s.port, path, clean(rec.txt[k]?.ty || x.name)));
+		}
+}
+
+function list() {
+	conf().foreach('scanner', 'network', (x) => {
+		if (!x.url || !candidates(x.url)) return;
+		print(join('|', [ 'escl:' + x['.name'], clean(x.vendor), clean(x.model), x.modes ?? '', x.resolutions ?? '', x.width ?? '', x.height ?? '', x.formats ?? '', x.url, x.version ?? '' ]) + '\n');
+	});
+}
+
+switch (ARGV[0]) {
+case 'find': find(); break;
+case 'add': add(ARGV[1]); break;
+case 'list': list(); break;
+case 'remove':
+	let c = conf();
+	if (!match(ARGV[1] ?? '', /^net[0-9]+$/) || c.get('scanner', ARGV[1]) != 'network') fail('no such scanner');
+	c.delete('scanner', ARGV[1]); c.commit('scanner');
+	break;
+default: print('usage: shareos-escl find | add <address> | remove <id> | list\n'); exit(2);
+}

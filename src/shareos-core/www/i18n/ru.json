@@ -2174,7 +2174,25 @@
 		"the scanner does not have this mode": "у сканера нет этого режима",
 		"could not write the file (drive full?)": "не удалось записать файл (диск заполнен?)",
 		"the scan was stopped": "сканирование остановлено",
-		"the system app \"scanner\" is not installed (store)": "системное приложение «scanner» не установлено (магазин)"
+		"the system app \"scanner\" is not installed (store)": "системное приложение «scanner» не установлено (магазин)",
+		"The scanner is scanning …": "Сканер сканирует …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "Ничего не найдено. Сканер в другой сети не отвечает на поиск – введите его адрес.",
+		"SCANNERS IN THE NETWORK": "СКАНЕРЫ В СЕТИ",
+		"network scanner": "сетевой сканер",
+		"USB SCANNERS": "USB-СКАНЕРЫ",
+		"Searching …": "Поиск …",
+		"Search the network": "Искать в сети",
+		"Scanner added.": "Сканер добавлен.",
+		"It can be added again at any time.": "Его можно снова добавить в любое время.",
+		"no scanner answers at this address": "по этому адресу сканер не отвечает",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "Большинство МФУ последних лет сканируют по сети без драйвера (AirPrint, Mopria). Добавьте своё, и кнопка «Сканировать» будет сохранять страницы прямо в общую папку или во входящие Paperless. Лучше задать устройству постоянный адрес в роутере.",
+		"the scanner is busy": "сканер занят",
+		"the scanner does not answer": "сканер не отвечает",
+		"the scanner sent no page": "сканер не прислал страницу",
+		"the scanner has no glass, only a feeder": "у сканера нет стекла, только податчик",
+		"the scanner does not say what it can do": "сканер не сообщает, что он умеет",
+		"a private IPv4 address, for example 192.168.0.20": "частный адрес IPv4, например 192.168.0.20",
+		"at most 8 network scanners": "не более 8 сетевых сканеров"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2548,10 @@
 			"Пароль пользователя «$1» отозван."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"сканер отклонил задание ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"сбой ($1): подготовленный образ повреждён"
 		],
@@ -2812,6 +2834,10 @@
 		[
 			"^folder not found: (.+)$",
 			"папка не найдена: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"Удалить сканер «$1»?"
 		],
 		[
 			"^(\\d+) old ones removed$",
