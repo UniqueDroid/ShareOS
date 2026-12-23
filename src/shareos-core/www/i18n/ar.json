@@ -2174,7 +2174,26 @@
 		"the scanner does not have this mode": "لا يدعم الماسح هذا الوضع",
 		"could not write the file (drive full?)": "تعذرت كتابة الملف (هل القرص ممتلئ؟)",
 		"the scan was stopped": "توقف المسح",
-		"the system app \"scanner\" is not installed (store)": "تطبيق النظام «scanner» غير مثبت (المتجر)"
+		"the system app \"scanner\" is not installed (store)": "تطبيق النظام «scanner» غير مثبت (المتجر)",
+		"The scanner is scanning …": "الماسح يمسح الآن …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "لم يُعثر على شيء. الماسح في شبكة أخرى لا يستجيب للبحث – أدخل عنوانه.",
+		"SCANNERS IN THE NETWORK": "الماسحات في الشبكة",
+		"network scanner": "ماسح شبكي",
+		"USB SCANNERS": "ماسحات USB",
+		"Searching …": "جارٍ البحث …",
+		"Search the network": "البحث في الشبكة",
+		"Scanner added.": "أُضيف الماسح.",
+		"It can be added again at any time.": "يمكن إضافته مجددًا في أي وقت.",
+		"no scanner answers at this address": "لا يستجيب أي ماسح على هذا العنوان",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "معظم الطابعات متعددة الوظائف في السنوات الأخيرة تمسح عبر الشبكة دون برنامج تشغيل (AirPrint وMopria). أضف طابعتك، فيضع زر «مسح» الصفحات مباشرة في مشاركة أو في صندوق وارد Paperless. امنحها عنوانًا ثابتًا في الموجّه.",
+		"the scanner is busy": "الماسح مشغول",
+		"the scanner does not answer": "الماسح لا يستجيب",
+		"the scanner sent no page": "لم يرسل الماسح أي صفحة",
+		"the scanner has no glass, only a feeder": "لا يحتوي الماسح على زجاج، بل ملقّم فقط",
+		"the scanner does not say what it can do": "لا يذكر الماسح ما يمكنه فعله",
+		"a private IPv4 address, for example 192.168.0.20": "عنوان IPv4 خاص، مثل 192.168.0.20",
+		"at most 8 network scanners": "8 ماسحات شبكية كحد أقصى",
+		"added": "مضاف"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2549,10 @@
 			"تم سحب كلمة مرور «$1»."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"رفض الماسح المهمة ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"فشل ($1): الصورة المجهّزة تالفة"
 		],
@@ -2812,6 +2835,10 @@
 		[
 			"^folder not found: (.+)$",
 			"المجلد غير موجود: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"إزالة الماسح «$1»؟"
 		],
 		[
 			"^(\\d+) old ones removed$",

@@ -923,20 +923,32 @@ def call(obj, method, args):
         return pr
     if obj == 'shareos.scanner':
         sc = STATE.setdefault('scanner', {'installed': True, 'enabled': False, 'running': False, 'searching': False, 'port': 8095, 'job': None, 'scanners': [
-            {'id': 'plustek:libusb:001:004', 'vendor': 'Canon', 'model': 'CanoScan N670U/N676U/LiDE20', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 100, 150, 200, 300, 400, 600], 'width': 215, 'height': 297},
-            {'id': 'canon_lide70:libusb:001:005', 'vendor': 'Canon', 'model': 'CanoScan LiDE 70', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 150, 300, 600], 'width': 216, 'height': 297}],
+            {'id': 'plustek:libusb:001:004', 'vendor': 'Canon', 'model': 'CanoScan N670U/N676U/LiDE20', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 100, 150, 200, 300, 400, 600], 'width': 215, 'height': 297, 'formats': ['pdf', 'jpeg', 'png']},
+            {'id': 'canon_lide70:libusb:001:005', 'vendor': 'Canon', 'model': 'CanoScan LiDE 70', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 150, 300, 600], 'width': 216, 'height': 297, 'formats': ['pdf', 'jpeg', 'png']}],
             'targets': [{'id': 'share:photos', 'kind': 'share', 'name': 'photos'}, {'id': 'share:media', 'kind': 'share', 'name': 'media'}, {'id': 'inbox:u_anna', 'kind': 'inbox', 'name': 'anna'}]})
         if os.environ.get('MOCK_SCANNER') == 'missing':
             sc['installed'] = False
-        if os.environ.get('MOCK_SCANNER'):
+        if os.environ.get('MOCK_SCANNER') and not sc.get('emptied'):
+            sc['emptied'] = True
             sc['scanners'] = []
         if method == 'set':
             sc['enabled'] = sc['running'] = bool(args.get('enabled'))
+        net = {'id': 'escl:net1', 'vendor': 'HP', 'model': 'Smart Tank 5100 series', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 100, 150, 200, 300, 400, 600], 'width': 215.9, 'height': 297, 'formats': ['pdf', 'jpeg'], 'address': 'http://192.168.0.20:80/eSCL'}
+        have = any(x.get('address') for x in sc['scanners'])
+        if method == 'find':
+            return {'found': [{'address': net['address'], 'name': 'HP Smart Tank 5100', 'known': have}]}
+        if method == 'add':
+            if args.get('address') not in ('192.168.0.20', net['address']):
+                return {'error': 'no scanner answers at this address'}
+            if not have:
+                sc['scanners'].append(net)
+        if method == 'remove':
+            sc['scanners'] = [x for x in sc['scanners'] if x['id'] != args.get('scanner')]
         if method == 'scan':
             if sc['job'] and sc['job']['state'] == 'scanning':
                 return {'error': 'a scan is already running'}
             sc['_args'] = args
-            sc['job'] = {'state': 'scanning', 'file': None, 'target': args.get('target'), 'error': None, 'percent': None}
+            sc['job'] = {'state': 'scanning', 'file': None, 'target': args.get('target'), 'scanner': args.get('scanner'), 'error': None, 'percent': None}
         elif method == 'cancel' and sc['job']:
             sc['job'] = {'state': 'canceled', 'file': None, 'target': None, 'error': None, 'percent': None}
         elif method == 'status' and sc['job'] and sc['job']['state'] == 'scanning':

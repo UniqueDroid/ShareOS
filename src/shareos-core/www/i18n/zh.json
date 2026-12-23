@@ -2174,7 +2174,26 @@
 		"the scanner does not have this mode": "扫描仪没有此模式",
 		"could not write the file (drive full?)": "无法写入文件（驱动器已满？）",
 		"the scan was stopped": "扫描已停止",
-		"the system app \"scanner\" is not installed (store)": "系统应用“scanner”未安装（商店）"
+		"the system app \"scanner\" is not installed (store)": "系统应用“scanner”未安装（商店）",
+		"The scanner is scanning …": "扫描仪正在扫描……",
+		"None found. A scanner in another network does not answer the search – enter its address.": "未找到。其他网络中的扫描仪不会响应搜索——请输入其地址。",
+		"SCANNERS IN THE NETWORK": "网络中的扫描仪",
+		"network scanner": "网络扫描仪",
+		"USB SCANNERS": "USB 扫描仪",
+		"Searching …": "正在搜索……",
+		"Search the network": "搜索网络",
+		"Scanner added.": "已添加扫描仪。",
+		"It can be added again at any time.": "可随时重新添加。",
+		"no scanner answers at this address": "此地址没有扫描仪响应",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "近年来的大多数多功能打印机无需驱动即可通过网络扫描（AirPrint、Mopria）。添加后，“扫描”按钮会把页面直接存入共享或 Paperless 收件箱。请在路由器中为其设置固定地址。",
+		"the scanner is busy": "扫描仪正忙",
+		"the scanner does not answer": "扫描仪没有响应",
+		"the scanner sent no page": "扫描仪没有发送页面",
+		"the scanner has no glass, only a feeder": "扫描仪没有玻璃面，只有进纸器",
+		"the scanner does not say what it can do": "扫描仪没有说明其功能",
+		"a private IPv4 address, for example 192.168.0.20": "私有 IPv4 地址，例如 192.168.0.20",
+		"at most 8 network scanners": "最多 8 台网络扫描仪",
+		"added": "已添加"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2549,10 @@
 			"已撤销“$1”的密码。"
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"扫描仪拒绝了任务（$1）"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"失败（$1）：暂存的映像已损坏"
 		],
@@ -2812,6 +2835,10 @@
 		[
 			"^folder not found: (.+)$",
 			"未找到文件夹：$1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"移除扫描仪“$1”？"
 		],
 		[
 			"^(\\d+) old ones removed$",

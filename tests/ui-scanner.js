@@ -46,6 +46,24 @@ async function box(b, env, fn) {
 		await box(b, { MOCK_SCANNER: 'missing' }, async (p) => {
 			await p.waitForSelector('text=Install from the store (SANE + AirSane)');
 			check('not installed: the page leads to the store, nothing to scan', await p.locator('#f-scan, #f-scn').count() === 0);
+			// a scanner in the network needs no app
+			await p.fill('#f-scnnet input[name=address]', '192.168.0.99');
+			await p.click('#f-scnnet button[type=submit]');
+			await p.waitForSelector('text=no scanner answers at this address');
+			await p.locator('#f-scnnet input[name=address]').blur();
+			await p.click('[data-act="scn-find"]');
+			await p.click('[data-act="scn-add"]');
+			await p.waitForSelector('#f-scan');
+			if (process.env.SHOT_NET) await p.screenshot({ path: process.env.SHOT_NET, fullPage: true });
+			check('found, added: the Scan form without the app', await p.locator('.tag:text("network scanner")').count() === 1 && await p.locator('.tag.ok:text("added")').count() === 1 && await p.locator('#f-scn').count() === 0);
+			check('only the formats it has', (await p.locator('#f-scan select[name=format] option').allInnerTexts()).join() === 'PDF,JPEG');
+			await p.click('#f-scan button[type=submit]');
+			await p.waitForSelector('text=The scanner is scanning …');
+			await p.waitForSelector('text=Scan_2026-12-22_21-30-05.pdf', { timeout: 15000 });
+			await p.click('[data-act="scn-remove"]');
+			await p.click('.modal button:text("Remove"), dialog button:text("Remove"), .dlg button:text("Remove")');
+			await sleep(500);
+			check('removed: the Scan form is gone', await p.locator('#f-scan').count() === 0 && await p.locator('.tag:text("network scanner")').count() === 0);
 			check('the tab is in the menu of Services', await p.locator('.subtabs a.on[href="#/services/scanner"]').innerText() === 'SCANNERS');
 		});
 		await box(b, { MOCK_SCANNER: 'none' }, async (p) => {

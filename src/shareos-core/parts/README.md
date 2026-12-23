@@ -33,7 +33,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `ftp.js` | FTP server | 59 |
 | `snapshots.js` | Snapshots | 194 |
 | `devices.js` | Printers, UPS | 154 |
-| `scanner.js` | Scanners | 125 |
+| `scanner.js` | Scanners | 170 |
 | `me.js` | "My ShareOS" for plain users | 216 |
 | `storage.js` | Drives, set-up wizard, USB | 432 |
 | `smart.js` | Disk health (SMART) | 203 |
@@ -70,7 +70,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `paperless.uc` | shareos.paperless | 178 |
 | `cloud.uc` | shareos.cloud | 298 |
 | `devices.uc` | shareos.printer, ups | 106 |
-| `scanner.uc` | shareos.scanner | 92 |
+| `scanner.uc` | shareos.scanner | 128 |
 | `snapshots.uc` | shareos.snapshots | 156 |
 | `deviceinfo.uc` | shareos.deviceinfo (hardware facts of a new model) | 23 |
 | `apps.uc` | shareos.apps, appstatus | 278 |

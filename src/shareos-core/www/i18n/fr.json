@@ -2174,7 +2174,26 @@
 		"the scanner does not have this mode": "le scanner n’a pas ce mode",
 		"could not write the file (drive full?)": "impossible d’écrire le fichier (disque plein ?)",
 		"the scan was stopped": "la numérisation a été arrêtée",
-		"the system app \"scanner\" is not installed (store)": "l’application système « scanner » n’est pas installée (boutique)"
+		"the system app \"scanner\" is not installed (store)": "l’application système « scanner » n’est pas installée (boutique)",
+		"The scanner is scanning …": "Le scanner numérise …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "Aucun trouvé. Un scanner dans un autre réseau ne répond pas à la recherche – saisissez son adresse.",
+		"SCANNERS IN THE NETWORK": "SCANNERS DU RÉSEAU",
+		"network scanner": "scanner réseau",
+		"USB SCANNERS": "SCANNERS USB",
+		"Searching …": "Recherche …",
+		"Search the network": "Rechercher sur le réseau",
+		"Scanner added.": "Scanner ajouté.",
+		"It can be added again at any time.": "Il peut être ajouté à nouveau à tout moment.",
+		"no scanner answers at this address": "aucun scanner ne répond à cette adresse",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "La plupart des imprimantes multifonctions des dernières années numérisent par le réseau sans pilote (AirPrint, Mopria). Ajoutez la vôtre, et le bouton Numériser dépose les pages directement dans un partage ou une boîte Paperless. Attribuez-lui une adresse fixe dans le routeur.",
+		"the scanner is busy": "le scanner est occupé",
+		"the scanner does not answer": "le scanner ne répond pas",
+		"the scanner sent no page": "le scanner n’a envoyé aucune page",
+		"the scanner has no glass, only a feeder": "le scanner n’a pas de vitre, seulement un chargeur",
+		"the scanner does not say what it can do": "le scanner n’indique pas ce qu’il sait faire",
+		"a private IPv4 address, for example 192.168.0.20": "une adresse IPv4 privée, par exemple 192.168.0.20",
+		"at most 8 network scanners": "8 scanners réseau au maximum",
+		"added": "ajouté"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2549,10 @@
 			"Mot de passe de « $1 » retiré."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"le scanner a refusé la tâche ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"échec ($1) : l'image préparée est endommagée"
 		],
@@ -2812,6 +2835,10 @@
 		[
 			"^folder not found: (.+)$",
 			"dossier introuvable : $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"Supprimer le scanner « $1 » ?"
 		],
 		[
 			"^(\\d+) old ones removed$",

@@ -2174,7 +2174,26 @@
 		"the scanner does not have this mode": "o scanner não tem este modo",
 		"could not write the file (drive full?)": "não foi possível escrever o ficheiro (unidade cheia?)",
 		"the scan was stopped": "a digitalização foi interrompida",
-		"the system app \"scanner\" is not installed (store)": "a aplicação do sistema «scanner» não está instalada (loja)"
+		"the system app \"scanner\" is not installed (store)": "a aplicação do sistema «scanner» não está instalada (loja)",
+		"The scanner is scanning …": "O scanner está a digitalizar …",
+		"None found. A scanner in another network does not answer the search – enter its address.": "Nenhum encontrado. Um scanner noutra rede não responde à procura – introduza o endereço.",
+		"SCANNERS IN THE NETWORK": "SCANNERS NA REDE",
+		"network scanner": "scanner de rede",
+		"USB SCANNERS": "SCANNERS USB",
+		"Searching …": "A procurar …",
+		"Search the network": "Procurar na rede",
+		"Scanner added.": "Scanner adicionado.",
+		"It can be added again at any time.": "Pode ser adicionado novamente a qualquer momento.",
+		"no scanner answers at this address": "nenhum scanner responde neste endereço",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.": "A maioria das impressoras multifunções dos últimos anos digitaliza pela rede sem controlador (AirPrint, Mopria). Adicione a sua, e o botão Digitalizar coloca as páginas diretamente numa partilha ou numa entrada do Paperless. Atribua-lhe um endereço fixo no router.",
+		"the scanner is busy": "o scanner está ocupado",
+		"the scanner does not answer": "o scanner não responde",
+		"the scanner sent no page": "o scanner não enviou nenhuma página",
+		"the scanner has no glass, only a feeder": "o scanner não tem vidro, apenas alimentador",
+		"the scanner does not say what it can do": "o scanner não indica o que consegue fazer",
+		"a private IPv4 address, for example 192.168.0.20": "um endereço IPv4 privado, por exemplo 192.168.0.20",
+		"at most 8 network scanners": "no máximo 8 scanners de rede",
+		"added": "adicionado"
 	},
 	"patterns": [
 		[
@@ -2530,6 +2549,10 @@
 			"Palavra-passe de “$1” revogada."
 		],
 		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"o scanner recusou a tarefa ($1)"
+		],
+		[
 			"^failed (\\S+): staged image damaged$",
 			"falhou ($1): a imagem preparada está danificada"
 		],
@@ -2812,6 +2835,10 @@
 		[
 			"^folder not found: (.+)$",
 			"pasta não encontrada: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"Remover o scanner «$1»?"
 		],
 		[
 			"^(\\d+) old ones removed$",

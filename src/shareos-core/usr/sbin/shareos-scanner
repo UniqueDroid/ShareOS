@@ -27,11 +27,16 @@
 # airsaned and scanimage run as the user "airsane", which may only open the
 # USB devices of the scanners found; airsaned answers private addresses only.
 #
+# Scanners that are in the network by themselves (eSCL) come from
+# "shareos-escl list"; for these only the Scan button is of use, and the system
+# app is not needed.
+#
 # Settings: UCI scanner.main – enabled (share in the network). The Scan button
 # works without that.
 #   SHAREOS_ROOT=<dir>             fake root for files (tests)
 #   SHAREOS_SCANNER_SYS=<dir>      instead of /sys (tests)
 #   SHAREOS_SCANNER_APP=<dir>      the unpacked app (tests)
+#   SHAREOS_SCANNER_ESCL=<command> instead of shareos-escl (tests)
 #   SHAREOS_SCANNER_AS_ROOT=1      no user of its own (tests)
 #
 [ -n "$SHAREOS_ROOT" ] || PATH=/usr/sbin:/usr/bin:/sbin:/bin:/opt/shareos/bin
@@ -43,6 +48,7 @@ RUN=$R/tmp/shareos-scanner
 AVAHI=$R/etc/avahi/services
 PORT=${SHAREOS_SCANNER_PORT:-8095}
 RUSER=airsane
+ESCL=${SHAREOS_SCANNER_ESCL:-/usr/sbin/shareos-escl}
 # the highest resolution offered: an A4 page in color at 1200 dpi is 420 MB
 MAXDPI=600
 JPEGPDF=${SHAREOS_SCANNER_JPEGPDF:-/usr/share/shareos/jpeg-pdf.uc}
@@ -236,17 +242,22 @@ status() {
 	echo "running=$([ -n "$(air_pid)" ] && echo 1 || echo 0)"
 	echo "port=$PORT"
 	installed && [ -f $RUN/scanners ] && sed 's/^/scanner=/' $RUN/scanners
+	net_list | sed 's/^/scanner=/'
 	if [ -f $RUN/job ]; then
 		st=$(job state)
 		[ "$st" = scanning ] && [ -z "$(job_pid)" ] && st=failed
 		echo "job_state=$st"
 		echo "job_file=$(job file)"
 		echo "job_dest=$(job dest)"
+		echo "job_scanner=$(job scanner)"
 		echo "job_error=$(job error)"
 		[ "$st" = scanning ] && echo "job_percent=$(tr '\r' '\n' < $RUN/job.err 2>/dev/null | sed -n 's/^Progress: \([0-9]*\).*/\1/p' | tail -1)"
 	fi
 	return 0
 }
+
+# the scanners in the network (starts a program only when there are any)
+net_list() { [ -z "$(uget scanner.@network[0])" ] || $ESCL list; }
 
 # --- the Scan button ---
 # where a scan goes: sets DIR and OWNER ("" = files of the share, else the
@@ -317,12 +328,14 @@ save() {   # <file name>: into $DIR, as $OWNER or for the share
 }
 
 scan() {   # device mode dpi format size target
-	installed || die 'the system app "scanner" is not installed (store)'
+	case "$1" in escl:*) ;; *) installed || die 'the system app "scanner" is not installed (store)' ;; esac
 	[ -z "$(job_pid)" ] || die "a scan is already running"
-	line=$(awk -F'|' -v d="$1" '$1 == d' $RUN/scanners 2>/dev/null | head -1)
+	line=$(case "$1" in escl:*) net_list ;; *) cat $RUN/scanners 2>/dev/null ;; esac | awk -F'|' -v d="$1" '$1 == d' | head -1)
 	[ -n "$line" ] || die "no such scanner"
 	case "$2" in color|gray|lineart) ;; *) die "invalid mode" ;; esac
 	case "$4" in pdf|jpeg|png) ;; *) die "invalid format" ;; esac
+	f=$(echo "$line" | cut -d'|' -f8)
+	case ",${f:-pdf,jpeg,png}," in *",$4,"*) ;; *) die "invalid format" ;; esac
 	case ",$(echo "$line" | cut -d'|' -f5)," in *",$3,"*) ;; *) die "invalid resolution" ;; esac
 	target "$6"
 	# the driver's own name of the mode: Color, Color24, Gray, Gray8, Binary …
@@ -336,19 +349,63 @@ scan() {   # device mode dpi format size target
 	y=$(awk -v a=$y -v b="${h:-0}" 'BEGIN { print (b > 0 && a > b) ? b : a }')
 	ext=$4; [ "$ext" = jpeg ] && ext=jpg
 	base=Scan_$(date '+%Y-%m-%d_%H-%M-%S')
-	{ echo "state=scanning"; echo "dest=$6"; } > $RUN/job
+	{ echo "state=scanning"; echo "dest=$6"; echo "scanner=$1"; } > $RUN/job
 	: > $RUN/job.err
-	# the PDF is made here (see jpeg-pdf.uc)
-	f=$4 pdf=; [ "$f" = pdf ] && f=jpeg pdf=$3
+	rm -f $RUN/job.cancel
+	# a USB scanner: the PDF is made here (see jpeg-pdf.uc)
+	f=$4 pdf= url=; [ "$f" = pdf ] && f=jpeg pdf=$3
+	# in the network: the scanner sends the PDF itself
+	case "$1" in escl:*) pdf=; url=$(echo "$line" | cut -d'|' -f9); net_settings "$2" "$3" "$x" "$y" "$4" "$(echo "$line" | cut -d'|' -f10)" > $RUN/net.xml ;; esac
 	cmd="exec '$APP/bin/scanimage' -d '$1' ${mode:+--mode '$mode'} --resolution $3 -l 0 -t 0 -x $x -y $y --format=$f -p"
-	SCAN_CMD=$cmd SCAN_PDF=$pdf SCAN_DIR=$DIR SCAN_OWNER=$OWNER SCAN_FILE=$base.$ext SCAN_DEST=$6 "$0" scan-run </dev/null >/dev/null 2>&1 &
+	SCAN_CMD=$cmd SCAN_URL=$url SCAN_PDF=$pdf SCAN_DIR=$DIR SCAN_OWNER=$OWNER SCAN_FILE=$base.$ext SCAN_DEST=$6 "$0" scan-run </dev/null >/dev/null 2>&1 &
 	echo $! > $RUN/job.pid
+}
+
+# eSCL: what to scan; the page is measured in 1/300 inch
+net_settings() {   # mode dpi width(mm) height(mm) format version
+	case "$1" in color) m=RGB24 ;; gray) m=Grayscale8 ;; *) m=BlackAndWhite1 ;; esac
+	[ "$5" = pdf ] && t=application/pdf || t=image/jpeg
+	awk -v m=$m -v d="$2" -v x="$3" -v y="$4" -v t=$t -v v="${6:-2.0}" 'BEGIN {
+		printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<scan:ScanSettings xmlns:scan=\"http://schemas.hp.com/imaging/escl/2011/05/03\" xmlns:pwg=\"http://www.pwg.org/schemas/2010/12/sm\">"
+		printf "<pwg:Version>%s</pwg:Version><pwg:ScanRegions><pwg:ScanRegion><pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits><pwg:XOffset>0</pwg:XOffset><pwg:YOffset>0</pwg:YOffset><pwg:Width>%d</pwg:Width><pwg:Height>%d</pwg:Height></pwg:ScanRegion></pwg:ScanRegions>", v, x * 300 / 25.4 + 0.5, y * 300 / 25.4 + 0.5
+		printf "<pwg:InputSource>Platen</pwg:InputSource><scan:ColorMode>%s</scan:ColorMode><scan:XResolution>%d</scan:XResolution><scan:YResolution>%d</scan:YResolution><pwg:DocumentFormat>%s</pwg:DocumentFormat><scan:DocumentFormatExt>%s</scan:DocumentFormatExt></scan:ScanSettings>\n", m, d, d, t, t }'
+}
+# (no redirects and nothing but http(s): the address is the scanner's own)
+net_curl() { curl -sk --noproxy '*' --proto =http,https --connect-timeout 10 -A ShareOS-Scan "$@"; }
+net_wait() { [ ! -f $RUN/job.cancel ] && [ $i -lt "$1" ] && { i=$((i + 1)); sleep 1; }; }
+net_page() {   # <address>: the page on standard output
+	i=0
+	while :; do
+		c=$(net_curl -m 60 -D $RUN/net.head -o /dev/null -w '%{http_code}' -H 'Content-Type: text/xml' --data-binary @$RUN/net.xml "$1/ScanJobs")
+		[ "$c" = 503 ] && net_wait 20 || break   # it wakes up, or somebody scans
+	done
+	case "$c" in
+		201) ;;
+		503) echo "the scanner is busy" >&2; return 1 ;;
+		000) echo "the scanner does not answer" >&2; return 1 ;;
+		*) echo "the scanner refused the job ($c)" >&2; return 1 ;;
+	esac
+	# only the path: it says its own name or address in front
+	j=$(tr -d '\r' < $RUN/net.head | sed -n 's/^[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' | tail -1 | sed 's#^[a-z]*://[^/]*##')
+	echo "$j" | grep -qE '^/[A-Za-z0-9/_.~-]+$' || { echo "the scanner refused the job (no address)" >&2; return 1; }
+	j=$(echo "$1" | sed 's#^\([a-z]*://[^/]*\).*#\1#')${j%/}
+	i=0
+	while :; do
+		# (the page goes to standard output, the code of the answer to a file)
+		net_curl -f -m 900 --max-filesize 500000000 -w '%{stderr}%{http_code}' "$j/NextDocument" 2>$RUN/net.code
+		r=$?; c=$(cat $RUN/net.code)
+		[ "$c" = 503 ] && net_wait 120 || break
+	done
+	net_curl -m 10 -o /dev/null -X DELETE "$j"   # done, or no longer wanted
+	[ $r = 0 ] && [ "$c" = 200 ] && return 0
+	[ -f $RUN/job.cancel ] || echo "the scanner sent no page" >&2
+	return 1
 }
 
 scan_run() {   # in the background, see scan
 	DIR=$SCAN_DIR OWNER=$SCAN_OWNER
 	rm -f $RUN/job.rc
-	name=$({ as_user "$SCAN_CMD" 2>$RUN/job.err; echo $? > $RUN/job.rc; } | save "$SCAN_FILE")
+	name=$({ if [ -n "$SCAN_URL" ]; then net_page "$SCAN_URL"; else as_user "$SCAN_CMD"; fi 2>$RUN/job.err; echo $? > $RUN/job.rc; } | save "$SCAN_FILE")
 	wrc=$?
 	if [ -n "$name" ]; then
 		{ echo "state=done"; echo "dest=$SCAN_DEST"; echo "file=$name"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
@@ -361,12 +418,13 @@ scan_run() {   # in the background, see scan
 
 job_kill() {   # <signal>
 	for q in /proc/[0-9]*; do
-		{ tr '\0' ' ' < $q/cmdline; } 2>/dev/null | grep -q "$APP/bin/scanimage[^ ]* .*-p *$" && kill -"$1" "${q#/proc/}" 2>/dev/null
+		{ tr '\0' ' ' < $q/cmdline; } 2>/dev/null | grep -q "$APP/bin/scanimage[^ ]* .*-p *$\|^curl .*-A ShareOS-Scan .*/NextDocument *$" && kill -"$1" "${q#/proc/}" 2>/dev/null
 	done
 }
 cancel() {
 	p=$(job_pid)
 	[ -n "$p" ] || return 0
+	: > $RUN/job.cancel
 	# scanimage ends the scan properly on SIGTERM (the head goes back)
 	job_kill TERM
 	i=0; while [ $i -lt 75 ] && [ -n "$(job_pid)" ]; do sleep 0.2; i=$((i + 1)); done
@@ -397,6 +455,6 @@ case "$1" in
 	scan) lock; scan "$2" "$3" "$4" "$5" "$6" "$7" ;;
 	scan-run) [ -n "$SCAN_CMD" ] && scan_run ;;
 	cancel) cancel ;;
-	*) sed -n '3,34s/^# \{0,1\}//p' "$0"; exit 2 ;;
+	*) sed -n '3,40s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
 exit 0

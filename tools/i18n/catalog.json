@@ -2192,7 +2192,26 @@
 		"the scanner does not have this mode",
 		"could not write the file (drive full?)",
 		"the scan was stopped",
-		"the system app \"scanner\" is not installed (store)"
+		"the system app \"scanner\" is not installed (store)",
+		"The scanner is scanning …",
+		"None found. A scanner in another network does not answer the search – enter its address.",
+		"SCANNERS IN THE NETWORK",
+		"network scanner",
+		"USB SCANNERS",
+		"Searching …",
+		"Search the network",
+		"Scanner added.",
+		"It can be added again at any time.",
+		"no scanner answers at this address",
+		"Most multifunction printers of the last years can scan over the network without a driver (AirPrint, Mopria). Add yours, and the Scan button puts its pages straight into a share or a Paperless inbox. Give it a fixed address in the router.",
+		"the scanner is busy",
+		"the scanner does not answer",
+		"the scanner sent no page",
+		"the scanner has no glass, only a feeder",
+		"the scanner does not say what it can do",
+		"a private IPv4 address, for example 192.168.0.20",
+		"at most 8 network scanners",
+		"added"
 	],
 	"patterns": [
 		[
@@ -3913,7 +3932,9 @@
 		],
 		["^Scanning … (\\d+) %$", "Scanning … $1 %"],
 		["^Scanner: (.*)$", "Scanner: $1"],
-		["^Scan: (.*)$", "Scan: $1"]
+		["^Scan: (.*)$", "Scan: $1"],
+		["^Remove scanner “(.*)”\\?$", "Remove scanner “$1”?"],
+		["^the scanner refused the job \\((.*)\\)$", "the scanner refused the job ($1)"]
 	],
 	"words": [
 		[
