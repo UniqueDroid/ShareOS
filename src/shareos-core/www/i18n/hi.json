@@ -2155,7 +2155,7 @@
 		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "दस्तावेज़ों के लिए 300 dpi ठीक है। अधिक रिज़ॉल्यूशन में इस बॉक्स पर कई मिनट लगते हैं।",
 		"There is no share yet that a page could be saved to. Create one under": "अभी कोई शेयर नहीं है जिसमें पृष्ठ सहेजा जा सके। यहाँ बनाएँ:",
 		"Share scanners in the network (also starts after a restart)": "स्कैनर नेटवर्क में साझा करें (रीस्टार्ट के बाद भी शुरू होता है)",
-		"Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "तब Windows 10/11 (“स्कैन” ऐप), macOS, Android पर Mopria Scan और NAPS2 स्कैनर को बिना ड्राइवर अपने आप खोज लेते हैं। नेटवर्क में कोई भी बिना साइन इन किए स्कैन कर सकता है – काँच पर छूटा पृष्ठ भी।",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "तब macOS, Android पर Mopria Scan और NAPS2 स्कैनर को बिना ड्राइवर अपने आप खोज लेते हैं। Windows 10/11 में इसे एक बार जोड़ें: सेटिंग्स → प्रिंटर और स्कैनर → डिवाइस जोड़ें; उसके बाद “स्कैन” ऐप में मिलेगा। नेटवर्क में कोई भी बिना साइन इन किए स्कैन कर सकता है – काँच पर छूटा पृष्ठ भी।",
 		"Color": "रंगीन",
 		"Gray": "ग्रे",
 		"Black and white": "काला-सफ़ेद",

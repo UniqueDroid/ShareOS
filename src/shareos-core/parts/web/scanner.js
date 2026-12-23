@@ -92,7 +92,7 @@ function scannerView() {
 	${d.installed ? html`<section class="sec"><form class="panel" id="f-scn" style="max-width:820px">
 		<div class="ph"><span class="pt">USB SCANNERS</span>${d.enabled ? html`<span class="tag ok ml">on</span>` : html`<span class="tag ml">off</span>`}</div>
 		<label class="chk"><input type="checkbox" name="enabled"${d.enabled ? raw(' checked') : ''}>Share scanners in the network (also starts after a restart)</label>
-		<p class="note">Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.</p>
+		<p class="note">macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.</p>
 		<div class="acts" style="margin-top:14px"><button class="btn primary" type="submit">Save</button></div>
 	</form></section>` : ''}`;
 }

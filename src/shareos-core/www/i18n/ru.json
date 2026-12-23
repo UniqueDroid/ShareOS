@@ -2155,7 +2155,7 @@
 		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "Для документов достаточно 300 dpi. Более высокое разрешение занимает на устройстве несколько минут.",
 		"There is no share yet that a page could be saved to. Create one under": "Пока нет общей папки, куда можно сохранить страницу. Создайте её в разделе",
 		"Share scanners in the network (also starts after a restart)": "Открыть доступ к сканерам по сети (запускается и после перезагрузки)",
-		"Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "Windows 10/11 (приложение «Сканер»), macOS, Mopria Scan на Android и NAPS2 тогда находят сканер сами, без драйвера. Сканировать может любой в сети без входа – в том числе страницу, забытую на стекле.",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "macOS, Mopria Scan на Android и NAPS2 тогда находят сканер сами, без драйвера. В Windows 10/11 добавьте его один раз: Параметры → Принтеры и сканеры → Добавить устройство; после этого он есть в приложении «Сканер». Сканировать может любой в сети без входа – в том числе страницу, забытую на стекле.",
 		"Color": "Цвет",
 		"Gray": "Оттенки серого",
 		"Black and white": "Чёрно-белый",

@@ -2155,7 +2155,7 @@
 		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "300 dpi conviennent aux documents. Les résolutions supérieures prennent plusieurs minutes sur le boîtier.",
 		"There is no share yet that a page could be saved to. Create one under": "Il n’y a pas encore de partage où enregistrer une page. Créez-en un sous",
 		"Share scanners in the network (also starts after a restart)": "Partager les scanners sur le réseau (démarre aussi après un redémarrage)",
-		"Windows 10/11 (app “Scan”), macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "Windows 10/11 (application « Scanner »), macOS, Mopria Scan sur Android et NAPS2 trouvent alors le scanner d’eux-mêmes, sans pilote. Tout le monde sur le réseau peut numériser sans se connecter – y compris une page oubliée sur la vitre.",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "macOS, Mopria Scan sur Android et NAPS2 trouvent alors le scanner d’eux-mêmes, sans pilote. Sous Windows 10/11, ajoutez-le une fois : Paramètres → Imprimantes et scanners → Ajouter un appareil ; l’application « Scanner » le connaît ensuite. Tout le monde sur le réseau peut numériser sans se connecter – y compris une page oubliée sur la vitre.",
 		"Color": "Couleur",
 		"Gray": "Niveaux de gris",
 		"Black and white": "Noir et blanc",
