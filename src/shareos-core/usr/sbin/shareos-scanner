@@ -266,9 +266,10 @@ target() {   # share:<name> | inbox:<name>
 		fi
 	elif [ "${1%%:*}" = share ]; then DIR=
 	else die "unknown target"; fi
+	# (an inbox can have a folder of its own inside its share)
+	[ -n "$sh" ] && [ "$(uget shares.$sh.vault)" = 1 ] && die "not into a vault"
 	if [ -n "$sh" ] && [ -z "$DIR" ]; then
 		[ "$(uget shares.$sh)" = share ] || die "unknown target"
-		[ "$(uget shares.$sh.vault)" = 1 ] && die "not into a vault"
 		p=$(uget shares.$sh.path); DIR=/mnt/$(uget shares.$sh.volume)/${p:-$sh}
 	fi
 	case "$DIR" in /mnt/?*/?*) ;; *) die "unknown target" ;; esac
@@ -281,12 +282,33 @@ target() {   # share:<name> | inbox:<name>
 	[ "$(readlink -f "$DIR")" = "$DIR" ] || die "the folder is a link"
 }
 
-put() {   # <file>: standard input into a new file, never over an existing one
-	if [ -n "$OWNER" ] && [ -z "$SHAREOS_SCANNER_AS_ROOT" ]; then
-		su -s /bin/sh "$OWNER" -c "umask 077; set -C; cat > '$1'"
-	else
-		( umask 002; set -C; cat > "$1" )
+# standard input into a new file of the folder; prints its name. Users can write
+# into the folder of a share, and this runs as root there (the group "users" has
+# no access to a share with rights of its own): so no file is opened under a name
+# they could have taken with a link. It is written in a closed folder of its own
+# - hidden, so that Paperless does not take half a page -, checked after going
+# in, and "mv -T" does not follow a link in the place of the new name.
+#   $1 folder, $2 file name, $3 umask, $4 file with the exit code of the scan
+SAVE='
+cd "$1" && [ "$(pwd -P)" = "$1" ] || exit 3
+d=$(mktemp -d ./.scan.XXXXXX) && cd "$d" || exit 3
+[ "$(pwd -P)" = "$1/${d#./}" ] && [ "$(stat -c %u .)" = "$(id -u)" ] || exit 3
+umask "$3"; e=3
+if cat > page; then
+	e=0
+	if [ "$(cat "$4")" = 0 ] && [ -s page ]; then
+		[ "$(id -u)" != 0 ] || chown root:users page 2>/dev/null
+		n=$2 i=2
+		while [ -e "../$n" ] || [ -L "../$n" ]; do n=${2%.*}_$i.${2##*.}; i=$((i + 1)); done
+		if mv -n -T page "../$n" && [ ! -e page ]; then echo "$n"; else e=3; fi
 	fi
+fi
+rm -f page; cd -P .. && rmdir "$d"
+exit $e'
+save() {   # <file name>: into $DIR, as $OWNER or for the share
+	if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$1" 002 $RUN/job.rc
+	elif [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then sh -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc
+	else su -s /bin/sh "$OWNER" -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc; fi
 }
 
 scan() {   # device mode dpi format size target
@@ -318,22 +340,13 @@ scan() {   # device mode dpi format size target
 
 scan_run() {   # in the background, see scan
 	DIR=$SCAN_DIR OWNER=$SCAN_OWNER
-	# hidden while it is written, so that Paperless does not take half a page
-	tmp=$DIR/.$SCAN_FILE.$$.part
 	rm -f $RUN/job.rc
-	{ as_user "$SCAN_CMD" 2>$RUN/job.err; echo $? > $RUN/job.rc; } | put "$tmp"
-	wrc=$?; rc=$(cat $RUN/job.rc 2>/dev/null)
-	if [ "$rc" = 0 ] && [ $wrc = 0 ] && [ -s "$tmp" ]; then
-		name=$SCAN_FILE; i=2
-		while [ -e "$DIR/$name" ]; do name=${SCAN_FILE%.*}_$i.${SCAN_FILE##*.}; i=$((i + 1)); done
-		# (-h: users can write here, a link in its place must not be followed)
-		[ -n "$OWNER" ] || [ -n "$SHAREOS_SCANNER_AS_ROOT" ] || chown -h root:users "$tmp"
-		if mv "$tmp" "$DIR/$name"; then
-			{ echo "state=done"; echo "dest=$SCAN_DEST"; echo "file=$name"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
-			return 0
-		fi
+	name=$({ as_user "$SCAN_CMD" 2>$RUN/job.err; echo $? > $RUN/job.rc; } | save "$SCAN_FILE")
+	wrc=$?
+	if [ -n "$name" ]; then
+		{ echo "state=done"; echo "dest=$SCAN_DEST"; echo "file=$name"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
+		return 0
 	fi
-	rm -f "$tmp"
 	if [ $wrc != 0 ] && [ -s $RUN/job.rc ]; then e="could not write the file (drive full?)"
 	else e=$(tr '\r' '\n' < $RUN/job.err | grep -v '^Progress' | grep . | tail -1 | sed 's/^scanimage: //' | cut -c1-200); fi
 	{ echo "state=failed"; echo "dest=$SCAN_DEST"; echo "error=${e:-the scan was stopped}"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
@@ -341,7 +354,7 @@ scan_run() {   # in the background, see scan
 
 job_kill() {   # <signal>
 	for q in /proc/[0-9]*; do
-		tr '\0' ' ' < $q/cmdline 2>/dev/null | grep -q "$APP/bin/scanimage[^ ]* .*-p *$" && kill -"$1" "${q#/proc/}" 2>/dev/null
+		{ tr '\0' ' ' < $q/cmdline; } 2>/dev/null | grep -q "$APP/bin/scanimage[^ ]* .*-p *$" && kill -"$1" "${q#/proc/}" 2>/dev/null
 	done
 }
 cancel() {

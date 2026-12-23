@@ -52,9 +52,10 @@ add_methods({
 				c.set('scanner', 'main', 'scanner');
 				c.set('scanner', 'main', 'enabled', req.args.enabled === true ? '1' : '0');
 				c.commit('scanner');
-				let r = sh(SCANNER + ' apply');
-				let m = match(r.out, /error: ([^\n]*)/);
-				if (m || r.rc != 0) return { error: m ? m[1] : (trim(r.out) || 'failed') };
+				// opening a scanner can take longer than a call may: in the
+				// background, "searching" in the status until it is done
+				system(SCANNER + ' apply >/dev/null 2>&1 &');
+				sleep(300);
 				return scanner_status();
 			}
 		},

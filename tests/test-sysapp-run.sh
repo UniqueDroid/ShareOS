@@ -23,7 +23,7 @@ opt() {
 	case "$1" in
 		ffmpeg|ffprobe) echo -version ;;
 		strace|minidlnad|upsd|upsc|upsdrvctl|upsmon|zabbix_agentd|zabbix_get|transmission-daemon|transmission-remote|openvpn|p910nd) echo -V ;;
-		airsaned) echo --help ;;
+		airsaned) echo --help ;;   # (ends with 255)
 		*) echo --version ;;
 	esac
 }
@@ -41,7 +41,7 @@ for p in "$DIR"/*.sapp; do
 		# the firmware's folders by name: qemu falls back to the host's file for a
 		# path the firmware lacks (musl also searches /usr/local/lib)
 		o=$(LD_LIBRARY_PATH=$d/lib:$FW/lib:$FW/usr/lib timeout 20 "$QEMU" -L "$FW" "$b" "$(opt "$name")" </dev/null 2>&1); rc=$?
-		if [ $rc -eq 126 ] || [ $rc -eq 127 ] || { [ $rc -gt 128 ] && [ $rc -lt 255 ]; } \
+		if [ $rc -eq 126 ] || [ $rc -eq 127 ] || { [ $rc -gt 128 ] && [ $rc -ne 124 ] && [ "$name/$rc" != airsaned/255 ]; } \
 			|| echo "$o" | grep -qiE 'error (while )?loading shared librar|Illegal instruction|Segmentation fault|exec format error'; then
 			bad "$id: $name (exit $rc) $(echo "$o" | head -3 | tr '\n' ' ')"
 		else

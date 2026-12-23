@@ -67,6 +67,9 @@ cat > "$T/etc/config/paperless" <<'E'
 config global 'global'
 config inbox 'u_anna'
 	option owner 'anna'
+config inbox 'secret'
+	option share 'tresor'
+	option path '/mnt/data/tresor/in'
 config inbox 'office'
 	option share 'scans'
 E
@@ -94,8 +97,15 @@ check "scan into a personal Paperless inbox" "[ $r = done ] && [ -s \"$T/mnt/dat
 run scan test:0 gray 75 pdf a5 inbox:office; r=$(waitjob)
 check "scan into a shared Paperless inbox" "[ $r = done ] && [ -s \"$T/mnt/data/scans/\$(st job_file)\" ]"
 
+# links in the place of the file, planted by a user of the share
+mkdir "$T/outside"; now=$(date +%s)
+for i in 0 1 2 3 4 5 6 7 8; do ln -s "$T/outside" "$T/mnt/data/scans/Scan_$(date -d "@$((now + i))" '+%Y-%m-%d_%H-%M-%S').pdf" 2>/dev/null; done
+run scan test:0 gray 75 pdf a5 share:scans; r=$(waitjob); n=$(st job_file)
+check "a link in the place of the file is not followed" "[ $r = done ] && [ -f '$T/mnt/data/scans/$n' ] && [ ! -L '$T/mnt/data/scans/$n' ] && [ -z \"\$(ls -A $T/outside)\" ]"
+
 # --- refused
 check "refused: a vault" "run scan test:0 gray 75 pdf a4 share:tresor | grep -q 'not into a vault'"
+check "refused: a vault, by an inbox with a folder of its own" "run scan test:0 gray 75 pdf a4 inbox:secret | grep -q 'not into a vault'"
 check "refused: a folder that is not there" "run scan test:0 gray 75 pdf a4 share:gone | grep -q 'does not exist'"
 check "refused: a folder that is a link" "run scan test:0 gray 75 pdf a4 share:linked | grep -q 'is a link'"
 check "refused: unknown share, inbox and kind" "run scan test:0 gray 75 pdf a4 share:nope | grep -q 'unknown target' && run scan test:0 gray 75 pdf a4 inbox:nope | grep -q 'unknown target' && run scan test:0 gray 75 pdf a4 '/etc' | grep -q 'unknown target'"
@@ -108,6 +118,7 @@ rm -f "$T"/mnt/data/scans/* "$T"/mnt/data/scans/.[!.]*
 run scan test:0 color 300 png a4 share:scans; sleep 2
 check "a second scan has to wait" "run scan test:0 gray 75 pdf a4 share:scans | grep -q 'already running'"
 check "progress while scanning" "[ \"\$(st job_state)\" = scanning ] && st job_percent | grep -qE '^[0-9]*$'"
+check "while it is written: hidden, in a folder closed to others" "[ \"\$(stat -c %a $T/mnt/data/scans/.scan.*)\" = 700 ] && [ \"\$(ls $T/mnt/data/scans | wc -l)\" = 0 ]"
 run cancel
 check "cancel: stopped, nothing left behind" "[ \"\$(st job_state)\" = canceled ] && [ -z \"\$(ls -A $T/mnt/data/scans)\" ] && ! pgrep -f '$T/app.*scanimage' >/dev/null"
 
