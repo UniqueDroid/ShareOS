@@ -2682,6 +2682,46 @@ E2217	Barra (una cápsula con estrella)
 E2218	accesos rápidos no válidos
 E2219	Elegir archivo
 E2220	Ninguno elegido
+E2221	DATOS DE ACCESO
+E2222	AÑADIR DISPOSITIVO
+E2223	PARA ESPHOME
+E2224	Para la red doméstica: MQTT no está cifrado, así que no abras este puerto en el router.
+E2225	Va en el archivo del dispositivo, en lugar de un bloque «api:». Cada sensor que contiene envía entonces sus valores por sí solo.
+E2226	Instalar desde la tienda (Mosquitto)
+E2227	TIPO
+E2228	Cargando MQTT …
+E2229	PUEDE
+E2230	BRÓKER MQTT
+E2231	Bróker MQTT
+E2232	Bróker MQTT guardado.
+E2233	Bróker MQTT activado (también arranca tras un reinicio)
+E2234	Los mensajes se quedan en la memoria y no despiertan las unidades dormidas.
+E2235	Mosquitto, mensajes de sensores y dispositivos domóticos
+E2236	Nombre: minúsculas a–z, cifras, - y _. Home Assistant, Zigbee2MQTT, Tasmota y Shelly necesitan «todo»: usan sus propios topics.
+E2237	Nueva contraseña
+E2238	Aún no hay dispositivos. Sin uno nadie puede iniciar sesión.
+E2239	Selecciona y copia el texto tú mismo.
+E2240	Puerto
+E2241	Programa: todo
+E2242	RECHAZADOS
+E2243	Sensor: solo sus valores
+E2244	Servidor
+E2245	El bróker MQTT es una app del sistema: los sensores y dispositivos domóticos de la red doméstica, por ejemplo un ESP32 con ESPHome, envían sus valores al equipo, y programas como Home Assistant los leen allí.
+E2246	El dispositivo ya no podrá iniciar sesión; una conexión abierta termina.
+E2247	La antigua deja de funcionar enseguida; el dispositivo necesita la nueva.
+E2248	La contraseña se muestra solo ahora. El equipo guarda únicamente un valor de comprobación.
+E2249	Topics
+E2250	Nombre de usuario
+E2251	Nombre o contraseña incorrectos:
+E2252	como máximo 64 dispositivos
+E2253	vacío: lo crea el equipo
+E2254	nombre: hasta 32 de a-z 0-9 - _, primero una letra
+E2255	sin contraseña
+E2256	no conectado
+E2257	solo sus propios valores:
+E2258	contraseña: de 8 a 64 caracteres sin acentos, espacios ni dos puntos
+E2259	leer y enviar todo
+E2260	dispositivo desconocido
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
@@ -2698,3 +2738,5 @@ P431	Escaneo: $1
 P432	¿Quitar el escáner «$1»?
 P433	el escáner rechazó el trabajo ($1)
 P434	ENLACE $1
+P435	¿Nueva contraseña para «$1»?
+P436	el bróker MQTT no arrancó: $1

@@ -247,6 +247,11 @@ jobs:
       - name: Scanners in the network (eSCL, against a simulated one)
         run: tests/test-escl.sh ${{ matrix.qemu }} output/${{ matrix.board }}/target
 
+      - name: MQTT broker (shareos-mqtt with the packed Mosquitto)
+        run: |
+          d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
+          tests/test-mqtt.sh "$(ls "$d"/mosquitto-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
+
       - name: Collect images
         run: |
           mkdir -p artifacts

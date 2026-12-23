@@ -1,0 +1,376 @@
+#!/usr/bin/ucode -S
+//
+// shareos-mqtt – the MQTT broker (Mosquitto, system app "mosquitto", #298)
+//
+//   shareos-mqtt status              settings, devices and connections (JSON)
+//   shareos-mqtt set                 stdin JSON: {"enabled": bool, "port": n}
+//   shareos-mqtt add                 stdin JSON: {"name", "full": bool,
+//                                    "password" (optional, else one is made)};
+//                                    the answer holds the password, once
+//   shareos-mqtt password            stdin JSON: {"name", "password" (optional)}
+//   shareos-mqtt remove              stdin JSON: {"name"}
+//   shareos-mqtt start | restart     start now
+//   shareos-mqtt boot                start at boot (when switched on)
+//   shareos-mqtt stop-all            stop (system app removed, shutdown)
+//   shareos-mqtt trim                shorten the log (cron while switched on)
+//
+// shareos-service: boot start stop-all
+//
+// Nobody signs in without a name and a password. A sensor may only use the
+// topics below sensors/<its name>/, so a lost sensor gives away nothing else
+// and cannot pose as another one; a program such as Home Assistant or
+// Zigbee2MQTT ("full") may read and write everything.
+//
+// Settings: UCI mqtt.main (enabled, port), one section "device" per device.
+// The passwords are kept as hashes (PBKDF2, made by mosquitto_passwd) in
+// /etc/shareos/mqtt.passwd (root only; in the settings backup).
+//
+// The broker runs as the user "mosquitto". It works in memory: the retained
+// messages are written to the apps drive only when it stops, so messages never
+// wake a sleeping drive. IPv4 only: a box behind a router has no address there
+// that the internet could reach. MQTT itself is not encrypted.
+//
+import { readfile, writefile, unlink, stat, popen, open } from 'fs';
+import { cursor } from 'uci';
+
+// tests: SHAREOS_ROOT=<dir> (a fake root), SHAREOS_MQTT_AS_ROOT=1 (no user of its own)
+const ROOT = getenv('SHAREOS_ROOT') ?? '';
+const AS_ROOT = getenv('SHAREOS_MQTT_AS_ROOT') == '1';
+const BIN = ROOT + '/opt/shareos/bin/mosquitto';
+const HASH = ROOT + '/opt/shareos/bin/mosquitto_passwd';
+const RUN = ROOT + '/tmp/shareos-mqtt';
+const CONF = RUN + '/mosquitto.conf';
+const PID = RUN + '/pid';
+const LOG = RUN + '/log';
+const PASS = ROOT + '/etc/shareos/mqtt.passwd';
+const USER = 'mosquitto';
+const NAME_RE = /^[a-z][a-z0-9_-]{0,31}$/;
+const PASS_RE = /^[!-9;-~]{8,64}$/;       // printable ASCII, no space, no colon
+const RESERVED = [ 'shareos', 'root', 'sensors' ];
+// ports other services of the box listen on
+const PORTS_TAKEN = [ 2049, 5353, 7474, 8081, 8095, 8200, 8384, 9091, 9100, 22000 ];
+const MAX_DEVICES = 64;
+const LOG_MAX = 65536;
+
+function shq(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
+function sh(cmd) {
+	let p = popen(cmd + ' 2>&1', 'r');
+	if (!p) return { rc: -1, out: '' };
+	let o = p.read('all') ?? '';
+	return { rc: p.close(), out: o };
+}
+function out(o) { print(sprintf('%J\n', o)); }
+function die(msg) { out({ error: msg }); exit(1); }
+function stdin_json() {
+	let j = null;
+	try { j = json(readfile('/dev/stdin') ?? 'null'); } catch (e) { }
+	if (type(j) != 'object') die('expected a JSON object on stdin');
+	return j;
+}
+function installed() { return stat(BIN)?.type == 'file' && stat(HASH)?.type == 'file'; }
+function uci() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
+function cron_sync() { if (!ROOT) sh('/usr/sbin/shareos-cron sync >/dev/null 2>&1'); }
+
+function conf() {
+	let c = uci(), l = [];
+	c.foreach('mqtt', 'device', (s) => {
+		if (type(s.name) == 'string' && match(s.name, NAME_RE)) push(l, { name: s.name, full: s.full == '1', id: s['.name'] });
+	});
+	return { enabled: c.get('mqtt', 'main', 'enabled') == '1', port: +(c.get('mqtt', 'main', 'port') ?? 1883), devices: l };
+}
+function device(c, name) { return filter(c.devices, (d) => d.name == name)[0]; }
+
+function pid() {
+	let p = +trim(readfile(PID) ?? '0');
+	return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'mosquitto') >= 0 ? p : null;
+}
+
+/* ---------- passwords ---------- */
+
+function pass_lines() {
+	let o = {};
+	for (let l in split(readfile(PASS) ?? '', '\n')) {
+		let i = index(l, ':');
+		if (i > 0) o[substr(l, 0, i)] = l;
+	}
+	return o;
+}
+function pass_write(lines) {
+	sh(sprintf('mkdir -p %s; umask 077; : > %s', shq(ROOT + '/etc/shareos'), shq(PASS + '.new')));
+	let t = join('\n', values(lines)) + (length(lines) ? '\n' : '');
+	if (writefile(PASS + '.new', t) != length(t)) die('the password cannot be saved');
+	sh(sprintf('chmod 600 %s && mv %s %s', shq(PASS + '.new'), shq(PASS + '.new'), shq(PASS)));
+}
+// without characters that are easily mixed up; a sensor is often typed in by hand
+function new_password() {
+	const ABC = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+	let f = open('/dev/urandom', 'r'), r = f?.read(64) ?? '', p = '';
+	f?.close();
+	for (let i = 0; i < length(r); i++) {
+		let b = ord(r, i);
+		if (b >= 256 - 256 % length(ABC)) continue;   // every character equally often
+		p += substr(ABC, b % length(ABC), 1);
+		if (length(p) == 16) return p;
+	}
+	die('no random numbers');
+}
+// "name:hash"; the password goes through a file only root reads, never
+// through a command line
+function hash_line(name, password) {
+	let dir = trim(sh('umask 077; mktemp -d /tmp/shareos-mqtt.XXXXXX').out);
+	if (!match(dir, /^\/tmp\/shareos-mqtt\.[A-Za-z0-9]+$/)) die('no temporary folder');
+	sh(sprintf('umask 077; : > %s/p', dir));
+	writefile(dir + '/p', name + ':' + password + '\n');
+	let r = sh(sprintf('chmod 600 %s/p; %s -U %s/p', dir, shq(HASH), dir));
+	let l = trim(readfile(dir + '/p') ?? '');
+	sh('rm -rf ' + dir);
+	if (index(l, name + ':$') != 0) die('the password could not be hashed: ' + trim(r.out));
+	return l;
+}
+
+/* ---------- the broker ---------- */
+
+function own(path) { if (!AS_ROOT) sh(sprintf('chown %s:%s %s', USER, USER, shq(path))); }
+
+// who may sign in and what each may do, for the running broker
+function write_access(c) {
+	let known = pass_lines(), p = '', a = '# written by shareos-mqtt\n';
+	for (let d in c.devices) {
+		if (!known[d.name]) continue;
+		p += known[d.name] + '\n';
+		a += 'user ' + d.name + '\n' + (d.full ? 'topic readwrite #\n' : 'topic readwrite sensors/' + d.name + '/#\n');
+	}
+	for (let f in [ [ 'passwd', p ], [ 'acl', a ] ]) {
+		let path = RUN + '/' + f[0];
+		sh(sprintf('umask 077; : > %s', shq(path + '.new')));
+		writefile(path + '.new', f[1]);
+		own(path + '.new');
+		sh(sprintf('mv %s %s', shq(path + '.new'), shq(path)));
+	}
+}
+
+// where the retained messages stay over a restart: the apps drive, else nowhere
+function data_dir() {
+	let v = uci().get('storage', 'global', 'apps');
+	if (!v || !match(v, /^[a-z0-9_-]+$/) || stat(ROOT + '/mnt/' + v)?.type != 'directory') return null;
+	// a drive that is not mounted is only an empty folder on the flash
+	if (!ROOT && system('mountpoint -q /mnt/' + v) != 0) return null;
+	let base = ROOT + '/mnt/' + v + '/.shareos', dir = base + '/mqtt';
+	sh(sprintf('mkdir -p %s && chmod 711 %s && chmod 700 %s', shq(dir), shq(base), shq(dir)));
+	own(dir);
+	return dir;
+}
+
+function write_conf(c) {
+	let dir = data_dir();
+	let l = [ '# written by shareos-mqtt at every start – change the settings under',
+		'# Services -> MQTT, not here',
+		'listener ' + c.port,
+		'socket_domain ipv4',
+		'allow_anonymous false',
+		'password_file ' + RUN + '/passwd',
+		'acl_file ' + RUN + '/acl',
+		// a small box: limits for what clients can make it hold
+		'max_connections 100',
+		'max_packet_size 1048576',
+		'max_queued_messages 200',
+		'memory_limit 16777216',
+		'persistent_client_expiration 7d',
+		'log_dest stderr',
+		'log_type error',
+		'log_type warning',
+		'log_type notice' ];
+	if (!AS_ROOT) push(l, 'user ' + USER);
+	else push(l, 'user root');
+	// autosave_interval 0: written only when the broker stops
+	if (dir) push(l, 'persistence true', 'persistence_location ' + dir + '/', 'autosave_interval 0');
+	else push(l, 'persistence false');
+	writefile(CONF, join('\n', l) + '\n');
+	own(CONF);
+}
+
+function start() {
+	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	if (pid()) return;
+	let c = conf();
+	if (!AS_ROOT) sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
+		USER, USER, USER, USER, RUN, USER));
+	// made anew and root's: the broker reads here, but cannot put anything in
+	// the way of what root writes
+	sh(sprintf('rm -rf %s; mkdir -m 750 %s && : > %s', shq(RUN), shq(RUN), shq(LOG)));
+	if (!AS_ROOT) sh(sprintf('chown root:%s %s', USER, shq(RUN)));
+	write_access(c);
+	write_conf(c);
+	let cmd = sprintf('exec %s -c %s >>%s 2>&1', shq(BIN), shq(CONF), shq(LOG));
+	let r = sh(sprintf('start-stop-daemon -S -b -m -p %s -x /bin/sh -- -c %s', shq(PID), shq(cmd)));
+	for (let i = 0; i < 25 && !pid(); i++) sh('sleep 0.2');
+	// a port in use or a wrong setting ends it at once: wait a moment and look again
+	sh('sleep 1');
+	if (!pid()) {
+		let e = trim(sh('grep Error ' + shq(LOG) + ' | tail -n 1').out || r.out);
+		die('the MQTT broker did not start: ' + replace(e, /^[0-9]+: /, ''));
+	}
+	cron_sync();
+}
+
+function stop() {
+	let p = pid();
+	if (p) {
+		sh('kill ' + p);
+		for (let i = 0; i < 50 && pid(); i++) sh('sleep 0.2');
+		if (pid()) sh('kill -9 ' + p);
+	}
+	unlink(PID);
+	cron_sync();
+}
+
+// devices changed: the running broker reads the lists again and drops the
+// connections of those that may no longer sign in
+function reload() {
+	let p = pid();
+	if (!p) return;
+	write_access(conf());
+	sh('kill -HUP ' + p);
+}
+
+/* ---------- who is connected ---------- */
+
+// remote "address:port" of every open connection to our port, from the kernel
+function connections(port) {
+	let o = {}, want = sprintf('%04X', port);
+	for (let l in split(readfile('/proc/net/tcp') ?? '', '\n')) {
+		let f = split(trim(l), /[ \t]+/);
+		if (f[3] != '01' || substr(f[1], -4) != want) continue;
+		let m = match(f[2], /^([0-9A-F]{8}):([0-9A-F]{4})$/);
+		if (!m) continue;
+		let b = map([ 0, 2, 4, 6 ], (i) => hex(substr(m[1], i, 2)));
+		// the kernel prints the address as a number of the processor: backwards on
+		// ARM, forwards on MIPS64. Both are noted, the port tells them apart
+		o[join('.', b) + ':' + hex(m[2])] = true;
+		o[join('.', reverse(b)) + ':' + hex(m[2])] = true;
+	}
+	return o;
+}
+
+// the log names the user of a connection:
+//   …: New client connected from 10.0.0.5:40306 as room1 (p2, c1, k15, u'room1').
+//   …: Client x [10.0.0.9:40344] disconnected: not authorised.
+function clients(port) {
+	let live = connections(port), users = {}, refused = {};
+	for (let l in split(readfile(LOG) ?? '', '\n')) {
+		let m = match(l, /^([0-9]+): New client connected from ([0-9.]+:[0-9]+) as .*, u'([a-z0-9_-]+)'\)/);
+		if (m && live[m[2]]) users[m[3]] = { ip: split(m[2], ':')[0], since: +m[1] };
+		m = match(l, /^([0-9]+): Client .* \[([0-9.]+):[0-9]+\] disconnected: not authorised/);
+		if (m) refused[m[2]] = { ip: m[2], time: +m[1], count: (refused[m[2]]?.count ?? 0) + 1 };
+	}
+	return { users, refused: slice(sort(values(refused), (a, b) => b.time - a.time), 0, 5) };
+}
+
+// keep the end of the log and the lines of open connections
+function trim_log() {
+	let t = readfile(LOG);
+	if (t == null || length(t) <= LOG_MAX) return;
+	let live = connections(conf().port), l = split(t, '\n'), keep = [], size = 0, from = length(l);
+	while (from > 0 && size < LOG_MAX / 2) size += length(l[--from]) + 1;
+	for (let i = 0; i < from; i++) {
+		let m = match(l[i], /New client connected from ([0-9.]+:[0-9]+) as/);
+		if (m && live[m[1]]) push(keep, l[i]);
+	}
+	// the broker appends to this file: change its content, not the file
+	writefile(LOG, join('\n', [ ...keep, ...slice(l, from) ]));
+}
+
+function status() {
+	let c = conf(), run = !!pid(), k = run ? clients(c.port) : { users: {}, refused: [] }, known = pass_lines();
+	return { installed: installed(), enabled: c.enabled, running: run, port: c.port,
+		devices: map(sort(c.devices, (a, b) => a.name < b.name ? -1 : 1), (d) => ({ name: d.name, full: d.full,
+			password: !!known[d.name], connected: k.users[d.name] ?? null })),
+		refused: k.refused };
+}
+
+/* ---------- commands ---------- */
+
+function cmd_set() {
+	let a = stdin_json(), old = conf(), port = a.port ?? old.port, on = a.enabled ?? old.enabled;
+	if (type(on) != 'bool') die('enabled: true or false');
+	if (type(port) != 'int' || port < 1024 || port > 65535 || index(PORTS_TAKEN, port) >= 0) die('this port cannot be used');
+	if (on && !installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	let c = uci();
+	c.set('mqtt', 'main', 'mqtt');
+	c.set('mqtt', 'main', 'enabled', on ? '1' : '0');
+	c.set('mqtt', 'main', 'port', '' + port);
+	c.commit('mqtt');
+	if (!on || port != old.port) stop();
+	if (on) start();
+	out(status());
+}
+
+function want_name(a) {
+	if (type(a.name) != 'string' || !match(a.name, NAME_RE) || index(RESERVED, a.name) >= 0)
+		die('name: up to 32 of a-z 0-9 - _, a letter first');
+	return a.name;
+}
+function want_password(a) {
+	if (a.password == null || a.password == '') return new_password();
+	if (type(a.password) != 'string' || !match(a.password, PASS_RE)) die('password: 8 to 64 characters without umlauts, spaces and colons');
+	return a.password;
+}
+
+function cmd_add() {
+	let a = stdin_json(), name = want_name(a), pw = want_password(a), old = conf();
+	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	if (device(old, name)) die('this name is taken');
+	if (length(old.devices) >= MAX_DEVICES) die('at most ' + MAX_DEVICES + ' devices');
+	let lines = pass_lines();
+	lines[name] = hash_line(name, pw);
+	pass_write(lines);
+	let c = uci();
+	c.load('mqtt');   // add() does not load the file by itself
+	let id = c.add('mqtt', 'device');
+	if (!id) die('the settings cannot be saved');
+	c.set('mqtt', id, 'name', name);
+	c.set('mqtt', id, 'full', a.full === true ? '1' : '0');
+	c.commit('mqtt');
+	reload();
+	out({ ...status(), name, password: pw });
+}
+
+function cmd_password() {
+	let a = stdin_json(), name = want_name(a), pw = want_password(a);
+	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	if (!device(conf(), name)) die('unknown device');
+	let lines = pass_lines();
+	lines[name] = hash_line(name, pw);
+	pass_write(lines);
+	reload();
+	out({ ...status(), name, password: pw });
+}
+
+function cmd_remove() {
+	let name = want_name(stdin_json()), d = device(conf(), name);
+	if (!d) die('unknown device');
+	let c = uci();
+	c.delete('mqtt', d.id);
+	c.commit('mqtt');
+	let lines = pass_lines();
+	delete lines[name];
+	pass_write(lines);
+	reload();
+	out(status());
+}
+
+switch (ARGV[0]) {
+case 'status': out(status()); break;
+case 'set': cmd_set(); break;
+case 'add': cmd_add(); break;
+case 'password': cmd_password(); break;
+case 'remove': cmd_remove(); break;
+case 'start': start(); out(status()); break;
+case 'restart': stop(); start(); out(status()); break;
+case 'boot': if (installed() && conf().enabled) { start(); out(status()); } else out({ started: false }); break;
+case 'stop-all': stop(); out({ ok: true }); break;
+case 'trim': trim_log(); break;
+default:
+	print('usage: shareos-mqtt status|set|add|password|remove|start|restart|boot|stop-all|trim\n');
+	exit(2);
+}

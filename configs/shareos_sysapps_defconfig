@@ -89,6 +89,17 @@ BR2_PACKAGE_FFMPEG=y
 # accounts are checked against /etc/shadow (no PAM)
 BR2_PACKAGE_VSFTPD=y
 BR2_PACKAGE_OPENSSL=y
+# MQTT broker (system app "mosquitto", issue #298), with OpenSSL for the hashes
+# of the passwords; without bridges, plugins and remote control
+BR2_PACKAGE_MOSQUITTO=y
+BR2_PACKAGE_MOSQUITTO_CLIENTS=y
+BR2_PACKAGE_MOSQUITTO_APPS=y
+BR2_PACKAGE_MOSQUITTO_BROKER=y
+# BR2_PACKAGE_MOSQUITTO_BROKER_BRIDGE is not set
+# BR2_PACKAGE_MOSQUITTO_BROKER_SYS is not set
+# BR2_PACKAGE_MOSQUITTO_BROKER_CONTROL is not set
+# BR2_PACKAGE_MOSQUITTO_BROKER_PLUGIN_STATIC_PASSWD is not set
+# BR2_PACKAGE_MOSQUITTO_BROKER_PLUGIN_STATIC_ACL is not set
 # MiniDLNA (system app "minidlna", uses the same FFmpeg libraries)
 BR2_PACKAGE_MINIDLNA=y
 BR2_PACKAGE_FFMPEG_FFMPEG=y

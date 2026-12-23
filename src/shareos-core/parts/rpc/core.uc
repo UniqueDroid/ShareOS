@@ -62,6 +62,7 @@ const SYS_SVC_TEXT = {
 	dlna:         { label: 'Media server (DLNA)', desc: 'MiniDLNA, port 8200' },
 	// the port is held by tcpsvd, vsftpd only runs while somebody is connected
 	ftp:          { label: 'FTP server', desc: 'vsftpd, shares and personal folders', proc: 'tcpsvd' },
+	mqtt:         { label: 'MQTT broker', desc: 'Mosquitto, messages of sensors and smart home devices' },
 	tailscale:    { label: 'Remote access (Tailscale)', desc: 'tailscaled, WireGuard mesh' },
 	vpn:          { label: 'VPN (OpenVPN)', desc: 'Client and server, app NetTunnel' },
 	transmission: { label: 'Torrents (Transmission)', desc: 'one service per account' },

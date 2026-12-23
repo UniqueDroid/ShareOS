@@ -86,6 +86,10 @@ entries() {
 			*) echo "*/30 * * * * /usr/sbin/shareos-zabbix collect >/dev/null 2>&1" ;;
 		esac
 	fi
+	# MQTT broker (system app mosquitto): keep its log in RAM short
+	if [ "$(uci -q get mqtt.main.enabled)" = 1 ] && [ -x /opt/shareos/bin/mosquitto ]; then
+		echo "23 * * * * /usr/sbin/shareos-mqtt trim >/dev/null 2>&1"
+	fi
 	# cameras (shareos-camera): recordings over the size limit, every 10 minutes
 	if [ "$(uci -q get camera.main.enabled)" = 1 ] && [ "$(uci -q get camera.main.keep_gb)" -gt 0 ] 2>/dev/null; then
 		echo "*/10 * * * * /usr/sbin/shareos-camera prune >/dev/null 2>&1"

@@ -80,6 +80,9 @@
 				"shareos.ftp": [
 					"status"
 				],
+				"shareos.mqtt": [
+					"status"
+				],
 				"shareos.snapshots": [
 					"status",
 					"log"
@@ -277,6 +280,12 @@
 				],
 				"shareos.ftp": [
 					"set"
+				],
+				"shareos.mqtt": [
+					"set",
+					"add",
+					"password",
+					"remove"
 				],
 				"shareos.snapshots": [
 					"job_set",

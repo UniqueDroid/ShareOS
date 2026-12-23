@@ -13,6 +13,7 @@ paperless.js
 cloud.js
 media.js
 ftp.js
+mqtt.js
 snapshots.js
 devices.js
 scanner.js

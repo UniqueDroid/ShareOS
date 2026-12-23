@@ -1,0 +1,19 @@
+{
+	"id": "mosquitto",
+	"name": "Mosquitto",
+	"version": "2.1.2",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "MQTT-Broker für Sensoren und Smart Home: ESP32 und ESP8266 mit ESPHome oder Tasmota, Shelly, Zigbee2MQTT und Home Assistant tauschen über die Box ihre Nachrichten aus. Jedes Gerät bekommt einen eigenen Namen mit Passwort, ein Sensor darf nur seine eigenen Werte senden. Schlafende Laufwerke werden nicht geweckt. Einstellungen unter Dienste → MQTT.",
+		"en": "MQTT broker for sensors and the smart home: ESP32 and ESP8266 with ESPHome or Tasmota, Shelly, Zigbee2MQTT and Home Assistant exchange their messages through the box. Every device gets a name and a password of its own, a sensor may only send its own values. Sleeping drives are not woken up. Settings under Services → MQTT."
+	},
+	"type": "system",
+	"commands": [ "mosquitto", "mosquitto_passwd", "mosquitto_pub", "mosquitto_sub" ],
+	"service": { "control": "mqtt", "delay": 6 },
+	"flash": true,
+	"icon": "icon.svg",
+	"category": "network",
+	"license": "EPL-2.0 OR BSD-3-Clause",
+	"homepage": "https://mosquitto.org/",
+	"min_shareos": "0.4.0-beta.5"
+}

@@ -2682,6 +2682,46 @@ E2217	Barra (uma cápsula com estrela)
 E2218	acessos rápidos inválidos
 E2219	Escolher ficheiro
 E2220	Nenhum escolhido
+E2221	DADOS DE ACESSO
+E2222	ADICIONAR DISPOSITIVO
+E2223	PARA ESPHOME
+E2224	Para a rede doméstica: o MQTT não é cifrado, por isso não abras esta porta no router.
+E2225	Vai para o ficheiro do dispositivo, no lugar de um bloco «api:». Cada sensor nele envia então os seus valores sozinho.
+E2226	Instalar a partir da loja (Mosquitto)
+E2227	TIPO
+E2228	A carregar MQTT …
+E2229	PODE
+E2230	BROKER MQTT
+E2231	Broker MQTT
+E2232	Broker MQTT guardado.
+E2233	Broker MQTT ligado (também arranca após um reinício)
+E2234	As mensagens ficam na memória e não acordam discos adormecidos.
+E2235	Mosquitto, mensagens de sensores e dispositivos domésticos inteligentes
+E2236	Nome: minúsculas a–z, algarismos, - e _. Home Assistant, Zigbee2MQTT, Tasmota e Shelly precisam de «tudo»: usam tópicos próprios.
+E2237	Nova palavra-passe
+E2238	Ainda não há dispositivos. Sem um, ninguém pode iniciar sessão.
+E2239	Seleciona e copia o texto manualmente.
+E2240	Porta
+E2241	Programa: tudo
+E2242	RECUSADOS
+E2243	Sensor: só os seus valores
+E2244	Servidor
+E2245	O broker MQTT é uma app de sistema: sensores e dispositivos inteligentes da rede doméstica, por exemplo um ESP32 com ESPHome, enviam os seus valores para o equipamento, e programas como o Home Assistant leem-nos aí.
+E2246	O dispositivo deixa de poder iniciar sessão; uma ligação aberta termina.
+E2247	A antiga deixa logo de funcionar; o dispositivo tem de receber a nova.
+E2248	A palavra-passe só é mostrada agora. O equipamento guarda apenas um valor de verificação.
+E2249	Tópicos
+E2250	Nome de utilizador
+E2251	Nome ou palavra-passe errados:
+E2252	no máximo 64 dispositivos
+E2253	vazio: o equipamento cria uma
+E2254	nome: até 32 de a-z 0-9 - _, primeiro uma letra
+E2255	sem palavra-passe
+E2256	não ligado
+E2257	só os seus próprios valores:
+E2258	palavra-passe: 8 a 64 caracteres sem acentos, espaços e dois pontos
+E2259	ler e enviar tudo
+E2260	dispositivo desconhecido
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)
@@ -2698,3 +2738,5 @@ P431	Digitalização: $1
 P432	Remover o scanner «$1»?
 P433	o scanner recusou a tarefa ($1)
 P434	LIGAÇÃO $1
+P435	Nova palavra-passe para «$1»?
+P436	o broker MQTT não arrancou: $1

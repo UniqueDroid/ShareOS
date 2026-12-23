@@ -2666,6 +2666,46 @@ E2217	Leiste (eine Kapsel mit Stern)
 E2218	ungültiger Schnellzugriff
 E2219	Datei auswählen
 E2220	Keine gewählt
+E2221	ZUGANGSDATEN
+E2222	GERÄT HINZUFÜGEN
+E2223	FÜR ESPHOME
+E2224	Fürs Heimnetz: MQTT ist nicht verschlüsselt, diesen Port also nicht im Router freigeben.
+E2225	Kommt in die Datei des Geräts, anstelle eines Blocks „api:“. Jeder Sensor darin sendet seine Werte dann von selbst.
+E2226	Aus dem Store installieren (Mosquitto)
+E2227	ART
+E2228	MQTT wird geladen …
+E2229	DARF
+E2230	MQTT-BROKER
+E2231	MQTT-Broker
+E2232	MQTT-Broker gespeichert.
+E2233	MQTT-Broker eingeschaltet (startet auch nach einem Neustart)
+E2234	Nachrichten bleiben im Arbeitsspeicher und wecken keine schlafenden Laufwerke.
+E2235	Mosquitto, Nachrichten von Sensoren und Smart-Home-Geräten
+E2236	Name: Kleinbuchstaben a–z, Ziffern, - und _. Home Assistant, Zigbee2MQTT, Tasmota und Shelly brauchen „alles“: Sie nutzen eigene Topics.
+E2237	Neues Passwort
+E2238	Noch kein Gerät. Ohne eines kann sich niemand anmelden.
+E2239	Bitte den Text selbst markieren und kopieren.
+E2240	Port
+E2241	Programm: alles
+E2242	ABGEWIESEN
+E2243	Sensor: nur eigene Werte
+E2244	Server
+E2245	Der MQTT-Broker ist eine System-App: Sensoren und Smart-Home-Geräte im Heimnetz, zum Beispiel ein ESP32 mit ESPHome, senden ihre Werte an die Box, und Programme wie Home Assistant lesen sie dort.
+E2246	Das Gerät kann sich nicht mehr anmelden, eine offene Verbindung endet.
+E2247	Das alte gilt sofort nicht mehr, das Gerät muss das neue bekommen.
+E2248	Das Passwort wird nur jetzt angezeigt. Die Box behält davon nur einen Prüfwert.
+E2249	Topics
+E2250	Benutzername
+E2251	Name oder Passwort falsch:
+E2252	höchstens 64 Geräte
+E2253	leer: die Box macht eines
+E2254	Name: bis zu 32 Zeichen aus a-z 0-9 - _, zuerst ein Buchstabe
+E2255	kein Passwort
+E2256	nicht verbunden
+E2257	nur eigene Werte:
+E2258	Passwort: 8 bis 64 Zeichen ohne Umlaute, Leerzeichen und Doppelpunkte
+E2259	alles lesen und senden
+E2260	unbekanntes Gerät
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
@@ -2682,3 +2722,5 @@ P431	Scan: $1
 P432	Scanner „$1“ entfernen?
 P433	der Scanner hat den Auftrag abgelehnt ($1)
 P434	LINK $1
+P435	Neues Passwort für „$1“?
+P436	der MQTT-Broker ist nicht gestartet: $1

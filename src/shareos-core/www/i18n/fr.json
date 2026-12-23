@@ -2203,7 +2203,47 @@
 		"Bar (one capsule with a star)": "Barre (une capsule avec une étoile)",
 		"invalid quick links": "accès rapides non valides",
 		"Choose file": "Choisir un fichier",
-		"No file chosen": "Aucun choisi"
+		"No file chosen": "Aucun choisi",
+		"ACCESS DATA": "DONNÉES D’ACCÈS",
+		"ADD DEVICE": "AJOUTER UN APPAREIL",
+		"FOR ESPHOME": "POUR ESPHOME",
+		"For the home network: MQTT is not encrypted, so do not open this port in the router.": "Pour le réseau domestique : MQTT n’est pas chiffré, n’ouvre donc pas ce port sur le routeur.",
+		"Goes into the file of the device in place of a block “api:”. Every sensor in it then sends its values by itself.": "À mettre dans le fichier de l’appareil à la place d’un bloc « api: ». Chaque capteur qu’il contient envoie alors ses valeurs tout seul.",
+		"Install from the store (Mosquitto)": "Installer depuis la boutique (Mosquitto)",
+		"KIND": "TYPE",
+		"Loading MQTT …": "Chargement de MQTT …",
+		"MAY": "PEUT",
+		"MQTT BROKER": "BROKER MQTT",
+		"MQTT broker": "Broker MQTT",
+		"MQTT broker saved.": "Broker MQTT enregistré.",
+		"MQTT broker switched on (also starts after a restart)": "Broker MQTT activé (démarre aussi après un redémarrage)",
+		"Messages stay in memory and do not wake up sleeping drives.": "Les messages restent en mémoire et ne réveillent pas les disques en veille.",
+		"Mosquitto, messages of sensors and smart home devices": "Mosquitto, messages des capteurs et appareils domotiques",
+		"Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.": "Nom : minuscules a–z, chiffres, - et _. Home Assistant, Zigbee2MQTT, Tasmota et Shelly ont besoin de « tout » : ils utilisent leurs propres topics.",
+		"New password": "Nouveau mot de passe",
+		"No device yet. Nobody can sign in without one.": "Pas encore d’appareil. Sans cela, personne ne peut se connecter.",
+		"Please select and copy the text yourself.": "Sélectionne et copie le texte toi-même.",
+		"Port": "Port",
+		"Program: everything": "Programme : tout",
+		"REFUSED": "REFUSÉS",
+		"Sensor: own values only": "Capteur : ses valeurs seulement",
+		"Server": "Serveur",
+		"The MQTT broker is a system app: sensors and smart home devices in the home network, for example an ESP32 with ESPHome, send their values to the box, and programs such as Home Assistant read them there.": "Le broker MQTT est une app système : les capteurs et appareils domotiques du réseau, par exemple un ESP32 avec ESPHome, envoient leurs valeurs au boîtier, où des programmes comme Home Assistant les lisent.",
+		"The device can no longer sign in; an open connection ends.": "L’appareil ne pourra plus se connecter ; une connexion ouverte prend fin.",
+		"The old one stops working at once; the device has to get the new one.": "L’ancien cesse aussitôt de fonctionner ; l’appareil doit recevoir le nouveau.",
+		"The password is shown only now. The box keeps just a check value of it.": "Le mot de passe n’est affiché que maintenant. Le boîtier n’en garde qu’une valeur de contrôle.",
+		"Topics": "Topics",
+		"User name": "Nom d’utilisateur",
+		"Wrong name or password:": "Nom ou mot de passe incorrect :",
+		"at most 64 devices": "64 appareils au maximum",
+		"empty: the box makes one": "vide : le boîtier en crée un",
+		"name: up to 32 of a-z 0-9 - _, a letter first": "nom : jusqu’à 32 caractères a-z 0-9 - _, d’abord une lettre",
+		"no password": "pas de mot de passe",
+		"not connected": "non connecté",
+		"only its own values:": "seulement ses propres valeurs :",
+		"password: 8 to 64 characters without umlauts, spaces and colons": "mot de passe : 8 à 64 caractères sans accents, espaces ni deux-points",
+		"read and send everything": "tout lire et envoyer",
+		"unknown device": "appareil inconnu"
 	},
 	"patterns": [
 		[
@@ -2543,6 +2583,10 @@
 			"impossible de récupérer les versions depuis $1 ($2) : $3"
 		],
 		[
+			"^the MQTT broker did not start: (.*)$",
+			"le broker MQTT n’a pas démarré : $1"
+		],
+		[
 			"^(.+): no longer starts at power-on$",
 			"$1 : ne démarre plus à l’allumage"
 		],
@@ -2757,6 +2801,10 @@
 		[
 			"^both disks active \\((.+)\\)$",
 			"les deux disques actifs ($1)"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"Nouveau mot de passe pour « $1 » ?"
 		],
 		[
 			"^(\\S+) (\\S+) installed, also: (.+)\\.$",
