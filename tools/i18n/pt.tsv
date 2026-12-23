@@ -2633,7 +2633,7 @@ E2168	Digitalizar
 E2169	300 dpi são adequados para documentos. Resoluções mais altas demoram vários minutos na caixa.
 E2170	Ainda não há nenhuma partilha onde guardar uma página. Crie uma em
 E2171	Partilhar scanners na rede (também arranca após reiniciar)
-E2172	O Windows 10/11 (aplicação «Digitalizador»), o macOS, o Mopria Scan no Android e o NAPS2 encontram então o scanner sozinhos, sem controlador. Qualquer pessoa na rede pode digitalizar sem iniciar sessão – também uma página esquecida no vidro.
+E2172	O macOS, o Mopria Scan no Android e o NAPS2 encontram então o scanner sozinhos, sem controlador. No Windows 10/11 adicione-o uma vez: Definições → Impressoras e scanners → Adicionar dispositivo; depois a aplicação «Digitalizador» já o tem. Qualquer pessoa na rede pode digitalizar sem iniciar sessão – também uma página esquecida no vidro.
 E2173	Cor
 E2174	Cinzentos
 E2175	Preto e branco

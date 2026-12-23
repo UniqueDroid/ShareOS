@@ -2633,7 +2633,7 @@ E2168	Escanear
 E2169	300 dpi son adecuados para documentos. Las resoluciones más altas tardan varios minutos en el equipo.
 E2170	Todavía no hay ningún recurso compartido donde guardar una página. Cree uno en
 E2171	Compartir escáneres en la red (también arranca tras reiniciar)
-E2172	Windows 10/11 (aplicación «Escáner»), macOS, Mopria Scan en Android y NAPS2 encuentran entonces el escáner por sí solos, sin controlador. Cualquiera en la red puede escanear sin iniciar sesión – también una página olvidada en el cristal.
+E2172	macOS, Mopria Scan en Android y NAPS2 encuentran entonces el escáner por sí solos, sin controlador. En Windows 10/11 agréguelo una vez: Configuración → Impresoras y escáneres → Agregar dispositivo; después lo tiene la aplicación «Escáner». Cualquiera en la red puede escanear sin iniciar sesión – también una página olvidada en el cristal.
 E2173	Color
 E2174	Grises
 E2175	Blanco y negro

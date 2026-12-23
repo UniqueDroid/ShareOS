@@ -2633,7 +2633,7 @@ E2168	Numériser
 E2169	300 dpi conviennent aux documents. Les résolutions supérieures prennent plusieurs minutes sur le boîtier.
 E2170	Il n’y a pas encore de partage où enregistrer une page. Créez-en un sous
 E2171	Partager les scanners sur le réseau (démarre aussi après un redémarrage)
-E2172	Windows 10/11 (application « Scanner »), macOS, Mopria Scan sur Android et NAPS2 trouvent alors le scanner d’eux-mêmes, sans pilote. Tout le monde sur le réseau peut numériser sans se connecter – y compris une page oubliée sur la vitre.
+E2172	macOS, Mopria Scan sur Android et NAPS2 trouvent alors le scanner d’eux-mêmes, sans pilote. Sous Windows 10/11, ajoutez-le une fois : Paramètres → Imprimantes et scanners → Ajouter un appareil ; l’application « Scanner » le connaît ensuite. Tout le monde sur le réseau peut numériser sans se connecter – y compris une page oubliée sur la vitre.
 E2173	Couleur
 E2174	Niveaux de gris
 E2175	Noir et blanc
