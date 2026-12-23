@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "Time Machine füllt das Laufwerk, wenn am Mac keine Obergrenze für den Speicherplatz eingestellt ist. Dafür eine eigene Freigabe auf ext4 oder Btrfs nehmen und das Wiederherstellen testen, bevor man sich darauf verlässt.",
 		"this model cannot be a Time Machine target": "dieses Modell kann kein Time-Machine-Ziel sein",
 		"a Time Machine target is shared over SMB and is no vault": "ein Time-Machine-Ziel wird über SMB freigegeben und ist kein Tresor",
-		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine braucht ein Laufwerk mit ext4 oder Btrfs"
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine braucht ein Laufwerk mit ext4 oder Btrfs",
+		"SCANNERS": "SCANNER",
+		"Scanner": "Scanner",
+		"Loading scanners …": "Lade Scanner …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "Scanner sind eine System-App: Ein USB-Scanner – auch ein alter ohne Treiber für aktuelles Windows, etwa der CanoScan LiDE – scannt über das Netzwerk oder mit dem Knopf „Scannen“ hier direkt in eine Freigabe.",
+		"Install from the store (SANE + AirSane)": "Aus dem Store installieren (SANE + AirSane)",
+		"Search again": "Erneut suchen",
+		"not usable": "nicht nutzbar",
+		"only here": "nur hier",
+		"Resolution": "Auflösung",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "Der Scanner wurde gefunden, antwortet aber nicht. Abziehen, wieder einstecken und erneut suchen.",
+		"Looking for scanners …": "Suche Scanner …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "Kein USB-Scanner gefunden. Einstecken – er erscheint hier nach ein paar Sekunden. Multifunktionsdrucker mit IPP over USB gehören zu den Druckern.",
+		"SCAN": "SCANNEN",
+		"SCANNER": "SCANNER",
+		"SAVE TO": "SPEICHERN IN",
+		"COLORS": "FARBEN",
+		"RESOLUTION": "AUFLÖSUNG",
+		"PAGE": "SEITE",
+		"FORMAT": "FORMAT",
+		"Scan": "Scannen",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "300 dpi passen für Dokumente. Höhere Auflösungen dauern auf der Box mehrere Minuten.",
+		"There is no share yet that a page could be saved to. Create one under": "Es gibt noch keine Freigabe, in die eine Seite gespeichert werden könnte. Anlegen unter",
+		"Share scanners in the network (also starts after a restart)": "Scanner im Netzwerk freigeben (startet auch nach einem Neustart)",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "macOS, Mopria Scan auf Android und NAPS2 finden den Scanner dann von selbst, ohne Treiber. In Windows 10/11 einmal hinzufügen: Einstellungen → Drucker & Scanner → Gerät hinzufügen; danach kennt ihn die App „Scannen“. Jeder im Netzwerk kann scannen, ohne Anmeldung – auch eine Seite, die auf dem Glas liegen geblieben ist.",
+		"Color": "Farbe",
+		"Gray": "Graustufen",
+		"Black and white": "Schwarzweiß",
+		"Letter": "Letter",
+		"Whole glass": "Ganze Glasfläche",
+		"The scanner warms up …": "Der Scanner wärmt auf …",
+		"The scan was canceled.": "Der Scan wurde abgebrochen.",
+		"saved": "gespeichert",
+		"Scanners saved.": "Scanner gespeichert.",
+		"unknown target": "unbekanntes Ziel",
+		"no such scanner": "Scanner nicht gefunden",
+		"a scan is already running": "es läuft bereits ein Scan",
+		"not into a vault": "nicht in einen Tresor",
+		"the folder does not exist": "der Ordner existiert nicht",
+		"the folder is a link": "der Ordner ist eine Verknüpfung",
+		"the scanner does not have this mode": "diesen Modus hat der Scanner nicht",
+		"could not write the file (drive full?)": "die Datei konnte nicht geschrieben werden (Laufwerk voll?)",
+		"the scan was stopped": "der Scan wurde beendet",
+		"the system app \"scanner\" is not installed (store)": "die System-App „scanner“ ist nicht installiert (Store)"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"(Schritt $1 von $2) –"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"Scanne … $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"Passwort für $1"
 		],
@@ -3399,6 +3446,10 @@
 			"Drucker: $1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"Scanner: $1"
+		],
+		[
 			"^(\\d+) created$",
 			"$1 angelegt"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"Logo: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"Scan: $1"
 		],
 		[
 			"^(\\d+) jobs$",

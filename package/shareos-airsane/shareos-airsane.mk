@@ -1,0 +1,34 @@
+################################################################################
+#
+# shareos-airsane – eSCL server for SANE scanners, system app "scanner"
+#
+################################################################################
+
+SHAREOS_AIRSANE_VERSION = 0.4.9
+SHAREOS_AIRSANE_SITE = $(call github,SimulPiscator,AirSane,v$(SHAREOS_AIRSANE_VERSION))
+SHAREOS_AIRSANE_LICENSE = GPL-3.0+
+SHAREOS_AIRSANE_LICENSE_FILES = LICENSE
+SHAREOS_AIRSANE_DEPENDENCIES = sane-backends jpeg libpng libusb
+
+# only the program: its own install rules want systemd and look into the
+# host's /etc
+define SHAREOS_AIRSANE_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(SHAREOS_AIRSANE_BUILDDIR)/airsaned $(TARGET_DIR)/usr/sbin/airsaned
+endef
+
+# The configuration of SANE for the box, with only the drivers for USB. "test"
+# is the virtual scanner of the tests: in the package, but not in dll.conf.
+define SHAREOS_AIRSANE_INSTALL_CONF
+	rm -rf $(TARGET_DIR)/usr/share/shareos-scanner/sane.d
+	mkdir -p $(TARGET_DIR)/usr/share/shareos-scanner/sane.d
+	for b in $(SHAREOS_SANE_BACKENDS); do \
+		if [ -f $(TARGET_DIR)/etc/sane.d/$$b.conf ]; then \
+			cp $(TARGET_DIR)/etc/sane.d/$$b.conf $(TARGET_DIR)/usr/share/shareos-scanner/sane.d/ || exit 1; \
+		fi; \
+	done
+	cp $(SHAREOS_AIRSANE_PKGDIR)/sane.d/*.conf $(TARGET_DIR)/usr/share/shareos-scanner/sane.d/
+	printf '%s\n' $(filter-out test,$(SHAREOS_SANE_BACKENDS)) > $(TARGET_DIR)/usr/share/shareos-scanner/sane.d/dll.conf
+endef
+SHAREOS_AIRSANE_POST_INSTALL_TARGET_HOOKS += SHAREOS_AIRSANE_INSTALL_CONF
+
+$(eval $(cmake-package))

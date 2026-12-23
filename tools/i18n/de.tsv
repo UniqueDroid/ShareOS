@@ -2594,6 +2594,49 @@ E2145	Time Machine füllt das Laufwerk, wenn am Mac keine Obergrenze für den Sp
 E2146	dieses Modell kann kein Time-Machine-Ziel sein
 E2147	ein Time-Machine-Ziel wird über SMB freigegeben und ist kein Tresor
 E2148	Time Machine braucht ein Laufwerk mit ext4 oder Btrfs
+E2149	SCANNER
+E2150	Scanner
+E2151	Lade Scanner …
+E2152	Scanner sind eine System-App: Ein USB-Scanner – auch ein alter ohne Treiber für aktuelles Windows, etwa der CanoScan LiDE – scannt über das Netzwerk oder mit dem Knopf „Scannen“ hier direkt in eine Freigabe.
+E2153	Aus dem Store installieren (SANE + AirSane)
+E2154	Erneut suchen
+E2155	nicht nutzbar
+E2156	nur hier
+E2157	Auflösung
+E2158	Der Scanner wurde gefunden, antwortet aber nicht. Abziehen, wieder einstecken und erneut suchen.
+E2159	Suche Scanner …
+E2160	Kein USB-Scanner gefunden. Einstecken – er erscheint hier nach ein paar Sekunden. Multifunktionsdrucker mit IPP over USB gehören zu den Druckern.
+E2161	SCANNEN
+E2162	SCANNER
+E2163	SPEICHERN IN
+E2164	FARBEN
+E2165	AUFLÖSUNG
+E2166	SEITE
+E2167	FORMAT
+E2168	Scannen
+E2169	300 dpi passen für Dokumente. Höhere Auflösungen dauern auf der Box mehrere Minuten.
+E2170	Es gibt noch keine Freigabe, in die eine Seite gespeichert werden könnte. Anlegen unter
+E2171	Scanner im Netzwerk freigeben (startet auch nach einem Neustart)
+E2172	macOS, Mopria Scan auf Android und NAPS2 finden den Scanner dann von selbst, ohne Treiber. In Windows 10/11 einmal hinzufügen: Einstellungen → Drucker & Scanner → Gerät hinzufügen; danach kennt ihn die App „Scannen“. Jeder im Netzwerk kann scannen, ohne Anmeldung – auch eine Seite, die auf dem Glas liegen geblieben ist.
+E2173	Farbe
+E2174	Graustufen
+E2175	Schwarzweiß
+E2176	Letter
+E2177	Ganze Glasfläche
+E2178	Der Scanner wärmt auf …
+E2179	Der Scan wurde abgebrochen.
+E2180	gespeichert
+E2181	Scanner gespeichert.
+E2182	unbekanntes Ziel
+E2183	Scanner nicht gefunden
+E2184	es läuft bereits ein Scan
+E2185	nicht in einen Tresor
+E2186	der Ordner existiert nicht
+E2187	der Ordner ist eine Verknüpfung
+E2188	diesen Modus hat der Scanner nicht
+E2189	die Datei konnte nicht geschrieben werden (Laufwerk voll?)
+E2190	der Scan wurde beendet
+E2191	die System-App „scanner“ ist nicht installiert (Store)
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
@@ -2604,3 +2647,6 @@ P425	FTP-Server: $1
 P426	der FTP-Server ist nicht gestartet (ist Port $1 belegt?)
 P427	Danach startet $1. ShareOS bleibt auf dem Laufwerk und wird nicht mehr gestartet. Zurück zu ShareOS: dort die ShareOS-.bin installieren.
 P428	fehlgeschlagen ($1): das neue System ist nicht gestartet, das vorherige läuft
+P429	Scanne … $1 %
+P430	Scanner: $1
+P431	Scan: $1

@@ -117,6 +117,9 @@
 				"shareos.printer": [
 					"status"
 				],
+				"shareos.scanner": [
+					"status"
+				],
 				"shareos.ups": [
 					"status"
 				],
@@ -332,6 +335,12 @@
 				"shareos.printer": [
 					"set",
 					"test"
+				],
+				"shareos.scanner": [
+					"set",
+					"refresh",
+					"scan",
+					"cancel"
 				],
 				"shareos.ups": [
 					"set"

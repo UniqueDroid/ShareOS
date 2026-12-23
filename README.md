@@ -109,6 +109,7 @@ Version in brackets = first release with the feature.
 
 **Shares, users, files**
 - USB printers in the network: current printers without a driver (IPP over USB: AirPrint, Mopria, Windows), scanning over the network (eSCL), older printers over port 9100 (system app "printer", 0.2.0-beta.18)
+- USB scanners: older flatbed scanners such as the Canon CanoScan LiDE work again without a driver on the computer – over the network (eSCL/AirScan: Windows 10/11, macOS, Mopria) or with a *Scan* button straight into a share or a Paperless inbox (system app "scanner", 0.4.0-beta.5)
 - UPS over USB: charge and runtime, messages on a power failure, clean shutdown on battery (low battery, a percentage or minutes), other computers over the network (system app "nut", 0.2.0-beta.18)
 - SMB 2/3 (ksmbd) and NFS v4 shares with read/write permissions per user and group, guest access optional; the crypto engine of the SoC computes the SMB 3 signatures (about three times as fast, 0.2.0-beta.17); compatibility mode up to SMB 2.1 for difficult clients (0.2.0-beta.17); named streams, so the iOS Files app can write (0.2.0-beta.19); every personal folder is its own share `\\box\<account>`, for that account only (0.3.0-beta.14); an NFS share on a personal folder acts as its account (0.3.0-beta.14)
 - Vault shares: locked and invisible in the network, unlocked by a user with their password for some minutes – only for them – and locked again automatically; protects confidential folders from ransomware on mapped PCs (0.3.0-beta.5)

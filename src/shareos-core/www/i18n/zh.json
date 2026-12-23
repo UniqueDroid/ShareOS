@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "如果未在 Mac 上设置磁盘使用上限，Time Machine 会占满驱动器。请为其使用单独的共享（ext4 或 Btrfs），并在依赖它之前测试恢复。",
 		"this model cannot be a Time Machine target": "此型号不能作为 Time Machine 目标",
 		"a Time Machine target is shared over SMB and is no vault": "Time Machine 目标通过 SMB 共享，且不能是保险库",
-		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine 需要 ext4 或 Btrfs 驱动器"
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine 需要 ext4 或 Btrfs 驱动器",
+		"SCANNERS": "扫描仪",
+		"Scanner": "扫描仪",
+		"Loading scanners …": "正在加载扫描仪……",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "扫描仪是一个系统应用：USB 扫描仪（包括当前 Windows 没有驱动的旧型号，如 CanoScan LiDE）可通过网络扫描，或用此处的“扫描”按钮直接存入共享。",
+		"Install from the store (SANE + AirSane)": "从商店安装（SANE + AirSane）",
+		"Search again": "重新搜索",
+		"not usable": "不可用",
+		"only here": "仅限此处",
+		"Resolution": "分辨率",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "找到了扫描仪，但没有响应。请拔下后重新插上，再次搜索。",
+		"Looking for scanners …": "正在查找扫描仪……",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "未找到 USB 扫描仪。插上后几秒钟即会在此显示。支持 IPP over USB 的多功能打印机属于“打印机”。",
+		"SCAN": "扫描",
+		"SCANNER": "扫描仪",
+		"SAVE TO": "保存到",
+		"COLORS": "颜色",
+		"RESOLUTION": "分辨率",
+		"PAGE": "页面",
+		"FORMAT": "格式",
+		"Scan": "扫描",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "文档用 300 dpi 即可。更高的分辨率在本设备上需要几分钟。",
+		"There is no share yet that a page could be saved to. Create one under": "还没有可保存页面的共享。请在此创建：",
+		"Share scanners in the network (also starts after a restart)": "在网络中共享扫描仪（重启后也会启动）",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "之后 macOS、Android 上的 Mopria Scan 和 NAPS2 会自动找到扫描仪，无需驱动。在 Windows 10/11 中需添加一次：设置 → 打印机和扫描仪 → 添加设备；之后“扫描”应用即可使用。网络中的任何人无需登录即可扫描——包括遗留在玻璃上的页面。",
+		"Color": "彩色",
+		"Gray": "灰度",
+		"Black and white": "黑白",
+		"Letter": "Letter",
+		"Whole glass": "整个玻璃面",
+		"The scanner warms up …": "扫描仪正在预热……",
+		"The scan was canceled.": "扫描已取消。",
+		"saved": "已保存",
+		"Scanners saved.": "扫描仪设置已保存。",
+		"unknown target": "未知目标",
+		"no such scanner": "扫描仪不存在",
+		"a scan is already running": "已有扫描正在进行",
+		"not into a vault": "不能保存到保险库",
+		"the folder does not exist": "文件夹不存在",
+		"the folder is a link": "该文件夹是一个链接",
+		"the scanner does not have this mode": "扫描仪没有此模式",
+		"could not write the file (drive full?)": "无法写入文件（驱动器已满？）",
+		"the scan was stopped": "扫描已停止",
+		"the system app \"scanner\" is not installed (store)": "系统应用“scanner”未安装（商店）"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"（第 $1 步，共 $2 步）–"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"正在扫描…… $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"$1 的密码"
 		],
@@ -3399,6 +3446,10 @@
 			"打印机：$1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"扫描仪：$1"
+		],
+		[
 			"^(\\d+) created$",
 			"已创建 $1"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"标志：$1"
+		],
+		[
+			"^Scan: (.*)$",
+			"扫描：$1"
 		],
 		[
 			"^(\\d+) jobs$",

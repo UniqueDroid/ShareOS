@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "Mac-এ ডিস্ক ব্যবহারের সীমা ঠিক না করলে Time Machine ড্রাইভ ভরে ফেলে। এর জন্য ext4 বা Btrfs-এ আলাদা একটি শেয়ার রাখুন এবং ভরসা করার আগে পুনরুদ্ধার পরীক্ষা করুন।",
 		"this model cannot be a Time Machine target": "এই মডেল Time Machine-এর গন্তব্য হতে পারে না",
 		"a Time Machine target is shared over SMB and is no vault": "Time Machine-এর গন্তব্য SMB দিয়ে শেয়ার হয় এবং ভল্ট নয়",
-		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine-এর জন্য ext4 বা Btrfs ড্রাইভ দরকার"
+		"Time Machine needs a drive with ext4 or Btrfs": "Time Machine-এর জন্য ext4 বা Btrfs ড্রাইভ দরকার",
+		"SCANNERS": "স্ক্যানার",
+		"Scanner": "স্ক্যানার",
+		"Loading scanners …": "স্ক্যানার লোড হচ্ছে …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "স্ক্যানার একটি সিস্টেম অ্যাপ: USB স্ক্যানার – বর্তমান Windows-এ ড্রাইভার নেই এমন পুরনোটিও, যেমন CanoScan LiDE – নেটওয়ার্কে স্ক্যান করে, অথবা এখানকার “স্ক্যান করুন” বোতামে সরাসরি কোনো শেয়ারে।",
+		"Install from the store (SANE + AirSane)": "স্টোর থেকে ইনস্টল করুন (SANE + AirSane)",
+		"Search again": "আবার খুঁজুন",
+		"not usable": "ব্যবহারযোগ্য নয়",
+		"only here": "শুধু এখানে",
+		"Resolution": "রেজোলিউশন",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "স্ক্যানার পাওয়া গেছে, কিন্তু সাড়া দিচ্ছে না। খুলে আবার লাগান এবং আবার খুঁজুন।",
+		"Looking for scanners …": "স্ক্যানার খোঁজা হচ্ছে …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "কোনো USB স্ক্যানার পাওয়া যায়নি। লাগান – কয়েক সেকেন্ড পরে এখানে দেখা যাবে। IPP over USB-সহ মাল্টিফাংশন প্রিন্টার “প্রিন্টার”-এ পড়ে।",
+		"SCAN": "স্ক্যান",
+		"SCANNER": "স্ক্যানার",
+		"SAVE TO": "যেখানে সংরক্ষণ",
+		"COLORS": "রঙ",
+		"RESOLUTION": "রেজোলিউশন",
+		"PAGE": "পৃষ্ঠা",
+		"FORMAT": "ফরম্যাট",
+		"Scan": "স্ক্যান করুন",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "নথির জন্য 300 dpi যথেষ্ট। বেশি রেজোলিউশনে এই বক্সে কয়েক মিনিট লাগে।",
+		"There is no share yet that a page could be saved to. Create one under": "পৃষ্ঠা সংরক্ষণের মতো কোনো শেয়ার এখনও নেই। এখানে তৈরি করুন:",
+		"Share scanners in the network (also starts after a restart)": "স্ক্যানার নেটওয়ার্কে শেয়ার করুন (রিস্টার্টের পরেও চালু হয়)",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "তখন macOS, Android-এ Mopria Scan ও NAPS2 ড্রাইভার ছাড়াই নিজে থেকে স্ক্যানার খুঁজে পায়। Windows 10/11-এ একবার যোগ করুন: সেটিংস → প্রিন্টার ও স্ক্যানার → ডিভাইস যোগ করুন; এরপর “স্ক্যান” অ্যাপে এটি থাকবে। নেটওয়ার্কের যে কেউ সাইন ইন না করেই স্ক্যান করতে পারে – কাচে ফেলে রাখা পৃষ্ঠাও।",
+		"Color": "রঙিন",
+		"Gray": "ধূসর",
+		"Black and white": "সাদা-কালো",
+		"Letter": "Letter",
+		"Whole glass": "পুরো কাচ",
+		"The scanner warms up …": "স্ক্যানার গরম হচ্ছে …",
+		"The scan was canceled.": "স্ক্যান বাতিল করা হয়েছে।",
+		"saved": "সংরক্ষিত",
+		"Scanners saved.": "স্ক্যানার সংরক্ষিত হয়েছে।",
+		"unknown target": "অজানা গন্তব্য",
+		"no such scanner": "এমন কোনো স্ক্যানার নেই",
+		"a scan is already running": "একটি স্ক্যান ইতিমধ্যে চলছে",
+		"not into a vault": "ভল্টে নয়",
+		"the folder does not exist": "ফোল্ডারটি নেই",
+		"the folder is a link": "ফোল্ডারটি একটি লিঙ্ক",
+		"the scanner does not have this mode": "স্ক্যানারে এই মোড নেই",
+		"could not write the file (drive full?)": "ফাইল লেখা যায়নি (ড্রাইভ পূর্ণ?)",
+		"the scan was stopped": "স্ক্যান থামানো হয়েছে",
+		"the system app \"scanner\" is not installed (store)": "সিস্টেম অ্যাপ “scanner” ইনস্টল করা নেই (স্টোর)"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"(ধাপ $1 / $2) –"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"স্ক্যান হচ্ছে … $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"$1-এর পাসওয়ার্ড"
 		],
@@ -3399,6 +3446,10 @@
 			"প্রিন্টার: $1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"স্ক্যানার: $1"
+		],
+		[
 			"^(\\d+) created$",
 			"$1 তৈরি হয়েছে"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"লোগো: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"স্ক্যান: $1"
 		],
 		[
 			"^(\\d+) jobs$",

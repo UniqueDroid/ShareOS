@@ -921,6 +921,30 @@ def call(obj, method, args):
         if method == 'test':
             return {'ok': True}
         return pr
+    if obj == 'shareos.scanner':
+        sc = STATE.setdefault('scanner', {'installed': True, 'enabled': False, 'running': False, 'searching': False, 'port': 8095, 'job': None, 'scanners': [
+            {'id': 'plustek:libusb:001:004', 'vendor': 'Canon', 'model': 'CanoScan N670U/N676U/LiDE20', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 100, 150, 200, 300, 400, 600], 'width': 215, 'height': 297},
+            {'id': 'canon_lide70:libusb:001:005', 'vendor': 'Canon', 'model': 'CanoScan LiDE 70', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 150, 300, 600], 'width': 216, 'height': 297}],
+            'targets': [{'id': 'share:photos', 'kind': 'share', 'name': 'photos'}, {'id': 'share:media', 'kind': 'share', 'name': 'media'}, {'id': 'inbox:u_anna', 'kind': 'inbox', 'name': 'anna'}]})
+        if os.environ.get('MOCK_SCANNER') == 'missing':
+            sc['installed'] = False
+        if os.environ.get('MOCK_SCANNER'):
+            sc['scanners'] = []
+        if method == 'set':
+            sc['enabled'] = sc['running'] = bool(args.get('enabled'))
+        if method == 'scan':
+            if sc['job'] and sc['job']['state'] == 'scanning':
+                return {'error': 'a scan is already running'}
+            sc['_args'] = args
+            sc['job'] = {'state': 'scanning', 'file': None, 'target': args.get('target'), 'error': None, 'percent': None}
+        elif method == 'cancel' and sc['job']:
+            sc['job'] = {'state': 'canceled', 'file': None, 'target': None, 'error': None, 'percent': None}
+        elif method == 'status' and sc['job'] and sc['job']['state'] == 'scanning':
+            sc['job']['percent'] = (sc['job']['percent'] or 0) + 40
+            if sc['job']['percent'] >= 100:
+                ext = {'pdf': 'pdf', 'jpeg': 'jpg', 'png': 'png'}[sc['_args']['format']]
+                sc['job'].update({'state': 'done', 'percent': None, 'file': 'Scan_2026-12-22_21-30-05.' + ext})
+        return sc
     if obj == 'shareos.dnsfilter':
         d = STATE.setdefault('dnsfilter', {'installed': True, 'enabled': False, 'running': False, 'ready': False, 'starting': False, 'web_port': 8053, 'https_port': 8054, 'https': True, 'https_forced': False, 'memlimit': 32,
             'local': {'ip': '10.241.1.106', 'names': ['skynet-nas', 'skynet-nas.skynet.lan'], 'domains': ['skynet.lan']},

@@ -63,6 +63,7 @@ const DK_I = {
 	autostart: '<path d="M5 4v16M5 12h9l-3-3M14 12l-3 3"/><path d="M19 4v16"/>',
 	media: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/>',
 	printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+	scanner: '<path d="M4 11 20 4"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h7"/>',
 	ups: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12.5 7 10 12h4l-2.5 5"/>',
 	torrent: '<path d="M12 3v11M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
 	health: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
@@ -132,7 +133,7 @@ function dkPanel() {
 		['Access & connection', [['User', 'users', '#/shares/users'], ['Groups', 'group', '#/shares/groups'], ['Shares', 'shares', '#/shares/shares'], ['Terminal', 'term', '#/system/terminal']]],
 		['General', [['General', 'general', '#/system/general'], ['Network', 'net', '#/system/network'], ['Time', 'time', '#/system/time'], ['Appearance', 'look', '#/system/appearance'],
 			['Wallpaper', 'image', null, 'wall'], ['Messages', 'notes', '#/system/notifications'], ['Power & reset', 'power', '#/system/power']]],
-		['Services', [['Status', 'services', '#/services/status'], ['Autostart', 'autostart', '#/services/autostart'], ['Media server', 'media', '#/services/dlna'], ['Printer', 'printer', '#/services/printer'], ['UPS', 'ups', '#/services/ups'], ['Torrent remote access', 'torrent', '#/services/torrent']]],
+		['Services', [['Status', 'services', '#/services/status'], ['Autostart', 'autostart', '#/services/autostart'], ['Media server', 'media', '#/services/dlna'], ['Printer', 'printer', '#/services/printer'], ['Scanner', 'scanner', '#/services/scanner'], ['UPS', 'ups', '#/services/ups'], ['Torrent remote access', 'torrent', '#/services/torrent']]],
 		['Storage', [['Drives', 'storage', '#/storage/volumes'], ['Health', 'health', '#/storage/health'], ['Snapshots', 'snap', '#/storage/snapshots']]],
 		['System', [['Firmware', 'firmware', '#/system/firmware'], ['Logs', 'logs', '#/system/logs'],
 			...(tabOn('apps') ? [['Installed apps', 'store', '#/apps/installed'], ['App sources', 'store', '#/apps/sources']] : [])]]

@@ -15,6 +15,7 @@ media.js
 ftp.js
 snapshots.js
 devices.js
+scanner.js
 me.js
 storage.js
 lite.js

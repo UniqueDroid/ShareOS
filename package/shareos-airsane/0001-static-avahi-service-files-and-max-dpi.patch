@@ -1,0 +1,212 @@
+From: ShareOS <noreply@anthropic.com>
+Subject: [PATCH] ShareOS: static avahi service files, a limit for the resolution
+
+The avahi-daemon of ShareOS has no D-Bus, so AirSane cannot announce its
+scanners through the avahi client library. It writes a service file for each
+into $SHAREOS_AVAHI_SERVICES instead; shareos-scanner hands them to avahi.
+
+$SHAREOS_SCANNER_MAX_DPI: higher resolutions are not offered (an A4 page in
+color at 1200 dpi is 420 MB, too much for a small box).
+
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ae90263..629a153 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -57,13 +57,10 @@ if(APPLE)
+   )
+ else()
+   set(ZEROCONF_FILES
+-    zeroconf/mdnspublisher-avahi.cpp
++    zeroconf/mdnspublisher-static.cpp
+     zeroconf/networkhotplugnotifier.cpp
+   )
+-  set(ZEROCONF_LIBS
+-    avahi-client
+-    avahi-common
+-  )
++  set(ZEROCONF_LIBS)
+ endif()
+ add_executable(${PROJECT_NAME}
+     ${CMAKE_CURRENT_BINARY_DIR}/version.cpp
+diff --git a/server/scanner.cpp b/server/scanner.cpp
+index 3f78643..cd88379 100644
+--- a/server/scanner.cpp
++++ b/server/scanner.cpp
+@@ -22,6 +22,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstring>
+ #include <mutex>
+ #include <set>
+@@ -503,6 +504,18 @@ Scanner::Private::init2(const OptionsFile& optionsfile)
+         .empty()) // mopria client assumes discrete resolutions
+     mDiscreteResolutions =
+       discretizeResolutions(mMinResDpi, mMaxResDpi, mResStepDpi);
++  // ShareOS: no higher resolution than the box can handle
++  if (const char* env = ::getenv("SHAREOS_SCANNER_MAX_DPI")) {
++    double limit = ::atof(env);
++    std::vector<double> lower;
++    for (double r : mDiscreteResolutions)
++      if (r <= limit)
++        lower.push_back(r);
++    if (!lower.empty()) {
++      mDiscreteResolutions = lower;
++      mMaxResDpi = std::min(mMaxResDpi, int(limit));
++    }
++  }
+ 
+   mDocumentFormats = std::vector<std::string>({
+     HttpServer::MIME_TYPE_PDF,
+diff --git a/zeroconf/mdnspublisher-static.cpp b/zeroconf/mdnspublisher-static.cpp
+new file mode 100644
+index 0000000..71471fe
+--- /dev/null
++++ b/zeroconf/mdnspublisher-static.cpp
+@@ -0,0 +1,144 @@
++/*
++AirSane Imaging Daemon - ShareOS: announce through static avahi service files
++
++The avahi-daemon of ShareOS has no D-Bus, so there is no avahi client API.
++It reads /etc/avahi/services instead. Every announced scanner becomes one
++file in the folder $SHAREOS_AVAHI_SERVICES; without that variable nothing is
++announced. The files go when a service is withdrawn.
++
++This program is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++*/
++
++#include "mdnspublisher.h"
++
++#include <cctype>
++#include <cstdio>
++#include <cstdlib>
++#include <fstream>
++#include <iostream>
++#include <map>
++#include <unistd.h>
++
++namespace {
++
++std::string
++xml(const std::string& s)
++{
++  std::string r;
++  for (unsigned char c : s) {
++    switch (c) {
++      case '&': r += "&amp;"; break;
++      case '<': r += "&lt;"; break;
++      case '>': r += "&gt;"; break;
++      default:
++        if (c >= 0x20)
++          r += c;
++    }
++  }
++  return r;
++}
++
++// a file name from the uuid of the scanner
++std::string
++fileName(const MdnsPublisher::Service* pService)
++{
++  std::string id;
++  for (const auto& t : pService->txtRecord())
++    if (t.first == "uuid")
++      for (unsigned char c : t.second)
++        if (::isalnum(c) || c == '-')
++          id += c;
++  return "airsane-" + (id.empty() ? std::string("scanner") : id) + ".service";
++}
++
++} // namespace
++
++struct MdnsPublisher::Private
++{
++  std::string mDir, mHostname;
++  std::mutex mMutex;
++  std::map<Service*, std::string> mFiles;
++
++  Private()
++  {
++    const char* dir = ::getenv("SHAREOS_AVAHI_SERVICES");
++    if (dir)
++      mDir = dir;
++    char buf[256] = { 0 };
++    ::gethostname(buf, sizeof(buf) - 1);
++    mHostname = buf;
++    mHostname = mHostname.substr(0, mHostname.find('.'));
++  }
++  ~Private()
++  {
++    for (const auto& f : mFiles)
++      ::unlink(f.second.c_str());
++  }
++};
++
++MdnsPublisher::MdnsPublisher()
++  : p(new Private)
++{}
++
++MdnsPublisher::~MdnsPublisher()
++{
++  delete p;
++}
++
++const std::string&
++MdnsPublisher::hostname() const
++{
++  return p->mHostname;
++}
++
++const std::string&
++MdnsPublisher::hostnameFqdn() const
++{
++  return p->mHostname;
++}
++
++bool
++MdnsPublisher::announce(MdnsPublisher::Service* pService)
++{
++  std::lock_guard<std::mutex> lock(p->mMutex);
++  if (p->mDir.empty())
++    return true;
++  std::string path = p->mDir + "/" + fileName(pService), tmp = path + ".tmp";
++  {
++    std::ofstream f(tmp);
++    f << "<?xml version=\"1.0\" standalone='no'?>\n"
++      << "<!DOCTYPE service-group SYSTEM \"avahi-service.dtd\">\n"
++      << "<service-group>\n  <name>" << xml(pService->name()) << "</name>\n"
++      << "  <service>\n    <type>" << xml(pService->type()) << "</type>\n"
++      << "    <port>" << pService->port() << "</port>\n";
++    for (const auto& t : pService->txtRecord())
++      f << "    <txt-record>" << xml(t.first + "=" + t.second) << "</txt-record>\n";
++    f << "  </service>\n</service-group>\n";
++    f.flush();
++    if (!f) {
++      std::cerr << "cannot write " << tmp << std::endl;
++      ::unlink(tmp.c_str());
++      return true; // the scanner still works, by its address
++    }
++  }
++  if (::rename(tmp.c_str(), path.c_str()))
++    std::cerr << "cannot write " << path << std::endl;
++  else
++    p->mFiles[pService] = path;
++  return true;
++}
++
++bool
++MdnsPublisher::unannounce(MdnsPublisher::Service* pService)
++{
++  std::lock_guard<std::mutex> lock(p->mMutex);
++  auto i = p->mFiles.find(pService);
++  if (i == p->mFiles.end())
++    return false;
++  ::unlink(i->second.c_str());
++  p->mFiles.erase(i);
++  return true;
++}

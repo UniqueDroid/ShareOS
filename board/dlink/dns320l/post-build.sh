@@ -94,6 +94,10 @@ grep -q shareos-usb "$TARGET_DIR/etc/mdev.conf" || \
 # first in the file and with "-": mdev stops at the first rule that matches
 grep -q shareos-claim-usb "$TARGET_DIR/etc/mdev.conf" || \
 	sed -i '1i -$DEVTYPE=usb_device\troot:root 660 */usr/sbin/shareos-claim-usb' "$TARGET_DIR/etc/mdev.conf"
+# USB scanners have no kernel driver: every USB device may be one (like the
+# claim window above, with "-", so that the rules below still count)
+grep -q shareos-scanner "$TARGET_DIR/etc/mdev.conf" || \
+	sed -i '/shareos-claim-usb/a -$DEVTYPE=usb_device\troot:root 660 */usr/sbin/shareos-scanner hotplug' "$TARGET_DIR/etc/mdev.conf"
 # USB printers (usblp, /dev/usb/lpN): the printer service follows them
 grep -q shareos-printer "$TARGET_DIR/etc/mdev.conf" || \
 	printf 'lp[0-9]*\troot:lp 660 */usr/sbin/shareos-printer hotplug\n' >> "$TARGET_DIR/etc/mdev.conf"

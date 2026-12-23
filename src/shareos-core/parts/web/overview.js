@@ -147,7 +147,7 @@ const VIEWS = {
 		const sub = S.route.sub;
 		return html`
 		<nav class="subtabs" aria-label="Services">${SVC_SUBS.map(([id, label]) => html`<a class="st${sub === id ? ' on' : ''}" href="#/services/${id}">${label}</a>`)}</nav>
-		${sub === 'dlna' ? dlnaView() : sub === 'ftp' ? ftpView() : sub === 'printer' ? printerView() : sub === 'ups' ? upsView() : sub === 'torrent' ? tremoteView() : sub === 'autostart' ? autostartView()
+		${sub === 'dlna' ? dlnaView() : sub === 'ftp' ? ftpView() : sub === 'printer' ? printerView() : sub === 'scanner' ? scannerView() : sub === 'ups' ? upsView() : sub === 'torrent' ? tremoteView() : sub === 'autostart' ? autostartView()
 			: html`<section class="sec">${secHead('services', 'SERVICES', 'start, stop, restart')}${serviceCards(true, isTable('services'))}</section>`}`;
 	},
 

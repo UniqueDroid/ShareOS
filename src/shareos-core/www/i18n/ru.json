@@ -2131,7 +2131,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.": "Time Machine заполнит диск, если на Mac не задан предел использования диска. Выделите для этого отдельную общую папку на ext4 или Btrfs и проверьте восстановление, прежде чем полагаться на неё.",
 		"this model cannot be a Time Machine target": "эта модель не может быть хранилищем для Time Machine",
 		"a Time Machine target is shared over SMB and is no vault": "хранилище Time Machine доступно по SMB и не может быть сейфом",
-		"Time Machine needs a drive with ext4 or Btrfs": "для Time Machine нужен диск с ext4 или Btrfs"
+		"Time Machine needs a drive with ext4 or Btrfs": "для Time Machine нужен диск с ext4 или Btrfs",
+		"SCANNERS": "СКАНЕРЫ",
+		"Scanner": "Сканер",
+		"Loading scanners …": "Загрузка сканеров …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.": "Сканеры – это системное приложение: USB-сканер, даже старый без драйвера для современной Windows, например CanoScan LiDE, сканирует по сети или кнопкой «Сканировать» здесь прямо в общую папку.",
+		"Install from the store (SANE + AirSane)": "Установить из магазина (SANE + AirSane)",
+		"Search again": "Искать снова",
+		"not usable": "не работает",
+		"only here": "только здесь",
+		"Resolution": "Разрешение",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.": "Сканер найден, но не отвечает. Отключите его, подключите снова и повторите поиск.",
+		"Looking for scanners …": "Поиск сканеров …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.": "USB-сканер не найден. Подключите его – он появится здесь через несколько секунд. МФУ с IPP over USB относятся к разделу «Принтеры».",
+		"SCAN": "СКАНИРОВАНИЕ",
+		"SCANNER": "СКАНЕР",
+		"SAVE TO": "СОХРАНИТЬ В",
+		"COLORS": "ЦВЕТА",
+		"RESOLUTION": "РАЗРЕШЕНИЕ",
+		"PAGE": "СТРАНИЦА",
+		"FORMAT": "ФОРМАТ",
+		"Scan": "Сканировать",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.": "Для документов достаточно 300 dpi. Более высокое разрешение занимает на устройстве несколько минут.",
+		"There is no share yet that a page could be saved to. Create one under": "Пока нет общей папки, куда можно сохранить страницу. Создайте её в разделе",
+		"Share scanners in the network (also starts after a restart)": "Открыть доступ к сканерам по сети (запускается и после перезагрузки)",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.": "macOS, Mopria Scan на Android и NAPS2 тогда находят сканер сами, без драйвера. В Windows 10/11 добавьте его один раз: Параметры → Принтеры и сканеры → Добавить устройство; после этого он есть в приложении «Сканер». Сканировать может любой в сети без входа – в том числе страницу, забытую на стекле.",
+		"Color": "Цвет",
+		"Gray": "Оттенки серого",
+		"Black and white": "Чёрно-белый",
+		"Letter": "Letter",
+		"Whole glass": "Всё стекло",
+		"The scanner warms up …": "Сканер прогревается …",
+		"The scan was canceled.": "Сканирование отменено.",
+		"saved": "сохранено",
+		"Scanners saved.": "Сканеры сохранены.",
+		"unknown target": "неизвестное место назначения",
+		"no such scanner": "сканер не найден",
+		"a scan is already running": "сканирование уже идёт",
+		"not into a vault": "не в сейф",
+		"the folder does not exist": "папка не существует",
+		"the folder is a link": "папка является ссылкой",
+		"the scanner does not have this mode": "у сканера нет этого режима",
+		"could not write the file (drive full?)": "не удалось записать файл (диск заполнен?)",
+		"the scan was stopped": "сканирование остановлено",
+		"the system app \"scanner\" is not installed (store)": "системное приложение «scanner» не установлено (магазин)"
 	},
 	"patterns": [
 		[
@@ -3031,6 +3074,10 @@
 			"(шаг $1 из $2) –"
 		],
 		[
+			"^Scanning … (\\d+) %$",
+			"Сканирование … $1 %"
+		],
+		[
 			"^Password for (\\S+)$",
 			"Пароль для $1"
 		],
@@ -3399,6 +3446,10 @@
 			"Принтер: $1"
 		],
 		[
+			"^Scanner: (.*)$",
+			"Сканер: $1"
+		],
+		[
 			"^(\\d+) created$",
 			"$1 создано"
 		],
@@ -3753,6 +3804,10 @@
 		[
 			"^Logo: (.*)$",
 			"Логотип: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"Сканирование: $1"
 		],
 		[
 			"^(\\d+) jobs$",

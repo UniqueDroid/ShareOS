@@ -1,0 +1,402 @@
+#!/bin/sh
+#
+# shareos-scanner – USB scanners (system app "scanner", #294)
+#
+#   shareos-scanner start | stop | restart
+#   shareos-scanner apply        look for scanners again when the USB devices
+#                                changed, start or stop what they need
+#   shareos-scanner refresh      look for scanners again now
+#   shareos-scanner status       key=value lines for the web interface
+#   shareos-scanner scan <device> <color|gray|lineart> <dpi> <pdf|jpeg|png>
+#                        <a4|a5|letter|full> <share:name|inbox:name>
+#                                scan into a share or a Paperless inbox, in the
+#                                background; "status" shows how far it is
+#   shareos-scanner cancel       stop that scan
+#   shareos-scanner boot         start at boot when it is switched on
+#   shareos-scanner stop-all     stop (system app removed, shutdown)
+#   shareos-scanner hotplug      called by mdev for every USB device
+#
+# shareos-service: boot start stop-all
+#
+# For plain USB scanners such as the CanoScan LiDE, which need a driver. SANE
+# has the drivers; AirSane (airsaned) makes the scanners look like current
+# network scanners (eSCL/AirScan): Windows 10/11, macOS, Mopria and NAPS2 find
+# them without a driver. Devices that speak IPP over USB belong to the system
+# app "printer".
+#
+# airsaned and scanimage run as the user "airsane", which may only open the
+# USB devices of the scanners found; airsaned answers private addresses only.
+#
+# Settings: UCI scanner.main – enabled (share in the network). The Scan button
+# works without that.
+#   SHAREOS_ROOT=<dir>             fake root for files (tests)
+#   SHAREOS_SCANNER_SYS=<dir>      instead of /sys (tests)
+#   SHAREOS_SCANNER_APP=<dir>      the unpacked app (tests)
+#   SHAREOS_SCANNER_AS_ROOT=1      no user of its own (tests)
+#
+[ -n "$SHAREOS_ROOT" ] || PATH=/usr/sbin:/usr/bin:/sbin:/bin:/opt/shareos/bin
+R=${SHAREOS_ROOT:-}
+SYS=${SHAREOS_SCANNER_SYS:-/sys}
+APP=${SHAREOS_SCANNER_APP:-/opt/shareos/sysapps/scanner}
+CONF=${SHAREOS_SCANNER_CONF:-$APP/share/sane.d}
+RUN=$R/tmp/shareos-scanner
+AVAHI=$R/etc/avahi/services
+PORT=${SHAREOS_SCANNER_PORT:-8095}
+RUSER=airsane
+# the highest resolution offered: an A4 page in color at 1200 dpi is 420 MB
+MAXDPI=600
+JPEGPDF=${SHAREOS_SCANNER_JPEGPDF:-/usr/share/shareos/jpeg-pdf.uc}
+
+die() { echo "error: $*"; exit 1; }
+uget() { if [ -n "$SHAREOS_ROOT" ]; then uci -q -c "$R/etc/config" get "$1"; else uci -q get "$1"; fi; }
+enabled() { [ "$(uget scanner.main.enabled)" = 1 ]; }
+installed() { [ -x "$APP/bin/airsaned" ] && [ -x "$APP/bin/scanimage" ]; }
+
+prepare() {
+	mkdir -p $RUN/home $RUN/services || die "cannot write $RUN"
+	[ -n "$SHAREOS_SCANNER_AS_ROOT" ] && return 0
+	grep -q "^$RUSER:" /etc/group || addgroup -S $RUSER
+	grep -q "^$RUSER:" /etc/passwd || adduser -S -D -H -G $RUSER -h $RUN/home -s /bin/false $RUSER 2>/dev/null
+	chown root:root $RUN; chmod 755 $RUN
+	chown $RUSER:$RUSER $RUN/home $RUN/services
+	chmod 700 $RUN/home
+	# the programs live below .shareos on the apps drive (passable, not listable)
+	apps=$(uget storage.global.apps)
+	case "$apps" in ''|*[!a-z0-9_-]*) ;; *) [ -d "/mnt/$apps/.shareos" ] && chmod 711 "/mnt/$apps/.shareos" ;; esac
+}
+env_line() { echo "HOME=$RUN/home SANE_CONFIG_DIR=$CONF LD_LIBRARY_PATH=$APP/lib"; }
+as_user() {   # <shell command>
+	if [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then env $(env_line) sh -c "$1"
+	else su -s /bin/sh $RUSER -c "export $(env_line); $1"; fi
+}
+
+# what is plugged in, without hubs, drives and the box's own controllers: a
+# change of this list is the reason to look for scanners again
+usb_list() {
+	for d in "$SYS"/bus/usb/devices/*; do
+		[ -f "$d/idVendor" ] || continue
+		[ "$(cat "$d/bDeviceClass" 2>/dev/null)" = 09 ] && continue
+		c=$(cat "$d":*/bInterfaceClass 2>/dev/null | sort -u | tr '\n' ' ')
+		[ "$c" = "08 " ] && continue
+		echo "$(cat "$d/idVendor"):$(cat "$d/idProduct") $(cat "$d/busnum") $(cat "$d/devnum")"
+	done
+}
+
+# the USB node of a SANE device: genesys:libusb:001:004, pixma:04A91913_4B0D
+node() {   # <device> -> <bus> <dev>
+	case "$1" in
+		*:libusb:[0-9]*:[0-9]*) echo "$1" | sed 's/.*:libusb:0*\([0-9]*\):0*\([0-9]*\)$/\1 \2/' ;;
+		pixma:*)
+			id=$(echo "$1" | sed -n 's/^pixma:\([0-9A-Fa-f]\{4\}\)\([0-9A-Fa-f]\{4\}\).*/\1:\2/p' | tr A-F a-f)
+			[ -n "$id" ] && usb_list | sed -n "s/^$id //p" | head -1 ;;
+	esac
+}
+devnode() { printf '%s/dev/bus/usb/%03d/%03d' "$R" "$1" "$2"; }
+
+# the options of a device, from "scanimage -A":
+#   <modes as the driver calls them, joined with +>|<resolutions>|<width mm>|<height mm>
+options() {
+	as_user "timeout 40 '$APP/bin/scanimage' -A -d '$1'" 2>/dev/null </dev/null | awk -v max=$MAXDPI '
+		$1 == "--mode" && $2 !~ /^\[/ { m = $0; sub(/^ *--mode /, "", m); sub(/ \[[^][]*\].*$/, "", m); gsub(/\|/, "+", m) }
+		$1 == "--resolution" { r = $2; sub(/dpi.*/, "", r) }
+		$1 == "-x" { x = $2 } $1 == "-y" { y = $2 }
+		function top(v) { sub(/^.*\.\./, "", v); sub(/mm.*/, "", v); return v + 0 }
+		END {
+			n = split("75 100 150 200 300 400 600", want, " "); out = ""
+			if (r ~ /\.\./) {
+				split(r, lim, /\.\./)
+				for (i = 1; i <= n; i++) if (want[i] >= lim[1] + 0 && want[i] <= lim[2] + 0 && want[i] <= max) out = out (out == "" ? "" : ",") want[i]
+			} else {
+				k = split(r, have, "|")
+				for (i = 1; i <= k; i++) if (have[i] + 0 >= 50 && have[i] + 0 <= max) out = out (out == "" ? "" : ",") have[i] + 0
+			}
+			if (out == "") exit 1
+			printf "%s|%s|%s|%s\n", m, out, top(x), top(y)
+		}'
+}
+
+# look for scanners; the result is kept in $RUN/scanners
+#   <device>|<vendor>|<model>|<modes>|<resolutions>|<width>|<height>
+detect() {
+	prepare
+	usb_list > $RUN/usb.new
+	: > $RUN/scanners.new
+	env $(env_line) timeout 40 "$APP/bin/scanimage" -f '%d|%v|%m%n' 2>/dev/null </dev/null | tr -d "'\`\"\\\\" > $RUN/found
+	while IFS='|' read -r dev vendor model; do
+		echo "$dev" | grep -qE '^[A-Za-z0-9_]+:[A-Za-z0-9_.:-]+$' || continue
+		n=$(node "$dev")
+		if [ -n "$n" ] && [ -z "$SHAREOS_SCANNER_AS_ROOT" ]; then
+			f=$(devnode $n); [ -e "$f" ] && chown $RUSER "$f"
+		fi
+		o=$(options "$dev") || o='|||'
+		echo "$dev|$vendor|$model|$o" >> $RUN/scanners.new
+	done < $RUN/found
+	mv $RUN/scanners.new $RUN/scanners
+	mv $RUN/usb.new $RUN/usb
+	rm -f $RUN/found
+}
+changed() { [ ! -f $RUN/scanners ] || [ "$(usb_list)" != "$(cat $RUN/usb 2>/dev/null)" ]; }
+
+pid_of() {   # <pid file> <word in its command line>
+	p=$(cat "$1" 2>/dev/null)
+	[ -n "$p" ] && kill -0 "$p" 2>/dev/null && tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q "$2" && echo "$p"
+}
+air_pid() { pid_of $RUN/airsaned.pid airsaned; }
+job_pid() { pid_of $RUN/job.pid shareos-scanner; }
+
+air_start() {
+	[ -n "$(air_pid)" ] && return 0
+	rm -f $RUN/services/*
+	cat > $RUN/access.conf <<X
+# written by shareos-scanner: private addresses only
+allow local on *
+allow 127.0.0.0/8
+allow 10.0.0.0/8
+allow 172.16.0.0/12
+allow 192.168.0.0/16
+allow 169.254.0.0/16
+allow 100.64.0.0/10
+allow fe80::/10
+allow fc00::/7
+X
+	: > $RUN/ignore.conf
+	# LiDE scanners with a genesys chip: gray from the color lines is better
+	printf 'device genesys:.*\nsynthesize-gray yes\n' > $RUN/options.conf
+	: > $RUN/airsaned.log
+	[ -n "$SHAREOS_SCANNER_AS_ROOT" ] || chown $RUSER $RUN/airsaned.log
+	cmd="exec env $(env_line) SHAREOS_AVAHI_SERVICES=$RUN/services SHAREOS_SCANNER_MAX_DPI=$MAXDPI '$APP/bin/airsaned' --listen-port=$PORT --hotplug=false --web-interface=false --disclose-version=false --local-scanners-only=true --access-file=$RUN/access.conf --ignore-list=$RUN/ignore.conf --options-file=$RUN/options.conf >>$RUN/airsaned.log 2>&1"
+	if [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then sh -c "$cmd" </dev/null & echo $! > $RUN/airsaned.pid
+	else start-stop-daemon -S -q -b -m -p $RUN/airsaned.pid -c $RUSER -x /bin/sh -- -c "$cmd"; fi
+	# it writes its announcements when it has opened the scanners
+	want=$(grep -c . $RUN/scanners)
+	i=0; while [ $i -lt 60 ] && [ -n "$(air_pid)" ] && [ "$(ls $RUN/services/*.service 2>/dev/null | wc -l)" -lt "$want" ]; do sleep 0.5; i=$((i + 1)); done
+	announce
+}
+# avahi reads root's folder: hand the files over (read as the user that wrote
+# them, so a link in there leads nowhere)
+announce() {
+	mkdir -p "$AVAHI"
+	rm -f "$AVAHI"/shareos-scanner-*.service
+	n=0
+	for f in $RUN/services/*.service; do
+		[ -f "$f" ] || continue
+		n=$((n + 1)); [ $n -gt 8 ] && break
+		( umask 022; as_user "cat '$f'" | head -c 8192 > $RUN/announce.new ) && mv $RUN/announce.new "$AVAHI/shareos-scanner-$n.service"
+	done
+	[ -n "$SHAREOS_ROOT" ] || avahi-daemon -r >/dev/null 2>&1
+}
+air_stop() {
+	p=$(air_pid)
+	if [ -n "$p" ]; then
+		kill "$p"
+		i=0; while [ $i -lt 25 ] && kill -0 "$p" 2>/dev/null; do sleep 0.2; i=$((i + 1)); done
+		kill -9 "$p" 2>/dev/null
+	fi
+	rm -f $RUN/airsaned.pid
+	if ls "$AVAHI"/shareos-scanner-*.service >/dev/null 2>&1; then
+		rm -f "$AVAHI"/shareos-scanner-*.service
+		[ -n "$SHAREOS_ROOT" ] || avahi-daemon -r >/dev/null 2>&1
+	fi
+}
+
+# one at a time: mdev, the web interface and the boot call this
+lock() {
+	mkdir -p $RUN
+	i=0
+	until mkdir $RUN/lock 2>/dev/null; do
+		o=$(cat $RUN/lock/pid 2>/dev/null)
+		[ -n "$o" ] && ! kill -0 "$o" 2>/dev/null && { rm -rf $RUN/lock; continue; }
+		i=$((i + 1)); [ $i -gt 180 ] && die "busy"
+		sleep 0.5
+	done
+	echo $$ > $RUN/lock/pid
+	trap 'rm -rf $RUN/lock' EXIT
+	trap 'exit 1' INT TERM
+}
+
+apply() {   # [force]
+	installed || { air_stop; return 0; }
+	# not while a page is being scanned: the search talks to the scanner
+	if [ -z "$(job_pid)" ] && { [ "$1" = force ] || changed; }; then
+		air_stop
+		detect
+	fi
+	if enabled && [ -s $RUN/scanners ]; then air_start; else air_stop; fi
+	return 0
+}
+
+job() { sed -n "s/^$1=//p" $RUN/job 2>/dev/null | head -1; }
+
+status() {
+	echo "installed=$(installed && echo 1 || echo 0)"
+	echo "enabled=$(enabled && echo 1 || echo 0)"
+	# the search takes seconds: in the background, "searching" tells of it
+	if [ -d $RUN/lock ] && kill -0 "$(cat $RUN/lock/pid 2>/dev/null)" 2>/dev/null; then echo "searching=1"
+	elif installed && [ -z "$(job_pid)" ] && changed; then "$0" apply >/dev/null 2>&1 & echo "searching=1"; fi
+	echo "running=$([ -n "$(air_pid)" ] && echo 1 || echo 0)"
+	echo "port=$PORT"
+	installed && [ -f $RUN/scanners ] && sed 's/^/scanner=/' $RUN/scanners
+	if [ -f $RUN/job ]; then
+		st=$(job state)
+		[ "$st" = scanning ] && [ -z "$(job_pid)" ] && st=failed
+		echo "job_state=$st"
+		echo "job_file=$(job file)"
+		echo "job_dest=$(job dest)"
+		echo "job_error=$(job error)"
+		[ "$st" = scanning ] && echo "job_percent=$(tr '\r' '\n' < $RUN/job.err 2>/dev/null | sed -n 's/^Progress: \([0-9]*\).*/\1/p' | tail -1)"
+	fi
+	return 0
+}
+
+# --- the Scan button ---
+# where a scan goes: sets DIR and OWNER ("" = files of the share, else the
+# account whose personal inbox it is)
+target() {   # share:<name> | inbox:<name>
+	n=${1#*:}
+	echo "$n" | grep -qE '^[a-z0-9_]{1,32}$' || die "unknown target"
+	OWNER=
+	sh=$n
+	if [ "${1%%:*}" = inbox ]; then
+		[ "$(uget paperless.$n)" = inbox ] || die "unknown target"
+		sh=$(uget paperless.$n.share)
+		DIR=$(uget paperless.$n.path)
+		if [ -z "$sh" ]; then
+			OWNER=$(uget paperless.$n.owner); v=$(uget accounts.$OWNER.home)
+			[ -n "$OWNER" ] && [ -n "$v" ] || die "unknown target"
+			[ -n "$DIR" ] || DIR=/mnt/$v/home/$OWNER/Paperless
+		fi
+	elif [ "${1%%:*}" = share ]; then DIR=
+	else die "unknown target"; fi
+	# (an inbox can have a folder of its own inside its share)
+	[ -n "$sh" ] && [ "$(uget shares.$sh.vault)" = 1 ] && die "not into a vault"
+	if [ -n "$sh" ] && [ -z "$DIR" ]; then
+		[ "$(uget shares.$sh)" = share ] || die "unknown target"
+		p=$(uget shares.$sh.path); DIR=/mnt/$(uget shares.$sh.volume)/${p:-$sh}
+	fi
+	case "$DIR" in /mnt/?*/?*) ;; *) die "unknown target" ;; esac
+	case "$DIR" in *..*) die "unknown target" ;; esac
+	v=${DIR#/mnt/}; v=${v%%/*}
+	[ -n "$SHAREOS_ROOT" ] || grep -q " /mnt/$v " /proc/mounts || die "the drive $v is not mounted"
+	DIR=$R$DIR
+	[ -d "$DIR" ] || die "the folder does not exist"
+	# a folder that is a link could lead out of the share
+	[ "$(readlink -f "$DIR")" = "$DIR" ] || die "the folder is a link"
+}
+
+# standard input into a new file of the folder; prints its name. Users can write
+# into the folder of a share, and this runs as root there (the group "users" has
+# no access to a share with rights of its own): so no file is opened under a name
+# they could have taken with a link. It is written in a closed folder of its own
+# - hidden, so that Paperless does not take half a page -, checked after going
+# in, and "mv -T" does not follow a link in the place of the new name.
+#   $1 folder, $2 file name, $3 umask, $4 file with the exit code of the scan,
+#   $5 resolution: the page is a JPEG that becomes a PDF ("" = keep it as it is)
+SAVE='
+cd "$1" && [ "$(pwd -P)" = "$1" ] || exit 3
+d=$(mktemp -d ./.scan.XXXXXX) && cd "$d" || exit 3
+[ "$(pwd -P)" = "$1/${d#./}" ] && [ "$(stat -c %u .)" = "$(id -u)" ] || exit 3
+umask "$3"; e=3
+if cat > page; then
+	e=0
+	if [ "$(cat "$4")" = 0 ] && [ -s page ] && [ -n "$5" ]; then
+		ucode -S "$6" page page.pdf "$5" && mv page.pdf page || { e=3; : > page; }
+	fi
+	if [ "$(cat "$4")" = 0 ] && [ -s page ]; then
+		[ "$(id -u)" != 0 ] || chown root:users page 2>/dev/null
+		n=$2 i=2
+		while [ -e "../$n" ] || [ -L "../$n" ]; do n=${2%.*}_$i.${2##*.}; i=$((i + 1)); done
+		if mv -n -T page "../$n" && [ ! -e page ]; then echo "$n"; else e=3; fi
+	fi
+fi
+rm -f page page.pdf; cd -P .. && rmdir "$d"
+exit $e'
+save() {   # <file name>: into $DIR, as $OWNER or for the share
+	if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$1" 002 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"
+	elif [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then sh -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"
+	else su -s /bin/sh "$OWNER" -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"; fi
+}
+
+scan() {   # device mode dpi format size target
+	installed || die 'the system app "scanner" is not installed (store)'
+	[ -z "$(job_pid)" ] || die "a scan is already running"
+	line=$(awk -F'|' -v d="$1" '$1 == d' $RUN/scanners 2>/dev/null | head -1)
+	[ -n "$line" ] || die "no such scanner"
+	case "$2" in color|gray|lineart) ;; *) die "invalid mode" ;; esac
+	case "$4" in pdf|jpeg|png) ;; *) die "invalid format" ;; esac
+	case ",$(echo "$line" | cut -d'|' -f5)," in *",$3,"*) ;; *) die "invalid resolution" ;; esac
+	target "$6"
+	# the driver's own name of the mode: Color, Color24, Gray, Gray8, Binary …
+	modes=$(echo "$line" | cut -d'|' -f4 | tr '+' '\n')
+	case "$2" in color) re='^colou\{0,1\}r' ;; gray) re='^gr[ae]y' ;; lineart) re='^\(lineart\|binary\|black\)' ;; esac
+	mode=$(echo "$modes" | grep -i "$re" | grep -vi '16\|36\|48' | head -1)
+	[ -n "$modes" ] && [ -z "$mode" ] && die "the scanner does not have this mode"
+	w=$(echo "$line" | cut -d'|' -f6); h=$(echo "$line" | cut -d'|' -f7)
+	case "$5" in a4) x=210; y=297 ;; a5) x=148; y=210 ;; letter) x=215.9; y=279.4 ;; full) x=$w; y=$h ;; *) die "invalid size" ;; esac
+	x=$(awk -v a=$x -v b="${w:-0}" 'BEGIN { print (b > 0 && a > b) ? b : a }')
+	y=$(awk -v a=$y -v b="${h:-0}" 'BEGIN { print (b > 0 && a > b) ? b : a }')
+	ext=$4; [ "$ext" = jpeg ] && ext=jpg
+	base=Scan_$(date '+%Y-%m-%d_%H-%M-%S')
+	{ echo "state=scanning"; echo "dest=$6"; } > $RUN/job
+	: > $RUN/job.err
+	# the PDF is made here (see jpeg-pdf.uc)
+	f=$4 pdf=; [ "$f" = pdf ] && f=jpeg pdf=$3
+	cmd="exec '$APP/bin/scanimage' -d '$1' ${mode:+--mode '$mode'} --resolution $3 -l 0 -t 0 -x $x -y $y --format=$f -p"
+	SCAN_CMD=$cmd SCAN_PDF=$pdf SCAN_DIR=$DIR SCAN_OWNER=$OWNER SCAN_FILE=$base.$ext SCAN_DEST=$6 "$0" scan-run </dev/null >/dev/null 2>&1 &
+	echo $! > $RUN/job.pid
+}
+
+scan_run() {   # in the background, see scan
+	DIR=$SCAN_DIR OWNER=$SCAN_OWNER
+	rm -f $RUN/job.rc
+	name=$({ as_user "$SCAN_CMD" 2>$RUN/job.err; echo $? > $RUN/job.rc; } | save "$SCAN_FILE")
+	wrc=$?
+	if [ -n "$name" ]; then
+		{ echo "state=done"; echo "dest=$SCAN_DEST"; echo "file=$name"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
+		return 0
+	fi
+	if [ $wrc != 0 ] && [ -s $RUN/job.rc ]; then e="could not write the file (drive full?)"
+	else e=$(tr '\r' '\n' < $RUN/job.err | grep -v '^Progress' | grep . | tail -1 | sed 's/^scanimage: //' | cut -c1-200); fi
+	{ echo "state=failed"; echo "dest=$SCAN_DEST"; echo "error=${e:-the scan was stopped}"; } > $RUN/job.new; mv $RUN/job.new $RUN/job
+}
+
+job_kill() {   # <signal>
+	for q in /proc/[0-9]*; do
+		{ tr '\0' ' ' < $q/cmdline; } 2>/dev/null | grep -q "$APP/bin/scanimage[^ ]* .*-p *$" && kill -"$1" "${q#/proc/}" 2>/dev/null
+	done
+}
+cancel() {
+	p=$(job_pid)
+	[ -n "$p" ] || return 0
+	# scanimage ends the scan properly on SIGTERM (the head goes back)
+	job_kill TERM
+	i=0; while [ $i -lt 75 ] && [ -n "$(job_pid)" ]; do sleep 0.2; i=$((i + 1)); done
+	if [ -n "$(job_pid)" ]; then   # it hangs, e.g. with the scanner unplugged
+		job_kill KILL
+		i=0; while [ $i -lt 15 ] && [ -n "$(job_pid)" ]; do sleep 0.2; i=$((i + 1)); done
+	fi
+	{ echo "state=canceled"; } > $RUN/job
+}
+
+case "$1" in
+	start|boot)
+		[ "$1" = boot ] && ! enabled && exit 0
+		installed || { [ "$1" = boot ] && exit 0; die 'the system app "scanner" is not installed (store)'; }
+		lock; apply ;;
+	apply) lock; apply ;;
+	refresh) installed || exit 0; [ -z "$(job_pid)" ] || die "a scan is already running"; lock; apply force ;;
+	stop) lock; air_stop ;;
+	stop-all) cancel; air_stop; rm -f "$RUN/scanners" "$RUN/usb" "$RUN/job" ;;
+	restart) lock; air_stop; apply ;;
+	hotplug)
+		# for every USB device: leave at once when nobody uses the app. A
+		# scanner needs a moment, and several events come together
+		installed || exit 0
+		enabled || [ -f $RUN/scanners ] || exit 0
+		( sleep 3; "$0" apply ) >/dev/null 2>&1 & ;;
+	status) status ;;
+	scan) lock; scan "$2" "$3" "$4" "$5" "$6" "$7" ;;
+	scan-run) [ -n "$SCAN_CMD" ] && scan_run ;;
+	cancel) cancel ;;
+	*) sed -n '3,34s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+exit 0

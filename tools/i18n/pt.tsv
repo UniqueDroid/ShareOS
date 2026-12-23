@@ -2610,6 +2610,49 @@ E2145	O Time Machine enche a unidade se não for definido um limite de uso do di
 E2146	este modelo não pode ser um destino do Time Machine
 E2147	um destino do Time Machine é partilhado por SMB e não é um cofre
 E2148	o Time Machine precisa de uma unidade com ext4 ou Btrfs
+E2149	SCANNERS
+E2150	Scanner
+E2151	A carregar scanners …
+E2152	Os scanners são uma aplicação do sistema: um scanner USB – mesmo antigo, sem controlador para o Windows atual, como o CanoScan LiDE – digitaliza pela rede ou, com o botão Digitalizar aqui, diretamente para uma partilha.
+E2153	Instalar da loja (SANE + AirSane)
+E2154	Procurar novamente
+E2155	não utilizável
+E2156	só aqui
+E2157	Resolução
+E2158	O scanner foi encontrado, mas não responde. Desligue-o, volte a ligá-lo e procure novamente.
+E2159	A procurar scanners …
+E2160	Nenhum scanner USB encontrado. Ligue um – aparece aqui após alguns segundos. As impressoras multifunções com IPP over USB pertencem a Impressoras.
+E2161	DIGITALIZAR
+E2162	SCANNER
+E2163	GUARDAR EM
+E2164	CORES
+E2165	RESOLUÇÃO
+E2166	PÁGINA
+E2167	FORMATO
+E2168	Digitalizar
+E2169	300 dpi são adequados para documentos. Resoluções mais altas demoram vários minutos na caixa.
+E2170	Ainda não há nenhuma partilha onde guardar uma página. Crie uma em
+E2171	Partilhar scanners na rede (também arranca após reiniciar)
+E2172	O macOS, o Mopria Scan no Android e o NAPS2 encontram então o scanner sozinhos, sem controlador. No Windows 10/11 adicione-o uma vez: Definições → Impressoras e scanners → Adicionar dispositivo; depois a aplicação «Digitalizador» já o tem. Qualquer pessoa na rede pode digitalizar sem iniciar sessão – também uma página esquecida no vidro.
+E2173	Cor
+E2174	Cinzentos
+E2175	Preto e branco
+E2176	Carta
+E2177	Vidro inteiro
+E2178	O scanner está a aquecer …
+E2179	A digitalização foi cancelada.
+E2180	guardado
+E2181	Scanners guardados.
+E2182	destino desconhecido
+E2183	o scanner não existe
+E2184	já há uma digitalização em curso
+E2185	não para um cofre
+E2186	a pasta não existe
+E2187	a pasta é uma ligação
+E2188	o scanner não tem este modo
+E2189	não foi possível escrever o ficheiro (unidade cheia?)
+E2190	a digitalização foi interrompida
+E2191	a aplicação do sistema «scanner» não está instalada (loja)
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)
@@ -2620,3 +2663,6 @@ P425	Servidor FTP: $1
 P426	o servidor FTP não arrancou (a porta $1 está em uso?)
 P427	Depois arranca $1. O ShareOS fica na unidade e deixa de ser iniciado. Voltar ao ShareOS: instalar lá o .bin do ShareOS.
 P428	falhou ($1): o novo sistema não iniciou, o anterior está em execução
+P429	A digitalizar … $1 %
+P430	Scanner: $1
+P431	Digitalização: $1

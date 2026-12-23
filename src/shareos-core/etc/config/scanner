@@ -1,0 +1,5 @@
+# USB scanners (system app "scanner": SANE, AirSane) – managed by
+# shareos-scanner (web interface: Services -> Scanners).
+
+config scanner 'main'
+	option enabled '0'

@@ -14,7 +14,7 @@ const RECOVERY = '/etc/shareos/recovery.json';
 const RECOVERY_APPS = '/etc/shareos/recovery-apps';
 const RESTORE_APPS = '/usr/sbin/shareos-restore-apps';
 const BACKUP_ESSENTIAL = [ 'shareos', 'network', 'storage' ];
-const BACKUP_SERVICES = [ 'paperless', 'cloud', 'snapshots', 'dlna', 'ftp', 'dockerhosts', 'zabbix', 'printer', 'ups', 'dnsfilter' ];
+const BACKUP_SERVICES = [ 'paperless', 'cloud', 'snapshots', 'dlna', 'ftp', 'dockerhosts', 'zabbix', 'printer', 'scanner', 'ups', 'dnsfilter' ];
 const BACKUP_CONFIGS = [ ...BACKUP_ESSENTIAL, 'accounts', 'shares', 'apps', ...BACKUP_SERVICES ];
 const BACKUP_FILES = [ '/etc/hostname', '/etc/timezone', '/etc/ksmbd/ksmbdpwd.db', '/etc/shareos/zabbix.psk',
 	'/etc/shareos/dnsfilter.pass', '/etc/shareos/dnsfilter/AdGuardHome.yaml' ];

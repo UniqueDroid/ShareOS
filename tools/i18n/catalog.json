@@ -2149,7 +2149,50 @@
 		"Time Machine fills the drive unless you set a disk usage limit on the Mac. Use a share of its own for it, on ext4 or Btrfs, and test restoring before you rely on it.",
 		"this model cannot be a Time Machine target",
 		"a Time Machine target is shared over SMB and is no vault",
-		"Time Machine needs a drive with ext4 or Btrfs"
+		"Time Machine needs a drive with ext4 or Btrfs",
+		"SCANNERS",
+		"Scanner",
+		"Loading scanners …",
+		"Scanners are a system app: a USB scanner – also an old one without a driver for current Windows, such as the CanoScan LiDE – scans over the network, or with the Scan button here straight into a share.",
+		"Install from the store (SANE + AirSane)",
+		"Search again",
+		"not usable",
+		"only here",
+		"Resolution",
+		"The scanner was found, but it does not answer. Unplug it, plug it in again and search again.",
+		"Looking for scanners …",
+		"No USB scanner found. Plug one in – it shows up here after a few seconds. Multifunction printers with IPP over USB belong to Printers.",
+		"SCAN",
+		"SCANNER",
+		"SAVE TO",
+		"COLORS",
+		"RESOLUTION",
+		"PAGE",
+		"FORMAT",
+		"Scan",
+		"300 dpi is right for documents. Higher resolutions take several minutes on the box.",
+		"There is no share yet that a page could be saved to. Create one under",
+		"Share scanners in the network (also starts after a restart)",
+		"macOS, Mopria Scan on Android and NAPS2 then find the scanner by themselves, without a driver. In Windows 10/11 add it once: Settings → Printers & scanners → Add device; after that the app “Scan” has it. Everyone in the network can scan, without signing in – also a page that was left on the glass.",
+		"Color",
+		"Gray",
+		"Black and white",
+		"Letter",
+		"Whole glass",
+		"The scanner warms up …",
+		"The scan was canceled.",
+		"saved",
+		"Scanners saved.",
+		"unknown target",
+		"no such scanner",
+		"a scan is already running",
+		"not into a vault",
+		"the folder does not exist",
+		"the folder is a link",
+		"the scanner does not have this mode",
+		"could not write the file (drive full?)",
+		"the scan was stopped",
+		"the system app \"scanner\" is not installed (store)"
 	],
 	"patterns": [
 		[
@@ -3867,7 +3910,10 @@
 		[
 			"^failed (\\S+): the new system did not start, the previous one runs$",
 			"failed $1: the new system did not start, the previous one runs"
-		]
+		],
+		["^Scanning … (\\d+) %$", "Scanning … $1 %"],
+		["^Scanner: (.*)$", "Scanner: $1"],
+		["^Scan: (.*)$", "Scan: $1"]
 	],
 	"words": [
 		[
