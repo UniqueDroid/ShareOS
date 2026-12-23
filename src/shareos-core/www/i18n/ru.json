@@ -2192,7 +2192,8 @@
 		"the scanner has no glass, only a feeder": "у сканера нет стекла, только податчик",
 		"the scanner does not say what it can do": "сканер не сообщает, что он умеет",
 		"a private IPv4 address, for example 192.168.0.20": "частный адрес IPv4, например 192.168.0.20",
-		"at most 8 network scanners": "не более 8 сетевых сканеров"
+		"at most 8 network scanners": "не более 8 сетевых сканеров",
+		"added": "добавлен"
 	},
 	"patterns": [
 		[

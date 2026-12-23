@@ -2192,7 +2192,8 @@
 		"the scanner has no glass, only a feeder": "扫描仪没有玻璃面，只有进纸器",
 		"the scanner does not say what it can do": "扫描仪没有说明其功能",
 		"a private IPv4 address, for example 192.168.0.20": "私有 IPv4 地址，例如 192.168.0.20",
-		"at most 8 network scanners": "最多 8 台网络扫描仪"
+		"at most 8 network scanners": "最多 8 台网络扫描仪",
+		"added": "已添加"
 	},
 	"patterns": [
 		[

@@ -2192,7 +2192,8 @@
 		"the scanner has no glass, only a feeder": "স্ক্যানারে কাচ নেই, শুধু ফিডার",
 		"the scanner does not say what it can do": "স্ক্যানার জানায় না সে কী পারে",
 		"a private IPv4 address, for example 192.168.0.20": "একটি ব্যক্তিগত IPv4 ঠিকানা, যেমন 192.168.0.20",
-		"at most 8 network scanners": "সর্বোচ্চ 8টি নেটওয়ার্ক স্ক্যানার"
+		"at most 8 network scanners": "সর্বোচ্চ 8টি নেটওয়ার্ক স্ক্যানার",
+		"added": "যোগ হয়েছে"
 	},
 	"patterns": [
 		[

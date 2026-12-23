@@ -2192,7 +2192,8 @@
 		"the scanner has no glass, only a feeder": "لا يحتوي الماسح على زجاج، بل ملقّم فقط",
 		"the scanner does not say what it can do": "لا يذكر الماسح ما يمكنه فعله",
 		"a private IPv4 address, for example 192.168.0.20": "عنوان IPv4 خاص، مثل 192.168.0.20",
-		"at most 8 network scanners": "8 ماسحات شبكية كحد أقصى"
+		"at most 8 network scanners": "8 ماسحات شبكية كحد أقصى",
+		"added": "مضاف"
 	},
 	"patterns": [
 		[

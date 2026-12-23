@@ -2671,6 +2671,7 @@ E2206	o scanner não tem vidro, apenas alimentador
 E2207	o scanner não indica o que consegue fazer
 E2208	um endereço IPv4 privado, por exemplo 192.168.0.20
 E2209	no máximo 8 scanners de rede
+E2210	adicionado
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)

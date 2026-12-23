@@ -2210,7 +2210,8 @@
 		"the scanner has no glass, only a feeder",
 		"the scanner does not say what it can do",
 		"a private IPv4 address, for example 192.168.0.20",
-		"at most 8 network scanners"
+		"at most 8 network scanners",
+		"added"
 	],
 	"patterns": [
 		[

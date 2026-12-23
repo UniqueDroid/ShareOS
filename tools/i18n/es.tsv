@@ -2671,6 +2671,7 @@ E2206	el escáner no tiene cristal, solo alimentador
 E2207	el escáner no indica qué puede hacer
 E2208	una dirección IPv4 privada, por ejemplo 192.168.0.20
 E2209	como máximo 8 escáneres de red
+E2210	añadido
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)

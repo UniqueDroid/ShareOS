@@ -2192,7 +2192,8 @@
 		"the scanner has no glass, only a feeder": "el escáner no tiene cristal, solo alimentador",
 		"the scanner does not say what it can do": "el escáner no indica qué puede hacer",
 		"a private IPv4 address, for example 192.168.0.20": "una dirección IPv4 privada, por ejemplo 192.168.0.20",
-		"at most 8 network scanners": "como máximo 8 escáneres de red"
+		"at most 8 network scanners": "como máximo 8 escáneres de red",
+		"added": "añadido"
 	},
 	"patterns": [
 		[
