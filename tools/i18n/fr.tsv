@@ -2722,6 +2722,17 @@ E2257	seulement ses propres valeurs :
 E2258	mot de passe : 8 à 64 caractères sans accents, espaces ni deux-points
 E2259	tout lire et envoyer
 E2260	appareil inconnu
+E2261	APPAREIL
+E2262	VALEURS
+E2263	Conserver les valeurs des capteurs
+E2264	Pas encore de valeurs. Tout ce qu’un appareil envoie sous sensors/ comme nombre apparaît ici.
+E2265	Conservés : valeurs isolées 31 jours, par heure deux ans, par jour durablement.
+E2266	Elles sont écrites sur le disque des apps quand il est de toute façon utilisé, au moins une fois par jour ; une coupure de courant peut faire perdre les valeurs depuis.
+E2267	Sans disque des apps, le boîtier ne garde que les 26 dernières heures, et un redémarrage les efface.
+E2268	Toutes ses valeurs conservées sont supprimées. Si l’appareil continue de l’envoyer, l’historique recommence.
+E2269	Valeurs des capteurs
+E2270	Peut lire les valeurs des capteurs du broker MQTT du boîtier et leur historique – lecture seule.
+E2271	série inconnue
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)
@@ -2740,3 +2751,4 @@ P433	le scanner a refusé la tâche ($1)
 P434	LIEN $1
 P435	Nouveau mot de passe pour « $1 » ?
 P436	le broker MQTT n’a pas démarré : $1
+P437	Supprimer « $1 » ?

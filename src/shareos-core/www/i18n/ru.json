@@ -2243,7 +2243,18 @@
 		"only its own values:": "только свои значения:",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "пароль: от 8 до 64 символов, только латиница, без пробелов и двоеточий",
 		"read and send everything": "читать и отправлять всё",
-		"unknown device": "неизвестное устройство"
+		"unknown device": "неизвестное устройство",
+		"DEVICE": "УСТРОЙСТВО",
+		"VALUES": "ЗНАЧЕНИЯ",
+		"Keep the values of the sensors": "Хранить значения датчиков",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "Значений пока нет. Здесь появится всё, что устройство отправляет в sensors/ как число.",
+		"Kept: single values for 31 days, hours for two years, days for good.": "Хранятся: отдельные значения 31 день, почасовые два года, посуточные постоянно.",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "Запись на диск приложений идёт, когда он и так используется, не реже раза в день; при отключении питания значения с последней записи могут пропасть.",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "Без диска приложений хранятся только последние 26 часов, перезагрузка их стирает.",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "Все сохранённые значения будут удалены. Если устройство продолжит отправку, история начнётся заново.",
+		"Sensor values": "Значения датчиков",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "Может читать значения датчиков брокера MQTT и их историю – только чтение.",
+		"unknown series": "неизвестный ряд"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"Расписание: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"Удалить «$1»?"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",

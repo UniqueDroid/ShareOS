@@ -60,6 +60,12 @@ async function box(b, env, fn) {
 			await p.waitForSelector('#f-mqtt .tag.ok');
 			check('switched on: running, refused sign-ins with their address', await p.locator('text=10.241.1.77').count() === 1);
 
+			await sleep(300);
+			check('history on, values with their last state', await p.locator('#f-mqtt input[name=history]').isChecked() && await p.locator('#mqtt-sensors tbody tr').count() === 3 && await p.locator('#mqtt-sensors tr:has-text("temperature"):has-text("21.5")').count() === 1);
+			await p.click('#mqtt-sensors tr:has-text("cellar") [data-act="sensor-del"]');
+			await p.click('dialog button[value=yes]');
+			await sleep(400);
+			check('one series deleted', await p.locator('#mqtt-sensors tbody tr').count() === 2);
 			await p.fill('#f-mqttadd input[name=name]', 'Living Room');
 			await p.click('#f-mqttadd button[type=submit]');
 			check('a name with capitals and a space is not sent', await p.locator('#mqtt-new').count() === 0);
@@ -74,7 +80,7 @@ async function box(b, env, fn) {
 			check('Copy marks the lines also without https', await p.evaluate(() => document.activeElement.id === 'mqtt-yaml' && String(getSelection()).startsWith('mqtt:')));
 			await p.click('[data-act="mqtt-done"]');
 			check('Done: the password is gone from the page', !(await p.content()).includes('Kq7mWz3TnXb9RdH4'));
-			check('the device is connected and limited to its topics', await p.locator('tr:has-text("living-room") .tag.ok').count() === 1 && await p.locator('tr:has-text("living-room") code:text("sensors/living-room/…")').count() === 1);
+			check('the device is connected and limited to its topics', await p.locator('tr:has([data-act^="mqtt-"]):has-text("living-room") .tag.ok').count() === 1 && await p.locator('tr:has([data-act^="mqtt-"]):has-text("living-room") code:text("sensors/living-room/…")').count() === 1);
 
 			await p.fill('#f-mqttadd input[name=name]', 'homeassistant');
 			await p.selectOption('#f-mqttadd select[name=full]', '1');
@@ -82,7 +88,7 @@ async function box(b, env, fn) {
 			await p.click('#f-mqttadd button[type=submit]');
 			await p.waitForSelector('#mqtt-new');
 			check('a program: its own password, no lines for ESPHome', await p.textContent('#mqtt-pass') === 'my-own-password' && await p.locator('#mqtt-yaml').count() === 0);
-			await p.click('tr:has-text("living-room") [data-act="mqtt-pass"]');
+			await p.click('tr:has([data-act^="mqtt-"]):has-text("living-room") [data-act="mqtt-pass"]');
 			await p.click('dialog button[value=yes]');
 			await p.waitForSelector('#mqtt-yaml');
 			check('new password: shown for that device', await p.textContent('#mqtt-new .tag') === 'living-room');
@@ -91,10 +97,10 @@ async function box(b, env, fn) {
 			await p.goto(p.url().replace(/#.*/, '#/services/mqtt'));
 			await p.waitForSelector('#f-mqtt');
 			check('after leaving the page the password is not shown again', await p.locator('#mqtt-new').count() === 0);
-			await p.click('tr:has-text("living-room") [data-act="mqtt-del"]');
+			await p.click('tr:has([data-act^="mqtt-"]):has-text("living-room") [data-act="mqtt-del"]');
 			await p.click('dialog button[value=yes]');
 			await sleep(400);
-			check('removed', await p.locator('tr:has-text("living-room")').count() === 0 && await p.locator('tr:has-text("homeassistant")').count() === 1);
+			check('removed', await p.locator('tr:has([data-act^="mqtt-"]):has-text("living-room")').count() === 0 && await p.locator('tr:has-text("homeassistant")').count() === 1);
 		});
 	} finally { await b.close(); }
 	console.log(`${pass} passed, ${fail} failed`);

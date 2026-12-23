@@ -2261,7 +2261,18 @@
 		"only its own values:",
 		"password: 8 to 64 characters without umlauts, spaces and colons",
 		"read and send everything",
-		"unknown device"
+		"unknown device",
+		"DEVICE",
+		"VALUES",
+		"Keep the values of the sensors",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.",
+		"Kept: single values for 31 days, hours for two years, days for good.",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.",
+		"Sensor values",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.",
+		"unknown series"
 	],
 	"patterns": [
 		[
@@ -3987,7 +3998,8 @@
 		["^the scanner refused the job \\((.*)\\)$", "the scanner refused the job ($1)"],
 		["^LINK (.)$", "LINK $1"],
 		["^New password for “(.+)”\\?$", "New password for “$1”?"],
-		["^the MQTT broker did not start: (.*)$", "the MQTT broker did not start: $1"]
+		["^the MQTT broker did not start: (.*)$", "the MQTT broker did not start: $1"],
+		["^Delete “(.+)”\\?$", "Delete “$1”?"]
 	],
 	"words": [
 		[

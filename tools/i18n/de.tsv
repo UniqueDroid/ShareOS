@@ -2706,6 +2706,17 @@ E2257	nur eigene Werte:
 E2258	Passwort: 8 bis 64 Zeichen ohne Umlaute, Leerzeichen und Doppelpunkte
 E2259	alles lesen und senden
 E2260	unbekanntes Gerät
+E2261	GERÄT
+E2262	WERTE
+E2263	Werte der Sensoren aufheben
+E2264	Noch keine Werte. Alles, was ein Gerät unter sensors/ als Zahl sendet, erscheint hier.
+E2265	Aufgehoben werden: Einzelwerte 31 Tage, Stundenwerte zwei Jahre, Tageswerte dauerhaft.
+E2266	Geschrieben wird auf das Apps-Laufwerk, wenn es ohnehin läuft, mindestens einmal am Tag. Ein Stromausfall kann die Werte seitdem kosten.
+E2267	Ohne Apps-Laufwerk behält die Box nur die letzten 26 Stunden, ein Neustart löscht sie.
+E2268	Alle aufgehobenen Werte davon werden gelöscht. Sendet das Gerät weiter, beginnt der Verlauf neu.
+E2269	Sensorwerte
+E2270	Darf die Werte der Sensoren am MQTT-Broker der Box und ihren Verlauf lesen – nur lesen.
+E2271	unbekannte Messreihe
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)
@@ -2724,3 +2735,4 @@ P433	der Scanner hat den Auftrag abgelehnt ($1)
 P434	LINK $1
 P435	Neues Passwort für „$1“?
 P436	der MQTT-Broker ist nicht gestartet: $1
+P437	„$1“ löschen?

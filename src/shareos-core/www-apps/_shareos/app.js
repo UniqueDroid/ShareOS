@@ -211,6 +211,19 @@
  *                                  only (home, Tailscale, VPN)
  *   .resetViewer()                 a new password for "viewer"
  *   .restart()   .log()            {log}: the last lines of the log
+ * ShareOS.sensors             the values of the sensors at the box's MQTT broker
+ *                             (system app "mosquitto") and their history, for
+ *                             apps with the permissions "files" and "sensors"
+ *                             – every account, reading only (null otherwise;
+ *                             ShareOS 0.4.0-beta.5+):
+ *   .list()                        {enabled, running, drive (false: only the
+ *                                  last 26 hours are kept), now, series [{id,
+ *                                  device, name, value, time, first}]}
+ *   .data(ids, from, to)           times in seconds, up to 16 series: {step,
+ *                                  series {<id>: […]}}. Up to 2 days step 0 and
+ *                                  every value [time, value], up to 100 days
+ *                                  3600 and [time, mean, min, max] per hour,
+ *                                  else 86400 and the same per day
  * ShareOS.sysinfo             the box's values, for apps with the permissions
  *                             "files" and "sysinfo" – admin accounts only
  *                             (ShareOS 0.2.0-beta.11+):
@@ -712,6 +725,12 @@
 			return cgiCall('zabbix', 'set', a);
 		}
 	} : null;
+	/* sensor values at the MQTT broker (permissions "files" + "sensors") */
+	var sensors = fs ? {
+		list: function () { return cgiCall('sensors', 'list'); },
+		data: function (ids, from, to) { return cgiCall('sensors', 'data', { ids: ids, from: Math.floor(from), to: Math.floor(to) }); }
+	} : null;
+
 	/* the box's IP cameras (permissions "files" + "camera", admins) */
 	var camera = fs ? {
 		status: function () { return cgiCall('camera', 'status'); },
@@ -938,6 +957,7 @@
 		autobrr: autobrr,
 		zabbix: zabbix,
 		camera: camera,
+		sensors: sensors,
 		sysinfo: sysinfo,
 		netcheck: netcheck,
 		docker: docker,

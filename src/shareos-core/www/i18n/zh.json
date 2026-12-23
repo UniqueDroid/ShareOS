@@ -2243,7 +2243,18 @@
 		"only its own values:": "仅自身数值：",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "密码：8 到 64 个字符，不含特殊字母、空格和冒号",
 		"read and send everything": "读取和发送全部内容",
-		"unknown device": "未知设备"
+		"unknown device": "未知设备",
+		"DEVICE": "设备",
+		"VALUES": "数值",
+		"Keep the values of the sensors": "保存传感器数值",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "还没有数值。设备以数字形式发送到 sensors/ 下的所有内容都会显示在这里。",
+		"Kept: single values for 31 days, hours for two years, days for good.": "保存期限：单个数值 31 天，小时值两年，日值永久。",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "数值在应用硬盘正被使用时写入，每天至少一次；断电可能丢失此后的数值。",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "没有应用硬盘时仅保留最近 26 小时，重启后清除。",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "其所有已保存的数值将被删除。如果设备继续发送，则重新开始记录。",
+		"Sensor values": "传感器数值",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "可读取本机 MQTT 代理上的传感器数值及其历史记录，仅限读取。",
+		"unknown series": "未知数据序列"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"计划：$1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"删除“$1”？"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",

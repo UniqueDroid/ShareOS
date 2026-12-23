@@ -11,3 +11,5 @@
 config mqtt 'main'
 	option enabled '0'
 	option port '1883'
+	# keep the values below sensors/ (shareos-sensors)
+	option history '1'

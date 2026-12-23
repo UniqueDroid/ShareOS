@@ -1,0 +1,533 @@
+#!/usr/bin/ucode -S
+//
+// shareos-sensors – the history of the sensor values that reach the MQTT
+// broker of the box (shareos-mqtt, #298)
+//
+//   shareos-sensors start            read along at the broker (shareos-mqtt start)
+//   shareos-sensors stop             stop; everything goes to the drive
+//   shareos-sensors tick             take in new values, write when it is time
+//                                    (cron, every 10 minutes)
+//   shareos-sensors list             all series with their last value (JSON)
+//   shareos-sensors data             stdin JSON: {"ids": [n, …], "from": t, "to": t}
+//   shareos-sensors forget           stdin JSON: {"id": n}: remove a series
+//
+// What counts as a value: a message below sensors/<device>/ that is a number, or
+// a JSON object with numbers in it. sensors/room1/temperature, ESPHome's
+// sensors/room1/sensor/temperature/state and {"temperature": 21.5} to
+// sensors/room1 all become the series "room1", "temperature". The time is that
+// of the box; a sensor needs no clock.
+//
+// The way of a value: mosquitto_sub appends every message to a file in RAM
+// (RUN/raw). tick and every question turn these into points, at most one per
+// series and 30 s, in RUN/recent: the last 26 hours, so that the current values
+// and the graph of the day never wake a drive. From there they go to the apps
+// drive, <volume>/.shareos/sensors:
+//
+//   points/2026-12-23.csv   "time id value"              kept for 31 days
+//   hours/2026-12.csv       "hour id min avg max count"  kept for 25 months
+//   days/2026.csv           "day id min avg max count"   kept
+//   state.json              names of the series, how far everything is written
+//
+// A value is written once an hour at most, and only while something else is
+// using the drive: writing alone would keep a drive from ever going to sleep.
+// After 24 hours without such a moment it is written anyway, and at every stop.
+// Without an apps drive there are only the last 26 hours.
+//
+import { readfile, writefile, unlink, stat, popen, open, lsdir } from 'fs';
+import { cursor } from 'uci';
+
+// tests: SHAREOS_ROOT=<dir>, SHAREOS_MQTT_AS_ROOT=1, SHAREOS_NOW=<time>,
+// SHAREOS_IO=<number> (instead of the counter of the drive), "asleep" for a sleeping one
+const ROOT = getenv('SHAREOS_ROOT') ?? '';
+const AS_ROOT = getenv('SHAREOS_MQTT_AS_ROOT') == '1';
+const SUB = ROOT + '/opt/shareos/bin/mosquitto_sub';
+const BROKER = ROOT + '/tmp/shareos-mqtt';
+const RUN = ROOT + '/tmp/shareos-sensors';
+const RAW = RUN + '/raw';
+const RECENT = RUN + '/recent';
+const STATE = RUN + '/state.json';
+const PID = RUN + '/pid';
+const USER = 'mosquitto';
+
+const KEEP_RAM = 26 * 3600;
+const KEEP_POINTS = 31;            // days
+const KEEP_HOURS = 25;             // months
+const MIN_GAP = 30;                // seconds between two points of a series
+const MAX_SERIES = 200;
+const MAX_RAW = 8 * 1048576;       // more than that between two ticks is no sensor
+const MAX_IDS = 16;
+const YEAR_2026 = 1767225600;      // before that the clock of the box is not set yet
+
+function shq(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
+function sh(cmd) {
+	let p = popen(cmd + ' 2>&1', 'r');
+	if (!p) return { rc: -1, out: '' };
+	let o = p.read('all') ?? '';
+	return { rc: p.close(), out: o };
+}
+function out(o) { print(sprintf('%J\n', o)); }
+function die(msg) { out({ error: msg }); exit(1); }
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+function stdin_json() {
+	let j = jparse(readfile('/dev/stdin') ?? 'null');
+	if (type(j) != 'object') die('expected a JSON object on stdin');
+	return j;
+}
+function now() { return +(getenv('SHAREOS_NOW') ?? time()); }
+function uci() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
+function wanted() {
+	let c = uci();
+	return c.get('mqtt', 'main', 'enabled') == '1' && c.get('mqtt', 'main', 'history') != '0';
+}
+function pid() {
+	let p = +trim(readfile(PID) ?? '0');
+	return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'mosquitto_sub') >= 0 ? p : null;
+}
+function broker_pid() {
+	let p = +trim(readfile(BROKER + '/pid') ?? '0');
+	return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'mosquitto') >= 0 ? p : null;
+}
+// replaced in one step: a power cut leaves the old or the new file
+function save(path, text) {
+	if (writefile(path + '.new', text) != length(text)) { unlink(path + '.new'); return false; }
+	return sh(sprintf('mv %s %s', shq(path + '.new'), shq(path))).rc == 0;
+}
+
+/* ---------- time ---------- */
+
+function day_name(t) { let l = localtime(t); return sprintf('%04d-%02d-%02d', l.year, l.mon, l.mday); }
+function hour_start(t) { let l = localtime(t); return t - l.min * 60 - l.sec; }
+function day_start(t) { let l = localtime(t); return timelocal({ year: l.year, mon: l.mon, mday: l.mday, hour: 0, min: 0, sec: 0, isdst: -1 }); }
+// from noon, so that a day of 23 or 25 hours is one day too
+function next_day(t) { return day_start(day_start(t) + 36 * 3600); }
+
+/* ---------- the drive ---------- */
+
+function volume() {
+	let v = uci().get('storage', 'global', 'apps');
+	if (!v || !match(v, /^[a-z0-9_-]+$/) || stat(ROOT + '/mnt/' + v)?.type != 'directory') return null;
+	if (!ROOT && system('mountpoint -q /mnt/' + v) != 0) return null;
+	return ROOT + '/mnt/' + v;
+}
+function data_dir() {
+	let v = volume();
+	if (!v) return null;
+	let dir = v + '/.shareos/sensors';
+	if (stat(dir + '/days')?.type != 'directory')
+		sh(sprintf('mkdir -p %s && chmod 711 %s && chmod 700 %s && mkdir -p %s/points %s/hours %s/days', shq(dir), shq(v + '/.shareos'), shq(dir), shq(dir), shq(dir), shq(dir)));
+	return stat(dir + '/days')?.type == 'directory' ? dir : null;
+}
+// the disks below the apps drive (a RAID has several)
+function disks() {
+	let dev = trim(sh(sprintf("df %s | awk 'NR == 2 { print $1 }'", shq(volume()))).out);
+	let m = match(dev, /^\/dev\/([a-z0-9]+)$/), parts = [];
+	if (!m) return [];
+	parts = match(m[1], /^md/) ? (lsdir('/sys/block/' + m[1] + '/slaves') ?? []) : [ m[1] ];
+	return map(parts, (p) => replace(p, /[0-9]+$/, ''));
+}
+// sectors read and written so far: whether anybody uses the drive
+function io_count() {
+	let t = getenv('SHAREOS_IO');
+	if (t != null) return t;
+	return join(' ', map(disks(), (d) => {
+		let f = split(trim(readfile('/sys/block/' + d + '/stat') ?? ''), /[ \t]+/);
+		return d + ':' + f[2] + ':' + f[6];
+	}));
+}
+function asleep() {
+	if (getenv('SHAREOS_IO') != null) return getenv('SHAREOS_IO') == 'asleep';
+	for (let d in disks())
+		if (match(sh('hdparm -C /dev/' + d).out, /drive state is:\s*(standby|sleeping)/)) return true;
+	return false;
+}
+
+/* ---------- state: the series, how far everything is written ---------- */
+
+// {next, series: {"room1/temperature": {id, first, time, value, point}},
+//  written: points before this time are on the drive, day: last day in days/,
+//  flushed: when it was last written, io}
+function load_state() {
+	let s = jparse(readfile(STATE) ?? 'null');
+	if (type(s) == 'object' && type(s.series) == 'object') return s;
+	let dir = data_dir(), d = dir ? jparse(readfile(dir + '/state.json') ?? 'null') : null;
+	s = type(d) == 'object' && type(d.series) == 'object' ? d : { next: 1, series: {}, written: 0, day: '' };
+	s.flushed = now();
+	s.io = '';
+	s.dir = dir;
+	if (!dir) return s;
+	// the last day again from the drive, for the graph of the day
+	let from = now() - KEEP_RAM, t = '';
+	// (26 hours can touch three days)
+	for (let day = day_start(from); day <= now(); day = next_day(day))
+		for (let l in split(readfile(dir + '/points/' + day_name(day) + '.csv') ?? '', '\n'))
+			if (match(l, /^[0-9]+ [0-9]+ [-0-9.e+]+$/) && +split(l, ' ')[0] >= from) t += l + '\n';
+	writefile(RECENT, t);
+	return s;
+}
+function save_state(s) { return save(STATE, sprintf('%J', s)); }
+
+/* ---------- messages -> points ---------- */
+
+const NUM_RE = /^[-+]?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]{1,2})?$/;
+
+function clean(s) { return substr(replace(s, /[^A-Za-z0-9_-]+/g, '_'), 0, 48); }
+function value(v) {
+	if (type(v) == 'string') v = match(trim(v), NUM_RE) ? +trim(v) : null;
+	if (type(v) != 'int' && type(v) != 'double') return null;
+	if (!(v > -1e12 && v < 1e12)) return null;   // also NaN
+	return +sprintf('%.3f', v);
+}
+// a message -> [[device, name, value], …]
+function values_of(topic, payload) {
+	let p = split(topic, '/');
+	if (p[0] != 'sensors' || !match(p[1] ?? '', /^[a-z][a-z0-9_-]{0,31}$/)) return [];
+	let dev = p[1], rest = slice(p, 2);
+	// ESPHome: <prefix>/sensor/<name>/state
+	if (length(rest) > 1 && rest[0] == 'sensor') shift(rest);
+	if (length(rest) > 1 && rest[length(rest) - 1] == 'state') pop(rest);
+	let name = join('_', filter(rest, (x) => x != '')), v = value(payload);
+	if (v != null) return [ [ dev, clean(name || 'value'), v ] ];
+	if (substr(trim(payload), 0, 1) != '{') return [];
+	let o = [], j = jparse(payload);
+	if (type(j) != 'object') return [];
+	let add = (n, x) => {
+		let y = type(x) == 'bool' ? null : value(x);
+		if (y != null && length(o) < 32) push(o, [ dev, clean(n), y ]);
+	};
+	for (let k, x in j) {
+		let n = name ? name + '_' + k : k;
+		if (type(x) == 'object') for (let k2, x2 in x) add(n + '_' + k2, x2);
+		else add(n, x);
+	}
+	return o;
+}
+
+// what mosquitto_sub wrote since the last time
+function take_raw() {
+	let f = open(RAW, 'r');
+	if (!f) return [];
+	let t = '', chunk;
+	if ((stat(RAW)?.size ?? 0) > MAX_RAW) warn('shareos-sensors: too many messages, some are left out\n');
+	else while (length(chunk = f.read(65536) ?? '')) t += chunk;
+	f.close();
+	// emptied right after the last read; mosquitto_sub appends, so it goes on at
+	// the new end
+	sh(': > ' + shq(RAW));
+	return split(t, '\n');
+}
+function collect(s) {
+	let add = '', last = now() + 60;
+	for (let l in take_raw()) {
+		// time, payload in hex (a line break in it cannot start a line), topic
+		let m = match(l, /^([0-9]+)\.?[0-9]* ([0-9a-fA-F]*) (sensors\/.+)$/);
+		if (!m || length(m[2]) > 8192) continue;
+		let t = +m[1];
+		if (getenv('SHAREOS_NOW') != null) t = now();
+		if (t < YEAR_2026 || t > last) continue;
+		for (let v in values_of(m[3], hexdec(m[2]) ?? '')) {
+			let key = v[0] + '/' + v[1], x = s.series[key];
+			if (!x) {
+				if (length(s.series) >= MAX_SERIES) continue;
+				x = s.series[key] = { id: s.next++, first: t, point: 0 };
+			}
+			x.time = t;
+			x.value = v[2];
+			// the clock was set back: do not wait until it is there again
+			if (t - x.point < MIN_GAP && t >= x.point) continue;
+			x.point = t;
+			add += t + ' ' + x.id + ' ' + v[2] + '\n';
+		}
+	}
+	if (add) {
+		let f = open(RECENT, 'a');
+		f?.write(add);
+		f?.close();
+	}
+	return length(add) > 0;
+}
+
+// RUN/recent as [[time, id, value], …]
+function recent() {
+	let o = [];
+	for (let l in split(readfile(RECENT) ?? '', '\n')) {
+		let f = split(l, ' ');
+		if (length(f) == 3) push(o, [ +f[0], +f[1], +f[2] ]);
+	}
+	return o;
+}
+
+/* ---------- points -> hours -> days ---------- */
+
+// adds [min, avg, max, count] to what the table has for this time and series
+function merge(tab, t, id, min, avg, max, n) {
+	let k = t + ' ' + id, x = tab[k];
+	if (!x) { tab[k] = [ min, avg, max, n ]; return; }
+	if (min < x[0]) x[0] = min;
+	if (max > x[2]) x[2] = max;
+	x[1] = (x[1] * x[3] + avg * n) / (x[3] + n);
+	x[3] += n;
+}
+function table_text(tab) {
+	let t = '';
+	for (let k, x in tab) t += sprintf('%s %s %s %s %d\n', k, x[0], +sprintf('%.3f', x[1]), x[2], x[3]);
+	return t;
+}
+// lines "time id min avg max count" of a file into the table; ids: only these
+function read_table(tab, path, from, to, ids, stamp) {
+	let f = open(path, 'r');
+	if (!f) return;
+	for (let l = f.read('line'); length(l); l = f.read('line')) {
+		let x = split(trim(l), ' ');
+		if (length(x) != 6 || (ids && !ids[x[1]])) continue;     // (6: not cut off by a power cut)
+		let t = +x[0];
+		if (t < from || t >= to) continue;
+		merge(tab, stamp ? stamp(t) : t, x[1], +x[2], +x[3], +x[4], +x[5]);
+	}
+	f.close();
+}
+function months(from, to) {
+	let o = [], l = localtime(from), y = l.year, m = l.mon, e = localtime(to);
+	while (y < e.year || (y == e.year && m <= e.mon)) {
+		push(o, sprintf('%04d-%02d', y, m));
+		if (++m > 12) { m = 1; y++; }
+	}
+	return o;
+}
+// appends to a file; after a power cut its last line may be cut off
+function append(path, text) {
+	if (text == '') return true;
+	let f = open(path, 'a+');
+	if (!f) return false;
+	let n = stat(path)?.size ?? 0;
+	if (n > 0) {
+		f.seek(n - 1);
+		if (f.read(1) != '\n') text = '\n' + text;
+	}
+	f.seek(0, 2);
+	let ok = f.write(text) == length(text);
+	return f.close() && ok;
+}
+
+// The apps drive came later than the broker, or it is another one now: a drive
+// with a history of its own keeps its numbers, the series in RAM get those.
+function adopt(s, dir) {
+	let d = jparse(readfile(dir + '/state.json') ?? 'null');
+	s.dir = dir;
+	if (type(d) != 'object' || type(d.series) != 'object') { s.written = 0; s.day = ''; return; }
+	let to = {};
+	for (let k, x in s.series) {
+		let y = d.series[k];
+		to[x.id] = y ? y.id : d.next++;
+		d.series[k] = { ...x, id: to[x.id], first: y?.first ?? x.first };
+	}
+	let t = '';
+	for (let p in recent()) if (to[p[1]]) t += p[0] + ' ' + to[p[1]] + ' ' + p[2] + '\n';
+	save(RECENT, t);
+	s.series = d.series;
+	s.next = d.next;
+	s.written = d.written;
+	s.day = d.day;
+}
+
+// all points before "cut" go to the drive
+function flush(s, cut) {
+	let dir = data_dir();
+	if (!dir) return false;
+	if (s.dir != dir) adopt(s, dir);
+	if (s.written > cut) s.written = cut;            // the clock was set back
+	let days = {}, hours = {};
+	for (let p in recent()) {
+		if (p[0] < s.written || p[0] >= cut) continue;
+		let d = day_name(p[0]), h = hour_start(p[0]), m = substr(day_name(h), 0, 7);
+		days[d] = (days[d] ?? '') + join(' ', p) + '\n';
+		hours[m] ??= {};
+		merge(hours[m], h, p[1], p[2], p[2], p[2], 1);
+	}
+	for (let d, t in days) if (!append(dir + '/points/' + d + '.csv', t)) return false;
+	for (let m, tab in hours) if (!append(dir + '/hours/' + m + '.csv', table_text(tab))) return false;
+	s.written = cut;
+	s.flushed = now();
+
+	// the days that are over
+	let today = day_start(cut), t = null;
+	if (s.day) {
+		let f = split(s.day, '-');
+		t = next_day(timelocal({ year: +f[0], mon: +f[1], mday: +f[2], hour: 12, min: 0, sec: 0, isdst: -1 }));
+	}
+	else for (let k, x in s.series) if (t == null || x.first < t) t = x.first;
+	if (t != null && t < today) {
+		let years = {};
+		let from = day_start(t);
+		for (let m in months(from, today)) read_table(years[substr(m, 0, 4)] ??= {}, dir + '/hours/' + m + '.csv', from, today, null, day_start);
+		for (let y, tab in years) if (!append(dir + '/days/' + y + '.csv', table_text(tab))) return false;
+		s.day = day_name(today - 12 * 3600);
+	}
+
+	let old = day_name(now() - KEEP_POINTS * 86400);
+	for (let f in lsdir(dir + '/points') ?? []) if (match(f, /^[0-9-]{10}\.csv$/) && substr(f, 0, 10) < old) unlink(dir + '/points/' + f);
+	let l = localtime(now()), n = l.year * 12 + l.mon - 1 - KEEP_HOURS;
+	old = sprintf('%04d-%02d', int(n / 12), n % 12 + 1);
+	for (let f in lsdir(dir + '/hours') ?? []) if (match(f, /^[0-9-]{7}\.csv$/) && substr(f, 0, 7) < old) unlink(dir + '/hours/' + f);
+
+	if (!save(dir + '/state.json', sprintf('%J', { next: s.next, series: s.series, written: s.written, day: s.day }))) return false;
+	if (!ROOT) sh('sync');
+	return true;
+}
+// what is older than the day in RAM; without a drive it is gone with that
+function shorten() {
+	let from = now() - KEEP_RAM, t = '', cut = false;
+	for (let l in split(readfile(RECENT) ?? '', '\n')) {
+		if (l == '') continue;
+		if (+split(l, ' ')[0] >= from) t += l + '\n';
+		else cut = true;
+	}
+	if (cut) save(RECENT, t);
+}
+
+/* ---------- commands ---------- */
+
+function lock() {
+	sh(sprintf('mkdir -p %s && chown root:root %s; chmod 755 %s', shq(RUN), shq(RUN), shq(RUN)));
+	let f = open(RUN + '/lock', 'w');
+	f?.lock('x');
+	return f;      // held until the end of the program
+}
+
+function read_along() {
+	if (pid() || !broker_pid() || stat(BROKER + '/reader')?.type != 'file') return;
+	// the file is made here: the reader runs as the broker's user and may only
+	// append to it
+	sh(sprintf('[ -e %s ] || : > %s; chmod 640 %s', shq(RAW), shq(RAW), shq(RAW)));
+	if (!AS_ROOT) sh(sprintf('chown %s:%s %s', USER, USER, shq(RAW)));
+	// without the files that are open here: the reader would keep our lock
+	let cmd = sprintf('exec 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-; exec %s -o %s >>%s 2>/dev/null </dev/null', shq(SUB), shq(BROKER + '/reader'), shq(RAW));
+	sh(sprintf('start-stop-daemon -S -b -m -p %s %s-x /bin/sh -- -c %s', shq(PID), AS_ROOT ? '' : '-c ' + USER + ':' + USER + ' ', shq(cmd)));
+}
+function stop_reading() {
+	let p = pid();
+	if (p) {
+		sh('kill ' + p);
+		for (let i = 0; i < 20 && pid(); i++) sh('sleep 0.1');
+	}
+	unlink(PID);
+}
+
+function tick() {
+	let s = load_state();
+	if (wanted()) read_along();
+	collect(s);
+	let t = now();
+	if (s.flushed > t) s.flushed = t;
+	if (volume() && s.written < t) {
+		let io = io_count(), used = io != s.io && s.io != '';
+		s.io = io;
+		if ((used && t - s.flushed >= 3600 && !asleep()) || t - s.flushed >= 86400 - 900) {
+			if (!flush(s, hour_start(t))) warn('shareos-sensors: the values cannot be written to the drive\n');
+			s.io = io_count();
+		}
+	}
+	shorten();
+	save_state(s);
+	return s;
+}
+
+function cmd_list() {
+	let s = load_state();
+	collect(s);
+	save_state(s);
+	let l = [];
+	for (let k, x in s.series) {
+		let i = index(k, '/');
+		push(l, { id: x.id, device: substr(k, 0, i), name: substr(k, i + 1), first: x.first, time: x.time, value: x.value });
+	}
+	sort(l, (a, b) => a.device == b.device ? (a.name < b.name ? -1 : 1) : (a.device < b.device ? -1 : 1));
+	out({ enabled: wanted(), running: !!pid(), drive: !!volume(), now: now(), max: MAX_SERIES, series: l });
+}
+
+// up to 2 days: every point [t, value]; up to 100 days: hours, else days
+// [t, avg, min, max]
+function cmd_data() {
+	let a = stdin_json(), ids = {}, from = a.from, to = a.to;
+	if (type(a.ids) != 'array' || !length(a.ids) || length(a.ids) > MAX_IDS) die('ids: 1 to ' + MAX_IDS + ' series');
+	for (let i in a.ids) { if (type(i) != 'int') die('ids: numbers'); ids['' + i] = true; }
+	if (type(from) != 'int' || type(to) != 'int' || from < 0 || to <= from) die('from, to: times in seconds');
+	let s = load_state();
+	collect(s);
+	save_state(s);
+	if (to > now() + 1) to = now() + 1;
+	let dir = volume() ? data_dir() : null, span = a.to - from, o = {};
+	for (let i in keys(ids)) o[i] = [];
+	let ram = now() - KEEP_RAM, fresh = recent();
+
+	if (span <= 2 * 86400) {
+		if (dir && from < ram)
+			for (let t = day_start(from); t < to && t <= ram; t = next_day(t))
+				for (let l in split(readfile(dir + '/points/' + day_name(t) + '.csv') ?? '', '\n')) {
+					let f = split(l, ' ');
+					if (length(f) == 3 && o[f[1]] && +f[0] >= from && +f[0] < to && +f[0] < ram) push(o[f[1]], [ +f[0], +f[2] ]);
+				}
+		for (let p in fresh) if (o[p[1]] && p[0] >= from && p[0] >= ram && p[0] < to) push(o[p[1]], [ p[0], p[2] ]);
+		out({ from, to: a.to, step: 0, series: o });
+		return;
+	}
+
+	let hourly = span <= 100 * 86400, tab = {}, stamp = hourly ? null : day_start, begin = from;
+	if (dir && !hourly && s.day) {
+		// the days that are done, and then hours for the rest
+		let y = localtime(from).year, e = localtime(to).year, f = split(s.day, '-');
+		for (; y <= e; y++) read_table(tab, dir + '/days/' + y + '.csv', day_start(from), to, ids);
+		let next = next_day(timelocal({ year: +f[0], mon: +f[1], mday: +f[2], hour: 12, min: 0, sec: 0, isdst: -1 }));
+		if (next > begin) begin = next;
+	}
+	if (dir && begin < to) for (let m in months(begin, to)) read_table(tab, dir + '/hours/' + m + '.csv', begin, to, ids, stamp);
+	for (let p in fresh)
+		if (p[0] >= s.written && p[0] >= begin && p[0] < to && o[p[1]])
+			merge(tab, hourly ? hour_start(p[0]) : day_start(p[0]), p[1], p[2], p[2], p[2], 1);
+	for (let k, x in tab) {
+		let f = split(k, ' ');
+		push(o[f[1]], [ +f[0], +sprintf('%.3f', x[1]), x[0], x[2] ]);
+	}
+	for (let i, l in o) sort(l, (x, y) => x[0] - y[0]);
+	out({ from, to: a.to, step: hourly ? 3600 : 86400, series: o });
+}
+
+function cmd_forget() {
+	let id = stdin_json().id, s = load_state(), key = null;
+	for (let k, x in s.series) if (x.id === id) key = k;
+	if (!key) die('unknown series');
+	collect(s);
+	delete s.series[key];
+	let del = "sed -i '/^[0-9]* " + id + " /d' ";
+	sh(del + shq(RECENT));
+	let dir = volume() ? data_dir() : null;
+	if (dir) {
+		for (let d in [ 'points', 'hours', 'days' ])
+			for (let f in lsdir(dir + '/' + d) ?? []) if (match(f, /^[0-9-]+\.csv$/)) sh(del + shq(dir + '/' + d + '/' + f));
+		save(dir + '/state.json', sprintf('%J', { next: s.next, series: s.series, written: s.written, day: s.day }));
+	}
+	save_state(s);
+	out({ ok: true });
+}
+
+const LOCK = index([ 'start', 'stop', 'tick', 'list', 'data', 'forget' ], ARGV[0]) >= 0 ? lock() : null;
+
+switch (ARGV[0]) {
+case 'start': save_state(load_state()); read_along(); break;
+case 'stop': {
+	stop_reading();
+	let s = load_state();
+	collect(s);
+	// + 1: the values of this second too
+	if (!flush(s, now() + 1) && volume()) warn('shareos-sensors: the values cannot be written to the drive\n');
+	save_state(s);
+	break;
+}
+case 'tick': tick(); break;
+case 'list': cmd_list(); break;
+case 'data': cmd_data(); break;
+case 'forget': cmd_forget(); break;
+default:
+	print('usage: shareos-sensors start|stop|tick|list|data|forget\n');
+	exit(2);
+}
+LOCK?.lock('u');

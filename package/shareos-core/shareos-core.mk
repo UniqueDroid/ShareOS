@@ -121,6 +121,8 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-printer $(TARGET_DIR)/usr/sbin/shareos-printer
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-scanner $(TARGET_DIR)/usr/sbin/shareos-scanner
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-mqtt $(TARGET_DIR)/usr/sbin/shareos-mqtt
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-sensors $(TARGET_DIR)/usr/sbin/shareos-sensors
+	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/sensors $(TARGET_DIR)/www-apps/_shareos/cgi/sensors
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/mqtt $(TARGET_DIR)/etc/config/mqtt
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-escl $(TARGET_DIR)/usr/sbin/shareos-escl
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-ups $(TARGET_DIR)/usr/sbin/shareos-ups

@@ -651,12 +651,12 @@ def call(obj, method, args):
         return d
     if obj == 'shareos.mqtt':
         # MOCK_MQTT=missing: the system app is not installed
-        d = STATE.setdefault('mqtt', {'installed': os.environ.get('MOCK_MQTT') != 'missing', 'enabled': False, 'running': False, 'port': 1883, 'devices': [], 'refused': []})
+        d = STATE.setdefault('mqtt', {'installed': os.environ.get('MOCK_MQTT') != 'missing', 'enabled': False, 'running': False, 'port': 1883, 'history': True, 'devices': [], 'refused': []})
         known = [x for x in d['devices'] if x['name'] == args.get('name')]
         if method == 'set':
             if args.get('port') in (8081, 8200):
                 return {'error': 'this port cannot be used'}
-            d.update(enabled=bool(args.get('enabled')), running=bool(args.get('enabled')), port=int(args.get('port', 1883)))
+            d.update(enabled=bool(args.get('enabled')), running=bool(args.get('enabled')), port=int(args.get('port', 1883)), history=bool(args.get('history', True)))
             d['refused'] = [{'ip': '10.241.1.77', 'time': 1798042057, 'count': 3}] if d['running'] else []
         if method == 'add':
             if known:
@@ -665,6 +665,12 @@ def call(obj, method, args):
                                  'connected': {'ip': '10.241.1.61', 'since': 1798042057} if d['running'] else None})
         if method == 'remove':
             d['devices'] = [x for x in d['devices'] if x['name'] != args['name']]
+        if method in ('sensors', 'forget'):
+            h = STATE.setdefault('sensors', [{'id': i + 1, 'device': dev, 'name': n, 'first': 1797000000, 'time': 1798042057, 'value': v} for i, (dev, n, v) in enumerate((('cellar', 'humidity', 63.2), ('living-room', 'humidity', 41), ('living-room', 'temperature', 21.5)))])
+            if method == 'forget':
+                h[:] = [x for x in h if x['id'] != args.get('id')]
+                return {'ok': True}
+            return {'enabled': d['enabled'] and d['history'], 'running': d['running'] and d['history'], 'drive': True, 'now': 1798042057, 'max': 200, 'series': h if d['enabled'] else []}
         if method in ('add', 'password'):
             return {**d, 'name': args['name'], 'password': args.get('password') or 'Kq7mWz3TnXb9RdH4'}
         return d
