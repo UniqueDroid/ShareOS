@@ -368,7 +368,7 @@ function uiRestore(main, ui) {
 	main.querySelectorAll('input[type=file]').forEach((el) => {
 		const k = uiKey(el), n = fcount[k] = (fcount[k] || 0) + 1, old = ui.files[k + '#' + n];
 		// also while it is being sent (an upload is running); handlers reset the form when done
-		if (old) el.replaceWith(old);
+		if (old) { el.replaceWith(old); filePickName(old); }
 	});
 	const all = main.querySelectorAll('*');
 	ui.scroll.forEach(([sig, i, top, left]) => {

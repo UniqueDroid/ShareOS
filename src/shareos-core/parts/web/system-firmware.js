@@ -205,9 +205,9 @@ Object.assign(SYS, {
 					<p class="note" style="margin:0 0 10px"><b>Update without internet:</b> upload the .sysupgrade.tar of a ShareOS release, preferably with its .sha256 file. It is checked like an update from GitHub.</p>
 					${u.signing ? html`<p class="note" style="margin:0 0 10px">With the .sig file of the release the signature is checked too; without it the file counts as unsigned.</p>` : ''}
 					${i.boot === 'disk' ? html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format: D-Link's own firmware or Alt-F. Kernel and start system in flash are replaced; ShareOS and its settings stay on the drive, but the box no longer starts them.</p>` : html`<p class="note" style="margin:0 0 10px">A firmware in D-Link format, e.g. for the <b>switch back to Alt-F</b>. Kernel and boot system are written; the ShareOS system and settings stay in flash.</p>`}
-					<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>FILE</span><input type="file" name="file" accept=".tar,.bin" required></label>
-						<label class="f"><span>CHECKSUM (.SHA256, OPTIONAL)</span><input type="file" name="sha" accept=".sha256,.txt"></label>
-						${u.signing ? html`<label class="f"><span>SIGNATURE (.SIG, OPTIONAL)</span><input type="file" name="sig" accept=".sig"></label>` : ''}</div>
+					<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>FILE</span>${filePick('name="file" accept=".tar,.bin" required')}</label>
+						<label class="f"><span>CHECKSUM (.SHA256, OPTIONAL)</span>${filePick('name="sha" accept=".sha256,.txt"')}</label>
+						${u.signing ? html`<label class="f"><span>SIGNATURE (.SIG, OPTIONAL)</span>${filePick('name="sig" accept=".sig"')}</label>` : ''}</div>
 					<div id="bin-info"></div>
 					<div class="acts" style="margin-top:12px"><button class="btn" type="submit" ${busy ? 'disabled' : ''}>${svg(I.ul)}Upload & check</button></div>
 				</form>

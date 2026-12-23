@@ -147,10 +147,10 @@ Object.assign(SYS, {
 			<div class="g2">
 				<label class="f"><span>CERTIFICATE (PEM, INTERMEDIATES WELCOME)</span>
 					<textarea name="cert" rows="8" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----" style="width:100%;font:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px" data-i18n-skip></textarea>
-					<input type="file" accept=".pem,.crt,.cer" data-target="cert" style="margin-top:6px"></label>
+					${filePick('accept=".pem,.crt,.cer" data-target="cert"')}</label>
 				<label class="f"><span>PRIVATE KEY (PEM, NO PASSWORD)</span>
 					<textarea name="key" rows="8" spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----" style="width:100%;font:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px" data-i18n-skip></textarea>
-					<input type="file" accept=".pem,.key" data-target="key" style="margin-top:6px"></label>
+					${filePick('accept=".pem,.key" data-target="key"')}</label>
 			</div>
 			<p class="note">Before it is used, the box checks that certificate and key belong together. The key never leaves the box.</p>
 			<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Use certificate</button></div>

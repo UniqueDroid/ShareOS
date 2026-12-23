@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "टाइल (नाम के ऊपर आइकन)",
 		"Outline (like the menu, see-through)": "रूपरेखा (मेनू जैसी, पारदर्शी)",
 		"Bar (one capsule with a star)": "पट्टी (तारे वाला कैप्सूल)",
-		"invalid quick links": "अमान्य त्वरित लिंक"
+		"invalid quick links": "अमान्य त्वरित लिंक",
+		"Choose file": "फ़ाइल चुनें",
+		"No file chosen": "कोई फ़ाइल नहीं चुनी गई"
 	},
 	"patterns": [
 		[

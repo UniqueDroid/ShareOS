@@ -2201,7 +2201,9 @@
 		"Tiles (icon above the name)": "Плитки (значок над названием)",
 		"Outline (like the menu, see-through)": "Контур (как меню, прозрачный)",
 		"Bar (one capsule with a star)": "Панель (капсула со звездой)",
-		"invalid quick links": "недопустимые быстрые ссылки"
+		"invalid quick links": "недопустимые быстрые ссылки",
+		"Choose file": "Выбрать файл",
+		"No file chosen": "Файл не выбран"
 	},
 	"patterns": [
 		[

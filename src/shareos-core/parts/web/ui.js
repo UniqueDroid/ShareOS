@@ -8,6 +8,21 @@ function toast(msg, bad = false) {
 	setTimeout(() => el.remove(), bad ? 7000 : 4000);
 }
 
+// A file field with our own words: the browser writes "Choose file" in its own
+// language, whatever the language of ShareOS. The real field lies see-through on
+// top, so click, keyboard, drag and drop and "required" work as always.
+const filePick = (attrs) => html`<span class="fpick"><input type="file" ${raw(attrs)}><b aria-hidden="true">Choose file</b><i aria-hidden="true">No file chosen</i></span>`;
+function filePickName(el) {
+	const n = el.closest?.('.fpick')?.querySelector('i');
+	if (!n) return;
+	const name = [...el.files].map((f) => f.name).join(', ');
+	n.toggleAttribute('data-i18n-skip', !!name);   // a file name is not a text to translate
+	n.textContent = name || 'No file chosen';
+}
+document.addEventListener('change', (e) => { if (e.target.type === 'file') filePickName(e.target); });
+// the event comes before the fields are empty
+document.addEventListener('reset', (e) => setTimeout(() => e.target.querySelectorAll('.fpick input').forEach(filePickName), 0));
+
 function confirmDlg(title, text, okLabel, danger = false) {
 	return new Promise((resolve) => {
 		const d = document.createElement('dialog');

@@ -382,7 +382,7 @@ function appStore() {
 			</div>
 			<form class="panel" id="f-appupload">
 				<div class="ph"><span class="pt">INSTALL PACKAGE</span><span class="tag ml">.sapp</span></div>
-				<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>PACKAGE FILE</span><input type="file" name="file" accept=".sapp,application/gzip" required></label></div>
+				<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>PACKAGE FILE</span>${filePick('name="file" accept=".sapp,application/gzip" required')}</label></div>
 				<p class="note">For your own apps (built with <code>tools/build.py</code> from the app repository). Uploaded packages are marked “uploaded – not checked”: the box cannot compare them with the store.</p>
 				<div class="acts" style="margin-top:12px"><button class="btn" type="submit" ${busy ? 'disabled' : ''}>${svg(I.ul)}Upload & install</button></div>
 			</form>
