@@ -45,6 +45,7 @@ PORT=${SHAREOS_SCANNER_PORT:-8095}
 RUSER=airsane
 # the highest resolution offered: an A4 page in color at 1200 dpi is 420 MB
 MAXDPI=600
+JPEGPDF=${SHAREOS_SCANNER_JPEGPDF:-/usr/share/shareos/jpeg-pdf.uc}
 
 die() { echo "error: $*"; exit 1; }
 uget() { if [ -n "$SHAREOS_ROOT" ]; then uci -q -c "$R/etc/config" get "$1"; else uci -q get "$1"; fi; }
@@ -288,7 +289,8 @@ target() {   # share:<name> | inbox:<name>
 # they could have taken with a link. It is written in a closed folder of its own
 # - hidden, so that Paperless does not take half a page -, checked after going
 # in, and "mv -T" does not follow a link in the place of the new name.
-#   $1 folder, $2 file name, $3 umask, $4 file with the exit code of the scan
+#   $1 folder, $2 file name, $3 umask, $4 file with the exit code of the scan,
+#   $5 resolution: the page is a JPEG that becomes a PDF ("" = keep it as it is)
 SAVE='
 cd "$1" && [ "$(pwd -P)" = "$1" ] || exit 3
 d=$(mktemp -d ./.scan.XXXXXX) && cd "$d" || exit 3
@@ -296,6 +298,9 @@ d=$(mktemp -d ./.scan.XXXXXX) && cd "$d" || exit 3
 umask "$3"; e=3
 if cat > page; then
 	e=0
+	if [ "$(cat "$4")" = 0 ] && [ -s page ] && [ -n "$5" ]; then
+		ucode -S "$6" page page.pdf "$5" && mv page.pdf page || { e=3; : > page; }
+	fi
 	if [ "$(cat "$4")" = 0 ] && [ -s page ]; then
 		[ "$(id -u)" != 0 ] || chown root:users page 2>/dev/null
 		n=$2 i=2
@@ -303,12 +308,12 @@ if cat > page; then
 		if mv -n -T page "../$n" && [ ! -e page ]; then echo "$n"; else e=3; fi
 	fi
 fi
-rm -f page; cd -P .. && rmdir "$d"
+rm -f page page.pdf; cd -P .. && rmdir "$d"
 exit $e'
 save() {   # <file name>: into $DIR, as $OWNER or for the share
-	if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$1" 002 $RUN/job.rc
-	elif [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then sh -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc
-	else su -s /bin/sh "$OWNER" -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc; fi
+	if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$1" 002 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"
+	elif [ -n "$SHAREOS_SCANNER_AS_ROOT" ]; then sh -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"
+	else su -s /bin/sh "$OWNER" -c "$SAVE" sh "$DIR" "$1" 077 $RUN/job.rc "$SCAN_PDF" "$JPEGPDF"; fi
 }
 
 scan() {   # device mode dpi format size target
@@ -333,8 +338,10 @@ scan() {   # device mode dpi format size target
 	base=Scan_$(date '+%Y-%m-%d_%H-%M-%S')
 	{ echo "state=scanning"; echo "dest=$6"; } > $RUN/job
 	: > $RUN/job.err
-	cmd="exec '$APP/bin/scanimage' -d '$1' ${mode:+--mode '$mode'} --resolution $3 -l 0 -t 0 -x $x -y $y --format=$4 -p"
-	SCAN_CMD=$cmd SCAN_DIR=$DIR SCAN_OWNER=$OWNER SCAN_FILE=$base.$ext SCAN_DEST=$6 "$0" scan-run </dev/null >/dev/null 2>&1 &
+	# the PDF is made here (see jpeg-pdf.uc)
+	f=$4 pdf=; [ "$f" = pdf ] && f=jpeg pdf=$3
+	cmd="exec '$APP/bin/scanimage' -d '$1' ${mode:+--mode '$mode'} --resolution $3 -l 0 -t 0 -x $x -y $y --format=$f -p"
+	SCAN_CMD=$cmd SCAN_PDF=$pdf SCAN_DIR=$DIR SCAN_OWNER=$OWNER SCAN_FILE=$base.$ext SCAN_DEST=$6 "$0" scan-run </dev/null >/dev/null 2>&1 &
 	echo $! > $RUN/job.pid
 }
 
