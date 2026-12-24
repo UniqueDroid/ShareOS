@@ -3,7 +3,8 @@
 // shareos-mqtt – the MQTT broker (Mosquitto, system app "mosquitto", #298)
 //
 //   shareos-mqtt status              settings, devices and connections (JSON)
-//   shareos-mqtt set                 stdin JSON: {"enabled": bool, "port": n}
+//   shareos-mqtt set                 stdin JSON: {"enabled": bool, "port": n,
+//                                    "history": bool}
 //   shareos-mqtt add                 stdin JSON: {"name", "full": bool,
 //                                    "password" (optional, else one is made)};
 //                                    the answer holds the password, once
@@ -27,8 +28,11 @@
 //
 // The broker runs as the user "mosquitto". It works in memory: the retained
 // messages are written to the apps drive only when it stops, so messages never
-// wake a sleeping drive. IPv4 only: a box behind a router has no address there
-// that the internet could reach. MQTT itself is not encrypted.
+// wake a sleeping drive. The history of the sensor values (mqtt.main.history)
+// is the work of shareos-sensors, which reads along with an account of its own.
+//
+// IPv4 only: a box behind a router has no address there that the internet
+// could reach. MQTT itself is not encrypted.
 //
 import { readfile, writefile, unlink, stat, popen, open } from 'fs';
 import { cursor } from 'uci';
@@ -45,6 +49,7 @@ const LOG = RUN + '/log';
 const PASS = ROOT + '/etc/shareos/mqtt.passwd';
 const USER = 'mosquitto';
 const NAME_RE = /^[a-z][a-z0-9_-]{0,31}$/;
+const HISTORY = '/usr/sbin/shareos-sensors';
 const PASS_RE = /^[!-9;-~]{8,64}$/;       // printable ASCII, no space, no colon
 const RESERVED = [ 'shareos', 'root', 'sensors' ];
 // ports other services of the box listen on
@@ -76,7 +81,8 @@ function conf() {
 	c.foreach('mqtt', 'device', (s) => {
 		if (type(s.name) == 'string' && match(s.name, NAME_RE)) push(l, { name: s.name, full: s.full == '1', id: s['.name'] });
 	});
-	return { enabled: c.get('mqtt', 'main', 'enabled') == '1', port: +(c.get('mqtt', 'main', 'port') ?? 1883), devices: l };
+	return { enabled: c.get('mqtt', 'main', 'enabled') == '1', port: +(c.get('mqtt', 'main', 'port') ?? 1883),
+		history: c.get('mqtt', 'main', 'history') != '0', devices: l };
 }
 function device(c, name) { return filter(c.devices, (d) => d.name == name)[0]; }
 
@@ -140,6 +146,12 @@ function write_access(c) {
 		p += known[d.name] + '\n';
 		a += 'user ' + d.name + '\n' + (d.full ? 'topic readwrite #\n' : 'topic readwrite sensors/' + d.name + '/#\n');
 	}
+	// the box itself, for the history: may only read
+	let self = trim(readfile(RUN + '/self') ?? '');
+	if (self) {
+		p += self + '\n';
+		a += 'user shareos\ntopic read sensors/#\n';
+	}
 	for (let f in [ [ 'passwd', p ], [ 'acl', a ] ]) {
 		let path = RUN + '/' + f[0];
 		sh(sprintf('umask 077; : > %s', shq(path + '.new')));
@@ -189,6 +201,11 @@ function write_conf(c) {
 	own(CONF);
 }
 
+function history(cmd) {
+	if (ROOT && !getenv('SHAREOS_SENSORS')) return;
+	sh((getenv('SHAREOS_SENSORS') ?? HISTORY) + ' ' + cmd + ' >/dev/null');
+}
+
 function start() {
 	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
 	if (pid()) return;
@@ -199,6 +216,16 @@ function start() {
 	// the way of what root writes
 	sh(sprintf('rm -rf %s; mkdir -m 750 %s && : > %s', shq(RUN), shq(RUN), shq(LOG)));
 	if (!AS_ROOT) sh(sprintf('chown root:%s %s', USER, shq(RUN)));
+	if (c.history) {
+		// a new password at every start; mosquitto_sub reads it from a file
+		let pw = new_password();
+		sh(sprintf('umask 077; : > %s; : > %s', shq(RUN + '/self'), shq(RUN + '/reader')));
+		writefile(RUN + '/self', hash_line('shareos', pw) + '\n');
+		// %U time of the box, %x the message in hex, %t topic; -R: not the retained
+		// values of before
+		writefile(RUN + '/reader', sprintf('-h 127.0.0.1\n-p %d\n-i shareos-history\n-u shareos\n-P %s\n-t sensors/#\n-R\n-F %%U %%x %%t\n', c.port, pw));
+		own(RUN + '/reader');
+	}
 	write_access(c);
 	write_conf(c);
 	let cmd = sprintf('exec %s -c %s >>%s 2>&1', shq(BIN), shq(CONF), shq(LOG));
@@ -210,12 +237,15 @@ function start() {
 		let e = trim(sh('grep Error ' + shq(LOG) + ' | tail -n 1').out || r.out);
 		die('the MQTT broker did not start: ' + replace(e, /^[0-9]+: /, ''));
 	}
+	if (c.history) history('start');
 	cron_sync();
 }
 
 function stop() {
 	let p = pid();
 	if (p) {
+		// first the values that are still in RAM
+		history('stop');
 		sh('kill ' + p);
 		for (let i = 0; i < 50 && pid(); i++) sh('sleep 0.2');
 		if (pid()) sh('kill -9 ' + p);
@@ -282,7 +312,7 @@ function trim_log() {
 
 function status() {
 	let c = conf(), run = !!pid(), k = run ? clients(c.port) : { users: {}, refused: [] }, known = pass_lines();
-	return { installed: installed(), enabled: c.enabled, running: run, port: c.port,
+	return { installed: installed(), enabled: c.enabled, running: run, port: c.port, history: c.history,
 		devices: map(sort(c.devices, (a, b) => a.name < b.name ? -1 : 1), (d) => ({ name: d.name, full: d.full,
 			password: !!known[d.name], connected: k.users[d.name] ?? null })),
 		refused: k.refused };
@@ -291,16 +321,17 @@ function status() {
 /* ---------- commands ---------- */
 
 function cmd_set() {
-	let a = stdin_json(), old = conf(), port = a.port ?? old.port, on = a.enabled ?? old.enabled;
-	if (type(on) != 'bool') die('enabled: true or false');
+	let a = stdin_json(), old = conf(), port = a.port ?? old.port, on = a.enabled ?? old.enabled, hist = a.history ?? old.history;
+	if (type(on) != 'bool' || type(hist) != 'bool') die('enabled, history: true or false');
 	if (type(port) != 'int' || port < 1024 || port > 65535 || index(PORTS_TAKEN, port) >= 0) die('this port cannot be used');
 	if (on && !installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
 	let c = uci();
 	c.set('mqtt', 'main', 'mqtt');
 	c.set('mqtt', 'main', 'enabled', on ? '1' : '0');
 	c.set('mqtt', 'main', 'port', '' + port);
+	c.set('mqtt', 'main', 'history', hist ? '1' : '0');
 	c.commit('mqtt');
-	if (!on || port != old.port) stop();
+	if (!on || port != old.port || hist != old.history) stop();
 	if (on) start();
 	out(status());
 }

@@ -2243,7 +2243,18 @@
 		"only its own values:": "قيمه الخاصة فقط:",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "كلمة المرور: من 8 إلى 64 حرفًا لاتينيًا بلا مسافات أو نقطتين",
 		"read and send everything": "قراءة وإرسال كل شيء",
-		"unknown device": "جهاز غير معروف"
+		"unknown device": "جهاز غير معروف",
+		"DEVICE": "الجهاز",
+		"VALUES": "القيم",
+		"Keep the values of the sensors": "الاحتفاظ بقيم المستشعرات",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "لا توجد قيم بعد. كل ما يرسله جهاز كرقم تحت sensors/ يظهر هنا.",
+		"Kept: single values for 31 days, hours for two years, days for good.": "يُحتفظ بـ: القيم المفردة 31 يومًا، وقيم الساعات سنتين، وقيم الأيام دائمًا.",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "تُكتب على قرص التطبيقات أثناء استخدامه أصلًا، مرة يوميًا على الأقل؛ وقد يؤدي انقطاع الكهرباء إلى فقدان القيم منذ ذلك الحين.",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "بدون قرص التطبيقات يحتفظ الجهاز بآخر 26 ساعة فقط، وتمحوها إعادة التشغيل.",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "ستُحذف جميع قيمه المحفوظة. وإذا واصل الجهاز الإرسال، يبدأ السجل من جديد.",
+		"Sensor values": "قيم المستشعرات",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "يمكنه قراءة قيم المستشعرات لدى وسيط MQTT في الجهاز وسجلها – للقراءة فقط.",
+		"unknown series": "سلسلة غير معروفة"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"الجدول: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"حذف «$1»؟"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",

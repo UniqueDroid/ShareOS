@@ -2,7 +2,10 @@
 
 async function loadMqtt() {
 	clearTimeout(S.mqttTimer); S.mqttTimer = null;
-	try { S.mqtt = await rpc('shareos.mqtt', 'status'); } catch (e) { toast('MQTT: ' + e.message, true); }
+	try {
+		S.mqtt = await rpc('shareos.mqtt', 'status');
+		S.sensors = S.mqtt.installed ? await rpc('shareos.mqtt', 'sensors') : null;
+	} catch (e) { toast('MQTT: ' + e.message, true); }
 	if (S.route.tab !== 'services' || S.route.sub !== 'mqtt') return;
 	// not while somebody types or marks the password
 	if (!document.activeElement?.matches('input,select,textarea')) renderMain();
@@ -45,6 +48,7 @@ function mqttView() {
 		<div class="ph"><span class="pt">MQTT BROKER</span>${d.running ? html`<span class="tag ok ml">running</span>` : html`<span class="tag ml">off</span>`}</div>
 		<label class="chk"><input type="checkbox" name="enabled"${d.enabled ? raw(' checked') : ''}>MQTT broker switched on (also starts after a restart)</label>
 		<div class="fields" style="margin-top:12px"><label class="f"><span>PORT</span><input name="port" type="number" min="1024" max="65535" value="${d.port}" style="max-width:140px"></label></div>
+		<label class="chk" style="margin-top:12px"><input type="checkbox" name="history"${d.history ? raw(' checked') : ''}>Keep the values of the sensors</label>
 		<p class="note"><span>For the home network: MQTT is not encrypted, so do not open this port in the router.</span> <span>Messages stay in memory and do not wake up sleeping drives.</span></p>
 		<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Save</button></div>
 	</form></section>
@@ -67,6 +71,20 @@ function mqttView() {
 			<p class="note">Name: small letters a–z, digits, - and _. Home Assistant, Zigbee2MQTT, Tasmota and Shelly need “everything”: they use topics of their own.</p>
 			<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Add</button></div>
 		</form>
+	</div></section>${S.sensors ? sensorsView(S.sensors) : ''}`;
+}
+
+// the history of the values (shareos-sensors); the graphs are the work of an app
+function sensorsView(h) {
+	if (!h.enabled && !h.series.length) return '';
+	return html`<section class="sec"><div class="panel" id="mqtt-sensors">
+		<div class="ph"><span class="pt">VALUES</span></div>
+		${h.series.length ? html`<div class="tw"><table class="t"><thead><tr><th>DEVICE</th><th>NAME</th><th>VALUE</th><th>TIME</th><th></th></tr></thead><tbody>${h.series.map((x) => html`<tr>
+			<td data-i18n-skip><b>${x.device}</b></td><td data-i18n-skip>${x.name}</td><td data-i18n-skip>${x.value}</td><td class="mut" data-i18n-skip>${fmtTime(x.time)}</td>
+			<td style="text-align:right"><button class="btn sm danger" type="button" data-act="sensor-del" data-id="${x.id}" data-name="${x.device} · ${x.name}">Delete</button></td></tr>`)}</tbody></table></div>`
+		: html`<p class="mut" style="margin:0;font-size:13px">No values yet. Everything a device sends below sensors/ as a number appears here.</p>`}
+		<p class="note">${h.drive ? html`<span>Kept: single values for 31 days, hours for two years, days for good.</span> <span>They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.</span>`
+			: html`<span>Without an apps drive the box keeps only the last 26 hours, and a restart clears them.</span>`}</p>
 	</div></section>`;
 }
 
@@ -76,9 +94,10 @@ function mqttAfter() {
 	$('#f-mqtt')?.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		const f = e.target, b = $('button[type=submit]', f); b.disabled = true;
-		try { S.mqtt = await rpc('shareos.mqtt', 'set', { enabled: f.enabled.checked, port: +f.port.value }); toast('MQTT broker saved.'); }
+		try { S.mqtt = await rpc('shareos.mqtt', 'set', { enabled: f.enabled.checked, port: +f.port.value, history: f.history.checked }); toast('MQTT broker saved.'); }
 		catch (err) { toast('MQTT: ' + err.message, true); document.activeElement?.blur(); loadMqtt(); return; }
 		mqttShow();
+		loadMqtt();   // the values, if the history was switched
 	});
 	$('#f-mqttadd')?.addEventListener('submit', async (e) => {
 		e.preventDefault();
@@ -111,5 +130,11 @@ Object.assign(ACTIONS, {
 		if (!await confirmDlg(`Remove “${el.dataset.name}”?`, 'The device can no longer sign in; an open connection ends.', 'Remove', true)) return;
 		try { S.mqtt = await rpc('shareos.mqtt', 'remove', { name: el.dataset.name }); if (S.mqttNew?.name === el.dataset.name) S.mqttNew = null; } catch (e) { toast('MQTT: ' + e.message, true); }
 		mqttShow();
+	},
+	async 'sensor-del'(el) {
+		if (!await confirmDlg(`Delete “${el.dataset.name}”?`, 'All kept values of it are deleted. If the device goes on sending it, it starts anew.', 'Delete', true)) return;
+		try { await rpc('shareos.mqtt', 'forget', { id: +el.dataset.id }); } catch (e) { toast('MQTT: ' + e.message, true); }
+		document.activeElement?.blur();
+		return loadMqtt();
 	}
 });

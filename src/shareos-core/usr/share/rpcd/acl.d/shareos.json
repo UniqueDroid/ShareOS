@@ -81,7 +81,8 @@
 					"status"
 				],
 				"shareos.mqtt": [
-					"status"
+					"status",
+					"sensors"
 				],
 				"shareos.snapshots": [
 					"status",
@@ -285,7 +286,8 @@
 					"set",
 					"add",
 					"password",
-					"remove"
+					"remove",
+					"forget"
 				],
 				"shareos.snapshots": [
 					"job_set",

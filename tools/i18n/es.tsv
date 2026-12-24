@@ -2722,6 +2722,17 @@ E2257	solo sus propios valores:
 E2258	contraseña: de 8 a 64 caracteres sin acentos, espacios ni dos puntos
 E2259	leer y enviar todo
 E2260	dispositivo desconocido
+E2261	DISPOSITIVO
+E2262	VALORES
+E2263	Guardar los valores de los sensores
+E2264	Aún no hay valores. Todo lo que un dispositivo envía como número bajo sensors/ aparece aquí.
+E2265	Se guardan: valores individuales 31 días, por horas dos años, por días siempre.
+E2266	Se escriben en la unidad de apps cuando ya está en uso, al menos una vez al día; un corte de luz puede costar los valores desde entonces.
+E2267	Sin unidad de apps el equipo guarda solo las últimas 26 horas, y un reinicio las borra.
+E2268	Se borran todos sus valores guardados. Si el dispositivo sigue enviándolo, empieza de nuevo.
+E2269	Valores de sensores
+E2270	Puede leer los valores de los sensores del bróker MQTT del equipo y su historial; solo lectura.
+E2271	serie desconocida
 P419	LAN $1 · $2
 P420	$1 puertos
 P421	LAN $1 ($2)
@@ -2740,3 +2751,4 @@ P433	el escáner rechazó el trabajo ($1)
 P434	ENLACE $1
 P435	¿Nueva contraseña para «$1»?
 P436	el bróker MQTT no arrancó: $1
+P437	¿Borrar «$1»?

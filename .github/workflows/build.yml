@@ -251,6 +251,7 @@ jobs:
         run: |
           d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
           tests/test-mqtt.sh "$(ls "$d"/mosquitto-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
+          tests/test-sensors.sh "$(ls "$d"/mosquitto-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
 
       - name: Collect images
         run: |

@@ -2243,7 +2243,18 @@
 		"only its own values:": "শুধু নিজের মান:",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "পাসওয়ার্ড: ৮ থেকে ৬৪ অক্ষর, শুধু ইংরেজি বর্ণ, স্পেস ও কোলন ছাড়া",
 		"read and send everything": "সবকিছু পড়া ও পাঠানো",
-		"unknown device": "অজানা ডিভাইস"
+		"unknown device": "অজানা ডিভাইস",
+		"DEVICE": "ডিভাইস",
+		"VALUES": "মান",
+		"Keep the values of the sensors": "সেন্সরের মান সংরক্ষণ করুন",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "এখনও কোনো মান নেই। sensors/-এর নিচে ডিভাইস যে সংখ্যা পাঠায়, তা এখানে দেখা যায়।",
+		"Kept: single values for 31 days, hours for two years, days for good.": "রাখা হয়: একক মান ৩১ দিন, ঘণ্টার মান দুই বছর, দিনের মান স্থায়ীভাবে।",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "অ্যাপ ড্রাইভ এমনিতেই ব্যবহৃত হলে তাতে লেখা হয়, দিনে অন্তত একবার; বিদ্যুৎ গেলে এরপরের মান হারাতে পারে।",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "অ্যাপ ড্রাইভ ছাড়া বক্স শুধু শেষ ২৬ ঘণ্টা রাখে, রিস্টার্টে তা মুছে যায়।",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "এর সব সংরক্ষিত মান মুছে যাবে। ডিভাইস পাঠাতে থাকলে নতুন করে শুরু হবে।",
+		"Sensor values": "সেন্সরের মান",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "বক্সের MQTT ব্রোকারে সেন্সরের মান ও ইতিহাস পড়তে পারে – শুধু পড়া।",
+		"unknown series": "অজানা সিরিজ"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"সময়সূচি: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"“$1” মুছবেন?"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",

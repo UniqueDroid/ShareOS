@@ -31,7 +31,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `cloud.js` | Cloud (admin and users) | 307 |
 | `media.js` | Media server, remote access for Transmission programs | 162 |
 | `ftp.js` | FTP server | 59 |
-| `mqtt.js` | MQTT broker | 115 |
+| `mqtt.js` | MQTT broker, values of the sensors | 140 |
 | `snapshots.js` | Snapshots | 194 |
 | `devices.js` | Printers, UPS | 154 |
 | `scanner.js` | Scanners | 170 |
@@ -81,7 +81,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `trash.uc` | trash of the file browser | 133 |
 | `media.uc` | shareos.dlna, appmedia, media jobs | 356 |
 | `ftp.uc` | shareos.ftp | 47 |
-| `mqtt.uc` | shareos.mqtt | 38 |
+| `mqtt.uc` | shareos.mqtt, shareos.appsensors | 62 |
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |
 | `app-perms.uc` | permissions of apps: appsys, appnet, appvault, appnotify, appdocker, apptuya | 214 |
 | `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 418 |

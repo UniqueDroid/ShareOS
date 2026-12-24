@@ -2243,7 +2243,18 @@
 		"only its own values:": "केवल अपने मान:",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "पासवर्ड: 8 से 64 वर्ण, केवल अंग्रेज़ी अक्षर, बिना स्पेस और कोलन",
 		"read and send everything": "सब कुछ पढ़ना और भेजना",
-		"unknown device": "अज्ञात डिवाइस"
+		"unknown device": "अज्ञात डिवाइस",
+		"DEVICE": "डिवाइस",
+		"VALUES": "मान",
+		"Keep the values of the sensors": "सेंसर के मान रखें",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "अभी कोई मान नहीं। sensors/ के नीचे डिवाइस जो भी संख्या भेजता है, वह यहाँ दिखता है।",
+		"Kept: single values for 31 days, hours for two years, days for good.": "रखे जाते हैं: एकल मान 31 दिन, घंटे के मान दो साल, दिन के मान हमेशा।",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "ऐप ड्राइव जब वैसे भी चल रही हो तब लिखा जाता है, दिन में कम से कम एक बार; बिजली जाने पर उसके बाद के मान खो सकते हैं।",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "ऐप ड्राइव के बिना बॉक्स केवल पिछले 26 घंटे रखता है, और रीस्टार्ट उन्हें मिटा देता है।",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "इसके सभी रखे मान मिटा दिए जाते हैं। डिवाइस भेजता रहा तो नया इतिहास शुरू होता है।",
+		"Sensor values": "सेंसर मान",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "बॉक्स के MQTT ब्रोकर पर सेंसर के मान और उनका इतिहास पढ़ सकता है – केवल पढ़ना।",
+		"unknown series": "अज्ञात श्रृंखला"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"शेड्यूल: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"“$1” मिटाएँ?"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",

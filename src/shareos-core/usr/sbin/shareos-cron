@@ -89,6 +89,8 @@ entries() {
 	# MQTT broker (system app mosquitto): keep its log in RAM short
 	if [ "$(uci -q get mqtt.main.enabled)" = 1 ] && [ -x /opt/shareos/bin/mosquitto ]; then
 		echo "23 * * * * /usr/sbin/shareos-mqtt trim >/dev/null 2>&1"
+		# the history of the sensor values
+		[ "$(uci -q get mqtt.main.history)" = 0 ] || echo "*/10 * * * * /usr/sbin/shareos-sensors tick >/dev/null 2>&1"
 	fi
 	# cameras (shareos-camera): recordings over the size limit, every 10 minutes
 	if [ "$(uci -q get camera.main.enabled)" = 1 ] && [ "$(uci -q get camera.main.keep_gb)" -gt 0 ] 2>/dev/null; then

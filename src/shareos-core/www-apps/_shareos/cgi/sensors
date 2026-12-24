@@ -1,0 +1,17 @@
+#!/usr/bin/ucode -S
+// ShareOS app platform: the history of the sensor values that reach the box's
+// MQTT broker (system app "mosquitto"), for apps with the permissions "files"
+// and "sensors" – every account, reading only
+//   POST /_shareos/cgi/sensors?g=<grant>   body: {"op": "list"}
+// ops: list, data {ids, from, to}
+// The grant comes from the admin interface (one app, one account, 8 hours);
+// everything is checked and done by the rpcd object shareos.appsensors.
+// What all these CGIs share is in /usr/share/shareos/app-cgi.uc.
+global.APP_CGI = {
+	object: 'shareos.appsensors',
+	ops: { list: [], data: [ 'ids', 'from', 'to' ] },
+	max: 4096,
+	timeout: 60,
+	no_answer: [ '400 Bad Request', 'invalid values' ]
+};
+include('/usr/share/shareos/app-cgi.uc');

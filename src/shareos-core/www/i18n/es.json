@@ -2243,7 +2243,18 @@
 		"only its own values:": "solo sus propios valores:",
 		"password: 8 to 64 characters without umlauts, spaces and colons": "contraseña: de 8 a 64 caracteres sin acentos, espacios ni dos puntos",
 		"read and send everything": "leer y enviar todo",
-		"unknown device": "dispositivo desconocido"
+		"unknown device": "dispositivo desconocido",
+		"DEVICE": "DISPOSITIVO",
+		"VALUES": "VALORES",
+		"Keep the values of the sensors": "Guardar los valores de los sensores",
+		"No values yet. Everything a device sends below sensors/ as a number appears here.": "Aún no hay valores. Todo lo que un dispositivo envía como número bajo sensors/ aparece aquí.",
+		"Kept: single values for 31 days, hours for two years, days for good.": "Se guardan: valores individuales 31 días, por horas dos años, por días siempre.",
+		"They are written to the apps drive while it is in use anyway, at least once a day; a power cut can cost the values since then.": "Se escriben en la unidad de apps cuando ya está en uso, al menos una vez al día; un corte de luz puede costar los valores desde entonces.",
+		"Without an apps drive the box keeps only the last 26 hours, and a restart clears them.": "Sin unidad de apps el equipo guarda solo las últimas 26 horas, y un reinicio las borra.",
+		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "Se borran todos sus valores guardados. Si el dispositivo sigue enviándolo, empieza de nuevo.",
+		"Sensor values": "Valores de sensores",
+		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "Puede leer los valores de los sensores del bróker MQTT del equipo y su historial; solo lectura.",
+		"unknown series": "serie desconocida"
 	},
 	"patterns": [
 		[
@@ -3385,6 +3396,10 @@
 		[
 			"^Schedule: (.+)$",
 			"Programación: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"¿Borrar «$1»?"
 		],
 		[
 			"^Guests \\(r\\)(.*)$",
