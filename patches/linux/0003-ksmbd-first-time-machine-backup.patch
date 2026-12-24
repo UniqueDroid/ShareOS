@@ -1,0 +1,224 @@
+From: ShareOS <noreply@anthropic.com>
+Subject: [PATCH] ksmbd: first Time Machine backup of a Mac (rename, cached handles)
+
+On a Mac with macOS 27 the first backup to a new Time Machine share failed
+and only the retry went through (issue #291):
+
+  Failed to attach to '….sparsebundle' … "Resource busy" … Failed locking
+  the image
+  Failed to rename '….sparsebundle' to '….incomplete' … "Permission denied"
+
+1. An open that conflicts with the share mode of an earlier one failed at once,
+   even if the client keeps the earlier handle only cached (RH lease) and the
+   application has closed the file. ksmbd broke leases with write caching only.
+   Now it breaks handle caching first, waits for the answer and looks again.
+   Follows the idea of upstream b35f8f898cd9 ("ksmbd: break handle caching for
+   share conflicts"), written for the lease code of 6.18.
+
+2. A folder with open files in it could not be renamed. A Mac does that and
+   goes on using the handles. Allowed now if all files open in it were opened
+   by Macs (AAPL create context); files of other clients still block it. Samba
+   has the same exception for Macs (bug 15926). Not upstream (December 2026).
+
+3. No "Unsupported RPC: mdssvc" and "Unable to open RPC pipe" in the log every
+   time a Mac asks for Spotlight. After 92db30225eba and 6cbb144f8ed7.
+
+Tested in UML with a client that behaves like the Mac (16 cases, 6 of them
+failed before), smbtorture smb2.lease, rename, sharemode, oplock, durable-open,
+durable-v2-open and vfs.fruit: same results as before, kmemleak clean.
+
+When the kernel is updated to a series with the commits named above, look at
+parts 1 and 3 again; part 2 stays until upstream has it.
+
+---
+diff --git a/fs/smb/server/mgmt/user_session.c b/fs/smb/server/mgmt/user_session.c
+index 973db04..55be5b6 100644
+--- a/fs/smb/server/mgmt/user_session.c
++++ b/fs/smb/server/mgmt/user_session.c
+@@ -88,6 +88,9 @@ static int __rpc_method(char *rpc_name)
+ 	if (!strcmp(rpc_name, "\\lsarpc") || !strcmp(rpc_name, "lsarpc"))
+ 		return KSMBD_RPC_LSARPC_METHOD_INVOKE;
+ 
++	if (!strcmp(rpc_name, "\\mdssvc") || !strcmp(rpc_name, "mdssvc"))
++		return 0; /* mdssvc unsupported: quiet, expected macOS probe */
++
+ 	pr_err("Unsupported RPC: %s\n", rpc_name);
+ 	return 0;
+ }
+diff --git a/fs/smb/server/oplock.c b/fs/smb/server/oplock.c
+index 91608f9..f118fb4 100644
+--- a/fs/smb/server/oplock.c
++++ b/fs/smb/server/oplock.c
+@@ -1001,7 +1001,8 @@ static void wait_lease_breaking(struct oplock_info *opinfo)
+ }
+ 
+ static int oplock_break(struct oplock_info *brk_opinfo, struct ksmbd_inode *ci,
+-			int req_op_level, struct ksmbd_work *in_work)
++			int req_op_level, struct ksmbd_work *in_work,
++			bool share_break)
+ {
+ 	int err = 0;
+ 
+@@ -1029,6 +1030,11 @@ static int oplock_break(struct oplock_info *brk_opinfo, struct ksmbd_inode *ci,
+ 			 * none.
+ 			 */
+ 			lease->new_state = SMB2_LEASE_NONE_LE;
++		} else if (share_break &&
++			   lease->state & SMB2_LEASE_HANDLE_CACHING_LE) {
++			/* only the cached handle is in the way */
++			lease->new_state =
++				lease->state & ~SMB2_LEASE_HANDLE_CACHING_LE;
+ 		} else {
+ 			if (lease->state & SMB2_LEASE_WRITE_CACHING_LE) {
+ 				if (lease->state & SMB2_LEASE_HANDLE_CACHING_LE)
+@@ -1122,7 +1128,8 @@ static void oplock_break_drain_none(struct list_head *head,
+ 	struct oplock_break_entry *ent, *tmp;
+ 
+ 	list_for_each_entry_safe(ent, tmp, head, list) {
+-		oplock_break(ent->opinfo, ci, SMB2_OPLOCK_LEVEL_NONE, NULL);
++		oplock_break(ent->opinfo, ci, SMB2_OPLOCK_LEVEL_NONE, NULL,
++			     false);
+ 		list_del(&ent->list);
+ 		opinfo_put(ent->opinfo);
+ 		kfree(ent);
+@@ -1448,6 +1455,35 @@ int smb_grant_oplock(struct ksmbd_work *work, int req_op_level, u64 pid,
+ 	if (prev_op_has_lease)
+ 		prev_op_state = prev_opinfo->o_lease->state;
+ 
++	/*
++	 * The open that is in the way may be a handle its client only keeps
++	 * cached: the application has closed the file. Ask for it back and look
++	 * again, instead of failing at once.
++	 */
++	if (share_ret < 0 && prev_op_has_lease &&
++	    prev_op_state & SMB2_LEASE_HANDLE_CACHING_LE) {
++		err = oplock_break(prev_opinfo, fp->f_ci, SMB2_OPLOCK_LEVEL_II,
++				   work, true);
++		opinfo_put(prev_opinfo);
++		if (err < 0 && err != -ENOENT)
++			goto err_out;
++		err = ksmbd_smb_check_shared_mode(fp->filp, fp);
++		if (err < 0)
++			goto err_out;
++		share_ret = 0;
++
++		/* what is left may still cache writes */
++		prev_opinfo = opinfo_get_list(ci);
++		if (!prev_opinfo ||
++		    (prev_opinfo->level == SMB2_OPLOCK_LEVEL_NONE && lctx)) {
++			opinfo_put(prev_opinfo);
++			goto set_lev;
++		}
++		prev_op_has_lease = prev_opinfo->is_lease;
++		prev_op_state = prev_op_has_lease ?
++			prev_opinfo->o_lease->state : 0;
++	}
++
+ 	if (share_ret < 0 &&
+ 	    prev_opinfo->level == SMB2_OPLOCK_LEVEL_EXCLUSIVE) {
+ 		err = share_ret;
+@@ -1461,7 +1497,7 @@ int smb_grant_oplock(struct ksmbd_work *work, int req_op_level, u64 pid,
+ 		goto op_break_not_needed;
+ 	}
+ 
+-	err = oplock_break(prev_opinfo, fp->f_ci, SMB2_OPLOCK_LEVEL_II, work);
++	err = oplock_break(prev_opinfo, fp->f_ci, SMB2_OPLOCK_LEVEL_II, work, false);
+ 	opinfo_put(prev_opinfo);
+ 	if (err == -ENOENT)
+ 		goto set_lev;
+@@ -1547,7 +1583,7 @@ static void smb_break_all_write_oplock(struct ksmbd_work *work,
+ 	}
+ 
+ 	brk_opinfo->open_trunc = is_trunc;
+-	oplock_break(brk_opinfo, fp->f_ci, SMB2_OPLOCK_LEVEL_II, work);
++	oplock_break(brk_opinfo, fp->f_ci, SMB2_OPLOCK_LEVEL_II, work, false);
+ 	opinfo_put(brk_opinfo);
+ }
+ 
+diff --git a/fs/smb/server/smb2pdu.c b/fs/smb/server/smb2pdu.c
+index 80f2dbe..21854e0 100644
+--- a/fs/smb/server/smb2pdu.c
++++ b/fs/smb/server/smb2pdu.c
+@@ -2403,7 +2403,9 @@ static noinline int create_smb2_pipe(struct ksmbd_work *work)
+ 
+ 	id = ksmbd_session_rpc_open(work->sess, name);
+ 	if (id < 0) {
+-		pr_err("Unable to open RPC pipe: %d\n", id);
++		/* a Mac asks for Spotlight (mdssvc) again and again */
++		if (strcmp(name, "\\mdssvc") && strcmp(name, "mdssvc"))
++			pr_err("Unable to open RPC pipe: %d\n", id);
+ 		err = id;
+ 		goto out;
+ 	}
+@@ -3884,6 +3886,7 @@ int smb2_open(struct ksmbd_work *work)
+ 				conn->is_aapl = true;
+ 		}
+ 	}
++	fp->is_aapl = conn->is_aapl;
+ 
+ 	rc = ksmbd_vfs_getattr(&path, &stat);
+ 	if (rc)
+diff --git a/fs/smb/server/vfs.c b/fs/smb/server/vfs.c
+index 42d3be2..f3d7211 100644
+--- a/fs/smb/server/vfs.c
++++ b/fs/smb/server/vfs.c
+@@ -811,8 +811,14 @@ retry:
+ 		goto out3;
+ 	}
+ 
++	/*
++	 * A Mac renames folders with files of its own open in them (Time
++	 * Machine does so with a new sparsebundle) and goes on using the
++	 * handles, as it can on any POSIX file system. Files that other
++	 * clients have open still block the rename.
++	 */
+ 	if (!work->tcon->posix_extensions && d_is_dir(old_child) &&
+-	    ksmbd_has_open_files(old_child)) {
++	    ksmbd_has_open_files(old_child, work->conn->is_aapl)) {
+ 		err = -EACCES;
+ 		goto out3;
+ 	}
+diff --git a/fs/smb/server/vfs_cache.c b/fs/smb/server/vfs_cache.c
+index f762e75..254492e 100644
+--- a/fs/smb/server/vfs_cache.c
++++ b/fs/smb/server/vfs_cache.c
+@@ -790,7 +790,7 @@ struct ksmbd_file *ksmbd_lookup_fd_inode(struct dentry *dentry)
+ 	return NULL;
+ }
+ 
+-bool ksmbd_has_open_files(struct dentry *dentry)
++bool ksmbd_has_open_files(struct dentry *dentry, bool ignore_aapl)
+ {
+ 	struct ksmbd_file *fp;
+ 	unsigned int id;
+@@ -804,6 +804,8 @@ bool ksmbd_has_open_files(struct dentry *dentry)
+ 			continue;
+ 		if (fp_dentry == dentry)
+ 			continue;
++		if (ignore_aapl && fp->is_aapl)
++			continue;
+ 		if (is_subdir(fp_dentry, dentry)) {
+ 			ret = true;
+ 			break;
+diff --git a/fs/smb/server/vfs_cache.h b/fs/smb/server/vfs_cache.h
+index 021af4c..5ac8614 100644
+--- a/fs/smb/server/vfs_cache.h
++++ b/fs/smb/server/vfs_cache.h
+@@ -141,6 +141,8 @@ struct ksmbd_file {
+ 	bool				is_resilient;
+ 
+ 	bool                            is_posix_ctxt;
++	/* opened by a Mac (AAPL create context) */
++	bool				is_aapl;
+ 	struct durable_owner		owner;
+ 
+ 	/*
+@@ -190,7 +192,7 @@ struct ksmbd_file *ksmbd_lookup_durable_fd(unsigned long long id);
+ void ksmbd_put_durable_fd(struct ksmbd_file *fp);
+ struct ksmbd_file *ksmbd_lookup_fd_cguid(char *cguid);
+ struct ksmbd_file *ksmbd_lookup_fd_inode(struct dentry *dentry);
+-bool ksmbd_has_open_files(struct dentry *dentry);
++bool ksmbd_has_open_files(struct dentry *dentry, bool ignore_aapl);
+ unsigned int ksmbd_open_durable_fd(struct ksmbd_file *fp);
+ struct ksmbd_file *ksmbd_open_fd(struct ksmbd_work *work, struct file *filp);
+ void ksmbd_launch_ksmbd_durable_scavenger(void);
