@@ -526,6 +526,24 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 5. An account without a personal folder: sharing shows "no personal folder"; the shared item is dropped and does not come back at the next login.
 6. File dialog of an app for an account **without** *Files* (e.g. Webpad → *Open*): the list of folders shows *App data* first, then *My folder* and the user's shares; read-only shares are marked and are missing when saving. The app still keeps its own files in *App data*.
 
+## 14zzf. Scanners, sensors, Time Machine, quick links (0.4.0-beta.5)
+
+1. **Kernel:** after the update *Overview* (or `uname -r`) shows Linux 6.18.70. Not on the DNS-323: it keeps its kernel.
+2. **Shares after the update:** open a share from a computer, copy a file there and back, rename a folder, delete the file. The SMB server has changed for every share.
+3. **Terminal:** `mkdir /tmp/Größe`, then `ls /tmp` – the name is shown with its umlaut.
+4. **Quick links:** *System → Appearance → Quick links*, choose up to three pages and a style. They are at the right of the main menu, on a narrow window only their icons.
+5. **Scanner in the network:** *Services → Scanners* finds a multifunction printer with eSCL/AirScan or takes its address; *Scan* puts a page as PDF into a share. No app is needed for it.
+6. **USB scanner:** install the system app *scanner*, plug the scanner in, switch it on under *Services → Scanners*. Scan from the page; on Windows 10/11 add it with *Add device* (the network must be set to *Private*).
+7. **MQTT:** install the system app *mosquitto*, switch the broker on under *Services → MQTT* and add a device `room1` with a password. Send a value, wait a minute, send another one:
+   `/opt/shareos/bin/mosquitto_pub -h 127.0.0.1 -p 1883 -u room1 -P <password> -t sensors/room1/temperature -m 21.5`
+   *VALUES* shows it. With a wrong password the command is refused.
+8. **History:** restart the box, then `shareos-sensors list` – the last value is still there. The app *SensorBoard* from the store shows it as a graph.
+9. **Time Machine** (experimental; keep another backup of the Mac): create a share, tick "Time Machine: Macs can back up to this share", and add it on the Mac under *System Settings → General → Time Machine*. Set a disk usage limit there. Run a first backup, change some files, back up again, restore a file. If a large first backup breaks off, start it again – it goes on where it stopped – and tell us in #291.
+10. **Drives with ext3 or ext2:** they are mounted as before. `shareos-storage check <name>` unmounts such a drive, checks it and mounts it again; it refuses while the drive is in use.
+11. **Glass look:** open a selection field, for example under *System → Appearance* – light text on dark blue (light theme: dark text on a light ground).
+
+Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release, step 5 with an HP Smart Tank 5100 and step 6 with a CanoScan LiDE 70 on a DNS-320 (December 2026).
+
 ## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
 
 Step 1 **before** the update to 0.4.0-beta.4 (still on 0.4.0-beta.3), best on a box of the DNS-320L family. The DNS-323 sets files aside only with the next revision of its start system.
