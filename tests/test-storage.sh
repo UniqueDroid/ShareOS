@@ -271,6 +271,41 @@ for f in btrfs exfat ntfs ext3 ext2 vfat; do
 done
 check "FAT32 volume label in upper case, 11 characters" "[ \"\$(run blkid -s LABEL -o value /dev/${B}p1)\" = VVFAT ]"
 check "exFAT/NTFS volumes get the Windows partition type" "ptype $B ${B}p1 | grep -qi EBD0A0A2"
+# --- the check before mounting: ext2 and ext3 (disks of older firmware) ---
+dirty() { debugfs -w -R "set_super_value state $2" "/dev/$1" >/dev/null 2>&1; }   # 0: not unmounted cleanly, 3: errors
+fsstate() { tune2fs -l "/dev/$1" 2>/dev/null | sed -n 's/^Filesystem state: *//p'; }
+again() { run "SHAREOS_EXT2_CHECK_MB=${2:-65536} shareos-storage mount $1"; }
+P=${B}p1
+for f in ext2 ext3; do
+	hostfs $f || { echo "SKIP  $f check (no $f on this host)"; continue; }
+	run shareos-storage setup single "v$f=$B:$f" --swap=0 --yes >/dev/null
+	run shareos-storage umount v$f >/dev/null
+	check "$f: clean after unmounting" "[ '$(fsstate $P)' = clean ]"
+	o=$(again v$f); run shareos-storage umount v$f >/dev/null
+	check "$f: clean -> no check, mounted" "! echo \"\$o\" | grep -q 'checking' && echo \"\$o\" | grep -q 'mounted (/dev/$P)'"
+	tune2fs -C 100 -c 20 /dev/$P >/dev/null 2>&1
+	o=$(again v$f); run shareos-storage umount v$f >/dev/null
+	check "$f: the periodic full check is not done at mounting" "! echo \"\$o\" | grep -q 'checking' && [ \"\$(tune2fs -l /dev/$P | sed -n 's/^Mount count: *//p')\" -ge 100 ]"
+	dirty $P 3
+	o=$(again v$f); m=no; mounted v$f && m=yes; run shareos-storage umount v$f >/dev/null
+	check "$f: errors recorded -> checked, mounted, clean afterwards" "echo \"\$o\" | grep -q 'checking it' && [ $m = yes ] && [ '$(fsstate $P)' = clean ]"
+done
+if hostfs ext2; then
+	run shareos-storage setup single "vext2=$B:ext2" --swap=0 --yes >/dev/null
+	run shareos-storage umount vext2 >/dev/null
+	dirty $P 0
+	o=$(again vext2); run shareos-storage umount vext2 >/dev/null
+	check "ext2: not unmounted cleanly, small -> checked at mounting" "echo \"\$o\" | grep -q 'checking it' && [ '$(fsstate $P)' = clean ]"
+	dirty $P 0
+	o=$(again vext2 0); m=no; mounted vext2 && m=yes
+	check "ext2: not unmounted cleanly, large -> mounted with a message, not checked" "echo \"\$o\" | grep -q 'too large for a check' && [ $m = yes ] && run shareos-notify list | grep -q 'fsck-vext2'"
+	o=$(run "SHAREOS_EXT2_CHECK_MB=0 shareos-storage check vext2"); m=no; mounted vext2 && m=yes
+	[ -n "${VERBOSE:-}" ] && echo "$o"
+	check "ext2: shareos-storage check -> checked and mounted again, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && run shareos-notify list | tr '{' '\n' | grep 'fsck-vext2' | grep -q '\"resolved\": true'"
+	run shareos-storage umount vext2 >/dev/null
+	check "ext2: clean after the check" "[ '$(fsstate $P)' = clean ]"
+fi
+check "check: an unknown volume is refused" "run shareos-storage check nosuch | grep -q 'unknown volume'"
 run shareos-storage setup single "bad=$B:fat" --yes >/dev/null
 check "unknown file system rejected" "run shareos-storage job | grep -q 'invalid file system'"
 o=$(run shareos-storage repair nur $A 2>&1); check "repair needs --yes" "echo '$o' | grep -q 'add --yes'"
