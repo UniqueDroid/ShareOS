@@ -56,6 +56,8 @@ check "the last value counts, but only one point in 30 seconds is kept" "$S list
 for q in '{"ids":[]}' '{"ids":["1"],"from":0,"to":1}' '{"ids":[1],"from":5,"to":5}' '{"ids":[1],"from":"0","to":1}' '[]'; do
 	check "question $q is refused" "echo '$q' | $S data | js \"'error' in d\""; done
 
+check "questions about the last hours leave the drive alone" "[ ! -e $T/mnt/data/.shareos/sensors/days ]"
+
 # when the drive is written to
 files() { find "$D" -name '*.csv' 2>/dev/null | wc -l; }
 $S tick
@@ -127,6 +129,28 @@ check "the drive comes later: its history stays, new series join" "$S list | js 
 echo '{"id":1}' | $S forget >/dev/null
 check "forget: gone from RAM and drive, the others stay" "$S list | js \"list(s)==['cellar/humidity']\" && ! grep -rhqE '^[0-9]+ 1 ' $D/points $D/hours $D/days && grep -rhqE '^[0-9]+ 2 70' $D/points"
 check "forget: unknown series" "echo '{\"id\":99}' | $S forget | js \"'unknown' in d['error']\""
+
+# a device that sends far too much: 200 series, the memory for them full
+rm -rf "$T/tmp/shareos-sensors" "$D"; mkdir -p "$T/tmp/shareos-sensors"; $S tick
+python3 - "$T/tmp/shareos-sensors" "$SHAREOS_NOW" <<'P'
+import json, sys
+d, now = sys.argv[1], int(sys.argv[2]); n = 0; t = now - 80000
+s = json.load(open(d + '/state.json'))
+s['series'] = {'room1/v%d' % i: {'id': i, 'first': t, 'time': t, 'value': 1, 'point': t} for i in range(1, 201)}; s['next'] = 201
+json.dump(s, open(d + '/state.json', 'w'))
+with open(d + '/recent', 'w') as f:
+    while n < 4 * 1048576 - 4000:
+        for i in range(1, 201): n += f.write('%d %d 21.125\n' % (t, i))
+        t += 80
+P
+for i in $(seq 1 200); do msg "sensors/room1/v$i" 5.555; done; msg sensors/room1/one-more 1
+START=$(date +%s); lap() { echo "      ($1: $(($(date +%s) - START)) s in the emulator)"; START=$(date +%s); }
+check "too much: the memory stays within its limit, the last value counts" "$S list 2>/dev/null | js \"len(d['series'])==200 and s['room1/v200']['value']==5.555\" && [ \$(stat -c %s $T/tmp/shareos-sensors/recent) -le 4194304 ]"
+lap list
+check "the graph of the day still works" "data 1,2,3,4,5,6,7,8 $((SHAREOS_NOW - 86400)) $SHAREOS_NOW | js \"all(len(v)>500 for v in d['series'].values())\""
+lap graph
+SHAREOS_NOW=$((SHAREOS_NOW + 90000)); $S tick 2>/dev/null; lap writing
+check "it goes to the drive, then there is room again" "[ \$(cat $D/hours/*.csv | wc -l) -gt 2000 ] && [ \$(stat -c %s $T/tmp/shareos-sensors/recent) -lt 200000 ]"
 
 # the whole way: sensor -> broker -> reader -> list
 unset SHAREOS_NOW; rm -rf "$T/tmp/shareos-sensors" "$D"

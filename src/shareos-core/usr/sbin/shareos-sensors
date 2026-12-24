@@ -55,6 +55,7 @@ const KEEP_HOURS = 25;             // months
 const MIN_GAP = 30;                // seconds between two points of a series
 const MAX_SERIES = 200;
 const MAX_RAW = 8 * 1048576;       // more than that between two ticks is no sensor
+const MAX_RECENT = 4 * 1048576;    // RUN/recent: about 170,000 points
 const MAX_IDS = 16;
 const YEAR_2026 = 1767225600;      // before that the clock of the box is not set yet
 
@@ -117,6 +118,11 @@ function data_dir() {
 		sh(sprintf('mkdir -p %s && chmod 711 %s && chmod 700 %s && mkdir -p %s/points %s/hours %s/days', shq(dir), shq(v + '/.shareos'), shq(dir), shq(dir), shq(dir), shq(dir)));
 	return stat(dir + '/days')?.type == 'directory' ? dir : null;
 }
+// for questions: never makes anything on the drive
+function data_dir_ro() {
+	let v = volume(), dir = v ? v + '/.shareos/sensors' : null;
+	return dir && stat(dir + '/days')?.type == 'directory' ? dir : null;
+}
 // the disks below the apps drive (a RAID has several)
 function disks() {
 	let dev = trim(sh(sprintf("df %s | awk 'NR == 2 { print $1 }'", shq(volume()))).out);
@@ -149,7 +155,7 @@ function asleep() {
 function load_state() {
 	let s = jparse(readfile(STATE) ?? 'null');
 	if (type(s) == 'object' && type(s.series) == 'object') return s;
-	let dir = data_dir(), d = dir ? jparse(readfile(dir + '/state.json') ?? 'null') : null;
+	let dir = data_dir_ro(), d = dir ? jparse(readfile(dir + '/state.json') ?? 'null') : null;
 	s = type(d) == 'object' && type(d.series) == 'object' ? d : { next: 1, series: {}, written: 0, day: '' };
 	s.flushed = now();
 	s.io = '';
@@ -211,12 +217,13 @@ function take_raw() {
 	else while (length(chunk = f.read(65536) ?? '')) t += chunk;
 	f.close();
 	// emptied right after the last read; mosquitto_sub appends, so it goes on at
-	// the new end
+	// the new end. (Not without a gap: a message that comes exactly between the
+	// two is lost. For sensors that send again and again this is good enough.)
 	sh(': > ' + shq(RAW));
 	return split(t, '\n');
 }
 function collect(s) {
-	let add = '', last = now() + 60;
+	let add = '', last = now() + 60, room = MAX_RECENT - (stat(RECENT)?.size ?? 0), full = false;
 	for (let l in take_raw()) {
 		// time, payload in hex (a line break in it cannot start a line), topic
 		let m = match(l, /^([0-9]+)\.?[0-9]* ([0-9a-fA-F]*) (sensors\/.+)$/);
@@ -234,10 +241,14 @@ function collect(s) {
 			x.value = v[2];
 			// the clock was set back: do not wait until it is there again
 			if (t - x.point < MIN_GAP && t >= x.point) continue;
+			let line = t + ' ' + x.id + ' ' + v[2] + '\n';
+			// only the last value from here on, until the hours before are gone
+			if (length(add) + length(line) > room) { full = true; continue; }
 			x.point = t;
-			add += t + ' ' + x.id + ' ' + v[2] + '\n';
+			add += line;
 		}
 	}
+	if (full) warn('shareos-sensors: too many values for the memory, some are left out\n');
 	if (add) {
 		let f = open(RECENT, 'a');
 		f?.write(add);
@@ -246,14 +257,16 @@ function collect(s) {
 	return length(add) > 0;
 }
 
-// RUN/recent as [[time, id, value], …]
-function recent() {
-	let o = [];
-	for (let l in split(readfile(RECENT) ?? '', '\n')) {
-		let f = split(l, ' ');
-		if (length(f) == 3) push(o, [ +f[0], +f[1], +f[2] ]);
+// calls fn([time, id, value]) for every point in RUN/recent, only for these
+// series and from this time on if given; line by line, for boxes with 128 MB
+function each_recent(fn, ids, from) {
+	let f = open(RECENT, 'r');
+	if (!f) return;
+	for (let l = f.read('line'); length(l); l = f.read('line')) {
+		let x = split(trim(l), ' ');
+		if (length(x) == 3 && (!ids || ids[x[1]]) && (from == null || +x[0] >= from)) fn([ +x[0], +x[1], +x[2] ]);
 	}
-	return o;
+	f.close();
 }
 
 /* ---------- points -> hours -> days ---------- */
@@ -321,7 +334,7 @@ function adopt(s, dir) {
 		d.series[k] = { ...x, id: to[x.id], first: y?.first ?? x.first };
 	}
 	let t = '';
-	for (let p in recent()) if (to[p[1]]) t += p[0] + ' ' + to[p[1]] + ' ' + p[2] + '\n';
+	each_recent((p) => { if (to[p[1]]) t += p[0] + ' ' + to[p[1]] + ' ' + p[2] + '\n'; });
 	save(RECENT, t);
 	s.series = d.series;
 	s.next = d.next;
@@ -335,15 +348,27 @@ function flush(s, cut) {
 	if (!dir) return false;
 	if (s.dir != dir) adopt(s, dir);
 	if (s.written > cut) s.written = cut;            // the clock was set back
-	let days = {}, hours = {};
-	for (let p in recent()) {
-		if (p[0] < s.written || p[0] >= cut) continue;
-		let d = day_name(p[0]), h = hour_start(p[0]), m = substr(day_name(h), 0, 7);
-		days[d] = (days[d] ?? '') + join(' ', p) + '\n';
-		hours[m] ??= {};
-		merge(hours[m], h, p[1], p[2], p[2], p[2], 1);
-	}
-	for (let d, t in days) if (!append(dir + '/points/' + d + '.csv', t)) return false;
+	// the points come in order of time: day and hour are worked out only when a
+	// new hour begins, and the text of a day goes out in pieces
+	let hours = {}, text = [], day = null, h = 0, tab = null, ok = true;
+	let put = () => {
+		if (length(text) && !append(dir + '/points/' + day + '.csv', join('\n', text) + '\n')) ok = false;
+		text = [];
+	};
+	each_recent((p) => {
+		if (p[0] >= cut) return;
+		if (p[0] < h || p[0] >= h + 3600) {
+			h = hour_start(p[0]);
+			let d = day_name(h);
+			if (d != day) { put(); day = d; }
+			tab = hours[substr(d, 0, 7)] ??= {};
+		}
+		push(text, join(' ', p));
+		if (length(text) >= 5000) put();
+		merge(tab, h, p[1], p[2], p[2], p[2], 1);
+	}, null, s.written);
+	put();
+	if (!ok) return false;
 	for (let m, tab in hours) if (!append(dir + '/hours/' + m + '.csv', table_text(tab))) return false;
 	s.written = cut;
 	s.flushed = now();
@@ -375,13 +400,10 @@ function flush(s, cut) {
 }
 // what is older than the day in RAM; without a drive it is gone with that
 function shorten() {
-	let from = now() - KEEP_RAM, t = '', cut = false;
-	for (let l in split(readfile(RECENT) ?? '', '\n')) {
-		if (l == '') continue;
-		if (+split(l, ' ')[0] >= from) t += l + '\n';
-		else cut = true;
-	}
-	if (cut) save(RECENT, t);
+	let f = open(RECENT, 'r'), l = f?.read('line'), from = now() - KEEP_RAM;
+	f?.close();
+	if (!length(l) || +split(l, ' ')[0] >= from) return;
+	sh(sprintf("awk '$1 >= %d' %s > %s && mv %s %s", from, shq(RECENT), shq(RECENT + '.new'), shq(RECENT + '.new'), shq(RECENT)));
 }
 
 /* ---------- commands ---------- */
@@ -455,9 +477,10 @@ function cmd_data() {
 	collect(s);
 	save_state(s);
 	if (to > now() + 1) to = now() + 1;
-	let dir = volume() ? data_dir() : null, span = a.to - from, o = {};
+	let ram = now() - KEEP_RAM, span = a.to - from, o = {};
+	// what RAM can answer alone never looks at the drive, it may be asleep
+	let dir = span > 2 * 86400 || from < ram ? data_dir_ro() : null;
 	for (let i in keys(ids)) o[i] = [];
-	let ram = now() - KEEP_RAM, fresh = recent();
 
 	if (span <= 2 * 86400) {
 		if (dir && from < ram)
@@ -466,7 +489,7 @@ function cmd_data() {
 					let f = split(l, ' ');
 					if (length(f) == 3 && o[f[1]] && +f[0] >= from && +f[0] < to && +f[0] < ram) push(o[f[1]], [ +f[0], +f[2] ]);
 				}
-		for (let p in fresh) if (o[p[1]] && p[0] >= from && p[0] >= ram && p[0] < to) push(o[p[1]], [ p[0], p[2] ]);
+		each_recent((p) => { if (p[0] < to) push(o[p[1]], [ p[0], p[2] ]); }, ids, max(from, ram));
 		out({ from, to: a.to, step: 0, series: o });
 		return;
 	}
@@ -480,9 +503,9 @@ function cmd_data() {
 		if (next > begin) begin = next;
 	}
 	if (dir && begin < to) for (let m in months(begin, to)) read_table(tab, dir + '/hours/' + m + '.csv', begin, to, ids, stamp);
-	for (let p in fresh)
-		if (p[0] >= s.written && p[0] >= begin && p[0] < to && o[p[1]])
-			merge(tab, hourly ? hour_start(p[0]) : day_start(p[0]), p[1], p[2], p[2], p[2], 1);
+	each_recent((p) => {
+		if (p[0] < to) merge(tab, hourly ? hour_start(p[0]) : day_start(p[0]), p[1], p[2], p[2], p[2], 1);
+	}, ids, max(s.written, begin));
 	for (let k, x in tab) {
 		let f = split(k, ' ');
 		push(o[f[1]], [ +f[0], +sprintf('%.3f', x[1]), x[0], x[2] ]);

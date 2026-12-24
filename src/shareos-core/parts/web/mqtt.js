@@ -79,7 +79,7 @@ function sensorsView(h) {
 	if (!h.enabled && !h.series.length) return '';
 	return html`<section class="sec"><div class="panel" id="mqtt-sensors">
 		<div class="ph"><span class="pt">VALUES</span></div>
-		${h.series.length ? html`<div class="tw"><table class="t"><thead><tr><th>DEVICE</th><th>VALUE</th><th>LAST</th><th>TIME</th><th></th></tr></thead><tbody>${h.series.map((x) => html`<tr>
+		${h.series.length ? html`<div class="tw"><table class="t"><thead><tr><th>DEVICE</th><th>NAME</th><th>VALUE</th><th>TIME</th><th></th></tr></thead><tbody>${h.series.map((x) => html`<tr>
 			<td data-i18n-skip><b>${x.device}</b></td><td data-i18n-skip>${x.name}</td><td data-i18n-skip>${x.value}</td><td class="mut" data-i18n-skip>${fmtTime(x.time)}</td>
 			<td style="text-align:right"><button class="btn sm danger" type="button" data-act="sensor-del" data-id="${x.id}" data-name="${x.device} · ${x.name}">Delete</button></td></tr>`)}</tbody></table></div>`
 		: html`<p class="mut" style="margin:0;font-size:13px">No values yet. Everything a device sends below sensors/ as a number appears here.</p>`}
