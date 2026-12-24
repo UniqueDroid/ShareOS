@@ -21,3 +21,12 @@ CONFIG_FEATURE_CROND_DIR="/etc"
 CONFIG_TCPSVD=y
 # the initramfs reads the USB button with it (rescue mode: SSH on demand)
 CONFIG_OD=y
+# names with umlauts, accents or other scripts in the terminal: without it "ls"
+# and the line editor show a question mark for every byte (#291)
+CONFIG_UNICODE_SUPPORT=y
+# CONFIG_UNICODE_USING_LOCALE is not set
+# CONFIG_FEATURE_CHECK_UNICODE_IN_ENV is not set
+CONFIG_SUBST_WCHAR=63
+CONFIG_LAST_SUPPORTED_WCHAR=0
+CONFIG_UNICODE_COMBINING_WCHARS=y
+CONFIG_UNICODE_WIDE_WCHARS=y
