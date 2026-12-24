@@ -189,6 +189,8 @@ a.tag{text-decoration:none}a.tag:hover{filter:brightness(1.2)}
 .fpick i{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpick i[data-i18n-skip]{color:var(--text)}
 .fpick input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer}.fpick input::file-selector-button{cursor:pointer}
 .fpick:hover b{background:var(--ph);box-shadow:var(--glow)}.fpick:focus-within{border-color:var(--dim);box-shadow:var(--glow)}
+.sos select{color-scheme:dark}
+.sos.light select{color-scheme:light}
 .t select{min-height:34px;font:inherit;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 8px;width:100%}
 .t select:focus{border-color:var(--dim);box-shadow:var(--glow);outline:none}
 .t td svg{width:18px;height:18px;flex:none;color:var(--muted)}
@@ -414,6 +416,10 @@ select.app-display{min-height:28px;padding:0 8px}
   background:radial-gradient(ellipse 55% 60% at 85% 10%,rgba(58,212,245,.2),transparent 70%),radial-gradient(ellipse 50% 55% at 8% 95%,rgba(138,108,255,.2),transparent 70%),radial-gradient(ellipse 70% 50% at 45% 55%,rgba(var(--rgb),.14),transparent 75%),var(--ground);
   background-attachment:fixed}
 /* accents, raised so small accent text keeps 4.5:1 on the panes */
+/* the open list of a select lies on a white ground of the browser, not on the page:
+   the translucent colour of the field would turn grey there */
+.sos.glass :is(option,optgroup){background:#18263c;color:var(--text)}
+.sos.glass.light :is(option,optgroup){background:#e6ecf4}
 .sos.glass.acc-green{--accent:#3dff8a;--soft:#2bcf6c;--dim:#2f8f55}
 .sos.glass.acc-red{--accent:#ff8a95;--soft:#ee949e;--dim:#a8414c}
 .sos.glass.acc-blue{--accent:#5cb3ff;--soft:#77b4e7;--dim:#3a73ad}
