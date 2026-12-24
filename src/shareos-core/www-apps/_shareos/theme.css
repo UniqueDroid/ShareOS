@@ -167,6 +167,9 @@
 	--sos-ok: #4ee391; --sos-warn: #ecc967; --sos-err: #ff8f8f; --sos-ink: #08131f;
 	--sos-blur: blur(16px) saturate(160%);
 }
+/* the open list of a select lies on a ground of the browser, not on the page: it needs a solid colour */
+:root[data-style="glass"] :is(option, optgroup) { background: #18263c; color: var(--sos-text); }
+:root[data-style="glass"][data-theme="light"] :is(option, optgroup) { background: #e6ecf4; }
 :root[data-style="glass"][data-accent="green"] { --sos-accent: #3dff8a; --sos-soft: #2bcf6c; --sos-dim: #2f8f55; }
 :root[data-style="glass"][data-accent="red"] { --sos-accent: #ff8a95; --sos-soft: #ee949e; --sos-dim: #a8414c; }
 :root[data-style="glass"][data-accent="blue"] { --sos-accent: #5cb3ff; --sos-soft: #77b4e7; --sos-dim: #3a73ad; }
