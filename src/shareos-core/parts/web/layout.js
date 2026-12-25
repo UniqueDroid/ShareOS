@@ -76,18 +76,19 @@ function renderLogin(msg = '') {
 		}
 	});
 	setTimeout(() => $('#login-form input[name=pass]')?.focus(), 0);
-	// a new box has no password: claim it with the USB or reset button first
+	// a new box has no password: claim it with a button or a USB stick first
 	rpc('shareos.setup', 'claim_state', {}, ZERO_SID).then((r) => { if (r.unclaimed) renderClaim(); }).catch(() => { });
 }
 
-// first access to a new box: USB or reset button, then the first password for root
+// first access to a new box: USB or reset button or a USB stick (the only way on
+// a DNS-323 rev C1, #307), then the first password for root
 function renderClaim() {
 	$('#root').innerHTML = html`
 	<div class="login">
 		<form class="panel" id="claim-form" autocomplete="off">
 			${brand(true)}
-			<p class="prompt">This box is not set up yet. Briefly press the USB button on the front of the box or the reset button (less than 5 seconds), then choose a password for root.</p>
-			<p class="note" id="claim-wait">Waiting for the USB or reset button …</p>
+			<p class="prompt">This box is not set up yet. Show that you are at the box: briefly press its USB button or reset button (less than 5 seconds), or plug in or remove a USB stick (from 90 seconds after the start). Then choose a password for root.</p>
+			<p class="note" id="claim-wait">Waiting for a button or a USB stick …</p>
 			<label class="f"><span>NEW PASSWORD (MIN. 8 CHARACTERS)</span><input name="p1" type="password" autocomplete="new-password" minlength="8" required></label>
 			<label class="f"><span>REPEAT PASSWORD</span><input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
 			<p class="err" id="claim-err"></p>
@@ -105,7 +106,7 @@ function renderClaim() {
 			if (r.stick) $('.prompt', f).textContent = 'This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.';
 			$('#claim-wait').textContent = r.stick
 				? (r.window ? 'USB stick or reset button detected – choose a password now (you have 2 minutes).' : 'Waiting for a USB stick or the reset button …')
-				: (r.window ? 'Button detected – choose a password now (you have 2 minutes).' : 'Waiting for the USB or reset button …');
+				: (r.window ? 'Button or USB stick detected – choose a password now (you have 2 minutes).' : 'Waiting for a button or a USB stick …');
 			btn.disabled = !r.window;
 		} catch (e) { }
 		timer = setTimeout(poll, 2000);

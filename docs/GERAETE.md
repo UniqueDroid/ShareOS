@@ -532,12 +532,13 @@ vorherigen System.
   schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
 - der Rückweg zu D-Links eigener Firmware aus ShareOS (mit Alt-Fs Datei ist er
   gelaufen)
-- Rev. A1 und C1 (siehe Tabelle unten)
+- Rev. A1; Rev. C1 von einer Platte – eine ist vom USB-Stick gestartet, mit
+  Netzwerk und Weboberfläche (0.4.0-beta.4, #307; siehe Tabelle unten)
 
 ### Die drei Hardware-Revisionen
 
 Gelesen aus der Board-Datei des Kernels (`arch/arm/mach-orion5x/dns323-setup.c`)
-und Alt-Fs Patches; gelaufen ist nur Rev. B1.
+und Alt-Fs Patches; Rev. B1 ist getestet, eine Rev. C1 ist gestartet (#307).
 
 | | Rev. A1 | Rev. B1 | Rev. C1 |
 |---|---|---|---|

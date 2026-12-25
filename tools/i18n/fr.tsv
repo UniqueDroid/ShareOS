@@ -1827,9 +1827,9 @@ E1456	Vider le presse-papiers
 P327	Coller ($1)
 P328	$1 élément(s) dans le presse-papiers – choisissez « Coller » dans le dossier cible.
 E1457	Coller
-E1458	Cette boîte n’est pas encore configurée. Appuyez brièvement sur le bouton USB à l’avant de la boîte ou sur le bouton reset (moins de 5 secondes), puis choisissez un mot de passe pour root.
-E1459	En attente du bouton USB ou reset …
-E1460	Bouton détecté – choisissez maintenant un mot de passe (2 minutes).
+E1458	Ce boîtier n’est pas encore configuré. Montrez que vous êtes devant lui : appuyez brièvement sur son bouton USB ou reset (moins de 5 secondes), ou branchez ou retirez une clé USB (à partir de 90 secondes après le démarrage). Choisissez ensuite un mot de passe pour root.
+E1459	En attente d’un bouton ou d’une clé USB …
+E1460	Bouton ou clé USB détecté – choisissez maintenant un mot de passe (vous avez 2 minutes).
 E1461	NOUVEAU MOT DE PASSE (8 CARACTÈRES MIN.)
 E1462	RÉPÉTER LE MOT DE PASSE
 E1463	Définir le mot de passe
@@ -2454,7 +2454,7 @@ E2007	mode de LED d’état invalide
 E2008	mode de LED d’alimentation invalide
 E2009	mode de LED de disque invalide
 E2010	déjà revendiqué
-E2011	appuyez d’abord sur le bouton USB ou reset
+E2011	appuyez d’abord sur le bouton USB ou reset, ou branchez une clé USB
 E2012	choisissez votre propre mot de passe
 E2013	fuseau horaire inconnu
 E2014	5 serveurs au maximum

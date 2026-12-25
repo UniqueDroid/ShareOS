@@ -1827,9 +1827,9 @@ E1456	Vaciar el portapapeles
 P327	Pegar ($1)
 P328	$1 elemento(s) en el portapapeles: elige «Pegar» en la carpeta de destino.
 E1457	Pegar
-E1458	Esta caja aún no está configurada. Pulsa brevemente el botón USB de la parte frontal de la caja o el botón de reset (menos de 5 segundos) y elige después una contraseña para root.
-E1459	Esperando el botón USB o de reset …
-E1460	Botón detectado: elige ahora una contraseña (tienes 2 minutos).
+E1458	Este equipo aún no está configurado. Demuestra que estás junto a él: pulsa brevemente su botón USB o de reinicio (menos de 5 segundos), o conecta o retira una memoria USB (a partir de 90 segundos tras el arranque). Después elige una contraseña para root.
+E1459	Esperando un botón o una memoria USB …
+E1460	Botón o memoria USB detectados: elige ahora una contraseña (tienes 2 minutos).
 E1461	NUEVA CONTRASEÑA (MÍN. 8 CARACTERES)
 E1462	REPETIR CONTRASEÑA
 E1463	Establecer contraseña
@@ -2454,7 +2454,7 @@ E2007	modo de LED de estado no válido
 E2008	modo de LED de encendido no válido
 E2009	modo de LED de disco no válido
 E2010	ya reclamado
-E2011	pulsa primero el botón USB o de reinicio
+E2011	pulsa primero el botón USB o de reinicio, o conecta una memoria USB
 E2012	elige tu propia contraseña
 E2013	zona horaria desconocida
 E2014	5 servidores como máximo

@@ -506,12 +506,13 @@ the start after it went back to the previous system by itself.
   fast while the flash is written) – nobody watched for them
 - the way back to D-Link's own firmware from ShareOS (with Alt-F's file it
   ran)
-- rev A1 and C1 (see the table below)
+- rev A1; rev C1 from a disk – one started from the USB stick with network and
+  web interface (0.4.0-beta.4, #307; see the table below)
 
 ### The three hardware revisions
 
 Read from the kernel's board file (`arch/arm/mach-orion5x/dns323-setup.c`) and
-Alt-F's patches; only rev B1 has run.
+Alt-F's patches; rev B1 is tested, a rev C1 has started (#307).
 
 | | rev A1 | rev B1 | rev C1 |
 |---|---|---|---|

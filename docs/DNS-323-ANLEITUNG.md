@@ -71,6 +71,12 @@ Löten und eine serielle Konsole braucht man für nichts davon.
    geholt wird.
 4. Die Weboberfläche unter der Adresse öffnen, die der DHCP-Server der Box
    gegeben hat. Oben auf jeder Seite steht **ShareOS is not installed yet**.
+   Zuerst fragt sie nach einem Passwort für *root* und will wissen, dass du an
+   der Box bist: kurz die Reset-Taste drücken, oder den USB-Stick abziehen oder
+   einstecken – ab 90 Sekunden nach dem Start; das System liegt dann im
+   Arbeitsspeicher und braucht den Stick nicht mehr. Danach sind zwei Minuten
+   Zeit, das Passwort zu wählen. Auf einer **Rev. C1** geht nur der Stick.
+   Solange ShareOS nicht auf einer Platte ist, fragt jeder Neustart erneut.
 5. Die Ersteinrichtung durchgehen (Sprache, Name, Passwort, Zeit). Ihr letzter
    Schritt sagt, ob die Platten Daten enthalten, die sich übernehmen lassen,
    oder eingerichtet werden müssen.
@@ -376,11 +382,15 @@ Ohne Weboberfläche, über SSH: `shareos-flash-bin info <Datei>` und
 
 ## Rev. A1 und C1
 
-Beide sind ungetestet. Rev. A1 unterscheidet sich nur in Prozessor und
-SATA-Chip, die Treiber für beide sind da. Auf einer **Rev. C1** ist für dich
-zweierlei anders: Sie hat keine Reset-Taste, die das System lesen kann – den
-Start vom USB-Stick per Taste und das Herunterfahren per langem Druck gibt es
-dort nicht; und ihr Lüfter wird von einem Treiber gesteuert, der noch auf
+Rev. A1 ist ungetestet; sie unterscheidet sich nur in Prozessor und SATA-Chip,
+die Treiber für beide sind da. Eine erste **Rev. C1** ist vom USB-Stick
+gestartet, mit Netzwerk, Weboberfläche und SSH-Port (0.4.0-beta.4,
+[#307](https://github.com/UniqueDroid/ShareOS/issues/307)); der Betrieb von
+einer Platte ist noch nicht bestätigt. Auf einer C1 ist für dich zweierlei
+anders: Sie hat keine Reset-Taste, die das System lesen kann – den Start vom
+USB-Stick per Taste und das Herunterfahren per langem Druck gibt es dort nicht,
+und das erste Passwort wird mit dem USB-Stick freigegeben (Schritt 4 oben); und
+ihr Lüfter wird von einem Treiber gesteuert, der noch auf
 keiner Box gelaufen ist – in den ersten Stunden die Temperatur unter *Overview*
 im Auge behalten. Auf beiden Revisionen zeigt ShareOS nach dem ersten Start
 eine Meldung, die sagt, was zu prüfen ist; bitte auf GitHub melden, wie es
