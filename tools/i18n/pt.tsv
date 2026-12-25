@@ -1827,9 +1827,9 @@ E1456	Limpar área de transferência
 P327	Colar ($1)
 P328	$1 item(ns) na área de transferência – escolha “Colar” na pasta de destino.
 E1457	Colar
-E1458	Esta caixa ainda não está configurada. Prima brevemente o botão USB na frente da caixa ou o botão de reset (menos de 5 segundos) e depois escolha uma palavra-passe para root.
-E1459	A aguardar o botão USB ou de reset …
-E1460	Botão detetado – escolha agora uma palavra-passe (tem 2 minutos).
+E1458	Este equipamento ainda não está configurado. Mostre que está junto dele: prima brevemente o botão USB ou de reset (menos de 5 segundos), ou ligue ou retire uma pen USB (a partir de 90 segundos após o arranque). Depois escolha uma palavra-passe para root.
+E1459	À espera de um botão ou de uma pen USB …
+E1460	Botão ou pen USB detetado – escolha agora uma palavra-passe (tem 2 minutos).
 E1461	NOVA PALAVRA-PASSE (MÍN. 8 CARACTERES)
 E1462	REPETIR PALAVRA-PASSE
 E1463	Definir palavra-passe
@@ -2454,7 +2454,7 @@ E2007	modo de LED de estado inválido
 E2008	modo de LED de energia inválido
 E2009	modo de LED de disco inválido
 E2010	já reclamado
-E2011	prima primeiro o botão USB ou de reset
+E2011	prima primeiro o botão USB ou de reset, ou ligue uma pen USB
 E2012	escolha a sua própria palavra-passe
 E2013	fuso horário desconhecido
 E2014	no máximo 5 servidores

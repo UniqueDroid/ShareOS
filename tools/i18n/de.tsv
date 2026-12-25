@@ -1439,9 +1439,9 @@ E1454	Ganze Freigaben oben in der Liste wählen.
 E1455	Ausschneiden
 E1456	Zwischenablage leeren
 E1457	Einfügen
-E1458	Diese Box ist noch nicht eingerichtet. Drücke kurz die USB-Taste an der Vorderseite der Box oder die Reset-Taste (weniger als 5 Sekunden) und lege dann ein Passwort für root fest.
-E1459	Warte auf die USB- oder Reset-Taste …
-E1460	Taste erkannt – jetzt Passwort festlegen (2 Minuten Zeit).
+E1458	Diese Box ist noch nicht eingerichtet. Zeige, dass du an der Box bist: Drücke kurz ihre USB-Taste oder Reset-Taste (weniger als 5 Sekunden), oder stecke einen USB-Stick ein oder ziehe ihn ab (ab 90 Sekunden nach dem Start). Wähle dann ein Passwort für root.
+E1459	Warte auf eine Taste oder einen USB-Stick …
+E1460	Taste oder USB-Stick erkannt – wähle jetzt ein Passwort (du hast 2 Minuten).
 E1461	NEUES PASSWORT (MIND. 8 ZEICHEN)
 E1462	PASSWORT WIEDERHOLEN
 E1463	Passwort festlegen
@@ -2438,7 +2438,7 @@ E2007	ungültiger Modus der Status-LED
 E2008	ungültiger Modus der Power-LED
 E2009	ungültiger Modus der Festplatten-LED
 E2010	bereits übernommen
-E2011	drücke zuerst die USB- oder Reset-Taste
+E2011	drücke zuerst die USB- oder Reset-Taste oder stecke einen USB-Stick ein
 E2012	wähle ein eigenes Passwort
 E2013	unbekannte Zeitzone
 E2014	höchstens 5 Server
