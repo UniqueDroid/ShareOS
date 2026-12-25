@@ -20,7 +20,9 @@ pre-releases for test devices only.
 - **Drives with ext3 and ext2 are checked, too.** ShareOS checked only ext4 when it mounted a drive; disks taken over from Alt-F or D-Link's firmware often have ext3 or ext2. For ext3 the journal is replayed each time and the full check runs only if errors are recorded. ext2 has no journal: after a power cut a drive of up to 64 GB is checked during the start; for a larger one there is a message, because the check can take hours. New for that: `shareos-storage check <name>` in the terminal does the full check at a time you choose.
 - **File fields speak the language of ShareOS.** The button for choosing a file (firmware, checksum, signature, app package, settings backup, certificate) came from the browser and stayed in the browser's language. `tests/ui-file-fields.js`.
 - **SMB: deleting a named stream deleted the whole file.** A client that removed only an extra stream of a file (macOS keeps Finder data in such streams) marked the file itself for deletion. Fixed for all shares with the same patch.
-- **Kernel 6.18.70** (from 6.18.66), with more fixes of the SMB server. The kernel and start system of the DNS-323 stay at revision 3: boxes keep theirs, an update does not write the flash.
+- **Shares on a folder made with "New folder" can be written to.** A folder made while the share was being created belonged to root. On the DNS-323 SMB then refused every write ("access denied"), because its kernel had no ACLs, the rights ShareOS sets on a share. It has them now, like the other boxes; existing shares get their rights at the first start. In a personal folder the write was refused on every box: such a folder now goes to its account.
+- **DNS-323: this update writes the flash once.** Kernel and start system are revision 4 now (ACLs, Linux 6.18.70). That takes up to ten minutes; the box must not lose power meanwhile.
+- **Kernel 6.18.70** (from 6.18.66), with more fixes of the SMB server.
 
 ## 0.4.0-beta.4
 

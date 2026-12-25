@@ -3,5 +3,5 @@
 # another revision than the box has; otherwise an update replaces the system
 # on the drive and never touches the flash. "sources" is the checksum of
 # start-sources.sh this revision stands for – see there when to raise "rev".
-rev=3
-sources=a69666fa6f55457c1cf949282c1c357843aa08acdaca635270c725ac3623c244
+rev=4
+sources=e48ce6b42689f96cd152f5570669ba88997d7e1404244d5a904e87142dfebcfa

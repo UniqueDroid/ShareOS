@@ -122,6 +122,25 @@ ensure_folder() {   # path
 	mkdir -p "$1" && chown root:users "$1" && chmod 2775 "$1"
 }
 
+# A folder in a personal folder that was there before the share: made with
+# "New folder" while the share was created, or as root in a shell, it is
+# root:root and the account cannot write to it (no ACL there, see apply_acl).
+# It becomes the account's, as in ensure_folder. A folder that belongs to
+# someone already stays as it is.
+root_folder() { [ "$(stat -c %u:%g "$1" 2>/dev/null)" = 0:0 ]; }
+adopt_home() {   # path
+	local rest uid
+	case "$1" in /mnt/*/home/*/*) ;; *) return 0 ;; esac
+	root_folder "$1" || return 0
+	rest=${1#/mnt/*/home/*/}; [ -n "$rest" ] || return 0
+	uid=$(nfs_anon "$1"); [ "$uid" != 65534 ] || return 0
+	# the account may have put a link in the way: only the real path, and
+	# from inside the folder
+	( cd "$1" 2>/dev/null && [ "$(pwd -P)" = "$1" ] && root_folder . && chown "$uid":users . && chmod 0700 . ) \
+		&& log "share folder $1 belongs to its account now"
+	return 0
+}
+
 # ACL of a share: owner (creator) full, owning group and others nothing,
 # named entries from the rights; nobody for guest reading and NFS
 acl_spec() {   # share
@@ -370,6 +389,7 @@ cmd_apply() {
 		volume_mounted "$(get "$s" volume)" && ensure_folder "$p" || continue
 		# a share that is no vault any more: set its full ACL again
 		if ! vault "$s" && [ -f "$ACLSTATE/$s.vault" ]; then rm -f "$ACLSTATE/$s" "$ACLSTATE/$s.vault"; fi
+		adopt_home "$p"
 		apply_acl "$s" "$p"
 		vault "$s" && vault_gate "$s" "$p"
 	done

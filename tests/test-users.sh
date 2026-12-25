@@ -146,6 +146,15 @@ check "NFS export of a personal folder acts as its owner" "grep -q '^/mnt/daten/
 rpc shareos.shares set '{"name":"janhome","volume":"daten","path":"home/jan/Musik","smb":false,"nfs":true,"nfs_rw":false,"nfs_hosts":["10.0.0.0/24"]}' >/dev/null
 check "… also of a folder in it" "grep -q '^/mnt/daten/home/jan/Musik 10.0.0.0/24(ro,sync,no_subtree_check,all_squash,anonuid='$JUID',anongid=100)' $R/etc/exports"
 check "a folder made for a share in a personal folder is the account's, private" "[ \"\$(stat -c '%u %a' $R/mnt/daten/home/jan/Musik)\" = \"$JUID 700\" ]"
+# "New folder" while the share is made: root's folder, the account could not write
+mkdir -p $R/mnt/daten/home/jan/Neu; chown 0:0 $R/mnt/daten/home/jan/Neu; chmod 775 $R/mnt/daten/home/jan/Neu
+run "uci set shares.janhome.path=home/jan/Neu; uci commit shares; shareos-shares apply" >/dev/null
+check "a folder of root's in a personal folder becomes the account's with the share" "[ \"\$(stat -c '%u %a' $R/mnt/daten/home/jan/Neu)\" = \"$JUID 700\" ] && run 'su -s /bin/sh jan -c \"touch /mnt/daten/home/jan/Neu/a\"' && [ -f $R/mnt/daten/home/jan/Neu/a ]"
+mkdir -p $R/mnt/daten/fremd; chown 0:0 $R/mnt/daten/fremd; chmod 755 $R/mnt/daten/fremd; ln -s /mnt/daten/fremd $R/mnt/daten/home/jan/link
+run "uci set shares.janhome.path=home/jan/link; uci commit shares; shareos-shares apply" >/dev/null
+check "… but not through a link to somewhere else" "[ \"\$(stat -c '%u %g %a' $R/mnt/daten/fremd)\" = '0 0 755' ]"
+rm -f $R/mnt/daten/home/jan/link
+rm -rf $R/mnt/daten/fremd
 # (such a share can no longer be made in the interface; one from an older version)
 run "uci set shares.janhome.path=home/nobody; uci commit shares; shareos-shares apply" >/dev/null
 check "a share from an older version on a folder under home that is no account's: the folder is not made" "[ ! -e $R/mnt/daten/home/nobody ]"
