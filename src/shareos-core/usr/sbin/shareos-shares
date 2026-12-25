@@ -122,12 +122,10 @@ ensure_folder() {   # path
 	mkdir -p "$1" && chown root:users "$1" && chmod 2775 "$1"
 }
 
-# A folder that was there before the share: made with "New folder" while the
-# share was created, or as root in a shell, it is root:root. In a personal
-# folder it becomes the account's. Elsewhere the ACL of the share gives the
-# rights; where there are none (ShareOS Lite, its kernel has no ACLs) the
-# folder and what root put into it go to the group "users", as in
-# ensure_folder – before, SMB refused every write. A folder that belongs to
+# A folder in a personal folder that was there before the share: made with
+# "New folder" while the share was created, or as root in a shell, it is
+# root:root and the account cannot write to it (no ACL there, see apply_acl).
+# It becomes the account's, as in ensure_folder. A folder that belongs to
 # someone already stays as it is.
 root_folder() { [ "$(stat -c %u:%g "$1" 2>/dev/null)" = 0:0 ]; }
 adopt_home() {   # path
@@ -140,16 +138,6 @@ adopt_home() {   # path
 	# from inside the folder
 	( cd "$1" 2>/dev/null && [ "$(pwd -P)" = "$1" ] && root_folder . && chown "$uid":users . && chmod 0700 . ) \
 		&& log "share folder $1 belongs to its account now"
-	return 0
-}
-adopt_users() {   # share path; for drives without ACLs
-	root_folder "$2" || return 0
-	# the top folder last: an interrupted run starts again. No drive without
-	# Linux rights (FAT): there the first chown fails
-	( cd "$2" 2>/dev/null && [ "$(pwd -P)" = "$2" ] && chown root:users . 2>/dev/null && chown root:root . || exit 1
-	  find . -xdev -user root -group root -type d ! -path . -exec chown root:users {} + -exec chmod g+rwxs {} + 2>/dev/null
-	  find . -xdev -user root -group root -type f -exec chown root:users {} + -exec chmod g+rw {} + 2>/dev/null
-	  chown root:users . && chmod 2775 . ) && log "share $1: folder $2 opened for the group users"
 	return 0
 }
 
@@ -183,7 +171,7 @@ apply_acl() {   # share path
 	[ "$(cat "$ACLSTATE/$1" 2>/dev/null)" = "$spec $2" ] && return 0
 	mkdir -p "$ACLSTATE"
 	# a drive without Linux rights: nothing to do (and nothing to remember)
-	setfacl --set "$spec" "$2" 2>/dev/null || { log "share $1: no ACLs on this drive (only SMB and the web interface check the rights)"; adopt_users "$1" "$2"; return 0; }
+	setfacl --set "$spec" "$2" 2>/dev/null || { log "share $1: no ACLs on this drive (only SMB and the web interface check the rights)"; return 0; }
 	(
 		# --set replaces the whole ACL: rights taken away are gone everywhere
 		nice -n 19 setfacl -R --set "$spec" "$2" 2>/dev/null

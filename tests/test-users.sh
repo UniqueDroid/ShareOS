@@ -154,17 +154,7 @@ mkdir -p $R/mnt/daten/fremd; chown 0:0 $R/mnt/daten/fremd; chmod 755 $R/mnt/date
 run "uci set shares.janhome.path=home/jan/link; uci commit shares; shareos-shares apply" >/dev/null
 check "… but not through a link to somewhere else" "[ \"\$(stat -c '%u %g %a' $R/mnt/daten/fremd)\" = '0 0 755' ]"
 rm -f $R/mnt/daten/home/jan/link
-# a drive without ACLs (ShareOS Lite): setfacl always fails there
-mv $R/usr/bin/setfacl $R/usr/bin/setfacl.real; printf '#!/bin/sh\nexit 1\n' > $R/usr/bin/setfacl; chmod 755 $R/usr/bin/setfacl
-mkdir -p $R/mnt/daten/fremd/sub; echo x > $R/mnt/daten/fremd/alt.txt; chmod 644 $R/mnt/daten/fremd/alt.txt
-run "touch /mnt/daten/fremd/jans; chown jan:users /mnt/daten/fremd/jans; chmod 600 /mnt/daten/fremd/jans"
-run "uci set shares.fremd=share; uci set shares.fremd.volume=daten; uci set shares.fremd.path=fremd; uci set shares.fremd.smb=1; uci add_list shares.fremd.rw=jan; uci commit shares; shareos-shares apply" >/dev/null
-check "without ACLs: a folder of root's is opened for the group users, so SMB can write" "[ \"\$(stat -c '%u %g %a' $R/mnt/daten/fremd)\" = '0 100 2775' ] && run 'su -s /bin/sh jan -c \"echo y > /mnt/daten/fremd/neu.txt; echo y >> /mnt/daten/fremd/alt.txt; touch /mnt/daten/fremd/sub/b\"' && [ -s $R/mnt/daten/fremd/neu.txt ] && [ \"\$(wc -l < $R/mnt/daten/fremd/alt.txt)\" = 2 ] && [ -f $R/mnt/daten/fremd/sub/b ]"
-check "… files that belong to someone keep their rights" "[ \"\$(stat -c %a $R/mnt/daten/fremd/jans)\" = 600 ]"
-chmod 750 $R/mnt/daten/fremd; run "shareos-shares apply" >/dev/null
-check "… and a folder that is not root:root is left alone" "[ \"\$(stat -c %a $R/mnt/daten/fremd)\" = 2750 ]"
-mv $R/usr/bin/setfacl.real $R/usr/bin/setfacl
-run "uci delete shares.fremd; uci commit shares; shareos-shares apply" >/dev/null; rm -rf $R/mnt/daten/fremd
+rm -rf $R/mnt/daten/fremd
 # (such a share can no longer be made in the interface; one from an older version)
 run "uci set shares.janhome.path=home/nobody; uci commit shares; shareos-shares apply" >/dev/null
 check "a share from an older version on a folder under home that is no account's: the folder is not made" "[ ! -e $R/mnt/daten/home/nobody ]"

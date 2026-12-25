@@ -84,6 +84,9 @@ CONFIG_MD_RAID1=m
 CONFIG_EXT2_FS=m
 CONFIG_EXT2_FS_XATTR=y
 CONFIG_EXT4_FS=m
+# the rights on a share are ACLs, as on the other boxes
+CONFIG_EXT2_FS_POSIX_ACL=y
+CONFIG_EXT4_FS_POSIX_ACL=y
 CONFIG_SQUASHFS=m
 CONFIG_SQUASHFS_XZ=y
 # CONFIG_SQUASHFS_ZLIB is not set
@@ -91,6 +94,7 @@ CONFIG_OVERLAY_FS=m
 CONFIG_TMPFS=y
 # overlayfs on a tmpfs (live: the system in RAM) needs xattrs for new folders
 CONFIG_TMPFS_XATTR=y
+CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_SWAP=y
 # CONFIG_JFFS2_FS is not set
 # CONFIG_ISO9660_FS is not set
