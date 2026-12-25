@@ -6,7 +6,9 @@ pre-releases for test devices only.
 
 ## 0.4.0-beta.5
 
-The Christmas release: old USB scanners and scanners in the network, an MQTT broker for sensors with a history and graphs, backups of a Mac with Time Machine (experimental), and quick links in the main menu. Kernel and start system of the DNS-323 stay at revision 3 – its flash is **not** written by this update.
+The Christmas release: old USB scanners and scanners in the network, an MQTT broker for sensors with a history and graphs, backups of a Mac with Time Machine (experimental), and quick links in the main menu.
+
+**DNS-323: this update writes the flash.** It brings a new kernel and start system (revision 4), so that shares can be written to as on the other boxes. That takes up to ten minutes and happens once. The box must not lose power meanwhile: the flash holds only one copy of them.
 
 **Time Machine is a first test version.** A first backup, an interrupted one and restoring worked on a DNS-320L with macOS 27; one large first backup over Wi-Fi lost its connection after about 32 GB and went on at the next try. The cause is still being looked for (#291). Do not let it be your only backup.
 

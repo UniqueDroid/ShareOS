@@ -533,8 +533,8 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 
 ## 14zzf. Scanner, Sensoren, Time Machine, Quick links (0.4.0-beta.5)
 
-1. **Kernel:** Nach dem Update zeigt *Overview* (oder `uname -r`) Linux 6.18.70. Nicht auf der DNS-323: Sie behält ihren Kernel.
-2. **Freigaben nach dem Update:** Eine Freigabe vom Rechner aus öffnen, eine Datei hin und zurück kopieren, einen Ordner umbenennen, die Datei löschen. Der SMB-Server hat sich für alle Freigaben geändert.
+1. **Kernel:** Nach dem Update zeigt *Overview* (oder `uname -r`) Linux 6.18.70. Auf der DNS-323 schreibt dieses Update auch Kernel und Startsystem in den Flash (bis zu zehn Minuten, nicht vom Strom trennen); danach zeigt `cat /overlay/start-rev` eine 4.
+2. **Freigaben nach dem Update:** Eine Freigabe vom Rechner aus öffnen, eine Datei hin und zurück kopieren, einen Ordner umbenennen, die Datei löschen. Der SMB-Server hat sich für alle Freigaben geändert. Danach eine neue Freigabe auf einem mit *New folder* angelegten Ordner machen – auch in einem persönlichen Ordner – und als Benutzer mit Schreibrecht eine Datei dorthin kopieren.
 3. **Terminal:** `mkdir /tmp/Größe`, dann `ls /tmp` – der Name erscheint mit Umlaut.
 4. **Quick links:** Unter *System → Appearance → Quick links* bis zu drei Seiten und einen Stil wählen. Sie stehen rechts im Hauptmenü, in einem schmalen Fenster nur mit ihren Symbolen.
 5. **Scanner im Netzwerk:** *Services → Scanners* findet ein Multifunktionsgerät mit eSCL/AirScan oder nimmt seine Adresse; *Scan* legt eine Seite als PDF in eine Freigabe. Dafür ist keine App nötig.
@@ -547,7 +547,7 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 10. **Laufwerke mit ext3 oder ext2:** Sie werden wie bisher eingehängt. `shareos-storage check <Name>` hängt so ein Laufwerk aus, prüft es und hängt es wieder ein; solange es benutzt wird, lehnt der Befehl ab.
 11. **Glas-Design:** Ein Auswahlfeld aufklappen, zum Beispiel unter *System → Appearance* – helle Schrift auf Dunkelblau (helles Design: dunkle Schrift auf hellem Grund).
 
-Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-320L bestanden, Schritt 5 mit einem HP Smart Tank 5100 und Schritt 6 mit einem CanoScan LiDE 70 an einer DNS-320 (Dezember 2026).
+Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-320L bestanden (ohne die neue Freigabe in Schritt 2), Schritt 5 mit einem HP Smart Tank 5100 und Schritt 6 mit einem CanoScan LiDE 70 an einer DNS-320 (Dezember 2026).
 
 ## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
 

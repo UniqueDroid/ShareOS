@@ -528,8 +528,8 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 
 ## 14zzf. Scanners, sensors, Time Machine, quick links (0.4.0-beta.5)
 
-1. **Kernel:** after the update *Overview* (or `uname -r`) shows Linux 6.18.70. Not on the DNS-323: it keeps its kernel.
-2. **Shares after the update:** open a share from a computer, copy a file there and back, rename a folder, delete the file. The SMB server has changed for every share.
+1. **Kernel:** after the update *Overview* (or `uname -r`) shows Linux 6.18.70. On the DNS-323 this update also writes kernel and start system to the flash (up to ten minutes, do not cut the power); afterwards `cat /overlay/start-rev` says 4.
+2. **Shares after the update:** open a share from a computer, copy a file there and back, rename a folder, delete the file. The SMB server has changed for every share. Then make a new share on a folder made with *New folder* – also one in a personal folder – and copy a file there as a user with write access.
 3. **Terminal:** `mkdir /tmp/Größe`, then `ls /tmp` – the name is shown with its umlaut.
 4. **Quick links:** *System → Appearance → Quick links*, choose up to three pages and a style. They are at the right of the main menu, on a narrow window only their icons.
 5. **Scanner in the network:** *Services → Scanners* finds a multifunction printer with eSCL/AirScan or takes its address; *Scan* puts a page as PDF into a share. No app is needed for it.
@@ -542,7 +542,7 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 10. **Drives with ext3 or ext2:** they are mounted as before. `shareos-storage check <name>` unmounts such a drive, checks it and mounts it again; it refuses while the drive is in use.
 11. **Glass look:** open a selection field, for example under *System → Appearance* – light text on dark blue (light theme: dark text on a light ground).
 
-Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release, step 5 with an HP Smart Tank 5100 and step 6 with a CanoScan LiDE 70 on a DNS-320 (December 2026).
+Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (without the new share in step 2), step 5 with an HP Smart Tank 5100 and step 6 with a CanoScan LiDE 70 on a DNS-320 (December 2026).
 
 ## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
 
