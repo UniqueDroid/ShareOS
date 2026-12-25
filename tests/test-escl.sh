@@ -27,6 +27,7 @@ done
 PATH=$T/bin:$PATH
 printf "config share 'scans'\n\toption volume 'data'\nconfig share 'tresor'\n\toption volume 'data'\n\toption vault '1'\n" > "$T/etc/config/shares"
 printf "config scanner 'main'\n\toption enabled '0'\n" > "$T/etc/config/scanner"
+export SHAREOS_STORE_FILE="$TOP/src/shareos-core/usr/lib/shareos/store-file.sh"
 export SHAREOS_ROOT="$T" SHAREOS_SCANNER_SYS="$T/sys" SHAREOS_SCANNER_APP="$T/no-app" SHAREOS_SCANNER_AS_ROOT=1
 export SHAREOS_ESCL_MDNS="127.0.0.1:$MDNS" SHAREOS_SCANNER_ESCL="ucode $TOP/src/shareos-core/usr/sbin/shareos-escl"
 escl() { ucode "$TOP/src/shareos-core/usr/sbin/shareos-escl" "$@"; }

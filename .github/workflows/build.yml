@@ -244,6 +244,12 @@ jobs:
           [ "${{ matrix.board }}" = octeon ] && export TARGET_CC=$(ls "$PWD"/output/octeon/host/bin/mips64-buildroot-linux-musl-gcc)
           tests/test-scanner.sh "$(ls "$d"/scanner-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
 
+      - name: PDF printers (ippeveprinter and print2pdf, printing into shares and folders)
+        run: |
+          d=output/sysapps/sapp; [ "${{ matrix.board }}" = octeon ] && d=output/sysapps_octeon/sapp
+          [ "${{ matrix.board }}" = octeon ] && export TARGET_CC=$(ls "$PWD"/output/octeon/host/bin/mips64-buildroot-linux-musl-gcc)
+          tests/test-pdfprinter.sh "$(ls "$d"/pdfprinter-*.sapp)" ${{ matrix.qemu }} output/${{ matrix.board }}/target
+
       - name: Scanners in the network (eSCL, against a simulated one)
         run: tests/test-escl.sh ${{ matrix.qemu }} output/${{ matrix.board }}/target
 

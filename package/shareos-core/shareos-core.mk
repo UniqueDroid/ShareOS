@@ -102,6 +102,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/ftp $(TARGET_DIR)/etc/config/ftp
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/printer $(TARGET_DIR)/etc/config/printer
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/scanner $(TARGET_DIR)/etc/config/scanner
+	$(INSTALL) -D -m 0644 $(@D)/etc/config/pdfprinter $(TARGET_DIR)/etc/config/pdfprinter
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/ups $(TARGET_DIR)/etc/config/ups
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-zabbix $(TARGET_DIR)/usr/sbin/shareos-zabbix
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/zabbix $(TARGET_DIR)/etc/config/zabbix
@@ -120,6 +121,8 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-power $(TARGET_DIR)/usr/sbin/shareos-power
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-printer $(TARGET_DIR)/usr/sbin/shareos-printer
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-scanner $(TARGET_DIR)/usr/sbin/shareos-scanner
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-pdfprinter $(TARGET_DIR)/usr/sbin/shareos-pdfprinter
+	$(INSTALL) -D -m 0644 $(@D)/usr/lib/shareos/store-file.sh $(TARGET_DIR)/usr/lib/shareos/store-file.sh
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-mqtt $(TARGET_DIR)/usr/sbin/shareos-mqtt
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-sensors $(TARGET_DIR)/usr/sbin/shareos-sensors
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/sensors $(TARGET_DIR)/www-apps/_shareos/cgi/sensors

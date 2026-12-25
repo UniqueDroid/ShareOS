@@ -44,6 +44,7 @@ fi
 mkdir -p "$T/etc/config" "$T/sys/bus/usb/devices/1-1" "$T/sys/bus/usb/devices/1-1:1.0" "$T/mnt/data/scans" "$T/mnt/data/tresor" "$T/mnt/data/home/anna/Paperless" "$T/conf"
 # only the virtual scanner
 cp "$T"/app/share/sane.d/*.conf "$T/conf/"; echo test > "$T/conf/dll.conf"
+export SHAREOS_STORE_FILE="$TOP/src/shareos-core/usr/lib/shareos/store-file.sh"
 export SHAREOS_SCANNER_JPEGPDF="$TOP/src/shareos-core/usr/share/shareos/jpeg-pdf.uc"
 export SHAREOS_ROOT=$T SHAREOS_SCANNER_SYS=$T/sys SHAREOS_SCANNER_APP=$T/app SHAREOS_SCANNER_CONF=$T/conf SHAREOS_SCANNER_AS_ROOT=1 SHAREOS_SCANNER_PORT=$((18095 + RANDOM % 500))
 pass=0; failed=0

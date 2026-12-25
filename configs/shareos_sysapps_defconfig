@@ -69,6 +69,9 @@ BR2_PACKAGE_P910ND=y
 # scanners (system app "scanner", issue #294): SANE with the USB drivers
 # listed in external.mk, AirSane shares them as eSCL, see package/shareos-airsane
 BR2_PACKAGE_SHAREOS_AIRSANE=y
+# printers that make a PDF (system app "pdfprinter", issue #296):
+# ippeveprinter of CUPS and print2pdf, see package/shareos-ippeveprinter
+BR2_PACKAGE_SHAREOS_IPPEVEPRINTER=y
 # UPS (system app "nut"): Network UPS Tools with the USB drivers of most
 # UPSs (usbhid-ups: APC, Eaton, CyberPower …; nutdrv_qx/blazer_usb: Megatec)
 BR2_PACKAGE_LIBUSB=y

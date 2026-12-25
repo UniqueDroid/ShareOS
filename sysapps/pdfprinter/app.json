@@ -1,0 +1,24 @@
+{
+	"id": "pdfprinter",
+	"name": "PDF Printer",
+	"version": "0.1.0",
+	"publisher": "UniqueDroid",
+	"description": {
+		"de": "Die Box erscheint im Netzwerk als Drucker: Was Windows, macOS, Linux, iPhone, iPad oder Android darauf drucken, wird nicht zu Papier, sondern als PDF gespeichert – in einer Freigabe, im Paperless-Eingang oder im persönlichen Ordner. Ohne Treiber (AirPrint, Mopria, IPP Everywhere). Mehrere Drucker mit eigenem Namen und eigenem Ziel sind möglich.",
+		"en": "The box appears as a printer in the network: what Windows, macOS, Linux, iPhone, iPad or Android print to it is not put on paper but stored as a PDF – in a share, a Paperless inbox or a personal folder. No driver needed (AirPrint, Mopria, IPP Everywhere). Several printers, each with a name and a target of its own."
+	},
+	"type": "system",
+	"commands": [
+		"ippeveprinter",
+		"print2pdf"
+	],
+	"service": {
+		"control": "pdfprinter",
+		"delay": 8
+	},
+	"icon": "icon.svg",
+	"category": "system",
+	"license": "Apache-2.0 with GPL-2.0/LGPL-2.0 exception, GPL-2.0-or-later",
+	"homepage": "https://openprinting.github.io/cups/",
+	"min_shareos": "0.4.0-beta.6"
+}
