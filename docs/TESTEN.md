@@ -531,6 +531,24 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 5. Konto ohne persönlichen Ordner: Teilen meldet „no personal folder“; das Geteilte wird verworfen und kommt bei der nächsten Anmeldung nicht wieder.
 6. Dateidialog einer App für ein Konto **ohne** *Dateien* (z. B. Webpad → *Öffnen*): Die Ordnerauswahl zeigt zuerst *App-Daten*, dann *Mein Ordner* und die Freigaben des Benutzers; Freigaben nur zum Lesen sind markiert und fehlen beim Speichern. Die App legt ihre eigenen Dateien weiter in *App-Daten* ab.
 
+## 14zzf. Scanner, Sensoren, Time Machine, Quick links (0.4.0-beta.5)
+
+1. **Kernel:** Nach dem Update zeigt *Overview* (oder `uname -r`) Linux 6.18.70. Auf der DNS-323 schreibt dieses Update auch Kernel und Startsystem in den Flash (bis zu zehn Minuten, nicht vom Strom trennen); danach zeigt `cat /overlay/start-rev` eine 4.
+2. **Freigaben nach dem Update:** Eine Freigabe vom Rechner aus öffnen, eine Datei hin und zurück kopieren, einen Ordner umbenennen, die Datei löschen. Der SMB-Server hat sich für alle Freigaben geändert. Danach eine neue Freigabe auf einem mit *New folder* angelegten Ordner machen – auch in einem persönlichen Ordner – und als Benutzer mit Schreibrecht eine Datei dorthin kopieren.
+3. **Terminal:** `mkdir /tmp/Größe`, dann `ls /tmp` – der Name erscheint mit Umlaut.
+4. **Quick links:** Unter *System → Appearance → Quick links* bis zu drei Seiten und einen Stil wählen. Sie stehen rechts im Hauptmenü, in einem schmalen Fenster nur mit ihren Symbolen.
+5. **Scanner im Netzwerk:** *Services → Scanners* findet ein Multifunktionsgerät mit eSCL/AirScan oder nimmt seine Adresse; *Scan* legt eine Seite als PDF in eine Freigabe. Dafür ist keine App nötig.
+6. **USB-Scanner:** Die System-App *scanner* installieren, den Scanner anstecken und unter *Services → Scanners* einschalten. Auf der Seite scannen; unter Windows 10/11 mit *Gerät hinzufügen* einrichten (das Netzwerk muss auf *Privat* stehen).
+7. **MQTT:** Die System-App *mosquitto* installieren, den Broker unter *Services → MQTT* einschalten und ein Gerät `room1` mit Passwort anlegen. Einen Wert senden, eine Minute warten, einen zweiten senden:
+   `/opt/shareos/bin/mosquitto_pub -h 127.0.0.1 -p 1883 -u room1 -P <Passwort> -t sensors/room1/temperature -m 21.5`
+   Unter *VALUES* erscheint er. Mit falschem Passwort wird der Befehl abgewiesen.
+8. **Verlauf:** Die Box neu starten, dann `shareos-sensors list` – der letzte Wert ist noch da. Die App *SensorBoard* aus dem Store zeigt ihn als Kurve.
+9. **Time Machine** (experimentell; eine andere Sicherung des Macs behalten): Eine Freigabe anlegen, „Time Machine: Macs can back up to this share“ ankreuzen und sie auf dem Mac unter *Systemeinstellungen → Allgemein → Time Machine* hinzufügen. Dort eine Obergrenze für den Speicherplatz setzen. Ein erstes Backup machen, einige Dateien ändern, noch einmal sichern, eine Datei wiederherstellen. Bricht ein großes erstes Backup ab, es neu starten – es macht dort weiter, wo es aufgehört hat – und in #291 Bescheid geben.
+10. **Laufwerke mit ext3 oder ext2:** Sie werden wie bisher eingehängt. `shareos-storage check <Name>` hängt so ein Laufwerk aus, prüft es und hängt es wieder ein; solange es benutzt wird, lehnt der Befehl ab.
+11. **Glas-Design:** Ein Auswahlfeld aufklappen, zum Beispiel unter *System → Appearance* – helle Schrift auf Dunkelblau (helles Design: dunkle Schrift auf hellem Grund).
+
+Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-320L bestanden (ohne die neue Freigabe in Schritt 2), Schritt 5 mit einem HP Smart Tank 5100 und Schritt 6 mit einem CanoScan LiDE 70 an einer DNS-320 (Dezember 2026).
+
 ## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
 
 Schritt 1 **vor** dem Update auf 0.4.0-beta.4 (noch auf 0.4.0-beta.3), am besten auf einer Box der DNS-320L-Familie. Die DNS-323 legt Dateien erst mit der nächsten Revision ihres Startsystems beiseite.
