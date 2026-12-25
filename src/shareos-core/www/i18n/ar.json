@@ -2254,7 +2254,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "ستُحذف جميع قيمه المحفوظة. وإذا واصل الجهاز الإرسال، يبدأ السجل من جديد.",
 		"Sensor values": "قيم المستشعرات",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "يمكنه قراءة قيم المستشعرات لدى وسيط MQTT في الجهاز وسجلها – للقراءة فقط.",
-		"unknown series": "سلسلة غير معروفة"
+		"unknown series": "سلسلة غير معروفة",
+		"Sidebar": "الشريط الجانبي",
+		"Sidebar view": "عرض الشريط الجانبي",
+		"STORAGE & FILES": "التخزين والملفات",
+		"SERVICES & APPS": "الخدمات والتطبيقات",
+		"ADMINISTRATION": "الإدارة",
+		"Show or hide the menu": "إظهار القائمة أو إخفاؤها",
+		"Load": "الحمل",
+		"Kernel": "النواة"
 	},
 	"patterns": [
 		[

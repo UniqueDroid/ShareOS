@@ -237,7 +237,7 @@ their permissions.
 
 The desktop view is a **module**. The classic view stays next to it.
 
-1. **Apps → Store → Desktop view → Install.** Log out: above *Log in* there are now **Classic** and **Desktop**.
+1. **Apps → Store → Desktop view → Install.** Log out: above *Log in* there is now **Desktop** next to **Classic** and **Sidebar**.
 2. **Choose Desktop, log in.** Bar at the top (start menu, CPU/RAM rings, network, bell, search, account, clock), icons on the left.
 3. Click **Storage**: a window with the storage area itself (no page inside, opens at once); *Drives / Health / Snapshots* are a bar under the title. **Move** it by the title bar, **resize** it at the edges, drag it to the left/right edge (half the screen), to the top (whole screen), double click the title, minimise it and bring it back from the bar.
 4. **Control panel** → *Network*: opens the window *Settings* at the network part; *Time* afterwards uses the same window. Type into the search at the top. Open several windows: each keeps what it shows.
@@ -250,7 +250,17 @@ The desktop view is a **module**. The classic view stays next to it.
 9. **Account → Classic view:** the normal page; the desktop icon at the top right leads back.
 10. Log in as a **plain user**: desktop with *My ShareOS*, files, apps, settings.
 11. On a **phone**: windows fill the screen.
-12. **Apps → Installed → Desktop view → Remove:** no choice on the login page any more, the classic page after logging in.
+12. **Apps → Installed → Desktop view → Remove:** no **Desktop** on the login page any more, the classic page after logging in.
+
+## 9b. Sidebar view (0.4.0-beta.6)
+
+1. Log out. Above *Log in* choose the third button, **Sidebar**, and log in: the menu is at the left, one bar at the top, no header, main menu or footer.
+2. Click through all areas: the pages and their sub pages are the ones of the classic view. The bar shows where you are.
+3. The button at the left of the bar shrinks the menu to its icons; it stays that way after F5.
+4. *System → Appearance*: other accent colours, *Light*, *Glass* – sidebar and bar follow. Quick links appear at the bottom of the menu.
+5. The buttons in the bar lead to the classic view and, with its module, to the desktop. Both have a button (desktop: an entry in the account menu) back.
+6. Log in as a **plain user**: *My ShareOS*, files, apps, settings in the sidebar.
+7. On a **phone**: the menu comes in with the button and closes after a click.
 
 ## 10. App and widgets
 

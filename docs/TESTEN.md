@@ -242,7 +242,7 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 
 Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
 
-1. **Apps → Store → Desktop-Ansicht → Installieren.** Abmelden: Über *Anmelden* stehen jetzt **Klassisch** und **Desktop**.
+1. **Apps → Store → Desktop-Ansicht → Installieren.** Abmelden: Über *Anmelden* steht jetzt auch **Desktop** neben **Klassisch** und **Seitenleiste**.
 2. **Desktop wählen, anmelden.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
 3. **Speicher** anklicken: Fenster mit dem Bereich selbst (keine Seite darin, öffnet sofort); *Laufwerke / Gesundheit / Snapshots* stehen als Leiste unter dem Titel. Fenster an der Titelleiste **verschieben**, an den Kanten **Größe ändern**, an den linken/rechten Rand ziehen (halbe Breite), nach oben (ganzer Bildschirm), Doppelklick auf den Titel, minimieren und über die Leiste zurückholen.
 4. **Systemsteuerung** → *Netzwerk*: öffnet das Fenster *Einstellungen* beim Teil Netzwerk; *Zeit* danach nutzt dasselbe Fenster. Suche oben eintippen. Mehrere Fenster öffnen: jedes behält, was es zeigt.
@@ -255,7 +255,17 @@ Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
 9. **Konto → Klassische Ansicht:** normale Seite; oben rechts das Desktop-Symbol führt zurück.
 10. Als **Benutzer** (kein Admin) anmelden: Desktop mit *Mein ShareOS*, Dateien, Apps, Einstellungen.
 11. Auf dem **Handy**: Fenster füllen den Bildschirm.
-12. **Apps → Installiert → Desktop-Ansicht → Entfernen:** auf der Anmeldeseite keine Auswahl mehr, nach dem Anmelden die klassische Seite.
+12. **Apps → Installiert → Desktop-Ansicht → Entfernen:** auf der Anmeldeseite kein **Desktop** mehr, nach dem Anmelden die klassische Seite.
+
+## 9b. Ansicht Seitenleiste (0.4.0-beta.6)
+
+1. Abmelden. Über *Log in* den dritten Knopf **Sidebar** wählen und anmelden: Das Menü ist links, oben eine Leiste, kein Kopf, Hauptmenü oder Fuß mehr.
+2. Alle Bereiche durchklicken: Die Seiten und ihre Unterseiten sind die der klassischen Ansicht. Die Leiste zeigt, wo man ist.
+3. Der Knopf links in der Leiste klappt das Menü auf die Symbole ein; nach F5 bleibt es so.
+4. *System → Appearance*: andere Akzentfarben, *Light*, *Glass* – Seitenleiste und Leiste ziehen mit. Schnellzugriffe stehen unten im Menü.
+5. Die Knöpfe in der Leiste führen zur klassischen Ansicht und, mit ihrem Modul, zum Desktop. Beide haben einen Knopf zurück (Desktop: ein Eintrag im Kontomenü).
+6. Als **Benutzer** (kein Admin) anmelden: *My ShareOS*, Dateien, Apps, Einstellungen in der Seitenleiste.
+7. Auf dem **Handy**: Das Menü kommt mit dem Knopf herein und schließt sich nach einem Klick.
 
 ## 10. App und Widgets
 

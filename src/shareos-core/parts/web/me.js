@@ -14,16 +14,13 @@ function parseUserRoute() {
 
 function renderUserTabs() {
 	if (S.desk) return;
+	if (S.side) { sideNav(); return; }
 	$('#tabs').innerHTML = userTabs().map(([id, label]) =>
 		html`<a class="tab${S.utab === id ? ' on' : ''}" href="#/${id}"${S.utab === id ? raw(' aria-current="page"') : ''}><span class="tl">${label}</span></a>`.s).join('');
 }
 
 function renderUserShell() {
-	$('#root').innerHTML = html`
-		<header class="hd" id="hd"></header>
-		<nav class="tabs" id="tabs" aria-label="Main menu"></nav>
-		<main id="main"></main>
-		<footer class="ft" id="ft"></footer>`.s;
+	renderFrame();
 	parseUserRoute();
 	renderUserHeader();
 	renderUserTabs();
@@ -69,13 +66,14 @@ function renderUserHeader() {
 	const m = S.me || {}, now = new Date();
 	const hd = $('#hd');
 	if (!hd) return;
+	if (S.side) { sideHeader(); return; }
 	hd.innerHTML = html`
 		<div>${brand()}<div class="sub"><b>${m.fullname || m.name}</b> · ${m.host || location.hostname}</div></div>
 		<div class="side">
 			<div class="row">
 				${chipsHtml()}
 				<button class="chip more" type="button" data-act="chips-more" hidden></button>
-				${deskOn() ? html`<button class="ib" type="button" data-act="desk-view" aria-label="Desktop view" title="Desktop view">${svg(I.desk)}</button>` : ''}
+				${viewButtons()}
 				<button class="ib" type="button" data-act="theme" aria-label="Toggle light/dark" title="Toggle light/dark">${svg(I.moon)}</button>
 				<button class="ib" type="button" data-act="logout" aria-label="Log out" title="Log out">${svg(I.power)}</button>
 			</div>

@@ -39,6 +39,7 @@ function enter() {
 	applyOwnLook();
 	if (location.hash === '#/shared') history.replaceState(null, '', isUser() ? '#/me' : '#/overview');
 	if (deskOn() && store.get('view') === 'desktop') { deskStart(); shareInbox(); return; }
+	if (store.get('view') === 'side') { sideStart(); shareInbox(); return; }
 	if (isUser()) renderUserShell();
 	else renderShell();
 	shareInbox();
@@ -65,18 +66,24 @@ function reloadIfUpdated(ver) {
 	setTimeout(() => location.reload(), 2500);
 }
 
-// the desktop view lives in desktop.js and desktop.css, loaded only when used
-function deskStart() {
-	if (typeof deskRun === 'function') { deskRun(); return; }
+// the desktop view (desktop.js) and the sidebar view (sidebar.js) have files of
+// their own with a style sheet, loaded only when used
+function viewLoad(name, run) {
 	$('#root').innerHTML = html`<div class="login"><div class="spin"></div></div>`.s;
 	const css = document.createElement('link');
-	css.rel = 'stylesheet'; css.href = 'desktop.css' + verQuery();
+	css.rel = 'stylesheet'; css.href = name + '.css' + verQuery();
 	document.head.append(css);
 	const js = document.createElement('script');
-	js.src = 'desktop.js' + verQuery();
-	js.onload = () => deskRun();
+	js.src = name + '.js' + verQuery();
+	js.onload = run;
 	js.onerror = () => { store.set('view', 'classic'); enter(); };
 	document.head.append(js);
+}
+function deskStart() {
+	if (typeof deskRun === 'function') deskRun(); else viewLoad('desktop', () => deskRun());
+}
+function sideStart() {
+	if (typeof sideRun === 'function') sideRun(); else viewLoad('sidebar', () => sideRun());
 }
 // switch between the views (the page starts again with the session it has)
 function setView(v) { store.set('view', v); location.reload(); }

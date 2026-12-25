@@ -2254,7 +2254,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "Todos os valores guardados são eliminados. Se o dispositivo continuar a enviá-lo, recomeça do zero.",
 		"Sensor values": "Valores de sensores",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "Pode ler os valores dos sensores no broker MQTT do equipamento e o seu histórico – só leitura.",
-		"unknown series": "série desconhecida"
+		"unknown series": "série desconhecida",
+		"Sidebar": "Barra lateral",
+		"Sidebar view": "Vista com barra lateral",
+		"STORAGE & FILES": "ARMAZENAMENTO E FICHEIROS",
+		"SERVICES & APPS": "SERVIÇOS E APPS",
+		"ADMINISTRATION": "ADMINISTRAÇÃO",
+		"Show or hide the menu": "Mostrar ou ocultar o menu",
+		"Load": "Carga",
+		"Kernel": "Kernel"
 	},
 	"patterns": [
 		[

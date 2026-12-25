@@ -2717,6 +2717,14 @@ E2268	Alle aufgehobenen Werte davon werden gelöscht. Sendet das Gerät weiter, 
 E2269	Sensorwerte
 E2270	Darf die Werte der Sensoren am MQTT-Broker der Box und ihren Verlauf lesen – nur lesen.
 E2271	unbekannte Messreihe
+E2272	Seitenleiste
+E2273	Seitenleisten-Ansicht
+E2274	SPEICHER & DATEIEN
+E2275	DIENSTE & APPS
+E2276	VERWALTUNG
+E2277	Menü ein- oder ausklappen
+E2278	Last
+E2279	Kernel
 P419	LAN $1 · $2
 P420	$1 Anschlüsse
 P421	LAN $1 ($2)

@@ -17,7 +17,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', 'src/shareos-core/www');
 // app.js is put together from its parts (src/shareos-core/parts/web)
 require('child_process').execFileSync(path.join(__dirname, '..', 'src/shareos-core/build-parts.sh'), { stdio: 'inherit' });
-const FILES = ['app.js', 'desktop.js'];
+const FILES = ['app.js', 'desktop.js', 'sidebar.js'];
 const de = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/de.json'), 'utf8'));
 const exact = de.exact, patterns = de.patterns.map(([r, x]) => [new RegExp(r), x]), words = de.words.map(([r, x, f]) => [new RegExp(r, f || ''), x]);
 
@@ -34,7 +34,7 @@ function translate(t) {
 // class names (from the style sheets and class="…" in the sources): a string
 // made only of them is a class list, not text
 const CLASSES = new Set();
-for (const f of ['shareos.css', 'desktop.css']) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/\.([a-zA-Z][\w-]*)/g)) CLASSES.add(m[1]);
+for (const f of ['shareos.css', 'desktop.css', 'sidebar.css']) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/\.([a-zA-Z][\w-]*)/g)) CLASSES.add(m[1]);
 for (const f of FILES) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/class="([^"$]*)/g)) for (const c of m[1].split(/\s+/)) CLASSES.add(c);
 const isCode = (t) => t.split(/\s+/).every((w) => CLASSES.has(w) || w === 'X' || !w)
 	|| /[{}\[\]]|\$\{|^[\w-]+:[^ ]|;\s*[\w-]+:|^[a-z-]+(, ?[a-z-]+)+$|^[a-z]+(-[a-z]+)+( [a-z]+(-[a-z]+)*)*$/.test(t);

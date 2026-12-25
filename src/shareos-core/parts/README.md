@@ -22,7 +22,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `core.js` | language, helpers, icons, RPC, state, the tables the parts fill | 289 |
 | `ui.js` | dialogs, toasts, tiles or table | 169 |
 | `session.js` | sign-in, share target, polling | 229 |
-| `layout.js` | header, menu, status chips | 448 |
+| `layout.js` | header, menu, status chips | 481 |
 | `overview.js` | Overview | 166 |
 | `services.js` | Services: Status, Autostart | 94 |
 | `shares.js` | Shares, users, groups, vaults | 336 |

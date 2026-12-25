@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Top-level names of the web interface that nothing uses (dead code).
 
-app.js, desktop.js and i18n.js are classic scripts of one page, so ESLint
+app.js, desktop.js, sidebar.js and i18n.js are classic scripts of one page, so ESLint
 cannot see whether a top-level function of one is used by another. This
-counts every top-level function/const/let/class name over all three files
+counts every top-level function/const/let/class name over all of them
 (and index.html): a name that appears only where it is declared is unused.
 Exit code 1 when there is one.
 """
@@ -15,7 +15,7 @@ import re
 import sys
 
 WWW = pathlib.Path(__file__).resolve().parent.parent / 'src/shareos-core/www'
-FILES = ['app.js', 'desktop.js', 'i18n.js']
+FILES = ['app.js', 'desktop.js', 'sidebar.js', 'i18n.js']
 src = {f: (WWW / f).read_text(encoding='utf-8') for f in FILES}
 everything = '\n'.join(src.values()) + (WWW / 'index.html').read_text(encoding='utf-8')
 # a use: the name not preceded by a word character or by a single "." (but

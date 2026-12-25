@@ -2272,7 +2272,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.",
 		"Sensor values",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.",
-		"unknown series"
+		"unknown series",
+		"Sidebar",
+		"Sidebar view",
+		"STORAGE & FILES",
+		"SERVICES & APPS",
+		"ADMINISTRATION",
+		"Show or hide the menu",
+		"Load",
+		"Kernel"
 	],
 	"patterns": [
 		[

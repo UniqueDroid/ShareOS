@@ -4,6 +4,10 @@ Changes per release (newest first). The section of a version is added to its
 GitHub release automatically when the release is built. Test versions are
 pre-releases for test devices only.
 
+## Unreleased
+
+- **Sidebar view: a third look at the interface.** The menu is at the side in groups, with the quick links below it and the address, uptime, load and kernel of the box at the foot. One bar at the top holds messages, services, clock and the buttons; header, main menu and footer of the classic view are gone, the pages stay the same. The menu can shrink to its icons, on a phone it comes in from the side. All accent colours, light and dark, classic and glass. Choose it on the login page or with its button in the header; the browser remembers the choice.
+
 ## 0.4.0-beta.5
 
 The Christmas release: old USB scanners and scanners in the network, an MQTT broker for sensors with a history and graphs, backups of a Mac with Time Machine (experimental), and quick links in the main menu.

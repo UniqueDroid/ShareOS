@@ -24,8 +24,12 @@ async function loadUiSettings() {
 }
 
 function renderLogin(msg = '') {
-	// with the desktop module: classic or desktop view (the last choice, else desktop)
-	let view = store.get('view') === 'classic' ? 'classic' : 'desktop';
+	S.side = false;
+	applyTheme();
+	// the last choice, else the desktop if its module is installed
+	const views = [['classic', 'Classic', I.classic], ...(deskOn() ? [['desktop', 'Desktop', I.desk]] : []), ['side', 'Sidebar', I.side]];
+	let view = store.get('view');
+	if (!views.some((v) => v[0] === view)) view = deskOn() ? 'desktop' : 'classic';
 	$('#root').innerHTML = html`
 	<div class="login">
 		<form class="panel" id="login-form" autocomplete="on">
@@ -35,13 +39,11 @@ function renderLogin(msg = '') {
 			<label class="f"><span>PASSWORD</span><input name="pass" type="password" autocomplete="current-password" required autofocus></label>
 			<label class="chk"><input name="keep" type="checkbox">Stay logged in (7 days)</label>
 			<p class="err" id="login-err">${msg}</p>
-			${deskOn() ? html`<div class="viewpick">
-				<span class="vseg" role="radiogroup" aria-label="View">
-					<button class="vbtn${view === 'classic' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'classic'}" data-view="classic" aria-label="Classic" title="Classic">${svg(I.classic)}</button>
-					<button class="vbtn${view === 'desktop' ? ' on' : ''}" type="button" role="radio" aria-checked="${view === 'desktop'}" data-view="desktop" aria-label="Desktop" title="Desktop">${svg(I.desk)}</button>
-				</span>
-				<span class="vname"><span>View</span>: <b data-vname="classic"${view === 'classic' ? '' : raw(' hidden')}>Classic</b><b data-vname="desktop"${view === 'desktop' ? '' : raw(' hidden')}>Desktop</b></span>
-			</div>` : ''}
+			<div class="viewpick">
+				<span class="vseg" role="radiogroup" aria-label="View">${views.map(([id, name, icon]) =>
+					html`<button class="vbtn${view === id ? ' on' : ''}" type="button" role="radio" aria-checked="${view === id}" data-view="${id}" aria-label="${name}" title="${name}">${svg(icon)}</button>`)}</span>
+				<span class="vname"><span>View</span>: ${views.map(([id, name]) => html`<b data-vname="${id}"${view === id ? '' : raw(' hidden')}>${name}</b>`)}</span>
+			</div>
 			<button class="btn primary" type="submit" style="min-height:44px">Log in</button>
 			<p class="note" id="login-hint"${S.defaultPw ? '' : raw(' hidden')}>First sign-in: user root, password shareos – then set your own password.</p>
 		</form>
@@ -62,7 +64,7 @@ function renderLogin(msg = '') {
 	$('#login-form').addEventListener('submit', async (e) => {
 		e.preventDefault();
 		const f = e.target;
-		if (deskOn()) store.set('view', view);
+		store.set('view', view);
 		const btn = $('button[type=submit]', f);
 		btn.disabled = true;
 		$('#login-err').textContent = '';
@@ -129,12 +131,21 @@ function renderClaim() {
 	});
 }
 
-function renderShell() {
-	$('#root').innerHTML = html`
+// the frame around the pages: header, menu, page, footer (the sidebar view has its own)
+function renderFrame() {
+	$('#root').innerHTML = S.side ? sideFrame() : html`
 		<header class="hd" id="hd"></header>
 		<nav class="tabs" id="tabs" aria-label="Main menu"></nav>
 		<main id="main"></main>
 		<footer class="ft" id="ft"></footer>`.s;
+}
+// buttons in the header for the views that are not shown
+const viewButtons = () => [['classic', 'classic-view', 'Classic view', I.classic], ['desktop', 'desk-view', 'Desktop view', I.desk], ['side', 'side-view', 'Sidebar view', I.side]]
+	.filter(([id]) => id !== (S.side ? 'side' : 'classic') && (id !== 'desktop' || deskOn()))
+	.map(([, act, name, icon]) => html`<button class="ib" type="button" data-act="${act}" aria-label="${name}" title="${name}">${svg(icon)}</button>`);
+
+function renderShell() {
+	renderFrame();
 	parseRoute();
 	renderHeader();
 	renderTabs();
@@ -207,6 +218,7 @@ function renderHeader() {
 	const hd = $('#hd');
 	if (!hd) return;
 	if (S.me && S.me.role !== 'admin') { renderUserHeader(); return; }
+	if (S.side) { sideHeader(); return; }
 	const i = S.info || {}, r = i.release || {}, ip = i.network?.eth0?.ipv4?.address;
 	const now = boxNow();
 	const upd = S.check?.update_available ? S.check.latest : null;
@@ -225,7 +237,7 @@ function renderHeader() {
 				<button class="chip more" type="button" data-act="chips-more" hidden></button>
 				${S.offline ? html`<span class="chip warn keep"><i></i>OFFLINE</span>`
 					: html`<span class="chip keep"><i></i>ONLINE <small>for ${fmtUptime(i.uptime)}</small></span>`}
-				${deskOn() ? html`<button class="ib" type="button" data-act="desk-view" aria-label="Desktop view" title="Desktop view">${svg(I.desk)}</button>` : ''}
+				${viewButtons()}
 				<button class="ib" type="button" data-act="theme" aria-label="Toggle light/dark" title="Toggle light/dark">${svg(I.moon)}</button>
 				<button class="ib" type="button" data-act="logout" aria-label="Log out">${svg(I.power)}</button>
 			</div>
@@ -278,6 +290,7 @@ document.addEventListener('click', (e) => {
 const tabOn = (id) => !S.areas || S.areas[id] !== false;
 function renderTabs() {
 	if (S.desk) return;
+	if (S.side) { sideNav(); return; }
 	$('#tabs').innerHTML = TABS.filter(([id]) => tabOn(id)).map(([id, label, isNew]) =>
 		html`<a class="tab${S.route.tab === id ? ' on' : ''}" href="#/${id}"${S.route.tab === id ? raw(' aria-current="page"') : ''}><span class="tl">${label}</span>${isNew ? html` <span class="nb">NEW</span>` : ''}</a>`.s).join('') + quickHtml();
 	fitQuick();
@@ -446,7 +459,9 @@ function renderError(e) {
 Object.assign(ACTIONS, {
 	'chips-more'() { S.chipsAll = !S.chipsAll; fitChips(); },
 	'page-reload': () => location.reload(),
+	'classic-view': () => setView('classic'),
 	'desk-view': () => setView('desktop'),
+	'side-view': () => setView('side'),
 	theme() {
 		S.theme = effTheme() === 'light' ? 'dark' : 'light';
 		if (isUser()) S.me.ui = { ...S.me.ui, theme: S.theme };

@@ -2733,6 +2733,14 @@ E2268	Todos os valores guardados são eliminados. Se o dispositivo continuar a e
 E2269	Valores de sensores
 E2270	Pode ler os valores dos sensores no broker MQTT do equipamento e o seu histórico – só leitura.
 E2271	série desconhecida
+E2272	Barra lateral
+E2273	Vista com barra lateral
+E2274	ARMAZENAMENTO E FICHEIROS
+E2275	SERVIÇOS E APPS
+E2276	ADMINISTRAÇÃO
+E2277	Mostrar ou ocultar o menu
+E2278	Carga
+E2279	Kernel
 P419	LAN $1 · $2
 P420	$1 portas
 P421	LAN $1 ($2)
