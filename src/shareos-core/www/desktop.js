@@ -735,7 +735,7 @@ async function dkClick(e) {
 		D.icons = {}; dkIcons(); dkSave(); return;
 	}
 	if (k === 'refresh') { await dkLoadApps(); dkIcons(); return; }
-	if (k === 'classic') setView('classic');
+	if (k === 'classic' || k === 'side') setView(k);
 	else if (k === 'logout') { await logout(); deskStop(); location.reload(); }
 	else if (k === 'wall') dkWallDlg();
 	else if (k === 'look') { if (isUser()) dkOpen({ id: 'settings' }); else dkOpenPage(routeOf('#/system/appearance')); }
@@ -847,6 +847,7 @@ function dkMenuToggle() {
 		<button class="dk-mi" type="button" data-dk="wall">${dkIco('image')}<span>Wallpaper</span></button>
 		<button class="dk-mi" type="button" data-dk="arrange">${dkIco('reload')}<span>Reset layout</span></button>
 		<button class="dk-mi" type="button" data-dk="classic">${svg(I.classic)}<span>Classic view</span></button>
+		<button class="dk-mi" type="button" data-dk="side">${svg(I.side)}<span>Sidebar view</span></button>
 		<button class="dk-mi" type="button" data-dk="logout">${svg(I.power)}<span>Log out</span></button>`.s;
 	m.hidden = false;
 	$('#dk-av').setAttribute('aria-expanded', 'true');
@@ -878,7 +879,7 @@ function dkCtx(e) {
 			mi('wall', dkIco('image'), 'Wallpaper'), mi('look', dkIco('look'), 'Appearance'), mi('theme', svg(I.moon), 'Toggle light/dark'), sep,
 			...(user ? [mi('', dkIco('settings'), 'Settings', 'settings')]
 				: [mi('', dkIco('task'), 'Task manager', 'task'), mi('', dkIco('term'), 'Terminal', 'term'), mi('', dkIco('panel'), 'Control panel', 'panel')]), sep,
-			mi('classic', svg(I.classic), 'Classic view')];
+			mi('classic', svg(I.classic), 'Classic view'), mi('side', svg(I.side), 'Sidebar view')];
 		c.innerHTML = html`<div>${list}</div>`.s;
 	}
 	c.hidden = false;

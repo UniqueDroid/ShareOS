@@ -76,6 +76,8 @@ function withView(v, fn) {
 	VIEW = v;
 	try { return fn(); } finally { VIEW = old; }
 }
+// sidebar view (sidebar.js): the pages of the classic view in another frame –
+// the menu at the side, one bar at the top. S.side is set while it is shown.
 // where the page is drawn: the window of the desktop view or #main
 const mainEl = () => { const v = viewNow(); return v ? v.el : S.desk ? null : document.querySelector('#main'); };
 
@@ -85,6 +87,7 @@ const svg = (d, cls = '') => raw(`<svg ${cls ? `class="${cls}" ` : ''}viewBox="0
 const I = {
 	moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 	desk: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 7h18"/><rect x="9" y="10" width="9" height="7" rx="1"/><path d="M5.5 11h1M5.5 14h1"/>',
+	side: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 8h1M5.5 11h1M5.5 14h1"/>',
 	classic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h10M7 16h6"/>',
 	star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
 	power: '<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
@@ -243,7 +246,7 @@ MQ_DARK?.addEventListener?.('change', () => { if (S.theme === 'system') { applyT
 
 function applyTheme() {
 	const app = $('#app');
-	app.className = 'sos acc-' + S.accent + (effTheme() === 'light' ? ' light' : '') + (S.style === 'glass' ? ' glass' : '') + (S.desk ? ' desk' : '');
+	app.className = 'sos acc-' + S.accent + (effTheme() === 'light' ? ' light' : '') + (S.style === 'glass' ? ' glass' : '') + (S.desk ? ' desk' : S.side ? ' side-view' : '');
 	$('.scan', app).hidden = !S.scan;
 	// the page ground: --ground in the glass style (there --bg is the well inside a pane)
 	const cs = getComputedStyle(app), bg = (cs.getPropertyValue('--ground') || cs.getPropertyValue('--bg')).trim();

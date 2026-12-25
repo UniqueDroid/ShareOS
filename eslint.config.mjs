@@ -1,7 +1,7 @@
 // Static analysis of the web interface (ESLint, see tests/static-analysis.sh
 // and the "static-analysis" job in .github/workflows/build.yml).
 // app.js (joined from src/shareos-core/parts/web by build-parts.sh, which
-// tests/static-analysis.sh calls), desktop.js and i18n.js are classic scripts of one page: they share
+// tests/static-analysis.sh calls), desktop.js, sidebar.js and i18n.js are classic scripts of one page: they share
 // their top-level names. Those are read from the files themselves, so a name
 // that exists in none of them is still reported (no-undef).
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import globals from 'globals';
 import js from '@eslint/js';
 
 const WWW = 'src/shareos-core/www/';
-const PAGE = ['app.js', 'desktop.js', 'i18n.js'].map((f) => WWW + f);
+const PAGE = ['app.js', 'desktop.js', 'sidebar.js', 'i18n.js'].map((f) => WWW + f);
 const shared = {};
 for (const f of PAGE) {
 	const src = fs.readFileSync(new URL(f, import.meta.url), 'utf8');

@@ -2733,6 +2733,14 @@ E2268	Toutes ses valeurs conservées sont supprimées. Si l’appareil continue 
 E2269	Valeurs des capteurs
 E2270	Peut lire les valeurs des capteurs du broker MQTT du boîtier et leur historique – lecture seule.
 E2271	série inconnue
+E2272	Barre latérale
+E2273	Vue avec barre latérale
+E2274	STOCKAGE ET FICHIERS
+E2275	SERVICES ET APPS
+E2276	ADMINISTRATION
+E2277	Afficher ou masquer le menu
+E2278	Charge
+E2279	Noyau
 P419	LAN $1 · $2
 P420	$1 ports
 P421	LAN $1 ($2)

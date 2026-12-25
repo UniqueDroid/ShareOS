@@ -2254,7 +2254,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "Все сохранённые значения будут удалены. Если устройство продолжит отправку, история начнётся заново.",
 		"Sensor values": "Значения датчиков",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "Может читать значения датчиков брокера MQTT и их историю – только чтение.",
-		"unknown series": "неизвестный ряд"
+		"unknown series": "неизвестный ряд",
+		"Sidebar": "Боковая панель",
+		"Sidebar view": "Вид с боковой панелью",
+		"STORAGE & FILES": "ХРАНИЛИЩЕ И ФАЙЛЫ",
+		"SERVICES & APPS": "СЛУЖБЫ И ПРИЛОЖЕНИЯ",
+		"ADMINISTRATION": "УПРАВЛЕНИЕ",
+		"Show or hide the menu": "Показать или скрыть меню",
+		"Load": "Нагрузка",
+		"Kernel": "Ядро"
 	},
 	"patterns": [
 		[

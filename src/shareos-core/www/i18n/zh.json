@@ -2254,7 +2254,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "其所有已保存的数值将被删除。如果设备继续发送，则重新开始记录。",
 		"Sensor values": "传感器数值",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "可读取本机 MQTT 代理上的传感器数值及其历史记录，仅限读取。",
-		"unknown series": "未知数据序列"
+		"unknown series": "未知数据序列",
+		"Sidebar": "侧边栏",
+		"Sidebar view": "侧边栏视图",
+		"STORAGE & FILES": "存储与文件",
+		"SERVICES & APPS": "服务与应用",
+		"ADMINISTRATION": "管理",
+		"Show or hide the menu": "显示或隐藏菜单",
+		"Load": "负载",
+		"Kernel": "内核"
 	},
 	"patterns": [
 		[

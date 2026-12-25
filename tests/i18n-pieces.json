@@ -263,5 +263,7 @@
 	"topic_prefix: sensors/",
 	"discovery: false",
 	"log_topic: null",
-	"sensors/X/\u2026"
+	"sensors/X/\u2026",
+	"GitHub",
+	"\u00b7 GPLv2"
 ]

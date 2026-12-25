@@ -2254,7 +2254,15 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.": "इसके सभी रखे मान मिटा दिए जाते हैं। डिवाइस भेजता रहा तो नया इतिहास शुरू होता है।",
 		"Sensor values": "सेंसर मान",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.": "बॉक्स के MQTT ब्रोकर पर सेंसर के मान और उनका इतिहास पढ़ सकता है – केवल पढ़ना।",
-		"unknown series": "अज्ञात श्रृंखला"
+		"unknown series": "अज्ञात श्रृंखला",
+		"Sidebar": "साइडबार",
+		"Sidebar view": "साइडबार दृश्य",
+		"STORAGE & FILES": "स्टोरेज और फ़ाइलें",
+		"SERVICES & APPS": "सेवाएँ और ऐप्स",
+		"ADMINISTRATION": "प्रशासन",
+		"Show or hide the menu": "मेनू दिखाएँ या छिपाएँ",
+		"Load": "लोड",
+		"Kernel": "कर्नेल"
 	},
 	"patterns": [
 		[
