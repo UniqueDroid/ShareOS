@@ -49,10 +49,11 @@ ftp_on() { case "$(get "$1" ftp)" in 1) return 0 ;; '') on "$1" smb ;; *) return
 global() { uci -q get shares.global."$1"; }
 # Time Machine target (option timemachine, #291): over SMB only, on a drive with
 # extended attributes, no vault. ShareOS Lite keeps the kernel of its start
-# system, whose ksmbd does not have it.
+# system, whose ksmbd does not have it (by the detected board: the system image
+# is the one of the DNS-320L and names that in /etc/shareos-release).
 tm_on() {
 	on "$1" timemachine && on "$1" smb && ! vault "$1" || return 1
-	grep -q '^SHAREOS_BOARD="\{0,1\}dns323' /etc/shareos-release 2>/dev/null && return 1
+	grep -q '^BOARD_ID="\{0,1\}dns323' /tmp/sys/board.env 2>/dev/null && return 1
 	case "$(uci -q get storage."$(get "$1" volume)".fstype)" in vfat|exfat|ntfs) return 1 ;; esac
 	return 0
 }

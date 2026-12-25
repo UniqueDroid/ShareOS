@@ -198,6 +198,11 @@ check "Time Machine: ksmbd-tools of the firmware knows the option" "grep -q 'tim
 rpc shareos.shares set '{"name":"tmziel","volume":"daten","smb":true,"rw":["jan"]}' >/dev/null
 check "Time Machine: kept when a caller does not know the switch" "rpc shareos.shares list '{}' | js \"[x['timemachine'] for x in d['shares'] if x['name']=='tmziel']==[True]\""
 check "Time Machine: refused without SMB" "rpc shareos.shares set '{\"name\":\"tmziel\",\"volume\":\"daten\",\"smb\":false,\"timemachine\":true}' | grep -q 'shared over SMB'"
+# ShareOS Lite: the detected board counts, the system image names the DNS-320L
+run 'mkdir -p /tmp/sys; [ ! -f /tmp/sys/board.env ] || cp /tmp/sys/board.env /tmp/sys/board.keep; echo "BOARD_ID=\"dns323\"" > /tmp/sys/board.env; shareos-shares apply' >/dev/null
+check "Time Machine: not on the DNS-323 (its start system has another kernel)" "rpc shareos.shares list '{}' | js \"d['tm_supported']==False\" && rpc shareos.shares set '{\"name\":\"tmziel\",\"volume\":\"daten\",\"smb\":true,\"timemachine\":true}' | grep -q 'cannot be a Time Machine target' && ! grep -q 'time machine = yes' $R/etc/ksmbd/ksmbd.conf"
+run 'rm -f /tmp/sys/board.env; [ ! -f /tmp/sys/board.keep ] || mv /tmp/sys/board.keep /tmp/sys/board.env; shareos-shares apply' >/dev/null
+check "Time Machine: there on the other boxes" "rpc shareos.shares list '{}' | js \"d['tm_supported']==True\" && grep -q 'time machine = yes' $R/etc/ksmbd/ksmbd.conf"
 rpc shareos.shares del '{"name":"tmziel"}' >/dev/null
 rpc shareos.shares del '{"name":"ftpnur"}' >/dev/null; rpc shareos.shares del '{"name":"smbnur"}' >/dev/null
 check "vault: wrong password refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"password\":\"falsch\"}' | grep -q 'wrong password' && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf"

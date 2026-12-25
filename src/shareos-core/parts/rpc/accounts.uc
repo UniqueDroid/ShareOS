@@ -89,8 +89,9 @@ function vault_state() {
 }
 
 // Time Machine over SMB needs the ksmbd of this version: ShareOS Lite keeps
-// the kernel of its start system in the flash
-function tm_supported() { return !match(readfile('/etc/shareos-release') ?? '', /SHAREOS_BOARD="?dns323/); }
+// the kernel of its start system in the flash. By the detected board:
+// /etc/shareos-release names the DNS-320L there, it is the same system image
+function tm_supported() { return !match(readfile('/tmp/sys/board.env') ?? '', /BOARD_ID="?dns323/); }
 
 function share_list() {
 	let c = cursor(), list = [];
