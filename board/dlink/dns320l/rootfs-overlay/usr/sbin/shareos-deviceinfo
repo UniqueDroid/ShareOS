@@ -110,8 +110,8 @@ net() {
 
 report() {
 	echo "ShareOS device info – $(date -u '+%Y-%m-%d %H:%M UTC' 2>/dev/null)"
-	[ $FULL = 1 ] && echo "NOT MASKED: contains MAC addresses and serial numbers" \
-		|| echo "MAC addresses and serial numbers are masked."
+	[ $FULL = 1 ] && echo "NOT MASKED: contains MAC addresses, IPv6 addresses and serial numbers" \
+		|| echo "MAC addresses, public IPv6 addresses and serial numbers are masked."
 	# the DNS-323 runs the image of the DNS-320L: the model is in the next part
 	show "ShareOS version (system image, shared by several models)" /etc/shareos-release
 	run "detected board (board.sh)" shareos-boardinfo
@@ -141,11 +141,13 @@ report() {
 }
 
 # MAC addresses keep their last two bytes, also inside an IPv6 address made
-# from one (00:50:43:12:ab:cd -> fe80::250:43ff:fe12:abcd); serial numbers, ethaddr lines
+# from one (00:50:43:12:ab:cd -> fe80::250:43ff:fe12:abcd); a public IPv6
+# address (2000::/3) names the connection and goes as a whole; serial numbers, ethaddr lines
 # and the like keep nothing
 mask() {
 	sed -E \
 		-e 's/(([0-9A-Fa-f]{2}[:-]){4})([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})/xx:xx:xx:xx:\3/g' \
+		-e 's/(^|[^0-9A-Fa-f:])[23][0-9A-Fa-f]{3}:([0-9A-Fa-f]{0,4}:){1,6}[0-9A-Fa-f]{0,4}/\1(public IPv6 masked)/g' \
 		-e 's/[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{0,2}[Ff]{2}:[Ff][Ee][0-9A-Fa-f]{2}:([0-9A-Fa-f]{1,4})/xxxx:xxff:fexx:\1/g' \
 		-e 's/^([A-Za-z0-9_]*([Ss]erial|SERIAL|SN|_sn)[A-Za-z0-9_]*=).*/\1(masked)/' \
 		-e 's/^(sn=).*/\1(masked)/' \
