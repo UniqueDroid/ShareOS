@@ -2809,3 +2809,4 @@ E2324	Este equipo también usa uno: recibe un nuevo certificado autofirmado y el
 E2325	Borre usted mismo el certificado raíz en sus PC y teléfonos. Esto no se puede deshacer.
 E2326	Autoridad de certificación quitada.
 E2327	Configuración → Impresión: guardar la impresora encontrada. ChromeOS no envía ningún título, así que el archivo recibe el nombre de la impresora.
+E2328	Para Windows, use solo letras simples y cifras: no encuentra impresoras con diéresis, acentos u otros caracteres especiales en el nombre.

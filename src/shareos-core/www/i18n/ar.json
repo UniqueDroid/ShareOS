@@ -2310,7 +2310,8 @@
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "يستخدم هذا الجهاز إحداها أيضًا: سيحصل على شهادة جديدة موقعة ذاتيًا، وسيحذر المتصفح مجددًا بعد إعادة التحميل.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "احذف شهادة الجذر من أجهزة الكمبيوتر والهواتف بنفسك. لا يمكن التراجع عن ذلك.",
 		"Certificate authority removed.": "تمت إزالة مرجع التصديق.",
-		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "الإعدادات ← الطباعة: احفظ الطابعة التي عُثر عليها. لا يرسل ChromeOS عنوانًا، لذا يأخذ الملف اسم الطابعة."
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "الإعدادات ← الطباعة: احفظ الطابعة التي عُثر عليها. لا يرسل ChromeOS عنوانًا، لذا يأخذ الملف اسم الطابعة.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "لنظام Windows استخدم الحروف اللاتينية البسيطة والأرقام فقط: فهو لا يعثر على طابعة يحتوي اسمها على علامات تشكيل أو أحرف خاصة أخرى."
 	},
 	"patterns": [
 		[

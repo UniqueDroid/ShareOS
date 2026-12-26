@@ -50,7 +50,8 @@ function pdfPrinterForm(d) {
 			<label class="f"><span>NAME</span><input name="name" value="${e.name}" maxlength="63" required placeholder="Invoices" autocomplete="off" spellcheck="false"></label>
 			<label class="f"><span>SAVE TO</span><select name="target">${group('share')}${group('user')}${group('inbox')}</select></label>
 		</div>
-		<p class="note">Computers and phones show the printer under this name. In a personal folder only its owner can read the files.</p>`
+		<p class="note">Computers and phones show the printer under this name. In a personal folder only its owner can read the files.</p>
+		<p class="note" style="color:var(--amber)">For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.</p>`
 		: html`<p class="note">There is no share yet that a page could be saved to. Create one under <a href="#/shares/shares">Shares</a>.</p>`}
 		<div class="acts" style="margin-top:14px">${d.targets.length ? html`<button class="btn primary" type="submit">Save</button>` : ''}<button class="btn ghost" type="button" data-act="pdf-cancel">Cancel</button></div>
 	</form></section>`;

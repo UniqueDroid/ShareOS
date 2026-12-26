@@ -556,7 +556,7 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 
 ## 14zzg. PDF printers (0.4.0-beta.6)
 
-1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
+1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. Windows does not find a printer with umlauts, accents or other special characters in its name ("Büro" is missing, "Buero" appears at once); Linux, Android and ChromeOS do. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
 2. **Windows:** *Settings → Printers & scanners → Add device*. If it is not found: add it manually, by address, device type *IPP*, with the address *For Windows* of the card (`http://<box>:8631/ipp/print`). Print a page of text and a photo.
 3. **Linux:** the settings of the desktop find it. Choose the driver *IPP Everywhere*, not *Generic IPP Everywhere Printer*: that one sends pictures, and the text of the PDF cannot be searched. On the command line:
    `sudo lpadmin -p MyPrinter -E -v ipp://<box>:8631/ipp/print -m everywhere`

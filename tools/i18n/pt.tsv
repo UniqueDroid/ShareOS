@@ -2809,3 +2809,4 @@ E2324	Este equipamento também usa um: recebe um novo certificado autoassinado e
 E2325	Elimine você mesmo o certificado raiz nos seus PC e telemóveis. Isto não pode ser anulado.
 E2326	Autoridade de certificação removida.
 E2327	Definições → Impressão: guardar a impressora encontrada. O ChromeOS não envia título, por isso o ficheiro recebe o nome da impressora.
+E2328	Para o Windows, use apenas letras simples e algarismos: não encontra impressoras com tremas, acentos ou outros caracteres especiais no nome.

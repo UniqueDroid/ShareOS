@@ -2310,7 +2310,8 @@
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Auch diese Box nutzt eines: Sie bekommt ein neues selbst signiertes Zertifikat, und der Browser warnt nach dem Neuladen wieder.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Das Stammzertifikat auf PC und Handy musst du selbst löschen. Das lässt sich nicht rückgängig machen.",
 		"Certificate authority removed.": "Zertifizierungsstelle entfernt.",
-		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Einstellungen → Drucken: den gefundenen Drucker speichern. ChromeOS schickt keinen Titel mit, die Datei bekommt deshalb den Namen des Druckers."
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Einstellungen → Drucken: den gefundenen Drucker speichern. ChromeOS schickt keinen Titel mit, die Datei bekommt deshalb den Namen des Druckers.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Für Windows nur einfache Buchstaben und Ziffern verwenden: Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen findet es nicht."
 	},
 	"patterns": [
 		[

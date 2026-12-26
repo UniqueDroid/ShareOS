@@ -2310,7 +2310,8 @@
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "यह बॉक्स भी एक का उपयोग करता है: इसे नया स्व-हस्ताक्षरित प्रमाणपत्र मिलता है और पेज फिर से लोड करने पर ब्राउज़र दोबारा चेतावनी देता है।",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "अपने PC और फ़ोन से रूट प्रमाणपत्र स्वयं हटाएँ। इसे पूर्ववत नहीं किया जा सकता।",
 		"Certificate authority removed.": "प्रमाणपत्र प्राधिकरण हटाया गया।",
-		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Settings → Printing: मिला हुआ प्रिंटर सहेजें। ChromeOS कोई शीर्षक नहीं भेजता, इसलिए फ़ाइल को प्रिंटर का नाम मिलता है।"
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Settings → Printing: मिला हुआ प्रिंटर सहेजें। ChromeOS कोई शीर्षक नहीं भेजता, इसलिए फ़ाइल को प्रिंटर का नाम मिलता है।",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Windows के लिए केवल सादे अंग्रेज़ी अक्षर और अंक इस्तेमाल करें: नाम में उमलाउट, एक्सेंट या अन्य विशेष अक्षर हों तो वह प्रिंटर नहीं ढूँढता।"
 	},
 	"patterns": [
 		[

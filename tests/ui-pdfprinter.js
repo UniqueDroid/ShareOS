@@ -52,6 +52,7 @@ async function box(b, env, fn) {
 			await p.waitForSelector('text=No PDF printer yet.');
 			check('no printer: no switch', await p.locator('#f-pdfon').count() === 0);
 			await p.click('[data-act="pdf-new"]');
+			check('the form says that Windows does not find names with umlauts', /umlauts/.test(await p.innerText('#f-pdf')));
 			check('places in groups: shares, personal folders, Paperless', (await p.locator('#f-pdf optgroup').evaluateAll((l) => l.map((x) => x.label + ':' + x.children.length))).join() === 'Shares:2,Personal folders:1,Paperless:1');
 			await p.click('#f-pdf button[type=submit]');
 			check('no name: not sent', await p.locator('#f-pdf input:invalid').count() === 1);

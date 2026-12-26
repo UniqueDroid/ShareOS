@@ -2793,3 +2793,4 @@ E2324	Auch diese Box nutzt eines: Sie bekommt ein neues selbst signiertes Zertif
 E2325	Das Stammzertifikat auf PC und Handy musst du selbst löschen. Das lässt sich nicht rückgängig machen.
 E2326	Zertifizierungsstelle entfernt.
 E2327	Einstellungen → Drucken: den gefundenen Drucker speichern. ChromeOS schickt keinen Titel mit, die Datei bekommt deshalb den Namen des Druckers.
+E2328	Für Windows nur einfache Buchstaben und Ziffern verwenden: Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen findet es nicht.
