@@ -328,13 +328,19 @@ function sys_area_perms(ds) {
 // same). Web apps still in the flash (installed before) are moved over first.
 // At the start of the apps web server, when the apps drive is mounted and
 // before a web app is installed; false: no apps drive (or the mount failed).
+// _shareos (theme and SDK of the apps, their CGIs) belongs to the firmware: it
+// is copied from there each time – a new drive has none, and after an update
+// the drive must not keep the old one. Not a link to /rom: uhttpd runs with -S.
 function webapps_mount() {
 	if (!small_flash() || index(readfile(ROOT + '/proc/mounts') ?? '', ' /www-apps ') >= 0) return true;
 	let ds = disk_sys();
 	if (!ds) return false;
 	let d = substr(ds, 0, rindex(ds, '/')) + '/www-apps';
 	mkdir(APPS);
+	let sdk = filter([ ROOT + '/rom/www-apps/_shareos', APPS + '/_shareos' ], (x) => stat(x + '/app.js') != null)[0];
+	if (sdk) capture(sprintf('mkdir -p %s && rm -rf %s/_shareos && cp -a %s %s/', shq(d), shq(d), shq(sdk), shq(d)));
 	let r = capture(sprintf('mkdir -p %s && chmod 755 %s && for e in %s/* %s/.[!.]*; do [ -e "$e" ] || continue; '
+		+ '[ "${e##*/}" = _shareos ] && continue; '
 		+ '[ -e %s/"${e##*/}" ] || cp -a "$e" %s/ || exit 1; rm -rf "$e"; done && mount --bind %s %s',
 		shq(d), shq(d), shq(APPS), shq(APPS), shq(d), shq(d), shq(d), shq(APPS)));
 	return r.rc == 0;

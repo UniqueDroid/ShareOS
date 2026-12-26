@@ -125,7 +125,7 @@ wpkg() {	# out id: a web app
 }
 # mount --bind <dir> <root>/www-apps: a link instead, and the line in proc/mounts
 mkdir -p "$T/fakebin"
-printf '#!/bin/sh\n[ "$1" = --bind ] || exit 1\nrmdir "$3" && ln -s "$2" "$3" && echo "/dev/sda1 /www-apps ext4 rw 0 0" >> "${3%%/www-apps}/proc/mounts"\n' > "$T/fakebin/mount"
+printf '#!/bin/sh\n[ "$1" = --bind ] || exit 1\nmv "$3" "$3.below" && ln -s "$2" "$3" && echo "/dev/sda1 /www-apps ext4 rw 0 0" >> "${3%%/www-apps}/proc/mounts"\n' > "$T/fakebin/mount"
 chmod 755 "$T/fakebin/mount"
 install() { PATH=$T/fakebin:$PATH SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2" 2>&1; }
 
@@ -162,6 +162,22 @@ r=$(install "$O" "$T/w.sapp")
 	&& ok "OCTEON: web apps in the flash moved to the drive first" || bad "OCTEON flash web apps: $(ls -A "$O/mnt/vol1/.shareos/www-apps")"
 r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$O "$UC" "$APPS" webapps-mount 2>&1)
 [ "$(grep -c ' /www-apps ' "$O/proc/mounts")" = 1 ] && ok "OCTEON: mounted once (webapps-mount again: nothing)" || bad "OCTEON webapps-mount twice: $r $(cat "$O/proc/mounts")"
+# the files of the firmware for the web apps (/_shareos): on every new drive,
+# the ones of this firmware after an update, and never taken out of the system
+sdk() { mkdir -p "$O/rom/www-apps/_shareos/cgi"; echo "$1" > "$O/rom/www-apps/_shareos/app.js"; echo cgi > "$O/rom/www-apps/_shareos/cgi/fs"; }
+remount() {
+	rm -rf "$O/www-apps.below"; rm -f "$O/www-apps"
+	mkdir -p "$O/www-apps"; cp -a "$O/rom/www-apps/_shareos" "$O/www-apps/"
+	echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mounts"
+	PATH=$T/fakebin:$PATH SHAREOS_ROOT=$O "$UC" "$APPS" webapps-mount >/dev/null 2>&1
+}
+D=$O/mnt/vol1/.shareos/www-apps
+sdk new; remount
+[ "$(cat "$D/_shareos/app.js" 2>&1)" = new ] && [ -f "$D/_shareos/cgi/fs" ] && ok "OCTEON: a drive without the files of the firmware gets them" || bad "OCTEON: _shareos on a new drive: $(ls -A "$D")"
+sdk newer; echo x > "$D/_shareos/gone.js"; remount
+[ "$(cat "$D/_shareos/app.js")" = newer ] && [ ! -e "$D/_shareos/gone.js" ] && [ ! -e "$D/_shareos/_shareos" ] && [ -f "$D/older/app.json" ] \
+	&& ok "OCTEON: after an update the ones of the new firmware, apps stay" || bad "OCTEON: _shareos after an update: $(ls -AR "$D/_shareos")"
+[ -f "$O/www-apps.below/_shareos/app.js" ] && ok "OCTEON: they stay in the system" || bad "OCTEON: _shareos taken out of the system: $(ls -A "$O/www-apps.below")"
 r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$K "$UC" "$APPS" webapps-mount 2>&1)
 [ ! -L "$K/www-apps" ] && ok "Kirkwood: web apps stay in the flash" || bad "Kirkwood webapps-mount: $r"
 
