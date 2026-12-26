@@ -2309,7 +2309,9 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Su clave y todos los certificados emitidos con ella se borran del equipo. Los dispositivos que usan uno conservan su copia, pero ya no se podrá renovar.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Este equipo también usa uno: recibe un nuevo certificado autofirmado y el navegador volverá a avisar tras recargar.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Borre usted mismo el certificado raíz en sus PC y teléfonos. Esto no se puede deshacer.",
-		"Certificate authority removed.": "Autoridad de certificación quitada."
+		"Certificate authority removed.": "Autoridad de certificación quitada.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Configuración → Impresión: guardar la impresora encontrada. ChromeOS no envía ningún título, así que el archivo recibe el nombre de la impresora.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Para Windows, use solo letras simples y cifras: no encuentra impresoras con diéresis, acentos u otros caracteres especiales en el nombre."
 	},
 	"patterns": [
 		[

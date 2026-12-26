@@ -556,11 +556,12 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 
 ## 14zzg. PDF printers (0.4.0-beta.6)
 
-1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
+1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. Windows does not find a printer with umlauts, accents or other special characters in its name ("Büro" is missing, "Buero" appears at once); Linux, Android and ChromeOS do. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
 2. **Windows:** *Settings → Printers & scanners → Add device*. If it is not found: add it manually, by address, device type *IPP*, with the address *For Windows* of the card (`http://<box>:8631/ipp/print`). Print a page of text and a photo.
 3. **Linux:** the settings of the desktop find it. Choose the driver *IPP Everywhere*, not *Generic IPP Everywhere Printer*: that one sends pictures, and the text of the PDF cannot be searched. On the command line:
    `sudo lpadmin -p MyPrinter -E -v ipp://<box>:8631/ipp/print -m everywhere`
 4. **Phone:** iPhone and iPad with *Share → Print*, Android with *Print → All printers*. The name, A4 and the blue printer picture are shown.
+   **ChromeOS:** *Settings → Printing* finds the printers, save them. It sends no title of the document, so the file gets the name of the printer (`2026-12-26 1348 MyPrinter.pdf`).
 5. The files are called like `2026-12-26 0950 Title.pdf` and lie in the chosen place. In a personal folder only its owner can read them.
 6. Rename a printer and give it another place: computers that have added it by address go on printing. Switch all of them off: nothing answers any more.
 7. The search works within one network only. From another VLAN or over a VPN, the printer is added with its address (ports 8631 and following); an mDNS reflector in the router (e.g. the package *Avahi* of pfSense) carries the search across.
