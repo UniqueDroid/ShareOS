@@ -1279,16 +1279,10 @@ exit $rc`, shq(d), id, shq(APPS + '/' + id), shq(d), shq(d), spool ? ' SHAREOS_N
 }
 
 // The desktop view was a module up to 0.4.0-beta.5; now every box has it. The app
-// goes, the layouts of the accounts (/etc/shareos/desktop) stay, and the choice
-// of the view stays where it was: on the login page and in the header.
+// goes, the layouts of the accounts (/etc/shareos/desktop) stay.
 function desktop_in_base() {
 	if (!sysapp_json('desktop')) return;
-	let c = ROOT ? cursor(ROOT + '/etc/config') : cursor();
-	if (c.get('shareos', 'ui') == null) c.set('shareos', 'ui', 'ui');
-	for (let k in [ 'view_login', 'view_header' ])
-		if (c.get('shareos', 'ui', k) == null) c.set('shareos', 'ui', k, '1');
-	c.commit('shareos');
-	let t = sys_target(SYS + '/desktop');
+	let c = conf().c, t = sys_target(SYS + '/desktop');
 	capture('rm -rf ' + shq(SYS + '/desktop') + (t ? ' ' + shq(t) : ''));
 	c.delete('apps', sect('desktop'));
 	c.commit('apps');

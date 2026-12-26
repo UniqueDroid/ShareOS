@@ -258,11 +258,11 @@ Die Desktop-Ansicht ist seit 0.4.0-beta.6 auf jeder Box dabei (vorher war sie ei
 
 ### Die Karte „Views“ (0.4.0-beta.6)
 
-1. **System → Appearance → Views** auf einer neuen Box: *Classic* ist gewählt, beide Schalter sind aus. Keine Auswahl auf der Anmeldeseite, keine Knöpfe für Ansichten im Kopf.
-2. **Show in the header:** Die Knöpfe für die beiden anderen Ansichten erscheinen sofort. **Show on the login page:** abmelden, die Auswahl steht über *Log in*.
-3. Beide ausschalten, *Sidebar* wählen, ab- und wieder anmelden: Die Seitenleiste ist noch da – der Browser behält seine Ansicht.
+1. **System → Appearance → Views** auf einer neuen Box: *Classic* ist gewählt, beide Schalter sind an: Die Auswahl steht auf der Anmeldeseite, und der Kopf hat Knöpfe für die beiden anderen Ansichten.
+2. **Show in the header** ausschalten: Die Knöpfe sind sofort weg. **Show on the login page** ausschalten und abmelden: keine Auswahl über *Log in*.
+3. Mit beiden aus *Sidebar* wählen, ab- und wieder anmelden: Die Seitenleiste ist noch da – der Browser behält seine Ansicht.
 4. Als **Benutzer** (kein Admin) anmelden: Die Auswahl steht unter *Settings*, ohne die beiden Schalter.
-5. **Update einer Box mit der App „Desktop view“:** Nach dem Neustart steht die App weder unter *Apps → Installed* noch im Store, beide Schalter sind an, und der Desktop zeigt dieselben Fenster, Symbole und dasselbe Hintergrundbild wie vorher.
+5. **Update einer Box mit der App „Desktop view“:** Nach dem Neustart steht die App weder unter *Apps → Installed* noch im Store, und der Desktop zeigt dieselben Fenster, Symbole und dasselbe Hintergrundbild wie vorher.
 
 ## 9b. Ansicht Seitenleiste (0.4.0-beta.6)
 
