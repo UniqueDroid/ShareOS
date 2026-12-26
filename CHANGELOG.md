@@ -6,13 +6,20 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+## 0.4.0-beta.6
+
+A third look at the interface with the menu at the side, and PDF printers: print from any computer or phone, and the box saves a PDF.
+
+**DNS-323:** coming from 0.4.0-beta.5, this update does not write the flash. Coming from an older version it does, once, for up to ten minutes – the box must not lose power meanwhile.
+
 - **Sidebar view: a third look at the interface.** The menu is at the side in groups, with the quick links below it and the address, uptime, load and kernel of the box at the foot. One bar at the top holds messages, services, clock and the buttons; header, main menu and footer of the classic view are gone, the pages stay the same. The menu can shrink to its icons, on a phone it comes in from the side. All accent colours, light and dark, classic and glass. Choose it on the login page or with its button in the header; the browser remembers the choice.
-- **PDF printers (system app "pdfprinter", #296).** The box appears as a printer in the network, and what is printed to it is saved as a PDF in a share, a personal folder or a Paperless inbox. Windows, macOS, Linux, ChromeOS, iPhone, iPad and Android need no driver (IPP Everywhere, AirPrint, Mopria). *Services → PDF printers* makes up to eight of them, each with a name and a place of its own; the page also says how to add them. A PDF is kept as it was sent, page images become a PDF on the box; A4 is the default size. The part that faces the network runs as a user of its own and answers private addresses only; printing needs no sign-in and is not encrypted. About 1 MB of memory per printer on a DNS-320L. `tests/test-pdfprinter.sh`, `tests/ui-pdfprinter.js`.
+- **PDF printers (system app "pdfprinter", #296).** The box appears as a printer in the network, and what is printed to it is saved as a PDF in a share, a personal folder or a Paperless inbox. Windows, macOS, Linux, ChromeOS, iPhone, iPad and Android need no driver (IPP Everywhere, AirPrint, Mopria). *Services → PDF printers* makes up to eight of them, each with a name and a place of its own; the page also says how to add them. A PDF is kept as it was sent, page images become a PDF on the box; A4 is the default size. The part that faces the network runs as a user of its own and answers private addresses only; printing needs no sign-in and is not encrypted. A document without a title (ChromeOS sends none) gets the name of the printer. Windows does not find a printer with umlauts or other special characters in its name; the page says so. About 1 MB of memory per printer; tried on a DNS-320L with Windows 11, Linux, Android and ChromeOS. `tests/test-pdfprinter.sh`, `tests/ui-pdfprinter.js`.
 - **Red notes have the size of the others.** The message chip in the header was flatter and in larger type than its neighbours, red tags in the pages too: the rule for error texts of the login page applied to them.
 - **Modules: the own tab can be hidden.** *Apps → Installed* has a switch *Own tab* for Cloud, Paperless and the DNS filter. Switched off, the tab leaves the main menu and the sidebar; the module goes on working and opens from there.
 - **Messages: the chip in the header can be switched off** (*System → Messages*, *Show in the header*), also for errors. The list, e-mail and push are not affected.
 - **The own certificate authority can be removed** (*System → Network*), with its key and all certificates it has issued. A box that uses one of them itself gets a new self-signed certificate.
 - **Files: the buttons of a file stay in one line.** With two apps that open a PDF, *Download* slipped below them; size and date broke in two as well.
+- **DNS-320 rev B: first test report** ([#314](https://github.com/UniqueDroid/ShareOS/issues/314)). Installing from the D-Link interface, board control, fan, temperature, clock, buttons, LEDs and a RAID 1 work with 0.4.0-beta.5.
 
 ## 0.4.0-beta.5
 
