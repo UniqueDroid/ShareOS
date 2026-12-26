@@ -247,6 +247,16 @@ Object.assign(SYS, {
 			</div>
 		</div>
 		<div class="panel" style="max-width:560px;margin-top:16px">
+			<div class="ph"><span class="pt">VIEWS</span></div>
+			${viewPick(curView(), 'view-pick')}
+			<p class="note">Changes the view at once, in this browser.</p>
+			<div style="display:grid;gap:6px;margin-top:14px">
+				<label class="chk"><input type="checkbox" class="opt-view" data-k="view_login"${S.viewLogin ? raw(' checked') : ''}><span>Show on the login page</span></label>
+				<label class="chk"><input type="checkbox" class="opt-view" data-k="view_header"${S.viewHeader ? raw(' checked') : ''}><span>Show in the header</span></label>
+			</div>
+			<p class="note">The two switches apply to everyone. Switched off, every browser keeps the view it has.</p>
+		</div>
+		<div class="panel" style="max-width:560px;margin-top:16px">
 			<div class="ph"><span class="pt">FAV APPS</span><span class="tag ml">just for you</span></div>
 			<div style="display:grid;gap:6px">${favBarOpt()}</div>
 			<p class="note">The star on an app tile makes it a favourite. The bar sits above “Status” in the overview and above the installed apps.</p>
@@ -453,6 +463,14 @@ afterSystemPage('appearance', () => {
 			} catch (err) { toast('Language: ' + err.message, true); }
 		});
 		quickAfter();
+		document.querySelectorAll('.opt-view').forEach((x) => x.addEventListener('change', async (e) => {
+			const on = e.target.checked, k = e.target.dataset.k;
+			try {
+				const r = await rpc('shareos.ui', 'set', { [k]: on });
+				S.viewLogin = !!r.view_login; S.viewHeader = !!r.view_header;
+				renderHeader(); toast('Saved.');
+			} catch (err) { e.target.checked = !on; toast('Appearance: ' + err.message, true); }
+		}));
 		$('#opt-logo').addEventListener('change', async (e) => {
 			const on = e.target.checked;
 			try {

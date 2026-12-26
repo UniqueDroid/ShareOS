@@ -603,6 +603,7 @@ function merge(catalogs, channel) {
 	for (let cat in catalogs) {
 		for (let a in cat.apps) {
 			if (type(a) != 'object' || !match(a.id ?? '', ID_RE) || type(a.versions) != 'array') continue;
+			if (a.id == 'desktop' && a.type == 'system') continue;   // part of the firmware, see desktop_in_base
 			let vs = filter(map(a.versions, (v) => for_box(a.type, v)), (v) => v && vparse(v.version) && match(v.url ?? '', URL_RE)
 				&& match(v.sha256 ?? '', /^[0-9a-f]{64}$/) && (channel == 'beta' || !v.prerelease));
 			vs = sort(vs, (x, y) => -vcmp(x.version, y.version));
@@ -852,6 +853,7 @@ function module_known(id) {
 function check_module(a) {
 	if (a.module == null) return null;
 	if (a.module != a.id) return 'system app: "module" must equal the id';
+	if (a.module == 'desktop') return 'the desktop view is part of ShareOS now and needs no app';
 	if (!module_known(a.module)) return 'system app: this ShareOS has no module "' + a.module + '"';
 	return null;
 }
@@ -1270,11 +1272,29 @@ exit $rc`, shq(d), id, shq(APPS + '/' + id), shq(d), shq(d), spool ? ' SHAREOS_N
 	return out(st);
 }
 
+// The desktop view was a module up to 0.4.0-beta.5; now every box has it. The app
+// goes, the layouts of the accounts (/etc/shareos/desktop) stay, and the choice
+// of the view stays where it was: on the login page and in the header.
+function desktop_in_base() {
+	if (!sysapp_json('desktop')) return;
+	let c = ROOT ? cursor(ROOT + '/etc/config') : cursor();
+	if (c.get('shareos', 'ui') == null) c.set('shareos', 'ui', 'ui');
+	for (let k in [ 'view_login', 'view_header' ])
+		if (c.get('shareos', 'ui', k) == null) c.set('shareos', 'ui', k, '1');
+	c.commit('shareos');
+	let t = sys_target(SYS + '/desktop');
+	capture('rm -rf ' + shq(SYS + '/desktop') + (t ? ' ' + shq(t) : ''));
+	c.delete('apps', sect('desktop'));
+	c.commit('apps');
+	warn('the desktop view is part of the firmware now, its app was removed\n');
+}
+
 // boxes that used an area before it became a module get the module once,
 // from the copy in the firmware (no internet needed); removed later, it stays
 // removed (mark /etc/shareos/module-migrated.<id>)
 function cmd_modules_migrate() {
 	let done = [];
+	desktop_in_base();
 	for (let id in sort(lsdir(MODULES_SRC) ?? [])) {
 		if (!match(id, ID_RE) || !module_known(id)) continue;
 		let mark = ROOT + '/etc/shareos/module-migrated.' + id;

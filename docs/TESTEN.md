@@ -240,10 +240,10 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 
 ## 9a. Desktop-Ansicht (0.3.0-beta.5)
 
-Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
+Die Desktop-Ansicht ist seit 0.4.0-beta.6 auf jeder Box dabei (vorher war sie eine App aus dem Store).
 
-1. **Apps → Store → Desktop-Ansicht → Installieren.** Abmelden: Über *Anmelden* steht jetzt auch **Desktop** neben **Klassisch** und **Seitenleiste**.
-2. **Desktop wählen, anmelden.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
+1. **System → Appearance → Views:** den zweiten Knopf **Desktop** wählen. Die Ansicht wechselt sofort.
+2. **Umsehen.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
 3. **Speicher** anklicken: Fenster mit dem Bereich selbst (keine Seite darin, öffnet sofort); *Laufwerke / Gesundheit / Snapshots* stehen als Leiste unter dem Titel. Fenster an der Titelleiste **verschieben**, an den Kanten **Größe ändern**, an den linken/rechten Rand ziehen (halbe Breite), nach oben (ganzer Bildschirm), Doppelklick auf den Titel, minimieren und über die Leiste zurückholen.
 4. **Systemsteuerung** → *Netzwerk*: öffnet das Fenster *Einstellungen* beim Teil Netzwerk; *Zeit* danach nutzt dasselbe Fenster. Suche oben eintippen. Mehrere Fenster öffnen: jedes behält, was es zeigt.
 4a. Symbol **Terminal**: Die Shell füllt das Fenster. **Task-Manager:** Auslastung und Status, live.
@@ -252,18 +252,25 @@ Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
 6. **Konto (Buchstabe oben rechts) → Hintergrundbild:** ein Bild von der Box wählen, *Füllen/Einpassen/Kacheln* probieren, *ShareOS (Standard)* zurück.
 7. **Konto → Hell/Dunkel umschalten:** Desktop und alle Fenster wechseln. Im Fenster *Einstellungen* die *Darstellung* ändern: der Desktop folgt.
 8. Symbol auf eine andere Stelle ziehen, Seite neu laden (F5): Fenster, Plätze und Hintergrund sind wieder da – auch in einem anderen Browser mit demselben Konto.
-9. **Konto → Klassische Ansicht:** normale Seite; oben rechts das Desktop-Symbol führt zurück.
+9. **Konto → Klassische Ansicht:** normale Seite; zurück führt die Karte *Views* oder, mit *Show in the header*, das Desktop-Symbol oben rechts.
 10. Als **Benutzer** (kein Admin) anmelden: Desktop mit *Mein ShareOS*, Dateien, Apps, Einstellungen.
 11. Auf dem **Handy**: Fenster füllen den Bildschirm.
-12. **Apps → Installiert → Desktop-Ansicht → Entfernen:** auf der Anmeldeseite kein **Desktop** mehr, nach dem Anmelden die klassische Seite.
+
+### Die Karte „Views“ (0.4.0-beta.6)
+
+1. **System → Appearance → Views** auf einer neuen Box: *Classic* ist gewählt, beide Schalter sind aus. Keine Auswahl auf der Anmeldeseite, keine Knöpfe für Ansichten im Kopf.
+2. **Show in the header:** Die Knöpfe für die beiden anderen Ansichten erscheinen sofort. **Show on the login page:** abmelden, die Auswahl steht über *Log in*.
+3. Beide ausschalten, *Sidebar* wählen, ab- und wieder anmelden: Die Seitenleiste ist noch da – der Browser behält seine Ansicht.
+4. Als **Benutzer** (kein Admin) anmelden: Die Auswahl steht unter *Settings*, ohne die beiden Schalter.
+5. **Update einer Box mit der App „Desktop view“:** Nach dem Neustart steht die App weder unter *Apps → Installed* noch im Store, beide Schalter sind an, und der Desktop zeigt dieselben Fenster, Symbole und dasselbe Hintergrundbild wie vorher.
 
 ## 9b. Ansicht Seitenleiste (0.4.0-beta.6)
 
-1. Abmelden. Über *Log in* den dritten Knopf **Sidebar** wählen und anmelden: Das Menü ist links, oben eine Leiste, kein Kopf, Hauptmenü oder Fuß mehr.
+1. *System → Appearance → Views*: den dritten Knopf **Sidebar** wählen: Das Menü ist links, oben eine Leiste, kein Kopf, Hauptmenü oder Fuß mehr.
 2. Alle Bereiche durchklicken: Die Seiten und ihre Unterseiten sind die der klassischen Ansicht. Die Leiste zeigt, wo man ist.
 3. Der Knopf links in der Leiste klappt das Menü auf die Symbole ein; nach F5 bleibt es so.
 4. *System → Appearance*: andere Akzentfarben, *Light*, *Glass* – Seitenleiste und Leiste ziehen mit. Schnellzugriffe stehen unten im Menü.
-5. Die Knöpfe in der Leiste führen zur klassischen Ansicht und, mit ihrem Modul, zum Desktop. Beide haben einen Knopf zurück (Desktop: ein Eintrag im Kontomenü).
+5. Mit *Show in the header* führen die Knöpfe in der Leiste zur klassischen Ansicht und zum Desktop, und beide haben einen zurück. Der Desktop hat die Einträge auf jeden Fall im Kontomenü.
 6. Als **Benutzer** (kein Admin) anmelden: *My ShareOS*, Dateien, Apps, Einstellungen in der Seitenleiste.
 7. Auf dem **Handy**: Das Menü kommt mit dem Knopf herein und schließt sich nach einem Klick.
 
@@ -554,18 +561,19 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
    Unter *VALUES* erscheint er. Mit falschem Passwort wird der Befehl abgewiesen.
 8. **Verlauf:** Die Box neu starten, dann `shareos-sensors list` – der letzte Wert ist noch da. Die App *SensorBoard* aus dem Store zeigt ihn als Kurve.
 9. **Time Machine** (experimentell; eine andere Sicherung des Macs behalten): Eine Freigabe anlegen, „Time Machine: Macs can back up to this share“ ankreuzen und sie auf dem Mac unter *Systemeinstellungen → Allgemein → Time Machine* hinzufügen. Dort eine Obergrenze für den Speicherplatz setzen. Ein erstes Backup machen, einige Dateien ändern, noch einmal sichern, eine Datei wiederherstellen. Bricht ein großes erstes Backup ab, es neu starten – es macht dort weiter, wo es aufgehört hat – und in #291 Bescheid geben.
-10. **Laufwerke mit ext3 oder ext2:** Sie werden wie bisher eingehängt. `shareos-storage check <Name>` hängt so ein Laufwerk aus, prüft es und hängt es wieder ein; solange es benutzt wird, lehnt der Befehl ab.
+10. **Laufwerke mit ext3 oder ext2:** Sie werden wie bisher eingehängt. `shareos-storage check <Name>` hängt so ein Laufwerk aus, prüft es und hängt es wieder ein; solange es benutzt wird, lehnt der Befehl ab. Er läuft weiter, wenn das Terminal-Fenster geschlossen wird; *Logs* zeigt Beginn, Dauer und Ergebnis. Ab 0.4.0-beta.6 hält ein Laufwerk über 64 GB mit vermerkten Fehlern den Start nicht mehr auf: Die Box ist erreichbar, das Laufwerk eingehängt, und *Messages* meldet, dass eine Prüfung nötig ist.
 11. **Glas-Design:** Ein Auswahlfeld aufklappen, zum Beispiel unter *System → Appearance* – helle Schrift auf Dunkelblau (helles Design: dunkle Schrift auf hellem Grund).
 
 Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-320L bestanden (ohne die neue Freigabe in Schritt 2), Schritt 5 mit einem HP Smart Tank 5100 und Schritt 6 mit einem CanoScan LiDE 70 an einer DNS-320 (Dezember 2026).
 
 ## 14zzg. PDF-Drucker (0.4.0-beta.6)
 
-1. Die System-App *PDF Printer* installieren und unter *Services → PDF printers* einen Drucker anlegen: Name und Ziel für seine Dateien. Der erste schaltet das Drucken ein; nach einem Moment steht auf der Karte *ready*. Einen zweiten mit einem anderen Ziel anlegen.
+1. Die System-App *PDF Printer* installieren und unter *Services → PDF printers* einen Drucker anlegen: Name und Ziel für seine Dateien. Windows findet Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen nicht („Büro“ fehlt, „Buero“ erscheint sofort); Linux, Android und ChromeOS schon. Der erste schaltet das Drucken ein; nach einem Moment steht auf der Karte *ready*. Einen zweiten mit einem anderen Ziel anlegen.
 2. **Windows:** *Einstellungen → Drucker und Scanner → Gerät hinzufügen*. Falls er nicht gefunden wird: manuell hinzufügen, über die Adresse, Gerätetyp *IPP*, mit der Adresse *For Windows* der Karte (`http://<box>:8631/ipp/print`). Eine Textseite und ein Foto drucken.
 3. **Linux:** Die Einstellungen des Desktops finden ihn. Den Treiber *IPP Everywhere* wählen, nicht *Generic IPP Everywhere Printer*: Der schickt Bilder, und der Text des PDFs lässt sich nicht durchsuchen. Auf der Kommandozeile:
    `sudo lpadmin -p MeinDrucker -E -v ipp://<box>:8631/ipp/print -m everywhere`
 4. **Handy:** iPhone und iPad mit *Teilen → Drucken*, Android mit *Drucken → Alle Drucker*. Name, A4 und das blaue Druckerbild erscheinen.
+   **ChromeOS:** *Einstellungen → Drucken* findet die Drucker, dort speichern. Es schickt keinen Titel des Dokuments mit, die Datei bekommt deshalb den Namen des Druckers (`2026-12-26 1348 MeinDrucker.pdf`).
 5. Die Dateien heißen z. B. `2026-12-26 0950 Titel.pdf` und liegen am gewählten Ziel. In einem persönlichen Ordner kann nur sein Besitzer sie lesen.
 6. Einen Drucker umbenennen und ihm ein anderes Ziel geben: Rechner, die ihn über die Adresse eingerichtet haben, drucken weiter. Alle ausschalten: Es antwortet nichts mehr.
 7. Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN wird der Drucker mit seiner Adresse eingerichtet (Ports 8631 und folgende); ein mDNS-Reflektor im Router (z. B. das Paket *Avahi* der pfSense) trägt die Suche hinüber.

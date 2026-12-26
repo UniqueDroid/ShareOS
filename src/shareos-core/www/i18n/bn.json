@@ -2309,7 +2309,14 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "এর কী এবং এটি দিয়ে ইস্যু করা সব সার্টিফিকেট বক্স থেকে মুছে যায়। যেসব ডিভাইস এগুলোর কোনোটি ব্যবহার করে তারা নিজেদের কপি রাখে, তবে তা আর নবায়ন করা যায় না।",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "এই বক্সও একটি ব্যবহার করে: এটি নতুন স্ব-স্বাক্ষরিত সার্টিফিকেট পায় এবং পুনরায় লোড করলে ব্রাউজার আবার সতর্ক করে।",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "আপনার PC ও ফোন থেকে রুট সার্টিফিকেট নিজে মুছুন। এটি আর ফেরানো যায় না।",
-		"Certificate authority removed.": "সার্টিফিকেট কর্তৃপক্ষ সরানো হয়েছে।"
+		"Certificate authority removed.": "সার্টিফিকেট কর্তৃপক্ষ সরানো হয়েছে।",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Settings → Printing: পাওয়া প্রিন্টারটি সংরক্ষণ করুন। ChromeOS কোনো শিরোনাম পাঠায় না, তাই ফাইলটি প্রিন্টারের নাম পায়।",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Windows-এর জন্য শুধু সাধারণ ইংরেজি অক্ষর ও সংখ্যা ব্যবহার করুন: নামে উমলাউট, অ্যাকসেন্ট বা অন্য বিশেষ অক্ষর থাকলে এটি প্রিন্টার খুঁজে পায় না।",
+		"VIEWS": "ভিউ",
+		"Changes the view at once, in this browser.": "এই ব্রাউজারে সঙ্গে সঙ্গে ভিউ বদলায়।",
+		"Show on the login page": "লগইন পাতায় দেখান",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "দুটি সুইচই সবার জন্য প্রযোজ্য। বন্ধ থাকলে প্রতিটি ব্রাউজার তার বর্তমান ভিউ রাখে।",
+		"the desktop view is part of ShareOS now and needs no app": "ডেস্কটপ ভিউ এখন ShareOS-এর অংশ, কোনো অ্যাপ লাগে না"
 	},
 	"patterns": [
 		[

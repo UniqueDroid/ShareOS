@@ -1,4 +1,4 @@
-// Desktop view (module "desktop") in Chromium with Playwright, against the
+// Desktop view in Chromium with Playwright, against the
 // mock box (tests/mock-ubus.py): login choice, icons, windows (the areas are
 // drawn into them – no page in a frame; parts of an area as a bar, links open
 // the right window, several areas at once), web apps and the terminal as
@@ -17,7 +17,7 @@ const TOP = path.resolve(__dirname, '..');
 const PORT = 18200 + Math.floor(Math.random() * 700);
 const URL0 = `http://127.0.0.1:${PORT}/`;
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
-const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(PORT)], { stdio: 'ignore' });
+const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(PORT)], { stdio: 'ignore', env: { ...process.env, MOCK_VIEWS: '1' } });
 const SHOTS = process.env.SHOTS;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -56,8 +56,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	// login page: both views offered, desktop chosen
 	await p.goto(URL0);
 	await p.waitForSelector('#login-form');
-	check('login: view choice shown (module installed)', await p.locator('.viewpick [data-view]').count() === 3);
-	check('login: desktop preselected', await p.locator('.vbtn.on[data-view="desktop"]').count() === 1);
+	check('login: view choice shown (switched on)', await p.locator('.viewpick [data-view]').count() === 3);
+	check('login: classic preselected', await p.locator('.vbtn.on[data-view="classic"]').count() === 1);
+	await p.click('[data-view="desktop"]');
 	check('login: the name of the view next to the icons', (await p.locator('.vname b:not([hidden])').innerText()) === 'Desktop');
 	await shot('01-login');
 	await p.click('[data-view="classic"]');
@@ -372,19 +373,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	await p.click('[data-dk=start]');
 	await p.click('#dk-start [data-dk=logout]');
 	await p.waitForSelector('#login-form');
-
-	// module removed: no choice on the login page, classic page after login
-	await rpc('shareos.apps', 'remove', { id: 'desktop' });
-	await p.reload();
-	await p.waitForSelector('#login-form');
-	check('without module: no desktop in the view choice', await p.locator('.viewpick [data-view]').count() === 2 && await p.locator('.viewpick [data-view="desktop"]').count() === 0);
-	await p.fill('input[name=user]', 'root');
-	await p.fill('input[name=pass]', 'shareos');
-	await p.click('#login-form button[type=submit]');
-	await p.waitForSelector('#hd .clock');
-	check('without module: classic page', await p.locator('#dk').count() === 0 && await p.locator('[data-act="desk-view"]').count() === 0);
-	const g = await rpc('shareos.me', 'desk_get');
-	check('without module: desk_get refused', g.result?.[1]?.error === 'not installed');
 
 	check('no script errors', errors.length === 0, errors.join(' | '));
 	await b.close();

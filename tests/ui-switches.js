@@ -43,12 +43,12 @@ async function box(b, env, fn) {
 (async () => {
 	const b = await chromium.launch();
 	try {
-		await box(b, {}, async (p) => {
+		await box(b, { MOCK_VIEWS: '1' }, async (p) => {
 			const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await sleep(700); };
 			const tab = (id) => p.locator(`#tabs a[href="#/${id}"]`);
 			// --- own tab of a module
 			await p.evaluate(async () => {
-				for (const id of ['paperless', 'desktop']) if (!S.apps.installed.apps.some((a) => a.id === id)) await rpc('shareos.apps', 'install', { id });
+				for (const id of ['paperless']) if (!S.apps.installed.apps.some((a) => a.id === id)) await rpc('shareos.apps', 'install', { id });
 			}).catch(() => {});
 			await sleep(4000);
 			await go('#/overview'); await go('#/apps/installed');

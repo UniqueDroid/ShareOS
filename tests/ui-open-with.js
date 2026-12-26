@@ -59,6 +59,27 @@ const APPS = [
 		check('an extension must end the name', eq(r, []), JSON.stringify(r));
 		r = await offered('README');
 		check('a name without extension: no app', eq(r, []), JSON.stringify(r));
+		// the row of a file: size, date and its buttons in one line
+		await p.evaluate(() => { location.hash = '#/shares/files'; });
+		await p.waitForSelector('.fbt tbody tr');
+		await p.evaluate(() => {
+			// two apps next to Download, whatever the mock box has: the same cells as in filesView
+			const tr = document.querySelector('.fbt tbody tr'), td = tr.lastElementChild;
+			td.innerHTML = '<button class="btn sm ghost">JAPT ↗</button> <button class="btn sm ghost">TinyPDF ↗</button><button class="btn sm ghost"><svg width="16" height="16"></svg></button>';
+			tr.children[2].textContent = '40.7 KB'; tr.children[3].textContent = '26/12/2026, 13:48';
+			tr.children[1].querySelector('span:last-child').textContent = '2026-12-25 2318 Gmail - screencapture-shareos-2026-12-24-12_51_33.pdf';
+		});
+		const lines = () => p.evaluate(() => {
+			const td = document.querySelector('.fbt tbody tr').children, r = document.createRange(), one = (el) => { r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top + x.height / 2) >> 4)).size; };
+			return { buttons: new Set([...td[4].children].map((x) => Math.round(x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2))).size, size: one(td[2]), date: one(td[3]), name: td[1].offsetWidth };
+		});
+		await p.setViewportSize({ width: 1300, height: 900 });
+		let l = await lines();
+		check('two apps and Download in one line, size and date too', l.buttons === 1 && l.size === 1 && l.date === 1 && l.name > 200, JSON.stringify(l));
+		if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+		await p.setViewportSize({ width: 800, height: 900 });
+		l = await lines();
+		check('a narrow window: the name keeps some room', l.name > 150, JSON.stringify(l));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

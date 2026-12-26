@@ -169,8 +169,9 @@ mkdir -p $R/mnt/daten/home/eva
 o=$(run "echo evaeva-12 | shareos-users add eva user --home=daten")
 check "users: a folder of that name that belongs to someone else is not taken over" "echo \"\$o\" | grep -q 'already on daten' && ! grep -q '^eva:' $R/etc/passwd && [ \"\$(stat -c %u $R/mnt/daten/home/eva)\" = 0 ]"
 rmdir $R/mnt/daten/home/eva
-T1=$(run "echo tomtom-12 | shareos-users add tom share >/dev/null 2>&1; id -u tom; shareos-users del tom >/dev/null 2>&1")
+T1=$(run "echo tomtom-12 | shareos-users add tom share >/dev/null 2>&1; id -u tom; mkdir -p /etc/shareos/desktop; echo {} > /etc/shareos/desktop/tom.json; shareos-users del tom >/dev/null 2>&1")
 T2=$(run "echo timtim-12 | shareos-users add tim share >/dev/null 2>&1; id -u tim; shareos-users del tim >/dev/null 2>&1")
+check "account deleted: its desktop layout goes, too" "[ -d $R/etc/shareos/desktop ] && [ ! -e $R/etc/shareos/desktop/tom.json ]"
 check "users: the id of a deleted account is not given out again" "[ -n \"$T1\" ] && [ \"$T2\" -gt \"$T1\" ]"
 run "shareos-users set jan --home=" >/dev/null
 check "users: without a personal folder there is no section and no home directory" "! grep -q '^\[jan\]' $KC && grep -q '^jan:[^:]*:[^:]*:[^:]*:[^:]*:/:' $R/etc/passwd && [ -d $R/mnt/daten/home/jan ]"
