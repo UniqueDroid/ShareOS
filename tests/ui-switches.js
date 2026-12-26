@@ -43,7 +43,7 @@ async function box(b, env, fn) {
 (async () => {
 	const b = await chromium.launch();
 	try {
-		await box(b, { MOCK_VIEWS: '1' }, async (p) => {
+		await box(b, {}, async (p) => {
 			const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await sleep(700); };
 			const tab = (id) => p.locator(`#tabs a[href="#/${id}"]`);
 			// --- own tab of a module

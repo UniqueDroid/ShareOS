@@ -47,15 +47,18 @@ async function box(b, env, fn) {
 			const card = p.locator('.panel', { has: p.locator('.opt-view') }), hd = () => p.locator('#hd [data-act="desk-view"], #hd [data-act="side-view"], #hd [data-act="classic-view"]').count();
 			const login = async (user, pass) => { await p.fill('input[name=user]', user); await p.fill('input[name=pass]', pass); await p.click('#login-form button[type=submit]'); };
 			await p.waitForSelector('.opt-view');
-			check('at first: classic view, both switches off, no buttons in the header', await hd() === 0 && await p.locator('.opt-view:checked').count() === 0 && await card.locator('.vbtn.on[data-view="classic"]').count() === 1);
+			check('at first: classic view, both switches on, buttons for the other two in the header', await hd() === 2 && await p.locator('.opt-view:checked').count() === 2 && await card.locator('.vbtn.on[data-view="classic"]').count() === 1);
 			check('all three views are there, without an app', await card.locator('.vbtn').count() === 3);
 			if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
-			await p.check('.opt-view[data-k="view_header"]');
-			await p.waitForSelector('#hd [data-act="desk-view"]');
-			check('header switched on: buttons for the other two, at once', await hd() === 2);
 			await p.uncheck('.opt-view[data-k="view_header"]');
 			await p.waitForFunction(() => !document.querySelector('#hd [data-act="desk-view"]'));
-			check('and off again', true);
+			check('header switched off: no buttons, at once', await hd() === 0);
+			await p.check('.opt-view[data-k="view_header"]');
+			await p.waitForSelector('#hd [data-act="desk-view"]');
+			check('and on again', await hd() === 2);
+			await p.uncheck('.opt-view[data-k="view_header"]');
+			await p.uncheck('.opt-view[data-k="view_login"]');
+			await sleep(400);
 			// the choice in the card
 			await card.locator('.vbtn[data-view="side"]').click();
 			await p.waitForSelector('.sd .opt-view');

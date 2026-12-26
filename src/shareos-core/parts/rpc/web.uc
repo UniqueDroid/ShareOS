@@ -53,8 +53,8 @@ function ui_settings() {
 		areas, tabs,
 		note_chip: c.get('shareos', 'ui', 'note_chip') != '0',   // messages in the header
 		// the choice of the view (classic, desktop, sidebar) on the login page and in the header
-		view_login: c.get('shareos', 'ui', 'view_login') == '1',
-		view_header: c.get('shareos', 'ui', 'view_header') == '1',
+		view_login: c.get('shareos', 'ui', 'view_login') != '0',
+		view_header: c.get('shareos', 'ui', 'view_header') != '0',
 		theme: THEMES[theme] ? theme : 'dark',
 		accent: ACCENTS[accent] ? accent : 'blue',
 		style: STYLES[style] ? style : 'classic',
@@ -73,7 +73,7 @@ add_methods({
 		},
 
 		set: {
-			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, tabs: {}, note_chip: true, view_login: false, view_header: false, quick: [], quick_style: '' },
+			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, tabs: {}, note_chip: true, view_login: true, view_header: true, quick: [], quick_style: '' },
 			call: function(req) {
 				let c = cursor();
 				c.set('shareos', 'ui', 'ui');   // section may be missing in configs from older versions

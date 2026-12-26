@@ -868,7 +868,7 @@ def call(obj, method, args):
         return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
                 'tabs': {m: STATE.get('tabs', {}).get(m, True) for m in ('paperless', 'cloud', 'dnsfilter')}, 'note_chip': STATE.get('note_chip', True),
                 'quick': STATE.get('quick', []), 'quick_style': STATE.get('quick_style', 'tile'),
-                'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter')}}, 'view_login': STATE.get('view_login', os.environ.get('MOCK_VIEWS') == '1'), 'view_header': STATE.get('view_header', os.environ.get('MOCK_VIEWS') == '1'), 'default_password': True}
+                'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter')}}, 'view_login': STATE.get('view_login', True), 'view_header': STATE.get('view_header', True), 'default_password': True}
     if obj == 'shareos.net':
         two = bool(os.environ.get('MOCK_TWO_PORTS'))
         n2 = STATE.setdefault('net2', {'proto': 'off', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'mtu': 1500})

@@ -12,7 +12,7 @@ async function loadUiSettings() {
 		const r = await rpc('shareos.ui', 'get', {}, ZERO_SID);
 		if (r.logo !== S.logo) { S.logo = r.logo; store.set('logo', r.logo ? '1' : '0'); }
 		if (r.areas) S.areas = r.areas;
-		S.tabs = r.tabs || {}; S.noteChip = r.note_chip !== false; S.viewLogin = !!r.view_login; S.viewHeader = !!r.view_header;
+		S.tabs = r.tabs || {}; S.noteChip = r.note_chip !== false; S.viewLogin = r.view_login !== false; S.viewHeader = r.view_header !== false;
 		S.quick = r.quick || []; S.quickStyle = r.quick_style;
 		S.defaultPw = !!r.default_password;
 		if (r.theme) { S.theme = r.theme; store.set('theme', r.theme); }
@@ -25,7 +25,7 @@ async function loadUiSettings() {
 }
 
 // the views of the interface and the control to choose one: on the login page
-// (when switched on), under System -> Appearance and in the settings of an account
+// (unless switched off), under System -> Appearance and in the settings of an account
 const VIEW_NAMES = { classic: 'Classic', desktop: 'Desktop', side: 'Sidebar' };
 const viewIcon = (id) => svg({ classic: I.classic, desktop: I.desk, side: I.side }[id]);
 const curView = () => S.desk ? 'desktop' : S.side ? 'side' : 'classic';
@@ -144,7 +144,7 @@ function renderFrame() {
 		<main id="main"></main>
 		<footer class="ft" id="ft"></footer>`.s;
 }
-// buttons in the header for the views that are not shown (when switched on)
+// buttons in the header for the views that are not shown (unless switched off)
 const viewButtons = () => !S.viewHeader ? '' : [['classic', 'classic-view', 'Classic view', I.classic], ['desktop', 'desk-view', 'Desktop view', I.desk], ['side', 'side-view', 'Sidebar view', I.side]]
 	.filter(([id]) => id !== (S.side ? 'side' : 'classic'))
 	.map(([, act, name, icon]) => html`<button class="ib" type="button" data-act="${act}" aria-label="${name}" title="${name}">${svg(icon)}</button>`);

@@ -253,11 +253,11 @@ The desktop view is on every box since 0.4.0-beta.6 (before, it was an app from 
 
 ### The card "Views" (0.4.0-beta.6)
 
-1. **System → Appearance → Views** on a new box: *Classic* is chosen, both switches are off. No choice on the login page, no buttons for views in the header.
-2. **Show in the header:** the buttons for the other two views appear at once. **Show on the login page:** log out, the choice is above *Log in*.
-3. Switch both off, choose *Sidebar*, log out and in: the sidebar is still there – the browser keeps its view.
+1. **System → Appearance → Views** on a new box: *Classic* is chosen, both switches are on: the choice is on the login page, and the header has buttons for the other two views.
+2. Switch **Show in the header** off: the buttons are gone at once. Switch **Show on the login page** off and log out: no choice above *Log in*.
+3. With both off, choose *Sidebar*, log out and in: the sidebar is still there – the browser keeps its view.
 4. Log in as a **plain user**: the choice is under *Settings*, without the two switches.
-5. **Update of a box with the app "Desktop view":** after the restart the app is neither under *Apps → Installed* nor in the store, both switches are on, and the desktop shows the same windows, icons and wallpaper as before.
+5. **Update of a box with the app "Desktop view":** after the restart the app is neither under *Apps → Installed* nor in the store, and the desktop shows the same windows, icons and wallpaper as before.
 
 ## 9b. Sidebar view (0.4.0-beta.6)
 

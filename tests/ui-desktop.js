@@ -17,7 +17,7 @@ const TOP = path.resolve(__dirname, '..');
 const PORT = 18200 + Math.floor(Math.random() * 700);
 const URL0 = `http://127.0.0.1:${PORT}/`;
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
-const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(PORT)], { stdio: 'ignore', env: { ...process.env, MOCK_VIEWS: '1' } });
+const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(PORT)], { stdio: 'ignore' });
 const SHOTS = process.env.SHOTS;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
