@@ -68,7 +68,7 @@ function pdfPrinterView() {
 		: S.pdfEdit ? '' : html`<div class="panel"><div class="empty">${svg(I.info)}<div><span>No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.</span><div class="acts" style="margin-top:12px">${add}</div></div></div></div>`}
 	</section>
 	${S.pdfEdit ? pdfPrinterForm(d) : ''}
-	<section class="sec"><div class="g2">
+	<section class="sec"><div class="g2" style="align-items:start">
 	${d.printers.length ? html`<form class="panel" id="f-pdfon">
 		<div class="ph"><span class="pt">PDF PRINTERS</span>${d.enabled ? html`<span class="tag ok ml">on</span>` : html`<span class="tag ml">off</span>`}</div>
 		<label class="chk"><input type="checkbox" name="enabled"${d.enabled ? raw(' checked') : ''}>PDF printers in the network (also start after a restart)</label>

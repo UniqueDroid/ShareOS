@@ -76,7 +76,7 @@ async function box(b, env, fn) {
 			check('a second one, special characters stay text', (await p.locator('#pdf-cards .panel .pt').nth(1).innerText()) === 'Büro <b>&' && await p.locator('#pdf-cards .panel .pt b').count() === 0);
 			if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
 			const on = await p.locator('#f-pdfon').boundingBox(), how = await p.locator('.panel', { hasText: 'HOW TO PRINT' }).last().boundingBox(), c2 = await p.locator('#pdf-cards .panel').nth(1).boundingBox();
-			check('switch and instructions side by side, in line with the printers', on.y === how.y && Math.abs(how.x - c2.x) < 2 && Math.abs(how.width - c2.width) < 2, JSON.stringify([on, how, c2]));
+			check('switch and instructions side by side, in line with the printers, each as high as its text', on.y === how.y && on.height < how.height && Math.abs(how.x - c2.x) < 2 && Math.abs(how.width - c2.width) < 2, JSON.stringify([on, how, c2]));
 			await p.click('[data-act="pdf-edit"][data-id="p2"]');
 			check('the closed list says what it is', (await p.locator('#f-pdf option').allInnerTexts()).join() === 'photos,media,home/anna,Paperless: anna');
 			check('Edit: name and place are filled in', await p.inputValue('#f-pdf input[name=name]') === 'Büro <b>&' && await p.inputValue('#f-pdf select') === 'share:photos');
