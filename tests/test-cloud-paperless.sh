@@ -172,6 +172,7 @@ D=$R/opt/shareos/sysapps/desktop
 old_app() { mkdir -p "$D" && printf '{"id":"desktop","name":"Desktop view","version":"1.0.0","type":"system","module":"desktop","commands":[]}' > "$D/app.json"; }
 check "no app: nothing changes at boot" "run 'shareos-apps modules migrate' >/dev/null 2>&1; run 'ubus call shareos.ui get' | js \"not d['view_login'] and not d['view_header']\""
 old_app
+check "first start after the update, app not removed yet: the choice is shown already" "run 'ubus call shareos.ui get' | js \"d['view_login'] and d['view_header']\""
 check "the app of older versions: removed at boot, the choice is shown as before" "run 'shareos-apps modules migrate' >/dev/null 2>&1; [ ! -e $D ] && run 'ubus call shareos.ui get' | js \"d['view_login'] and d['view_header']\" && [ -f $R/etc/shareos/desktop/anna.json ]"
 run "ubus call shareos.ui set '{\"view_header\":false}'" >/dev/null
 # this time the app is on the apps drive

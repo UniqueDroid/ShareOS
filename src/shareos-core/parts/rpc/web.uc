@@ -39,6 +39,15 @@ function area_on(a) {
 	return cursor().get('shareos', 'ui', 'area_' + a) != '0';
 }
 
+// The choice of the view (classic, desktop, sidebar) on the login page and in
+// the header. The first start after an update from a version with the desktop
+// app: the web server is up before shareos-apps has removed it and set both
+// (desktop_in_base), and the page loads as soon as the box answers.
+function view_shown(c, k) {
+	let v = c.get('shareos', 'ui', k);
+	return v != null ? v == '1' : lstat('/opt/shareos/sysapps/desktop') != null;
+}
+
 function ui_settings() {
 	let c = cursor();
 	let theme = c.get('shareos', 'ui', 'theme'), accent = c.get('shareos', 'ui', 'accent'), style = c.get('shareos', 'ui', 'style');
@@ -52,9 +61,7 @@ function ui_settings() {
 		logo: (c.get('shareos', 'ui', 'logo') ?? '1') != '0',
 		areas, tabs,
 		note_chip: c.get('shareos', 'ui', 'note_chip') != '0',   // messages in the header
-		// the choice of the view (classic, desktop, sidebar) on the login page and in the header
-		view_login: c.get('shareos', 'ui', 'view_login') == '1',
-		view_header: c.get('shareos', 'ui', 'view_header') == '1',
+		view_login: view_shown(c, 'view_login'), view_header: view_shown(c, 'view_header'),
 		theme: THEMES[theme] ? theme : 'dark',
 		accent: ACCENTS[accent] ? accent : 'blue',
 		style: STYLES[style] ? style : 'classic',
