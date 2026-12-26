@@ -235,10 +235,10 @@ their permissions.
 
 ## 9a. Desktop view (0.3.0-beta.5)
 
-The desktop view is a **module**. The classic view stays next to it.
+The desktop view is on every box since 0.4.0-beta.6 (before, it was an app from the store).
 
-1. **Apps → Store → Desktop view → Install.** Log out: above *Log in* there is now **Desktop** next to **Classic** and **Sidebar**.
-2. **Choose Desktop, log in.** Bar at the top (start menu, CPU/RAM rings, network, bell, search, account, clock), icons on the left.
+1. **System → Appearance → Views:** choose the second button, **Desktop**. The view changes at once.
+2. **Look around.** Bar at the top (start menu, CPU/RAM rings, network, bell, search, account, clock), icons on the left.
 3. Click **Storage**: a window with the storage area itself (no page inside, opens at once); *Drives / Health / Snapshots* are a bar under the title. **Move** it by the title bar, **resize** it at the edges, drag it to the left/right edge (half the screen), to the top (whole screen), double click the title, minimise it and bring it back from the bar.
 4. **Control panel** → *Network*: opens the window *Settings* at the network part; *Time* afterwards uses the same window. Type into the search at the top. Open several windows: each keeps what it shows.
 4a. **Terminal** icon: the shell fills the window. **Task manager:** load and status, live.
@@ -247,18 +247,25 @@ The desktop view is a **module**. The classic view stays next to it.
 6. **Account (letter at the top right) → Wallpaper:** pick an image on the box, try *Fill/Fit/Tile*, *ShareOS (default)* back.
 7. **Account → Toggle light/dark:** the desktop and all windows change. Change *Appearance* in the settings window: the desktop follows.
 8. Drag an icon somewhere else, reload the page (F5): windows, places and wallpaper are back – also in another browser with the same account.
-9. **Account → Classic view:** the normal page; the desktop icon at the top right leads back.
+9. **Account → Classic view:** the normal page; the card *Views* leads back, or the desktop icon at the top right when *Show in the header* is on.
 10. Log in as a **plain user**: desktop with *My ShareOS*, files, apps, settings.
 11. On a **phone**: windows fill the screen.
-12. **Apps → Installed → Desktop view → Remove:** no **Desktop** on the login page any more, the classic page after logging in.
+
+### The card "Views" (0.4.0-beta.6)
+
+1. **System → Appearance → Views** on a new box: *Classic* is chosen, both switches are off. No choice on the login page, no buttons for views in the header.
+2. **Show in the header:** the buttons for the other two views appear at once. **Show on the login page:** log out, the choice is above *Log in*.
+3. Switch both off, choose *Sidebar*, log out and in: the sidebar is still there – the browser keeps its view.
+4. Log in as a **plain user**: the choice is under *Settings*, without the two switches.
+5. **Update of a box with the app "Desktop view":** after the restart the app is neither under *Apps → Installed* nor in the store, both switches are on, and the desktop shows the same windows, icons and wallpaper as before.
 
 ## 9b. Sidebar view (0.4.0-beta.6)
 
-1. Log out. Above *Log in* choose the third button, **Sidebar**, and log in: the menu is at the left, one bar at the top, no header, main menu or footer.
+1. *System → Appearance → Views*: choose the third button, **Sidebar**: the menu is at the left, one bar at the top, no header, main menu or footer.
 2. Click through all areas: the pages and their sub pages are the ones of the classic view. The bar shows where you are.
 3. The button at the left of the bar shrinks the menu to its icons; it stays that way after F5.
 4. *System → Appearance*: other accent colours, *Light*, *Glass* – sidebar and bar follow. Quick links appear at the bottom of the menu.
-5. The buttons in the bar lead to the classic view and, with its module, to the desktop. Both have a button (desktop: an entry in the account menu) back.
+5. With *Show in the header* on, the buttons in the bar lead to the classic view and to the desktop, and both have one back. The desktop has entries in its account menu in any case.
 6. Log in as a **plain user**: *My ShareOS*, files, apps, settings in the sidebar.
 7. On a **phone**: the menu comes in with the button and closes after a click.
 
@@ -556,11 +563,12 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 
 ## 14zzg. PDF printers (0.4.0-beta.6)
 
-1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
+1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. Windows does not find a printer with umlauts, accents or other special characters in its name ("Büro" is missing, "Buero" appears at once); Linux, Android and ChromeOS do. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
 2. **Windows:** *Settings → Printers & scanners → Add device*. If it is not found: add it manually, by address, device type *IPP*, with the address *For Windows* of the card (`http://<box>:8631/ipp/print`). Print a page of text and a photo.
 3. **Linux:** the settings of the desktop find it. Choose the driver *IPP Everywhere*, not *Generic IPP Everywhere Printer*: that one sends pictures, and the text of the PDF cannot be searched. On the command line:
    `sudo lpadmin -p MyPrinter -E -v ipp://<box>:8631/ipp/print -m everywhere`
 4. **Phone:** iPhone and iPad with *Share → Print*, Android with *Print → All printers*. The name, A4 and the blue printer picture are shown.
+   **ChromeOS:** *Settings → Printing* finds the printers, save them. It sends no title of the document, so the file gets the name of the printer (`2026-12-26 1348 MyPrinter.pdf`).
 5. The files are called like `2026-12-26 0950 Title.pdf` and lie in the chosen place. In a personal folder only its owner can read them.
 6. Rename a printer and give it another place: computers that have added it by address go on printing. Switch all of them off: nothing answers any more.
 7. The search works within one network only. From another VLAN or over a VPN, the printer is added with its address (ports 8631 and following); an mDNS reflector in the router (e.g. the package *Avahi* of pfSense) carries the search across.

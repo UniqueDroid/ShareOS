@@ -327,6 +327,9 @@ label.btn.dis{opacity:.45;cursor:not-allowed}
 .fbt tr.sel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .fbt input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 .fbt .r,.t .r{text-align:right}
+/* size, date and the buttons of a file stay in one line; a long name gives way */
+.fbt td:nth-child(3){white-space:nowrap}
+@media (min-width:1000px){.fbt td:nth-child(4),.fbt td:last-child{white-space:nowrap}}
 .panel>.tw{background:transparent}
 .fb.drag{border-color:var(--accent);box-shadow:var(--glow)}
 @media (max-width:640px){.fbt th:nth-child(4),.fbt td:nth-child(4){display:none}.fbtools .sep{display:none}}
@@ -390,7 +393,7 @@ select.app-display{min-height:28px;padding:0 8px}
 .lookcols>.panel{break-inside:avoid;margin:0 0 16px!important;display:inline-block;width:100%}
 }
 
-/* desktop view (module "desktop"): the desktop itself (desktop.css) and the
+/* desktop view: the desktop itself (desktop.css) and the
    choice of the view on the login page */
 .sos.desk{padding:0;height:100vh;overflow:hidden}
 .sos.desk>.wrap{max-width:none;height:100%}

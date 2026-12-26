@@ -2808,3 +2808,10 @@ E2323	A sua chave e todos os certificados emitidos com ela são eliminados do eq
 E2324	Este equipamento também usa um: recebe um novo certificado autoassinado e o navegador volta a avisar após recarregar.
 E2325	Elimine você mesmo o certificado raiz nos seus PC e telemóveis. Isto não pode ser anulado.
 E2326	Autoridade de certificação removida.
+E2327	Definições → Impressão: guardar a impressora encontrada. O ChromeOS não envia título, por isso o ficheiro recebe o nome da impressora.
+E2328	Para o Windows, use apenas letras simples e algarismos: não encontra impressoras com tremas, acentos ou outros caracteres especiais no nome.
+E2329	VISTAS
+E2330	Muda a vista de imediato, neste navegador.
+E2331	Mostrar na página de início de sessão
+E2332	Os dois interruptores aplicam-se a todos. Desligados, cada navegador mantém a vista que tem.
+E2333	a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app

@@ -2309,7 +2309,14 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Sa clé et tous les certificats émis avec elle sont supprimés du boîtier. Les appareils qui en utilisent un gardent leur copie, mais elle ne pourra plus être renouvelée.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Ce boîtier en utilise un aussi : il reçoit un nouveau certificat auto-signé, et le navigateur avertit de nouveau après un rechargement.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Supprimez vous-même le certificat racine sur vos PC et téléphones. Cette action est irréversible.",
-		"Certificate authority removed.": "Autorité de certification supprimée."
+		"Certificate authority removed.": "Autorité de certification supprimée.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Paramètres → Impression : enregistrer l’imprimante trouvée. ChromeOS n’envoie pas de titre, le fichier prend donc le nom de l’imprimante.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Pour Windows, n’utilisez que des lettres simples et des chiffres : il ne trouve pas les imprimantes dont le nom contient des trémas, accents ou autres caractères spéciaux.",
+		"VIEWS": "VUES",
+		"Changes the view at once, in this browser.": "Change la vue aussitôt, dans ce navigateur.",
+		"Show on the login page": "Afficher sur la page de connexion",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Les deux interrupteurs s’appliquent à tous. Désactivés, chaque navigateur garde sa vue actuelle.",
+		"the desktop view is part of ShareOS now and needs no app": "la vue bureau fait désormais partie de ShareOS et n’a plus besoin d’app"
 	},
 	"patterns": [
 		[

@@ -19,8 +19,8 @@ const STYLES = { classic: 1, glass: 1 };
 // modules: system apps with "module" (see shareos-apps) that switch on an
 // area of the firmware – tab, "My ShareOS" part, background work. The code
 // stays here; the area exists only while the system app is installed.
-const DESK_DIR = '/etc/shareos/desktop', DESK_MAX = 16384;   // desktop layouts (module desktop)
-const MODULES = [ 'paperless', 'cloud', 'dnsfilter', 'desktop' ];
+const DESK_DIR = '/etc/shareos/desktop', DESK_MAX = 16384;   // layouts of the desktop view
+const MODULES = [ 'paperless', 'cloud', 'dnsfilter' ];
 function module_on(id) {
 	let a = null;
 	try { a = json(readfile('/opt/shareos/sysapps/' + id + '/app.json') ?? 'null'); } catch (e) { }
@@ -29,7 +29,7 @@ function module_on(id) {
 
 // areas that can be switched off under System -> Appearance (tab hidden,
 // background work stopped): apps (apps web server, app tasks); a module's
-// area (paperless, cloud, dnsfilter, desktop) is on while it is installed
+// area (paperless, cloud, dnsfilter) is on while it is installed
 const AREAS = [ 'apps' ];
 // modules with a tab in the main menu; it can be hidden (Apps -> Installed), the
 // area stays on and opens from there
@@ -52,6 +52,9 @@ function ui_settings() {
 		logo: (c.get('shareos', 'ui', 'logo') ?? '1') != '0',
 		areas, tabs,
 		note_chip: c.get('shareos', 'ui', 'note_chip') != '0',   // messages in the header
+		// the choice of the view (classic, desktop, sidebar) on the login page and in the header
+		view_login: c.get('shareos', 'ui', 'view_login') == '1',
+		view_header: c.get('shareos', 'ui', 'view_header') == '1',
 		theme: THEMES[theme] ? theme : 'dark',
 		accent: ACCENTS[accent] ? accent : 'blue',
 		style: STYLES[style] ? style : 'classic',
@@ -70,7 +73,7 @@ add_methods({
 		},
 
 		set: {
-			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, tabs: {}, note_chip: true, quick: [], quick_style: '' },
+			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, tabs: {}, note_chip: true, view_login: false, view_header: false, quick: [], quick_style: '' },
 			call: function(req) {
 				let c = cursor();
 				c.set('shareos', 'ui', 'ui');   // section may be missing in configs from older versions
@@ -83,8 +86,8 @@ add_methods({
 					}
 				if (type(req.args.tabs) == 'object')
 					for (let m in TAB_MODULES) if (req.args.tabs[m] != null) c.set('shareos', 'ui', 'tab_' + m, req.args.tabs[m] ? '1' : '0');
-				if (req.args.note_chip != null)
-					c.set('shareos', 'ui', 'note_chip', req.args.note_chip ? '1' : '0');
+				for (let k in [ 'note_chip', 'view_login', 'view_header' ])
+					if (req.args[k] != null) c.set('shareos', 'ui', k, req.args[k] ? '1' : '0');
 				if (req.args.lang != null && req.args.lang != '') {
 					if (!match(req.args.lang, /^[a-z]{2}(-[A-Za-z]{2})?$/)) return { error: 'invalid language' };
 					c.set('shareos', 'ui', 'lang', req.args.lang);

@@ -313,6 +313,8 @@ cmd_del() {
 	uci delete accounts."$n"; uci commit accounts
 	# its remote password for Transmission programs (shareos.tremote in rpcd)
 	rm -f "/etc/shareos/tremote/$n"
+	# its layout of the desktop view (windows, icons, wallpaper)
+	rm -f "/etc/shareos/desktop/$n.json"
 	if [ $O_REMOVE_HOME = 1 ] && [ -n "$h" ] && echo "$h" | grep -qE "^/mnt/[a-z0-9_-]+/home/$n\$" && [ -d "$h" ]; then
 		rm -rf "$h"
 	fi
