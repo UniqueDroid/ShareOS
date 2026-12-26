@@ -263,13 +263,12 @@ add_methods({
 			}
 		},
 
-		// desktop view (module "desktop"): layout of the account – window
+		// desktop view: layout of the account – window
 		// places, open windows, wallpaper; a small JSON object per account
 		desk_get: {
 			call: function(req) {
 				let u = session_user(req);
 				if (!u) return { error: 'session not bound' };
-				if (!module_on('desktop')) return { error: 'not installed' };
 				let d = null;
 				try { d = json(readfile(DESK_DIR + '/' + u + '.json') ?? 'null'); } catch (e) { }
 				return { desk: type(d) == 'object' ? d : {} };
@@ -281,7 +280,6 @@ add_methods({
 			call: function(req) {
 				let u = session_user(req);
 				if (!u) return { error: 'session not bound' };
-				if (!module_on('desktop')) return { error: 'not installed' };
 				if (type(req.args.desk) != 'object') return { error: 'invalid desk' };
 				let s = sprintf('%J', req.args.desk);
 				if (length(s) > DESK_MAX) return { error: 'too large' };

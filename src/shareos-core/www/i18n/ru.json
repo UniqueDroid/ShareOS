@@ -2311,7 +2311,12 @@
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Корневой сертификат на компьютерах и телефонах удалите сами. Это нельзя отменить.",
 		"Certificate authority removed.": "Центр сертификации удалён.",
 		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Настройки → Печать: сохранить найденный принтер. ChromeOS не передаёт название, поэтому файл получает имя принтера.",
-		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Для Windows используйте только латинские буквы без знаков и цифры: принтеры с умлаутами, диакритикой или другими особыми символами в имени он не находит."
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Для Windows используйте только латинские буквы без знаков и цифры: принтеры с умлаутами, диакритикой или другими особыми символами в имени он не находит.",
+		"VIEWS": "ВИДЫ",
+		"Changes the view at once, in this browser.": "Меняет вид сразу, в этом браузере.",
+		"Show on the login page": "Показывать на странице входа",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Оба переключателя действуют для всех. Если они выключены, каждый браузер сохраняет свой вид.",
+		"the desktop view is part of ShareOS now and needs no app": "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
 	},
 	"patterns": [
 		[

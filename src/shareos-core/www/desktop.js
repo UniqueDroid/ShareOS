@@ -1,5 +1,5 @@
 /*
- * ShareOS desktop view (module "desktop")
+ * ShareOS desktop view
  *
  * Loaded by app.js (deskStart) when the module is installed and "Desktop" was
  * chosen on the login page. Uses the helpers of app.js ($, html, raw, svg, I,
@@ -469,7 +469,6 @@ function deskNav(hash) {
 
 // modules or apps changed: icons, start menu, windows of areas that are gone
 async function deskAreas() {
-	if (!deskOn()) { setView('classic'); return; }
 	await dkLoadApps();
 	dkIcons();
 	if (!$('#dk-start').hidden) dkStartList();

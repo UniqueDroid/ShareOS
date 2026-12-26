@@ -38,7 +38,7 @@ function applyOwnLook() {
 function enter() {
 	applyOwnLook();
 	if (location.hash === '#/shared') history.replaceState(null, '', isUser() ? '#/me' : '#/overview');
-	if (deskOn() && store.get('view') === 'desktop') { deskStart(); shareInbox(); return; }
+	if (store.get('view') === 'desktop') { deskStart(); shareInbox(); return; }
 	if (store.get('view') === 'side') { sideStart(); shareInbox(); return; }
 	if (isUser()) renderUserShell();
 	else renderShell();

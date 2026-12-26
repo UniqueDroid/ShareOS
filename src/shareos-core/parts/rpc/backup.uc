@@ -79,8 +79,14 @@ function backup_build(opts) {
 	return b;
 }
 
-// version 1 (up to beta.20) kept the certificate and the CA among the files
+// Version 1 (up to beta.20) kept the certificate and the CA among the files.
+// Up to 0.4.0-beta.5 the desktop view was a system app; now it is part of the
+// firmware (b.views: the choice of the view is shown as it was with the app).
 function backup_upgrade(b) {
+	if (length(filter(b.apps ?? [], (a) => a.id == 'desktop'))) {
+		b.apps = filter(b.apps, (a) => a.id != 'desktop');
+		b.views = true;
+	}
 	if (b.shareos_backup != 1) return b;
 	let f = b.files ?? {};
 	if (type(f[CERT_KEY]) == 'string' && type(f[CERT_CRT]) == 'string') b.certificate = { crt: f[CERT_CRT], key: f[CERT_KEY], source: '' };
@@ -135,6 +141,11 @@ function restore_essentials(b) {
 	for (let o in WEB_CERT_OPTS) {
 		if (web[o] != null) c.set('shareos', 'web', o, web[o]);
 		else c.delete('shareos', 'web', o);
+	}
+	if (b.views) {
+		if (c.get('shareos', 'ui') == null) c.set('shareos', 'ui', 'ui');
+		for (let k in [ 'view_login', 'view_header' ])
+			if (c.get('shareos', 'ui', k) == null) c.set('shareos', 'ui', k, '1');
 	}
 	c.commit('shareos');
 	for (let f in [ '/etc/hostname', '/etc/timezone' ])

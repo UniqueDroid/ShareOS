@@ -2311,7 +2311,12 @@
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "احذف شهادة الجذر من أجهزة الكمبيوتر والهواتف بنفسك. لا يمكن التراجع عن ذلك.",
 		"Certificate authority removed.": "تمت إزالة مرجع التصديق.",
 		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "الإعدادات ← الطباعة: احفظ الطابعة التي عُثر عليها. لا يرسل ChromeOS عنوانًا، لذا يأخذ الملف اسم الطابعة.",
-		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "لنظام Windows استخدم الحروف اللاتينية البسيطة والأرقام فقط: فهو لا يعثر على طابعة يحتوي اسمها على علامات تشكيل أو أحرف خاصة أخرى."
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "لنظام Windows استخدم الحروف اللاتينية البسيطة والأرقام فقط: فهو لا يعثر على طابعة يحتوي اسمها على علامات تشكيل أو أحرف خاصة أخرى.",
+		"VIEWS": "طرق العرض",
+		"Changes the view at once, in this browser.": "يغيّر طريقة العرض فورًا في هذا المتصفح.",
+		"Show on the login page": "عرض في صفحة تسجيل الدخول",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "ينطبق المفتاحان على الجميع. عند إيقافهما يحتفظ كل متصفح بطريقة العرض الحالية.",
+		"the desktop view is part of ShareOS now and needs no app": "عرض سطح المكتب جزء من ShareOS الآن ولا يحتاج إلى تطبيق"
 	},
 	"patterns": [
 		[

@@ -12,7 +12,7 @@ async function loadUiSettings() {
 		const r = await rpc('shareos.ui', 'get', {}, ZERO_SID);
 		if (r.logo !== S.logo) { S.logo = r.logo; store.set('logo', r.logo ? '1' : '0'); }
 		if (r.areas) S.areas = r.areas;
-		S.tabs = r.tabs || {}; S.noteChip = r.note_chip !== false;
+		S.tabs = r.tabs || {}; S.noteChip = r.note_chip !== false; S.viewLogin = !!r.view_login; S.viewHeader = !!r.view_header;
 		S.quick = r.quick || []; S.quickStyle = r.quick_style;
 		S.defaultPw = !!r.default_password;
 		if (r.theme) { S.theme = r.theme; store.set('theme', r.theme); }
@@ -24,13 +24,21 @@ async function loadUiSettings() {
 	return LANG;
 }
 
+// the views of the interface and the control to choose one: on the login page
+// (when switched on), under System -> Appearance and in the settings of an account
+const VIEW_NAMES = { classic: 'Classic', desktop: 'Desktop', side: 'Sidebar' };
+const viewIcon = (id) => svg({ classic: I.classic, desktop: I.desk, side: I.side }[id]);
+const curView = () => S.desk ? 'desktop' : S.side ? 'side' : 'classic';
+const viewPick = (view, act) => html`<div class="viewpick">
+				<span class="vseg" role="radiogroup" aria-label="View">${Object.entries(VIEW_NAMES).map(([id, name]) =>
+					html`<button class="vbtn${view === id ? ' on' : ''}" type="button" role="radio" aria-checked="${view === id}" data-view="${id}"${act ? raw(` data-act="${act}"`) : ''} aria-label="${name}" title="${name}">${viewIcon(id)}</button>`)}</span>
+				<span class="vname"><span>View</span>: ${Object.entries(VIEW_NAMES).map(([id, name]) => html`<b data-vname="${id}"${view === id ? '' : raw(' hidden')}>${name}</b>`)}</span>
+			</div>`;
+
 function renderLogin(msg = '') {
 	S.side = false;
 	applyTheme();
-	// the last choice, else the desktop if its module is installed
-	const views = [['classic', 'Classic', I.classic], ...(deskOn() ? [['desktop', 'Desktop', I.desk]] : []), ['side', 'Sidebar', I.side]];
-	let view = store.get('view');
-	if (!views.some((v) => v[0] === view)) view = deskOn() ? 'desktop' : 'classic';
+	let view = VIEW_NAMES[store.get('view')] ? store.get('view') : 'classic';   // the last choice
 	$('#root').innerHTML = html`
 	<div class="login">
 		<form class="panel" id="login-form" autocomplete="on">
@@ -40,11 +48,7 @@ function renderLogin(msg = '') {
 			<label class="f"><span>PASSWORD</span><input name="pass" type="password" autocomplete="current-password" required autofocus></label>
 			<label class="chk"><input name="keep" type="checkbox">Stay logged in (7 days)</label>
 			<p class="err" id="login-err">${msg}</p>
-			<div class="viewpick">
-				<span class="vseg" role="radiogroup" aria-label="View">${views.map(([id, name, icon]) =>
-					html`<button class="vbtn${view === id ? ' on' : ''}" type="button" role="radio" aria-checked="${view === id}" data-view="${id}" aria-label="${name}" title="${name}">${svg(icon)}</button>`)}</span>
-				<span class="vname"><span>View</span>: ${views.map(([id, name]) => html`<b data-vname="${id}"${view === id ? '' : raw(' hidden')}>${name}</b>`)}</span>
-			</div>
+			${S.viewLogin ? viewPick(view) : ''}
 			<button class="btn primary" type="submit" style="min-height:44px">Log in</button>
 			<p class="note" id="login-hint"${S.defaultPw ? '' : raw(' hidden')}>First sign-in: user root, password shareos – then set your own password.</p>
 		</form>
@@ -140,9 +144,9 @@ function renderFrame() {
 		<main id="main"></main>
 		<footer class="ft" id="ft"></footer>`.s;
 }
-// buttons in the header for the views that are not shown
-const viewButtons = () => [['classic', 'classic-view', 'Classic view', I.classic], ['desktop', 'desk-view', 'Desktop view', I.desk], ['side', 'side-view', 'Sidebar view', I.side]]
-	.filter(([id]) => id !== (S.side ? 'side' : 'classic') && (id !== 'desktop' || deskOn()))
+// buttons in the header for the views that are not shown (when switched on)
+const viewButtons = () => !S.viewHeader ? '' : [['classic', 'classic-view', 'Classic view', I.classic], ['desktop', 'desk-view', 'Desktop view', I.desk], ['side', 'side-view', 'Sidebar view', I.side]]
+	.filter(([id]) => id !== (S.side ? 'side' : 'classic'))
 	.map(([, act, name, icon]) => html`<button class="ib" type="button" data-act="${act}" aria-label="${name}" title="${name}">${svg(icon)}</button>`);
 
 function renderShell() {
@@ -467,6 +471,7 @@ Object.assign(ACTIONS, {
 	'page-reload': () => location.reload(),
 	'classic-view': () => setView('classic'),
 	'desk-view': () => setView('desktop'),
+	'view-pick'(el) { if (el.dataset.view !== curView()) setView(el.dataset.view); },
 	'side-view': () => setView('side'),
 	theme() {
 		S.theme = effTheme() === 'light' ? 'dark' : 'light';

@@ -67,10 +67,9 @@ const store = {
 	del(k) { try { localStorage.removeItem('shareos.' + k); sessionStorage.removeItem('shareos.' + k); } catch (e) { } }
 };
 
-// desktop view (module "desktop", desktop.js): its windows show the areas of
+// desktop view (desktop.js): its windows show the areas of
 // this interface directly – an area is drawn into the window (VIEW) instead
 // of #main, see withView, mainEl and the accessors of S.route below.
-const deskOn = () => !!S.areas?.desktop;
 function withView(v, fn) {
 	const old = VIEW;
 	VIEW = v;
