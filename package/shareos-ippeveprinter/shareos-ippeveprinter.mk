@@ -25,6 +25,17 @@ SHAREOS_IPPEVEPRINTER_CONF_OPTS = \
 	--with-tls=no \
 	--with-dnssd=no
 
+# the picture of the printer that phones show: ours in place of the one of CUPS
+# (printer.svg, drawn at 48, 128 and 512 pixels; the program holds them as C arrays)
+define SHAREOS_IPPEVEPRINTER_PICTURES
+	for n in printer-sm printer printer-lg; do \
+		{ echo "static const unsigned char $$(echo $$n | tr - _)_png[] = {"; \
+		od -An -v -tx1 $(SHAREOS_IPPEVEPRINTER_PKGDIR)/src/$$n.png | sed 's/ \(..\)/0x\1,/g'; \
+		echo "};"; } > $(@D)/tools/$$n-png.h || exit 1; \
+	done
+endef
+SHAREOS_IPPEVEPRINTER_POST_PATCH_HOOKS += SHAREOS_IPPEVEPRINTER_PICTURES
+
 define SHAREOS_IPPEVEPRINTER_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/cups libcups.a
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/tools ippeveprinter

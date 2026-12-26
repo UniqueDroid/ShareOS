@@ -2760,3 +2760,40 @@ P434	LIEN $1
 P435	Nouveau mot de passe pour « $1 » ?
 P436	le broker MQTT n’a pas démarré : $1
 P437	Supprimer « $1 » ?
+E2280	Enregistre dans
+E2281	Pour Windows
+E2282	n’existe plus
+E2283	démarrage
+E2284	arrêtée
+E2285	Factures
+E2286	Nouvelle imprimante PDF
+E2287	NOUVELLE IMPRIMANTE PDF
+E2288	MODIFIER L’IMPRIMANTE PDF
+E2289	IMPRIMANTES PDF
+E2290	Imprimantes PDF
+E2291	Imprimantes PDF sur le réseau (démarrent aussi après un redémarrage)
+E2292	Imprimante PDF enregistrée.
+E2293	Imprimantes PDF enregistrées.
+E2294	Les ordinateurs et téléphones affichent l’imprimante sous ce nom. Dans un dossier personnel, seul son propriétaire peut lire les fichiers.
+E2295	Les imprimantes PDF sont une app système : le boîtier apparaît comme imprimante sur le réseau, et ce qui y est imprimé est enregistré en PDF – dans un partage, un dossier personnel ou une boîte Paperless. Sans pilote, depuis les ordinateurs et téléphones.
+E2296	Installer depuis le store (PDF Printer)
+E2297	Pas encore d’imprimante PDF. Chacune a un nom et un emplacement pour ses fichiers, par exemple une pour les factures et une pour une boîte Paperless.
+E2298	Tout le monde sur le réseau peut y imprimer sans se connecter, et les pages circulent sans chiffrement. Seules les adresses privées reçoivent une réponse.
+E2299	COMMENT IMPRIMER
+E2300	Paramètres → Imprimantes et scanners → Ajouter un appareil. Si elle n’est pas trouvée : ajouter manuellement, par adresse, type d’appareil IPP, avec l’adresse pour Windows.
+E2301	Réglages Système → Imprimantes et scanners → Ajouter une imprimante.
+E2302	Partager → Imprimer. L’imprimante doit être sur le même réseau.
+E2303	Imprimer → Toutes les imprimantes. Si elle n’est pas trouvée : l’ajouter avec son adresse dans le service d’impression.
+E2304	Ajouter l’imprimante trouvée et choisir le pilote « IPP Everywhere ». « Generic IPP Everywhere Printer » envoie des images dont le texte n’est pas consultable.
+E2305	La recherche ne fonctionne qu’au sein d’un même réseau. Depuis un autre VLAN ou via un VPN, ajoutez l’imprimante avec son adresse.
+E2306	iPhone, iPad
+E2307	Android
+E2308	Linux
+E2309	Ses fichiers sont conservés. Les ordinateurs qui l’ont ajoutée ne pourront plus y imprimer.
+E2310	il existe déjà une imprimante de ce nom
+E2311	pas plus de 8 imprimantes
+E2312	le nom doit comporter de 1 à 63 caractères
+E2313	ce caractère n’est pas autorisé dans le nom
+E2314	il n’y a pas d’utilisateur de ce nom
+E2315	ce compte n’a pas de dossier personnel
+P438	Supprimer l’imprimante PDF « $1 » ?

@@ -59,6 +59,7 @@ Object.assign(VIEWS_AFTER, {
 		if (S.route.sub === 'dlna') { dlnaAfter(); return; }
 		if (S.route.sub === 'ftp') { ftpAfter(); return; }
 		if (S.route.sub === 'printer') { printerAfter(); return; }
+		if (S.route.sub === 'pdfprinter') { pdfPrinterAfter(); return; }
 		if (S.route.sub === 'scanner') { scannerAfter(); return; }
 		if (S.route.sub === 'ups') { upsAfter(); return; }
 		if (S.route.sub === 'mqtt') { mqttAfter(); return; }

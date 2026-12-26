@@ -17,6 +17,7 @@ mqtt.js
 snapshots.js
 devices.js
 scanner.js
+pdfprinter.js
 me.js
 storage.js
 lite.js

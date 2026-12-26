@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "ADMINISTRATION",
 		"Show or hide the menu": "Afficher ou masquer le menu",
 		"Load": "Charge",
-		"Kernel": "Noyau"
+		"Kernel": "Noyau",
+		"Saves to": "Enregistre dans",
+		"For Windows": "Pour Windows",
+		"does not exist any more": "n’existe plus",
+		"starting": "démarrage",
+		"not running": "arrêtée",
+		"Invoices": "Factures",
+		"New PDF printer": "Nouvelle imprimante PDF",
+		"NEW PDF PRINTER": "NOUVELLE IMPRIMANTE PDF",
+		"EDIT PDF PRINTER": "MODIFIER L’IMPRIMANTE PDF",
+		"PDF PRINTERS": "IMPRIMANTES PDF",
+		"PDF printers": "Imprimantes PDF",
+		"PDF printers in the network (also start after a restart)": "Imprimantes PDF sur le réseau (démarrent aussi après un redémarrage)",
+		"PDF printer saved.": "Imprimante PDF enregistrée.",
+		"PDF printers saved.": "Imprimantes PDF enregistrées.",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "Les ordinateurs et téléphones affichent l’imprimante sous ce nom. Dans un dossier personnel, seul son propriétaire peut lire les fichiers.",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "Les imprimantes PDF sont une app système : le boîtier apparaît comme imprimante sur le réseau, et ce qui y est imprimé est enregistré en PDF – dans un partage, un dossier personnel ou une boîte Paperless. Sans pilote, depuis les ordinateurs et téléphones.",
+		"Install from the store (PDF Printer)": "Installer depuis le store (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "Pas encore d’imprimante PDF. Chacune a un nom et un emplacement pour ses fichiers, par exemple une pour les factures et une pour une boîte Paperless.",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "Tout le monde sur le réseau peut y imprimer sans se connecter, et les pages circulent sans chiffrement. Seules les adresses privées reçoivent une réponse.",
+		"HOW TO PRINT": "COMMENT IMPRIMER",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "Paramètres → Imprimantes et scanners → Ajouter un appareil. Si elle n’est pas trouvée : ajouter manuellement, par adresse, type d’appareil IPP, avec l’adresse pour Windows.",
+		"System Settings → Printers & Scanners → Add Printer.": "Réglages Système → Imprimantes et scanners → Ajouter une imprimante.",
+		"Share → Print. The printer must be in the same network.": "Partager → Imprimer. L’imprimante doit être sur le même réseau.",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "Imprimer → Toutes les imprimantes. Si elle n’est pas trouvée : l’ajouter avec son adresse dans le service d’impression.",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "Ajouter l’imprimante trouvée et choisir le pilote « IPP Everywhere ». « Generic IPP Everywhere Printer » envoie des images dont le texte n’est pas consultable.",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "La recherche ne fonctionne qu’au sein d’un même réseau. Depuis un autre VLAN ou via un VPN, ajoutez l’imprimante avec son adresse.",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "Ses fichiers sont conservés. Les ordinateurs qui l’ont ajoutée ne pourront plus y imprimer.",
+		"there is a printer with this name": "il existe déjà une imprimante de ce nom",
+		"no more than 8 printers": "pas plus de 8 imprimantes",
+		"the name must have 1 to 63 characters": "le nom doit comporter de 1 à 63 caractères",
+		"this character is not allowed in the name": "ce caractère n’est pas autorisé dans le nom",
+		"there is no user with this name": "il n’y a pas d’utilisateur de ce nom",
+		"this account has no personal folder": "ce compte n’a pas de dossier personnel"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"$1 peut maintenant être débranché."
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"Supprimer l’imprimante PDF « $1 » ?"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

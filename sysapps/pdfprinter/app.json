@@ -1,7 +1,7 @@
 {
 	"id": "pdfprinter",
 	"name": "PDF Printer",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"publisher": "UniqueDroid",
 	"description": {
 		"de": "Die Box erscheint im Netzwerk als Drucker: Was Windows, macOS, Linux, iPhone, iPad oder Android darauf drucken, wird nicht zu Papier, sondern als PDF gespeichert – in einer Freigabe, im Paperless-Eingang oder im persönlichen Ordner. Ohne Treiber (AirPrint, Mopria, IPP Everywhere). Mehrere Drucker mit eigenem Namen und eigenem Ziel sind möglich.",

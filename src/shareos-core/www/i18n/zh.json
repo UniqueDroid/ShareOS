@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "管理",
 		"Show or hide the menu": "显示或隐藏菜单",
 		"Load": "负载",
-		"Kernel": "内核"
+		"Kernel": "内核",
+		"Saves to": "保存到",
+		"For Windows": "用于 Windows",
+		"does not exist any more": "已不存在",
+		"starting": "正在启动",
+		"not running": "未运行",
+		"Invoices": "发票",
+		"New PDF printer": "新建 PDF 打印机",
+		"NEW PDF PRINTER": "新建 PDF 打印机",
+		"EDIT PDF PRINTER": "编辑 PDF 打印机",
+		"PDF PRINTERS": "PDF 打印机",
+		"PDF printers": "PDF 打印机",
+		"PDF printers in the network (also start after a restart)": "网络中的 PDF 打印机（重启后也会启动）",
+		"PDF printer saved.": "PDF 打印机已保存。",
+		"PDF printers saved.": "PDF 打印机设置已保存。",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "电脑和手机会以此名称显示打印机。在个人文件夹中，只有其所有者可以读取文件。",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "PDF 打印机是一个系统应用：设备在网络中显示为打印机，打印到它的内容会保存为 PDF – 存入共享、个人文件夹或 Paperless 收件箱。无需驱动，电脑和手机均可使用。",
+		"Install from the store (PDF Printer)": "从商店安装（PDF Printer）",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "还没有 PDF 打印机。每台打印机都有名称和文件存放位置，例如一台用于发票，一台用于 Paperless 收件箱。",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "网络中的任何人无需登录即可打印，且页面以未加密方式传输。仅响应私有地址。",
+		"HOW TO PRINT": "如何打印",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "设置 → 打印机和扫描仪 → 添加设备。如果未找到：手动添加，按地址，设备类型选择 IPP，使用“用于 Windows”的地址。",
+		"System Settings → Printers & Scanners → Add Printer.": "系统设置 → 打印机与扫描仪 → 添加打印机。",
+		"Share → Print. The printer must be in the same network.": "共享 → 打印。打印机必须在同一网络中。",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "打印 → 所有打印机。如果未找到：在打印服务中用地址添加。",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "添加找到的打印机并选择驱动“IPP Everywhere”。“Generic IPP Everywhere Printer”发送的是图片，其中的文字无法搜索。",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "搜索仅在同一网络内有效。从其他 VLAN 或通过 VPN 时，请用地址添加打印机。",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "其文件会保留。已添加它的电脑将无法再打印到它。",
+		"there is a printer with this name": "已有同名打印机",
+		"no more than 8 printers": "最多 8 台打印机",
+		"the name must have 1 to 63 characters": "名称长度须为 1 到 63 个字符",
+		"this character is not allowed in the name": "名称中不允许使用此字符",
+		"there is no user with this name": "没有此名称的用户",
+		"this account has no personal folder": "此账户没有个人文件夹"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"$1 现在可以拔出了。"
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"删除 PDF 打印机“$1”？"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

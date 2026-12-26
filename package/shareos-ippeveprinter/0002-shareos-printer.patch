@@ -8,6 +8,10 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
 - a static avahi service file ($SHAREOS_AVAHI_SERVICE), as the avahi-daemon of
   ShareOS has no D-Bus
 - 300 dpi: a color page at 600 dpi is 100 MB
+- A4 is the default size, loaded are A4, A5 and 10 x 15 cm
+- the identifier (UUID) comes from the settings ($SHAREOS_UUID): without TLS
+  there is no SHA-256 here, and every printer had the same one, zeros
+- the name of the printer is part of the model in the announcement
 
 ---
 --- a/tools/ippeveprinter.c
@@ -111,7 +115,51 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
  
   /*
    * Prepare values for the printer attributes...
-@@ -4506,8 +4540,7 @@
+@@ -1786,6 +1820,11 @@
+   cupsHashData("sha2-256", (unsigned char *)uuid_data, strlen(uuid_data), sha256, sizeof(sha256));
+   snprintf(uuid, sizeof(uuid), "urn:uuid:%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x", sha256[0], sha256[1], sha256[3], sha256[4], sha256[5], sha256[6], (sha256[10] & 15) | 0x30, sha256[11], (sha256[15] & 0x3f) | 0x40, sha256[16], sha256[20], sha256[21], sha256[25], sha256[26], sha256[30], sha256[31]);
+ 
++  /* ShareOS: the identifier from the settings (there is no SHA-256 without
++   * TLS, and it shall stay when the printer gets another name) */
++  if (getenv("SHAREOS_UUID"))
++    snprintf(uuid, sizeof(uuid), "urn:uuid:%s", getenv("SHAREOS_UUID"));
++
+   if (Verbosity)
+   {
+ #ifdef HAVE_TLS
+@@ -4328,17 +4367,17 @@
+   pwg_media_t		*pwg;		/* PWG media size information */
+   static const char * const media_supported[] =
+   {					/* media-supported values */
++    "iso_a4_210x297mm",			/* A4 (ShareOS: the first is the default) */
+     "na_letter_8.5x11in",		/* Letter */
+     "na_legal_8.5x14in",		/* Legal */
+-    "iso_a4_210x297mm",			/* A4 */
+     "na_number-10_4.125x9.5in",		/* #10 Envelope */
+     "iso_dl_110x220mm"			/* DL Envelope */
+   };
+   static const char * const media_supported_color[] =
+   {					/* media-supported values */
++    "iso_a4_210x297mm",			/* A4 (ShareOS: the first is the default) */
+     "na_letter_8.5x11in",		/* Letter */
+     "na_legal_8.5x14in",		/* Legal */
+-    "iso_a4_210x297mm",			/* A4 */
+     "na_number-10_4.125x9.5in",		/* #10 Envelope */
+     "iso_dl_110x220mm",			/* DL Envelope */
+     "na_index-3x5_3x5in",		/* Photo 3x5 */
+@@ -4355,8 +4394,9 @@
+   };
+   static const char * const media_ready_color[] =
+   {					/* media-ready values */
+-    "na_letter_8.5x11in",		/* Letter */
+-    "na_index-4x6_4x6in"		/* Photo 4x6 */
++    "iso_a4_210x297mm",			/* A4 */
++    "iso_a5_148x210mm",			/* A5 */
++    "na_index-4x6_4x6in"		/* Photo 4x6 (10 x 15 cm) */
+   };
+   static const char * const media_source_supported[] =
+   {					/* media-source-supported values */
+@@ -4506,8 +4546,7 @@
    };
    static const int	pwg_raster_document_resolution_supported[] =
    {
@@ -121,7 +169,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
    };
    static const char * const pwg_raster_document_type_supported[] =
    {
-@@ -4518,8 +4551,7 @@
+@@ -4518,8 +4557,7 @@
    {
      "black_1",
      "sgray_8",
@@ -131,7 +179,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
    };
    static const char * const sides_supported[] =
    {					/* sides-supported values */
-@@ -4532,7 +4564,7 @@
+@@ -4532,7 +4570,7 @@
      "CP1",
      "IS1-4-5-19",
      "MT1-2-3-4-5-6",
@@ -140,7 +188,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
      "V1.4",
      "W8"
    };
-@@ -4541,7 +4573,7 @@
+@@ -4541,7 +4579,7 @@
      "CP1",
      "IS1-4-5-7-19",
      "MT1-2-3-4-5-6-8-9-10-11-12-13",
@@ -149,7 +197,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
      "SRGB24",
      "V1.4",
      "W8"
-@@ -4551,7 +4583,7 @@
+@@ -4551,7 +4589,7 @@
      "CP1",
      "IS1-4-5-7-19",
      "MT1-2-3-4-5-6-8-9-10-11-12-13",
@@ -158,7 +206,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
      "SRGB24",
      "V1.4",
      "W8",
-@@ -4562,7 +4594,7 @@
+@@ -4562,7 +4600,7 @@
      "CP1",
      "IS1-4-5-19",
      "MT1-2-3-4-5-6",
@@ -167,7 +215,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
      "V1.4",
      "W8",
      "DM1"
-@@ -4916,10 +4948,10 @@
+@@ -4916,10 +4954,10 @@
    ippAddString(attrs, IPP_TAG_PRINTER, IPP_TAG_TEXT, "printer-make-and-model", NULL, make_model);
  
    /* printer-resolution-default */
@@ -180,7 +228,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
  
    /* printer-supply and printer-supply-description */
    if (ppm_color > 0)
-@@ -5094,8 +5126,7 @@
+@@ -5094,8 +5132,7 @@
    {
      "black_1",
      "sgray_8",
@@ -190,7 +238,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
    };
    static const char * const sides_supported[] =
    {					/* sides-supported values */
-@@ -6100,7 +6131,10 @@
+@@ -6100,7 +6137,10 @@
  	  return (respond_http(client, HTTP_STATUS_NOT_FOUND, NULL, NULL, 0));
  
      case HTTP_STATE_GET :
@@ -202,7 +250,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
  	{
  	 /*
  	  * Send strings file.
-@@ -6555,10 +6589,6 @@
+@@ -6555,10 +6595,6 @@
  		ipp_print_job(client);
  		break;
  
@@ -213,7 +261,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
  	    case IPP_OP_VALIDATE_JOB :
  		ipp_validate_job(client);
  		break;
-@@ -6571,10 +6601,6 @@
+@@ -6571,10 +6607,6 @@
  		ipp_send_document(client);
  		break;
  
@@ -224,7 +272,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
  	    case IPP_OP_CANCEL_JOB :
  		ipp_cancel_job(client);
  		break;
-@@ -7178,6 +7204,89 @@
+@@ -7178,6 +7210,96 @@
  
  
  /*
@@ -300,7 +348,14 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
 +  shareos_puts(fp, printer->dnssd_name);
 +  fprintf(fp, "</name>\n  <service>\n    <type>_ipp._tcp</type>\n    <subtype>_universal._sub._ipp._tcp</subtype>\n    <subtype>_print._sub._ipp._tcp</subtype>\n    <port>%d</port>\n", printer->port);
 +  fputs("    <txt-record>txtvers=1</txt-record>\n    <txt-record>qtotal=1</txt-record>\n    <txt-record>rp=ipp/print</txt-record>\n", fp);
-+  shareos_txt(fp, "ty", ippFindAttribute(printer->attrs, "printer-make-and-model", IPP_TAG_TEXT));
++  /* systems that show this and not the name: which printer is it */
++  fputs("    <txt-record>ty=", fp);
++  shareos_puts(fp, ippGetString(ippFindAttribute(printer->attrs, "printer-make-and-model", IPP_TAG_TEXT), 0, NULL));
++  fputs(" (", fp);
++  shareos_puts(fp, printer->dnssd_name);
++  fputs(")</txt-record>\n    <txt-record>usb_MFG=ShareOS</txt-record>\n    <txt-record>usb_MDL=PDF Printer (", fp);
++  shareos_puts(fp, printer->dnssd_name);
++  fputs(")</txt-record>\n", fp);
 +  shareos_txt(fp, "note", ippFindAttribute(printer->attrs, "printer-location", IPP_TAG_TEXT));
 +  shareos_txt(fp, "pdl", ippFindAttribute(printer->attrs, "document-format-supported", IPP_TAG_MIMETYPE));
 +  shareos_txt(fp, "UUID", ippFindAttribute(printer->attrs, "printer-uuid", IPP_TAG_URI));
@@ -314,7 +369,7 @@ Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
   * 'register_printer()' - Register a printer object via DNS-SD.
   */
  
-@@ -7185,6 +7294,10 @@
+@@ -7185,6 +7307,10 @@
  register_printer(
      ippeve_printer_t *printer)		/* I - Printer */
  {

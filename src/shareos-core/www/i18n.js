@@ -107,7 +107,7 @@ function i18nApply(root) {
 	let n;
 	while ((n = w.nextNode())) i18nNode(n);
 	i18nAttrs(root);
-	root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(i18nAttrs);
+	root.querySelectorAll('[placeholder],[aria-label],[title],[alt],[label]').forEach(i18nAttrs);
 }
 
 function i18nStart(target) {

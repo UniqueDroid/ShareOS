@@ -4,6 +4,7 @@
 #           option name 'PrinterJan'
 #           option target 'user:jan'    (or share:<name>, inbox:<name>)
 #           option port '8631'
+#           option uuid '…'             (made by shareos-pdfprinter, stays)
 
 config pdfprinter 'main'
 	option enabled '0'

@@ -559,6 +559,18 @@ Braucht ein Tailscale-Konto (kostenlos), ein Handy oder einen Rechner mit Tailsc
 
 Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-320L bestanden (ohne die neue Freigabe in Schritt 2), Schritt 5 mit einem HP Smart Tank 5100 und Schritt 6 mit einem CanoScan LiDE 70 an einer DNS-320 (Dezember 2026).
 
+## 14zzg. PDF-Drucker (0.4.0-beta.6)
+
+1. Die System-App *PDF Printer* installieren und unter *Services → PDF printers* einen Drucker anlegen: Name und Ziel für seine Dateien. Der erste schaltet das Drucken ein; nach einem Moment steht auf der Karte *ready*. Einen zweiten mit einem anderen Ziel anlegen.
+2. **Windows:** *Einstellungen → Drucker und Scanner → Gerät hinzufügen*. Falls er nicht gefunden wird: manuell hinzufügen, über die Adresse, Gerätetyp *IPP*, mit der Adresse *For Windows* der Karte (`http://<box>:8631/ipp/print`). Eine Textseite und ein Foto drucken.
+3. **Linux:** Die Einstellungen des Desktops finden ihn. Den Treiber *IPP Everywhere* wählen, nicht *Generic IPP Everywhere Printer*: Der schickt Bilder, und der Text des PDFs lässt sich nicht durchsuchen. Auf der Kommandozeile:
+   `sudo lpadmin -p MeinDrucker -E -v ipp://<box>:8631/ipp/print -m everywhere`
+4. **Handy:** iPhone und iPad mit *Teilen → Drucken*, Android mit *Drucken → Alle Drucker*. Name, A4 und das blaue Druckerbild erscheinen.
+5. Die Dateien heißen z. B. `2026-12-26 0950 Titel.pdf` und liegen am gewählten Ziel. In einem persönlichen Ordner kann nur sein Besitzer sie lesen.
+6. Einen Drucker umbenennen und ihm ein anderes Ziel geben: Rechner, die ihn über die Adresse eingerichtet haben, drucken weiter. Alle ausschalten: Es antwortet nichts mehr.
+7. Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN wird der Drucker mit seiner Adresse eingerichtet (Ports 8631 und folgende); ein mDNS-Reflektor im Router (z. B. das Paket *Avahi* der pfSense) trägt die Suche hinüber.
+8. `grep shareos-pdfprinter: /var/log/messages` zeigt, was jedes Gerät geschickt hat.
+
 ## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
 
 Schritt 1 **vor** dem Update auf 0.4.0-beta.4 (noch auf 0.4.0-beta.3), am besten auf einer Box der DNS-320L-Familie. Die DNS-323 legt Dateien erst mit der nächsten Revision ihres Startsystems beiseite.

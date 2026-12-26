@@ -35,6 +35,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `snapshots.js` | Snapshots | 194 |
 | `devices.js` | Printers, UPS | 154 |
 | `scanner.js` | Scanners | 170 |
+| `pdfprinter.js` | PDF printers | 125 |
 | `me.js` | "My ShareOS" for plain users | 216 |
 | `storage.js` | Drives, set-up wizard, USB | 432 |
 | `smart.js` | Disk health (SMART) | 203 |
@@ -73,6 +74,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `cloud.uc` | shareos.cloud | 298 |
 | `devices.uc` | shareos.printer, ups | 106 |
 | `scanner.uc` | shareos.scanner | 128 |
+| `pdfprinter.uc` | shareos.pdfprinter | 80 |
 | `snapshots.uc` | shareos.snapshots | 156 |
 | `deviceinfo.uc` | shareos.deviceinfo (hardware facts of a new model) | 23 |
 | `apps.uc` | shareos.apps, appstatus | 278 |
