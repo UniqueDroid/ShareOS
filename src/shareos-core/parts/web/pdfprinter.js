@@ -63,22 +63,23 @@ function pdfPrinterView() {
 		<div class="acts" style="margin-top:12px"><a class="btn primary" href="#/apps/store">Install from the store (PDF Printer)</a></div></div></div></div></section>`;
 	const add = html`<button class="btn primary" type="button" data-act="pdf-new"${d.printers.length >= 8 ? raw(' disabled') : ''}>New PDF printer</button>`;
 	return html`<section class="sec">
-		${d.printers.length ? html`<div class="g2">${d.printers.map((x) => pdfPrinterCard(x, d))}</div>
+		${d.printers.length ? html`<div class="g2" id="pdf-cards">${d.printers.map((x) => pdfPrinterCard(x, d))}</div>
 			<div class="acts" style="margin-top:14px">${S.pdfEdit ? '' : add}</div>`
 		: S.pdfEdit ? '' : html`<div class="panel"><div class="empty">${svg(I.info)}<div><span>No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.</span><div class="acts" style="margin-top:12px">${add}</div></div></div></div>`}
 	</section>
 	${S.pdfEdit ? pdfPrinterForm(d) : ''}
-	${d.printers.length ? html`<section class="sec"><form class="panel" id="f-pdfon" style="max-width:820px">
+	<section class="sec"><div class="g2">
+	${d.printers.length ? html`<form class="panel" id="f-pdfon">
 		<div class="ph"><span class="pt">PDF PRINTERS</span>${d.enabled ? html`<span class="tag ok ml">on</span>` : html`<span class="tag ml">off</span>`}</div>
 		<label class="chk"><input type="checkbox" name="enabled"${d.enabled ? raw(' checked') : ''}>PDF printers in the network (also start after a restart)</label>
 		<p class="note">Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.</p>
 		<div class="acts" style="margin-top:14px"><button class="btn primary" type="submit">Save</button></div>
-	</form></section>` : ''}
-	<section class="sec"><div class="panel" style="max-width:820px">
+	</form>` : ''}
+	<div class="panel">
 		<div class="ph"><span class="pt">HOW TO PRINT</span></div>
 		${PDF_HOWTO.map(([sys, how]) => html`<p style="margin:0 0 10px"><b data-i18n-skip>${sys}</b><br><span>${how}</span></p>`)}
 		<p class="note">The search works within one network only. From another VLAN or over a VPN, add the printer with its address.</p>
-	</div></section>`;
+	</div></div></section>`;
 }
 
 function pdfPrinterAfter() {
