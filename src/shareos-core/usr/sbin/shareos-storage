@@ -127,15 +127,33 @@ volume_dev() {   # name -> block device of the file system (by UUID)
 is_mounted() { grep -q " $1 " /proc/mounts; }
 
 # The check before mounting. It runs during the start, before the network is up:
-# it must not take long. ext4 checks quickly. ext3 of an older firmware (D-Link,
-# Alt-F) asks for a full check every few months, which takes very long on a
-# large disk: only its journal is replayed, unless errors are recorded. ext2 has
-# no journal, after a power cut only the full check helps: done for small
-# volumes; for a large one there is a message, and "shareos-storage check".
-EXT2_CHECK_MB=${SHAREOS_EXT2_CHECK_MB:-65536}
+# it must not take long, a box that does not answer looks broken. ext4 checks
+# quickly. On ext3 and ext2 a full check takes hours on a large disk (2 TB on a
+# DNS-320: 1 h 52 min), so it is done here for small volumes only; for a large
+# one there is a message, and "shareos-storage check". When it is needed:
+#   ext3 (D-Link, Alt-F)  errors are recorded, or the journal cannot be
+#                         replayed; otherwise replaying it is enough. It also
+#                         asks for a check every few months: not followed.
+#   ext2                  no journal: after every start without a clean unmount
+BOOT_CHECK_MB=${SHAREOS_BOOT_CHECK_MB:-65536}
 fs_state() { LC_ALL=C tune2fs -l "$1" 2>/dev/null | sed -n 's/^Filesystem state: *//p'; }
+# full check of a small volume; 1: too large for the start, only a message
+check_small() {   # name device fs reason reason-de
+	local n=$1 dev=$2 fs=$3 mb
+	mb=$(($(cat "$SYSBLOCK/${dev##*/}/size" 2>/dev/null || echo 0) / 2048))
+	# size unknown: counts as large
+	if [ $mb -gt 0 ] && [ $mb -le $BOOT_CHECK_MB ]; then
+		log "volume $n: $fs, $4, checking it"
+		return 0
+	fi
+	log "volume $n: $fs, $4, too large for a check during the start"
+	/usr/sbin/shareos-notify send warn storage "fsck-$n" "Laufwerk $n: Prüfung nötig" "Volume $n: check needed" \
+		"$5 ($fs). Die Prüfung dauert bei dieser Größe Stunden und läuft deshalb nicht beim Start. Daten sichern, dann im Terminal: shareos-storage check $n" \
+		"On this $fs drive: $4. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check $n" >/dev/null 2>&1
+	return 1
+}
 check_volume() {   # name device fs [full]
-	local n=$1 dev=$2 fs=$3 rc=0 mb
+	local n=$1 dev=$2 fs=$3 rc=0
 	# mounted already – by the start system (ShareOS Lite: the volume with
 	# the system, checked there) or still in use somewhere: e2fsck refuses a
 	# mounted file system with exit 8, which is no error of the file system
@@ -146,20 +164,15 @@ check_volume() {   # name device fs [full]
 		ext3)
 			e2fsck -p -E journal_only "$dev" >/dev/null 2>&1; rc=$?
 			if [ $rc -ge 4 ] || [ "$(fs_state "$dev")" != clean ]; then
-				log "volume $n: errors are recorded in the file system, checking it (this can take long)"
+				check_small "$n" "$dev" "$fs" "errors are recorded in the file system" "Im Dateisystem sind Fehler vermerkt" || return 0
 				e2fsck -p "$dev" >/dev/null 2>&1; rc=$?
 			fi ;;
 		ext2)
 			if [ "$(fs_state "$dev")" != clean ]; then
-				mb=$(($(cat "$SYSBLOCK/${dev##*/}/size" 2>/dev/null || echo 0) / 2048))
-				if [ $mb -gt $EXT2_CHECK_MB ]; then
-					log "volume $n: ext2, not unmounted cleanly, too large for a check during the start"
-					/usr/sbin/shareos-notify send warn storage "fsck-$n" "Laufwerk $n: Prüfung nötig" "Volume $n: check needed" \
-						"Das Laufwerk (ext2) wurde nicht sauber ausgehängt. Die Prüfung dauert bei dieser Größe lange und läuft deshalb nicht beim Start. Daten sichern, dann im Terminal: shareos-storage check $n" \
-						"The drive (ext2) was not unmounted cleanly. At this size the check takes long, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check $n" >/dev/null 2>&1
-					return 0
-				fi
-				log "volume $n: ext2, not unmounted cleanly, checking it"
+				case "$(fs_state "$dev")" in
+					*error*) check_small "$n" "$dev" "$fs" "errors are recorded in the file system" "Im Dateisystem sind Fehler vermerkt" ;;
+					*) check_small "$n" "$dev" "$fs" "not unmounted cleanly" "Das Laufwerk wurde nicht sauber ausgehängt" ;;
+				esac || return 0
 				e2fsck -p "$dev" >/dev/null 2>&1; rc=$?
 			fi ;;
 	esac
@@ -177,14 +190,20 @@ check_volume() {   # name device fs [full]
 
 # the full check at a time the user chooses: unmount, check, mount again
 cmd_check() {
-	local n=$1 fs dev rc
+	local n=$1 fs dev rc t
 	valid_name "$n" && [ "$(uci -q get storage.$n)" = volume ] || { echo "unknown volume $n" >&2; return 2; }
 	fs=$(uci -q get storage.$n.fstype || echo ext4)
 	case "$fs" in ext[234]) ;; *) echo "volume $n: no check for $fs" >&2; return 2 ;; esac
 	dev=$(volume_dev $n) || { echo "volume $n: file system not found" >&2; return 1; }
 	umount_volume "$n" || { echo "volume $n is busy – stop the services and apps that use it first" >&2; return 1; }
 	echo "checking $dev ($fs), do not switch the box off"
+	echo "This can take hours. It goes on when this window is closed; the log then has the result."
+	# a closed terminal must not end it halfway, the volume has to be mounted again
+	trap '' HUP PIPE
+	log "volume $n: file system check started ($dev, $fs)"
+	t=$(cut -d. -f1 /proc/uptime)
 	check_volume "$n" "$dev" "$fs" full; rc=$?
+	log "volume $n: file system check done after $((($(cut -d. -f1 /proc/uptime) - t) / 60)) min, $([ $rc = 0 ] && echo "no errors left" || echo "errors are left")"
 	mount_volume "$n" || return 1
 	[ $rc = 0 ] && echo "volume $n: no errors left"
 	return $rc

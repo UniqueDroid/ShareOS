@@ -556,7 +556,7 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
    *VALUES* shows it. With a wrong password the command is refused.
 8. **History:** restart the box, then `shareos-sensors list` – the last value is still there. The app *SensorBoard* from the store shows it as a graph.
 9. **Time Machine** (experimental; keep another backup of the Mac): create a share, tick "Time Machine: Macs can back up to this share", and add it on the Mac under *System Settings → General → Time Machine*. Set a disk usage limit there. Run a first backup, change some files, back up again, restore a file. If a large first backup breaks off, start it again – it goes on where it stopped – and tell us in #291.
-10. **Drives with ext3 or ext2:** they are mounted as before. `shareos-storage check <name>` unmounts such a drive, checks it and mounts it again; it refuses while the drive is in use.
+10. **Drives with ext3 or ext2:** they are mounted as before. `shareos-storage check <name>` unmounts such a drive, checks it and mounts it again; it refuses while the drive is in use. It goes on when the terminal window is closed; *Logs* shows start, duration and result. From 0.4.0-beta.6 on, a drive of more than 64 GB with recorded errors does not hold up the start: the box is reachable, the drive is mounted, and *Messages* says that a check is needed.
 11. **Glass look:** open a selection field, for example under *System → Appearance* – light text on dark blue (light theme: dark text on a light ground).
 
 Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (without the new share in step 2), step 5 with an HP Smart Tank 5100 and step 6 with a CanoScan LiDE 70 on a DNS-320 (December 2026).
