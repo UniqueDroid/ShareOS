@@ -26,8 +26,11 @@ permissions:
   pages: write
   id-token: write
 
+# A newer run replaces the running one – but every build that ends starts a run
+# here, and most of them have nothing to do (see "if" of the job): these get a
+# group of their own, or they would cancel a real update of the website.
 concurrency:
-  group: pages
+  group: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))) && 'pages' || format('pages-idle-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
