@@ -2309,7 +2309,9 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Его ключ и все выданные им сертификаты удаляются с устройства. Приборы, которые используют один из них, сохраняют свою копию, но продлить её будет нельзя.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Это устройство тоже использует такой сертификат: оно получит новый самоподписанный, и после перезагрузки страницы браузер снова предупредит.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Корневой сертификат на компьютерах и телефонах удалите сами. Это нельзя отменить.",
-		"Certificate authority removed.": "Центр сертификации удалён."
+		"Certificate authority removed.": "Центр сертификации удалён.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Настройки → Печать: сохранить найденный принтер. ChromeOS не передаёт название, поэтому файл получает имя принтера.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Для Windows используйте только латинские буквы без знаков и цифры: принтеры с умлаутами, диакритикой или другими особыми символами в имени он не находит."
 	},
 	"patterns": [
 		[

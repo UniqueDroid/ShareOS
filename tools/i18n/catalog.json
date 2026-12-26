@@ -2327,7 +2327,9 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.",
-		"Certificate authority removed."
+		"Certificate authority removed.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name."
 	],
 	"patterns": [
 		[

@@ -22,6 +22,7 @@ const PDF_HOWTO = [
 	['macOS', 'System Settings → Printers & Scanners → Add Printer.'],
 	['iPhone, iPad', 'Share → Print. The printer must be in the same network.'],
 	['Android', 'Print → All printers. If it is not found: add it with its address in the print service.'],
+	['ChromeOS', 'Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.'],
 	['Linux', 'Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.']
 ];
 const pdfTarget = (t) => html`<span data-i18n-skip><b>${t.name}</b></span>${PDF_KINDS[t.kind][1] ? html` · <span>${PDF_KINDS[t.kind][1]}</span>` : ''}`;
@@ -49,7 +50,8 @@ function pdfPrinterForm(d) {
 			<label class="f"><span>NAME</span><input name="name" value="${e.name}" maxlength="63" required placeholder="Invoices" autocomplete="off" spellcheck="false"></label>
 			<label class="f"><span>SAVE TO</span><select name="target">${group('share')}${group('user')}${group('inbox')}</select></label>
 		</div>
-		<p class="note">Computers and phones show the printer under this name. In a personal folder only its owner can read the files.</p>`
+		<p class="note">Computers and phones show the printer under this name. In a personal folder only its owner can read the files.</p>
+		<p class="note" style="color:var(--amber)">For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.</p>`
 		: html`<p class="note">There is no share yet that a page could be saved to. Create one under <a href="#/shares/shares">Shares</a>.</p>`}
 		<div class="acts" style="margin-top:14px">${d.targets.length ? html`<button class="btn primary" type="submit">Save</button>` : ''}<button class="btn ghost" type="button" data-act="pdf-cancel">Cancel</button></div>
 	</form></section>`;
@@ -63,22 +65,23 @@ function pdfPrinterView() {
 		<div class="acts" style="margin-top:12px"><a class="btn primary" href="#/apps/store">Install from the store (PDF Printer)</a></div></div></div></div></section>`;
 	const add = html`<button class="btn primary" type="button" data-act="pdf-new"${d.printers.length >= 8 ? raw(' disabled') : ''}>New PDF printer</button>`;
 	return html`<section class="sec">
-		${d.printers.length ? html`<div class="g2">${d.printers.map((x) => pdfPrinterCard(x, d))}</div>
+		${d.printers.length ? html`<div class="g2" id="pdf-cards">${d.printers.map((x) => pdfPrinterCard(x, d))}</div>
 			<div class="acts" style="margin-top:14px">${S.pdfEdit ? '' : add}</div>`
 		: S.pdfEdit ? '' : html`<div class="panel"><div class="empty">${svg(I.info)}<div><span>No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.</span><div class="acts" style="margin-top:12px">${add}</div></div></div></div>`}
 	</section>
 	${S.pdfEdit ? pdfPrinterForm(d) : ''}
-	${d.printers.length ? html`<section class="sec"><form class="panel" id="f-pdfon" style="max-width:820px">
+	<section class="sec"><div class="g2" style="align-items:start">
+	${d.printers.length ? html`<form class="panel" id="f-pdfon">
 		<div class="ph"><span class="pt">PDF PRINTERS</span>${d.enabled ? html`<span class="tag ok ml">on</span>` : html`<span class="tag ml">off</span>`}</div>
 		<label class="chk"><input type="checkbox" name="enabled"${d.enabled ? raw(' checked') : ''}>PDF printers in the network (also start after a restart)</label>
 		<p class="note">Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.</p>
 		<div class="acts" style="margin-top:14px"><button class="btn primary" type="submit">Save</button></div>
-	</form></section>` : ''}
-	<section class="sec"><div class="panel" style="max-width:820px">
+	</form>` : ''}
+	<div class="panel">
 		<div class="ph"><span class="pt">HOW TO PRINT</span></div>
 		${PDF_HOWTO.map(([sys, how]) => html`<p style="margin:0 0 10px"><b data-i18n-skip>${sys}</b><br><span>${how}</span></p>`)}
 		<p class="note">The search works within one network only. From another VLAN or over a VPN, add the printer with its address.</p>
-	</div></section>`;
+	</div></div></section>`;
 }
 
 function pdfPrinterAfter() {

@@ -561,11 +561,12 @@ Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-32
 
 ## 14zzg. PDF-Drucker (0.4.0-beta.6)
 
-1. Die System-App *PDF Printer* installieren und unter *Services → PDF printers* einen Drucker anlegen: Name und Ziel für seine Dateien. Der erste schaltet das Drucken ein; nach einem Moment steht auf der Karte *ready*. Einen zweiten mit einem anderen Ziel anlegen.
+1. Die System-App *PDF Printer* installieren und unter *Services → PDF printers* einen Drucker anlegen: Name und Ziel für seine Dateien. Windows findet Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen nicht („Büro“ fehlt, „Buero“ erscheint sofort); Linux, Android und ChromeOS schon. Der erste schaltet das Drucken ein; nach einem Moment steht auf der Karte *ready*. Einen zweiten mit einem anderen Ziel anlegen.
 2. **Windows:** *Einstellungen → Drucker und Scanner → Gerät hinzufügen*. Falls er nicht gefunden wird: manuell hinzufügen, über die Adresse, Gerätetyp *IPP*, mit der Adresse *For Windows* der Karte (`http://<box>:8631/ipp/print`). Eine Textseite und ein Foto drucken.
 3. **Linux:** Die Einstellungen des Desktops finden ihn. Den Treiber *IPP Everywhere* wählen, nicht *Generic IPP Everywhere Printer*: Der schickt Bilder, und der Text des PDFs lässt sich nicht durchsuchen. Auf der Kommandozeile:
    `sudo lpadmin -p MeinDrucker -E -v ipp://<box>:8631/ipp/print -m everywhere`
 4. **Handy:** iPhone und iPad mit *Teilen → Drucken*, Android mit *Drucken → Alle Drucker*. Name, A4 und das blaue Druckerbild erscheinen.
+   **ChromeOS:** *Einstellungen → Drucken* findet die Drucker, dort speichern. Es schickt keinen Titel des Dokuments mit, die Datei bekommt deshalb den Namen des Druckers (`2026-12-26 1348 MeinDrucker.pdf`).
 5. Die Dateien heißen z. B. `2026-12-26 0950 Titel.pdf` und liegen am gewählten Ziel. In einem persönlichen Ordner kann nur sein Besitzer sie lesen.
 6. Einen Drucker umbenennen und ihm ein anderes Ziel geben: Rechner, die ihn über die Adresse eingerichtet haben, drucken weiter. Alle ausschalten: Es antwortet nichts mehr.
 7. Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN wird der Drucker mit seiner Adresse eingerichtet (Ports 8631 und folgende); ein mDNS-Reflektor im Router (z. B. das Paket *Avahi* der pfSense) trägt die Suche hinüber.

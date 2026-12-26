@@ -99,7 +99,7 @@ check "the format is found without being told" "[ \"\$(ipp $PORT print 'Auto' ap
 check "the same title twice: both are kept" "ipp $PORT print 'Foto' image/urf $T/a.urf >/dev/null && [ \"\$(ls $D | grep -c Foto)\" = 2 ]"
 check "a title with a path and other nasty things" "ipp $PORT print '../../etc/x:y*z\"\$(id)' application/pdf $T/a.pdf >/dev/null && ls $D | grep -qE '^[0-9 -]+ etc x y z \\\$\(id\)\.pdf\$'"
 check "a long title: cut, no half letter" "ipp $PORT print \"\$(python3 -c 'print(\"ü\"*150)')\" application/pdf $T/a.pdf >/dev/null && ls $D | python3 -c 'import sys; sys.exit(not any(l.strip().endswith(\"ü\"*39+\".pdf\") for l in open(0, encoding=\"utf-8\", errors=\"strict\")))'"
-check "no title" "ipp $PORT print '' application/pdf $T/a.pdf >/dev/null && ls $D | grep -qE ' (Print|Untitled)\.pdf\$'"
+check "no title: the name of the printer" "ipp $PORT print '' application/pdf $T/a.pdf >/dev/null && ls $D | grep -qE '^[0-9-]+ [0-9]{4} PrinterJan\.pdf\$' && ! ls $D | grep -q Untitled"
 check "into a personal folder: only its owner may read it" "[ \"\$(ipp $((PORT + 1)) print 'Brief' application/pdf $T/a.pdf)\" = completed ] && [ \"\$(stat -c %a $T/mnt/data/home/anna/*Brief.pdf)\" = 600 ]"
 check "into a Paperless inbox" "[ \"\$(ipp $((PORT + 2)) print 'Beleg' application/pdf $T/a.pdf)\" = completed ] && [ -s $T/mnt/data/home/anna/Paperless/*Beleg.pdf ]"
 n=$(ls "$D" | wc -l)
