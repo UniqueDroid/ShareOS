@@ -5,6 +5,7 @@ the header and the picture.) The table must point at the objects, the length of
 every stream must be right, the page as large as asked for."""
 import re
 import sys
+import zlib
 
 b = open(sys.argv[1], 'rb').read()
 
@@ -30,8 +31,13 @@ for n, i in enumerate(at, 1):
     s = re.match(rb'%d 0 obj\n<<(?:(?!>>\nstream).)*?/Length (\d+) >>\nstream\n' % n, b[i:], re.S)
     if s and not b.startswith(b'\nendstream\nendobj\n', i + s.end() + int(s[1])):
         fail(f'the stream of object {n} has the wrong length')
-if b.count(b'/Subtype /Image') != 1 or b'\xff\xd8\xff' not in b:
+if b.count(b'/Subtype /Image') != 1 or (b'\xff\xd8\xff' not in b and b'/FlateDecode' not in b):
     fail('no picture')
+flate = re.search(rb'/Width (\d+) /Height (\d+) .*?/Colors (\d) /BitsPerComponent (\d) .*?>>\nstream\n', b, re.S)
+if flate:   # print2pdf: every line with its filter byte
+    w, h, c, n = (int(x) for x in flate.groups())
+    if len(zlib.decompressobj().decompress(b[flate.end():])) != h * (1 + (w * c * n + 7) // 8):
+        fail('the picture is not complete')
 if len(sys.argv) > 3:
     box = re.search(rb'/MediaBox \[ 0 0 ([\d.]+) ([\d.]+) \]', b)
     mm = [float(v) * 25.4 / 72 for v in box.groups()]

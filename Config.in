@@ -17,6 +17,7 @@ source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-adguardhome/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-mediamtx/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-go2rtc/Config.in"
 source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-airsane/Config.in"
+source "$BR2_EXTERNAL_SHAREOS_PATH/package/shareos-ippeveprinter/Config.in"
 
 endmenu
 

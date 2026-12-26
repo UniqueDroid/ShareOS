@@ -1,0 +1,297 @@
+#!/bin/sh
+#
+# shareos-pdfprinter – printers that make a PDF file (system app "pdfprinter", #296)
+#
+#   shareos-pdfprinter start | stop | restart
+#   shareos-pdfprinter apply     start or stop what the settings ask for
+#   shareos-pdfprinter add <name> <share:name|inbox:name|user:account>
+#                                a new printer; prints its id
+#   shareos-pdfprinter remove <id>
+#   shareos-pdfprinter status    key=value lines
+#   shareos-pdfprinter boot      start at boot when switched on
+#   shareos-pdfprinter stop-all  stop (system app removed, shutdown)
+#
+# shareos-service: boot start stop-all
+#
+# Every printer is an ippeveprinter (CUPS) of its own: current systems print to
+# it without a driver (IPP Everywhere, AirPrint, Mopria). They send PDF, page
+# images or JPEG; print2pdf makes a PDF of it.
+#
+# What comes from the network is only touched by the user "pdfprint". A
+# finished document goes through a queue to "serve", which runs as root and
+# stores it as the target asks for (store-file.sh).
+#
+# The documents wait on a drive, not in the memory: a page in color is up to
+# 26 MB. Files are only deleted by a fixed name in the current folder, after
+# going into it; the files in $RUN are emptied instead.
+#
+# Settings: UCI pdfprinter – main.enabled, a section "printer" for each one
+# (name, target, port).
+#   SHAREOS_ROOT=<dir>              fake root for files (tests)
+#   SHAREOS_PDFPRINTER_APP=<dir>    the unpacked app (tests)
+#   SHAREOS_PDFPRINTER_AS_ROOT=1    no user of its own (tests)
+#   SHAREOS_PDFPRINTER_PORT=<n>     the first port (tests)
+#
+[ -n "$SHAREOS_ROOT" ] || PATH=/usr/sbin:/usr/bin:/sbin:/bin:/opt/shareos/bin
+R=${SHAREOS_ROOT:-}
+APP=${SHAREOS_PDFPRINTER_APP:-/opt/shareos/sysapps/pdfprinter}
+RUN=$R/tmp/shareos-pdfprinter
+AVAHI=$R/etc/avahi/services
+PORT=${SHAREOS_PDFPRINTER_PORT:-8631}
+PUSER=pdfprint
+MAX=8
+SELF=$(readlink -f "$0")
+
+die() { echo "error: $*"; exit 1; }
+if [ -n "$SHAREOS_ROOT" ]; then u() { uci -q -c "$R/etc/config" "$@"; }; else u() { uci -q "$@"; }; fi
+uget() { u get "$1"; }
+enabled() { [ "$(uget pdfprinter.main.enabled)" = 1 ]; }
+installed() { [ -x "$APP/bin/ippeveprinter" ] && [ -x "$APP/bin/print2pdf" ]; }
+printers() { u show pdfprinter | sed -n "s/^pdfprinter\.\(p[0-9]*\)='\{0,1\}printer'\{0,1\}\$/\1/p"; }
+note() { if [ -n "$SHAREOS_ROOT" ]; then echo "$*" >> "$RUN/messages"; else logger -t shareos-pdfprinter "$*"; fi; }
+
+# shellcheck source=src/shareos-core/usr/lib/shareos/store-file.sh
+. "${SHAREOS_STORE_FILE:-/usr/lib/shareos/store-file.sh}"
+
+as_user() {   # <shell command>, runs as "pdfprint"
+	if [ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ]; then sh -c "$1"; else su -s /bin/sh $PUSER -c "$1"; fi
+}
+
+# --- a document, as "pdfprint": ippeveprinter calls this script with the file
+document() {   # <file>
+	cd "$SHAREOS_PDFPRINTER_SPOOL" || return 1
+	convert "$1"; rc=$?
+	# ippeveprinter would keep what was sent and an empty .prn next to it
+	n=${1##*/}
+	rm -f ./"$n" ./"${n%.*}".prn
+	return $rc
+}
+convert() {   # <file>
+	n=$$
+	size=$(wc -c < "$1")
+	r=$(LD_LIBRARY_PATH=$APP/lib "$APP/bin/print2pdf" "$1" "doc-$n.pdf") || return 1
+	printf '%s' "${IPP_JOB_NAME:-}" > "doc-$n.title"
+	echo "${CONTENT_TYPE:-?} ${r% *} $size bytes ${r#* } pages" > "doc-$n.info"
+	echo "$SHAREOS_PDFPRINTER_ID $n" > "$RUN/queue"
+	i=0
+	while [ ! -f "doc-$n.done" ]; do
+		i=$((i + 1)); [ $i -gt 1200 ] && break
+		sleep 0.5
+	done
+	e=$(cat "doc-$n.done" 2>/dev/null || echo "error: no answer")
+	rm -f ./doc-"$n".pdf ./doc-"$n".title ./doc-"$n".info ./doc-"$n".done
+	case "$e" in error:*) echo "ERROR: ${e#error: }" >&2; return 1 ;; esac
+	return 0
+}
+if [ -n "$SHAREOS_PDFPRINTER_ID" ]; then document "$1"; exit; fi
+
+# a name for the file: time and title, without what Windows or a shell dislikes
+filename() {   # <title>
+	t=$(printf '%s' "$1" | tr '\001-\037\177' ' ' | tr '/\\:*?"<>|' ' ' |
+		sed 's/^Microsoft [A-Z][A-Za-z]* - //; s/\.[A-Za-z]\{2,4\}[a-z]\{0,1\}$//; s/  */ /g; s/^[ .]*//; s/[ .]*$//')
+	# at most 80 bytes, but no half letter at the end
+	t=$(T=$t ucode -e 'let t = getenv("T") ?? "";
+		if (length(t) > 80) {
+			t = substr(t, 0, 80);
+			while (length(t) && (ord(t, length(t) - 1) & 0xc0) == 0x80) t = substr(t, 0, length(t) - 1);
+			if (length(t) && ord(t, length(t) - 1) >= 0xc0) t = substr(t, 0, length(t) - 1);
+		}
+		print(rtrim(t));')
+	echo "$(date '+%Y-%m-%d %H%M') ${t:-Print}.pdf"
+}
+
+store() {   # <id> <number>, as root
+	echo "$1 $2" | grep -qE '^p[0-9]{1,3} [0-9]{1,10}$' || return 1
+	f=$(spool "$1") || return 1
+	f=$f/doc-$2
+	a=$(
+		target "$(uget "pdfprinter.$1.target")"
+		name=$(filename "$(as_user "head -c 300 '$f.title'")")
+		rc=$RUN/store.rc; : > "$rc"
+		name=$({ as_user "cat '$f.pdf'"; echo $? > "$rc"; } | {
+			if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$name" 002 "$rc" '' ''
+			elif [ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ]; then sh -c "$SAVE" sh "$DIR" "$name" 077 "$rc" '' ''
+			else su -s /bin/sh "$OWNER" -c "$SAVE" sh "$DIR" "$name" 077 "$rc" '' ''; fi; })
+		[ -n "$name" ] || die "could not write the file (drive full?)"
+		echo "$name"
+	)
+	what=$(as_user "head -c 200 '$f.info'" 2>/dev/null | tr -cd 'A-Za-z0-9 /.+-')
+	as_user "cat > '$f.new' && mv '$f.new' '$f.done'" <<X
+$a
+X
+	note "$(uget "pdfprinter.$1.name"): $what -> $(uget "pdfprinter.$1.target") $a"
+}
+
+serve() {
+	exec 3<>"$RUN/queue"
+	while read -r id n rest <&3; do [ -z "$rest" ] && store "$id" "$n" 3>&-; done
+}
+
+# --- folders ---
+# where the documents of a printer wait: the apps drive, else the drive of the target
+spool() {   # <id>
+	v=$(uget storage.global.apps)
+	if [ -z "$v" ] || { [ -z "$SHAREOS_ROOT" ] && ! grep -q " /mnt/$v " /proc/mounts; }; then
+		v=$( target "$(uget "pdfprinter.$1.target")" >/dev/null; v=${DIR#"$R"/mnt/}; echo "${v%%/*}" )
+	fi
+	case "$v" in ''|*[!A-Za-z0-9_-]*) return 1 ;; esac
+	echo "$R/mnt/$v/.shareos/pdfprinter/$1"
+}
+prepare() {
+	mkdir -p "$RUN" || die "cannot write $RUN"
+	[ -p "$RUN/queue" ] || mkfifo "$RUN/queue"
+	[ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ] && return 0
+	grep -q "^$PUSER:" /etc/group || addgroup -S $PUSER
+	grep -q "^$PUSER:" /etc/passwd || adduser -S -D -H -G $PUSER -h /tmp -s /bin/false $PUSER 2>/dev/null
+	chown root:root "$RUN"; chmod 755 "$RUN"
+	chown root:$PUSER "$RUN/queue"; chmod 620 "$RUN/queue"
+}
+make_spool() {   # <folder>
+	b=${1%/*}
+	mkdir -p "$1" || return 1
+	[ "$(readlink -f "$1")" = "$1" ] || return 1
+	if [ -z "$SHAREOS_PDFPRINTER_AS_ROOT" ]; then
+		chmod 711 "${b%/*}" "$b"
+		chown $PUSER:$PUSER "$1" 2>/dev/null && chmod 700 "$1" || return 1
+	fi
+	# what an interrupted job left behind, as the user of the folder
+	as_user "cd '$1' && find . -maxdepth 1 -type f -exec rm -f {} +"
+}
+
+# --- the programs ---
+pid_of() {   # <pid file> <word in its command line>
+	p=$(cat "$1" 2>/dev/null)
+	[ -n "$p" ] && kill -0 "$p" 2>/dev/null && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q "$2" && echo "$p"
+}
+serve_pid() { pid_of "$RUN/serve.pid" 'pdfprinter serve'; }
+printer_pid() { pid_of "$RUN/$1.pid" ippeveprinter; }
+
+launch() {   # <pid file> <user> <command>
+	if [ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ]; then
+		sh -c "exec $3" </dev/null >/dev/null 2>&1 &
+		echo $! > "$1"
+	else start-stop-daemon -S -q -b -m -p "$1" -c "$2" -x /bin/sh -- -c "exec $3"; fi
+}
+
+printer_start() {   # <id>
+	PNAME=$(uget "pdfprinter.$1.name"); port=$(uget "pdfprinter.$1.port")
+	[ -n "$PNAME" ] && [ -n "$port" ] || return 1
+	d=$(spool "$1") && make_spool "$d" || { note "$PNAME: no drive for its documents"; return 1; }
+	host=$(cat /proc/sys/kernel/hostname).local
+	: > "$RUN/$1.log"; : > "$RUN/$1.pid"
+	[ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ] || chown $PUSER "$RUN/$1.log"
+	(
+		export PNAME SHAREOS_AVAHI_SERVICE="$d/announce" SHAREOS_PDFPRINTER_SPOOL="$d" SHAREOS_PDFPRINTER_ID="$1"
+		launch "$RUN/$1.pid" $PUSER "env LD_LIBRARY_PATH='$APP/lib' '$APP/bin/ippeveprinter' --no-web-forms -M ShareOS -m 'PDF Printer' -n '$host' -p $port -s 20,20 -d '$d' -f application/pdf,image/urf,image/pwg-raster,image/jpeg -c '$SELF' \"\$PNAME\" >>'$RUN/$1.log' 2>&1"
+	)
+	i=0; while [ $i -lt 40 ] && [ ! -s "$d/announce" ]; do sleep 0.25; i=$((i + 1)); done
+	# read as the user that wrote it: a link in there leads nowhere
+	mkdir -p "$AVAHI"
+	( umask 022; as_user "head -c 8192 '$d/announce'" > "$RUN/announce.new" ) 2>/dev/null
+	[ -s "$RUN/announce.new" ] || { note "$PNAME: did not start"; return 1; }
+	mv "$RUN/announce.new" "$AVAHI/shareos-pdfprinter-$1.service"
+	CHANGED=1
+}
+stop_pid() {   # <pid>
+	[ -n "$1" ] || return 0
+	kill "$1" 2>/dev/null
+	i=0; while [ $i -lt 20 ] && kill -0 "$1" 2>/dev/null; do sleep 0.2; i=$((i + 1)); done
+	kill -9 "$1" 2>/dev/null
+}
+printer_stop() {   # <id>
+	stop_pid "$(printer_pid "$1")"
+	: > "$RUN/$1.pid"; : > "$RUN/$1.conf"
+	[ -f "$AVAHI/shareos-pdfprinter-$1.service" ] || return 0
+	( cd "$AVAHI" && rm -f ./shareos-pdfprinter-"$1".service )
+	CHANGED=1
+}
+# printers with a pid on record (the file is empty after they stopped)
+running() { for f in "$RUN"/p*.pid; do [ -s "$f" ] && { f=${f##*/}; echo "${f%.pid}"; }; done; }
+
+stop_all() {
+	CHANGED=
+	for id in $(running); do printer_stop "$id"; done
+	stop_pid "$(serve_pid)"
+	[ -d "$RUN" ] && : > "$RUN/serve.pid"
+	announce
+}
+announce() { [ -z "$CHANGED" ] || [ -n "$SHAREOS_ROOT" ] || avahi-daemon -r >/dev/null 2>&1; }
+
+# one at a time; the folder is the lock, lock.pid tells whose it is
+lock() {
+	mkdir -p "$RUN"
+	i=0
+	until mkdir "$RUN/lock" 2>/dev/null; do
+		o=$(cat "$RUN/lock.pid" 2>/dev/null)
+		[ -n "$o" ] && ! kill -0 "$o" 2>/dev/null && { unlock; continue; }
+		i=$((i + 1)); [ $i -gt 120 ] && die "busy"
+		sleep 0.5
+	done
+	echo $$ > "$RUN/lock.pid"
+	trap unlock EXIT
+	trap 'exit 1' INT TERM
+}
+unlock() { : > "$RUN/lock.pid"; rmdir "$RUN/lock" 2>/dev/null; }
+
+apply() {
+	CHANGED=
+	if ! installed || ! enabled || [ -z "$(printers)" ]; then stop_all; return 0; fi
+	prepare
+	for id in $(running); do
+		# gone, or with other settings
+		[ "$(cat "$RUN/$id.conf" 2>/dev/null)" = "$(u show "pdfprinter.$id")" ] && [ -n "$(printer_pid "$id")" ] || printer_stop "$id"
+	done
+	[ -n "$(serve_pid)" ] || launch "$RUN/serve.pid" root "sh '$SELF' serve"
+	for id in $(printers); do
+		[ -n "$(printer_pid "$id")" ] && continue
+		printer_start "$id" && u show "pdfprinter.$id" > "$RUN/$id.conf"
+	done
+	announce
+}
+
+add() {   # <name> <target>
+	[ -n "$1" ] && [ "$(printf '%s' "$1" | wc -c)" -le 63 ] || die "the name must have 1 to 63 characters"
+	case "$1" in *[\|\"\'\`\\\$]*) die "this character is not allowed in the name" ;; esac
+	[ "$(printf '%s' "$1" | tr -d '\001-\037\177')" = "$1" ] || die "this character is not allowed in the name"
+	e=$( target "$2" ) || { echo "$e"; exit 1; }
+	k=0; used=
+	for id in $(printers); do
+		k=$((k + 1)); used="$used $(uget "pdfprinter.$id.port") "
+		[ "$(uget "pdfprinter.$id.name")" = "$1" ] && die "there is a printer with this name"
+	done
+	[ $k -lt $MAX ] || die "no more than $MAX printers"
+	k=1; while [ -n "$(uget "pdfprinter.p$k")" ]; do k=$((k + 1)); done
+	port=$PORT; while case "$used" in *" $port "*) true ;; *) false ;; esac; do port=$((port + 1)); done
+	u set "pdfprinter.p$k=printer"; u set "pdfprinter.p$k.name=$1"; u set "pdfprinter.p$k.target=$2"; u set "pdfprinter.p$k.port=$port"
+	u commit pdfprinter
+	echo "p$k"
+}
+
+status() {
+	echo "installed=$(installed && echo 1 || echo 0)"
+	echo "enabled=$(enabled && echo 1 || echo 0)"
+	echo "running=$([ -n "$(serve_pid)" ] && echo 1 || echo 0)"
+	#   printer=<id>|<name>|<target>|<port>|<running>|<memory in kB>
+	for id in $(printers); do
+		p=$(printer_pid "$id")
+		echo "printer=$id|$(uget "pdfprinter.$id.name")|$(uget "pdfprinter.$id.target")|$(uget "pdfprinter.$id.port")|$([ -n "$p" ] && echo 1 || echo 0)|$([ -n "$p" ] && sed -n 's/^VmRSS:[^0-9]*\([0-9]*\).*/\1/p' "/proc/$p/status")"
+	done
+}
+switch() {   # <0|1>
+	u set pdfprinter.main=pdfprinter; u set "pdfprinter.main.enabled=$1"; u commit pdfprinter
+}
+
+case "$1" in
+	start) installed || die 'the system app "pdfprinter" is not installed (store)'; switch 1; lock; apply ;;
+	stop) switch 0; lock; stop_all ;;
+	restart) lock; stop_all; apply ;;
+	apply|boot) lock; apply ;;
+	stop-all) lock; stop_all ;;
+	serve) serve ;;
+	add) lock; add "$2" "$3"; apply ;;
+	remove) lock
+		echo "$2" | grep -qE '^p[0-9]{1,3}$' && [ "$(uget "pdfprinter.$2")" = printer ] || die "no such printer"
+		u delete "pdfprinter.$2"; u commit pdfprinter; apply ;;
+	status) status ;;
+	*) sed -n '3,14p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

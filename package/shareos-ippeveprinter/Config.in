@@ -1,0 +1,14 @@
+config BR2_PACKAGE_SHAREOS_IPPEVEPRINTER
+	bool "shareos-ippeveprinter"
+	depends on BR2_USE_MMU # fork()
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_ZLIB
+	help
+	  ippeveprinter for the system app "pdfprinter" (#296): the box
+	  appears as a printer that current systems use without a driver
+	  (IPP Everywhere, AirPrint, Mopria), and print2pdf, which makes a
+	  PDF of what they send. Only this program of CUPS, without its
+	  server; DNS-SD through static avahi service files, as the
+	  firmware's avahi-daemon has no D-Bus.
+
+	  https://openprinting.github.io/cups/

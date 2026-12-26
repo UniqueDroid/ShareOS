@@ -1,0 +1,9 @@
+# printers that make a PDF file (system app "pdfprinter") – managed by
+# shareos-pdfprinter. A section for each printer:
+#   config printer 'p1'
+#           option name 'PrinterJan'
+#           option target 'user:jan'    (or share:<name>, inbox:<name>)
+#           option port '8631'
+
+config pdfprinter 'main'
+	option enabled '0'

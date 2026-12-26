@@ -1,0 +1,327 @@
+From: ShareOS <noreply@anthropic.com>
+Subject: [PATCH] ShareOS: ippeveprinter as the printer of the box
+
+- listens on every address; -n is only the name in the answers
+- only private addresses may connect
+- no Print-URI and Send-URI (they fetch any address, also file:), no web pages
+  (they list the print jobs of everybody)
+- a static avahi service file ($SHAREOS_AVAHI_SERVICE), as the avahi-daemon of
+  ShareOS has no D-Bus
+- 300 dpi: a color page at 600 dpi is 100 MB
+
+---
+--- a/tools/ippeveprinter.c
++++ b/tools/ippeveprinter.c
+@@ -1073,6 +1073,35 @@
+ 
+ 
+ /*
++ * 'shareos_private()' - ShareOS: only the local network and VPNs may print.
++ */
++
++static int				/* O - 1 if the address is a private one */
++shareos_private(const http_addr_t *addr)/* I - Address of the client */
++{
++  const unsigned char	*b;		/* IPv4 address */
++
++#ifdef AF_INET6
++  if (addr->addr.sa_family == AF_INET6)
++  {
++    b = (const unsigned char *)&addr->ipv6.sin6_addr;
++    if (!IN6_IS_ADDR_V4MAPPED(&addr->ipv6.sin6_addr))
++      return (IN6_IS_ADDR_LOOPBACK(&addr->ipv6.sin6_addr) || (b[0] & 0xfe) == 0xfc || (b[0] == 0xfe && (b[1] & 0xc0) == 0x80));
++    b += 12;
++  }
++  else
++#endif /* AF_INET6 */
++  if (addr->addr.sa_family == AF_INET)
++    b = (const unsigned char *)&addr->ipv4.sin_addr;
++  else
++    return (0);
++
++  return (b[0] == 127 || b[0] == 10 || (b[0] == 172 && (b[1] & 0xf0) == 16) || (b[0] == 192 && b[1] == 168) ||
++          (b[0] == 169 && b[1] == 254) || (b[0] == 100 && (b[1] & 0xc0) == 64));
++}
++
++
++/*
+  * 'create_client()' - Accept a new network connection and create a client
+  *                     object.
+  */
+@@ -1105,7 +1134,15 @@
+     return (NULL);
+   }
+ 
+-  httpGetHostname(client->http, client->hostname, sizeof(client->hostname));
++  if (!shareos_private(httpGetAddress(client->http)))
++  {
++    httpClose(client->http);
++    free(client);
++    return (NULL);
++  }
++
++  /* ShareOS: the address, no question to a name server for every request */
++  httpAddrString(httpGetAddress(client->http), client->hostname, sizeof(client->hostname));
+ 
+   if (Verbosity)
+     fprintf(stderr, "Accepted connection from %s\n", client->hostname);
+@@ -1463,11 +1500,9 @@
+   static const int	ops[] =		/* operations-supported values */
+   {
+     IPP_OP_PRINT_JOB,
+-    IPP_OP_PRINT_URI,
+-    IPP_OP_VALIDATE_JOB,
++    IPP_OP_VALIDATE_JOB,	/* ShareOS: no Print-URI, no Send-URI */
+     IPP_OP_CREATE_JOB,
+     IPP_OP_SEND_DOCUMENT,
+-    IPP_OP_SEND_URI,
+     IPP_OP_CANCEL_JOB,
+     IPP_OP_GET_JOB_ATTRIBUTES,
+     IPP_OP_GET_JOBS,
+@@ -1728,7 +1763,7 @@
+ 
+   if (printer->port)
+   {
+-    if ((printer->ipv4 = create_listener(servername, printer->port, AF_INET)) < 0)
++    if ((printer->ipv4 = create_listener(NULL, printer->port, AF_INET)) < 0)
+     {
+       perror("Unable to create IPv4 listener");
+       goto bad_printer;
+@@ -1754,7 +1789,7 @@
+ 
+     while (serverport < 10000)
+     {
+-      if ((printer->ipv4 = create_listener(servername, serverport, AF_INET)) >= 0)
++      if ((printer->ipv4 = create_listener(NULL, serverport, AF_INET)) >= 0)
+         break;
+ 
+       serverport ++;
+@@ -1772,11 +1807,10 @@
+     }
+   }
+ 
+-  if ((printer->ipv6 = create_listener(servername, printer->port, AF_INET6)) < 0)
+-  {
++  /* ShareOS: on every address (the name is only for the addresses in the
++   * answers), and without IPv6 when the kernel has none */
++  if ((printer->ipv6 = create_listener(NULL, printer->port, AF_INET6)) < 0)
+     perror("Unable to create IPv6 listener");
+-    goto bad_printer;
+-  }
+ 
+  /*
+   * Prepare values for the printer attributes...
+@@ -4506,8 +4540,7 @@
+   };
+   static const int	pwg_raster_document_resolution_supported[] =
+   {
+-    300,
+-    600
++    300			/* ShareOS: a page at 600 dpi is 100 MB */
+   };
+   static const char * const pwg_raster_document_type_supported[] =
+   {
+@@ -4518,8 +4551,7 @@
+   {
+     "black_1",
+     "sgray_8",
+-    "srgb_8",
+-    "srgb_16"
++    "srgb_8"
+   };
+   static const char * const sides_supported[] =
+   {					/* sides-supported values */
+@@ -4532,7 +4564,7 @@
+     "CP1",
+     "IS1-4-5-19",
+     "MT1-2-3-4-5-6",
+-    "RS600",
++    "RS300",
+     "V1.4",
+     "W8"
+   };
+@@ -4541,7 +4573,7 @@
+     "CP1",
+     "IS1-4-5-7-19",
+     "MT1-2-3-4-5-6-8-9-10-11-12-13",
+-    "RS600",
++    "RS300",
+     "SRGB24",
+     "V1.4",
+     "W8"
+@@ -4551,7 +4583,7 @@
+     "CP1",
+     "IS1-4-5-7-19",
+     "MT1-2-3-4-5-6-8-9-10-11-12-13",
+-    "RS600",
++    "RS300",
+     "SRGB24",
+     "V1.4",
+     "W8",
+@@ -4562,7 +4594,7 @@
+     "CP1",
+     "IS1-4-5-19",
+     "MT1-2-3-4-5-6",
+-    "RS600",
++    "RS300",
+     "V1.4",
+     "W8",
+     "DM1"
+@@ -4916,10 +4948,10 @@
+   ippAddString(attrs, IPP_TAG_PRINTER, IPP_TAG_TEXT, "printer-make-and-model", NULL, make_model);
+ 
+   /* printer-resolution-default */
+-  ippAddResolution(attrs, IPP_TAG_PRINTER, "printer-resolution-default", IPP_RES_PER_INCH, 600, 600);
++  ippAddResolution(attrs, IPP_TAG_PRINTER, "printer-resolution-default", IPP_RES_PER_INCH, 300, 300);
+ 
+   /* printer-resolution-supported */
+-  ippAddResolution(attrs, IPP_TAG_PRINTER, "printer-resolution-supported", IPP_RES_PER_INCH, 600, 600);
++  ippAddResolution(attrs, IPP_TAG_PRINTER, "printer-resolution-supported", IPP_RES_PER_INCH, 300, 300);
+ 
+   /* printer-supply and printer-supply-description */
+   if (ppm_color > 0)
+@@ -5094,8 +5126,7 @@
+   {
+     "black_1",
+     "sgray_8",
+-    "srgb_8",
+-    "srgb_16"
++    "srgb_8"
+   };
+   static const char * const sides_supported[] =
+   {					/* sides-supported values */
+@@ -6100,7 +6131,10 @@
+ 	  return (respond_http(client, HTTP_STATUS_NOT_FOUND, NULL, NULL, 0));
+ 
+     case HTTP_STATE_GET :
+-        if (!strcmp(client->uri, "/en.strings"))
++        /* ShareOS: only the icons, the pages list everybody's print jobs */
++        if (strncmp(client->uri, "/icon", 5))
++	  return (respond_http(client, HTTP_STATUS_NOT_FOUND, NULL, NULL, 0));
++        else if (!strcmp(client->uri, "/en.strings"))
+ 	{
+ 	 /*
+ 	  * Send strings file.
+@@ -6555,10 +6589,6 @@
+ 		ipp_print_job(client);
+ 		break;
+ 
+-	    case IPP_OP_PRINT_URI :
+-		ipp_print_uri(client);
+-		break;
+-
+ 	    case IPP_OP_VALIDATE_JOB :
+ 		ipp_validate_job(client);
+ 		break;
+@@ -6571,10 +6601,6 @@
+ 		ipp_send_document(client);
+ 		break;
+ 
+-	    case IPP_OP_SEND_URI :
+-		ipp_send_uri(client);
+-		break;
+-
+ 	    case IPP_OP_CANCEL_JOB :
+ 		ipp_cancel_job(client);
+ 		break;
+@@ -7178,6 +7204,89 @@
+ 
+ 
+ /*
++ * 'shareos_puts()' - ShareOS: write text into an XML file.
++ */
++
++static void
++shareos_puts(FILE *fp, const char *s)	/* I - File, text */
++{
++  for (; *s; s ++)
++  {
++    if (*s == '&')
++      fputs("&amp;", fp);
++    else if (*s == '<')
++      fputs("&lt;", fp);
++    else if (*s == '>')
++      fputs("&gt;", fp);
++    else
++      putc(*s, fp);
++  }
++}
++
++
++/*
++ * 'shareos_txt()' - ShareOS: one TXT record from the values of an attribute.
++ */
++
++static void
++shareos_txt(FILE            *fp,	/* I - File */
++            const char      *key,	/* I - Name of the record */
++            ipp_attribute_t *attr)	/* I - Attribute */
++{
++  int		i,			/* Looping var */
++		n = 0;			/* Values written */
++  const char	*v;			/* Value */
++
++  if (!attr)
++    return;
++
++  fprintf(fp, "    <txt-record>%s=", key);
++  for (i = 0; i < ippGetCount(attr); i ++)
++  {
++    v = ippGetString(attr, i, NULL);
++    if (!strcmp(v, "application/octet-stream"))
++      continue;
++    if (!strncmp(v, "urn:uuid:", 9))
++      v += 9;
++    if (n ++)
++      putc(',', fp);
++    shareos_puts(fp, v);
++  }
++  fputs("</txt-record>\n", fp);
++}
++
++
++/*
++ * 'shareos_announce()' - ShareOS: a static service file for avahi, whose daemon
++ *                        has no D-Bus here; shareos-pdfprinter hands it over.
++ */
++
++static void
++shareos_announce(
++    ippeve_printer_t *printer)		/* I - Printer */
++{
++  const char	*path = getenv("SHAREOS_AVAHI_SERVICE");
++					/* Where to write it */
++  FILE		*fp;			/* Service file */
++
++  if (!path || (fp = fopen(path, "w")) == NULL)
++    return;
++
++  fputs("<?xml version=\"1.0\" standalone='no'?>\n<!DOCTYPE service-group SYSTEM \"avahi-service.dtd\">\n<service-group>\n  <name>", fp);
++  shareos_puts(fp, printer->dnssd_name);
++  fprintf(fp, "</name>\n  <service>\n    <type>_ipp._tcp</type>\n    <subtype>_universal._sub._ipp._tcp</subtype>\n    <subtype>_print._sub._ipp._tcp</subtype>\n    <port>%d</port>\n", printer->port);
++  fputs("    <txt-record>txtvers=1</txt-record>\n    <txt-record>qtotal=1</txt-record>\n    <txt-record>rp=ipp/print</txt-record>\n", fp);
++  shareos_txt(fp, "ty", ippFindAttribute(printer->attrs, "printer-make-and-model", IPP_TAG_TEXT));
++  shareos_txt(fp, "note", ippFindAttribute(printer->attrs, "printer-location", IPP_TAG_TEXT));
++  shareos_txt(fp, "pdl", ippFindAttribute(printer->attrs, "document-format-supported", IPP_TAG_MIMETYPE));
++  shareos_txt(fp, "UUID", ippFindAttribute(printer->attrs, "printer-uuid", IPP_TAG_URI));
++  shareos_txt(fp, "URF", ippFindAttribute(printer->attrs, "urf-supported", IPP_TAG_KEYWORD));
++  fputs("    <txt-record>Color=T</txt-record>\n    <txt-record>Duplex=F</txt-record>\n    <txt-record>kind=document,photo</txt-record>\n    <txt-record>PaperMax=legal-A4</txt-record>\n  </service>\n</service-group>\n", fp);
++  fclose(fp);
++}
++
++
++/*
+  * 'register_printer()' - Register a printer object via DNS-SD.
+  */
+ 
+@@ -7185,6 +7294,10 @@
+ register_printer(
+     ippeve_printer_t *printer)		/* I - Printer */
+ {
++#ifndef HAVE_DNSSD
++  shareos_announce(printer);
++#endif /* !HAVE_DNSSD */
++
+ #ifdef HAVE_DNSSD
+   ippeve_txt_t		ipp_txt;	/* DNS-SD IPP TXT record */
+   int			i,		/* Looping var */

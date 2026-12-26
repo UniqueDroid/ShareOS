@@ -7,6 +7,7 @@ pre-releases for test devices only.
 ## Unreleased
 
 - **Sidebar view: a third look at the interface.** The menu is at the side in groups, with the quick links below it and the address, uptime, load and kernel of the box at the foot. One bar at the top holds messages, services, clock and the buttons; header, main menu and footer of the classic view are gone, the pages stay the same. The menu can shrink to its icons, on a phone it comes in from the side. All accent colours, light and dark, classic and glass. Choose it on the login page or with its button in the header; the browser remembers the choice.
+- **A printer that makes PDF files (system app "pdfprinter", #296), first test version.** The box appears as a printer in the network, and what is printed to it is stored as a PDF in a share, a Paperless inbox or a personal folder. Windows, macOS, Linux, iPhone, iPad and Android need no driver (IPP Everywhere, AirPrint, Mopria). Up to eight printers, each with a name and a target of its own. The part that faces the network runs as a user of its own and answers private addresses only. No page in the web interface yet: `shareos-pdfprinter` on the command line. `tests/test-pdfprinter.sh`.
 - **Red notes have the size of the others.** The message chip in the header was flatter and in larger type than its neighbours, red tags in the pages too: the rule for error texts of the login page applied to them.
 
 ## 0.4.0-beta.5
