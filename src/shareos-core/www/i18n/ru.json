@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "УПРАВЛЕНИЕ",
 		"Show or hide the menu": "Показать или скрыть меню",
 		"Load": "Нагрузка",
-		"Kernel": "Ядро"
+		"Kernel": "Ядро",
+		"Saves to": "Сохраняет в",
+		"For Windows": "Для Windows",
+		"does not exist any more": "больше не существует",
+		"starting": "запускается",
+		"not running": "не работает",
+		"Invoices": "Счета",
+		"New PDF printer": "Новый PDF-принтер",
+		"NEW PDF PRINTER": "НОВЫЙ PDF-ПРИНТЕР",
+		"EDIT PDF PRINTER": "ИЗМЕНИТЬ PDF-ПРИНТЕР",
+		"PDF PRINTERS": "PDF-ПРИНТЕРЫ",
+		"PDF printers": "PDF-принтеры",
+		"PDF printers in the network (also start after a restart)": "PDF-принтеры в сети (запускаются и после перезагрузки)",
+		"PDF printer saved.": "PDF-принтер сохранён.",
+		"PDF printers saved.": "PDF-принтеры сохранены.",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "Компьютеры и телефоны показывают принтер под этим именем. В личной папке файлы может читать только её владелец.",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "PDF-принтеры – системное приложение: устройство видно в сети как принтер, а всё напечатанное сохраняется в PDF – в общую папку, личную папку или папку Paperless. Без драйвера, с компьютеров и телефонов.",
+		"Install from the store (PDF Printer)": "Установить из магазина (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "PDF-принтеров пока нет. У каждого есть имя и место для файлов, например один для счетов и один для папки Paperless.",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "Печатать на них может любой в сети без входа, и страницы передаются без шифрования. Ответ получают только частные адреса.",
+		"HOW TO PRINT": "КАК ПЕЧАТАТЬ",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "Параметры → Принтеры и сканеры → Добавить устройство. Если не найден: добавить вручную, по адресу, тип устройства IPP, с адресом для Windows.",
+		"System Settings → Printers & Scanners → Add Printer.": "Системные настройки → Принтеры и сканеры → Добавить принтер.",
+		"Share → Print. The printer must be in the same network.": "Поделиться → Напечатать. Принтер должен быть в той же сети.",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "Печать → Все принтеры. Если не найден: добавить его по адресу в службе печати.",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "Добавьте найденный принтер и выберите драйвер «IPP Everywhere». «Generic IPP Everywhere Printer» отправляет картинки, поиск по их тексту невозможен.",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "Поиск работает только внутри одной сети. Из другой VLAN или через VPN добавьте принтер по адресу.",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "Его файлы останутся. Компьютеры, на которых он добавлен, больше не смогут на нём печатать.",
+		"there is a printer with this name": "принтер с таким именем уже есть",
+		"no more than 8 printers": "не более 8 принтеров",
+		"the name must have 1 to 63 characters": "имя должно содержать от 1 до 63 символов",
+		"this character is not allowed in the name": "этот символ в имени не допускается",
+		"there is no user with this name": "пользователя с таким именем нет",
+		"this account has no personal folder": "у этой учётной записи нет личной папки"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"$1 теперь можно отключить."
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"Удалить PDF-принтер «$1»?"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

@@ -21,6 +21,7 @@ target() {   # share:<name> | inbox:<name> | user:<account>
 		fi
 	elif [ "${1%%:*}" = share ]; then DIR=
 	elif [ "${1%%:*}" = user ]; then
+		[ "$(uget accounts.$n)" = user ] || die "there is no user with this name"
 		OWNER=$n; sh=; v=$(uget accounts.$n.home)
 		[ -n "$v" ] || die "this account has no personal folder"
 		DIR=/mnt/$v/home/$n

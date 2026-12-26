@@ -950,6 +950,33 @@ def call(obj, method, args):
         if method == 'test':
             return {'ok': True}
         return pr
+    if obj == 'shareos.pdfprinter':
+        pd = STATE.setdefault('pdfprinter', {'installed': os.environ.get('MOCK_PDFPRINTER') != 'missing', 'enabled': False, 'busy': False, 'printers': [],
+            'targets': [{'id': 'share:photos', 'kind': 'share', 'name': 'photos'}, {'id': 'share:media', 'kind': 'share', 'name': 'media'}, {'id': 'inbox:u_anna', 'kind': 'inbox', 'name': 'anna'}, {'id': 'user:anna', 'kind': 'user', 'name': 'anna'}]})
+        ps = pd['printers']
+        if method == 'save':
+            if any(x['name'] == args.get('name') and x['id'] != args.get('id') for x in ps):
+                return {'error': 'there is a printer with this name'}
+            if args.get('id'):
+                next(x for x in ps if x['id'] == args['id']).update({'name': args['name'], 'target': args['target']})
+            else:
+                n = 1
+                while any(x['id'] == f'p{n}' for x in ps):
+                    n += 1
+                pd['enabled'] = pd['enabled'] or not ps
+                ps.append({'id': f'p{n}', 'name': args['name'], 'target': args['target'], 'port': 8630 + n, 'running': False})
+            pd['busy'] = pd['enabled']
+        elif method == 'remove':
+            pd['printers'] = [x for x in ps if x['id'] != args.get('id')]
+        elif method == 'set':
+            pd['enabled'] = pd['busy'] = bool(args.get('enabled'))
+            for x in ps:
+                x['running'] = False
+        elif method == 'status' and pd['busy']:
+            pd['busy'] = False
+            for x in ps:
+                x['running'] = pd['enabled']
+        return pd
     if obj == 'shareos.scanner':
         sc = STATE.setdefault('scanner', {'installed': True, 'enabled': False, 'running': False, 'searching': False, 'port': 8095, 'job': None, 'scanners': [
             {'id': 'plustek:libusb:001:004', 'vendor': 'Canon', 'model': 'CanoScan N670U/N676U/LiDE20', 'modes': ['color', 'gray', 'lineart'], 'resolutions': [75, 100, 150, 200, 300, 400, 600], 'width': 215, 'height': 297, 'formats': ['pdf', 'jpeg', 'png']},

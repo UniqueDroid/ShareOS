@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "الإدارة",
 		"Show or hide the menu": "إظهار القائمة أو إخفاؤها",
 		"Load": "الحمل",
-		"Kernel": "النواة"
+		"Kernel": "النواة",
+		"Saves to": "يحفظ في",
+		"For Windows": "لنظام Windows",
+		"does not exist any more": "لم يعد موجودًا",
+		"starting": "قيد التشغيل",
+		"not running": "لا تعمل",
+		"Invoices": "الفواتير",
+		"New PDF printer": "طابعة PDF جديدة",
+		"NEW PDF PRINTER": "طابعة PDF جديدة",
+		"EDIT PDF PRINTER": "تعديل طابعة PDF",
+		"PDF PRINTERS": "طابعات PDF",
+		"PDF printers": "طابعات PDF",
+		"PDF printers in the network (also start after a restart)": "طابعات PDF في الشبكة (تعمل أيضًا بعد إعادة التشغيل)",
+		"PDF printer saved.": "تم حفظ طابعة PDF.",
+		"PDF printers saved.": "تم حفظ طابعات PDF.",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "تعرض أجهزة الكمبيوتر والهواتف الطابعة بهذا الاسم. في المجلد الشخصي لا يمكن لغير مالكه قراءة الملفات.",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "طابعات PDF تطبيق نظام: يظهر الجهاز كطابعة في الشبكة، ويُحفظ ما يُطبع عليه كملف PDF – في مشاركة أو مجلد شخصي أو صندوق Paperless. دون برنامج تشغيل، من أجهزة الكمبيوتر والهواتف.",
+		"Install from the store (PDF Printer)": "التثبيت من المتجر (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "لا توجد طابعة PDF بعد. لكل طابعة اسم ومكان تُحفظ فيه ملفاتها، مثلًا واحدة للفواتير وأخرى لصندوق Paperless.",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "يمكن لأي شخص في الشبكة الطباعة عليها دون تسجيل الدخول، وتنتقل الصفحات دون تشفير. لا يُرد إلا على العناوين الخاصة.",
+		"HOW TO PRINT": "طريقة الطباعة",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "الإعدادات ← الطابعات والماسحات الضوئية ← إضافة جهاز. إذا لم يُعثر عليها: أضفها يدويًا بالعنوان، نوع الجهاز IPP، بعنوان Windows.",
+		"System Settings → Printers & Scanners → Add Printer.": "إعدادات النظام ← الطابعات والماسحات الضوئية ← إضافة طابعة.",
+		"Share → Print. The printer must be in the same network.": "مشاركة ← طباعة. يجب أن تكون الطابعة في الشبكة نفسها.",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "طباعة ← كل الطابعات. إذا لم يُعثر عليها: أضفها بعنوانها في خدمة الطباعة.",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "أضف الطابعة التي عُثر عليها واختر برنامج التشغيل “IPP Everywhere”. أما “Generic IPP Everywhere Printer” فيرسل صورًا لا يمكن البحث في نصها.",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "يعمل البحث داخل شبكة واحدة فقط. من شبكة VLAN أخرى أو عبر VPN أضف الطابعة بعنوانها.",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "تبقى ملفاتها. لن تتمكن أجهزة الكمبيوتر التي أضافتها من الطباعة عليها بعد الآن.",
+		"there is a printer with this name": "توجد طابعة بهذا الاسم",
+		"no more than 8 printers": "8 طابعات كحد أقصى",
+		"the name must have 1 to 63 characters": "يجب أن يتكون الاسم من 1 إلى 63 حرفًا",
+		"this character is not allowed in the name": "هذا الحرف غير مسموح به في الاسم",
+		"there is no user with this name": "لا يوجد مستخدم بهذا الاسم",
+		"this account has no personal folder": "ليس لهذا الحساب مجلد شخصي"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"يمكن الآن فصل $1."
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"حذف طابعة PDF “$1”؟"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

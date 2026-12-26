@@ -121,6 +121,9 @@
 				"shareos.printer": [
 					"status"
 				],
+				"shareos.pdfprinter": [
+					"status"
+				],
 				"shareos.scanner": [
 					"status"
 				],
@@ -346,6 +349,11 @@
 				"shareos.printer": [
 					"set",
 					"test"
+				],
+				"shareos.pdfprinter": [
+					"set",
+					"save",
+					"remove"
 				],
 				"shareos.scanner": [
 					"set",

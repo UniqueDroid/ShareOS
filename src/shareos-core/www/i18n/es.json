@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "ADMINISTRACIÓN",
 		"Show or hide the menu": "Mostrar u ocultar el menú",
 		"Load": "Carga",
-		"Kernel": "Kernel"
+		"Kernel": "Kernel",
+		"Saves to": "Guarda en",
+		"For Windows": "Para Windows",
+		"does not exist any more": "ya no existe",
+		"starting": "iniciando",
+		"not running": "no está en marcha",
+		"Invoices": "Facturas",
+		"New PDF printer": "Nueva impresora PDF",
+		"NEW PDF PRINTER": "NUEVA IMPRESORA PDF",
+		"EDIT PDF PRINTER": "EDITAR IMPRESORA PDF",
+		"PDF PRINTERS": "IMPRESORAS PDF",
+		"PDF printers": "Impresoras PDF",
+		"PDF printers in the network (also start after a restart)": "Impresoras PDF en la red (también se inician tras un reinicio)",
+		"PDF printer saved.": "Impresora PDF guardada.",
+		"PDF printers saved.": "Impresoras PDF guardadas.",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "Los ordenadores y teléfonos muestran la impresora con este nombre. En una carpeta personal solo su propietario puede leer los archivos.",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "Las impresoras PDF son una app del sistema: el equipo aparece en la red como impresora y lo que se imprime en él se guarda como PDF – en un recurso compartido, una carpeta personal o una bandeja de Paperless. Sin controlador, desde ordenadores y teléfonos.",
+		"Install from the store (PDF Printer)": "Instalar desde la tienda (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "Aún no hay ninguna impresora PDF. Cada una tiene un nombre y un destino para sus archivos, por ejemplo una para facturas y otra para una bandeja de Paperless.",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "Cualquiera en la red puede imprimir en ellas sin iniciar sesión, y las páginas viajan sin cifrar. Solo se responde a direcciones privadas.",
+		"HOW TO PRINT": "CÓMO IMPRIMIR",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "Configuración → Impresoras y escáneres → Agregar dispositivo. Si no se encuentra: añadir manualmente, por dirección, tipo de dispositivo IPP, con la dirección para Windows.",
+		"System Settings → Printers & Scanners → Add Printer.": "Ajustes del Sistema → Impresoras y escáneres → Añadir impresora.",
+		"Share → Print. The printer must be in the same network.": "Compartir → Imprimir. La impresora debe estar en la misma red.",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "Imprimir → Todas las impresoras. Si no se encuentra: añadirla con su dirección en el servicio de impresión.",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "Añadir la impresora encontrada y elegir el controlador «IPP Everywhere». «Generic IPP Everywhere Printer» envía imágenes cuyo texto no se puede buscar.",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "La búsqueda solo funciona dentro de una misma red. Desde otra VLAN o por VPN, añada la impresora con su dirección.",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "Sus archivos se conservan. Los ordenadores que la hayan añadido ya no podrán imprimir en ella.",
+		"there is a printer with this name": "ya hay una impresora con este nombre",
+		"no more than 8 printers": "no más de 8 impresoras",
+		"the name must have 1 to 63 characters": "el nombre debe tener de 1 a 63 caracteres",
+		"this character is not allowed in the name": "este carácter no está permitido en el nombre",
+		"there is no user with this name": "no hay ningún usuario con este nombre",
+		"this account has no personal folder": "esta cuenta no tiene carpeta personal"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"$1 ya se puede desconectar."
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"¿Eliminar la impresora PDF «$1»?"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

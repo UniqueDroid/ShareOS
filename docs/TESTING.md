@@ -554,6 +554,18 @@ Needs a Tailscale account (free), a phone or computer with Tailscale, the file `
 
 Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (without the new share in step 2), step 5 with an HP Smart Tank 5100 and step 6 with a CanoScan LiDE 70 on a DNS-320 (December 2026).
 
+## 14zzg. PDF printers (0.4.0-beta.6)
+
+1. Install the system app *PDF Printer* and make a printer under *Services → PDF printers*: a name and the place for its files. The first one switches printing on; the card says *ready* after a moment. Make a second one with another place.
+2. **Windows:** *Settings → Printers & scanners → Add device*. If it is not found: add it manually, by address, device type *IPP*, with the address *For Windows* of the card (`http://<box>:8631/ipp/print`). Print a page of text and a photo.
+3. **Linux:** the settings of the desktop find it. Choose the driver *IPP Everywhere*, not *Generic IPP Everywhere Printer*: that one sends pictures, and the text of the PDF cannot be searched. On the command line:
+   `sudo lpadmin -p MyPrinter -E -v ipp://<box>:8631/ipp/print -m everywhere`
+4. **Phone:** iPhone and iPad with *Share → Print*, Android with *Print → All printers*. The name, A4 and the blue printer picture are shown.
+5. The files are called like `2026-12-26 0950 Title.pdf` and lie in the chosen place. In a personal folder only its owner can read them.
+6. Rename a printer and give it another place: computers that have added it by address go on printing. Switch all of them off: nothing answers any more.
+7. The search works within one network only. From another VLAN or over a VPN, the printer is added with its address (ports 8631 and following); an mDNS reflector in the router (e.g. the package *Avahi* of pfSense) carries the search across.
+8. `grep shareos-pdfprinter: /var/log/messages` says what every device has sent.
+
 ## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
 
 Step 1 **before** the update to 0.4.0-beta.4 (still on 0.4.0-beta.3), best on a box of the DNS-320L family. The DNS-323 sets files aside only with the next revision of its start system.

@@ -2744,3 +2744,40 @@ P434	LINK $1
 P435	Neues Passwort für „$1“?
 P436	der MQTT-Broker ist nicht gestartet: $1
 P437	„$1“ löschen?
+E2280	Speichert in
+E2281	Für Windows
+E2282	gibt es nicht mehr
+E2283	startet
+E2284	läuft nicht
+E2285	Rechnungen
+E2286	Neuer PDF-Drucker
+E2287	NEUER PDF-DRUCKER
+E2288	PDF-DRUCKER BEARBEITEN
+E2289	PDF-DRUCKER
+E2290	PDF-Drucker
+E2291	PDF-Drucker im Netzwerk (starten auch nach einem Neustart)
+E2292	PDF-Drucker gespeichert.
+E2293	PDF-Drucker gespeichert.
+E2294	Computer und Handys zeigen den Drucker unter diesem Namen. In einem persönlichen Ordner kann nur sein Besitzer die Dateien lesen.
+E2295	PDF-Drucker sind eine System-App: Die Box erscheint im Netzwerk als Drucker, und was darauf gedruckt wird, wird als PDF gespeichert – in einer Freigabe, einem persönlichen Ordner oder einem Paperless-Eingang. Ohne Treiber, vom Computer und vom Handy.
+E2296	Aus dem Store installieren (PDF Printer)
+E2297	Noch kein PDF-Drucker. Jeder hat einen Namen und ein Ziel für seine Dateien, zum Beispiel einer für Rechnungen und einer für einen Paperless-Eingang.
+E2298	Jeder im Netzwerk kann ohne Anmeldung darauf drucken, und die Seiten werden unverschlüsselt übertragen. Nur private Adressen bekommen eine Antwort.
+E2299	SO WIRD GEDRUCKT
+E2300	Einstellungen → Drucker und Scanner → Gerät hinzufügen. Falls er nicht gefunden wird: manuell hinzufügen, über die Adresse, Gerätetyp IPP, mit der Adresse für Windows.
+E2301	Systemeinstellungen → Drucker & Scanner → Drucker hinzufügen.
+E2302	Teilen → Drucken. Der Drucker muss im selben Netzwerk sein.
+E2303	Drucken → Alle Drucker. Falls er nicht gefunden wird: im Druckdienst mit seiner Adresse hinzufügen.
+E2304	Den gefundenen Drucker hinzufügen und den Treiber „IPP Everywhere“ wählen. „Generic IPP Everywhere Printer“ schickt Bilder, deren Text sich nicht durchsuchen lässt.
+E2305	Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN den Drucker mit seiner Adresse hinzufügen.
+E2306	iPhone, iPad
+E2307	Android
+E2308	Linux
+E2309	Seine Dateien bleiben. Computer, die ihn hinzugefügt haben, können nicht mehr darauf drucken.
+E2310	es gibt schon einen Drucker mit diesem Namen
+E2311	höchstens 8 Drucker
+E2312	der Name muss 1 bis 63 Zeichen haben
+E2313	dieses Zeichen ist im Namen nicht erlaubt
+E2314	es gibt keinen Benutzer mit diesem Namen
+E2315	dieses Konto hat keinen persönlichen Ordner
+P438	PDF-Drucker „$1“ löschen?

@@ -44,7 +44,8 @@ def call(op, attrs=b'', data=b''):
 
 if what == 'attributes':
     s, a = call(0x000B)
-    for k in ('printer-name', 'printer-make-and-model', 'document-format-supported', 'operations-supported', 'urf-supported'):
+    for k in ('printer-name', 'printer-make-and-model', 'document-format-supported', 'operations-supported', 'urf-supported',
+              'printer-uuid', 'media-default', 'media-ready', 'media-supported'):
         print(k + '=' + ','.join(str(x) for x in a.get(k, [])))
     sys.exit(s != 0)
 if what == 'print-uri':

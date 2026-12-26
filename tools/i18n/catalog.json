@@ -2280,7 +2280,43 @@
 		"ADMINISTRATION",
 		"Show or hide the menu",
 		"Load",
-		"Kernel"
+		"Kernel",
+		"Saves to",
+		"For Windows",
+		"does not exist any more",
+		"starting",
+		"not running",
+		"Invoices",
+		"New PDF printer",
+		"NEW PDF PRINTER",
+		"EDIT PDF PRINTER",
+		"PDF PRINTERS",
+		"PDF printers",
+		"PDF printers in the network (also start after a restart)",
+		"PDF printer saved.",
+		"PDF printers saved.",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.",
+		"Install from the store (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.",
+		"HOW TO PRINT",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.",
+		"System Settings → Printers & Scanners → Add Printer.",
+		"Share → Print. The printer must be in the same network.",
+		"Print → All printers. If it is not found: add it with its address in the print service.",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.",
+		"iPhone, iPad",
+		"Android",
+		"Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.",
+		"there is a printer with this name",
+		"no more than 8 printers",
+		"the name must have 1 to 63 characters",
+		"this character is not allowed in the name",
+		"there is no user with this name",
+		"this account has no personal folder"
 	],
 	"patterns": [
 		[
@@ -3999,15 +4035,46 @@
 			"^failed (\\S+): the new system did not start, the previous one runs$",
 			"failed $1: the new system did not start, the previous one runs"
 		],
-		["^Scanning … (\\d+) %$", "Scanning … $1 %"],
-		["^Scanner: (.*)$", "Scanner: $1"],
-		["^Scan: (.*)$", "Scan: $1"],
-		["^Remove scanner “(.*)”\\?$", "Remove scanner “$1”?"],
-		["^the scanner refused the job \\((.*)\\)$", "the scanner refused the job ($1)"],
-		["^LINK (.)$", "LINK $1"],
-		["^New password for “(.+)”\\?$", "New password for “$1”?"],
-		["^the MQTT broker did not start: (.*)$", "the MQTT broker did not start: $1"],
-		["^Delete “(.+)”\\?$", "Delete “$1”?"]
+		[
+			"^Scanning … (\\d+) %$",
+			"Scanning … $1 %"
+		],
+		[
+			"^Scanner: (.*)$",
+			"Scanner: $1"
+		],
+		[
+			"^Scan: (.*)$",
+			"Scan: $1"
+		],
+		[
+			"^Remove scanner “(.*)”\\?$",
+			"Remove scanner “$1”?"
+		],
+		[
+			"^the scanner refused the job \\((.*)\\)$",
+			"the scanner refused the job ($1)"
+		],
+		[
+			"^LINK (.)$",
+			"LINK $1"
+		],
+		[
+			"^New password for “(.+)”\\?$",
+			"New password for “$1”?"
+		],
+		[
+			"^the MQTT broker did not start: (.*)$",
+			"the MQTT broker did not start: $1"
+		],
+		[
+			"^Delete “(.+)”\\?$",
+			"Delete “$1”?"
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"Delete PDF printer “$1”?"
+		]
 	],
 	"words": [
 		[

@@ -11,6 +11,7 @@ const QUICK_ICON = {
 	shares: I.net, 'shares/files': I.folder, 'shares/users': I.user, 'shares/groups': I.users,
 	services: I.bus, 'services/autostart': I.reboot, 'services/dlna': '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2zM8 21h8"/>',
 	'services/ftp': I.ul, 'services/printer': '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+	'services/pdfprinter': '<path d="M6 9V3h8l4 4v2"/><path d="M6 17H3V9h18v8h-3"/><path d="M7 14h10v7H7z" fill="currentColor"/>',
 	'services/scanner': '<path d="M4 11 20 4"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h7"/>',
 	'services/ups': '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12.5 7 10 12h4l-2.5 5"/>', 'services/torrent': I.dl,
 	apps: I.grid, 'apps/store': I.box, 'apps/sources': I.globe,

@@ -47,6 +47,7 @@ function pageChanged() {
 	if (S.route.tab !== 'services' || S.route.sub !== 'dlna') clearTimeout(S.dlnaTimer);
 	if (S.route.tab !== 'services' || S.route.sub !== 'ftp') clearTimeout(S.ftpTimer);
 	if (S.route.tab !== 'services' || S.route.sub !== 'printer') { clearTimeout(S.prnTimer); S.prnTimer = null; }
+	if (S.route.tab !== 'services' || S.route.sub !== 'pdfprinter') { clearTimeout(S.pdfTimer); S.pdfTimer = null; if (!keep) { S.pdf = null; S.pdfEdit = null; } }
 	if (S.route.tab !== 'services' || S.route.sub !== 'scanner') { clearTimeout(S.scnTimer); S.scnTimer = null; if (!keep) S.scn = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'mqtt') { clearTimeout(S.mqttTimer); S.mqttTimer = null; S.mqttNew = null; }
 	if (S.route.tab !== 'services' || S.route.sub !== 'ups') { clearTimeout(S.upsTimer); S.upsTimer = null; }

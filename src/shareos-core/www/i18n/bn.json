@@ -2262,7 +2262,43 @@
 		"ADMINISTRATION": "প্রশাসন",
 		"Show or hide the menu": "মেনু দেখান বা লুকান",
 		"Load": "লোড",
-		"Kernel": "কার্নেল"
+		"Kernel": "কার্নেল",
+		"Saves to": "এখানে সংরক্ষণ করে",
+		"For Windows": "Windows-এর জন্য",
+		"does not exist any more": "আর নেই",
+		"starting": "চালু হচ্ছে",
+		"not running": "চলছে না",
+		"Invoices": "বিল",
+		"New PDF printer": "নতুন PDF প্রিন্টার",
+		"NEW PDF PRINTER": "নতুন PDF প্রিন্টার",
+		"EDIT PDF PRINTER": "PDF প্রিন্টার সম্পাদনা",
+		"PDF PRINTERS": "PDF প্রিন্টার",
+		"PDF printers": "PDF প্রিন্টার",
+		"PDF printers in the network (also start after a restart)": "নেটওয়ার্কে PDF প্রিন্টার (পুনরায় চালুর পরও শুরু হয়)",
+		"PDF printer saved.": "PDF প্রিন্টার সংরক্ষিত হয়েছে।",
+		"PDF printers saved.": "PDF প্রিন্টারগুলো সংরক্ষিত হয়েছে।",
+		"Computers and phones show the printer under this name. In a personal folder only its owner can read the files.": "কম্পিউটার ও ফোন এই নামেই প্রিন্টারটি দেখায়। ব্যক্তিগত ফোল্ডারের ফাইল শুধু তার মালিক পড়তে পারে।",
+		"PDF printers are a system app: the box appears as a printer in the network, and what is printed to it is saved as a PDF – in a share, a personal folder or a Paperless inbox. Without a driver, from computers and phones.": "PDF প্রিন্টার একটি সিস্টেম অ্যাপ: বক্সটি নেটওয়ার্কে প্রিন্টার হিসেবে দেখা যায়, আর তাতে যা প্রিন্ট করা হয় তা PDF হিসেবে সংরক্ষিত হয় – শেয়ারে, ব্যক্তিগত ফোল্ডারে বা Paperless ইনবক্সে। ড্রাইভার ছাড়াই, কম্পিউটার ও ফোন থেকে।",
+		"Install from the store (PDF Printer)": "স্টোর থেকে ইনস্টল করুন (PDF Printer)",
+		"No PDF printer yet. Each one has a name and a place where its files go, for example one for invoices and one for a Paperless inbox.": "এখনও কোনো PDF প্রিন্টার নেই। প্রতিটির একটি নাম ও ফাইল রাখার জায়গা থাকে, যেমন একটি বিলের জন্য, আরেকটি Paperless ইনবক্সের জন্য।",
+		"Everyone in the network can print to them without signing in, and the pages travel unencrypted. Only private addresses are answered.": "নেটওয়ার্কের যে কেউ সাইন ইন ছাড়াই এতে প্রিন্ট করতে পারে, আর পৃষ্ঠাগুলো এনক্রিপশন ছাড়া যায়। শুধু প্রাইভেট ঠিকানাকে উত্তর দেওয়া হয়।",
+		"HOW TO PRINT": "যেভাবে প্রিন্ট করবেন",
+		"Settings → Printers & scanners → Add device. If it is not found: add manually, by address, device type IPP, with the address for Windows.": "Settings → Printers & scanners → Add device। না পাওয়া গেলে: ঠিকানা দিয়ে নিজে যোগ করুন, ডিভাইসের ধরন IPP, Windows-এর ঠিকানাসহ।",
+		"System Settings → Printers & Scanners → Add Printer.": "System Settings → Printers & Scanners → Add Printer।",
+		"Share → Print. The printer must be in the same network.": "Share → Print। প্রিন্টারটি একই নেটওয়ার্কে থাকতে হবে।",
+		"Print → All printers. If it is not found: add it with its address in the print service.": "Print → All printers। না পাওয়া গেলে: প্রিন্ট সেবায় ঠিকানা দিয়ে যোগ করুন।",
+		"Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.": "পাওয়া প্রিন্টারটি যোগ করে “IPP Everywhere” ড্রাইভার বেছে নিন। “Generic IPP Everywhere Printer” ছবি পাঠায়, যার লেখা খোঁজা যায় না।",
+		"The search works within one network only. From another VLAN or over a VPN, add the printer with its address.": "খোঁজ শুধু একই নেটওয়ার্কের ভেতরে কাজ করে। অন্য VLAN বা VPN থেকে প্রিন্টারটি ঠিকানা দিয়ে যোগ করুন।",
+		"iPhone, iPad": "iPhone, iPad",
+		"Android": "Android",
+		"Linux": "Linux",
+		"Its files stay. Computers that have added it cannot print to it any more.": "এর ফাইলগুলো থেকে যাবে। যেসব কম্পিউটারে এটি যোগ করা আছে সেগুলো আর এতে প্রিন্ট করতে পারবে না।",
+		"there is a printer with this name": "এই নামে একটি প্রিন্টার আছে",
+		"no more than 8 printers": "সর্বোচ্চ 8টি প্রিন্টার",
+		"the name must have 1 to 63 characters": "নামে 1 থেকে 63টি অক্ষর থাকতে হবে",
+		"this character is not allowed in the name": "নামে এই অক্ষরটি অনুমোদিত নয়",
+		"there is no user with this name": "এই নামে কোনো ব্যবহারকারী নেই",
+		"this account has no personal folder": "এই অ্যাকাউন্টের ব্যক্তিগত ফোল্ডার নেই"
 	},
 	"patterns": [
 		[
@@ -2772,6 +2808,10 @@
 		[
 			"^(.+) can be unplugged now\\.$",
 			"$1 এখন খুলে নেওয়া যায়।"
+		],
+		[
+			"^Delete PDF printer “(.+)”\\?$",
+			"PDF প্রিন্টার “$1” মুছবেন?"
 		],
 		[
 			"^(\\S+): both disks active \\((.+)\\)$",

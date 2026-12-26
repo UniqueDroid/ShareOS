@@ -2760,3 +2760,40 @@ P434	ENLACE $1
 P435	¿Nueva contraseña para «$1»?
 P436	el bróker MQTT no arrancó: $1
 P437	¿Borrar «$1»?
+E2280	Guarda en
+E2281	Para Windows
+E2282	ya no existe
+E2283	iniciando
+E2284	no está en marcha
+E2285	Facturas
+E2286	Nueva impresora PDF
+E2287	NUEVA IMPRESORA PDF
+E2288	EDITAR IMPRESORA PDF
+E2289	IMPRESORAS PDF
+E2290	Impresoras PDF
+E2291	Impresoras PDF en la red (también se inician tras un reinicio)
+E2292	Impresora PDF guardada.
+E2293	Impresoras PDF guardadas.
+E2294	Los ordenadores y teléfonos muestran la impresora con este nombre. En una carpeta personal solo su propietario puede leer los archivos.
+E2295	Las impresoras PDF son una app del sistema: el equipo aparece en la red como impresora y lo que se imprime en él se guarda como PDF – en un recurso compartido, una carpeta personal o una bandeja de Paperless. Sin controlador, desde ordenadores y teléfonos.
+E2296	Instalar desde la tienda (PDF Printer)
+E2297	Aún no hay ninguna impresora PDF. Cada una tiene un nombre y un destino para sus archivos, por ejemplo una para facturas y otra para una bandeja de Paperless.
+E2298	Cualquiera en la red puede imprimir en ellas sin iniciar sesión, y las páginas viajan sin cifrar. Solo se responde a direcciones privadas.
+E2299	CÓMO IMPRIMIR
+E2300	Configuración → Impresoras y escáneres → Agregar dispositivo. Si no se encuentra: añadir manualmente, por dirección, tipo de dispositivo IPP, con la dirección para Windows.
+E2301	Ajustes del Sistema → Impresoras y escáneres → Añadir impresora.
+E2302	Compartir → Imprimir. La impresora debe estar en la misma red.
+E2303	Imprimir → Todas las impresoras. Si no se encuentra: añadirla con su dirección en el servicio de impresión.
+E2304	Añadir la impresora encontrada y elegir el controlador «IPP Everywhere». «Generic IPP Everywhere Printer» envía imágenes cuyo texto no se puede buscar.
+E2305	La búsqueda solo funciona dentro de una misma red. Desde otra VLAN o por VPN, añada la impresora con su dirección.
+E2306	iPhone, iPad
+E2307	Android
+E2308	Linux
+E2309	Sus archivos se conservan. Los ordenadores que la hayan añadido ya no podrán imprimir en ella.
+E2310	ya hay una impresora con este nombre
+E2311	no más de 8 impresoras
+E2312	el nombre debe tener de 1 a 63 caracteres
+E2313	este carácter no está permitido en el nombre
+E2314	no hay ningún usuario con este nombre
+E2315	esta cuenta no tiene carpeta personal
+P438	¿Eliminar la impresora PDF «$1»?
