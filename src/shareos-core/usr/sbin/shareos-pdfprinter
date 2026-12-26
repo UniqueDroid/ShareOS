@@ -91,7 +91,10 @@ convert() {   # <file>
 if [ -n "$SHAREOS_PDFPRINTER_ID" ]; then document "$1"; exit; fi
 
 # a name for the file: time and title, without what Windows or a shell dislikes
-filename() {   # <title>
+filename() {   # <title> <name of the printer>
+	# without a title ("Untitled" is what ippeveprinter makes of it; ChromeOS
+	# sends none to a printer without encryption): the name of the printer
+	case "$1" in ''|Untitled) set -- "$2" ;; esac
 	t=$(printf '%s' "$1" | tr '\001-\037\177' ' ' | tr '/\\:*?"<>|' ' ' |
 		sed 's/^Microsoft [A-Z][A-Za-z]* - //; s/\.[A-Za-z]\{2,4\}[a-z]\{0,1\}$//; s/  */ /g; s/^[ .]*//; s/[ .]*$//')
 	# at most 80 bytes, but no half letter at the end
@@ -111,7 +114,7 @@ store() {   # <id> <number>, as root
 	f=$f/doc-$2
 	a=$(
 		target "$(uget "pdfprinter.$1.target")"
-		name=$(filename "$(as_user "head -c 300 '$f.title'")")
+		name=$(filename "$(as_user "head -c 300 '$f.title'")" "$(uget "pdfprinter.$1.name")")
 		rc=$RUN/store.rc; : > "$rc"
 		name=$({ as_user "cat '$f.pdf'"; echo $? > "$rc"; } | {
 			if [ -z "$OWNER" ]; then sh -c "$SAVE" sh "$DIR" "$name" 002 "$rc" '' ''

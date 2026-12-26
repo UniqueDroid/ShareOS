@@ -50,7 +50,12 @@ function userLookView() {
 		</div>
 		${own.theme || own.accent || own.style ? html`<div class="acts" style="margin-top:14px"><button class="btn ghost" type="button" data-act="look-reset">Same as for everyone</button></div>` : ''}
 	</div>
-	<form class="panel" id="f-mypass" style="align-self:start">
+	<div style="display:grid;gap:16px;align-content:start"><div class="panel">
+		<div class="ph"><span class="pt">VIEWS</span></div>
+		${viewPick(curView(), 'view-pick')}
+		<p class="note">Changes the view at once, in this browser.</p>
+	</div>
+	<form class="panel" id="f-mypass">
 		<div class="ph"><span class="pt">CHANGE PASSWORD</span></div>
 		<div class="fields" style="grid-template-columns:1fr">
 			<label class="f"><span>CURRENT PASSWORD</span><input name="old" type="password" autocomplete="current-password" required></label>
@@ -59,7 +64,7 @@ function userLookView() {
 		</div>
 		<p class="note">Used for the shares and this interface.</p>
 		<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Change password</button></div>
-	</form></div></section>`;
+	</form></div></div></section>`;
 }
 
 function renderUserHeader() {

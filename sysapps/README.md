@@ -202,9 +202,9 @@ installed (ShareOS 0.3.0-beta.3+). [`sysapps/paperless`](paperless):
 - Background work checks `[ -f /opt/shareos/sysapps/<id>/app.json ]`
   (`shareos-cron`, init scripts); `shareos-apps modules` lists the installed ones.
 - The modules of the firmware: `paperless` (0.3.0-beta.3), `dnsfilter`
-  (0.3.0-beta.4, brings AdGuard Home), `cloud` (0.3.0-beta.5) and `desktop`
-  (0.3.0-beta.5: the desktop view, `www/desktop.js`; new, so its
-  `module-configured` always answers no and it is not taken over on update).
+  (0.3.0-beta.4, brings AdGuard Home) and `cloud` (0.3.0-beta.5). The desktop
+  view was one from 0.3.0-beta.5 to 0.4.0-beta.5 and is part of the firmware
+  since; `modules migrate` removes its app (`desktop_in_base` in `shareos-apps`).
 
 ## The services of the box
 

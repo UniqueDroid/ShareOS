@@ -2309,7 +2309,14 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "A sua chave e todos os certificados emitidos com ela são eliminados do equipamento. Os dispositivos que usam um deles mantêm a sua cópia, mas já não pode ser renovada.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Este equipamento também usa um: recebe um novo certificado autoassinado e o navegador volta a avisar após recarregar.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Elimine você mesmo o certificado raiz nos seus PC e telemóveis. Isto não pode ser anulado.",
-		"Certificate authority removed.": "Autoridade de certificação removida."
+		"Certificate authority removed.": "Autoridade de certificação removida.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Definições → Impressão: guardar a impressora encontrada. O ChromeOS não envia título, por isso o ficheiro recebe o nome da impressora.",
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Para o Windows, use apenas letras simples e algarismos: não encontra impressoras com tremas, acentos ou outros caracteres especiais no nome.",
+		"VIEWS": "VISTAS",
+		"Changes the view at once, in this browser.": "Muda a vista de imediato, neste navegador.",
+		"Show on the login page": "Mostrar na página de início de sessão",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Os dois interruptores aplicam-se a todos. Desligados, cada navegador mantém a vista que tem.",
+		"the desktop view is part of ShareOS now and needs no app": "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app"
 	},
 	"patterns": [
 		[

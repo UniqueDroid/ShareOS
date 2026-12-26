@@ -43,10 +43,10 @@ elf "$T/arm" 1 1 40; elf "$T/mips" 2 2 8; elf "$T/x86" 2 1 62; printf '#!/bin/sh
 mkdir -p "$T/fw/lib" "$T/tgt/usr/bin" "$T/tgt/usr/share/terminfo/x"; echo t > "$T/tgt/usr/share/terminfo/x/xterm"
 HV=$(python3 -c "import json; print(json.load(open('$TOP/sysapps/htop/app.json'))['version'])")
 elf "$T/tgt/usr/bin/htop" 2 2 8
-o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop desktop syncthing 2>&1)
+o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" htop cloud syncthing 2>&1)
 [ -f "$T/out/htop-$HV.mips64.sapp" ] && [ "$(cat "$T/out/htop-$HV.mips64.sapp.arch")" = mips64 ] && grep -q "htop-$HV.mips64.sapp" "$T/out/htop-$HV.mips64.sapp.sha256" && ok "octeon: htop-$HV.mips64.sapp with .arch mips64" || bad "octeon package: $o $(ls "$T/out")"
 [ "$(tar -xzOf "$T/out/htop-$HV.mips64.sapp" app.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("arch"))')" = mips64 ] && ok "octeon: arch mips64 in the packed app.json" || bad "octeon: arch in app.json"
-echo "$o" | grep -q "desktop: no programs" && ! ls "$T/out" | grep -q '^desktop' && ok "octeon: a system app without programs left to the Kirkwood build" || bad "octeon desktop: $o"
+echo "$o" | grep -q "cloud: no programs" && ! ls "$T/out" | grep -q '^cloud' && ok "octeon: a system app without programs left to the Kirkwood build" || bad "octeon cloud: $o"
 echo "$o" | grep -q "syncthing: usr/bin/syncthing not built for octeon" && ! ls "$T/out" | grep -q '^syncthing' && ok "octeon: a system app Buildroot cannot build for MIPS64 – no package" || bad "octeon syncthing: $o"
 o=$(cd "$T" && SAPP_PLATFORM=octeon FIRMWARE_TARGET=$T/fw python3 "$TOP/tools/sysapps/pack.py" "$T/tgt" "$T/out" nano 2>&1) \
 	&& bad "octeon nano: packed without its program" || { echo "$o" | grep -q "nano: usr/bin/nano missing" && ok "octeon: any other missing program stops the build" || bad "octeon nano: $o"; }
@@ -77,9 +77,9 @@ box() {	# root class data machine
       "packages": { "mips64": { "url": "https://example.org/htop-3.4.1.mips64.sapp", "sha256": "$S", "size": 7 } } },
     { "version": "3.4.0", "url": "https://example.org/htop-3.4.0.sapp", "sha256": "$S", "arch": "armv5" },
     { "version": "3.3.0", "url": "https://example.org/htop-3.3.0.sapp", "sha256": "$S" } ] },
-  { "id": "desktop", "type": "system", "versions": [
-    { "version": "1.1.0", "url": "https://example.org/desktop-1.1.0.sapp", "sha256": "$S", "arch": "any" },
-    { "version": "1.0.0", "url": "https://example.org/desktop-1.0.0.sapp", "sha256": "$S" } ] },
+  { "id": "cloud", "type": "system", "versions": [
+    { "version": "1.1.0", "url": "https://example.org/cloud-1.1.0.sapp", "sha256": "$S", "arch": "any" },
+    { "version": "1.0.0", "url": "https://example.org/cloud-1.0.0.sapp", "sha256": "$S" } ] },
   { "id": "armonly", "type": "system", "versions": [
     { "version": "1.0.0", "url": "https://example.org/armonly-1.0.0.sapp", "sha256": "$S", "arch": "armv5" } ] },
   { "id": "armonly-ui", "type": "webapp", "versions": [
@@ -103,8 +103,8 @@ O=$T/octeon; box "$O" 2 2 8
 [ "$(versions "$O" htop)" = 3.4.2,3.4.1 ] && ok "OCTEON: only the versions with a package for mips64" || bad "OCTEON htop: $(versions "$O" htop)"
 [ "$(versions "$O" htop url)" = https://example.org/htop-3.4.2.mips64.sapp,https://example.org/htop-3.4.1.mips64.sapp ] && [ "$(versions "$O" htop arch)" = mips64,mips64 ] && [ "$(versions "$O" htop size)" = None,7 ] \
 	&& ok "OCTEON: url, sha256 and size of its package from packages" || bad "OCTEON htop url: $(versions "$O" htop url) $(versions "$O" htop arch) $(versions "$O" htop size)"
-[ "$(versions "$O" desktop)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON desktop: $(versions "$O" desktop)"
-[ "$(versions "$K" desktop)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood desktop: $(versions "$K" desktop)"
+[ "$(versions "$O" cloud)" = 1.1.0 ] && ok "OCTEON: a system app without programs (any); older ones without arch left out" || bad "OCTEON cloud: $(versions "$O" cloud)"
+[ "$(versions "$K" cloud)" = 1.1.0,1.0.0 ] && ok "Kirkwood: a system app without programs, all versions" || bad "Kirkwood cloud: $(versions "$K" cloud)"
 [ "$(versions "$O" notes)" = 2.0.0 ] && ok "web apps: on every box" || bad "OCTEON notes: $(versions "$O" notes)"
 [ "$(versions "$K" armonly-ui)" = 1.0.0 ] && [ "$(versions "$O" armonly-ui)" = - ] \
 	&& ok "a web app whose system app is not there for the processor: not offered" || bad "armonly-ui: Kirkwood $(versions "$K" armonly-ui), OCTEON $(versions "$O" armonly-ui)"
@@ -125,7 +125,7 @@ wpkg() {	# out id: a web app
 }
 # mount --bind <dir> <root>/www-apps: a link instead, and the line in proc/mounts
 mkdir -p "$T/fakebin"
-printf '#!/bin/sh\n[ "$1" = --bind ] || exit 1\nrmdir "$3" && ln -s "$2" "$3" && echo "/dev/sda1 /www-apps ext4 rw 0 0" >> "${3%%/www-apps}/proc/mounts"\n' > "$T/fakebin/mount"
+printf '#!/bin/sh\n[ "$1" = --bind ] || exit 1\nmv "$3" "$3.below" && ln -s "$2" "$3" && echo "/dev/sda1 /www-apps ext4 rw 0 0" >> "${3%%/www-apps}/proc/mounts"\n' > "$T/fakebin/mount"
 chmod 755 "$T/fakebin/mount"
 install() { PATH=$T/fakebin:$PATH SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2" 2>&1; }
 
@@ -162,6 +162,22 @@ r=$(install "$O" "$T/w.sapp")
 	&& ok "OCTEON: web apps in the flash moved to the drive first" || bad "OCTEON flash web apps: $(ls -A "$O/mnt/vol1/.shareos/www-apps")"
 r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$O "$UC" "$APPS" webapps-mount 2>&1)
 [ "$(grep -c ' /www-apps ' "$O/proc/mounts")" = 1 ] && ok "OCTEON: mounted once (webapps-mount again: nothing)" || bad "OCTEON webapps-mount twice: $r $(cat "$O/proc/mounts")"
+# the files of the firmware for the web apps (/_shareos): on every new drive,
+# the ones of this firmware after an update, and never taken out of the system
+sdk() { mkdir -p "$O/rom/www-apps/_shareos/cgi"; echo "$1" > "$O/rom/www-apps/_shareos/app.js"; echo cgi > "$O/rom/www-apps/_shareos/cgi/fs"; }
+remount() {
+	rm -rf "$O/www-apps.below"; rm -f "$O/www-apps"
+	mkdir -p "$O/www-apps"; cp -a "$O/rom/www-apps/_shareos" "$O/www-apps/"
+	echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mounts"
+	PATH=$T/fakebin:$PATH SHAREOS_ROOT=$O "$UC" "$APPS" webapps-mount >/dev/null 2>&1
+}
+D=$O/mnt/vol1/.shareos/www-apps
+sdk new; remount
+[ "$(cat "$D/_shareos/app.js" 2>&1)" = new ] && [ -f "$D/_shareos/cgi/fs" ] && ok "OCTEON: a drive without the files of the firmware gets them" || bad "OCTEON: _shareos on a new drive: $(ls -A "$D")"
+sdk newer; echo x > "$D/_shareos/gone.js"; remount
+[ "$(cat "$D/_shareos/app.js")" = newer ] && [ ! -e "$D/_shareos/gone.js" ] && [ ! -e "$D/_shareos/_shareos" ] && [ -f "$D/older/app.json" ] \
+	&& ok "OCTEON: after an update the ones of the new firmware, apps stay" || bad "OCTEON: _shareos after an update: $(ls -AR "$D/_shareos")"
+[ -f "$O/www-apps.below/_shareos/app.js" ] && ok "OCTEON: they stay in the system" || bad "OCTEON: _shareos taken out of the system: $(ls -A "$O/www-apps.below")"
 r=$(PATH=$T/fakebin:$PATH SHAREOS_ROOT=$K "$UC" "$APPS" webapps-mount 2>&1)
 [ ! -L "$K/www-apps" ] && ok "Kirkwood: web apps stay in the flash" || bad "Kirkwood webapps-mount: $r"
 
