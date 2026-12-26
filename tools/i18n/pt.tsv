@@ -2797,3 +2797,14 @@ E2313	este carácter não é permitido no nome
 E2314	não há nenhum utilizador com este nome
 E2315	esta conta não tem pasta pessoal
 P438	Eliminar a impressora PDF “$1”?
+E2316	Separador próprio
+E2317	O separador aparece no menu principal.
+E2318	O separador está oculto. A área continua ativa e abre-se aqui.
+E2319	Mostrar no cabeçalho
+E2320	O cabeçalho já não mostra mensagens, nem sequer erros. O e-mail e o push continuam.
+E2321	Remover a autoridade de certificação
+E2322	Remover a autoridade de certificação?
+E2323	A sua chave e todos os certificados emitidos com ela são eliminados do equipamento. Os dispositivos que usam um deles mantêm a sua cópia, mas já não pode ser renovada.
+E2324	Este equipamento também usa um: recebe um novo certificado autoassinado e o navegador volta a avisar após recarregar.
+E2325	Elimine você mesmo o certificado raiz nos seus PC e telemóveis. Isto não pode ser anulado.
+E2326	Autoridade de certificação removida.

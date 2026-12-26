@@ -12,9 +12,11 @@ Object.assign(SYS, {
 		return html`<div class="split">
 			<section class="main">
 				<h2 class="gh">MESSAGES <span>${n.unread} unread</span></h2>
-				${n.items.length ? html`<div class="acts" style="margin:0 0 12px"><button class="btn sm" type="button" data-act="note-read" data-id="all" ${n.unread ? '' : 'disabled'}>Mark all as read</button>
-					<button class="btn sm ghost" type="button" data-act="note-del" data-id="all">Delete all</button></div>
-				<div class="notelist">${n.items.map((x) => html`<div class="panel note-item${x.read || x.resolved ? ' read' : ''}">
+				<div class="acts" style="margin:0 0 12px">${n.items.length ? html`<button class="btn sm" type="button" data-act="note-read" data-id="all" ${n.unread ? '' : 'disabled'}>Mark all as read</button>
+					<button class="btn sm ghost" type="button" data-act="note-del" data-id="all">Delete all</button>` : ''}
+					<label class="chk ml"><input type="checkbox" id="note-chip"${S.noteChip === false ? '' : raw(' checked')}><span>Show in the header</span></label></div>
+				${S.noteChip === false ? html`<p class="note" style="margin:0 0 12px">The header shows no messages now, not even errors. E-mail and push go on.</p>` : ''}
+				${n.items.length ? html`<div class="notelist">${n.items.map((x) => html`<div class="panel note-item${x.read || x.resolved ? ' read' : ''}">
 					<div class="ph" style="gap:8px"><span class="tag ${x.resolved ? 'ok' : LV[x.level]?.[0] || ''}">${x.resolved ? 'RESOLVED' : LV[x.level]?.[1] || x.level}</span>
 						<b class="name" style="font-size:14px">${de ? x.title_de : x.title_en}</b>${x.count > 1 ? html`<span class="tag">${x.count}×</span>` : ''}
 						<span class="ml mut" style="font-size:12px">${when(x.last)}</span></div>
@@ -81,6 +83,13 @@ afterSystemPage('logs', (sub) => {
 afterSystemPage('notifications', () => {
 		if (!S.noteCfg) loadNoteCfg();
 		if (!S.notes) loadNotes();
+		$('#note-chip')?.addEventListener('change', async (e) => {
+			const on = e.target.checked;
+			try { S.noteChip = (await rpc('shareos.ui', 'set', { note_chip: on })).note_chip !== false; }
+			catch (err) { toast('Messages: ' + err.message, true); }
+			e.target.blur();
+			renderHeader(); renderMain();
+		});
 		$('#f-notify')?.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			const f = e.target;

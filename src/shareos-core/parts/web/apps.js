@@ -187,7 +187,7 @@ async function refreshCatalog(quiet = false) {
 function refreshAreas() {
 	rpc('shareos.ui', 'get', {}, ZERO_SID).then((r) => {
 		if (!r.areas) return;
-		S.areas = r.areas; renderTabs();
+		S.areas = r.areas; S.tabs = r.tabs || {}; renderTabs();
 		if (S.desk && typeof deskAreas === 'function') deskAreas();
 	}).catch(() => {});
 }
@@ -274,7 +274,8 @@ function appActions(a, upd) {
 		${upd ? html`<button class="btn sm primary" type="button" data-act="app-install" data-id="${a.id}" data-v="${upd.latest}" ${busy ? 'disabled' : ''}>${svg(I.dl)}Refresh</button>` : ''}
 		${(a.jobs || []).length ? html`<button class="btn sm ghost" type="button" data-act="app-jobs" data-id="${a.id}">${svg(I.clock)}Tasks</button>` : ''}
 		${sys ? '' : html`<button class="btn sm ghost" type="button" data-act="app-users" data-id="${a.id}">${svg(I.users)}User</button>`}
-		<button class="btn sm ghost" type="button" data-act="app-remove" data-id="${a.id}">${svg(I.trash)}Remove</button>`;
+		<button class="btn sm ghost" type="button" data-act="app-remove" data-id="${a.id}">${svg(I.trash)}Remove</button>
+		${TABS.some((t) => t[0] === a.module) ? html`<label class="chk"><input type="checkbox" class="app-tab" data-id="${a.module}"${tabShown(a.module) ? raw(' checked') : ''}><span>Own tab</span></label>` : ''}`;
 }
 
 // permissions an app can ask for (app.json "permissions")
@@ -532,4 +533,16 @@ Object.assign(ACTIONS, {
 
 Object.assign(VIEWS_AFTER, {
 	apps() { appsAfter(); }
+});
+
+// "Own tab" of a module: its tab in the main menu, for everyone
+document.addEventListener('change', async (e) => {
+	const t = e.target;
+	if (!t.classList?.contains('app-tab')) return;
+	const on = t.checked;
+	try {
+		S.tabs = (await rpc('shareos.ui', 'set', { tabs: { [t.dataset.id]: on } })).tabs || {};
+		renderTabs();
+		toast(on ? 'The tab is shown in the main menu.' : 'The tab is hidden. The area stays on and opens here.');
+	} catch (err) { t.checked = !on; toast('Area: ' + err.message, true); }
 });

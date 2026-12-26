@@ -278,6 +278,7 @@ Object.assign(SYS, {
 				<div class="acts" style="margin-top:14px">
 					<button class="btn" type="button" data-act="ca-root">${svg(I.dl)}Root certificate</button>
 					<button class="btn${c.web ? '' : ' primary'}" type="button" data-act="ca-web">${c.web ? 'Reissue the box certificate' : 'Use for this box'}</button>
+					<button class="btn danger" type="button" data-act="ca-remove">Remove certificate authority</button>
 				</div>
 				<p class="note">Install the root certificate once on PC and phone as trusted (Windows: double-click → “Trusted Root Certification Authorities”, Android/iOS: Settings → Security). After that all certificates of this CA work without a warning – for the box and other devices in the home network.</p>`
 				: html`<p class="mut" style="margin:0 0 12px;font-size:13px">An own certificate authority issues certificates for the box and other devices in the home network (e.g. <code>*.home.lan</code>). Its root certificate is installed once on the devices – after that there are no more certificate warnings.</p>
@@ -412,6 +413,17 @@ Object.assign(ACTIONS, {
 	async 'ca-dl'(el) {
 		try { const r = await rpc('shareos.web', 'ca_pem', { name: el.dataset.id, kind: el.dataset.kind }); pemDownload(r.pem, el.dataset.id + (el.dataset.kind === 'key' ? '.key' : '.crt')); }
 		catch (e) { toast('Certificate: ' + e.message, true); }
+	},
+	async 'ca-remove'() {
+		const web = S.ca?.web;
+		if (!await confirmDlg('Remove the certificate authority?', html`<span>Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.</span> ${web ? html`<span>This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.</span> ` : ''}<span>Delete the root certificate on your PCs and phones yourself. This cannot be undone.</span>`, 'Remove', true)) return;
+		try {
+			const r = await rpc('shareos.web', 'ca_remove');
+			toast('Certificate authority removed.');
+			S.ca = { exists: false, certs: [], web: false };
+			renderMain();
+			if (r.web) afterWebRestart();
+		} catch (e) { toast('Certificate: ' + e.message, true); }
 	},
 	async 'ca-del'(el) {
 		if (!await confirmDlg('Delete certificate?', `The certificate “${el.dataset.id}” and its key are deleted from the box. Devices that already use it keep their copy.`, 'Delete', true)) return;

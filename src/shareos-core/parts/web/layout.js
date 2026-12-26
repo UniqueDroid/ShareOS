@@ -12,6 +12,7 @@ async function loadUiSettings() {
 		const r = await rpc('shareos.ui', 'get', {}, ZERO_SID);
 		if (r.logo !== S.logo) { S.logo = r.logo; store.set('logo', r.logo ? '1' : '0'); }
 		if (r.areas) S.areas = r.areas;
+		S.tabs = r.tabs || {}; S.noteChip = r.note_chip !== false;
 		S.quick = r.quick || []; S.quickStyle = r.quick_style;
 		S.defaultPw = !!r.default_password;
 		if (r.theme) { S.theme = r.theme; store.set('theme', r.theme); }
@@ -214,6 +215,10 @@ function chipsPanel() {
 	</div>`;
 }
 
+// unread messages for the header (also in the sidebar view), unless switched off
+// under System -> Messages; the update one is left out while the UPDATE chip shows it anyway
+const headerNotes = (upd) => S.noteChip === false ? [] : (S.notes?.items || []).filter((x) => !x.read && !x.resolved && !(upd && x.source === 'update'));
+
 function renderHeader() {
 	const hd = $('#hd');
 	if (!hd) return;
@@ -222,8 +227,7 @@ function renderHeader() {
 	const i = S.info || {}, r = i.release || {}, ip = i.network?.eth0?.ipv4?.address;
 	const now = boxNow();
 	const upd = S.check?.update_available ? S.check.latest : null;
-	// unread messages; the update one is left out while the UPDATE chip shows it anyway
-	const nu = (S.notes?.items || []).filter((x) => !x.read && !x.resolved && !(upd && x.source === 'update'));
+	const nu = headerNotes(upd);
 	hd.innerHTML = html`
 		<div>
 			${brand()}
@@ -288,10 +292,12 @@ document.addEventListener('click', (e) => {
 
 // areas switched off under System -> Appearance are not shown
 const tabOn = (id) => !S.areas || S.areas[id] !== false;
+// the tab of a module can be hidden (Apps -> Installed); its page stays
+const tabShown = (id) => tabOn(id) && S.tabs?.[id] !== false;
 function renderTabs() {
 	if (S.desk) return;
 	if (S.side) { sideNav(); return; }
-	$('#tabs').innerHTML = TABS.filter(([id]) => tabOn(id)).map(([id, label, isNew]) =>
+	$('#tabs').innerHTML = TABS.filter(([id]) => tabShown(id)).map(([id, label, isNew]) =>
 		html`<a class="tab${S.route.tab === id ? ' on' : ''}" href="#/${id}"${S.route.tab === id ? raw(' aria-current="page"') : ''}><span class="tl">${label}</span>${isNew ? html` <span class="nb">NEW</span>` : ''}</a>`.s).join('') + quickHtml();
 	fitQuick();
 }

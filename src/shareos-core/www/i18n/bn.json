@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "নামে 1 থেকে 63টি অক্ষর থাকতে হবে",
 		"this character is not allowed in the name": "নামে এই অক্ষরটি অনুমোদিত নয়",
 		"there is no user with this name": "এই নামে কোনো ব্যবহারকারী নেই",
-		"this account has no personal folder": "এই অ্যাকাউন্টের ব্যক্তিগত ফোল্ডার নেই"
+		"this account has no personal folder": "এই অ্যাকাউন্টের ব্যক্তিগত ফোল্ডার নেই",
+		"Own tab": "নিজস্ব ট্যাব",
+		"The tab is shown in the main menu.": "ট্যাবটি প্রধান মেনুতে দেখানো হচ্ছে।",
+		"The tab is hidden. The area stays on and opens here.": "ট্যাবটি লুকানো। বিভাগটি চালু থাকে এবং এখান থেকে খোলে।",
+		"Show in the header": "হেডারে দেখান",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "হেডারে এখন কোনো বার্তা দেখানো হয় না, ত্রুটিও নয়। ই-মেইল ও পুশ চালু থাকে।",
+		"Remove certificate authority": "সার্টিফিকেট কর্তৃপক্ষ সরান",
+		"Remove the certificate authority?": "সার্টিফিকেট কর্তৃপক্ষ সরাবেন?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "এর কী এবং এটি দিয়ে ইস্যু করা সব সার্টিফিকেট বক্স থেকে মুছে যায়। যেসব ডিভাইস এগুলোর কোনোটি ব্যবহার করে তারা নিজেদের কপি রাখে, তবে তা আর নবায়ন করা যায় না।",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "এই বক্সও একটি ব্যবহার করে: এটি নতুন স্ব-স্বাক্ষরিত সার্টিফিকেট পায় এবং পুনরায় লোড করলে ব্রাউজার আবার সতর্ক করে।",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "আপনার PC ও ফোন থেকে রুট সার্টিফিকেট নিজে মুছুন। এটি আর ফেরানো যায় না।",
+		"Certificate authority removed.": "সার্টিফিকেট কর্তৃপক্ষ সরানো হয়েছে।"
 	},
 	"patterns": [
 		[

@@ -2316,7 +2316,18 @@
 		"the name must have 1 to 63 characters",
 		"this character is not allowed in the name",
 		"there is no user with this name",
-		"this account has no personal folder"
+		"this account has no personal folder",
+		"Own tab",
+		"The tab is shown in the main menu.",
+		"The tab is hidden. The area stays on and opens here.",
+		"Show in the header",
+		"The header shows no messages now, not even errors. E-mail and push go on.",
+		"Remove certificate authority",
+		"Remove the certificate authority?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.",
+		"Certificate authority removed."
 	],
 	"patterns": [
 		[

@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "नाम में 1 से 63 अक्षर होने चाहिए",
 		"this character is not allowed in the name": "नाम में यह अक्षर मान्य नहीं है",
 		"there is no user with this name": "इस नाम का कोई उपयोगकर्ता नहीं है",
-		"this account has no personal folder": "इस खाते का कोई निजी फ़ोल्डर नहीं है"
+		"this account has no personal folder": "इस खाते का कोई निजी फ़ोल्डर नहीं है",
+		"Own tab": "अपना टैब",
+		"The tab is shown in the main menu.": "टैब मुख्य मेनू में दिखता है।",
+		"The tab is hidden. The area stays on and opens here.": "टैब छिपा है। क्षेत्र चालू रहता है और यहाँ से खुलता है।",
+		"Show in the header": "हेडर में दिखाएँ",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "हेडर अब कोई संदेश नहीं दिखाता, त्रुटियाँ भी नहीं। ई-मेल और पुश चलते रहते हैं।",
+		"Remove certificate authority": "प्रमाणपत्र प्राधिकरण हटाएँ",
+		"Remove the certificate authority?": "प्रमाणपत्र प्राधिकरण हटाएँ?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "इसकी कुंजी और इससे जारी सभी प्रमाणपत्र बॉक्स से हटा दिए जाते हैं। इनका उपयोग करने वाले उपकरण अपनी प्रति रखते हैं, पर उसे नवीनीकृत नहीं किया जा सकता।",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "यह बॉक्स भी एक का उपयोग करता है: इसे नया स्व-हस्ताक्षरित प्रमाणपत्र मिलता है और पेज फिर से लोड करने पर ब्राउज़र दोबारा चेतावनी देता है।",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "अपने PC और फ़ोन से रूट प्रमाणपत्र स्वयं हटाएँ। इसे पूर्ववत नहीं किया जा सकता।",
+		"Certificate authority removed.": "प्रमाणपत्र प्राधिकरण हटाया गया।"
 	},
 	"patterns": [
 		[

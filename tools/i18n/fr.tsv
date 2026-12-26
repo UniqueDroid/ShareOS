@@ -2797,3 +2797,14 @@ E2313	ce caractère n’est pas autorisé dans le nom
 E2314	il n’y a pas d’utilisateur de ce nom
 E2315	ce compte n’a pas de dossier personnel
 P438	Supprimer l’imprimante PDF « $1 » ?
+E2316	Onglet propre
+E2317	L’onglet apparaît dans le menu principal.
+E2318	L’onglet est masqué. La section reste active et s’ouvre ici.
+E2319	Afficher dans l’en-tête
+E2320	L’en-tête n’affiche plus de messages, même pas les erreurs. L’e-mail et le push continuent.
+E2321	Supprimer l’autorité de certification
+E2322	Supprimer l’autorité de certification ?
+E2323	Sa clé et tous les certificats émis avec elle sont supprimés du boîtier. Les appareils qui en utilisent un gardent leur copie, mais elle ne pourra plus être renouvelée.
+E2324	Ce boîtier en utilise un aussi : il reçoit un nouveau certificat auto-signé, et le navigateur avertit de nouveau après un rechargement.
+E2325	Supprimez vous-même le certificat racine sur vos PC et téléphones. Cette action est irréversible.
+E2326	Autorité de certification supprimée.

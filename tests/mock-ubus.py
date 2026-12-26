@@ -857,6 +857,9 @@ def call(obj, method, args):
             for k in ('theme', 'accent', 'style'):
                 if args.get(k):
                     STATE[k] = args[k]
+            if 'note_chip' in args:
+                STATE['note_chip'] = bool(args['note_chip'])
+            STATE.setdefault('tabs', {}).update(args.get('tabs') or {})
             for k in ('quick', 'quick_style'):
                 if args.get(k):
                     STATE[k] = args[k]
@@ -865,6 +868,7 @@ def call(obj, method, args):
                     STATE.setdefault('areas', {'apps': True})[k] = bool(v)
         # modules (Paperless): on while the system app is installed
         return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
+                'tabs': {m: STATE.get('tabs', {}).get(m, True) for m in ('paperless', 'cloud', 'dnsfilter')}, 'note_chip': STATE.get('note_chip', True),
                 'quick': STATE.get('quick', []), 'quick_style': STATE.get('quick_style', 'tile'),
                 'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter', 'desktop')}}, 'default_password': True}
     if obj == 'shareos.net':
@@ -1116,6 +1120,11 @@ def call(obj, method, args):
         if method == 'ca_delete':
             ca['certs'] = [c for c in ca['certs'] if c['name'] != args['name']]
             return {'ok': True}
+        if method == 'ca_remove':
+            was = ca['web']
+            ca.clear()
+            ca.update({'exists': False, 'certs': [], 'web': False})
+            return {'ok': True, 'web': was}
         if method == 'ca_pem':
             return {'pem': '-----BEGIN CERTIFICATE-----\nMOCK\n-----END CERTIFICATE-----\n'}
         if method == 'ca_web':
