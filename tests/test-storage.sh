@@ -274,7 +274,7 @@ check "exFAT/NTFS volumes get the Windows partition type" "ptype $B ${B}p1 | gre
 # --- the check before mounting: ext2 and ext3 (disks of older firmware) ---
 dirty() { debugfs -w -R "set_super_value state $2" "/dev/$1" >/dev/null 2>&1; }   # 0: not unmounted cleanly, 3: errors
 fsstate() { tune2fs -l "/dev/$1" 2>/dev/null | sed -n 's/^Filesystem state: *//p'; }
-again() { run "SHAREOS_EXT2_CHECK_MB=${2:-65536} shareos-storage mount $1"; }
+again() { run "SHAREOS_BOOT_CHECK_MB=${2:-65536} shareos-storage mount $1"; }
 P=${B}p1
 for f in ext2 ext3; do
 	hostfs $f || { echo "SKIP  $f check (no $f on this host)"; continue; }
@@ -288,7 +288,13 @@ for f in ext2 ext3; do
 	check "$f: the periodic full check is not done at mounting" "! echo \"\$o\" | grep -q 'checking' && [ \"\$(tune2fs -l /dev/$P | sed -n 's/^Mount count: *//p')\" -ge 100 ]"
 	dirty $P 3
 	o=$(again v$f); m=no; mounted v$f && m=yes; run shareos-storage umount v$f >/dev/null
-	check "$f: errors recorded -> checked, mounted, clean afterwards" "echo \"\$o\" | grep -q 'checking it' && [ $m = yes ] && [ '$(fsstate $P)' = clean ]"
+	check "$f: errors recorded, small -> checked, mounted, clean afterwards" "echo \"\$o\" | grep -q 'checking it' && [ $m = yes ] && [ '$(fsstate $P)' = clean ]"
+	# hours on a large drive: the box must not wait for it during the start
+	dirty $P 3
+	o=$(again v$f 1); m=no; mounted v$f && m=yes
+	check "$f: errors recorded, large -> mounted with a message, not checked" "echo \"\$o\" | grep -q 'errors are recorded.*too large for a check' && [ $m = yes ] && run shareos-notify list | grep -q 'fsck-v$f'"
+	o=$(run "SHAREOS_BOOT_CHECK_MB=1 shareos-storage check v$f"); m=no; mounted v$f && m=yes; run shareos-storage umount v$f >/dev/null
+	check "$f: then checked at a chosen time, clean, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && [ '$(fsstate $P)' = clean ] && run shareos-notify list | tr '{' '\n' | grep 'fsck-v$f' | grep -q '\"resolved\": true'"
 done
 if hostfs ext2; then
 	run shareos-storage setup single "vext2=$B:ext2" --swap=0 --yes >/dev/null
@@ -297,9 +303,9 @@ if hostfs ext2; then
 	o=$(again vext2); run shareos-storage umount vext2 >/dev/null
 	check "ext2: not unmounted cleanly, small -> checked at mounting" "echo \"\$o\" | grep -q 'checking it' && [ '$(fsstate $P)' = clean ]"
 	dirty $P 0
-	o=$(again vext2 0); m=no; mounted vext2 && m=yes
+	o=$(again vext2 1); m=no; mounted vext2 && m=yes
 	check "ext2: not unmounted cleanly, large -> mounted with a message, not checked" "echo \"\$o\" | grep -q 'too large for a check' && [ $m = yes ] && run shareos-notify list | grep -q 'fsck-vext2'"
-	o=$(run "SHAREOS_EXT2_CHECK_MB=0 shareos-storage check vext2"); m=no; mounted vext2 && m=yes
+	o=$(run "SHAREOS_BOOT_CHECK_MB=0 shareos-storage check vext2"); m=no; mounted vext2 && m=yes
 	[ -n "${VERBOSE:-}" ] && echo "$o"
 	check "ext2: shareos-storage check -> checked and mounted again, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && run shareos-notify list | tr '{' '\n' | grep 'fsck-vext2' | grep -q '\"resolved\": true'"
 	run shareos-storage umount vext2 >/dev/null
