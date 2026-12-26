@@ -240,10 +240,10 @@ persönlichen Ordner). Ihre Aufträge laufen mit ihren Rechten.
 
 ## 9a. Desktop-Ansicht (0.3.0-beta.5)
 
-Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
+Die Desktop-Ansicht ist seit 0.4.0-beta.6 auf jeder Box dabei (vorher war sie eine App aus dem Store).
 
-1. **Apps → Store → Desktop-Ansicht → Installieren.** Abmelden: Über *Anmelden* steht jetzt auch **Desktop** neben **Klassisch** und **Seitenleiste**.
-2. **Desktop wählen, anmelden.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
+1. **System → Appearance → Views:** den zweiten Knopf **Desktop** wählen. Die Ansicht wechselt sofort.
+2. **Umsehen.** Leiste oben (Startmenü, CPU/RAM-Ringe, Netz, Glocke, Suche, Konto, Uhr), links die Symbole.
 3. **Speicher** anklicken: Fenster mit dem Bereich selbst (keine Seite darin, öffnet sofort); *Laufwerke / Gesundheit / Snapshots* stehen als Leiste unter dem Titel. Fenster an der Titelleiste **verschieben**, an den Kanten **Größe ändern**, an den linken/rechten Rand ziehen (halbe Breite), nach oben (ganzer Bildschirm), Doppelklick auf den Titel, minimieren und über die Leiste zurückholen.
 4. **Systemsteuerung** → *Netzwerk*: öffnet das Fenster *Einstellungen* beim Teil Netzwerk; *Zeit* danach nutzt dasselbe Fenster. Suche oben eintippen. Mehrere Fenster öffnen: jedes behält, was es zeigt.
 4a. Symbol **Terminal**: Die Shell füllt das Fenster. **Task-Manager:** Auslastung und Status, live.
@@ -252,18 +252,25 @@ Die Desktop-Ansicht ist ein **Modul**. Die klassische Ansicht bleibt daneben.
 6. **Konto (Buchstabe oben rechts) → Hintergrundbild:** ein Bild von der Box wählen, *Füllen/Einpassen/Kacheln* probieren, *ShareOS (Standard)* zurück.
 7. **Konto → Hell/Dunkel umschalten:** Desktop und alle Fenster wechseln. Im Fenster *Einstellungen* die *Darstellung* ändern: der Desktop folgt.
 8. Symbol auf eine andere Stelle ziehen, Seite neu laden (F5): Fenster, Plätze und Hintergrund sind wieder da – auch in einem anderen Browser mit demselben Konto.
-9. **Konto → Klassische Ansicht:** normale Seite; oben rechts das Desktop-Symbol führt zurück.
+9. **Konto → Klassische Ansicht:** normale Seite; zurück führt die Karte *Views* oder, mit *Show in the header*, das Desktop-Symbol oben rechts.
 10. Als **Benutzer** (kein Admin) anmelden: Desktop mit *Mein ShareOS*, Dateien, Apps, Einstellungen.
 11. Auf dem **Handy**: Fenster füllen den Bildschirm.
-12. **Apps → Installiert → Desktop-Ansicht → Entfernen:** auf der Anmeldeseite kein **Desktop** mehr, nach dem Anmelden die klassische Seite.
+
+### Die Karte „Views“ (0.4.0-beta.6)
+
+1. **System → Appearance → Views** auf einer neuen Box: *Classic* ist gewählt, beide Schalter sind aus. Keine Auswahl auf der Anmeldeseite, keine Knöpfe für Ansichten im Kopf.
+2. **Show in the header:** Die Knöpfe für die beiden anderen Ansichten erscheinen sofort. **Show on the login page:** abmelden, die Auswahl steht über *Log in*.
+3. Beide ausschalten, *Sidebar* wählen, ab- und wieder anmelden: Die Seitenleiste ist noch da – der Browser behält seine Ansicht.
+4. Als **Benutzer** (kein Admin) anmelden: Die Auswahl steht unter *Settings*, ohne die beiden Schalter.
+5. **Update einer Box mit der App „Desktop view“:** Nach dem Neustart steht die App weder unter *Apps → Installed* noch im Store, beide Schalter sind an, und der Desktop zeigt dieselben Fenster, Symbole und dasselbe Hintergrundbild wie vorher.
 
 ## 9b. Ansicht Seitenleiste (0.4.0-beta.6)
 
-1. Abmelden. Über *Log in* den dritten Knopf **Sidebar** wählen und anmelden: Das Menü ist links, oben eine Leiste, kein Kopf, Hauptmenü oder Fuß mehr.
+1. *System → Appearance → Views*: den dritten Knopf **Sidebar** wählen: Das Menü ist links, oben eine Leiste, kein Kopf, Hauptmenü oder Fuß mehr.
 2. Alle Bereiche durchklicken: Die Seiten und ihre Unterseiten sind die der klassischen Ansicht. Die Leiste zeigt, wo man ist.
 3. Der Knopf links in der Leiste klappt das Menü auf die Symbole ein; nach F5 bleibt es so.
 4. *System → Appearance*: andere Akzentfarben, *Light*, *Glass* – Seitenleiste und Leiste ziehen mit. Schnellzugriffe stehen unten im Menü.
-5. Die Knöpfe in der Leiste führen zur klassischen Ansicht und, mit ihrem Modul, zum Desktop. Beide haben einen Knopf zurück (Desktop: ein Eintrag im Kontomenü).
+5. Mit *Show in the header* führen die Knöpfe in der Leiste zur klassischen Ansicht und zum Desktop, und beide haben einen zurück. Der Desktop hat die Einträge auf jeden Fall im Kontomenü.
 6. Als **Benutzer** (kein Admin) anmelden: *My ShareOS*, Dateien, Apps, Einstellungen in der Seitenleiste.
 7. Auf dem **Handy**: Das Menü kommt mit dem Knopf herein und schließt sich nach einem Klick.
 

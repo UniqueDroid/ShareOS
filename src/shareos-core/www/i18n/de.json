@@ -2311,7 +2311,12 @@
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Das Stammzertifikat auf PC und Handy musst du selbst löschen. Das lässt sich nicht rückgängig machen.",
 		"Certificate authority removed.": "Zertifizierungsstelle entfernt.",
 		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "Einstellungen → Drucken: den gefundenen Drucker speichern. ChromeOS schickt keinen Titel mit, die Datei bekommt deshalb den Namen des Druckers.",
-		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Für Windows nur einfache Buchstaben und Ziffern verwenden: Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen findet es nicht."
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.": "Für Windows nur einfache Buchstaben und Ziffern verwenden: Drucker mit Umlauten, Akzenten oder anderen Sonderzeichen im Namen findet es nicht.",
+		"VIEWS": "ANSICHTEN",
+		"Changes the view at once, in this browser.": "Wechselt die Ansicht sofort, in diesem Browser.",
+		"Show on the login page": "Auf der Anmeldeseite anzeigen",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Die beiden Schalter gelten für alle. Ausgeschaltet behält jeder Browser die Ansicht, die er hat.",
+		"the desktop view is part of ShareOS now and needs no app": "die Desktop-Ansicht gehört jetzt zu ShareOS und braucht keine App"
 	},
 	"patterns": [
 		[

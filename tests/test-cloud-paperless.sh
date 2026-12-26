@@ -156,13 +156,10 @@ run "ubus call shareos.me bind '{\"username\":\"anna\",\"password\":\"anna1234\"
 check "me: own Paperless inbox" "run \"ubus call shareos.me paperless '{\\\"ubus_rpc_session\\\":\\\"$SID\\\"}'\" | js \"d['available'] and d['inbox']['owner']=='anna'\""
 check "me: token test" "run \"ubus call shareos.me paperless_set '{\\\"test\\\":true,\\\"ubus_rpc_session\\\":\\\"$SID\\\"}'\" | js \"d['ok'] and d['documents']=='42'\""
 
-# --- the desktop view is a module (system app "desktop") ----------------------------------
+# --- the desktop view: part of the firmware, up to 0.4.0-beta.5 a module with an app ------
 me() { run "ubus call shareos.me $1 '$2'"; }
 S1="\"ubus_rpc_session\":\"$SID\""
-check "desktop module not installed: area off, desk_get refused" "run 'ubus call shareos.ui get' | js \"not d['areas']['desktop']\" && me desk_get '{'\"\$S1\"'}' | grep -q 'not installed'"
-check "desktop module: not taken over by the migration" "run 'shareos-apps modules migrate' | js \"'desktop' not in d['installed']\" && [ ! -e $R/opt/shareos/sysapps/desktop ]"
-(cd "$TOP/sysapps/desktop" && tar -cf - app.json icon.svg | gzip -c > "$R/tmp/desktop.sapp")
-check "desktop module: installed from its package, area on" "run 'shareos-apps install-file /tmp/desktop.sapp' | js \"d['ok'] and d['module']\" && run 'ubus call shareos.ui get' | js \"d['areas']['desktop']\""
+check "views: the choice is shown nowhere at first" "run 'ubus call shareos.ui get' | js \"not d['view_login'] and not d['view_header'] and 'desktop' not in d['areas']\""
 check "desktop: empty layout at first" "me desk_get '{'\"\$S1\"'}' | js \"d['desk']=={}\""
 DESK='{"v":1,"open":[{"id":"storage","max":true}],"geo":{"storage":{"x":40,"y":80,"w":900,"h":600}},"wall":{"root":"home","path":"Bilder","name":"berg.jpg","fit":"cover"}}'
 check "desktop: layout saved for the account" "me desk_set '{\"desk\":'\"\$DESK\"','\"\$S1\"'}' | js \"d['ok']\" && [ -f $R/etc/shareos/desktop/anna.json ] && [ \"\$(stat -c %a $R/etc/shareos/desktop)\" = 700 ]"
@@ -170,9 +167,34 @@ check "desktop: layout read back" "me desk_get '{'\"\$S1\"'}' | js \"d['desk']['
 BIG=$(python3 -c "import json; print(json.dumps({'v': 1, 'x': 'a' * 17000}))")
 check "desktop: too large refused" "me desk_set '{\"desk\":'\"\$BIG\"','\"\$S1\"'}' | grep -q 'too large'"
 check "desktop: without a bound session refused" "run \"ubus call shareos.me desk_get '{}'\" | grep -q 'session not bound'"
-run "shareos-apps remove desktop" >/dev/null
-check "desktop module removed: area off, refused, layout kept" "run 'ubus call shareos.ui get' | js \"not d['areas']['desktop']\" && me desk_get '{'\"\$S1\"'}' | grep -q 'not installed' && [ -f $R/etc/shareos/desktop/anna.json ]"
-check "desktop controller: forget removes the layout" "run 'shareos-desktop forget anna' && [ ! -e $R/etc/shareos/desktop/anna.json ] && ! run 'shareos-desktop forget ../x' >/dev/null"
+# a box with the app: after the update it is gone, layouts and the choice of the view stay
+D=$R/opt/shareos/sysapps/desktop
+old_app() { mkdir -p "$D" && printf '{"id":"desktop","name":"Desktop view","version":"1.0.0","type":"system","module":"desktop","commands":[]}' > "$D/app.json"; }
+check "no app: nothing changes at boot" "run 'shareos-apps modules migrate' >/dev/null 2>&1; run 'ubus call shareos.ui get' | js \"not d['view_login'] and not d['view_header']\""
+old_app
+check "the app of older versions: removed at boot, the choice is shown as before" "run 'shareos-apps modules migrate' >/dev/null 2>&1; [ ! -e $D ] && run 'ubus call shareos.ui get' | js \"d['view_login'] and d['view_header']\" && [ -f $R/etc/shareos/desktop/anna.json ]"
+run "ubus call shareos.ui set '{\"view_header\":false}'" >/dev/null
+# this time the app is on the apps drive
+old_app; mkdir -p $R/mnt/daten/.shareos/sysapps; mv "$D" $R/mnt/daten/.shareos/sysapps/desktop; ln -s /mnt/daten/.shareos/sysapps/desktop "$D"
+check "a choice that was made stays; an app on the drive is removed there" "run 'shareos-apps modules migrate' >/dev/null 2>&1; run 'ubus call shareos.ui get' | js \"d['view_login'] and not d['view_header']\" && [ ! -L $D ] && [ ! -e $R/mnt/daten/.shareos/sysapps/desktop ]"
+printf '{"id":"desktop","name":"Desktop view","version":"1.0.0","type":"system","module":"desktop","commands":[],"min_shareos":"0.3.0-beta.5"}' > "$R/tmp/app.json"
+(cd "$R/tmp" && tar -cf - app.json | gzip -c > "$R/tmp/desktop.sapp")
+check "installing the old app: refused, with the reason" "run 'shareos-apps install-file /tmp/desktop.sapp' 2>&1 | grep -q 'part of ShareOS now' && [ ! -e $D ]"
+
+# a settings backup of an older version that lists the app
+cp $R/etc/config/shareos $R/tmp/shareos.keep; cp $R/etc/shadow $R/tmp/shadow.keep
+python3 - "$R/tmp" <<'EOF'
+import json, sys
+old = {'shareos_backup': 2, 'version': '0.4.0-beta.5', 'host': 'old', 'configs': {'shareos': "config ui 'ui'\n"},
+       'apps': [{'id': 'desktop', 'name': 'Desktop view', 'version': '1.0.0', 'type': 'system'},
+                {'id': 'webpad', 'name': 'Webpad', 'version': '1.0.0', 'type': 'webapp'}]}
+for n in ('show', 'apply'):
+    json.dump({'content': json.dumps(old), 'apply': n == 'apply'}, open(f'{sys.argv[1]}/bk-{n}.json', 'w'))
+EOF
+check "old backup: the desktop app is not offered" "run 'ubus call shareos.backup restore \"\$(cat /tmp/bk-show.json)\"' | js \"[a['id'] for a in d['apps']]==['webpad']\""
+check "old backup restored: the choice of the view is shown" "run 'ubus call shareos.backup restore \"\$(cat /tmp/bk-apply.json)\"' | js \"d['ok']\" && run 'ubus call shareos.ui get' | js \"d['view_login'] and d['view_header']\""
+run "ubus call shareos.recovery discard" >/dev/null
+cp $R/tmp/shareos.keep $R/etc/config/shareos; cp $R/tmp/shadow.keep $R/etc/shadow; rm -f $R/tmp/bk-show.json $R/tmp/bk-apply.json
 
 # --- Cloud is a module (system app "cloud") --------------------------------------------
 check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q 'not installed' && run 'shareos-cloud run x' | grep -q 'not installed'"

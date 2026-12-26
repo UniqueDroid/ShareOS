@@ -2329,7 +2329,12 @@
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.",
 		"Certificate authority removed.",
 		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.",
-		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name."
+		"For Windows use only plain letters and digits: it does not find a printer with umlauts, accents or other special characters in its name.",
+		"VIEWS",
+		"Changes the view at once, in this browser.",
+		"Show on the login page",
+		"The two switches apply to everyone. Switched off, every browser keeps the view it has.",
+		"the desktop view is part of ShareOS now and needs no app"
 	],
 	"patterns": [
 		[

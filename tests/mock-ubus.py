@@ -354,9 +354,6 @@ APPS = {'installed': {'notes-backup': {'id': 'notes-backup', 'name': 'Notes Back
                        'cloud': {'id': 'cloud', 'name': 'Cloud', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Abgleich mit Cloud-Speichern (Modul)', 'en': 'Cloud sync (module)'},
                                  'type': 'system', 'module': 'cloud', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'network', 'permissions': [], 'verified': True, 'source': 'store',
                                  'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
-                       'desktop': {'id': 'desktop', 'name': 'Desktop view', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Die Weboberfläche als Desktop (Modul)', 'en': 'The web interface as a desktop (module)'},
-                                   'type': 'system', 'module': 'desktop', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'system', 'permissions': [], 'verified': True, 'source': 'store',
-                                   'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []},
                        'paperless': {'id': 'paperless', 'name': 'Paperless', 'version': '1.0.0', 'publisher': 'UniqueDroid', 'description': {'de': 'Anbindung an Paperless-ngx (Modul)', 'en': 'Paperless-ngx connection (module)'},
                                      'type': 'system', 'module': 'paperless', 'commands': [], 'entry': 'index.html', 'icon': None, 'category': 'office', 'permissions': [], 'verified': True, 'source': 'store',
                                      'installed': 0, 'users': [], 'jobs': [], 'window': None, 'opens': []}},
@@ -516,8 +513,6 @@ def call(obj, method, args):
             SHARED.append(n)
             return {'url': '/cgi-bin/files?t=' + t, 'name': n, 'folder': sh}
         if method in ('desk_get', 'desk_set'):
-            if 'desktop' not in APPS['installed']:
-                return {'error': 'not installed'}
             if method == 'desk_set':
                 if not isinstance(args.get('desk'), dict) or len(json.dumps(args['desk'])) > 16384:
                     return {'error': 'invalid desk'}
@@ -857,6 +852,9 @@ def call(obj, method, args):
             for k in ('theme', 'accent', 'style'):
                 if args.get(k):
                     STATE[k] = args[k]
+            for k in ('view_login', 'view_header'):
+                if k in args:
+                    STATE[k] = bool(args[k])
             if 'note_chip' in args:
                 STATE['note_chip'] = bool(args['note_chip'])
             STATE.setdefault('tabs', {}).update(args.get('tabs') or {})
@@ -870,7 +868,7 @@ def call(obj, method, args):
         return {'lang': STATE['lang'], 'logo': STATE['logo'], 'theme': STATE['theme'], 'accent': STATE['accent'], 'style': STATE['style'],
                 'tabs': {m: STATE.get('tabs', {}).get(m, True) for m in ('paperless', 'cloud', 'dnsfilter')}, 'note_chip': STATE.get('note_chip', True),
                 'quick': STATE.get('quick', []), 'quick_style': STATE.get('quick_style', 'tile'),
-                'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter', 'desktop')}}, 'default_password': True}
+                'areas': {**STATE.get('areas', {'apps': True}), **{m: m in APPS['installed'] for m in ('paperless', 'cloud', 'dnsfilter')}}, 'view_login': STATE.get('view_login', os.environ.get('MOCK_VIEWS') == '1'), 'view_header': STATE.get('view_header', os.environ.get('MOCK_VIEWS') == '1'), 'default_password': True}
     if obj == 'shareos.net':
         two = bool(os.environ.get('MOCK_TWO_PORTS'))
         n2 = STATE.setdefault('net2', {'proto': 'off', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'mtu': 1500})

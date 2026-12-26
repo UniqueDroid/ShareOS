@@ -1,4 +1,4 @@
-/* ShareOS desktop view (module "desktop", desktop.js) – same colours as shareos.css */
+/* ShareOS desktop view (desktop.js) – same colours as shareos.css */
 .dk{position:relative;height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none}
 .dk-wall{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 20%,rgba(var(--rgb),.16),transparent 70%),radial-gradient(ellipse 60% 50% at 10% 100%,rgba(var(--rgb),.08),transparent 70%),var(--bg)}
 .dk-wall::after{content:"SHAREOS";position:absolute;right:5vw;bottom:6vh;font-size:min(9vw,120px);font-weight:800;letter-spacing:.12em;line-height:1;color:rgba(var(--rgb),.07);pointer-events:none}

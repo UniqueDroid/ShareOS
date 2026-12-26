@@ -2810,3 +2810,8 @@ E2325	Supprimez vous-même le certificat racine sur vos PC et téléphones. Cett
 E2326	Autorité de certification supprimée.
 E2327	Paramètres → Impression : enregistrer l’imprimante trouvée. ChromeOS n’envoie pas de titre, le fichier prend donc le nom de l’imprimante.
 E2328	Pour Windows, n’utilisez que des lettres simples et des chiffres : il ne trouve pas les imprimantes dont le nom contient des trémas, accents ou autres caractères spéciaux.
+E2329	VUES
+E2330	Change la vue aussitôt, dans ce navigateur.
+E2331	Afficher sur la page de connexion
+E2332	Les deux interrupteurs s’appliquent à tous. Désactivés, chaque navigateur garde sa vue actuelle.
+E2333	la vue bureau fait désormais partie de ShareOS et n’a plus besoin d’app
