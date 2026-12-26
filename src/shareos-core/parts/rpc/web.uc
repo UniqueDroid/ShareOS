@@ -31,6 +31,9 @@ function module_on(id) {
 // background work stopped): apps (apps web server, app tasks); a module's
 // area (paperless, cloud, dnsfilter, desktop) is on while it is installed
 const AREAS = [ 'apps' ];
+// modules with a tab in the main menu; it can be hidden (Apps -> Installed), the
+// area stays on and opens from there
+const TAB_MODULES = [ 'paperless', 'cloud', 'dnsfilter' ];
 function area_on(a) {
 	if (index(MODULES, a) >= 0) return module_on(a);
 	return cursor().get('shareos', 'ui', 'area_' + a) != '0';
@@ -42,10 +45,13 @@ function ui_settings() {
 	let areas = {};
 	for (let a in AREAS) areas[a] = c.get('shareos', 'ui', 'area_' + a) != '0';
 	for (let m in MODULES) areas[m] = module_on(m);
+	let tabs = {};
+	for (let m in TAB_MODULES) tabs[m] = c.get('shareos', 'ui', 'tab_' + m) != '0';
 	return {
 		lang: c.get('shareos', 'ui', 'lang') ?? 'en',
 		logo: (c.get('shareos', 'ui', 'logo') ?? '1') != '0',
-		areas,
+		areas, tabs,
+		note_chip: c.get('shareos', 'ui', 'note_chip') != '0',   // messages in the header
 		theme: THEMES[theme] ? theme : 'dark',
 		accent: ACCENTS[accent] ? accent : 'blue',
 		style: STYLES[style] ? style : 'classic',
@@ -64,7 +70,7 @@ add_methods({
 		},
 
 		set: {
-			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, quick: [], quick_style: '' },
+			args: { lang: '', logo: false, theme: '', accent: '', style: '', areas: {}, tabs: {}, note_chip: true, quick: [], quick_style: '' },
 			call: function(req) {
 				let c = cursor();
 				c.set('shareos', 'ui', 'ui');   // section may be missing in configs from older versions
@@ -75,6 +81,10 @@ add_methods({
 						if ((c.get('shareos', 'ui', 'area_' + a) ?? '1') != v) changed[a] = v;
 						c.set('shareos', 'ui', 'area_' + a, v);
 					}
+				if (type(req.args.tabs) == 'object')
+					for (let m in TAB_MODULES) if (req.args.tabs[m] != null) c.set('shareos', 'ui', 'tab_' + m, req.args.tabs[m] ? '1' : '0');
+				if (req.args.note_chip != null)
+					c.set('shareos', 'ui', 'note_chip', req.args.note_chip ? '1' : '0');
 				if (req.args.lang != null && req.args.lang != '') {
 					if (!match(req.args.lang, /^[a-z]{2}(-[A-Za-z]{2})?$/)) return { error: 'invalid language' };
 					c.set('shareos', 'ui', 'lang', req.args.lang);
@@ -236,6 +246,21 @@ add_methods({
 				if (!match(n, /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/)) return { error: 'invalid name' };
 				let r = sh('/usr/sbin/shareos-ca delete ' + shq(n));
 				return r.rc == 0 ? { ok: true } : { error: replace(trim(r.out), 'shareos-ca: ', '') };
+			}
+		},
+
+		// the whole CA; "web": the web interface had a certificate of it and
+		// comes back with a self-signed one
+		ca_remove: {
+			call: function() {
+				let web = cursor().get('shareos', 'web', 'source') == 'ca';
+				let r = sh('/usr/sbin/shareos-ca remove'); forget('cert');
+				if (r.rc != 0) return { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				if (web) {
+					system('/usr/sbin/shareos-cron sync >/dev/null 2>&1');
+					restart_uhttpd();
+				}
+				return { ok: true, web };
 			}
 		},
 

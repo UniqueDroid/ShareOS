@@ -2797,3 +2797,14 @@ E2313	este carácter no está permitido en el nombre
 E2314	no hay ningún usuario con este nombre
 E2315	esta cuenta no tiene carpeta personal
 P438	¿Eliminar la impresora PDF «$1»?
+E2316	Pestaña propia
+E2317	La pestaña aparece en el menú principal.
+E2318	La pestaña está oculta. El área sigue activa y se abre desde aquí.
+E2319	Mostrar en la cabecera
+E2320	La cabecera ya no muestra mensajes, ni siquiera errores. El correo y las notificaciones push siguen activos.
+E2321	Quitar la autoridad de certificación
+E2322	¿Quitar la autoridad de certificación?
+E2323	Su clave y todos los certificados emitidos con ella se borran del equipo. Los dispositivos que usan uno conservan su copia, pero ya no se podrá renovar.
+E2324	Este equipo también usa uno: recibe un nuevo certificado autofirmado y el navegador volverá a avisar tras recargar.
+E2325	Borre usted mismo el certificado raíz en sus PC y teléfonos. Esto no se puede deshacer.
+E2326	Autoridad de certificación quitada.

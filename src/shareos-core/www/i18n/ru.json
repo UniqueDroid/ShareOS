@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "имя должно содержать от 1 до 63 символов",
 		"this character is not allowed in the name": "этот символ в имени не допускается",
 		"there is no user with this name": "пользователя с таким именем нет",
-		"this account has no personal folder": "у этой учётной записи нет личной папки"
+		"this account has no personal folder": "у этой учётной записи нет личной папки",
+		"Own tab": "Своя вкладка",
+		"The tab is shown in the main menu.": "Вкладка показана в главном меню.",
+		"The tab is hidden. The area stays on and opens here.": "Вкладка скрыта. Раздел продолжает работать и открывается здесь.",
+		"Show in the header": "Показывать в шапке",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "В шапке больше не показываются сообщения, даже ошибки. Почта и push продолжают работать.",
+		"Remove certificate authority": "Удалить центр сертификации",
+		"Remove the certificate authority?": "Удалить центр сертификации?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Его ключ и все выданные им сертификаты удаляются с устройства. Приборы, которые используют один из них, сохраняют свою копию, но продлить её будет нельзя.",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Это устройство тоже использует такой сертификат: оно получит новый самоподписанный, и после перезагрузки страницы браузер снова предупредит.",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Корневой сертификат на компьютерах и телефонах удалите сами. Это нельзя отменить.",
+		"Certificate authority removed.": "Центр сертификации удалён."
 	},
 	"patterns": [
 		[

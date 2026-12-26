@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "يجب أن يتكون الاسم من 1 إلى 63 حرفًا",
 		"this character is not allowed in the name": "هذا الحرف غير مسموح به في الاسم",
 		"there is no user with this name": "لا يوجد مستخدم بهذا الاسم",
-		"this account has no personal folder": "ليس لهذا الحساب مجلد شخصي"
+		"this account has no personal folder": "ليس لهذا الحساب مجلد شخصي",
+		"Own tab": "علامة تبويب خاصة",
+		"The tab is shown in the main menu.": "تظهر علامة التبويب في القائمة الرئيسية.",
+		"The tab is hidden. The area stays on and opens here.": "علامة التبويب مخفية. يبقى القسم قيد التشغيل ويُفتح من هنا.",
+		"Show in the header": "عرض في الترويسة",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "لا تعرض الترويسة أي رسائل الآن، ولا حتى الأخطاء. يستمر البريد الإلكتروني والإشعارات.",
+		"Remove certificate authority": "إزالة مرجع التصديق",
+		"Remove the certificate authority?": "إزالة مرجع التصديق؟",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "يُحذف مفتاحه وجميع الشهادات الصادرة عنه من الجهاز. تحتفظ الأجهزة التي تستخدم إحداها بنسختها، لكن لا يمكن تجديدها.",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "يستخدم هذا الجهاز إحداها أيضًا: سيحصل على شهادة جديدة موقعة ذاتيًا، وسيحذر المتصفح مجددًا بعد إعادة التحميل.",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "احذف شهادة الجذر من أجهزة الكمبيوتر والهواتف بنفسك. لا يمكن التراجع عن ذلك.",
+		"Certificate authority removed.": "تمت إزالة مرجع التصديق."
 	},
 	"patterns": [
 		[

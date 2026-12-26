@@ -2781,3 +2781,14 @@ E2313	dieses Zeichen ist im Namen nicht erlaubt
 E2314	es gibt keinen Benutzer mit diesem Namen
 E2315	dieses Konto hat keinen persönlichen Ordner
 P438	PDF-Drucker „$1“ löschen?
+E2316	Eigener Tab
+E2317	Der Tab steht im Hauptmenü.
+E2318	Der Tab ist ausgeblendet. Der Bereich läuft weiter und wird hier geöffnet.
+E2319	Im Header anzeigen
+E2320	Im Header erscheinen jetzt keine Meldungen, auch keine Fehler. E-Mail und Push laufen weiter.
+E2321	Zertifizierungsstelle entfernen
+E2322	Zertifizierungsstelle entfernen?
+E2323	Ihr Schlüssel und alle damit ausgestellten Zertifikate werden von der Box gelöscht. Geräte, die eines davon nutzen, behalten ihre Kopie, sie lässt sich aber nicht mehr erneuern.
+E2324	Auch diese Box nutzt eines: Sie bekommt ein neues selbst signiertes Zertifikat, und der Browser warnt nach dem Neuladen wieder.
+E2325	Das Stammzertifikat auf PC und Handy musst du selbst löschen. Das lässt sich nicht rückgängig machen.
+E2326	Zertifizierungsstelle entfernt.

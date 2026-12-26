@@ -47,7 +47,7 @@ function sideNav() {
 	} else {
 		const here = S.route.tab + '/' + S.route.sub, quick = quickLinks();
 		nav.innerHTML = SD_GROUPS.map(([name, ids]) => {
-			const list = ids.map((id) => TABS.find((t) => t[0] === id)).filter((t) => t && tabOn(t[0]));
+			const list = ids.map((id) => TABS.find((t) => t[0] === id)).filter((t) => t && tabShown(t[0]));
 			return list.length ? html`<div class="sd-g">${name ? html`<h2>${name}</h2>` : ''}${list.map(([id, label, isNew]) => sideLink(id, label, S.route.tab === id, SD_ICON[id], isNew))}</div>`.s : '';
 		}).join('') + (quick.length ? html`<div class="sd-g sd-q"><h2>QUICK LINKS</h2>${quick.map(([id, name]) => sideLink(id, name, id === here, QUICK_ICON[id] || QUICK_ICON[id.split('/')[0]]))}</div>`.s : '');
 	}
@@ -69,7 +69,7 @@ function sideTitle() {
 function sideHeader() {
 	const user = isUser(), i = S.info || {}, r = i.release || {}, m = S.me || {}, ip = i.network?.eth0?.ipv4?.address;
 	const now = user ? new Date() : boxNow(), upd = !user && S.check?.update_available ? S.check.latest : null;
-	const nu = user ? [] : (S.notes?.items || []).filter((x) => !x.read && !x.resolved && !(upd && x.source === 'update'));
+	const nu = user ? [] : headerNotes(upd);
 	$('#sd-top').innerHTML = html`<a class="sd-logo" href="#/${user ? 'me' : 'overview'}">${brand()}<img class="sd-mark" src="favicon.png" alt="" style="filter:${logoFilter()}"></a>
 		<div class="sd-host"><b data-i18n-skip>${user ? m.host || '' : i.hostname || '…'}</b>${user ? '' : html`<span data-i18n-skip>${(i.model || '').replace(/ NAS$/, '')}</span>`}</div>`.s;
 	$('#hd').innerHTML = html`

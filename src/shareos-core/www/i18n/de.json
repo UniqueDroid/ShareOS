@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "der Name muss 1 bis 63 Zeichen haben",
 		"this character is not allowed in the name": "dieses Zeichen ist im Namen nicht erlaubt",
 		"there is no user with this name": "es gibt keinen Benutzer mit diesem Namen",
-		"this account has no personal folder": "dieses Konto hat keinen persönlichen Ordner"
+		"this account has no personal folder": "dieses Konto hat keinen persönlichen Ordner",
+		"Own tab": "Eigener Tab",
+		"The tab is shown in the main menu.": "Der Tab steht im Hauptmenü.",
+		"The tab is hidden. The area stays on and opens here.": "Der Tab ist ausgeblendet. Der Bereich läuft weiter und wird hier geöffnet.",
+		"Show in the header": "Im Header anzeigen",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "Im Header erscheinen jetzt keine Meldungen, auch keine Fehler. E-Mail und Push laufen weiter.",
+		"Remove certificate authority": "Zertifizierungsstelle entfernen",
+		"Remove the certificate authority?": "Zertifizierungsstelle entfernen?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Ihr Schlüssel und alle damit ausgestellten Zertifikate werden von der Box gelöscht. Geräte, die eines davon nutzen, behalten ihre Kopie, sie lässt sich aber nicht mehr erneuern.",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Auch diese Box nutzt eines: Sie bekommt ein neues selbst signiertes Zertifikat, und der Browser warnt nach dem Neuladen wieder.",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Das Stammzertifikat auf PC und Handy musst du selbst löschen. Das lässt sich nicht rückgängig machen.",
+		"Certificate authority removed.": "Zertifizierungsstelle entfernt."
 	},
 	"patterns": [
 		[

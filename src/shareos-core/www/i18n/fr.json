@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "le nom doit comporter de 1 à 63 caractères",
 		"this character is not allowed in the name": "ce caractère n’est pas autorisé dans le nom",
 		"there is no user with this name": "il n’y a pas d’utilisateur de ce nom",
-		"this account has no personal folder": "ce compte n’a pas de dossier personnel"
+		"this account has no personal folder": "ce compte n’a pas de dossier personnel",
+		"Own tab": "Onglet propre",
+		"The tab is shown in the main menu.": "L’onglet apparaît dans le menu principal.",
+		"The tab is hidden. The area stays on and opens here.": "L’onglet est masqué. La section reste active et s’ouvre ici.",
+		"Show in the header": "Afficher dans l’en-tête",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "L’en-tête n’affiche plus de messages, même pas les erreurs. L’e-mail et le push continuent.",
+		"Remove certificate authority": "Supprimer l’autorité de certification",
+		"Remove the certificate authority?": "Supprimer l’autorité de certification ?",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "Sa clé et tous les certificats émis avec elle sont supprimés du boîtier. Les appareils qui en utilisent un gardent leur copie, mais elle ne pourra plus être renouvelée.",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "Ce boîtier en utilise un aussi : il reçoit un nouveau certificat auto-signé, et le navigateur avertit de nouveau après un rechargement.",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "Supprimez vous-même le certificat racine sur vos PC et téléphones. Cette action est irréversible.",
+		"Certificate authority removed.": "Autorité de certification supprimée."
 	},
 	"patterns": [
 		[

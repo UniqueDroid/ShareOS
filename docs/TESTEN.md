@@ -571,6 +571,12 @@ Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-32
 7. Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN wird der Drucker mit seiner Adresse eingerichtet (Ports 8631 und folgende); ein mDNS-Reflektor im Router (z. B. das Paket *Avahi* der pfSense) trägt die Suche hinüber.
 8. `grep shareos-pdfprinter: /var/log/messages` zeigt, was jedes Gerät geschickt hat.
 
+## 14zzh. Kleine Schalter (0.4.0-beta.6)
+
+1. **Eigener Tab eines Moduls:** Unter *Apps → Installed* bei Paperless, Cloud oder dem DNS-Filter *Own tab* ausschalten. Der Tab verschwindet aus Hauptmenü und Seitenleiste, *Open* führt weiter auf die Seite, und das Modul arbeitet weiter. Der Schalter gilt in jedem Browser.
+2. **Meldungen im Header:** Unter *System → Messages* *Show in the header* ausschalten. Der rote oder gelbe Chip ist weg, auch bei Fehlern; Liste, E-Mail und Push bleiben.
+3. **Zertifizierungsstelle:** Unter *System → Network* *Remove certificate authority*. Die Box fragt nach. Nutzt sie selbst ein Zertifikat dieser CA, kommt sie mit einem neuen selbst signierten zurück – die Seite neu laden und es bestätigen. Das Stammzertifikat auf PC und Handy selbst löschen.
+
 ## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
 
 Schritt 1 **vor** dem Update auf 0.4.0-beta.4 (noch auf 0.4.0-beta.3), am besten auf einer Box der DNS-320L-Familie. Die DNS-323 legt Dateien erst mit der nächsten Revision ihres Startsystems beiseite.

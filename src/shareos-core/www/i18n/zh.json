@@ -2298,7 +2298,18 @@
 		"the name must have 1 to 63 characters": "名称长度须为 1 到 63 个字符",
 		"this character is not allowed in the name": "名称中不允许使用此字符",
 		"there is no user with this name": "没有此名称的用户",
-		"this account has no personal folder": "此账户没有个人文件夹"
+		"this account has no personal folder": "此账户没有个人文件夹",
+		"Own tab": "独立标签页",
+		"The tab is shown in the main menu.": "标签页已显示在主菜单中。",
+		"The tab is hidden. The area stays on and opens here.": "标签页已隐藏。该区域仍在运行，可从这里打开。",
+		"Show in the header": "在页眉中显示",
+		"The header shows no messages now, not even errors. E-mail and push go on.": "页眉现在不显示任何消息，包括错误。电子邮件和推送继续工作。",
+		"Remove certificate authority": "移除证书颁发机构",
+		"Remove the certificate authority?": "移除证书颁发机构？",
+		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "其密钥以及由其签发的所有证书都会从设备中删除。正在使用这些证书的设备会保留副本，但无法再续期。",
+		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "本设备也在使用其中之一：它将获得新的自签名证书，重新加载后浏览器会再次发出警告。",
+		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "请自行删除电脑和手机上的根证书。此操作无法撤销。",
+		"Certificate authority removed.": "证书颁发机构已移除。"
 	},
 	"patterns": [
 		[

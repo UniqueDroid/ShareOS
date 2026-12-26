@@ -13,6 +13,9 @@
 #   shareos-ca list                 issued certificates (name, names, valid until)
 #   shareos-ca show <name> crt|key  the certificate (with the CA after it) or key
 #   shareos-ca delete <name>
+#   shareos-ca remove               the whole CA: its key and every certificate it
+#                                   has issued. When the web interface uses one,
+#                                   it gets a new self-signed one first
 #   shareos-ca web [check]          certificate for this box's web interface:
 #                                   hostname, hostname.local, IPv4 address and
 #                                   shareos.web.host; installed through
@@ -167,6 +170,17 @@ delete() {
 	echo "deleted"
 }
 
+remove() {
+	[ -s "$DIR/ca.crt" ] || die "no CA yet"
+	if [ "$(uget shareos.web.source)" = ca ]; then
+		if [ -z "$SHAREOS_ROOT" ]; then /usr/sbin/shareos-cert selfsigned >/dev/null || die "no new certificate for the web interface"; fi
+		uset source=
+	fi
+	( cd "$DIR" && rm -f ./ca.key ./ca.crt ./web.key ./web.crt ./web.chain ./certs/*.key ./certs/*.crt )
+	[ ! -e "$DIR/ca.key" ] || die "the key could not be deleted"
+	echo "CA removed"
+}
+
 # names of the box's web certificate
 web_names() {
 	h=$(host)
@@ -203,6 +217,7 @@ case "$1" in
 	list) list ;;
 	show) show "$2" "$3" ;;
 	delete) delete "$2" ;;
+	remove) remove ;;
 	web) web "$2" ;;
-	*) sed -n '3,27s/^# \{0,1\}//p' "$0"; exit 2 ;;
+	*) sed -n '3,30s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

@@ -566,6 +566,12 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 7. The search works within one network only. From another VLAN or over a VPN, the printer is added with its address (ports 8631 and following); an mDNS reflector in the router (e.g. the package *Avahi* of pfSense) carries the search across.
 8. `grep shareos-pdfprinter: /var/log/messages` says what every device has sent.
 
+## 14zzh. Small switches (0.4.0-beta.6)
+
+1. **Own tab of a module:** *Apps → Installed*, switch *Own tab* off at Paperless, Cloud or the DNS filter. The tab leaves the main menu and the sidebar, *Open* still leads to the page, and the module goes on working. The switch applies to every browser.
+2. **Messages in the header:** *System → Messages*, switch *Show in the header* off. The red or yellow chip is gone, also for errors; the list, e-mail and push stay.
+3. **Certificate authority:** *System → Network*, *Remove certificate authority*. The box asks first. When it uses a certificate of this CA itself, it comes back with a new self-signed one – reload the page and accept it. Delete the root certificate on PCs and phones yourself.
+
 ## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
 
 Step 1 **before** the update to 0.4.0-beta.4 (still on 0.4.0-beta.3), best on a box of the DNS-320L family. The DNS-323 sets files aside only with the next revision of its start system.

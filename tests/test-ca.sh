@@ -42,5 +42,12 @@ SHAREOS_CA_IP=192.0.2.99 check "web check: new IP – renewed" "run web check | 
 cp $T/etc/shareos/ca/web.crt $T/w2
 SHAREOS_CA_IP=192.0.2.99 SHAREOS_CA_NOW=$(( $(date +%s) + 800 * 86400 )) check "web check: under 30 days left – renewed" "run web check | grep -q issued && ! cmp -s $T/w2 $T/etc/shareos/ca/web.crt"
 
+run issue nas nas.home.lan >/dev/null
+old=$(run info | sed 's/.*"fingerprint":"\([^"]*\)".*/\1/')
+touch $T/etc/shareos/ca/note
+check "remove: key, certificates and the source of the web certificate are gone, nothing else" "run remove | grep -q 'CA removed' && [ \"\$(find $T/etc/shareos/ca -type f)\" = $T/etc/shareos/ca/note ] && [ -z \"\$(uci -q -c $T/etc/config get shareos.web.source)\" ]"
+check "after that: no CA, removing again is refused" "run info | grep -q '\"exists\":false' && ! run remove 2>/dev/null"
+check "a new CA is another one" "run init | grep -q 'CA created' && run info | grep -q '\"exists\":true' && ! run info | grep -q '$old'"
+
 echo "test-ca: $pass passed, $failed failed"
 [ $failed = 0 ]
