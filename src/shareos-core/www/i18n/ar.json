@@ -2309,7 +2309,8 @@
 		"Its key and all certificates issued with it are deleted from the box. Devices that use one of them keep their copy, but it cannot be renewed.": "يُحذف مفتاحه وجميع الشهادات الصادرة عنه من الجهاز. تحتفظ الأجهزة التي تستخدم إحداها بنسختها، لكن لا يمكن تجديدها.",
 		"This box uses one, too: it gets a new self-signed certificate, and the browser warns again after a reload.": "يستخدم هذا الجهاز إحداها أيضًا: سيحصل على شهادة جديدة موقعة ذاتيًا، وسيحذر المتصفح مجددًا بعد إعادة التحميل.",
 		"Delete the root certificate on your PCs and phones yourself. This cannot be undone.": "احذف شهادة الجذر من أجهزة الكمبيوتر والهواتف بنفسك. لا يمكن التراجع عن ذلك.",
-		"Certificate authority removed.": "تمت إزالة مرجع التصديق."
+		"Certificate authority removed.": "تمت إزالة مرجع التصديق.",
+		"Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.": "الإعدادات ← الطباعة: احفظ الطابعة التي عُثر عليها. لا يرسل ChromeOS عنوانًا، لذا يأخذ الملف اسم الطابعة."
 	},
 	"patterns": [
 		[

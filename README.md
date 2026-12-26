@@ -109,7 +109,7 @@ Version in brackets = first release with the feature.
 
 **Shares, users, files**
 - USB printers in the network: current printers without a driver (IPP over USB: AirPrint, Mopria, Windows), scanning over the network (eSCL), older printers over port 9100 (system app "printer", 0.2.0-beta.18)
-- PDF printers: the box appears as a printer in the network, and what is printed to it is saved as a PDF in a share, a personal folder or a Paperless inbox – up to eight printers, each with a name and a place of its own, without a driver from Windows, macOS, Linux, iPhone, iPad and Android (system app "pdfprinter", 0.4.0-beta.6)
+- PDF printers: the box appears as a printer in the network, and what is printed to it is saved as a PDF in a share, a personal folder or a Paperless inbox – up to eight printers, each with a name and a place of its own, without a driver from Windows, macOS, Linux, ChromeOS, iPhone, iPad and Android (system app "pdfprinter", 0.4.0-beta.6)
 - USB scanners: older flatbed scanners such as the Canon CanoScan LiDE work again without a driver on the computer – over the network (eSCL/AirScan: Windows 10/11, macOS, Mopria) or with a *Scan* button straight into a share or a Paperless inbox (system app "scanner", 0.4.0-beta.5)
 - Scanners in the network: the *Scan* button also works with multifunction printers that scan over the network (eSCL/AirScan) – no driver, no app; found by themselves or added by address (0.4.0-beta.5)
 - UPS over USB: charge and runtime, messages on a power failure, clean shutdown on battery (low battery, a percentage or minutes), other computers over the network (system app "nut", 0.2.0-beta.18)

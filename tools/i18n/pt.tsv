@@ -2808,3 +2808,4 @@ E2323	A sua chave e todos os certificados emitidos com ela são eliminados do eq
 E2324	Este equipamento também usa um: recebe um novo certificado autoassinado e o navegador volta a avisar após recarregar.
 E2325	Elimine você mesmo o certificado raiz nos seus PC e telemóveis. Isto não pode ser anulado.
 E2326	Autoridade de certificação removida.
+E2327	Definições → Impressão: guardar a impressora encontrada. O ChromeOS não envia título, por isso o ficheiro recebe o nome da impressora.

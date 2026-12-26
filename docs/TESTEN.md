@@ -566,6 +566,7 @@ Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-32
 3. **Linux:** Die Einstellungen des Desktops finden ihn. Den Treiber *IPP Everywhere* wählen, nicht *Generic IPP Everywhere Printer*: Der schickt Bilder, und der Text des PDFs lässt sich nicht durchsuchen. Auf der Kommandozeile:
    `sudo lpadmin -p MeinDrucker -E -v ipp://<box>:8631/ipp/print -m everywhere`
 4. **Handy:** iPhone und iPad mit *Teilen → Drucken*, Android mit *Drucken → Alle Drucker*. Name, A4 und das blaue Druckerbild erscheinen.
+   **ChromeOS:** *Einstellungen → Drucken* findet die Drucker, dort speichern. Es schickt keinen Titel des Dokuments mit, die Datei bekommt deshalb den Namen des Druckers (`2026-12-26 1348 MeinDrucker.pdf`).
 5. Die Dateien heißen z. B. `2026-12-26 0950 Titel.pdf` und liegen am gewählten Ziel. In einem persönlichen Ordner kann nur sein Besitzer sie lesen.
 6. Einen Drucker umbenennen und ihm ein anderes Ziel geben: Rechner, die ihn über die Adresse eingerichtet haben, drucken weiter. Alle ausschalten: Es antwortet nichts mehr.
 7. Die Suche funktioniert nur innerhalb eines Netzwerks. Aus einem anderen VLAN oder über ein VPN wird der Drucker mit seiner Adresse eingerichtet (Ports 8631 und folgende); ein mDNS-Reflektor im Router (z. B. das Paket *Avahi* der pfSense) trägt die Suche hinüber.

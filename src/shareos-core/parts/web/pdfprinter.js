@@ -22,6 +22,7 @@ const PDF_HOWTO = [
 	['macOS', 'System Settings → Printers & Scanners → Add Printer.'],
 	['iPhone, iPad', 'Share → Print. The printer must be in the same network.'],
 	['Android', 'Print → All printers. If it is not found: add it with its address in the print service.'],
+	['ChromeOS', 'Settings → Printing: save the printer that was found. ChromeOS sends no title, so the file gets the name of the printer.'],
 	['Linux', 'Add the printer that was found and choose the driver “IPP Everywhere”. “Generic IPP Everywhere Printer” sends pictures, their text cannot be searched.']
 ];
 const pdfTarget = (t) => html`<span data-i18n-skip><b>${t.name}</b></span>${PDF_KINDS[t.kind][1] ? html` · <span>${PDF_KINDS[t.kind][1]}</span>` : ''}`;
