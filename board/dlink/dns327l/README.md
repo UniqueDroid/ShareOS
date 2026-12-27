@@ -50,7 +50,7 @@ It does set the clock of the microcontroller, as every firmware of this box does
   15 MB (0x5d00000, begins with the MAC address), config 10 MB, my-dlink 10 MB.
 - Microcontroller on `ttyS1`, same protocol as the DNS-320L. Its TXD is MPP61; the
   kernel's device tree puts a LED there, which would cut the connection.
-- The power button (MPP65) reads low while the box is on: polled, no interrupt.
+- The power button (MPP65) reads high; `shareos-board` polls it, low = pressed.
 
 ## Start it (U-Boot, TFTP)
 
