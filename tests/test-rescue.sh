@@ -74,6 +74,14 @@ stop
 
 check "asked for on the kernel command line: open at once" "grep -q 'has shareos.rescue && { RESCUE_ASKED=1; rescue' $INIT && grep -A2 'if \\[ \"\$RESCUE_ASKED\" = 1 \\]' $INIT | grep -q ssh_open"
 
+# reboot and poweroff: scripts in the firmware, so mk-initramfs.sh has to write
+# its own (the first installation and the rescue mode call them)
+MK=$TOP/board/dlink/dns320l/mk-initramfs.sh
+R=$T/initrd bash -c "$(sed -n '/^mkdir -p "\$R\/sbin"$/,/^done$/p' "$MK")"
+for a in reboot poweroff; do
+	check "start system: $a is there and forced" '[ -x "$T/initrd/sbin/$a" ] && grep -qx "exec busybox $a -f" "$T/initrd/sbin/$a"'
+done
+
 echo
 echo "$pass passed, $failed failed"
 [ $failed = 0 ]
