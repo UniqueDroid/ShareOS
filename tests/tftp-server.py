@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Small TFTP server for the tests: gets and puts files of one folder, one
-transfer at a time, with the blksize option. tftp-server.py <folder> <port> [ro]"""
+transfer at a time, with the blksize option, on this computer only. tftp-server.py <folder> <port> [ro]"""
 import os
 import socket
 import struct
@@ -8,7 +8,7 @@ import sys
 
 root, port, ro = sys.argv[1], int(sys.argv[2]), "ro" in sys.argv[3:]
 main = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-main.bind(("0.0.0.0", port))
+main.bind(("127.0.0.1", port))
 
 
 def error(s, peer, text):
