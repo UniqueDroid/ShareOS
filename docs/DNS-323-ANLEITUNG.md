@@ -5,9 +5,10 @@ installiert, was die Box tut, wenn ein Laufwerk ausfällt, und wie man sie mit
 einem USB-Stick wieder in Gang bringt. ([English](DNS-323.md))
 
 > **Beta.** Die Releases enthalten die Dateien für die DNS-323 ab 0.4.0-beta.1
-> (`ShareOS-<Version>-DNS-323-Lite.*`). Probiert wurde es auf einer
-> Box, einer **Rev. B1**. Rev. A1 und C1 sind ungetestet. Was auf dieser Box
-> lief und was nicht, steht in
+> (`ShareOS-<Version>-DNS-323-Lite.*`). Getestet ist es auf einer
+> Box, einer **Rev. B1**. Zwei Besitzer betreiben 0.4.0-beta.4 auf einer
+> **Rev. C1** von der Platte; ein Update, das den Flash schreibt, ist dort
+> ungetestet. Rev. A1 ist ungetestet. Was lief und was nicht, steht in
 > [GERAETE.md](GERAETE.md#shareos-lite-d-link-dns-323).
 
 Die Weboberfläche benennt ihre Elemente in der gewählten Sprache; hier stehen
@@ -131,6 +132,10 @@ mit ext2 oder ext3 können nur Datenlaufwerke sein. Trotzdem vorher sichern.
   die Box darf dabei nicht den Strom verlieren: Der Flash hält nur eine Kopie
   davon, und ohne sie braucht die Box eine serielle Konsole. Nicht
   ausschalten, solange die Seite das sagt.
+- **Rev. C1: Bitte mit einem Update warten, das den Flash schreibt.** Auf einer
+  C1 hat das noch niemand gemacht. Das Update von 0.4.0-beta.4 oder älter auf
+  0.4.0-beta.5 oder neuer ist so eines. Neues dazu steht in
+  [#307](https://github.com/UniqueDroid/ShareOS/issues/307).
 - Ohne Internet: das `.sysupgrade.tar` auf derselben Seite hochladen (*Install
   firmware file*).
 - **Ein neues System, das nicht hochkommt, wird wieder verlassen.** Die Box
@@ -383,16 +388,23 @@ Ohne Weboberfläche, über SSH: `shareos-flash-bin info <Datei>` und
 ## Rev. A1 und C1
 
 Rev. A1 ist ungetestet; sie unterscheidet sich nur in Prozessor und SATA-Chip,
-die Treiber für beide sind da. Eine erste **Rev. C1** ist vom USB-Stick
-gestartet, mit Netzwerk, Weboberfläche und SSH-Port (0.4.0-beta.4,
-[#307](https://github.com/UniqueDroid/ShareOS/issues/307)); der Betrieb von
-einer Platte ist noch nicht bestätigt. Auf einer C1 ist für dich zweierlei
-anders: Sie hat keine Reset-Taste, die das System lesen kann – den Start vom
-USB-Stick per Taste und das Herunterfahren per langem Druck gibt es dort nicht,
-und das erste Passwort wird mit dem USB-Stick freigegeben (Schritt 4 oben); und
-ihr Lüfter wird von einem Treiber gesteuert, der noch auf
-keiner Box gelaufen ist – in den ersten Stunden die Temperatur unter *Overview*
-im Auge behalten. Auf beiden Revisionen zeigt ShareOS nach dem ersten Start
+die Treiber für beide sind da.
+
+**Rev. C1** läuft bei zwei Besitzern von der Platte (0.4.0-beta.4,
+[#307](https://github.com/UniqueDroid/ShareOS/issues/307)): Eine Box hat zwei
+ext4-Laufwerke samt Daten übernommen, ihr Lüfter lief bei 35 °C auf halber
+Drehzahl; die andere speichert Bilder auf einem RAID 1, und ihre Power-Taste
+schaltet die Box aus. Ein Update, das den Flash schreibt, ist dort ungetestet,
+siehe [Updates](#updates).
+
+Auf einer C1 ist für dich zweierlei anders. Sie hat keine Reset-Taste, die das
+System lesen kann: Den Start vom USB-Stick per Taste und das Herunterfahren per
+langem Druck gibt es dort nicht, und das erste Passwort wird mit dem USB-Stick
+freigegeben (Schritt 4 oben). Und ihr Lüfter hat einen eigenen Treiber, der erst
+auf wenigen Boxen gelaufen ist – in den ersten Stunden die Temperatur unter
+*Overview* im Auge behalten.
+
+Auf beiden Revisionen zeigt ShareOS nach dem ersten Start
 eine Meldung, die sagt, was zu prüfen ist; bitte auf GitHub melden, wie es
 gelaufen ist. Die technischen Unterschiede stehen in
 [docs/GERAETE.md](GERAETE.md#die-drei-hardware-revisionen).

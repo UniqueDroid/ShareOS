@@ -17,7 +17,7 @@ temperature sensor, buttons, LEDs, power-off) is described per model in
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **tested** (rev A1: two users' boxes run it day to day – temperature, fan, LEDs, power button, disks, SMB, a RAID 1 of the D-Link firmware, USB scanner, updates up to 0.4.0-beta.5, [#163](https://github.com/UniqueDroid/ShareOS/issues/163), [#185](https://github.com/UniqueDroid/ShareOS/issues/185)); not reported yet: USB and reset button, start after a power cut, clock without network – up to 0.2.0-beta.16 it restarts in a loop after flashing (initramfs address, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); use 0.2.0-beta.17 or newer |
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **devtest image** (root / shareos, device info, see below) from the build of the pull request, **not tried on hardware** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – the board of the DNS-320 rev A as a video recorder; system partition 70 MB, the NUUO partition is left alone. Front (D-Link manual): power button, power and disk LEDs and a USB port for a UPS – **no USB button** – once it is released, a new box is claimed with a short press (under 5 s) of the reset button on the back; the devtest image needs no claiming. There is no USB LED: the first installation and rescue mode blink the **power LED** (fast while installing, slowly in rescue mode). There is a second version, the DNR-322L **rev B** (case like a DNS-320L, a magnifier button on the front). Its board is not known yet – probably the one of the DNS-320L. This build is for rev A only (the rev is on the label underneath): **do not flash it on a rev B**. A boot log of a rev B (serial console or Alt-F's `dmesg`) would show what it needs. A first test needs a serial console at hand (see below) |
 | DNS-1200-05 rev A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **partly tested** (rev A1 with 0.3.0-beta.20: installation through D-Link's web interface, claiming, settings and SSH across restarts, USB, buttons and power-off, way back to D-Link). The update from ShareOS into the other bank works (0.4.0-beta.5 and the build before 0.4.0-beta.6), the first one removes D-Link's firmware. See [below](#cavium-octeon-d-link-dns-1200-05) |
-| DNS-323 rev B1 | `ShareOS-<ver>-DNS-323-Lite.*` (from 0.4.0-beta.1 on) | 64 MB | **ShareOS Lite, tested on one rev B1**: installed through D-Link's web interface and from Alt-F, runs from its disk, updated from ShareOS, goes back by itself after an update that does not start. Rev A1 and C1 untested. See [below](#shareos-lite-d-link-dns-323) |
+| DNS-323 rev B1 | `ShareOS-<ver>-DNS-323-Lite.*` (from 0.4.0-beta.1 on) | 64 MB | **ShareOS Lite, tested on one rev B1**: installed through D-Link's web interface and from Alt-F, runs from its disk, updated from ShareOS, goes back by itself after an update that does not start. Rev C1 runs from its disk on two boxes (0.4.0-beta.4, #307), an update that writes the flash is untested there. Rev A1 untested. See [below](#shareos-lite-d-link-dns-323) |
 | DNS-327L | – | 512 MB | planned (own kernel and flash layout) |
 
 Not supported: DNS-321, DNS-343 (64 MB RAM, 8 MB flash – ShareOS Lite is built for the DNS-323 only).
@@ -506,13 +506,17 @@ the start after it went back to the previous system by itself.
   fast while the flash is written) – nobody watched for them
 - the way back to D-Link's own firmware from ShareOS (with Alt-F's file it
   ran)
-- rev A1; rev C1 from a disk – one started from the USB stick with network and
-  web interface (0.4.0-beta.4, #307; see the table below)
+- rev A1
+- rev C1: an update that writes the flash, the fan at full speed, whether the
+  power-off is complete. Two owners run 0.4.0-beta.4 from the disk (#307):
+  start from the USB stick, network, web interface, ext4 drives of Alt-F taken
+  over with their data on one box, a RAID 1 on the other, fan at half speed
+  (35 °C), power button
 
 ### The three hardware revisions
 
 Read from the kernel's board file (`arch/arm/mach-orion5x/dns323-setup.c`) and
-Alt-F's patches; rev B1 is tested, a rev C1 has started (#307).
+Alt-F's patches; rev B1 is tested, rev C1 runs on two boxes (#307).
 
 | | rev A1 | rev B1 | rev C1 |
 |---|---|---|---|
