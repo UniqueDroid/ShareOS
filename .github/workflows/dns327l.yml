@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabi libc6-dev-armel-cross \
-            u-boot-tools squashfs-tools cpio kmod bc bison flex libssl-dev device-tree-compiler qemu-system-arm ipxe-qemu
+            u-boot-tools squashfs-tools cpio kmod bc bison flex libssl-dev device-tree-compiler qemu-system-arm ipxe-qemu sshpass
       - name: System of the newest release
         env:
           GH_TOKEN: ${{ github.token }}

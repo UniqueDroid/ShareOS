@@ -8,7 +8,7 @@
 #   QEMU=1 board/dlink/dns327l/build-ram.sh <linux> <…DNS-320L…sysupgrade.tar> <outdir>
 #   tests/run-dns327l-qemu.sh <outdir>
 #
-# Needs qemu-system-arm, dtc (fdtput), curl, python3.
+# Needs qemu-system-arm, dtc (fdtput), curl, python3, sshpass, e2fsprogs.
 #
 set -uo pipefail
 O=$(cd "$1" && pwd); T=$(mktemp -d); PASS=0; FAIL=0; Q=
@@ -21,10 +21,13 @@ dd if="$O/sos327.rd" of="$T/initrd" bs=64 skip=1 status=none
 # shellcheck disable=SC2086
 qemu-system-arm $M,dumpdtb="$T/v.dtb" -nographic >/dev/null 2>&1 || qemu-system-arm -M virt,highmem=off,gic-version=2,dumpdtb="$T/v.dtb" -cpu cortex-a15 -m 512 -nographic >/dev/null 2>&1
 fdtput -t s "$T/v.dtb" / model "D-Link DNS-327L"
+# a disk with data, as the box may have it
+truncate -s 64M "$T/disk"; mkfs.ext4 -q -F "$T/disk"; before=$(sha256sum < "$T/disk")
 # shellcheck disable=SC2086
 qemu-system-arm $M -kernel "$O/kbuild/arch/arm/boot/zImage" -initrd "$T/initrd" -dtb "$T/v.dtb" \
 	-append "console=ttyAMA0 panic=-1" -no-reboot -display none -monitor none -serial "file:$T/console" \
-	-netdev "user,id=n,hostfwd=tcp:127.0.0.1:$HTTP-:80,hostfwd=tcp:127.0.0.1:$SSH-:22" -device virtio-net-device,netdev=n &
+	-netdev "user,id=n,hostfwd=tcp:127.0.0.1:$HTTP-:80,hostfwd=tcp:127.0.0.1:$SSH-:22" -device virtio-net-device,netdev=n \
+	-device virtio-scsi-device -drive "file=$T/disk,format=raw,if=none,id=d" -device scsi-hd,drive=d &
 Q=$!
 for _ in $(seq 1 120); do
 	kill -0 $Q 2>/dev/null || break
@@ -44,6 +47,17 @@ check "signing in with root / shareos (devtest: no claiming)" "[ ${#S} = 32 ]"
 rpc "$S" shareos.system info '{}' > "$T/info"
 check "the box is known as DNS-327L" "grep -q 'DNS-327L' $T/info"
 check "SSH answers" "python3 -c \"import socket; s=socket.create_connection(('127.0.0.1',$SSH),10); s.settimeout(20); assert s.recv(40).startswith(b'SSH-2.0')\""
+box() {   # command on the box
+	sshpass -p shareos ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$SSH" root@127.0.0.1 "$@"
+}
+check "the disk is write-protected" "[ \"\$(box cat /sys/block/sda/ro)\" = 1 ]"
+box 'mkfs.ext4 -F /dev/sda; dd if=/dev/zero of=/dev/sda bs=4096 count=16; sync' > "$T/write" 2>&1
+check "formatting it fails, the data is unchanged" "[ \"\$(sha256sum < $T/disk)\" = '$before' ] && [ -s $T/write ]"
+# the guided test, every question answered (no hardware: only that it gets to its end)
+yes y | box test327 > "$T/guided" 2>&1
+check "guided test runs to its end" "grep -q '^Done. Result' $T/guided"
+check "guided test: fan control runs again afterwards" "box pidof shareos-board"
+[ "${SHOW:-0}" = 1 ] && cat "$T/write" "$T/guided"
 [ "${SHOW:-0}" = 1 ] && { cat "$T/console"; cat "$T/info"; }
 echo; echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

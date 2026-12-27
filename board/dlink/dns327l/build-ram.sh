@@ -76,9 +76,15 @@ rm -rf "$T/sys/lib/modules"
 make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$T/sys" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
 rm -f "$T/sys/lib/modules/$KVER/build" "$T/sys/lib/modules/$KVER/source"
 depmod -b "$T/sys" "$KVER"
+install -m 0755 "$BOARD/test327" "$T/sys/usr/sbin/test327"
+# before S20storage: the disks in the box stay as they are
+install -m 0755 "$BOARD/S19readonly" "$T/sys/etc/init.d/S19readonly"
 # USB 3 (Renesas on PCIe); the other boxes have only ehci-orion
 echo xhci-pci > "$T/sys/etc/modules-load.d/dns327l.conf"
 install -m 0644 "$TOP/board/dlink/dns320l/rootfs-overlay/usr/lib/shareos/board.sh" "$T/sys/usr/lib/shareos/board.sh"
+# newer than in the bundle: what the tests on the box corrected
+install -m 0755 "$TOP/board/dlink/dns320l/rootfs-overlay/usr/sbin/shareos-board" "$T/sys/usr/sbin/shareos-board"
+install -m 0755 "$TOP/src/shareos-core/usr/sbin/shareos-altf" "$T/sys/usr/sbin/shareos-altf"
 sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/; s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"DNS-327L-rev-Ax\"/" "$T/sys/etc/shareos-release"
 echo "$VERSION" > "$T/sys/www/version.txt"
 rm -f "$T/rootfs.squashfs"

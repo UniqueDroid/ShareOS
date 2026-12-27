@@ -4,6 +4,11 @@ Marvell Armada 370 (ARMv7, 1.2 GHz), 512 MB RAM, 128 MB NAND, two bays, USB 3.
 Request and tester: [#61](https://github.com/UniqueDroid/ShareOS/issues/61).
 State: a **test image that runs from memory**. There is nothing to install yet.
 
+First start on a rev Ax on 27 Dec 2026: kernel, flash (read, with D-Link's bad
+block table), 1 Gbit/s network with its own MAC address, clock of the
+microcontroller, USB 2 and USB 3 controllers, crypto unit, web interface.
+`test327` in the image leads through the rest: buttons, fan, LEDs, disks, USB.
+
 The idea is the one of the DNS-323: a kernel of its own, and the system of the
 DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 
@@ -13,6 +18,8 @@ DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 | `linux.fragment` | kernel settings on top of `mvebu_v7_defconfig` and the ones of the DNS-320L |
 | `linux-patches/` | only for the test from memory: the flash driver never writes a bad block table |
 | `initramfs/init` | start system: puts the system into memory and starts it |
+| `test327` | guided hardware test in the image, reads only |
+| `S19readonly` | write protection of the disks in the image |
 | `build-ram.sh` | builds `sos327.img` and `sos327.rd` |
 | `qemu.fragment` | the same kernel with QEMU's board, for `tests/run-dns327l-qemu.sh` |
 
@@ -20,8 +27,9 @@ DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 
 It cannot write to the flash: every partition is read-only in the device tree
 (`build-ram.sh` stops if one is not), the driver has no way to create a bad
-block table, and the start system opens neither flash nor disks. Settings are in
-memory. After switching off and on, the box starts its own firmware again.
+block table. The system reads the MAC address from the flash. Settings are in
+memory. Disks that are in the box at the start are write-protected
+(`S19readonly`), so the web interface cannot format them either. After switching off and on, the box starts its own firmware again.
 
 It does set the clock of the microcontroller, as every firmware of this box does.
 
