@@ -6,7 +6,9 @@
 # in the flash afterwards, read the way the boot loader reads it.
 #
 #   QEMU=1 INSTALL=1 board/dlink/dns327l/build-ram.sh <linux> <…DNS-320L…sysupgrade.tar> <outdir>
-#   tests/run-dns327l-install.sh <outdir>
+#   tests/run-dns327l-install.sh <outdir> [<…DNS-327L…sysupgrade.tar>]
+#
+# With a package (build.sh, FILES=<outdir>) an update with it follows.
 #
 # Needs qemu-system-arm, dtc (fdtput), python3, sshpass, cpio.
 #
@@ -110,6 +112,31 @@ check "settings can be written" "box 'touch /etc/config/x327 && sync && [ -e /ov
 check "nothing of the test images is in it" "box '[ ! -e /etc/init.d/S19readonly ] && [ ! -e /usr/sbin/check327 ]'"
 check "web interface answers" "box 'wget -q -O /dev/null http://127.0.0.1/'"
 check "no error" "! grep -Eqi 'oops|kernel panic|undefined instruction|segfault|RESCUE MODE|UBIFS error|ubi0 error' $T/console2"
+
+# --- 3. an update, the way of System - Firmware - Install firmware file -----------
+if [ -n "${2:-}" ]; then
+	mkdir "$T/up"; tar -xf "$2" -C "$T/up"
+	sed -i 's/^SHAREOS_VERSION=.*/SHAREOS_VERSION="9.9.9"/' "$T/up/shareos-release"
+	(cd "$T/up" && tar -cf ../up.tar uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
+	box 'cat > /tmp/up.tar' < "$T/up.tar"
+	check "update: package accepted for this box" "box 'shareos-update local /tmp/up.tar' | grep -q '\"state\": *\"ready\"'"
+	box 'shareos-update apply local unsigned' > "$T/apply" 2>&1
+	check "update: kernel and start system written, system staged" \
+		"grep -q '\"state\": *\"flashed\"' $T/apply && box '[ -s /overlay/upgrade/rootfs.squashfs ]'"
+	box 'sync; mount -o remount,ro /overlay 2>/dev/null; sync'
+	box 'nanddump -q --bb=skipbad /dev/mtd1 | head -c 4194304' > "$T/f-kernel"
+	box 'nanddump -q --bb=skipbad /dev/mtd2 | head -c 3145728' > "$T/f-start"
+	box 'nanddump -q --bb=skipbad /dev/mtd3' > "$T/f-image"
+	kill "$QPID"; wait "$QPID" 2>/dev/null
+	check "update: the flash holds the new kernel and start system" \
+		"cmp -n \$(stat -c %s $T/up/uImage) $T/f-kernel $T/up/uImage && cmp -n \$(stat -c %s $T/up/urootfs) $T/f-start $T/up/urootfs"
+	tail -c +65 "$T/f-start" | head -c "$(size "$T/f-start")" > "$T/i2"
+	{ (cd "$T/pre" && echo pre-init | cpio -o -H newc --quiet); cat "$T/i2"; } > "$T/i3"
+	start "$T/k2" "$T/i3" "$T/console3" "root=/dev/ram rdinit=/pre-init $NAND" -drive "file=$T/f-image,format=raw,if=none,id=v" -device virtio-blk-device,drive=v
+	check "update: the start system installed the staged system" "box cat /overlay/upgrade-result | grep -qx 'ok 9.9.9'"
+	check "update: the settings are still there" "box '[ -e /etc/config/x327 ]'"
+	check "update: no error" "! grep -Eqi 'oops|kernel panic|RESCUE MODE|UBIFS error|ubi0 error' $T/console3"
+fi
 [ "${SHOW:-0}" = 1 ] && { cat "$T/out"; echo ==== cut; cat "$T/cut"; echo ==== log; cat "$T/pc/dns327l-install.txt"; echo ==== boot; tail -45 "$T/console2"; }
 echo; echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

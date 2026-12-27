@@ -56,7 +56,9 @@ jobs:
         run: |
           sudo env QEMU=1 INSTALL=1 board/dlink/dns327l/build-ram.sh src-linux bundle/*.sysupgrade.tar outqi
           sudo chmod -R a+rX outqi
-          tests/run-dns327l-install.sh outqi
+          # packed like a release: an update with it follows the installation
+          FILES=outqi board/dlink/dns327l/build.sh - bundle/*.sysupgrade.tar outpkg
+          tests/run-dns327l-install.sh outqi outpkg/*.sysupgrade.tar
       - uses: actions/upload-artifact@v6
         with:
           name: dns327l-ram-test

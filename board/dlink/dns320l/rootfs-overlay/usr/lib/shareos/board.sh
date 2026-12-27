@@ -134,6 +134,8 @@ board_detect() {
 		BOARD_POWER_BUTTON=gpiochip2:1
 		BOARD_LED_STATUS= BOARD_LED_USB=
 		BOARD_LED_DISK1=dns327l:amber:sata-l BOARD_LED_DISK2=dns327l:amber:sata-r
+		# no USB LED: installation and rescue mode blink the right disk LED
+		BOARD_LED_INSTALL=dns327l:amber:sata-r
 		BOARD_DEVTEST=1 ;;
 	*)
 		BOARD_ID=unknown BOARD_NAME="${model:-unknown}" BOARD_FWNAME= BOARD_SIG= BOARD_MODEL=

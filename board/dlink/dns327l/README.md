@@ -145,3 +145,20 @@ needed and never used.
 
 `tests/run-dns327l-install.sh` tries it in QEMU on a simulated flash: refusals,
 a cut in the middle, a flash page that fails, and a start from the result.
+
+## Files like those of the other boxes
+
+`build.sh` makes `ShareOS-<version>-DNS-327L-rev-Ax.bin` and
+`.sysupgrade.tar` from a finished DNS-320L build; the workflow `build` runs it
+in the DNS-320L job, so a release gets them signed and with checksums like all
+others, and the box finds them under *System → Firmware*.
+
+Until the installation has been confirmed on a box the names end in `-devtest`
+(artifact `devtest-dns327l`, never in a release). To release the model: take
+`BOARD_DEVTEST=1` out of its case in `board.sh` and adapt its check in
+`tests/test-boards.sh`; the release job then insists on its package.
+
+Version of a build between two releases: with a dot (`0.4.0-beta.6.1`), not a
+hyphen – the updater takes `0.4.0-beta.6-327.1` for newer than `0.4.0-beta.7`
+and offers no update. The box of #61 has that version and needs its first
+release once as a file (*Install firmware file*).

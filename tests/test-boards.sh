@@ -54,6 +54,7 @@ check "DNR-322L: installation and rescue mode blink the power LED (no USB LED on
 check "DNR-322L: devtest (being added)" "[ \"\$(info devtest)\" = 1 ]"
 box "D-Link DNS-327L"
 check "DNS-327L: devtest (being added), no LED on the pin of the microcontroller" "[ \"\$(info devtest)\" = 1 ] && info | grep -qx 'BOARD_LED_USB=\"\"' && info | grep -qx 'BOARD_LED_STATUS=\"\"'"
+check "DNS-327L: installation and rescue mode blink the right disk LED" "info | grep -qx 'BOARD_LED_INSTALL=\"dns327l:amber:sata-r\"'"
 box "D-Link DNS-320L-rev-Ax NAS"
 check "other models: no own install LED (the USB LED is used)" "info | grep -qx 'BOARD_LED_INSTALL=\"\"'"
 box "D-Link DNS-325 NAS (Rev A1)"

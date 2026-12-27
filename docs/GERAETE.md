@@ -140,7 +140,8 @@ Status `devtest` in seiner `MODELS`-Zeile (Dateien
 `ShareOS-<version>-<name>-devtest.bin` / `.sysupgrade.tar`) und
 `BOARD_DEVTEST=1` in seinem Fall von `board.sh`. Seine Tester bekommen die
 Dateien aus einem Build (Actions → Artefakt `devtest-dns320l`, für die
-OCTEON-Boxen `devtest-octeon`), nie aus einem Release: Der Build hält sie aus dem
+OCTEON-Boxen `devtest-octeon`, für die DNS-327L `devtest-dns327l`; ihr Status ist
+allein `BOARD_DEVTEST`), nie aus einem Release: Der Build hält sie aus dem
 Artefakt `shareos-dns320l` heraus, das der Release-Job nimmt, und der
 Release-Job lehnt Devtest-Dateien zusätzlich ab. So ein Modell kann deshalb
 schon vor dem Test nach `main`.
