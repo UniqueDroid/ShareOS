@@ -1,0 +1,146 @@
+#!/bin/sh
+#
+# DNS-327L, before the installation: tests the disks, reads the flash and
+# checks what is in it, and copies every flash partition to the TFTP server the
+# box was started from. Each copy is fetched back and compared.
+# Writes nothing to flash or disks. Result: /tmp/dns327l-check.txt
+#
+#   check327          everything
+#   check327 backup   only the copies (again)
+#
+OUT=${CHECK_OUT:-/tmp/dns327l-check.txt}
+W=${CHECK_TMP:-/tmp/check327}
+MTDS=${CHECK_PROC_MTD:-/proc/mtd}
+SERVER=${CHECK_SERVER:-$(sed -n 's/.*shareos\.netroot=\([^ ]*\).*/\1/p' /proc/cmdline)}
+PORT=${CHECK_PORT:-69}
+BAD=
+: > "$OUT"; rm -rf "$W"; mkdir -p "$W"
+trap 'rm -rf "$W"' EXIT
+trap 'exit 1' INT TERM
+say()  { echo "$*" | tee -a "$OUT"; }
+note() { echo "$*" >> "$OUT"; }
+ok()   { say "OK    $*"; }
+bad()  { say "FAIL  $*"; BAD="$BAD
+  - $*"; }
+get()  { cat "$1" 2>/dev/null || echo "?"; }
+mtd_by_name() { sed -n "s/^\(mtd[0-9]*\):.*\"$1\"\$/\1/p" "$MTDS"; }
+# a partition without its bad blocks, as the boot loader reads it
+dump() { nanddump -q --bb=skipbad -f "$2" "/dev/$1" 2>>"$OUT"; }
+
+hex() { dd if="$1" bs=1 skip="$2" count="$3" 2>/dev/null | hexdump -v -e '1/1 "%02x"'; }
+crc() { crc32 "$1" | cut -c1-8; }
+# a U-Boot image in a file: checksums of its header and its data
+uimage() {   # file offset what
+	[ "$(hex "$1" "$2" 4)" = 27051956 ] || { bad "$3: no U-Boot image"; return; }
+	dd if="$1" of="$W/head" bs=1 skip="$2" count=64 2>/dev/null
+	name=$(dd if="$W/head" bs=1 skip=32 count=32 2>/dev/null | tr -d '\000')
+	size=$((0x$(hex "$W/head" 12 4))); load=$(hex "$W/head" 16 4)
+	{ head -c 4 "$W/head"; head -c 4 /dev/zero; tail -c 56 "$W/head"; } > "$W/head0"
+	tail -c +$(($2 + 65)) "$1" | head -c "$size" > "$W/data"
+	if [ "$(crc "$W/head0")" = "$(hex "$W/head" 4 4)" ] && [ "$(crc "$W/data")" = "$(hex "$W/head" 24 4)" ]; then
+		ok "$3: \"$name\", $size bytes, load 0x$load, checksums right"
+	else
+		bad "$3: \"$name\", $size bytes: checksum WRONG"
+	fi
+	rm -f "$W/head" "$W/head0" "$W/data"
+}
+
+disks() {
+	say ""; say "=== Disks (read only)"
+	found=
+	for d in /sys/block/sd?; do
+		[ -e "$d" ] || continue
+		readlink -f "$d" | grep -q usb && continue
+		n=${d##*/} found=1
+		say "$n: $(get "$d/device/model"), $(($(get "$d/size") / 2097152)) GB, $(readlink -f "$d" | grep -oE 'ata[0-9]+' | head -1), write-protected: $(get "$d/ro")"
+		echo 3 > /proc/sys/vm/drop_caches
+		t0=$(cut -d' ' -f1 /proc/uptime)
+		if dd if="/dev/$n" of=/dev/null bs=1M count=512 2>/dev/null; then
+			ok "$n: read 512 MB at $(cut -d' ' -f1 /proc/uptime | awk -v a="$t0" '{ d = $1 - a; if (d <= 0) d = 0.01; printf "%.0f", 512 / d }') MB/s"
+		else
+			bad "$n: read error"
+		fi
+		smartctl -H -A "/dev/$n" 2>/dev/null | grep -E 'overall|Temperature_C|Reallocated_S|Current_Pend' | tee -a "$OUT"
+	done
+	[ -n "$found" ] || bad "no disk found"
+}
+
+flash() {
+	say ""; say "=== Flash: what is in it (read only)"
+	for p in uImage ramdisk "mini firmware" image; do
+		m=$(mtd_by_name "$p"); [ -n "$m" ] || { bad "partition $p not found"; continue; }
+		dump "$m" "$W/p" || { bad "$p: cannot be read"; continue; }
+		case "$p" in
+		uImage) uimage "$W/p" 0 "kernel" ;;
+		ramdisk) uimage "$W/p" 0 "start system" ;;
+		"mini firmware") uimage "$W/p" 2048 "D-Link's rescue firmware" ;;
+		image)
+			# Alt-F: one page with size and MD5, then its extra packages
+			h=$(head -c 2048 "$W/p" | tr -d '\000' | head -1)
+			size=$(echo "$h" | sed -n 's/^sqimage_size=\([0-9]*\);.*/\1/p')
+			sum=$(echo "$h" | sed -n 's/.*sqimage_md5s=\([0-9a-f]*\);.*/\1/p')
+			if [ -n "$size" ] && [ -n "$sum" ]; then
+				if [ "$(tail -c +2049 "$W/p" | head -c "$size" | md5sum | cut -c1-32)" = "$sum" ]; then
+					ok "image: Alt-F's packages, $size bytes, checksum right"
+				else
+					bad "image: Alt-F's packages, $size bytes: checksum WRONG"
+				fi
+			else
+				say "note  image: not Alt-F's packages (starts with $(hex "$W/p" 0 8))"
+			fi ;;
+		esac
+		rm -f "$W/p"
+	done
+}
+
+put() { tftp -p -b 1468 -l "$1" -r "$2" "$SERVER" "$PORT" >/dev/null 2>&1; }
+backup() {
+	say ""; say "=== Copy of the flash to $SERVER"
+	[ -n "$SERVER" ] || { bad "the address of the PC is not known"; return; }
+	echo test > "$W/t"
+	if ! put "$W/t" dns327l-test.txt; then
+		bad "the PC does not take files"
+		say "In Tftpd64: Settings - TFTP - TFTP security: Standard (not Read only)."
+		say "Then type: check327 backup"
+		return
+	fi
+	: > "$W/sums"
+	sed -n 's/^\(mtd[0-9]*\):.*"\(.*\)"$/\1 \2/p' "$MTDS" > "$W/list"
+	while read -r m name; do
+		f="dns327l-$m-$(echo "$name" | tr ' ' '-').bin"
+		dump "$m" "$W/p" || { bad "$name: cannot be read"; rm -f "$W/p"; continue; }
+		s=$(sha256sum "$W/p" | cut -c1-64) n=$(stat -c %s "$W/p")
+		echo "... $f, $((n / 1048576)) MB"
+		if put "$W/p" "$f" && rm -f "$W/p" \
+			&& tftp -g -b 1468 -r "$f" -l "$W/p" "$SERVER" "$PORT" >/dev/null 2>&1 \
+			&& [ "$(sha256sum "$W/p" | cut -c1-64)" = "$s" ]; then
+			ok "$f: $n bytes on the PC, compared"
+			echo "$s  $f" >> "$W/sums"
+		else
+			bad "$f: the copy on the PC is not right"
+		fi
+		rm -f "$W/p"
+	done < "$W/list"
+	put "$W/sums" dns327l-SHA256SUMS || bad "dns327l-SHA256SUMS not copied"
+}
+
+say "DNS-327L check, $(sed -n 's/^SHAREOS_VERSION="*\([^"]*\)"*$/\1/p' /etc/shareos-release), $(date '+%F %T')"
+say "Nothing is written to flash or disks. This takes some minutes."
+[ "${1:-}" = backup ] || { disks; flash; }
+backup
+
+for d in /sys/class/mtd/mtd[0-9] ; do
+	[ -e "$d/name" ] && note "$(get "$d/name"): corrected bits $(get "$d/corrected_bits"), failures $(get "$d/ecc_failures"), bad blocks $(get "$d/bad_blocks"), bbt blocks $(get "$d/bbt_blocks")"
+done
+for d in /sys/class/mtd/mtd[0-9]; do
+	case "$(get "$d/ecc_failures")" in 0|'?') ;; *) bad "$(get "$d/name"): blocks that cannot be read correctly" ;; esac
+done
+note "--- memory"; free >> "$OUT"
+note "--- command line"; cat /proc/cmdline >> "$OUT"
+note "--- kernel log"; dmesg | grep -vE 'Mode Sense' >> "$OUT"
+sed -i -E 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/xx:xx:xx:xx:xx:xx/g' "$OUT"
+echo
+if [ -z "$BAD" ]; then echo "RESULT: everything is fine."; echo "RESULT: OK" >> "$OUT"
+else echo "RESULT: not everything is fine:$BAD"; echo "RESULT: FAIL$BAD" >> "$OUT"; fi
+put "$OUT" dns327l-check.txt && echo "The result is on the PC, too: dns327l-check.txt"
+[ -z "$BAD" ]

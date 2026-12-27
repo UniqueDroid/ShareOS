@@ -20,7 +20,10 @@
 # Needs root (device nodes), an ARM cross compiler (CROSS_COMPILE, default
 # arm-linux-gnueabi-), mkimage, cpio, depmod, patch, squashfs-tools.
 # Result in <outdir> (default out-dns327l): sos327.img (kernel), sos327.rd
-# (start system with the system in it), SHA256SUMS.
+# (start system with the system in it), SHA256SUMS. And the three parts as the
+# flash will hold them: sos327.img, urootfs327 (the start system of ShareOS) and
+# rootfs.squashfs. U-Boot loads the first two, shareos.netroot=<pc> fetches the
+# third one – that tries the start from the flash without writing it.
 #
 set -euo pipefail
 KSRC=$(cd "$1" && pwd); SU=$(readlink -f "$2"); OUT=$(mkdir -p "${3:-out-dns327l}" && cd "${3:-out-dns327l}" && pwd)
@@ -28,7 +31,7 @@ BOARD=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$BOARD/../../.." && pwd)
 export ARCH=arm CROSS_COMPILE=${CROSS_COMPILE:-arm-linux-gnueabi-}
 KO=$OUT/kbuild; T=$OUT/tmp; rm -rf "$T"; mkdir -p "$KO" "$T"
 [ "$(id -u)" = 0 ] || { echo "build: run as root (sudo) - the start system has device nodes"; exit 1; }
-for t in "${CROSS_COMPILE}gcc" mkimage cpio depmod patch unsquashfs mksquashfs; do
+for t in "${CROSS_COMPILE}gcc" mkimage cpio xz depmod patch unsquashfs mksquashfs; do
 	command -v "$t" >/dev/null || { echo "build: $t missing"; exit 1; }
 done
 
@@ -37,8 +40,14 @@ done
 KERNEL_AT=0x02000000
 INITRD_AT=0x03000000
 INITRD_LOAD=0x03000040
-# later, in the flash: what the stock U-Boot reads of the uImage partition
-KERNEL_MAX=4194304
+# In the flash: the stock U-Boot reads 4 MB kernel to 0xa00000 and 3 MB start
+# system to 0xf00000, and copies the latter to the load address of its header.
+# Alt-F's 0x800000 is inside our unpacked kernel (to 0x978000); 0x1200000 is
+# above everything, also above the 3 MB at 0xf00000 it is copied from.
+# 3 MB for both, as on the other boxes.
+KERNEL_MAX=3145728
+UROOTFS_MAX=3145728
+UROOTFS_LOAD=0x01200000
 
 for p in "$BOARD"/linux-patches/*.patch; do
 	if patch -p1 -R -s -f --dry-run -d "$KSRC" <"$p" >/dev/null 2>&1; then continue; fi
@@ -69,7 +78,7 @@ done
 [ "$(echo "$parts" | wc -w)" = 7 ] || { echo "build: not 7 flash partitions: $parts"; exit 1; }
 
 # 2. the system: that of the DNS-320L with the modules of this kernel
-tar -xf "$SU" -C "$T" rootfs.squashfs shareos-release
+tar -xf "$SU" -C "$T" rootfs.squashfs shareos-release urootfs
 VERSION=${RAM_VERSION:-$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$T/shareos-release")-327ram}
 unsquashfs -q -d "$T/sys" "$T/rootfs.squashfs" >/dev/null
 rm -rf "$T/sys/lib/modules"
@@ -77,6 +86,7 @@ make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$T/sys" INSTALL_MOD_STRIP=1 DEPMOD=
 rm -f "$T/sys/lib/modules/$KVER/build" "$T/sys/lib/modules/$KVER/source"
 depmod -b "$T/sys" "$KVER"
 install -m 0755 "$BOARD/test327" "$T/sys/usr/sbin/test327"
+install -m 0755 "$BOARD/check327" "$T/sys/usr/sbin/check327"
 # before S20storage: the disks in the box stay as they are
 install -m 0755 "$BOARD/S19readonly" "$T/sys/etc/init.d/S19readonly"
 # USB 3 (Renesas on PCIe); the other boxes have only ehci-orion
@@ -111,17 +121,43 @@ mksquashfs "$T/sys" "$R/rootfs.squashfs" -comp xz -b 131072 -noappend -no-progre
 # not packed again: the system in it is
 (cd "$R" && find . | LC_ALL=C sort | cpio -o -H newc --quiet) > "$T/initramfs.cpio"
 
-# 4. the two files for U-Boot
+# 4. the start system of ShareOS, as it will be in the flash: that of the bundle
+# with the modules of this kernel and the scripts of this tree
+I=$T/uroot; mkdir -p "$I"
+dd if="$T/urootfs" bs=64 skip=1 status=none | xz -dc | (cd "$I" && cpio -idm --quiet)
+OLD=$(cd "$I/lib/modules" && find . -name '*.ko' -printf '%f\n' | sed 's/\.ko$//')
+rm -rf "$I/lib/modules"; M=lib/modules/$KVER; mkdir -p "$I/$M"
+for m in $OLD xhci-hcd xhci-pci xhci-pci-renesas; do
+	line=$(grep -E "(^|/)$m\.ko:" "$T/sys/$M/modules.dep") || { echo "build: module $m not found"; exit 1; }
+	for f in ${line%%:*} ${line#*:}; do install -D -m 0644 "$T/sys/$M/$f" "$I/$M/$f"; done
+done
+cp "$T/sys/$M"/modules.{builtin,builtin.modinfo,order} "$I/$M/"
+depmod -b "$I" "$KVER"
+S=$TOP/board/dlink/dns320l
+install -m 0755 "$S/initramfs/init" "$I/init"
+install -m 0755 "$S/initramfs/usr/sbin/shareos-install-ubi" "$S/initramfs/usr/sbin/shareos-firstinstall" "$I/usr/sbin/"
+install -m 0644 "$S/rootfs-overlay/usr/lib/shareos/board.sh" "$I/usr/lib/shareos/board.sh"
+cp "$T/sys/etc/shareos-release" "$I/etc/shareos-release"
+(cd "$I" && find . | LC_ALL=C sort | cpio -o -H newc --quiet) > "$T/uroot.cpio"
+xz -f --check=crc32 -9 "$T/uroot.cpio"
+mkimage -A arm -O linux -T ramdisk -C none -a $UROOTFS_LOAD -e $UROOTFS_LOAD \
+	-n "ShareOS-$VERSION, initrd" -d "$T/uroot.cpio.xz" "$OUT/urootfs327" >/dev/null
+us=$(stat -c %s "$OUT/urootfs327")
+[ "$us" -le $UROOTFS_MAX ] || { echo "build: the start system would not fit into the flash ($us bytes)"; exit 1; }
+echo "start system for the flash: $us bytes, $(( (UROOTFS_MAX - us) / 1024 )) KB free"
+cp "$R/rootfs.squashfs" "$OUT/rootfs.squashfs"
+
+# 5. the two files for U-Boot
 cat "$KO/arch/arm/boot/zImage" "$DTB" > "$T/zImage-dtb"
 mkimage -A arm -O linux -T kernel -C none -a 0x00008000 -e 0x00008000 \
-	-n "ShareOS 327L RAM test, $KVER" -d "$T/zImage-dtb" "$OUT/sos327.img" >/dev/null
+	-n "ShareOS-$VERSION, kernel $KVER" -d "$T/zImage-dtb" "$OUT/sos327.img" >/dev/null
 mkimage -A arm -O linux -T ramdisk -C none -a $INITRD_LOAD -e $INITRD_LOAD \
 	-n "ShareOS 327L RAM test" -d "$T/initramfs.cpio" "$OUT/sos327.rd" >/dev/null
 ks=$(stat -c %s "$OUT/sos327.img"); is=$(stat -c %s "$OUT/sos327.rd")
 [ $((KERNEL_AT + ks)) -lt $((INITRD_AT)) ] || { echo "build: kernel and start system overlap in memory"; exit 1; }
-echo "kernel: $ks bytes (the flash later takes $KERNEL_MAX, $(( (KERNEL_MAX - ks) / 1024 )) KB free), version $VERSION"
+echo "kernel: $ks bytes (limit $KERNEL_MAX, $(( (KERNEL_MAX - ks) / 1024 )) KB free), version $VERSION"
 [ "$ks" -le $KERNEL_MAX ] || { echo "build: the kernel would not fit into the flash"; exit 1; }
 echo "start system with the system: $is bytes"
-(cd "$OUT" && sha256sum sos327.img sos327.rd > SHA256SUMS)
+(cd "$OUT" && sha256sum sos327.img sos327.rd urootfs327 rootfs.squashfs > SHA256SUMS)
 cp "$DTB" "$OUT/"; cp "$KO/.config" "$OUT/kernel.config"
 rm -rf "$T"

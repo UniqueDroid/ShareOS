@@ -7,7 +7,10 @@ on:
   pull_request:
     paths:
       - 'board/dlink/dns327l/**'
+      - 'board/dlink/dns320l/initramfs/**'
       - 'tests/run-dns327l-qemu.sh'
+      - 'tests/run-dns327l-check.sh'
+      - 'tests/tftp-server.py'
       - '.github/workflows/dns327l.yml'
 permissions:
   contents: read
@@ -47,10 +50,13 @@ jobs:
           sudo env QEMU=1 board/dlink/dns327l/build-ram.sh src-linux bundle/*.sysupgrade.tar outq
           sudo chmod -R a+rX outq
           tests/run-dns327l-qemu.sh outq
+          tests/run-dns327l-check.sh outq
       - uses: actions/upload-artifact@v6
         with:
           name: dns327l-ram-test
           path: |
             out/sos327.img
             out/sos327.rd
+            out/urootfs327
+            out/rootfs.squashfs
             out/SHA256SUMS

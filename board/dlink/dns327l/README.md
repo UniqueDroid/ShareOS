@@ -12,8 +12,13 @@ microcontroller, USB 2 and USB 3 controllers, crypto unit, web interface.
 Second test the same day, twice, without disks: fan off, half and full (by
 ear; the rpm shown are fixed values per step, not measured), temperature of the microcontroller, both amber disk LEDs, USB button,
 a USB stick (480 Mbit/s), shutdown by the power button and by `poweroff`.
-`test327` itself did not see the press of the power button in either run.
-Open: disks, RAID, USB 3 speed, whether the box switches off completely.
+The box switches off completely. The power button has to be held for about 5
+seconds, a short press does nothing (the same under Alt-F).
+Open: disks, RAID, USB 3 speed.
+
+Next, before anything is installed: a start with the parts as the flash will
+hold them, and `check327` – tests the disks, checks what is in the flash and
+copies it to the PC. See [below](#start-it-the-way-the-flash-will).
 
 The idea is the one of the DNS-323: a kernel of its own, and the system of the
 DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
@@ -25,6 +30,7 @@ DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 | `linux-patches/` | only for the test from memory: the flash driver never writes a bad block table |
 | `initramfs/init` | start system: puts the system into memory and starts it |
 | `test327` | guided hardware test in the image, reads only |
+| `check327` | disks, checksums of the flash, copy of the flash to the PC; writes nothing on the box |
 | `S19readonly` | write protection of the disks in the image |
 | `build-ram.sh` | builds `sos327.img` and `sos327.rd` |
 | `qemu.fragment` | the same kernel with QEMU's board, for `tests/run-dns327l-qemu.sh` |
@@ -50,7 +56,9 @@ It does set the clock of the microcontroller, as every firmware of this box does
   15 MB (0x5d00000, begins with the MAC address), config 10 MB, my-dlink 10 MB.
 - Microcontroller on `ttyS1`, same protocol as the DNS-320L. Its TXD is MPP61; the
   kernel's device tree puts a LED there, which would cut the connection.
-- The power button (MPP65) reads high; `shareos-board` polls it, low = pressed.
+- The power button (MPP65) reads high; `shareos-board` polls it, low = pressed (held for about 5 seconds).
+- The connector at `JP1` touches the metal of the housing and covers the left
+  bay: insulate the wires, and only the right bay can hold a disk meanwhile.
 
 ## Start it (U-Boot, TFTP)
 
@@ -69,3 +77,26 @@ bootm 0x2000000 0x3000000
 
 **Never `saveenv`**, and nothing with `nand erase`, `nand write` or `nand scrub`.
 The settings above are gone after a restart. Sign in as `root` / `shareos`.
+
+## Start it the way the flash will
+
+The kernel, the start system of ShareOS (`urootfs327`) and the system
+(`rootfs.squashfs`) as three files, as they will be in the flash. The start
+system fetches the third one over the network; still nothing is written. The box
+needs an address by DHCP for that.
+
+```
+setenv ipaddr 192.168.1.250
+setenv serverip 192.168.1.10
+setenv netmask 255.255.255.0
+setenv bootargs shareos.netroot=192.168.1.10
+tftpboot 0x2000000 sos327.img
+tftpboot 0x3000000 urootfs327
+bootm 0x2000000 0x3000000
+```
+
+Then `check327`. The TFTP server must take files (Tftpd64: *Settings → TFTP → TFTP
+security: Standard*). The copies hold the MAC address and the settings with
+passwords of the old firmware: they stay with the owner.
+
+`tests/run-dns327l-check.sh` does the same in QEMU with a made-up flash.
