@@ -37,7 +37,7 @@ BOARD=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$BOARD/../../.." && pwd)
 export ARCH=arm CROSS_COMPILE=${CROSS_COMPILE:-arm-linux-gnueabi-}
 KO=$OUT/kbuild; T=$OUT/tmp; rm -rf "$T"; mkdir -p "$KO" "$T"
 [ "$(id -u)" = 0 ] || { echo "build: run as root (sudo) - the start system has device nodes"; exit 1; }
-for t in "${CROSS_COMPILE}gcc" mkimage cpio xz depmod patch unsquashfs mksquashfs; do
+for t in "${CROSS_COMPILE}gcc" fdtget mkimage cpio xz depmod patch unsquashfs mksquashfs; do
 	command -v "$t" >/dev/null || { echo "build: $t missing"; exit 1; }
 done
 

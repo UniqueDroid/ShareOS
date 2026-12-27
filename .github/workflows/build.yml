@@ -231,6 +231,7 @@ jobs:
       - name: Build the DNS-327L (kernel, modules, start system)
         if: matrix.board == 'dns320l'
         run: |
+          sudo apt-get install -y --no-install-recommends device-tree-compiler squashfs-tools u-boot-tools kmod
           K=$(sed -n 's/^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="\(.*\)"/\1/p' configs/shareos_dns320l_defconfig)
           W=$(mktemp -d); tar -xf dl/linux/linux-$K.tar.xz -C $W
           for p in patches/linux/*.patch; do patch -p1 -s -d $W/linux-$K < "$p"; done
