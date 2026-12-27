@@ -19,7 +19,7 @@ beschrieben.
 | DNS-320 rev A | `ShareOS-<ver>-DNS-320-rev-Ax.*` | 128 MB | **getestet** (rev A1: zwei Boxen von Nutzern laufen im Alltag – Temperatur, Lüfter, LEDs, Power-Taste, Platten, SMB, ein RAID 1 der D-Link-Firmware, USB-Scanner, Updates bis 0.4.0-beta.5, [#163](https://github.com/UniqueDroid/ShareOS/issues/163), [#185](https://github.com/UniqueDroid/ShareOS/issues/185)); noch nicht gemeldet: USB- und Reset-Taste, Start nach einem Stromausfall, Uhrzeit ohne Netzwerk – bis 0.2.0-beta.16 startet sie nach dem Flashen immer wieder neu (Adresse des Initramfs, [#96](https://github.com/UniqueDroid/ShareOS/issues/96)); 0.2.0-beta.17 oder neuer nehmen |
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **Devtest-Image** (root / shareos, Geräteinfo, siehe unten) aus dem Build des Pull Requests, **nicht auf Hardware probiert** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – die Platine des DNS-320 rev A als Videorekorder; Systempartition 70 MB, die NUUO-Partition bleibt unberührt. Vorderseite (D-Link-Handbuch): Ein/Aus-Taste, Power- und Festplatten-LEDs und ein USB-Anschluss für eine USV – **keine USB-Taste** – sobald es freigegeben ist, wird eine neue Box mit einem kurzen Druck (unter 5 s) auf die Reset-Taste hinten übernommen; das Devtest-Image braucht kein Übernehmen. Eine USB-LED gibt es nicht: Bei der Erstinstallation und im Rettungsmodus blinkt die **Power-LED** (schnell beim Installieren, langsam im Rettungsmodus). Es gibt eine zweite Version, den DNR-322L **rev B** (Gehäuse wie ein DNS-320L, vorne eine Lupen-Taste). Seine Platine ist noch nicht bekannt – vermutlich die des DNS-320L. Dieser Build ist nur für rev A (die Revision steht auf dem Aufkleber unten): **nicht auf einen rev B flashen**. Ein Boot-Log eines rev B (serielle Konsole oder `dmesg` unter Alt-F) würde zeigen, was er braucht. Ein erster Test braucht eine serielle Konsole in Reichweite (siehe unten) |
 | DNS-1200-05 Rev. A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **teilweise getestet** (Rev. A1 mit 0.3.0-beta.20: Installation über D-Links Weboberfläche, Beanspruchen, Einstellungen und SSH über Neustarts, USB, Tasten und Ausschalten, Rückweg zu D-Link). Das Update aus ShareOS in die andere Bank funktioniert (0.4.0-beta.5 und der Stand vor 0.4.0-beta.6), das erste entfernt D-Links Firmware. Siehe [unten](#cavium-octeon-d-link-dns-1200-05) |
-| DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` (ab 0.4.0-beta.1) | 64 MB | **ShareOS Lite, getestet auf einer Rev. B1**: über D-Links Weboberfläche und von Alt-F aus installiert, läuft von ihrer Platte, aus ShareOS aktualisiert, geht nach einem Update, das nicht startet, von selbst zurück. Rev. A1 und C1 ungetestet. Siehe [unten](#shareos-lite-d-link-dns-323) |
+| DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` (ab 0.4.0-beta.1) | 64 MB | **ShareOS Lite, getestet auf einer Rev. B1**: über D-Links Weboberfläche und von Alt-F aus installiert, läuft von ihrer Platte, aus ShareOS aktualisiert, geht nach einem Update, das nicht startet, von selbst zurück. Rev. C1 läuft auf zwei Boxen von der Platte (0.4.0-beta.4, #307), ein Update, das den Flash schreibt, ist dort ungetestet. Rev. A1 ungetestet. Siehe [unten](#shareos-lite-d-link-dns-323) |
 | DNS-327L | – | 512 MB | geplant (eigener Kernel und eigenes Flash-Layout) |
 
 Nicht unterstützt: DNS-321, DNS-343 (64 MB RAM, 8 MB Flash – ShareOS Lite wird nur für die DNS-323 gebaut).
@@ -532,13 +532,17 @@ vorherigen System.
   schnell, während der Flash geschrieben wird) – darauf hat niemand geachtet
 - der Rückweg zu D-Links eigener Firmware aus ShareOS (mit Alt-Fs Datei ist er
   gelaufen)
-- Rev. A1; Rev. C1 von einer Platte – eine ist vom USB-Stick gestartet, mit
-  Netzwerk und Weboberfläche (0.4.0-beta.4, #307; siehe Tabelle unten)
+- Rev. A1
+- Rev. C1: ein Update, das den Flash schreibt, der Lüfter auf voller Drehzahl
+  und ob das Ausschalten vollständig ist. Zwei Besitzer betreiben 0.4.0-beta.4
+  von der Platte (#307): Start vom USB-Stick, Netzwerk, Weboberfläche, auf einer
+  Box ext4-Laufwerke von Alt-F samt Daten übernommen, auf der anderen ein
+  RAID 1, Lüfter auf halber Drehzahl (35 °C), Power-Taste
 
 ### Die drei Hardware-Revisionen
 
 Gelesen aus der Board-Datei des Kernels (`arch/arm/mach-orion5x/dns323-setup.c`)
-und Alt-Fs Patches; Rev. B1 ist getestet, eine Rev. C1 ist gestartet (#307).
+und Alt-Fs Patches; Rev. B1 ist getestet, Rev. C1 läuft auf zwei Boxen (#307).
 
 | | Rev. A1 | Rev. B1 | Rev. C1 |
 |---|---|---|---|
