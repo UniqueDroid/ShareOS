@@ -1,0 +1,56 @@
+# ShareOS kernel fragment for the D-Link DNS-327L (Marvell Armada 370, ARMv7).
+# Applied on top of mvebu_v7_defconfig and board/dlink/dns320l/linux.fragment –
+# only what differs from the Kirkwood boxes is here.
+#
+# Limit for the flash later: the stock U-Boot reads 4 MB of the uImage partition.
+
+# --- Processor: one PJ4B core with VFPv3-D16, no NEON --------------------------
+CONFIG_ARCH_MULTI_V7=y
+CONFIG_MACH_ARMADA_370=y
+# CONFIG_MACH_ARMADA_375 is not set
+# CONFIG_MACH_ARMADA_38X is not set
+# CONFIG_MACH_ARMADA_39X is not set
+# CONFIG_MACH_ARMADA_XP is not set
+# CONFIG_MACH_DOVE is not set
+# CONFIG_SMP is not set
+# CONFIG_NEON is not set
+CONFIG_VFP=y
+# the programs of ShareOS are built for ARMv5 (Kirkwood): musl then takes its
+# atomic operations and the thread pointer from the kernel's helper page
+CONFIG_KUSER_HELPERS=y
+CONFIG_CMDLINE="console=ttyS0,115200 panic=10"
+
+# --- Board ---------------------------------------------------------------------
+CONFIG_MTD_NAND_MARVELL=y
+# CONFIG_MTD_NAND_ORION is not set
+CONFIG_MVNETA=y
+# CONFIG_MV643XX_ETH is not set
+# CONFIG_MVPP2 is not set
+# CONFIG_SFP is not set
+# the PHY needs the delays and LED settings of the device tree (rgmii-id)
+CONFIG_MARVELL_PHY=y
+CONFIG_PCI=y
+CONFIG_PCI_MVEBU=y
+# CONFIG_PCI_QUIRKS is not set
+# USB 3: Renesas uPD720202 on PCIe
+CONFIG_USB_XHCI_HCD=m
+CONFIG_USB_XHCI_PCI=m
+CONFIG_USB_XHCI_PCI_RENESAS=m
+# CONFIG_USB_XHCI_MVEBU is not set
+CONFIG_ARMADA_THERMAL=y
+CONFIG_WATCHDOG=y
+CONFIG_ORION_WATCHDOG=y
+# CONFIG_SENSORS_PWM_FAN is not set
+# CONFIG_PWM is not set
+# CONFIG_GPIO_PCA953X is not set
+# CONFIG_GPIO_SYSFS is not set
+# CONFIG_CPU_IDLE is not set
+# CONFIG_CPU_FREQ is not set
+# CONFIG_BT is not set
+# CONFIG_RTC_DRV_DS1307 is not set
+# CONFIG_RTC_DRV_ARMADA38X is not set
+# CONFIG_PHY_MVEBU_A38X_COMPHY is not set
+# CONFIG_NOP_USB_XCEIV is not set
+# CONFIG_AHCI_MVEBU is not set
+# CONFIG_MEMORY is not set
+# CONFIG_MTD_CMDLINE_PARTS is not set

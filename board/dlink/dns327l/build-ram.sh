@@ -1,0 +1,121 @@
+#!/bin/bash
+#
+# Builds the test image of the D-Link DNS-327L that runs from memory only: a
+# kernel of its own for the Armada 370, and the system of the DNS-320L (its
+# ARMv5 programs run on ARMv7). Loaded over the network by the U-Boot of the
+# box, see README.md. Nothing it contains can write to the flash.
+#
+#   board/dlink/dns327l/build-ram.sh <linux-source-dir> <ShareOS-…-DNS-320L-rev-Ax.sysupgrade.tar> [outdir]
+#
+#   <linux-source-dir>  source of the kernel version the firmware uses, with the
+#                       patches of patches/linux applied (in a Buildroot tree:
+#                       output/dns320l/build/linux-<version>, a copy of it:
+#                       linux-patches/ is applied to it)
+#
+# RAM_VERSION=<version>  version of the test image (default: that of the bundle
+#                        with "-327ram")
+# QEMU=1  the same with the "virt" board of QEMU in the kernel: tries the start
+#         without the box (tests/run-dns327l-qemu.sh)
+#
+# Needs root (device nodes), an ARM cross compiler (CROSS_COMPILE, default
+# arm-linux-gnueabi-), mkimage, cpio, depmod, patch, squashfs-tools.
+# Result in <outdir> (default out-dns327l): sos327.img (kernel), sos327.rd
+# (start system with the system in it), SHA256SUMS.
+#
+set -euo pipefail
+KSRC=$(cd "$1" && pwd); SU=$(readlink -f "$2"); OUT=$(mkdir -p "${3:-out-dns327l}" && cd "${3:-out-dns327l}" && pwd)
+BOARD=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$BOARD/../../.." && pwd)
+export ARCH=arm CROSS_COMPILE=${CROSS_COMPILE:-arm-linux-gnueabi-}
+KO=$OUT/kbuild; T=$OUT/tmp; rm -rf "$T"; mkdir -p "$KO" "$T"
+[ "$(id -u)" = 0 ] || { echo "build: run as root (sudo) - the start system has device nodes"; exit 1; }
+for t in "${CROSS_COMPILE}gcc" mkimage cpio depmod patch unsquashfs mksquashfs; do
+	command -v "$t" >/dev/null || { echo "build: $t missing"; exit 1; }
+done
+
+# where the U-Boot of the box puts the two files (README.md). The data of the
+# start system stays where it is: its load address is the address of its data.
+KERNEL_AT=0x02000000
+INITRD_AT=0x03000000
+INITRD_LOAD=0x03000040
+# later, in the flash: what the stock U-Boot reads of the uImage partition
+KERNEL_MAX=4194304
+
+for p in "$BOARD"/linux-patches/*.patch; do
+	if patch -p1 -R -s -f --dry-run -d "$KSRC" <"$p" >/dev/null 2>&1; then continue; fi
+	patch -p1 -s -f -d "$KSRC" <"$p"
+done
+
+# 1. kernel with its device tree
+cp "$BOARD/dts/armada-370-dns327l.dts" "$KSRC/arch/arm/boot/dts/marvell/"
+make -s -C "$KSRC" O="$KO" mvebu_v7_defconfig
+FRAGS="$BOARD/../dns320l/linux.fragment $BOARD/linux.fragment"
+[ "${QEMU:-0}" = 1 ] && FRAGS="$FRAGS $BOARD/qemu.fragment"
+# shellcheck disable=SC2086
+"$KSRC/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" $FRAGS >/dev/null
+make -s -C "$KSRC" O="$KO" olddefconfig
+for c in MACH_ARMADA_370 KUSER_HELPERS ARM_ATAG_DTB_COMPAT MTD_NAND_MARVELL MVNETA PCI_MVEBU SATA_MV \
+	OVERLAY_FS SQUASHFS_XZ BLK_DEV_LOOP TMPFS; do
+	grep -q "^CONFIG_$c=y" "$KO/.config" || { echo "build: CONFIG_$c is not in the kernel"; exit 1; }
+done
+make -s -C "$KSRC" O="$KO" -j"$(nproc)" zImage modules marvell/armada-370-dns327l.dtb
+KVER=$(make -s -C "$KSRC" O="$KO" kernelrelease)
+DTB=$KO/arch/arm/boot/dts/marvell/armada-370-dns327l.dtb
+# every flash partition is read-only in the device tree that is built in
+parts=$(fdtget -l "$DTB" "$(fdtget -t s "$DTB" /__symbols__ nand_controller 2>/dev/null || echo /soc/internal-regs/nand-controller@d0000)/nand@0/partitions")
+for p in $parts; do
+	fdtget "$DTB" "/soc/internal-regs/nand-controller@d0000/nand@0/partitions/$p" read-only >/dev/null 2>&1 \
+		|| { echo "build: flash partition $p can be written"; exit 1; }
+done
+[ "$(echo "$parts" | wc -w)" = 7 ] || { echo "build: not 7 flash partitions: $parts"; exit 1; }
+
+# 2. the system: that of the DNS-320L with the modules of this kernel
+tar -xf "$SU" -C "$T" rootfs.squashfs shareos-release
+VERSION=${RAM_VERSION:-$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$T/shareos-release")-327ram}
+unsquashfs -q -d "$T/sys" "$T/rootfs.squashfs" >/dev/null
+rm -rf "$T/sys/lib/modules"
+make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$T/sys" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
+rm -f "$T/sys/lib/modules/$KVER/build" "$T/sys/lib/modules/$KVER/source"
+depmod -b "$T/sys" "$KVER"
+# USB 3 (Renesas on PCIe); the other boxes have only ehci-orion
+echo xhci-pci > "$T/sys/etc/modules-load.d/dns327l.conf"
+install -m 0644 "$TOP/board/dlink/dns320l/rootfs-overlay/usr/lib/shareos/board.sh" "$T/sys/usr/lib/shareos/board.sh"
+sed -i "s/^SHAREOS_VERSION=.*/SHAREOS_VERSION=\"$VERSION\"/; s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"DNS-327L-rev-Ax\"/" "$T/sys/etc/shareos-release"
+echo "$VERSION" > "$T/sys/www/version.txt"
+rm -f "$T/rootfs.squashfs"
+
+# 3. start system: busybox, its library, init, and the system as a file
+R=$T/root; mkdir -p "$R"/{bin,sbin,lib,usr/bin,usr/sbin,proc,sys,dev,mnt,etc}
+cp -aL "$T/sys/lib/ld-musl-arm.so.1" "$R/lib/"
+take() {   # program or library in the system, with the libraries it needs
+	local l d
+	cp -aL "$T/sys/$1" "$R/$2/"
+	for l in $("${CROSS_COMPILE}readelf" -d "$T/sys/$1" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'); do
+		[ -e "$R/lib/$l" ] && continue
+		for d in lib usr/lib; do
+			[ -e "$T/sys/$d/$l" ] && { take "$d/$l" lib; continue 2; }
+		done
+		echo "build: library $l is not in the system"; exit 1
+	done
+}
+take bin/busybox bin
+for a in sh mount umount mkdir mv switch_root setsid cttyhack sleep ls cat dmesg; do ln -s busybox "$R/bin/$a"; done
+install -m 0755 "$BOARD/initramfs/init" "$R/init"
+mknod -m 600 "$R/dev/console" c 5 1; mknod -m 666 "$R/dev/null" c 1 3
+mksquashfs "$T/sys" "$R/rootfs.squashfs" -comp xz -b 131072 -noappend -no-progress >/dev/null
+# not packed again: the system in it is
+(cd "$R" && find . | LC_ALL=C sort | cpio -o -H newc --quiet) > "$T/initramfs.cpio"
+
+# 4. the two files for U-Boot
+cat "$KO/arch/arm/boot/zImage" "$DTB" > "$T/zImage-dtb"
+mkimage -A arm -O linux -T kernel -C none -a 0x00008000 -e 0x00008000 \
+	-n "ShareOS 327L RAM test, $KVER" -d "$T/zImage-dtb" "$OUT/sos327.img" >/dev/null
+mkimage -A arm -O linux -T ramdisk -C none -a $INITRD_LOAD -e $INITRD_LOAD \
+	-n "ShareOS 327L RAM test" -d "$T/initramfs.cpio" "$OUT/sos327.rd" >/dev/null
+ks=$(stat -c %s "$OUT/sos327.img"); is=$(stat -c %s "$OUT/sos327.rd")
+[ $((KERNEL_AT + ks)) -lt $((INITRD_AT)) ] || { echo "build: kernel and start system overlap in memory"; exit 1; }
+echo "kernel: $ks bytes (the flash later takes $KERNEL_MAX, $(( (KERNEL_MAX - ks) / 1024 )) KB free), version $VERSION"
+[ "$ks" -le $KERNEL_MAX ] || { echo "build: the kernel would not fit into the flash"; exit 1; }
+echo "start system with the system: $is bytes"
+(cd "$OUT" && sha256sum sos327.img sos327.rd > SHA256SUMS)
+cp "$DTB" "$OUT/"; cp "$KO/.config" "$OUT/kernel.config"
+rm -rf "$T"

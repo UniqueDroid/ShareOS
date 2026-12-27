@@ -1,0 +1,56 @@
+# The test image of the DNS-327L that runs from memory only (board/dlink/dns327l).
+# On its own, so that the build of the released boxes stays as it is: the system
+# comes from the newest release, only the kernel is built here.
+name: DNS-327L RAM test
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'board/dlink/dns327l/**'
+      - 'tests/run-dns327l-qemu.sh'
+      - '.github/workflows/dns327l.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dns327l-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  ram-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabi libc6-dev-armel-cross \
+            u-boot-tools squashfs-tools cpio kmod bc bison flex libssl-dev device-tree-compiler qemu-system-arm ipxe-qemu
+      - name: System of the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" -q '[.[]|select(.tag_name|startswith("v"))][0].tag_name')
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p '*-DNS-320L-rev-Ax.sysupgrade.tar*' -D bundle
+          cd bundle && sha256sum -c ./*.sha256
+          openssl dgst -sha256 -verify ../src/shareos-core/etc/shareos/release.pub -signature ./*.sig ./*.sysupgrade.tar
+      - name: Kernel source with the patches of ShareOS
+        run: |
+          K=$(sed -n 's/^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="\(.*\)"/\1/p' configs/shareos_dns320l_defconfig)
+          curl -fL --retry 3 -o "linux-$K.tar.xz" "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$K.tar.xz"
+          grep "linux-$K.tar.xz" patches/linux/linux.hash | awk '{print $2"  "$3}' | sha256sum -c -
+          mkdir src-linux && tar -xf "linux-$K.tar.xz" -C src-linux --strip-components=1
+          for p in patches/linux/*.patch; do patch -p1 -s -d src-linux < "$p"; done
+      - name: Build the image
+        run: sudo board/dlink/dns327l/build-ram.sh src-linux bundle/*.sysupgrade.tar out
+      - name: The same with QEMU's board, and start it
+        run: |
+          sudo env QEMU=1 board/dlink/dns327l/build-ram.sh src-linux bundle/*.sysupgrade.tar outq
+          sudo chmod -R a+rX outq
+          tests/run-dns327l-qemu.sh outq
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dns327l-ram-test
+          path: |
+            out/sos327.img
+            out/sos327.rd
+            out/SHA256SUMS

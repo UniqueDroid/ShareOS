@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+# DNS-327L, test from memory: starts the ShareOS system that is part of this
+# image. The settings are in memory, too; after a restart the box is as before.
+# Nothing here opens the flash or a disk.
+#
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+log() { echo "shareos-init: $*"; }
+
+# a shell on the serial console instead of a kernel panic
+rescue() {
+	log "STOPPED: $*"
+	log "nothing was changed on the box; switch it off and on to get back to its firmware"
+	while :; do setsid cttyhack sh 2>/dev/null || sh; sleep 1; done
+}
+
+log "test from memory - nothing is written to the flash"
+mkdir -p /mnt/ro /mnt/rw /newroot
+mount -t tmpfs -o mode=0755 tmpfs /mnt/rw || rescue "no tmpfs"
+mv /rootfs.squashfs /mnt/rw/rootfs.squashfs || rescue "the system is missing in this image"
+mount -t squashfs -o ro,loop /mnt/rw/rootfs.squashfs /mnt/ro || rescue "cannot mount the system"
+mkdir -p /mnt/rw/upper /mnt/rw/work
+: > /mnt/rw/claim
+mount -t overlay overlay -o lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work /newroot \
+	|| rescue "overlay mount failed"
+[ -x /newroot/sbin/init ] || rescue "the system has no /sbin/init"
+mkdir -p /newroot/rom /newroot/overlay
+mount --move /mnt/ro /newroot/rom
+mount --move /mnt/rw /newroot/overlay
+umount /proc /sys
+mount --move /dev /newroot/dev 2>/dev/null || umount /dev
+exec switch_root /newroot /sbin/init
