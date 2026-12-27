@@ -208,8 +208,10 @@ read_button() {
 	gpioget --numeric -c "${BOARD_POWER_BUTTON%%:*}" "${BOARD_POWER_BUTTON#*:}" 2>/dev/null
 }
 
-# DNS-327L: the button did nothing in the first test. Alt-F makes the line an
-# output (low) for a moment before it reads it; the log shows whether that is it.
+# DNS-327L: Alt-F makes the line an output (low) for a moment before it reads
+# it. With this the button shuts the box down (#61); without it a press did
+# nothing, although the line reads 1 before and after. Whether the pulse or the
+# length of the press made the difference is not known.
 if [ "$BOARD_ID" = dns327l ]; then
 	b=$(read_button)
 	gpioset -t 0 -c "${BOARD_POWER_BUTTON%%:*}" "${BOARD_POWER_BUTTON#*:}=0" 2>/dev/null

@@ -9,6 +9,12 @@ block table), 1 Gbit/s network with its own MAC address, clock of the
 microcontroller, USB 2 and USB 3 controllers, crypto unit, web interface.
 `test327` in the image leads through the rest: buttons, fan, LEDs, disks, USB.
 
+Second test the same day, twice, without disks: fan off, half and full (0, 3000,
+6000 rpm), temperature of the microcontroller, both amber disk LEDs, USB button,
+a USB stick (480 Mbit/s), shutdown by the power button and by `poweroff`.
+`test327` itself did not see the press of the power button in either run.
+Open: disks, RAID, USB 3 speed, whether the box switches off completely.
+
 The idea is the one of the DNS-323: a kernel of its own, and the system of the
 DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 

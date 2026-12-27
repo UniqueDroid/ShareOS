@@ -11,8 +11,9 @@
 
 / {
 	gpio-keys {
-		/* reads low while the box is on, so it gives no usable interrupt;
-		 * shareos-board polls it (BOARD_POWER_BUTTON in board.sh) */
+		/* shareos-board polls the line, as on the DNS-320L
+		 * (BOARD_POWER_BUTTON in board.sh): high, low = pressed. Alt-F
+		 * says it gives no interrupt; not tried here */
 		/delete-node/ power-button;
 	};
 
