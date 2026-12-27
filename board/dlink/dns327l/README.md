@@ -2,7 +2,8 @@
 
 Marvell Armada 370 (ARMv7, 1.2 GHz), 512 MB RAM, 128 MB NAND, two bays, USB 3.
 Request and tester: [#61](https://github.com/UniqueDroid/ShareOS/issues/61).
-State: a **test image that runs from memory**. There is nothing to install yet.
+State: test images that run from memory work on one box; the installation into
+the flash is prepared and was tried in an emulator only.
 
 First start on a rev Ax on 27 Dec 2026: kernel, flash (read, with D-Link's bad
 block table), 1 Gbit/s network with its own MAC address, clock of the
@@ -30,6 +31,8 @@ DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
 | `linux-patches/` | only for the test from memory: the flash driver never writes a bad block table |
 | `initramfs/init` | start system: puts the system into memory and starts it |
 | `test327` | guided hardware test in the image, reads only |
+| `install327` | writes the three parts into the flash (built with `INSTALL=1`), see below |
+| `qemu-patches/`, `qemu-install.fragment` | simulated NAND flash, only for the emulator |
 | `check327` | disks, checksums of the flash, copy of the flash to the PC; writes nothing on the box |
 | `S19readonly` | write protection of the disks in the image |
 | `build-ram.sh` | builds `sos327.img` and `sos327.rd` |
@@ -57,8 +60,8 @@ It does set the clock of the microcontroller, as every firmware of this box does
 - Microcontroller on `ttyS1`, same protocol as the DNS-320L. Its TXD is MPP61; the
   kernel's device tree puts a LED there, which would cut the connection.
 - The power button (MPP65) reads high; `shareos-board` polls it, low = pressed (held for about 5 seconds).
-- The connector at `JP1` touches the metal of the housing and covers the left
-  bay: insulate the wires, and only the right bay can hold a disk meanwhile.
+- The connector at `JP1` touches the metal of the housing and covers one
+  bay: insulate the wires, and only the other bay (`ata1`) can hold a disk meanwhile.
 
 ## Start it (U-Boot, TFTP)
 
@@ -100,3 +103,45 @@ security: Standard*). The copies hold the MAC address and the settings with
 passwords of the old firmware: they stay with the owner.
 
 `tests/run-dns327l-check.sh` does the same in QEMU with a made-up flash.
+
+Result on the box of #61 (27 Dec 2026): everything fine – start system at
+0x1200000, one SATA disk with 127 MB/s, all checksums in the flash right, no
+bit errors, the same two bad blocks the boot loader knows.
+
+## Installation into the flash (not done on a box yet)
+
+```
+sudo INSTALL=1 board/dlink/dns327l/build-ram.sh <linux> <bundle> out-install
+```
+
+makes `kernel327`, `start327` and `system327` – exactly what the flash will hold –
+and `install327`, which knows their checksums. In this kernel `uImage`,
+`ramdisk` and `image` can be written and the driver keeps up D-Link's bad block
+table; all other partitions stay read-only. **Copy the flash first**
+(`check327`).
+
+```
+setenv ipaddr 192.168.1.250
+setenv serverip 192.168.1.10
+setenv netmask 255.255.255.0
+setenv bootargs shareos.rescue
+tftpboot 0x2000000 kernel327
+tftpboot 0x3000000 start327
+bootm 0x2000000 0x3000000
+```
+
+Sign in (root / shareos), then:
+
+```
+tftp -g -r install327 192.168.1.10
+sh install327 192.168.1.10
+reboot -f
+```
+
+It writes the system first and reads every part back before the next. If it
+stops before the start system, the old firmware still starts. After that the box
+can be started from memory again and the installation repeated. `saveenv` is not
+needed and never used.
+
+`tests/run-dns327l-install.sh` tries it in QEMU on a simulated flash: refusals,
+a cut in the middle, a flash page that fails, and a start from the result.

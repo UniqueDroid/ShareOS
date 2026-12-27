@@ -1,0 +1,28 @@
+Only for QEMU: the flash simulator gets the partitions of the DNS-327L by name
+(nandsim.parts=40,40,40,624,120,80,80), and only three of them can be written.
+
+--- a/drivers/mtd/nand/raw/nandsim.c
++++ b/drivers/mtd/nand/raw/nandsim.c
+@@ -628,6 +628,12 @@
+ 
+ static char __init *ns_get_partition_name(int i)
+ {
++	/* DNS-327L, in the order of the flash */
++	static const char * const names[] = {
++		"u-boot", "uImage", "ramdisk", "image", "mini firmware", "config", "my-dlink" };
++
++	if (parts_num == ARRAY_SIZE(names) && i < parts_num)
++		return kstrdup(names[i], GFP_KERNEL);
+ 	return kasprintf(GFP_KERNEL, "NAND simulator partition %d", i);
+ }
+ 
+@@ -716,6 +722,9 @@
+ 		}
+ 		ns->partitions[i].offset = next_offset;
+ 		ns->partitions[i].size   = part_sz;
++		/* as in the device tree: only uImage, ramdisk and image */
++		if (parts_num == 7 && (i < 1 || i > 3))
++			ns->partitions[i].mask_flags = MTD_WRITEABLE;
+ 		next_offset += ns->partitions[i].size;
+ 		remains -= ns->partitions[i].size;
+ 	}

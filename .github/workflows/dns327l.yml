@@ -10,6 +10,7 @@ on:
       - 'board/dlink/dns320l/initramfs/**'
       - 'tests/run-dns327l-qemu.sh'
       - 'tests/run-dns327l-check.sh'
+      - 'tests/run-dns327l-install.sh'
       - 'tests/tftp-server.py'
       - '.github/workflows/dns327l.yml'
 permissions:
@@ -51,6 +52,11 @@ jobs:
           sudo chmod -R a+rX outq
           tests/run-dns327l-qemu.sh outq
           tests/run-dns327l-check.sh outq
+      - name: The installation into the flash, tried in QEMU
+        run: |
+          sudo env QEMU=1 INSTALL=1 board/dlink/dns327l/build-ram.sh src-linux bundle/*.sysupgrade.tar outqi
+          sudo chmod -R a+rX outqi
+          tests/run-dns327l-install.sh outqi
       - uses: actions/upload-artifact@v6
         with:
           name: dns327l-ram-test

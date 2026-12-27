@@ -3,7 +3,8 @@
 # Builds the test image of the D-Link DNS-327L that runs from memory only: a
 # kernel of its own for the Armada 370, and the system of the DNS-320L (its
 # ARMv5 programs run on ARMv7). Loaded over the network by the U-Boot of the
-# box, see README.md. Nothing it contains can write to the flash.
+# box, see README.md. Nothing it contains can write to the flash – except with
+# INSTALL=1.
 #
 #   board/dlink/dns327l/build-ram.sh <linux-source-dir> <ShareOS-…-DNS-320L-rev-Ax.sysupgrade.tar> [outdir]
 #
@@ -16,6 +17,11 @@
 #                        with "-327ram")
 # QEMU=1  the same with the "virt" board of QEMU in the kernel: tries the start
 #         without the box (tests/run-dns327l-qemu.sh)
+#
+# INSTALL=1  the files for the installation into the flash instead: kernel327,
+#         start327, system327 (exactly what the flash will hold; kernel, start
+#         system and system can be written, all other partitions cannot) and
+#         install327, the script that writes them (it knows their checksums)
 #
 # Needs root (device nodes), an ARM cross compiler (CROSS_COMPILE, default
 # arm-linux-gnueabi-), mkimage, cpio, depmod, patch, squashfs-tools.
@@ -49,16 +55,33 @@ KERNEL_MAX=3145728
 UROOTFS_MAX=3145728
 UROOTFS_LOAD=0x01200000
 
-for p in "$BOARD"/linux-patches/*.patch; do
-	if patch -p1 -R -s -f --dry-run -d "$KSRC" <"$p" >/dev/null 2>&1; then continue; fi
-	patch -p1 -s -f -d "$KSRC" <"$p"
+INSTALL=${INSTALL:-0}; QEMU=${QEMU:-0}
+patched() { patch -p1 -R -s -f --dry-run -d "$KSRC" <"$1" >/dev/null 2>&1; }
+for p in "$BOARD"/linux-patches/*.patch "$BOARD"/qemu-patches/*.patch; do
+	want=1
+	case "$p" in
+		*ramtest*) [ "$INSTALL" = 1 ] && want=0 ;;	# in the flash the bad block table must be kept up
+		*/qemu-patches/*) want=$QEMU ;;
+	esac
+	if patched "$p"; then
+		[ "$want" = 1 ] || patch -p1 -R -s -f -d "$KSRC" <"$p"
+	elif [ "$want" = 1 ]; then
+		patch -p1 -s -f -d "$KSRC" <"$p"
+	fi
 done
 
 # 1. kernel with its device tree
-cp "$BOARD/dts/armada-370-dns327l.dts" "$KSRC/arch/arm/boot/dts/marvell/"
+DTS=$KSRC/arch/arm/boot/dts/marvell/armada-370-dns327l.dts
+RW=
+cp "$BOARD/dts/armada-370-dns327l.dts" "$DTS"
+if [ "$INSTALL" = 1 ]; then
+	RW="partition@500000 partition@a00000 partition@f00000"
+	for p in $RW; do sed -i "/$p {/,/};/{/read-only;/d}" "$DTS"; done
+fi
 make -s -C "$KSRC" O="$KO" mvebu_v7_defconfig
 FRAGS="$BOARD/../dns320l/linux.fragment $BOARD/linux.fragment"
-[ "${QEMU:-0}" = 1 ] && FRAGS="$FRAGS $BOARD/qemu.fragment"
+[ "$QEMU" = 1 ] && FRAGS="$FRAGS $BOARD/qemu.fragment"
+[ "$QEMU$INSTALL" = 11 ] && FRAGS="$FRAGS $BOARD/qemu-install.fragment"
 # shellcheck disable=SC2086
 "$KSRC/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" $FRAGS >/dev/null
 make -s -C "$KSRC" O="$KO" olddefconfig
@@ -69,11 +92,13 @@ done
 make -s -C "$KSRC" O="$KO" -j"$(nproc)" zImage modules marvell/armada-370-dns327l.dtb
 KVER=$(make -s -C "$KSRC" O="$KO" kernelrelease)
 DTB=$KO/arch/arm/boot/dts/marvell/armada-370-dns327l.dtb
-# every flash partition is read-only in the device tree that is built in
+# the flash partitions are read-only in the device tree that is built in, for
+# the installation all but kernel, start system and system
 parts=$(fdtget -l "$DTB" "$(fdtget -t s "$DTB" /__symbols__ nand_controller 2>/dev/null || echo /soc/internal-regs/nand-controller@d0000)/nand@0/partitions")
 for p in $parts; do
-	fdtget "$DTB" "/soc/internal-regs/nand-controller@d0000/nand@0/partitions/$p" read-only >/dev/null 2>&1 \
-		|| { echo "build: flash partition $p can be written"; exit 1; }
+	ro=0; fdtget "$DTB" "/soc/internal-regs/nand-controller@d0000/nand@0/partitions/$p" read-only >/dev/null 2>&1 && ro=1
+	case " $RW " in *" $p "*) want=0 ;; *) want=1 ;; esac
+	[ $ro = $want ] || { echo "build: flash partition $p: read-only is $ro, not $want"; exit 1; }
 done
 [ "$(echo "$parts" | wc -w)" = 7 ] || { echo "build: not 7 flash partitions: $parts"; exit 1; }
 
@@ -85,10 +110,12 @@ rm -rf "$T/sys/lib/modules"
 make -s -C "$KSRC" O="$KO" INSTALL_MOD_PATH="$T/sys" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
 rm -f "$T/sys/lib/modules/$KVER/build" "$T/sys/lib/modules/$KVER/source"
 depmod -b "$T/sys" "$KVER"
-install -m 0755 "$BOARD/test327" "$T/sys/usr/sbin/test327"
-install -m 0755 "$BOARD/check327" "$T/sys/usr/sbin/check327"
-# before S20storage: the disks in the box stay as they are
-install -m 0755 "$BOARD/S19readonly" "$T/sys/etc/init.d/S19readonly"
+if [ "$INSTALL" != 1 ]; then
+	install -m 0755 "$BOARD/test327" "$T/sys/usr/sbin/test327"
+	install -m 0755 "$BOARD/check327" "$T/sys/usr/sbin/check327"
+	# before S20storage: the disks in the box stay as they are
+	install -m 0755 "$BOARD/S19readonly" "$T/sys/etc/init.d/S19readonly"
+fi
 # USB 3 (Renesas on PCIe); the other boxes have only ehci-orion
 echo xhci-pci > "$T/sys/etc/modules-load.d/dns327l.conf"
 install -m 0644 "$TOP/board/dlink/dns320l/rootfs-overlay/usr/lib/shareos/board.sh" "$T/sys/usr/lib/shareos/board.sh"
@@ -147,10 +174,23 @@ us=$(stat -c %s "$OUT/urootfs327")
 echo "start system for the flash: $us bytes, $(( (UROOTFS_MAX - us) / 1024 )) KB free"
 cp "$R/rootfs.squashfs" "$OUT/rootfs.squashfs"
 
-# 5. the two files for U-Boot
+# 5. the files for U-Boot
 cat "$KO/arch/arm/boot/zImage" "$DTB" > "$T/zImage-dtb"
 mkimage -A arm -O linux -T kernel -C none -a 0x00008000 -e 0x00008000 \
 	-n "ShareOS-$VERSION, kernel $KVER" -d "$T/zImage-dtb" "$OUT/sos327.img" >/dev/null
+if [ "$INSTALL" = 1 ]; then
+	ks=$(stat -c %s "$OUT/sos327.img")
+	[ "$ks" -le $KERNEL_MAX ] || { echo "build: the kernel would not fit into the flash"; exit 1; }
+	cd "$OUT"
+	mv sos327.img kernel327; mv urootfs327 start327; mv rootfs.squashfs system327; rm -f sos327.rd
+	sums=$(sha256sum kernel327 start327 system327)
+	awk -v s="$sums" -v v="$VERSION" '/^@SUMS@$/ { print s; next } { sub(/@VERSION@/, v); print }' "$BOARD/install327" > install327
+	grep -q '@SUMS@\|@VERSION@' install327 && { echo "build: install327 is not complete"; exit 1; }
+	sha256sum kernel327 start327 system327 install327 > SHA256SUMS
+	cp "$DTB" .; cp "$KO/.config" kernel.config; rm -rf "$T"
+	echo "installation files, version $VERSION:"; stat -c '%n %s bytes' kernel327 start327 system327 install327
+	exit 0
+fi
 mkimage -A arm -O linux -T ramdisk -C none -a $INITRD_LOAD -e $INITRD_LOAD \
 	-n "ShareOS 327L RAM test" -d "$T/initramfs.cpio" "$OUT/sos327.rd" >/dev/null
 ks=$(stat -c %s "$OUT/sos327.img"); is=$(stat -c %s "$OUT/sos327.rd")
