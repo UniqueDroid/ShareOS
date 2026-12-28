@@ -235,7 +235,7 @@ function renderHeader() {
 	hd.innerHTML = html`
 		<div>
 			${brand()}
-			<div class="sub"><b>${i.hostname || '…'}</b>${[(i.model || '').replace(/ NAS$/, ''), 'ShareOS ' + (r.version || '…'), ip].filter(Boolean).map((x) => ' · ' + x).join('')}</div>
+			<div class="sub"><b data-i18n-skip>${i.hostname || '…'}</b>${[(i.model || '').replace(/ NAS$/, ''), 'ShareOS ' + (r.version || '…'), ip].filter(Boolean).map((x) => ' · ' + x).join('')}</div>
 		</div>
 		<div class="side">
 			<div class="row">
@@ -280,7 +280,10 @@ function fitChips() {
 		more.hidden = false; more.textContent = '+' + n;
 	}
 	more.title = more.ariaLabel = 'Show all notices';
-	more.classList.toggle('warn', chips.slice(chips.length - n).some((c) => c.matches('.warn, .err')));
+	// the "+n" takes the colour of the worst notice behind it: an error must not hide as a number
+	const hid = chips.slice(chips.length - n), err = hid.some((c) => c.matches('.err'));
+	more.classList.toggle('err', err);
+	more.classList.toggle('warn', !err && hid.some((c) => c.matches('.warn')));
 	more.setAttribute('aria-expanded', String(!!S.chipsAll && n > 0));
 	if (!S.chipsAll || !n) { S.chipsAll = false; return; }
 	// the hidden ones open as a list under the row; the header keeps its height

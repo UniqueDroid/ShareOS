@@ -74,7 +74,7 @@ function fbInner() {
 			${f.trashConf?.enabled ? html`<button class="btn sm ghost" type="button" data-act="fb-trash">${svg(I.trash)}Trash</button>` : ''}
 			<label class="chk ml"><input type="checkbox" id="fb-hidden"${f.hidden ? raw(' checked') : ''}>Hidden</label>
 		</div>
-		${f.uploads.length ? html`<div class="fbup">${f.uploads.map((u) => html`<div class="fbuprow"><span class="nm">${u.name}</span>
+		${f.uploads.length ? html`<div class="fbup">${f.uploads.map((u) => html`<div class="fbuprow"><span class="nm" data-i18n-skip>${u.name}</span>
 			${u.err ? html`<span class="tag err">${u.err}</span>` : u.pct >= 100 ? html`<span class="tag ok">done</span>` : html`<div class="bar busy"><i style="width:${u.pct || 0}%"></i></div><span class="vv">${u.pct || 0} %</span>`}</div>`)}</div>` : ''}
 		${d.entries.length ? html`<div class="tw"><table class="t fbt">
 			<thead><tr><th style="width:34px"><input type="checkbox" class="fb-all" aria-label="Select all"${all ? raw(' checked') : ''}></th><th>NAME</th><th class="r">SIZE</th><th>MODIFIED</th><th></th></tr></thead>
@@ -82,11 +82,11 @@ function fbInner() {
 				const dir = e.type === 'dir' || e.type === 'dirlink';
 				return html`<tr class="${f.sel.has(e.name) ? 'sel' : ''}">
 					<td><input type="checkbox" class="fb-sel" data-name="${e.name}" aria-label="select ${e.name}"${f.sel.has(e.name) ? raw(' checked') : ''}></td>
-					<td class="nm">${dir ? html`<button type="button" class="lnk" data-act="fb-open" data-name="${e.name}">${svg(I.folder)}<span>${e.name}</span></button>`
+					<td class="nm">${dir ? html`<button type="button" class="lnk" data-act="fb-open" data-name="${e.name}">${svg(I.folder)}<span data-i18n-skip>${e.name}</span></button>`
 						: e.type === 'file' ? (fbOpeners(e.name)[0]
-							? html`<button type="button" class="lnk" data-act="fb-app" data-name="${e.name}" data-app="${fbOpeners(e.name)[0].id}" title="Open with ${fbOpeners(e.name)[0].name}">${svg(I.doc)}<span>${e.name}</span></button>`
-							: html`<button type="button" class="lnk" data-act="fb-dl" data-name="${e.name}" title="Download">${svg(I.doc)}<span>${e.name}</span></button>`)
-						: html`<span class="lnk mut">${svg(I.doc)}<span>${e.name}</span></span>`}</td>
+							? html`<button type="button" class="lnk" data-act="fb-app" data-name="${e.name}" data-app="${fbOpeners(e.name)[0].id}" title="Open with ${fbOpeners(e.name)[0].name}">${svg(I.doc)}<span data-i18n-skip>${e.name}</span></button>`
+							: html`<button type="button" class="lnk" data-act="fb-dl" data-name="${e.name}" title="Download">${svg(I.doc)}<span data-i18n-skip>${e.name}</span></button>`)
+						: html`<span class="lnk mut">${svg(I.doc)}<span data-i18n-skip>${e.name}</span></span>`}</td>
 					<td class="r mut">${dir ? '' : fmtBytes(e.size)}</td>
 					<td class="mut">${fmtTime(e.mtime)}</td>
 					<td class="r">${e.type === 'file' ? html`${fbOpeners(e.name).map((a) => html`<button class="btn sm ghost" type="button" data-act="fb-app" data-name="${e.name}" data-app="${a.id}" title="Open with ${a.name}">${a.name} ↗</button> `)}<button class="btn sm ghost" type="button" data-act="fb-dl" data-name="${e.name}" title="Download" aria-label="download ${e.name}">${svg(I.dl)}</button>` : ''}</td></tr>`;
@@ -137,10 +137,10 @@ function fbTrashInner(root) {
 				<thead><tr><th style="width:34px"></th><th>NAME</th><th>FROM</th><th class="r">SIZE</th><th>DELETED</th></tr></thead>
 				<tbody>${items.map((x) => html`<tr class="${f.tsel.has(x.id) ? 'sel' : ''}">
 					<td><input type="checkbox" class="fb-tsel" data-id="${x.id}" aria-label="select ${x.name}"${f.tsel.has(x.id) ? raw(' checked') : ''}></td>
-					<td class="nm"><span class="lnk">${svg(x.type === 'dir' ? I.folder : I.doc)}<span>${x.name}</span></span></td>
-					<td class="mut">${x.path ? '/' + x.path : '/'}</td>
+					<td class="nm"><span class="lnk">${svg(x.type === 'dir' ? I.folder : I.doc)}<span data-i18n-skip>${x.name}</span></span></td>
+					<td class="mut" data-i18n-skip>${x.path ? '/' + x.path : '/'}</td>
 					<td class="r mut">${x.size != null ? fmtBytes(x.size) : ''}</td>
-					<td class="mut">${fmtTime(x.time)}${x.user && x.user !== S.me?.name ? html` · ${x.user}` : ''}</td></tr>`)}</tbody></table></div>`
+					<td class="mut">${fmtTime(x.time)}${x.user && x.user !== S.me?.name ? html` · ${nm(x.user)}` : ''}</td></tr>`)}</tbody></table></div>`
 			: html`<div class="empty">${svg(I.trash)}<span>The trash is empty.</span></div>`}
 	</div>`;
 }

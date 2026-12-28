@@ -117,7 +117,7 @@ function volumeCard(st, v, running) {
 	return html`<div class="card${v.mounted ? '' : ' off'}">
 		<div class="icon">${svg(I.disk)}<span class="dot ${!v.mounted || sm === 'bad' ? 'down' : degraded || sm === 'warn' ? 'warn' : 'up'}"></span></div>
 		<div class="info">
-			<div class="name">${v.name}${S.storage?.apps === v.name ? html` <span class="tag" title="Packages and app data live in .shareos">APPS</span>` : ''} ${volSmartTag(sm)}</div>
+			<div class="name">${nm(v.name)}${S.storage?.apps === v.name ? html` <span class="tag" title="Packages and app data live in .shareos">APPS</span>` : ''} ${volSmartTag(sm)}</div>
 			<div class="desc">${LAYOUT_TXT[v.layout] || v.layout || ''} · ${FS_NAME[v.fstype] || v.fstype || '?'}${v.mounted ? html` · ${fmtBytes(v.avail)} free of ${fmtBytes(v.size)}` : ' · not mounted'}</div>
 			${v.mounted ? html`<div class="bar" style="margin-top:10px"><i class="${p > 90 ? 'crit' : p > 80 ? 'warn' : ''}" style="width:${p.toFixed(0)}%"></i></div>` : ''}
 			${md ? html`<div class="desc" style="margin-top:8px">${md.name}: ${degraded ? html`<span style="color:var(--amber)">one disk missing (${md.health})</span>` : html`both disks active (${md.health || '?'})`}</div>` : ''}

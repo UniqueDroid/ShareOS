@@ -9,7 +9,9 @@ const APP_NEW_DAYS = 30;
 const appIsNew = (a) => a.added > 0 && Date.now() / 1000 - a.added < APP_NEW_DAYS * 86400;
 // the counter on the STORE tab: apps that came after this account's last visit
 const appUnseen = () => (S.apps?.catalog?.apps || []).filter((a) => a.added > 0 && a.added > (S.me?.store_seen || 0)).length;
-const txtOf = (d) => (d && typeof d === 'object' ? d[LANG] || d.de || d.en || '' : d || '');
+// a text an app brings in its own languages ({ en: …, de: … }): the language of
+// the box, else English (the source language), else whatever it has
+const txtOf = (d) => (d && typeof d === 'object' ? d[LANG] || d.en || d.de || Object.values(d)[0] || '' : d || '');
 
 // apps open under the box's name (set by hand, or the name of the installed
 // certificate on HTTPS) – not under the IP address this page may have been opened with
@@ -246,16 +248,16 @@ function appInstalled() {
 	return html`${favBar(list)}${rec}<section class="sec">${secHead('apps', 'INSTALLED APPS', list.length ? `${list.length}` : '')}
 		${!list.length ? html`<div class="panel"><div class="empty">${svg(I.box)}<span>No app installed yet. The <a href="#/apps/store">store</a> has apps to install – or upload your own package (.sapp).</span></div></div>`
 		: t ? html`<div class="tw"><table class="t" style="min-width:720px"><thead><tr><th></th><th>APP</th><th>VERSION</th><th>PUBLISHER</th><th>VISIBLE TO</th><th></th></tr></thead><tbody>
-			${list.map((a) => html`<tr><td style="width:44px">${appIcon(a)}</td><td><b>${a.name}</b> ${favStar(a)}${a.verified ? '' : html` <span class="tag warn">${a.source ? 'not signed by the ShareOS project' : 'uploaded'}</span>`}<div class="mut" style="font-size:12px">${txtOf(a.description)}</div></td>
-				<td>${a.version}${upd(a) ? html` <span class="tag warn">→ ${upd(a).latest}</span>` : ''}</td><td class="mut">${a.publisher}</td><td class="mut">${appUsersTxt(a)}</td>
+			${list.map((a) => html`<tr><td style="width:44px">${appIcon(a)}</td><td><b>${a.name}</b> ${favStar(a)}${a.verified ? '' : html` <span class="tag warn">${a.source ? 'not signed by the ShareOS project' : 'uploaded'}</span>`}<div class="mut" style="font-size:12px" data-i18n-skip>${txtOf(a.description)}</div></td>
+				<td>${a.version}${upd(a) ? html` <span class="tag warn">→ ${upd(a).latest}</span>` : ''}</td><td class="mut" data-i18n-skip>${a.publisher}</td><td class="mut">${appUsersTxt(a)}</td>
 				<td style="white-space:nowrap">${appActions(a, upd(a))}</td></tr>`)}</tbody></table></div>`
 		: html`<div class="grid">${list.map((a) => html`<div class="card">${favStar(a)}
 			<div class="icon">${appIcon(a)}</div>
 			<div class="info"><div class="name">${a.name} <span class="mut" style="font-size:12px">${a.version}</span></div>
-				<div class="desc">${txtOf(a.description)}</div>
+				<div class="desc" data-i18n-skip>${txtOf(a.description)}</div>
 				<div class="desc" style="margin-top:6px"><span class="tag ${a.verified ? 'ok' : 'warn'}">${a.verified ? 'from the store' : a.source ? 'not signed by the ShareOS project' : 'uploaded – not checked'}</span> ${upd(a) ? html`<span class="tag warn">Update ${upd(a).latest}</span>` : ''}</div>
 				${permTags(appPerms(a))}
-				<div class="ip">${a.publisher} · ${a.module ? html`<span>Module</span>` : a.type === 'system' ? html`<span>Command</span> ${sysCmds(a)}` : 'visible to ' + appUsersTxt(a)}</div>
+				<div class="ip">${nm(a.publisher)} · ${a.module ? html`<span>Module</span>` : a.type === 'system' ? html`<span>Command</span> ${sysCmds(a)}` : 'visible to ' + appUsersTxt(a)}</div>
 				<div class="acts" style="margin-top:10px">${appActions(a, upd(a))}</div></div></div>`)}</div>`}
 		<p class="note">Web apps run on their own port (${A.installed.port}${A.installed.https ? ' / ' + A.installed.https_port + ' for HTTPS' : ''}) – apart from this interface, so an app cannot use your login. Anyone who knows the address can open a web app on the network; “visible to” decides who sees it in “My ShareOS”.</p>
 	</section>`;
@@ -337,9 +339,9 @@ function appUsersEditor(id) {
 		<div class="ph"><span class="pt">${a.name.toUpperCase()} · VISIBLE TO</span><button class="btn sm ghost ml" type="button" data-act="app-users-cancel">Cancel</button></div>
 		<label class="chk"><input type="checkbox" name="all"${all ? raw(' checked') : ''}>All users with web access</label>
 		<div id="app-users-list"${all ? raw(' hidden') : ''}>
-			${acc.groups.length ? html`<div class="pt" style="margin:14px 0 6px">GROUPS</div><div style="display:flex;flex-wrap:wrap;gap:6px 18px">${acc.groups.map((g) => html`<label class="chk"><input type="checkbox" class="app-u" value="@${g.name}"${a.users.includes('@' + g.name) ? raw(' checked') : ''}>${g.name}</label>`)}</div>` : ''}
+			${acc.groups.length ? html`<div class="pt" style="margin:14px 0 6px">GROUPS</div><div style="display:flex;flex-wrap:wrap;gap:6px 18px">${acc.groups.map((g) => html`<label class="chk"><input type="checkbox" class="app-u" value="@${g.name}"${a.users.includes('@' + g.name) ? raw(' checked') : ''}>${nm(g.name)}</label>`)}</div>` : ''}
 			<div class="pt" style="margin:14px 0 6px">USER</div>
-			${web.length ? html`<div style="display:flex;flex-wrap:wrap;gap:6px 18px">${web.map((u) => html`<label class="chk"><input type="checkbox" class="app-u" value="${u.name}"${a.users.includes(u.name) ? raw(' checked') : ''}>${u.fullname || u.name}</label>`)}</div>`
+			${web.length ? html`<div style="display:flex;flex-wrap:wrap;gap:6px 18px">${web.map((u) => html`<label class="chk"><input type="checkbox" class="app-u" value="${u.name}"${a.users.includes(u.name) ? raw(' checked') : ''}>${nm(u.fullname || u.name)}</label>`)}</div>`
 				: html`<p class="note">No user with web access – set one up under Shares → Users.</p>`}
 		</div>
 		<p class="note">Administrators see all apps. The selection decides who sees the app in “My ShareOS”.</p>
@@ -362,9 +364,9 @@ function appStore() {
 	for (const a of list) {
 		const v = a.versions[0];
 		rows.push(html`<tr data-cat="${k}" data-q="${(a.name + ' ' + a.id + ' ' + txtOf(a.description) + ' ' + (a.publisher || '')).toLowerCase()}"><td style="width:44px">${appIcon(a)}</td>
-			<td><b>${a.name}</b>${appIsNew(a) ? html` <span class="tag ok">NEW</span>` : ''}${a.category ? html` <span class="tag">${APP_CAT[a.category] || a.category}</span>` : ''}${a.signed === false ? html` <span class="tag warn">not signed by the ShareOS project</span>` : ''}<div class="mut" style="font-size:12px;max-width:420px">${txtOf(a.description)}</div>${permTags(appPerms({ ...v, type: a.type, module: a.module }))}</td>
+			<td><b>${a.name}</b>${appIsNew(a) ? html` <span class="tag ok">NEW</span>` : ''}${a.category ? html` <span class="tag">${APP_CAT[a.category] || a.category}</span>` : ''}${a.signed === false ? html` <span class="tag warn">not signed by the ShareOS project</span>` : ''}<div class="mut" style="font-size:12px;max-width:420px" data-i18n-skip>${txtOf(a.description)}</div>${permTags(appPerms({ ...v, type: a.type, module: a.module }))}</td>
 			<td><b>${v.version}</b>${v.prerelease ? html` <span class="tag">BETA</span>` : ''}</td>
-			<td class="mut">${a.publisher}</td><td class="mut">${fmtDate(v.date)}</td><td class="mut">${fmtBytes(v.size)}</td>
+			<td class="mut" data-i18n-skip>${a.publisher}</td><td class="mut">${fmtDate(v.date)}</td><td class="mut">${fmtBytes(v.size)}</td>
 			<td style="white-space:nowrap">${a.installed && !a.update_available ? html`<span class="tag ok">installed</span>`
 				: !a.compatible ? html`<span class="tag warn">needs a newer ShareOS</span>`
 				: html`<button class="btn sm${a.installed ? ' primary' : ''}" type="button" data-act="app-install" data-id="${a.id}" data-v="${v.version}" ${busy ? 'disabled' : ''}>${svg(I.dl)}${a.installed ? 'Refresh' : 'Install'}</button>`}

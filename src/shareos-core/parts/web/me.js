@@ -32,7 +32,7 @@ function userLookView() {
 	const names = ACCENT_NAMES;
 	const own = S.me.ui || {}, sys = S.sysLook || {};
 	const themeTxt = { dark: 'Dark', light: 'Light', system: 'Same as the operating system (automatic)' };
-	return html`<section class="sec"><h2 class="gh">SETTINGS <span>${S.me.name}</span></h2><div class="g2"><div class="panel">
+	return html`<section class="sec"><h2 class="gh">SETTINGS <span data-i18n-skip>${S.me.name}</span></h2><div class="g2"><div class="panel">
 		<div class="ph"><span class="pt">APPEARANCE</span><span class="tag ml">just for you</span></div>
 		<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>LIGHT OR DARK</span><select id="opt-utheme">
 			<option value=""${!own.theme ? raw(' selected') : ''}>Same as for everyone (${themeTxt[sys.theme] || '–'})</option>
@@ -73,7 +73,7 @@ function renderUserHeader() {
 	if (!hd) return;
 	if (S.side) { sideHeader(); return; }
 	hd.innerHTML = html`
-		<div>${brand()}<div class="sub"><b>${m.fullname || m.name}</b> · ${m.host || location.hostname}</div></div>
+		<div>${brand()}<div class="sub"><b data-i18n-skip>${m.fullname || m.name}</b> · ${m.host || location.hostname}</div></div>
 		<div class="side">
 			<div class="row">
 				${chipsHtml()}
@@ -110,7 +110,7 @@ function myPaperless() {
 			</form>
 			<div class="panel">
 				<div class="ph"><span class="pt">RECENTLY SENT</span>${ib?.waiting ? html`<span class="tag ml warn">${ib.waiting} waiting</span>` : ''}</div>
-				${ib?.recent?.length ? html`<div style="display:grid;gap:6px">${ib.recent.map((x) => html`<div style="font-size:13px">${plStateTag(x)} ${x.file} <span class="mut" style="font-size:12px">${fmtTime(x.time)}</span></div>`)}</div>`
+				${ib?.recent?.length ? html`<div style="display:grid;gap:6px">${ib.recent.map((x) => html`<div style="font-size:13px">${plStateTag(x)} ${nm(x.file)} <span class="mut" style="font-size:12px">${fmtTime(x.time)}</span></div>`)}</div>`
 					: html`<p class="mut" style="margin:0;font-size:13px">Nothing sent yet. Put files into the inbox folder – they reach Paperless within a few minutes.</p>`}
 			</div>
 		</div></section>`;
@@ -169,7 +169,7 @@ function myStorage(m, host, ip) {
 		<tbody>${vols.map((v) => {
 			const u = use[v.name], lim = u?.limit || 0;
 			const p = lim ? pct(u.used, lim) : pct(v.used, v.size);
-			return html`<tr><td><b>${v.name}</b></td><td class="mut">${on(v.name).length ? on(v.name).map((x, i) => html`${i ? ', ' : ''}<span>${x}</span>`) : '–'}</td>
+			return html`<tr><td><b data-i18n-skip>${v.name}</b></td><td class="mut">${on(v.name).length ? on(v.name).map((x, i) => html`${i ? ', ' : ''}<span>${x}</span>`) : '–'}</td>
 				<td class="r">${u ? fmtBytes(u.used) : '–'}</td><td class="r mut">${lim ? fmtBytes(lim) : '–'}</td>
 				<td><div class="bar"><i class="${p > 95 ? 'crit' : p > 85 ? 'warn' : ''}" style="width:${p.toFixed(0)}%"></i></div>
 					<div class="mut" style="font-size:11px;margin-top:3px">${lim ? html`${p.toFixed(0)} % of my limit` : html`Drive ${p.toFixed(0)} % used`}</div></td>
@@ -185,7 +185,7 @@ function userAppsView() {
 		<h2 class="gh">MY APPS <span>${apps.length}</span></h2>
 		<div class="grid">${apps.map((a) => html`<div class="favwrap"><a class="card applink" href="${appHref(a, m.apps_server)}" data-act="app-launch" data-id="${a.id}">
 			<div class="icon">${appIcon(a, m.apps_server)}</div>
-			<div class="info"><div class="name">${a.name}${appMode(a) === 'page' ? '' : ' ↗'}</div><div class="desc">${txtOf(a.description)}</div></div></a>${favStar(a)}</div>`)}</div>
+			<div class="info"><div class="name">${a.name}${appMode(a) === 'page' ? '' : ' ↗'}</div><div class="desc" data-i18n-skip>${txtOf(a.description)}</div></div></a>${favStar(a)}</div>`)}</div>
 		<p class="note">The star makes an app a favourite – favourites are shown at the top of “My ShareOS”.</p>
 	</section>`;
 }
@@ -195,14 +195,14 @@ function renderUserHome() {
 	mainEl().innerHTML = html`
 	${favBar(m.apps || [], m.apps_server)}
 	<section class="sec">
-		<h2 class="gh">MY SHAREOS <span>${m.name}</span></h2>
+		<h2 class="gh">MY SHAREOS <span data-i18n-skip>${m.name}</span></h2>
 		${myStorage(m, host, ip)}
 	</section>
 	<section class="sec">
 		<h2 class="gh">MY SHARES <span>${(m.shares || []).length}</span></h2>
 		${(m.shares || []).length ? html`<div class="grid">${m.shares.map((x) => html`<div class="card">
 			<div class="icon">${svg(I.folder)}<span class="dot ${x.mounted === false ? 'down' : 'up'}"></span></div>
-			<div class="info"><div class="name">${x.name}</div><div class="desc">${x.comment || ''}</div>
+			<div class="info"><div class="name" data-i18n-skip>${x.name}</div><div class="desc" data-i18n-skip>${x.comment || ''}</div>
 				<div class="desc" style="margin-top:6px"><span class="tag ${x.access === 'rw' ? 'ok' : ''}">${ACCESS_TXT[x.access]}</span>
 					${x.vault ? html` <span class="tag warn">VAULT</span> ${x.vault_until ? html`<span class="tag ok">open until ${vaultTime(x.vault_until)}</span>` : html`<span class="tag">locked</span>`}` : ''}</div>
 				${x.vault && !x.vault_until ? '' : html`<div class="ip">\\\\${host}\\${x.name}</div>`}
