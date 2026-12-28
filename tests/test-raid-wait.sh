@@ -129,5 +129,22 @@ check "repair: a member of another array is not taken" "! om /dev/md127 sdc"
 check "repair: a disk without a member (and no array) gives nothing" "! om /dev/md127 sdb && ! om /dev/md0 sda"
 check "repair: the old member is taken back before anything is erased" "sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | awk '/old_member/{a=NR} /release_disk/{b=NR} END{exit !(a && b && a<b)}' && sed -n '/^cmd_repair()/,/^}/p' $SCRIPT | grep -q -- '--re-add \$p'"
 
+# --- a disk is released for a new setup: D-Link keeps its swap on a small
+# RAID 1 of its own; swapped on, the array cannot be stopped (#330)
+F=$T/rd; mkdir -p $F/sys/md0/slaves $F/sys/md5/slaves
+touch $F/sys/md0/slaves/sda1 $F/sys/md5/slaves/sdc1
+printf 'Filename Type Size Used Priority\n/dev/md0 partition 1 0 -2\n/dev/md5 partition 1 0 -3\n/dev/sda3 partition 1 0 -4\n' > $F/swaps
+: > $F/mounts
+cat > $F/run.sh <<'SH'
+uci() { :; }; umount() { :; }; partn() { :; }
+swapoff() { echo "swapoff $1" >> $F/calls; sed -i "\\#^$1 #d" $F/swaps; }
+mdadm() { if grep -q "^$2 " $F/swaps; then echo "busy $2"; else echo "stopped $2"; fi >> $F/calls; }
+SH
+sed -n '/^of_disk() /p; /^release_disk() {/,/^}/p' "$SCRIPT" | sed "s#/sys/block#$F/sys#g; s#/proc/swaps#$F/swaps#g; s#/proc/mounts#$F/mounts#g" >> $F/run.sh
+F=$F bash -c '. $F/run.sh; release_disk sda'
+check "release: swap on an array is turned off before the array is stopped" "[ \"\$(head -2 $F/calls | tr '\\n' ' ')\" = 'swapoff /dev/md0 stopped /dev/md0 ' ]"
+check "release: swap on the disk itself is turned off, too" "grep -qx 'swapoff /dev/sda3' $F/calls"
+check "release: an array of another disk and its swap stay" "! grep -q md5 $F/calls"
+
 echo "$pass passed, $fail failed"
 [ $fail = 0 ]
