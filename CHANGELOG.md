@@ -6,7 +6,8 @@ pre-releases for test devices only.
 
 ## Unreleased
 
-- **First installation:** the box restarts by itself again when ShareOS has been installed from the USB stick or from GitHub. Since 0.3.0-beta.20 the start system lacked the command for it: the box stayed in rescue mode (orange USB LED blinks slowly) although the installation had succeeded, and had to be switched off and on once. `reboot` and `poweroff` work in rescue mode, too.
+- **First installation:** the box restarts by itself again when ShareOS has been installed from the USB stick or from GitHub. Since 0.3.0-beta.20 the start system lacked the command for it: the box stayed in rescue mode (orange USB LED blinks slowly) although the installation had succeeded, and had to be switched off and on once. `reboot` works in rescue mode, too.
+- **DNS-323: large copies over SMB no longer use up the memory (#307).** The SMB server keeps every write in memory until the drive has taken it, and by default allowed far more of them than a box with 64 MB can hold: during a long copy the kernel stopped the web interface, other services and at times a part of the SMB server itself, and copies could break off. ShareOS now limits it to 4 MB per connection there. Copying is about as fast as before (measured in an emulator with 64 MB). The other boxes keep their settings.
 
 ## 0.4.0-beta.6
 
