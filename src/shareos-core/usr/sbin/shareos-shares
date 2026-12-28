@@ -190,6 +190,22 @@ apply_acl() {   # share path
 # list of users/@groups for ksmbd (space separated)
 acl_list() { for x in $(get "$1" "$2"); do printf '%s ' "$x"; done; }
 
+# Boxes with little memory (#307). ksmbd keeps every write in memory until the
+# drive has taken it, by default up to 512 MB per connection: a client that
+# writes several large files made the kernel kill rpcd, uhttpd and ksmbd.mountd,
+# and files were damaged. A credit stands for 64 KB. Smaller writes alone do
+# not help, the client sends more of them.
+smb_limits() {
+	if is_dns323; then size=262144 credits=64          # 64 MB RAM: 4 MB
+	elif grep -q '^BOARD_RAM_SMALL="\{0,1\}1' /tmp/sys/board.env 2>/dev/null; then
+		size=1048576 credits=256                   # 128 MB RAM: 16 MB
+	else return 0; fi
+	echo "	smb2 max read = $size"
+	echo "	smb2 max write = $size"
+	echo "	smb2 max trans = $size"
+	echo "	smb2 max credits = $credits"
+}
+
 write_smb() {
 	mkdir -p /etc/ksmbd
 	host=$(cat /proc/sys/kernel/hostname)
@@ -207,17 +223,7 @@ write_smb() {
 		# of AES-CMAC: about twice as fast on the 800 MHz Kirkwood (#94)
 		[ "$(global smb_compat)" = 1 ] && echo "	server max protocol = SMB2_10"
 		echo "	smb2 leases = yes"
-		# DNS-323, 64 MB RAM: ksmbd keeps every write in memory until the drive
-		# has taken it, by default up to 512 MB per connection - the kernel then
-		# killed rpcd, uhttpd and ksmbd.mountd (#307). A credit stands for 64 KB:
-		# 64 of them are 4 MB per connection. Smaller writes alone do not help,
-		# the client sends more of them.
-		if is_dns323; then
-			echo "	smb2 max read = 262144"
-			echo "	smb2 max write = 262144"
-			echo "	smb2 max trans = 262144"
-			echo "	smb2 max credits = 64"
-		fi
+		smb_limits
 		# personal folders: \\box\<account>, one section per account with a
 		# personal folder, for that account only. ksmbd has no [homes] and no
 		# %H (that is Samba): such a section is a share named "homes" on the
