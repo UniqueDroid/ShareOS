@@ -211,7 +211,12 @@ check "Time Machine: refused without SMB" "rpc shareos.shares set '{\"name\":\"t
 # ShareOS Lite: the detected board counts, the system image names the DNS-320L
 run 'mkdir -p /tmp/sys; [ ! -f /tmp/sys/board.env ] || cp /tmp/sys/board.env /tmp/sys/board.keep; echo "BOARD_ID=\"dns323\"" > /tmp/sys/board.env; shareos-shares apply' >/dev/null
 check "Time Machine: not on the DNS-323 (its start system has another kernel)" "rpc shareos.shares list '{}' | js \"d['tm_supported']==False\" && rpc shareos.shares set '{\"name\":\"tmziel\",\"volume\":\"daten\",\"smb\":true,\"timemachine\":true}' | grep -q 'cannot be a Time Machine target' && ! grep -q 'time machine = yes' $R/etc/ksmbd/ksmbd.conf"
+check "DNS-323: SMB limited to 4 MB in flight per connection (#307)" "[ \$(sed -n '/^\[global\]/,/^\[[^g]/p' $R/etc/ksmbd/ksmbd.conf | grep -cE '^	smb2 max (read = 262144|write = 262144|trans = 262144|credits = 64)$') = 4 ]"
 run 'rm -f /tmp/sys/board.env; [ ! -f /tmp/sys/board.keep ] || mv /tmp/sys/board.keep /tmp/sys/board.env; shareos-shares apply' >/dev/null
+run 'cp /tmp/sys/board.env /tmp/sys/board.keep 2>/dev/null; printf "BOARD_ID=\"dns320a\"\nBOARD_RAM_SMALL=\"1\"\n" > /tmp/sys/board.env; shareos-shares apply' >/dev/null
+check "128 MB RAM: SMB limited to 16 MB in flight per connection (#307)" "[ \$(grep -cE '^	smb2 max (read = 1048576|write = 1048576|trans = 1048576|credits = 256)$' $R/etc/ksmbd/ksmbd.conf) = 4 ]"
+run 'rm -f /tmp/sys/board.env; [ ! -f /tmp/sys/board.keep ] || mv /tmp/sys/board.keep /tmp/sys/board.env; shareos-shares apply' >/dev/null
+check "other boxes: no such limit" "! grep -q 'smb2 max' $R/etc/ksmbd/ksmbd.conf"
 check "Time Machine: there on the other boxes" "rpc shareos.shares list '{}' | js \"d['tm_supported']==True\" && grep -q 'time machine = yes' $R/etc/ksmbd/ksmbd.conf"
 rpc shareos.shares del '{"name":"tmziel"}' >/dev/null
 rpc shareos.shares del '{"name":"ftpnur"}' >/dev/null; rpc shareos.shares del '{"name":"smbnur"}' >/dev/null
