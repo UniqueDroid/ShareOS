@@ -352,6 +352,7 @@ From the first version with a release key on the box (*System → Firmware* then
 - **System → Messages**: e-mail (mail server, STARTTLS/SSL, user, password, sender, recipients) and/or push (ntfy: `https://ntfy.sh/<topic>`, subscribe to the topic in the ntfy app; Gotify: server and app token; webhook). **Save**, then **Test message** – it must arrive.
 - Provoke a message: pull a disk of a mirror (or wait for a real one) – within 10 minutes "RAID md0 degraded" appears, the header shows "1 MESSAGE" and it is sent. After the repair it is shown as resolved.
 - Check by hand: `shareos-notify check`, list: `shareos-notify list`.
+- **Language (0.4.0-beta.7):** in the terminal `shareos-notify send warn storage demo vol-full name=demo used=91`. *System → Messages* shows *Volume “demo” 91 % full*. Choose another language under *System → Appearance* (French, Chinese …): after at most a minute the same message, its text and all others are in that language, and so are e-mail and push (**Test message**). Back to your language, then remove the message: `shareos-notify clear demo`.
 
 ## 14c. New in beta.12
 

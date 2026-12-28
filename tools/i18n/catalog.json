@@ -4320,5 +4320,257 @@
 			"usb",
 			"USB copies"
 		]
+	],
+	"notify": [
+		[
+			"test",
+			"Test message",
+			"If you read this, messages from ShareOS arrive."
+		],
+		[
+			"raid-degraded",
+			"RAID {md} degraded",
+			"A disk is missing or failed ({health}). The data is on one disk only. Put in a new disk and choose “Repair mirror” under Storage."
+		],
+		[
+			"vol-missing",
+			"Volume “{name}” not available",
+			"The volume is not mounted (disk missing, broken or still being checked)."
+		],
+		[
+			"vol-full",
+			"Volume “{name}” {used} % full",
+			"Please free some space or move old files."
+		],
+		[
+			"temp-sensor",
+			"Temperature of the box cannot be read",
+			"No value for more than 90 seconds; the fan runs at full speed to be safe. Restart the box if it stays that way."
+		],
+		[
+			"temp-high",
+			"Box too warm: {temp} °C",
+			"Check the fan, dust and where the box stands (limit {max} °C)."
+		],
+		[
+			"smart-bad",
+			"Disk {disk}: SMART reports problems",
+			"{reasons}Back up the data and replace the disk soon."
+		],
+		[
+			"smart-warn",
+			"Disk {disk}: SMART reports warnings",
+			"{reasons}Keep an eye on it under Storage → Health."
+		],
+		[
+			"smart-failed",
+			"overall assessment of the disk: FAILED",
+			""
+		],
+		[
+			"smart-test-failed",
+			"last self-test failed",
+			""
+		],
+		[
+			"smart-reallocated",
+			"reallocated sectors: {v}",
+			""
+		],
+		[
+			"smart-pending",
+			"pending sectors: {v}",
+			""
+		],
+		[
+			"smart-uncorrectable",
+			"uncorrectable sectors: {v}",
+			""
+		],
+		[
+			"smart-crc",
+			"transfer errors (CRC): {v} – check the connection",
+			""
+		],
+		[
+			"smart-errors",
+			"errors in the error log: {v}",
+			""
+		],
+		[
+			"smart-worn",
+			"SSD almost worn out: {v} % left",
+			""
+		],
+		[
+			"smart-wearing",
+			"SSD life: {v} % left",
+			""
+		],
+		[
+			"smart-temp",
+			"temperature {v} °C",
+			""
+		],
+		[
+			"smart-attr-now",
+			"attribute {name} below its threshold",
+			""
+		],
+		[
+			"smart-attr-past",
+			"attribute {name} below its threshold (earlier)",
+			""
+		],
+		[
+			"update-available",
+			"Update available: {version}",
+			"Install it under System → Firmware."
+		],
+		[
+			"devtest",
+			"Test image for a new model",
+			"root keeps the password shareos – use the box only in your own network. Please send the device info: http://<box>/deviceinfo"
+		],
+		[
+			"set-aside",
+			"Changed system files set aside",
+			"The update moved system files changed on the box to {dir}, so they do not hide the new ones: {files}"
+		],
+		[
+			"ddns-failed",
+			"Dynamic DNS update failed",
+			"System → Network → DynDNS: {error}"
+		],
+		[
+			"usb-copy-done",
+			"USB copy done",
+			"{files} files ({mb} MB) into {dest}."
+		],
+		[
+			"usb-copy-failed",
+			"USB copy failed",
+			"USB copy stopped: {error}"
+		],
+		[
+			"acme-failed",
+			"Let's Encrypt certificate not renewed",
+			"Next try tomorrow. Log: {log}"
+		],
+		[
+			"smb-password",
+			"SMB password of {user} not set",
+			"This account cannot sign in to shares. Set the password of the account again."
+		],
+		[
+			"cloud-failed",
+			"Cloud sync “{job}” failed",
+			"{error}"
+		],
+		[
+			"snapshot-failed",
+			"Snapshot “{job}” failed",
+			"{error}"
+		],
+		[
+			"storage-job-failed",
+			"Storage job failed",
+			"{error}"
+		],
+		[
+			"fsck-needed",
+			"Volume {name}: check needed",
+			"On this {fs} drive: {reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
+		],
+		[
+			"fsck-reason-errors",
+			"errors are recorded in the file system",
+			""
+		],
+		[
+			"fsck-reason-unclean",
+			"not unmounted cleanly",
+			""
+		],
+		[
+			"fsck-errors",
+			"Volume {name}: file system errors",
+			"The automatic check at mounting could not repair everything. Back up the data and check the file system by hand (e2fsck)."
+		],
+		[
+			"appjob-failed",
+			"Task “{job}” of {app} failed",
+			"Exit code {rc} – see the log under Apps → Installed, button “Tasks” of the app."
+		],
+		[
+			"appjob-timeout",
+			"Task “{job}” of {app} failed",
+			"Time limit exceeded."
+		],
+		[
+			"ups-onbatt",
+			"Power failure – the box runs on the UPS",
+			""
+		],
+		[
+			"ups-onbatt-timer",
+			"Power failure – the box runs on the UPS",
+			"It shuts down after {minutes} minutes unless the power comes back."
+		],
+		[
+			"ups-online",
+			"Power is back",
+			""
+		],
+		[
+			"ups-lowbatt",
+			"UPS battery low – the box shuts down",
+			""
+		],
+		[
+			"ups-shutdown",
+			"The box shuts down because of the UPS",
+			""
+		],
+		[
+			"ups-comm",
+			"No connection to the UPS",
+			"Check the USB cable."
+		],
+		[
+			"ups-replbatt",
+			"Replace the UPS battery",
+			"The UPS reports a worn battery."
+		],
+		[
+			"lite-installed",
+			"ShareOS Lite is installed on volume {volume}",
+			"Please restart the box now: after that the system runs from the disk and settings are kept."
+		],
+		[
+			"lite-rev-a1",
+			"DNS-323 rev A1: not tested yet",
+			"ShareOS has run on rev B1 only so far. Processor and SATA chip of this revision are different ones, their drivers are included. Please check fan, temperature (Overview), LEDs, buttons and switching off, and report the result on GitHub."
+		],
+		[
+			"lite-rev-c1",
+			"DNS-323 rev C1: fan not tested yet",
+			"ShareOS has run on rev B1 only so far. The fan driver of this revision is new and has not run on a box yet: watch the temperature under Overview during the first hours and check that the fan starts. The system cannot read the reset button on this revision. Please report the result on GitHub."
+		],
+		[
+			"lite-live",
+			"ShareOS Lite runs from RAM",
+			"Nothing is kept yet. Create a volume (ext4) under Storage: the system is installed on it, then restart the box."
+		],
+		[
+			"usb-copy-no-target",
+			"USB copy failed",
+			"Target drive {volume} is not mounted."
+		],
+		[
+			"usb-copy-no-space",
+			"USB copy failed",
+			"Not enough space on {volume}: {need} MB needed, {free} MB free. Nothing copied."
+		]
 	]
 }

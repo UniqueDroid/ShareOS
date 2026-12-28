@@ -217,9 +217,7 @@ function valid(c) {
 function notify(err) {
 	if (getenv('SHAREOS_DDNS_CURL')) return;
 	if (err)
-		system(sprintf('/usr/sbin/shareos-notify send warn network ddns-error %s %s %s %s >/dev/null 2>&1',
-			shq('DynDNS-Aktualisierung fehlgeschlagen'), shq('Dynamic DNS update failed'),
-			shq('System → Netzwerk → DynDNS: ' + err), shq('System → Network → DynDNS: ' + err)));
+		system(sprintf('/usr/sbin/shareos-notify send warn network ddns-error ddns-failed %s >/dev/null 2>&1', shq('error=' + err)));
 	else system('/usr/sbin/shareos-notify clear ddns-error >/dev/null 2>&1');
 }
 

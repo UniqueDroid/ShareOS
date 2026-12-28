@@ -357,6 +357,7 @@ Ab der ersten Version mit Release-Schlüssel auf der Box (*System → Firmware* 
 - **System → Meldungen**: E-Mail (Mailserver, STARTTLS/SSL, Benutzer, Passwort, Absender, Empfänger) und/oder Push (ntfy: `https://ntfy.sh/<thema>`, das Thema in der ntfy-App abonnieren; Gotify: Server und App-Token; Webhook). **Speichern**, dann **Testnachricht** – sie muss ankommen.
 - Eine Meldung auslösen: eine Platte des Spiegels ziehen (oder auf eine echte warten) – innerhalb von 10 Minuten erscheint „RAID md0 unvollständig“, oben steht „1 MELDUNG“, und sie wird verschickt. Nach der Reparatur erscheint sie als erledigt.
 - Von Hand prüfen: `shareos-notify check`, Liste: `shareos-notify list`.
+- **Sprache (0.4.0-beta.7):** im Terminal `shareos-notify send warn storage demo vol-full name=demo used=91`. *System → Meldungen* zeigt *Laufwerk „demo“ zu 91 % voll*. Unter *System → Darstellung* eine andere Sprache wählen (Französisch, Chinesisch …): Nach höchstens einer Minute stehen diese Meldung, ihr Text und alle anderen in dieser Sprache, ebenso E-Mail und Push (**Testnachricht**). Zurück auf die eigene Sprache, dann die Meldung entfernen: `shareos-notify clear demo`.
 
 ## 14c. Neu in beta.12
 

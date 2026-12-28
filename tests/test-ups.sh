@@ -62,7 +62,7 @@ run stop; rm $T/fail-usbhid-ups
 conf enabled=1 shutdown=minutes minutes=1
 run start
 NOTIFYTYPE=ONBATT run "UPS ups@localhost on battery"
-check "on battery: message and a timer" "grep -q 'notify warn ups-onbatt' $T/tmp/shareos-ups/notify.log && [ -s $T/tmp/shareos-ups/timer.pid ]"
+check "on battery: message and a timer" "grep -q 'notify warn ups-onbatt ups-onbatt-timer minutes=[0-9]' $T/tmp/shareos-ups/notify.log && [ -s $T/tmp/shareos-ups/timer.pid ]"
 NOTIFYTYPE=ONLINE run "UPS ups@localhost on line power"
 check "power back: timer stopped, message cleared" "[ ! -e $T/tmp/shareos-ups/timer.pid ] && grep -q 'clear ups-onbatt' $T/tmp/shareos-ups/notify.log && grep -q 'notify info ups-online' $T/tmp/shareos-ups/notify.log"
 printf 'ups.status: OB DISCHRG\n' > $T/upsc.out

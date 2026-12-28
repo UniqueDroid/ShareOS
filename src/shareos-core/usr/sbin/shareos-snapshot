@@ -145,8 +145,7 @@ function cmd_run(job) {
 	let started = now();
 	let fail = (msg) => {
 		save_state(job, x, { state: 'error', started, ended: now(), error: msg });
-		sh(sprintf('shareos-notify send warn storage %s %s %s %s %s', shq('snapshot-' + job),
-			shq('Snapshot „' + job + '“ fehlgeschlagen'), shq('Snapshot “' + job + '” failed'), shq(msg), shq(msg)));
+		sh(sprintf('shareos-notify send warn storage %s snapshot-failed %s %s', shq('snapshot-' + job), shq('job=' + job), shq('error=' + msg)));
 		unlink(ST + '/' + job + '.pid');
 		die(msg);
 	};
