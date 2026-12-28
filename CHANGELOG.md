@@ -6,6 +6,8 @@ pre-releases for test devices only.
 
 ## Unreleased
 
+- **First installation:** the box restarts by itself again when ShareOS has been installed from the USB stick or from GitHub. Since 0.3.0-beta.20 the start system lacked the command for it: the box stayed in rescue mode (orange USB LED blinks slowly) although the installation had succeeded, and had to be switched off and on once. `reboot` and `poweroff` work in rescue mode, too.
+
 ## 0.4.0-beta.6
 
 Three views of the interface on every box, the new one with the menu at the side, and PDF printers: print from any computer or phone, and the box saves a PDF.
