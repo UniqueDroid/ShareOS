@@ -165,6 +165,13 @@ install -m 0755 "$S/initramfs/init" "$I/init"
 install -m 0755 "$S/initramfs/usr/sbin/shareos-install-ubi" "$S/initramfs/usr/sbin/shareos-firstinstall" "$I/usr/sbin/"
 install -m 0644 "$S/rootfs-overlay/usr/lib/shareos/board.sh" "$I/usr/lib/shareos/board.sh"
 cp "$T/sys/etc/shareos-release" "$I/etc/shareos-release"
+# reboot and poweroff: missing in the start systems of the releases up to
+# 0.4.0-beta.6 (#327), and the bundle may be one of those
+for a in reboot poweroff; do
+	rm -f "$I/sbin/$a"
+	printf '#!/bin/sh\nsync\nexec busybox %s -f\n' "$a" > "$I/sbin/$a"
+	chmod 0755 "$I/sbin/$a"
+done
 (cd "$I" && find . | LC_ALL=C sort | cpio -o -H newc --quiet) > "$T/uroot.cpio"
 xz -f --check=crc32 -9 "$T/uroot.cpio"
 mkimage -A arm -O linux -T ramdisk -C none -a $UROOTFS_LOAD -e $UROOTFS_LOAD \

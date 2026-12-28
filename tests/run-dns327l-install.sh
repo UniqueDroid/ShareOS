@@ -83,7 +83,11 @@ check "log on the PC" "grep -q '^DONE' $T/pc/dns327l-install.txt"
 box 'nanddump -q --bb=skipbad /dev/mtd1 | head -c 4194304' > "$T/f-kernel"
 box 'nanddump -q --bb=skipbad /dev/mtd2 | head -c 3145728' > "$T/f-start"
 box 'nanddump -q --bb=skipbad /dev/mtd3' > "$T/f-image"
-kill "$QPID"; wait "$QPID" 2>/dev/null
+# the last line of install327 (missing in start systems up to 0.4.0-beta.6, #327)
+timeout 20 sshpass -p shareos ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$SSH" root@127.0.0.1 'reboot -f' >/dev/null 2>&1
+for _ in $(seq 1 20); do kill -0 "$QPID" 2>/dev/null || break; sleep 1; done
+check "reboot -f restarts the rescue system" "! kill -0 $QPID && grep -q 'reboot: Restarting system' $T/console"
+kill "$QPID" 2>/dev/null; wait "$QPID" 2>/dev/null
 check "kernel and start system as the boot loader reads them" \
 	"cmp -n \$(stat -c %s $O/kernel327) $T/f-kernel $O/kernel327 && cmp -n \$(stat -c %s $O/start327) $T/f-start $O/start327"
 size() { echo $((0x$(dd if="$1" bs=1 skip=12 count=4 status=none | od -An -tx1 | tr -d ' \n'))); }
