@@ -4,14 +4,14 @@
   position:relative;min-height:100vh;box-sizing:border-box;padding:40px 24px 72px;color:var(--text);
   background:radial-gradient(ellipse at top,rgba(var(--rgb),var(--grad)),transparent 60%),var(--bg);
   font-family:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;font-size:14px;line-height:1.45}
-.sos.acc-red{--bg:#0b0707;--panel:#140c0d;--ph:#1d0f11;--line:#351719;--accent:#ff4d5e;--soft:#e03a4b;--dim:#7a2029;--rgb:255,77,94;--text:#f5c8cc;--muted:#a87074}
+.sos.acc-red{--bg:#0b0707;--panel:#140c0d;--ph:#1d0f11;--line:#351719;--accent:#ff4d5e;--soft:#e4435a;--dim:#7a2029;--rgb:255,77,94;--text:#f5c8cc;--muted:#a87074}
 .sos.acc-blue{--bg:#06090d;--panel:#0b111a;--ph:#0e1726;--line:#15253b;--accent:#3da5ff;--soft:#2b8ad9;--dim:#1d4f80;--rgb:61,165,255;--text:#c6dff5;--muted:#6f90ad}
 .sos.acc-white{--bg:#08090a;--panel:#101214;--ph:#16191c;--line:#262a2e;--accent:#f2f4f5;--soft:#c9cdd1;--dim:#5a6066;--rgb:242,244,245;--text:#e3e6e8;--muted:#8d9399}
 .sos.acc-grey{--bg:#09090a;--panel:#111214;--ph:#181a1c;--line:#25282b;--accent:#a3adb8;--soft:#76808e;--dim:#484d55;--rgb:163,173,184;--text:#dadde1;--muted:#8a8d92}
 .sos.acc-violet{--bg:#09060d;--panel:#110b1a;--ph:#170f25;--line:#23163a;--accent:#a98bff;--soft:#8f6cf5;--dim:#421f7e;--rgb:169,139,255;--text:#d8c7f4;--muted:#8671ab}
 .sos.acc-orange{--bg:#0d0a06;--panel:#1a120b;--ph:#261a0e;--line:#3b2815;--accent:#ffa043;--soft:#d9822b;--dim:#804e1d;--rgb:255,160,67;--text:#f5dec6;--muted:#ad8e6f}
 .sos.acc-teal{--bg:#060d0d;--panel:#0b1a19;--ph:#0f2525;--line:#163a39;--accent:#38d9cf;--soft:#2bb3ab;--dim:#1f7e7a;--rgb:56,217,207;--text:#c7f4f2;--muted:#71aba9}
-.sos.light{--ok:#0f8a42;--red:#c93030;--amber:#8a6200;--errt:#a3262f;--scan:0;--grad:.06;--glow:0 2px 12px rgba(var(--rgb),.18)}
+.sos.light{--ok:#0d7d3b;--red:#c93030;--amber:#8a6200;--errt:#a3262f;--scan:0;--grad:.06;--glow:0 2px 12px rgba(var(--rgb),.18)}
 .sos.light.acc-green{--bg:#f3f7f4;--panel:#fff;--ph:#eef8f2;--line:#d3e6da;--accent:#0b7f3b;--soft:#13803f;--dim:#8fcfaa;--rgb:15,157,74;--text:#12261a;--muted:#4f6a5a}
 .sos.light.acc-red{--bg:#f8f4f4;--panel:#fff;--ph:#fbefef;--line:#ecd6d8;--accent:#c22a3a;--soft:#b02434;--dim:#eba7ae;--rgb:211,47,63;--text:#2a1215;--muted:#74565a}
 .sos.light.acc-blue{--bg:#f3f6f9;--panel:#fff;--ph:#eef4fb;--line:#d6e1ee;--accent:#1f6fd1;--soft:#1a5bab;--dim:#a9c7ee;--rgb:31,111,209;--text:#111d2b;--muted:#53637a}
@@ -82,6 +82,8 @@
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 22px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);width:fit-content;max-width:100%}
 .sos a.st,.st{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted);border-radius:7px;text-decoration:none}
 .sos a.st.on,.st.on{color:var(--accent);background:rgba(var(--rgb),.1)}
+/* light: the accent on its own tint is too faint for small letters (blue, teal) – a shade darker */
+.sos.light a.st.on,.sos.light .st.on{color:color-mix(in srgb,var(--accent) 85%,#000)}
 .search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:48px;margin-bottom:26px}
 .search>span{color:var(--accent)}
 .search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:14px}
@@ -102,7 +104,9 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .card{position:relative;display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
 .card:hover,.card.hi{background:var(--ph);border-color:var(--dim);box-shadow:var(--glow)}
-.card.off{opacity:.6}
+/* switched off, stopped, not mounted: the picture and the texts step back – not
+   the buttons, which are what one needs now (and dimmed they were too faint to read) */
+.card.off>.icon{opacity:.5}.card.off .name,.card.off .desc{color:var(--muted)}
 .icon{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(var(--rgb),.08);border:1px solid var(--line);color:var(--accent)}
 .icon svg{width:22px;height:22px}
 .icon.sm{width:36px;height:36px}.icon.sm svg{width:18px;height:18px}
@@ -114,7 +118,9 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber)}
 .info{flex:1;min-width:0}
 .name{color:var(--accent);font-weight:600;font-size:15px}
-.desc{color:var(--text);opacity:.85;font-size:12px;margin-top:3px}
+/* a little fainter than the text – by its colour, not by opacity: that would
+   also dim the marks and paths inside it, which then no longer have enough contrast */
+.desc{color:color-mix(in srgb,var(--text) 85%,var(--panel));font-size:12px;margin-top:3px}
 .ip{color:var(--muted);font-size:12px;margin-top:8px;word-break:break-all}
 .ip::before{content:"› ";color:var(--dim)}
 /* values in a row: the dot between two of them is drawn in front of the second
@@ -278,6 +284,12 @@ p.err{color:var(--errt);font-size:13px;min-height:18px;margin:0}
 @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.toast div{animation:none}}
 .toast div.bad{border-color:color-mix(in srgb,var(--red) 55%,transparent);color:var(--errt)}
+/* an error stays until it is closed: its text may be long (it wraps, the notices scroll when they are higher than the page) */
+.toast{max-height:calc(100vh - 48px);overflow-y:auto}
+.toast div span{min-width:0;overflow-wrap:anywhere}
+.toast .bx{flex:none;margin:-6px -10px -6px 2px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.toast .bx:hover,.toast .bx:focus-visible{border-color:currentColor}
+.toast .bx svg{width:16px;height:16px}
 dialog.dlg{border:1px solid var(--dim);border-radius:14px;background:var(--panel);color:var(--text);padding:22px;max-width:min(480px,calc(100vw - 32px));box-shadow:var(--glow);font:inherit}
 dialog.dlg::backdrop{background:rgba(0,0,0,.6)}
 dialog.dlg h3{margin:0 0 10px;color:var(--accent);font-size:15px;letter-spacing:.08em}

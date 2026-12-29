@@ -180,7 +180,7 @@ async function tick() {
 	let timer;
 	try {
 		const info = await Promise.race([rpc('shareos.system', 'info'),
-			new Promise((_, rej) => { timer = setTimeout(() => rej(new RpcError('Box not reachable', 'offline')), TICK_TIMEOUT); })]);
+			new Promise((_, rej) => { timer = setTimeout(() => rej(new RpcError(TXT_OFFLINE, 'offline')), TICK_TIMEOUT); })]);
 		const prev = S.info;
 		if (prev?.cpu && info.cpu) {
 			const dt = info.cpu.total - prev.cpu.total, di = info.cpu.idle - prev.cpu.idle;

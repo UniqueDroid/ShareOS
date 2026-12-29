@@ -1,11 +1,36 @@
 /* ---------- UI primitives --------------------------------------------------- */
 
+// A confirmation ("Saved.") goes away by itself. An error stays until it is
+// closed – what mkfs or rclone answer cannot be read in a few seconds. So that
+// errors do not fill the page, the same one is shown once (a page that asks
+// every few seconds) and the oldest goes when a sixth comes. What is a state
+// and not an answer – the box is not reachable, the session has expired –
+// still goes away by itself: it is over when the box is back.
+const TOAST_MAX = 5, TOAST_PASSING = [TXT_OFFLINE, TXT_EXPIRED];
 function toast(msg, bad = false) {
-	const el = document.createElement('div');
-	if (bad) el.className = 'bad';
-	el.textContent = msg;
-	$('#toast').append(el);
-	setTimeout(() => el.remove(), bad ? 7000 : 4000);
+	const box = $('#toast'), el = document.createElement('div'), text = document.createElement('span');
+	text.textContent = msg;
+	el.append(text);
+	if (!bad) { box.append(el); setTimeout(() => el.remove(), 4000); return; }
+	el.className = 'bad';
+	el.setAttribute('role', 'alert');
+	el.dataset.msg = msg;
+	const old = [...box.querySelectorAll('div.bad')];
+	old.filter((o) => o.dataset.msg === msg).forEach((o) => o.remove());
+	if (TOAST_PASSING.some((t) => ('' + msg).includes(t))) setTimeout(() => el.remove(), 7000);
+	else {
+		const x = document.createElement('button');
+		x.type = 'button';
+		x.className = 'bx';
+		x.title = 'Close';
+		x.setAttribute('aria-label', 'Close');
+		x.innerHTML = svg(I.x).s;
+		x.addEventListener('click', () => el.remove());
+		el.append(x);
+	}
+	box.append(el);
+	const all = [...box.querySelectorAll('div.bad')];
+	all.slice(0, Math.max(0, all.length - TOAST_MAX)).forEach((o) => o.remove());
 }
 
 // A file field with our own words: the browser writes "Choose file" in its own
