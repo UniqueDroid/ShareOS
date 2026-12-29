@@ -2334,7 +2334,11 @@
 		"Show on the login page",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.",
 		"the desktop view is part of ShareOS now and needs no app",
-		"* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
+		"* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md",
+		"Stop the fan while the drives sleep",
+		"START AGAIN FROM (°C)",
+		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.",
+		"invalid temperature for sleeping drives (30 to 70)"
 	],
 	"patterns": [
 		[
@@ -4092,6 +4096,10 @@
 		[
 			"^Delete PDF printer “(.+)”\\?$",
 			"Delete PDF printer “$1”?"
+		],
+		[
+			"^The drives sleep after (\\d+) minutes without use \\(Storage → Drives\\)\\.$",
+			"The drives sleep after $1 minutes without use (Storage → Drives)."
 		]
 	],
 	"words": [

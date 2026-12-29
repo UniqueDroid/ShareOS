@@ -9275,6 +9275,18 @@ msgstr "डेस्कटॉप व्यू अब ShareOS का हिस्
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* इसमें मशीन द्वारा अनूदित ऐसे पाठ हैं जिन्हें अभी तक किसी मूल भाषी ने नहीं पढ़ा है। सुधारों का स्वागत है: docs/TRANSLATING.md"
 
+msgid "Stop the fan while the drives sleep"
+msgstr ""
+
+msgid "START AGAIN FROM (°C)"
+msgstr ""
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr ""
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

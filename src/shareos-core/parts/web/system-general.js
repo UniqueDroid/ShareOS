@@ -62,6 +62,12 @@ function fanNow() {
 	const i = S.info || S.hw || {};
 	return `now: ${i.temperature != null ? (i.temperature / 1000).toFixed(0) + ' °C' : '–'} · ${fanTxt(i.fan_pwm)}`;
 }
+// with sleeping drives the fan starts at least 3 °C below full speed, so at half speed
+function fanSleepMax() {
+	const f = $('#f-fan'), t = f.sleep_temp;
+	t.max = (S.hw.presets?.[$('input[name=preset]:checked', f).value]?.full_temp ?? (f.full_temp.value || 70)) - 3;
+	if (+t.value > +t.max) t.value = t.max;
+}
 async function loadHw() {
 	try { S.hw = await rpc('shareos.hw', 'get'); } catch (e) { toast('Hardware: ' + e.message, true); }
 	if (S.route.sub === 'power') renderMain();
@@ -175,6 +181,11 @@ Object.assign(SYS, {
 					<label class="f"><span>OFF BELOW (°C, 0 = NEVER)</span><input name="off_temp" type="number" min="0" max="65" value="${f.off_temp}"></label>
 					<label class="f"><span>FULL FROM (°C)</span><input name="full_temp" type="number" min="35" max="70" value="${f.full_temp}"></label>
 					<label class="f"><span>BACK TO HALF BELOW (°C)</span><input name="half_temp" type="number" min="30" max="69" value="${f.half_temp}"></label>
+				</div>
+				<label class="chk" style="margin-top:14px"><input type="checkbox" name="sleep_off"${f.sleep_off ? raw(' checked') : ''}><span>Stop the fan while the drives sleep</span></label>
+				<div id="fan-sleep"${f.sleep_off ? '' : raw(' hidden')}>
+					<div class="fields" style="margin-top:8px"><label class="f"><span>START AGAIN FROM (°C)</span><input name="sleep_temp" type="number" min="30" max="${f.full_temp - 3}" value="${f.sleep_temp}"${f.sleep_off ? '' : raw(' disabled')}></label></div>
+					<p class="note">${h.spindown ? `The drives sleep after ${h.spindown} minutes without use (Storage → Drives).` : 'The drives never sleep: choose a time for SPINDOWN under Storage → Drives.'}</p>
 				</div>
 				<p class="note">The box runs the fan in three steps (off, half, full) according to the board temperature. Changes apply within seconds.</p>
 				<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Save</button></div>
@@ -350,12 +361,14 @@ afterSystemPage('power', (sub) => {
 			}
 			catch (err) { toast('Schedule: ' + err.message, true); }
 		});
-		document.querySelectorAll('#f-fan input[name=preset]').forEach((r) => r.addEventListener('change', () => { $('#fan-custom').hidden = r.value !== 'custom'; }));
+		document.querySelectorAll('#f-fan input[name=preset]').forEach((r) => r.addEventListener('change', () => { $('#fan-custom').hidden = r.value !== 'custom'; fanSleepMax(); }));
+		$('#f-fan [name=full_temp]')?.addEventListener('change', fanSleepMax);
+		$('#f-fan [name=sleep_off]')?.addEventListener('change', (e) => { $('#fan-sleep').hidden = $('#f-fan').sleep_temp.disabled = !e.target.checked; });
 		$('#f-fan')?.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			const f = e.target, preset = $('input[name=preset]:checked', f).value;
 			try {
-				const r = await rpc('shareos.hw', 'set_fan', { preset, off_temp: +f.off_temp.value, full_temp: +f.full_temp.value, half_temp: +f.half_temp.value });
+				const r = await rpc('shareos.hw', 'set_fan', { preset, off_temp: +f.off_temp.value, full_temp: +f.full_temp.value, half_temp: +f.half_temp.value, sleep_off: f.sleep_off.checked, sleep_temp: +f.sleep_temp.value });
 				S.hw.fan = r.fan; toast('Fan saved.');
 			} catch (err) { toast('Fan: ' + err.message, true); }
 		});

@@ -12,6 +12,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 ## Unreleased
 
 - **Messages in every language of the interface.** What the box reports – RAID, drives, temperature, SMART, updates, cloud sync, snapshots, the USB copy, the UPS and more – is shown and sent (e-mail, push) in the language of the box. Only German and English had texts; the other languages got half-translated English. Messages of apps are shown as the app wrote them. (#334)
+- **The fan can stop while the drives sleep:** *System → Power & reset → Fan* has a switch for it, off at first, and the temperature from which the fan starts again. USB drives, SSDs and CompactFlash cards do not count. (#342)
 - **For scripts:** `shareos-notify send <level> <source> <key> <kind> [name=value …]`. The old form with a German and an English text still works, and `shareos-notify list` keeps `title_en`/`title_de` beside the new `title` and `text`. (#334, #336)
 - **Names are no longer translated.** The German interface showed a folder *Media* as *Medien* and a share *shared* as *geteilt*. Files, shares, accounts, groups, drives and comments are shown as they are; names in a few selection lists can still be affected. (#333)
 - **The list of languages marks those a machine translated** – eight of the ten – with a `*`. Corrections by native speakers are welcome: `docs/TRANSLATING.md`. (#338)

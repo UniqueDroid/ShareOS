@@ -481,3 +481,4 @@ P435	Neues Passwort für „$1“?
 P436	der MQTT-Broker ist nicht gestartet: $1
 P437	„$1“ löschen?
 P438	PDF-Drucker „$1“ löschen?
+P439	Die Laufwerke schlafen nach $1 Minuten ohne Zugriff (Speicher → Laufwerke).
