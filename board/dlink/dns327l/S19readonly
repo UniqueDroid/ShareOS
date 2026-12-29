@@ -1,0 +1,13 @@
+#!/bin/sh
+# Test image of the DNS-327L: the disks in the box may hold data of its own
+# firmware. Protects them (and arrays on them) against writing until the restart.
+[ "$1" = start ] || exit 0
+printf "Protecting the disks: "
+[ -e /sys/module/md_mod/parameters/start_ro ] && echo 1 > /sys/module/md_mod/parameters/start_ro
+n=0
+for d in /dev/sd[a-z] /dev/sd[a-z][0-9]*; do
+	[ -b "$d" ] || continue
+	blockdev --setro "$d" || { echo "FAIL ($d)"; exit 1; }
+	n=$((n + 1))
+done
+echo "OK ($n devices)"

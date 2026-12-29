@@ -1,0 +1,115 @@
+#!/bin/sh
+#
+# DNS-327L: installs ShareOS @VERSION@ into the flash. Runs in the rescue
+# system of the files it installs, started from memory (shareos.rescue):
+#
+#   tftp -g -r install327 <address of the PC>
+#   sh install327 <address of the PC>
+#
+# Writes the partitions image (system), ramdisk (start system) and uImage
+# (kernel), in this order, and reads each one back before the next. Until the
+# start system is written, the old firmware still starts. Never touches u-boot,
+# mini firmware (D-Link's rescue system, MAC address), config and my-dlink.
+#
+SERVER=${1:-}
+PORT=${INSTALL_PORT:-69}
+W=/tmp/i327
+LOG=/tmp/dns327l-install.txt
+STAGE="Nothing was written. The box still has its old firmware."
+sums() { cat <<'S'
+@SUMS@
+S
+}
+mkdir -p $W; : > $LOG
+say()  { echo "$*"; echo "$*" >> $LOG; }
+log_to_pc() { tftp -p -b 1468 -l $LOG -r dns327l-install.txt "$SERVER" "$PORT" >/dev/null 2>&1; }
+finish() {   # exit code
+	{ echo "--- flash"; bad_blocks; } >> $LOG 2>&1
+	log_to_pc && echo "The log is on the PC: dns327l-install.txt"
+	exit "$1"
+}
+die()  { say ""; say "STOPPED: $*"; say "$STAGE"; finish 1; }
+mtd()  { sed -n "s/^\(mtd[0-9]*\):.*\"$1\"\$/\1/p" /proc/mtd; }
+bad_blocks() { for d in /sys/class/mtd/mtd[0-9]; do echo "$(cat "$d/name"): bad blocks $(cat "$d/bad_blocks"), failures $(cat "$d/ecc_failures"), corrected $(cat "$d/corrected_bits")"; done; }
+hash() { sha256sum | cut -c1-64; }
+want() { sums | sed -n "s/  $1\$//p"; }
+
+[ -n "$SERVER" ] || { echo "Type: sh install327 <address of the PC>"; exit 1; }
+say "ShareOS @VERSION@ for the DNS-327L - installation into the flash"
+say ""
+
+# --- 1. checks, nothing is written -------------------------------------------
+grep -q 'D-Link DNS-327L' /proc/device-tree/model 2>/dev/null || die "this is not a DNS-327L"
+grep -q 'shareos.rescue' /proc/cmdline || die "the box was not started as the guide says (setenv bootargs shareos.rescue)"
+grep -qE 'ubiblock|ubi0:' /proc/mounts && die "the system in the flash is in use"
+writable() { [ $(($(cat "/sys/class/mtd/$1/flags") & 0x400)) != 0 ]; }
+for x in "uImage 00500000" "ramdisk 00500000" "image 04e00000"; do
+	n=${x% *}; m=$(mtd "$n")
+	[ -n "$m" ] || die "flash partition $n not found"
+	grep -q "^$m: ${x#* } 00020000 " /proc/mtd || die "flash partition $n has an unexpected size"
+	writable "$m" || die "flash partition $n cannot be written - the box was started with the files of an earlier test"
+done
+for n in u-boot "mini firmware" config my-dlink; do
+	m=$(mtd "$n"); [ -n "$m" ] || die "flash partition $n not found"
+	writable "$m" && die "flash partition $n is not protected"
+done
+say "OK    this is a DNS-327L, the boot loader is protected"
+for f in kernel327 start327 system327; do
+	tftp -g -b 1468 -r $f -l $W/$f "$SERVER" "$PORT" >/dev/null 2>&1 || die "$f cannot be fetched from $SERVER"
+	[ "$(hash < $W/$f)" = "$(want $f)" ] || die "$f is damaged or from another version"
+	say "OK    $f fetched, checksum right"
+done
+bad_blocks >> $LOG
+
+cat <<'S'
+
+ShareOS now replaces Alt-F in the flash of this box. This takes about 3 minutes.
+Do not switch the box off meanwhile. The disks are not touched.
+The copy of the flash from the first session must be on your PC.
+
+S
+printf 'Type INSTALL in capital letters to begin: '
+read -r a; echo "answer: $a" >> $LOG
+[ "$a" = INSTALL ] || die "you did not type INSTALL"
+
+# --- 2. the system ------------------------------------------------------------
+STAGE="Only the partition with the extra packages of Alt-F was changed. Alt-F still starts, without them."
+say ""; say "1/3 system ..."
+image=$(mtd image)
+shareos-install-ubi $W/system327 --yes >> $LOG 2>&1 || die "the system could not be written"
+ubiattach -m "${image#mtd}" >> $LOG 2>&1 || die "the system that was written cannot be opened"
+vol=; for v in /sys/class/ubi/ubi0_*; do [ "$(cat "$v/name")" = rootfs ] && vol=${v##*/}; done
+size=$(stat -c %s $W/system327)
+[ -n "$vol" ] && [ "$(head -c "$size" "/dev/$vol" | hash)" = "$(want system327)" ] || die "the system does not read back correctly"
+ubiblock --create "/dev/$vol" >> $LOG 2>&1; mkdir -p $W/m
+mount -t squashfs -o ro "/dev/ubiblock${vol#ubi}" $W/m 2>> $LOG || die "the system that was written cannot be mounted"
+[ -x $W/m/sbin/init ] || die "the system that was written is not complete"
+umount $W/m; ubiblock --remove "/dev/$vol" >> $LOG 2>&1
+ubidetach -m "${image#mtd}" >> $LOG 2>&1
+say "OK    system written, read back and opened"
+
+# --- 3. start system and kernel -----------------------------------------------
+write() {   # partition file; twice before giving up
+	m=/dev/$(mtd "$1"); n=$(stat -c %s "$2")
+	for try in 1 2; do
+		flash_erase -q "$m" 0 0 >> $LOG 2>&1
+		nandwrite -q -p -m "$m" "$2" >> $LOG 2>&1
+		# as the boot loader reads it: without bad blocks
+		[ "$(nanddump -q --bb=skipbad "$m" 2>/dev/null | head -c "$n" | hash)" = "$(hash < "$2")" ] && return 0
+		say "note  $1: did not read back correctly (attempt $try)"
+	done
+	return 1
+}
+STAGE="The box may not start by itself now. Leave it switched on and send us the log.
+If it was switched off: start it from memory again as in this guide, then repeat
+the installation. The boot loader was not touched."
+say "2/3 start system ..."
+write ramdisk $W/start327 || die "the start system could not be written"
+say "OK    start system written and read back"
+say "3/3 kernel ..."
+write uImage $W/kernel327 || die "the kernel could not be written"
+say "OK    kernel written and read back"
+sync
+say ""
+say "DONE. ShareOS is in the flash. Type this to restart:  reboot -f"
+finish 0

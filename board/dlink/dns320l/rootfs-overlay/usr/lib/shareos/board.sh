@@ -132,8 +132,11 @@ board_detect() {
 		BOARD_ID=dns327l BOARD_NAME="D-Link DNS-327L rev A" BOARD_FWNAME=DNS-327L-rev-Ax
 		BOARD_SIG=DNS327L BOARD_MODEL=DNS-327L BOARD_CONTROL=mcu BOARD_RTC=mcu
 		BOARD_POWER_BUTTON=gpiochip2:1
-		BOARD_LED_STATUS=dns327l:white:usb BOARD_LED_USB=dns327l:white:usb
-		BOARD_LED_DISK1=dns327l:amber:sata-l BOARD_LED_DISK2=dns327l:amber:sata-r ;;
+		BOARD_LED_STATUS= BOARD_LED_USB=
+		BOARD_LED_DISK1=dns327l:amber:sata-l BOARD_LED_DISK2=dns327l:amber:sata-r
+		# no USB LED: installation and rescue mode blink the right disk LED
+		BOARD_LED_INSTALL=dns327l:amber:sata-r
+		BOARD_TESTED=1 ;;
 	*)
 		BOARD_ID=unknown BOARD_NAME="${model:-unknown}" BOARD_FWNAME= BOARD_SIG= BOARD_MODEL=
 		BOARD_CONTROL=none BOARD_RTC=kernel

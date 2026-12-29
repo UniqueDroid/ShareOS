@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * D-Link DNS-327L (Armada 370) for ShareOS: the device tree of the kernel with
+ * D-Link's flash layout and three corrections, checked against Alt-F 1.0 on a
+ * rev Ax (#61).
+ *
+ * TEST FROM MEMORY: every flash partition is read-only.
+ */
+
+#include "armada-370-dlink-dns327l.dts"
+
+/ {
+	gpio-keys {
+		/* shareos-board polls the line, as on the DNS-320L
+		 * (BOARD_POWER_BUTTON in board.sh): high, low = pressed. Alt-F
+		 * says it gives no interrupt; not tried here */
+		/delete-node/ power-button;
+	};
+
+	gpio-leds {
+		/* the kernel's tree puts a LED on MPP61. That pin is the TXD to the
+		 * microcontroller (uart1): as a GPIO it would cut off fan and power-off */
+		pinctrl-0 = <&sata_l_amber_pin &sata_r_amber_pin
+			     &sata_l_white_pin &sata_r_white_pin>;
+		/delete-node/ led-backup;
+	};
+};
+
+/* MPP54 is output only; the driver knows no function "gpio" for it */
+&sata_r_pwr_pin {
+	marvell,function = "gpo";
+};
+
+&nand_controller {
+	nand@0 {
+		/delete-node/ partitions;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			/* the names are those of the other boxes, the scripts look for them;
+			 * in brackets what Alt-F calls them */
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0000000 0x500000>;
+				read-only;
+			};
+			partition@500000 {
+				label = "uImage";
+				reg = <0x0500000 0x500000>;
+				read-only;
+			};
+			partition@a00000 {
+				label = "ramdisk";
+				reg = <0x0a00000 0x500000>;
+				read-only;
+			};
+			partition@f00000 {
+				label = "image";		/* image.cfs */
+				reg = <0x0f00000 0x4e00000>;
+				read-only;
+			};
+			partition@5d00000 {
+				label = "mini firmware";	/* rescue firmware, starts with the MAC */
+				reg = <0x5d00000 0xf00000>;
+				read-only;
+			};
+			partition@6c00000 {
+				label = "config";
+				reg = <0x6c00000 0xa00000>;
+				read-only;
+			};
+			partition@7600000 {
+				label = "my-dlink";		/* ends with the bad block table */
+				reg = <0x7600000 0xa00000>;
+				read-only;
+			};
+		};
+	};
+};

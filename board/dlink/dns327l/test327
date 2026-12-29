@@ -1,0 +1,105 @@
+#!/bin/sh
+#
+# Guided hardware test of the DNS-327L (test image that runs from memory).
+# Asks a few questions and writes everything to /tmp/dns327l-test.txt.
+# Reads disks and USB sticks, writes nothing to them.
+#
+OUT=/tmp/dns327l-test.txt
+S=/tmp/sys
+: > $OUT
+say()  { echo "$*" | tee -a $OUT; }
+note() { echo "$*" >> $OUT; }
+head_() { say ""; say "=== $*"; }
+ask()  { printf '%s [y/n] ' "$1"; read -r a; note "$1 -> $a"; }
+wait_() { printf '%s - press Enter ' "$1"; read -r _; echo; }
+get()  { cat "$1" 2>/dev/null || echo "?"; }
+btn()  { gpioget --numeric -c gpiochip2 1 2>&1; }
+speed() {   # disk MB: reads from its start, past the cache
+	echo 3 > /proc/sys/vm/drop_caches
+	t0=$(cut -d' ' -f1 /proc/uptime)
+	if dd if=/dev/"$1" of=/dev/null bs=1M count="$2" 2>/dev/null; then
+		say "$1: read $2 MB at $(cut -d' ' -f1 /proc/uptime | awk -v a="$t0" -v m="$2" '{ d = $1 - a; if (d <= 0) d = 0.01; printf "%.0f", m / d }') MB/s"
+	else
+		say "$1: READ ERROR"
+	fi
+}
+irqs() { sed -n "s/^ *[0-9]*: *\([0-9]*\) .*$1.*/\1/p" /proc/interrupts; }
+
+say "DNS-327L test, $(sed -n 's/^SHAREOS_VERSION="*\([^"]*\)"*$/\1/p' /etc/shareos-release), $(date '+%F %T')"
+say "Answer with y or n. Nothing is written to flash or disks."
+
+# the fan control would answer the power button and change the fan meanwhile
+for p in $(pidof shareos-board); do kill "$p" 2>/dev/null; done
+trap 'start-stop-daemon -S -q -b -m -p /var/run/shareos-board.pid -x /usr/sbin/shareos-board' EXIT
+trap 'exit 1' INT TERM
+
+head_ "1. Power button (it does not switch the box off now)"
+say "value now: $(btn) $(btn) $(btn)"
+gpioset -t 0 -c gpiochip2 1=0 2>/dev/null
+say "value after the pulse: $(btn) $(btn) $(btn)"
+echo "After Enter: press the POWER button for ONE second, then let go."
+echo "Not longer: a long press cuts the power."
+wait_ "Ready"
+i=0; line=
+while [ $i -lt 80 ]; do line="$line$(btn)"; usleep 100000 2>/dev/null || sleep 0.1; i=$((i + 1)); done
+say "values during 8 seconds: $line"
+
+head_ "2. USB button on the front"
+a=$(irqs "Backup Button")
+echo "After Enter: press the USB button once, for a short moment."
+wait_ "Ready"
+sleep 6
+say "events: $a -> $(irqs 'Backup Button')"
+
+head_ "3. Temperature and fan (microcontroller)"
+say "temperature of the box: $(get $S/temp1_input), processor: $(get /sys/class/hwmon/hwmon0/temp1_input) (1/1000 degree C)"
+for v in "0 off" "100 half" "255 full"; do
+	echo "${v%% *}" > $S/pwm1
+	echo "Fan: ${v#* } - listen for 25 seconds ..."
+	sleep 25
+	say "pwm ${v%% *}: fan1_input $(get $S/fan1_input)"
+	ask "Was the fan ${v#* }?"
+done
+echo 100 > $S/pwm1
+
+head_ "4. LEDs of the disks"
+for l in sata-l sata-r; do
+	f=/sys/class/leds/dns327l:amber:$l
+	old=$(sed -n 's/.*\[\(.*\)\].*/\1/p' $f/trigger)
+	echo none > $f/trigger; echo 1 > $f/brightness
+	ask "Is ONE disk LED orange now ($l)?"
+	printf 'Which one, left or right? '; read -r w; note "$l is: $w"
+	echo 0 > $f/brightness
+	[ -n "$old" ] && echo "$old" > $f/trigger
+done
+
+head_ "5. Disks (read only)"
+for d in /sys/block/sd?; do
+	[ -e "$d" ] || { say "no disk"; break; }
+	n=${d##*/}
+	say "$n: $(get "$d/device/vendor") $(get "$d/device/model"), $(($(get "$d/size") / 2097152)) GB, $(readlink -f "$d" | grep -oE 'ata[0-9]+|usb[0-9]+' | head -1)"
+	say "write-protected: $(get "$d/ro")"
+	speed "$n" 512
+	smartctl -H -A /dev/"$n" 2>/dev/null | grep -E 'overall|Temperature_C|Reallocated_S|Current_Pend' | tee -a $OUT
+done
+
+head_ "6. USB stick (if you have one)"
+wait_ "Put a USB stick into the box, wait 5 seconds"
+for u in /sys/bus/usb/devices/*-*; do
+	[ -e "$u/product" ] && say "${u##*/}: $(get "$u/product"), $(get "$u/speed") Mbit/s, driver $(readlink "$u/driver" 2>/dev/null | sed 's|.*/||')"
+done
+for d in /sys/block/sd?; do
+	readlink -f "$d" 2>/dev/null | grep -q usb || continue
+	speed "${d##*/}" 200
+done
+
+head_ "7. System"
+free | tee -a $OUT
+note "--- mounts"; cat /proc/mounts >> $OUT
+note "--- md"; cat /proc/mdstat >> $OUT 2>/dev/null
+note "--- interrupts"; cat /proc/interrupts >> $OUT
+note "--- log of board and storage"; grep -E 'shareos-(board|buttons|storage|usb)|dns320l-daemon' /var/log/messages >> $OUT
+note "--- kernel log"; dmesg >> $OUT
+sed -i -E 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/xx:xx:xx:xx:xx:xx/g' $OUT
+echo
+echo "Done. Result: $OUT ($(wc -c < $OUT) bytes)"

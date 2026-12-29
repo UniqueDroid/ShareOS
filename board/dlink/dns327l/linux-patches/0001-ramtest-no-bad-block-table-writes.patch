@@ -1,0 +1,27 @@
+Test from memory only: marvell_nand never writes a bad block table.
+
+With nand-on-flash-bbt the driver creates the table when it cannot read it.
+Should our kernel read the flash of the DNS-327L differently from D-Link's,
+it would write one over theirs. Without CREATE and WRITE it only reads.
+Not for a system that lives in the flash.
+
+--- a/drivers/mtd/nand/raw/marvell_nand.c
++++ b/drivers/mtd/nand/raw/marvell_nand.c
+@@ -2367,7 +2367,7 @@
+ static u8 bbt_mirror_pattern[] = {'1', 't', 'b', 'B', 'V', 'M' };
+ 
+ static struct nand_bbt_descr bbt_main_descr = {
+-	.options = NAND_BBT_LASTBLOCK | NAND_BBT_CREATE | NAND_BBT_WRITE |
++	.options = NAND_BBT_LASTBLOCK |
+ 		   NAND_BBT_2BIT | NAND_BBT_VERSION,
+ 	.offs =	8,
+ 	.len = 6,
+@@ -2377,7 +2377,7 @@
+ };
+ 
+ static struct nand_bbt_descr bbt_mirror_descr = {
+-	.options = NAND_BBT_LASTBLOCK | NAND_BBT_CREATE | NAND_BBT_WRITE |
++	.options = NAND_BBT_LASTBLOCK |
+ 		   NAND_BBT_2BIT | NAND_BBT_VERSION,
+ 	.offs =	8,
+ 	.len = 6,
