@@ -2316,7 +2316,8 @@
 		"Changes the view at once, in this browser.": "立即切换视图，仅限此浏览器。",
 		"Show on the login page": "在登录页面显示",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "这两个开关对所有人生效。关闭后，每个浏览器保持当前视图。",
-		"the desktop view is part of ShareOS now and needs no app": "桌面视图现已内置于 ShareOS，无需应用"
+		"the desktop view is part of ShareOS now and needs no app": "桌面视图现已内置于 ShareOS，无需应用",
+		"* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md": "* 由机器翻译，尚未经母语使用者审阅。欢迎更正：docs/TRANSLATING.md"
 	},
 	"patterns": [
 		[

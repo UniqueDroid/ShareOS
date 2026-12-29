@@ -2316,7 +2316,8 @@
 		"Changes the view at once, in this browser.": "Меняет вид сразу, в этом браузере.",
 		"Show on the login page": "Показывать на странице входа",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Оба переключателя действуют для всех. Если они выключены, каждый браузер сохраняет свой вид.",
-		"the desktop view is part of ShareOS now and needs no app": "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
+		"the desktop view is part of ShareOS now and needs no app": "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения",
+		"* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md": "* Переведено машиной и ещё не прочитано носителем языка. Исправления приветствуются: docs/TRANSLATING.md"
 	},
 	"patterns": [
 		[

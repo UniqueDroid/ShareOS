@@ -2316,7 +2316,8 @@
 		"Changes the view at once, in this browser.": "इस ब्राउज़र में व्यू तुरंत बदलता है।",
 		"Show on the login page": "लॉगिन पेज पर दिखाएँ",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "दोनों स्विच सभी पर लागू होते हैं। बंद होने पर हर ब्राउज़र अपना मौजूदा व्यू रखता है।",
-		"the desktop view is part of ShareOS now and needs no app": "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं"
+		"the desktop view is part of ShareOS now and needs no app": "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं",
+		"* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md": "* मशीन द्वारा अनूदित, अभी तक किसी मूल भाषी ने नहीं पढ़ा है। सुधारों का स्वागत है: docs/TRANSLATING.md"
 	},
 	"patterns": [
 		[

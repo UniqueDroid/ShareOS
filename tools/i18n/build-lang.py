@@ -133,6 +133,23 @@ def languages():
     return sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(PO, '*.po')))
 
 
+def write_languages(heads):
+    """i18n/languages.json (the languages the interface offers): "machine" for a
+    language whose file says that a machine translated it and no native
+    speaker has read it (X-ShareOS-Translation: machine) – the interface marks
+    these. Everything else in the list is kept as it is."""
+    path = os.path.join(WWW, 'languages.json')
+    langs = json.load(open(path, encoding='utf-8'), object_pairs_hook=OrderedDict)
+    for l in langs:
+        if l['code'] in heads:
+            l.pop('machine', None)
+            if heads[l['code']].get('X-ShareOS-Translation') == 'machine':
+                l['machine'] = True
+    rows = ['\t{ ' + ', '.join(f'{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in l.items()) + ' }' for l in langs]
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('[\n' + ',\n'.join(rows) + '\n]\n')
+
+
 def build_notify(trs):
     """usr/share/shareos/notify.json: the messages of the box in every language"""
     cat = load_cat()
@@ -231,11 +248,13 @@ if sys.argv[1:2] == ['--list']:
 if sys.argv[1:2] == ['--all']:
     cat = load_cat()
     write_template(cat)
-    ok, trs = True, OrderedDict()
+    ok, trs, heads = True, OrderedDict(), {}
     for code in languages():
         head, entries = sync(code, cat)
+        heads[code] = head
         trs[code] = translations(code, cat, entries)
         ok = build(code, head.get('Language-Team') or code, trs[code]) and ok
+    write_languages(heads)
     ok = build_notify(trs) and ok
     sys.exit(0 if ok else 1)
 print(__doc__)

@@ -11,6 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+"X-ShareOS-Translation: machine\n"
 
 msgid "OVERVIEW"
 msgstr "概览"
@@ -6956,6 +6957,9 @@ msgstr "这两个开关对所有人生效。关闭后，每个浏览器保持当
 
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "桌面视图现已内置于 ShareOS，无需应用"
+
+msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* 由机器翻译，尚未经母语使用者审阅。欢迎更正：docs/TRANSLATING.md"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"

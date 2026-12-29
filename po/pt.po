@@ -11,6 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-ShareOS-Translation: machine\n"
 
 msgid "OVERVIEW"
 msgstr "VISÃO GERAL"
@@ -6956,6 +6957,9 @@ msgstr "Os dois interruptores aplicam-se a todos. Desligados, cada navegador man
 
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app"
+
+msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* Traduzido por uma máquina e ainda não lido por um falante nativo. Correções são bem-vindas: docs/TRANSLATING.md"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"

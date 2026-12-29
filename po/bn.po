@@ -11,6 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-ShareOS-Translation: machine\n"
 
 msgid "OVERVIEW"
 msgstr "সারসংক্ষেপ"
@@ -6956,6 +6957,9 @@ msgstr "দুটি সুইচই সবার জন্য প্রযো�
 
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "ডেস্কটপ ভিউ এখন ShareOS-এর অংশ, কোনো অ্যাপ লাগে না"
+
+msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* যন্ত্র দ্বারা অনূদিত, এখনও কোনো মাতৃভাষী পড়েননি। সংশোধন স্বাগত: docs/TRANSLATING.md"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
