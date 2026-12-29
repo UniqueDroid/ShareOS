@@ -1,7 +1,7 @@
 .wiki-crumb{color:var(--muted);font:500 15px var(--mono)}
 .wiki{max-width:1400px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:36px;min-height:calc(100vh - 62px)}
 .wiki-side,.wiki-toc{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow:auto;padding:24px 0}
-.wiki-search input{width:100%;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:14px var(--sans)}
+.wiki-search input{width:100%;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:14px var(--sans)}
 .wiki-side h6{margin:22px 0 6px;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .wiki-side nav a{display:block;padding:7px 10px;border-radius:8px;color:var(--text);font-size:14.5px}
 .wiki-side nav a:hover{background:var(--panel);text-decoration:none}
@@ -19,7 +19,7 @@
 .wiki-toc a.h3{padding-left:22px}
 .wiki-toc a:hover,.wiki-toc a.on{color:var(--head);border-left-color:var(--accent);text-decoration:none}
 .md h2,.md h3{scroll-margin-top:80px}
-.results{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:24px}
+.results{box-shadow:var(--shadow);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:24px}
 .results h4{margin:10px 0;color:var(--head)}
 .results a{display:block;padding:10px 0;border-top:1px solid var(--line);color:var(--text)}
 .results a:hover{text-decoration:none}
