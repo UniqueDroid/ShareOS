@@ -93,7 +93,7 @@ function cloudSection(scope) {
 			<div class="panel">
 				<div class="ph"><span class="pt">ACCOUNTS</span><span class="tag ml">${d.remotes.length}</span></div>
 				${d.remotes.length ? html`<div class="tw"><table class="t"><thead><tr><th>NAME</th><th>TYPE</th><th></th></tr></thead>
-					<tbody>${d.remotes.map((r) => html`<tr><td><b>${r.name}</b></td><td class="mut">${r.type}</td>
+					<tbody>${d.remotes.map((r) => html`<tr><td><b data-i18n-skip>${r.name}</b></td><td class="mut">${r.type}</td>
 						<td><div class="acts">${api.testRemote ? html`<button class="btn sm" type="button" data-act="cl-rtest" data-scope="${scope}" data-name="${r.name}">Test</button>` : ''}
 							<button class="btn sm ghost" type="button" data-act="cl-rdel" data-scope="${scope}" data-name="${r.name}">Remove</button></div></td></tr>`)}</tbody></table></div>`
 					: html`<p class="mut" style="margin:0;font-size:13px">No cloud account yet.</p>`}
@@ -111,12 +111,12 @@ function cloudSection(scope) {
 		${secHead('cloudjobs-' + scope, 'JOBS', d.jobs.length ? d.jobs.length + ' set up' : 'none yet')}
 		${!d.jobs.length ? html`<div class="panel"><div class="empty">${svg(I.cloud)}<span>No job yet. A job copies or mirrors a folder with a cloud account – by hand or on a schedule.</span></div></div>`
 			: isTable('cloudjobs-' + scope) ? html`<div class="tw"><table class="t" style="min-width:860px"><thead><tr><th>JOB</th><th>FROM → TO</th><th>SCHEDULE</th><th>LOAD</th><th></th></tr></thead>
-				<tbody>${d.jobs.map((j) => html`<tr><td><b>${j.name}</b><div class="mut" style="font-size:12px">${scope === 'admin' ? (j.owner ? 'owner: ' + j.owner : 'System') : ''}</div></td>
+				<tbody>${d.jobs.map((j) => html`<tr><td><b data-i18n-skip>${j.name}</b><div class="mut" style="font-size:12px">${scope === 'admin' ? (j.owner ? 'owner: ' + j.owner : 'System') : ''}</div></td>
 					<td style="font-size:12px">${jobRoute(d, j)}</td><td class="mut">${schedTxt(j.schedule)}${j.enabled ? '' : ' · off'}</td><td>${jobState(j)}</td>
 					<td><div class="acts">${jobActions(scope, j)}</div></td></tr>`)}</tbody></table></div>`
 			: html`<div class="grid">${d.jobs.map((j) => html`<div class="card${j.enabled ? '' : ' off'}">
 				<div class="icon">${svg(I.cloud)}<span class="dot ${j.state === 'error' ? 'down' : j.state === 'running' ? 'warn' : j.state === 'ok' && j.enabled ? 'up' : ''}"></span></div>
-				<div class="info"><div class="name">${j.name}</div>
+				<div class="info"><div class="name" data-i18n-skip>${j.name}</div>
 					<div class="desc" style="font-size:12px">${jobRoute(d, j)}</div>
 					<div class="desc" style="margin-top:6px">${schedTxt(j.schedule)}${scope === 'admin' && j.owner ? html` · <span>${'owner: ' + j.owner}</span>` : ''}</div>
 					<div class="desc" style="margin-top:6px">${jobState(j)}</div>
@@ -174,7 +174,7 @@ function jobEditor(scope, d, je) {
 			<label class="f"><span>NAME</span><input name="name" value="${x.name}" maxlength="32" pattern="[a-z][a-z0-9_]{0,31}" required${je.mode === 'new' ? '' : raw(' readonly')}></label>
 			<label class="f"><span>FOLDER ON THE NAS</span><select name="local">${d.locals.map(([v, t]) => html`<option value="${v}"${localSplit(x.local)[0] === v ? raw(' selected') : ''}>${t}</option>`)}</select></label>
 			<label class="f"><span>SUBFOLDER (OPTIONAL)</span><div class="fb-row"><input name="sub" value="${localSplit(x.local)[1]}" maxlength="200"><button class="btn sm" type="button" data-act="cl-browse" data-scope="${scope}">Browse …</button></div></label>
-			<label class="f"><span>CLOUD ACCOUNT</span><select name="remote">${d.remotes.map((r) => html`<option value="${r.name}"${x.remote === r.name ? raw(' selected') : ''}>${r.name}</option>`)}</select></label>
+			<label class="f"><span>CLOUD ACCOUNT</span><select name="remote">${d.remotes.map((r) => html`<option value="${r.name}" data-i18n-skip${x.remote === r.name ? raw(' selected') : ''}>${r.name}</option>`)}</select></label>
 			<label class="f"><span>FOLDER IN THE CLOUD</span><input name="remote_path" value="${x.remote_path}" placeholder="Backup/NAS"></label>
 		</div>
 		<div class="pt" style="margin:16px 0 8px">DIRECTION</div>

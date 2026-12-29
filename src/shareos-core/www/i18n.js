@@ -7,7 +7,8 @@
  *
  *   exact     "English text": "translation"
  *   patterns  [ "regular expression on the whole text", "replacement with $1" ]
- *             for texts that contain values (sizes, names, versions)
+ *             for texts that contain values (sizes, names, versions). A value
+ *             in quotation marks – “(.+)” – is a name: it is set in as it is
  *   words     [ "regular expression", "replacement", "flags" ] applied to what
  *             is left (and to pattern results)
  *
@@ -26,7 +27,7 @@ async function i18nLoad(code) {
 		const j = await r.json();
 		I18N = {
 			exact: j.exact || {},
-			patterns: (j.patterns || []).map(([re, rep]) => [new RegExp(re), rep]),
+			patterns: (j.patterns || []).map(([re, rep]) => [new RegExp(re), rep, i18nQuoted(re)]),
 			words: (j.words || []).map(([re, rep, fl]) => [new RegExp(re, fl || ''), rep])
 		};
 		return true;
@@ -43,6 +44,35 @@ async function i18nLanguages() {
 	} catch (e) { return []; }
 }
 
+// The values of a pattern that are names: the groups that stand in quotation
+// marks in the English text (“(.+)”, "(.+)", '(.+)'). A name – of a file, a
+// share, a job – is shown as it is, also when it is made of words of the
+// interface ("Backup and Recovery"). Read from the regular expression, so it
+// holds for every language, whatever marks its translation uses.
+function i18nQuoted(src) {
+	const q = {};
+	let n = 0;
+	for (let i = 0; i < src.length; i++) {
+		if (src[i] === '\\') { i++; continue; }
+		if (src[i] !== '(' || src[i + 1] === '?') continue;
+		n++;
+		if (/[“"'‘]/.test(src[i - 1] || '')) q[n] = true;
+	}
+	return q;
+}
+// the translated text of a pattern with its values set in: names are kept
+// aside (in keep) until the words are done, see i18nNames
+const I18N_NAME = /\u0001(\d+)\u0001/g;
+function i18nFill(m, rep, quoted, keep, depth) {
+	return rep.replace(/\$(\d)/g, (x, n) => {
+		const v = m[+n] ?? '';
+		if (!quoted[+n]) return i18nValue(v, keep, depth);
+		keep.push(v);
+		return '\u0001' + (keep.length - 1) + '\u0001';
+	});
+}
+const i18nNames = (t, keep) => (keep.length ? t.replace(I18N_NAME, (x, i) => keep[+i]) : t);
+
 function i18nWords(t) {
 	let r = t;
 	for (const [re, rep] of I18N.words) r = r.replace(re, rep);
@@ -52,12 +82,12 @@ function i18nWords(t) {
 // A value inside a composed text ("Download: <message of the box>"): translated
 // when it is a text of its own – several words, known as a whole or as a
 // pattern. Names and numbers stay as they are.
-function i18nValue(v, depth = 0) {
+function i18nValue(v, keep, depth = 0) {
 	if (!/\S\s+\S/.test(v)) return v;
 	if (I18N.exact[v] != null) return I18N.exact[v];
-	if (depth < 2) for (const [re, rep] of I18N.patterns) {
+	if (depth < 2) for (const [re, rep, quoted] of I18N.patterns) {
 		const m = re.exec(v);
-		if (m) return rep.replace(/\$(\d)/g, (x, n) => i18nValue(m[+n] ?? '', depth + 1));
+		if (m) return i18nFill(m, rep, quoted, keep, depth + 1);
 	}
 	return v;
 }
@@ -68,9 +98,11 @@ function i18nText(s) {
 	if (!t) return s;
 	const at = s.indexOf(t), pre = s.slice(0, at), post = s.slice(at + t.length);
 	if (I18N.exact[t] != null) return pre + I18N.exact[t] + post;
-	for (const [re, rep] of I18N.patterns) {
+	for (const [re, rep, quoted] of I18N.patterns) {
 		const m = re.exec(t);
-		if (m) return pre + i18nWords(rep.replace(/\$(\d)/g, (x, n) => i18nValue(m[+n] ?? ''))) + post;
+		if (!m) continue;
+		const keep = [];
+		return pre + i18nNames(i18nWords(i18nFill(m, rep, quoted, keep, 0)), keep) + post;
 	}
 	const r = i18nWords(t);
 	return r === t ? s : pre + r + post;

@@ -39,6 +39,13 @@ function html(strings, ...vals) {
 	strings.forEach((s, i) => { out += s + (i < vals.length ? part(vals[i]) : ''); });
 	return raw(out);
 }
+// A name the box holds – of a file, a share, an account, a drive – or a text
+// somebody wrote (a comment, a description): shown as it is. i18n.js translates
+// every text of the page after it is drawn and would show a folder Media under
+// the German word for it; data-i18n-skip keeps a name out of that. <bdi> also keeps a name in
+// another script apart from the direction of the page (right-to-left languages).
+// Not inside <option> (no elements there): put data-i18n-skip on the option.
+const nm = (v) => (v == null || v === '' ? '' : html`<bdi data-i18n-skip>${v}</bdi>`);
 
 const fmtBytes = (b, d = 1) => {
 	if (b == null) return '–';
