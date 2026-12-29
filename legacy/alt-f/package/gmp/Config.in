@@ -1,6 +1,0 @@
-config BR2_PACKAGE_LIBGMP
-	bool "libgmp"
-	help
-	  GNU Multiple Precision Arithmetic Library.
-
-	  http://gmplib.org/

@@ -11,6 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-ShareOS-Translation: machine\n"
 
 msgid "OVERVIEW"
 msgstr "ОБЗОР"
@@ -6956,6 +6957,9 @@ msgstr "Оба переключателя действуют для всех. Е
 
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
+
+msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* Переведено машиной и ещё не прочитано носителем языка. Исправления приветствуются: docs/TRANSLATING.md"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"

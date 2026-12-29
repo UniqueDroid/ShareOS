@@ -61,6 +61,8 @@ survive a reboot.
 1. `cp po/shareos.pot po/<code>.po` with an ISO 639-1 code (`nl.po`). In its
    header add `"Language: nl\n"`, `"Language-Team: Nederlands\n"` (the name
    shown in the list of languages) and the `Plural-Forms` of the language.
+   If a machine translates it and no native speaker reads it, also add
+   `"X-ShareOS-Translation: machine\n"` (see *Languages shipped*).
 2. Translate, then `python3 tools/i18n/build-lang.py --all`.
 3. Add the language to `i18n/languages.json`:
    ```json
@@ -165,6 +167,17 @@ Arabic (right to left), Bengali, Portuguese (Brazil) and Russian – the most
 spoken languages. The translations other than German were made by an AI
 (Claude) from the English texts; corrections by native speakers are very
 welcome.
+
+**The interface says so.** Each of these eight files has the line
+`"X-ShareOS-Translation: machine\n"` in its header. `build-lang.py --all`
+writes `"machine": true` for it into `i18n/languages.json`, and the list of
+the languages (System → Appearance, first-time setup) shows the language with
+a `*` and a note below: *Translated by a machine and not yet read by a native
+speaker.* When you have read a language through as a native speaker and
+corrected it, remove that line (and the comment at the top of the file) in
+your pull request and build – the mark goes. `tests/check-i18n.py` refuses a
+list that says something else than the files; `node tests/ui-language.js`
+checks the marks.
 
 ## Right-to-left languages
 

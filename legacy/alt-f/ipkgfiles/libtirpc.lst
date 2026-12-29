@@ -1,5 +1,0 @@
-./etc/bindresvport.blacklist
-./etc/netconfig
-./usr/lib/libtirpc.so
-./usr/lib/libtirpc.so.3
-./usr/lib/libtirpc.so.3.0.0

@@ -104,7 +104,7 @@ function firstRunView() {
 	if (f.step === 0) {
 		body = html`<p style="margin:0 0 14px;font-size:14px">Welcome to ShareOS. The box is set up in a few steps; everything can be changed later under <b>System</b> .</p>
 			<div class="fields" style="grid-template-columns:minmax(0,320px)"><label class="f"><span>INTERFACE LANGUAGE</span><select id="fr-lang" data-i18n-skip>
-				${(S.languages || [{ code: LANG, name: LANG }]).map((l) => html`<option value="${l.code}"${l.code === LANG ? raw(' selected') : ''}>${l.name}</option>`)}</select></label></div>`;
+				${langOptions()}</select></label></div>${langNote()}`;
 	} else if (f.step === 1) {
 		body = html`<p style="margin:0 0 12px;font-size:13px">This box has settings from <b>Alt-F</b> (${a.date || a.file}).</p>
 			<dl class="kv" style="max-width:560px">

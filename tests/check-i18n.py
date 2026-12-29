@@ -73,6 +73,18 @@ for l in langs:
 for f in sorted(glob.glob('po/*.po')):
     if os.path.basename(f)[:-3] not in [l['code'] for l in langs]:
         errors.append(f'{f}: the language is not in {D}languages.json')
+# A language that a machine translated and no native speaker has read says so
+# in the header of its file (X-ShareOS-Translation: machine). The list of the
+# languages, which the interface loads, is written from it – the interface
+# marks these languages.
+for l in langs:
+    if l['code'] == 'en' or not os.path.exists(f'po/{l["code"]}.po'):
+        continue
+    how = po.read(f'po/{l["code"]}.po')[0].get('X-ShareOS-Translation')
+    if how not in (None, 'machine'):
+        errors.append(f'po/{l["code"]}.po: "X-ShareOS-Translation" is {how!r} – "machine" or no such line')
+    if bool(l.get('machine')) != (how == 'machine'):
+        errors.append(f'{D}languages.json: "machine" of {l["code"]} is not what po/{l["code"]}.po says: run tools/i18n/build-lang.py --all')
 for f in sorted(glob.glob('tools/i18n/*.tsv')):
     for i, line in enumerate(open(f, encoding='utf-8'), 1):
         if line.strip() and not line.startswith('#') and not re.match(r'[PW]\d+\t', line):

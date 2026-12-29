@@ -2316,7 +2316,8 @@
 		"Changes the view at once, in this browser.": "Cambia la vista al instante, en este navegador.",
 		"Show on the login page": "Mostrar en la página de inicio de sesión",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Los dos interruptores se aplican a todos. Si están desactivados, cada navegador conserva la vista que tiene.",
-		"the desktop view is part of ShareOS now and needs no app": "la vista de escritorio ya forma parte de ShareOS y no necesita ninguna app"
+		"the desktop view is part of ShareOS now and needs no app": "la vista de escritorio ya forma parte de ShareOS y no necesita ninguna app",
+		"* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md": "* Traducido por una máquina y aún no revisado por un hablante nativo. Las correcciones son bienvenidas: docs/TRANSLATING.md"
 	},
 	"patterns": [
 		[

@@ -11,6 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+"X-ShareOS-Translation: machine\n"
 
 msgid "OVERVIEW"
 msgstr "نظرة عامة"
@@ -6956,6 +6957,9 @@ msgstr "ينطبق المفتاحان على الجميع. عند إيقافهم
 
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "عرض سطح المكتب جزء من ShareOS الآن ولا يحتاج إلى تطبيق"
+
+msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* تُرجمت آليًا ولم يقرأها بعدُ متحدث أصلي. التصحيحات مرحّب بها: docs/TRANSLATING.md"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
