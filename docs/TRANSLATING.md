@@ -141,6 +141,10 @@ shareos-notify send warn storage vol-full-data vol-full name=data used=91
   and `"message:<kind>:text"`; the translation keeps the same `{values}`.
 - `build-lang.py --all` writes `usr/share/shareos/notify.json`. A language
   without a text for a kind gets the English one.
+- A kind is known by its shape: a word of small letters and dashes with
+  nothing but `name=value` behind it. A kind the box has no text for (the file
+  cannot be read, a tool is newer than the texts) is kept as a kind, shows its
+  name and values until then, and gets its text as soon as there is one.
 - A value that is a text of its own is given as `@kind`
   (`reason=@fsck-reason-errors`); the reasons of a SMART rating are a list of
   such texts.
