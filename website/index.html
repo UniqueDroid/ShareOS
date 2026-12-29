@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShareOS – a modern system for your NAS</title>
-<meta name="description" content="ShareOS is a free, open source firmware for discontinued D-Link ShareCenter NAS boxes that no longer get updates from the vendor (DNS-320L, DNS-320, DNS-325, DNS-323, DNS-1200-05): Linux 6.18 LTS, SMB 3, FTP, app store, desktop view, DNS filter, cloud sync, Paperless-ngx and signed online updates from GitHub.">
+<meta name="description" content="ShareOS is a free, open source firmware for discontinued D-Link ShareCenter NAS boxes that no longer get updates from the vendor (DNS-320L, DNS-320, DNS-325, DNS-327L, DNS-323, DNS-1200-05): Linux 6.18 LTS, SMB 3, FTP, app store, desktop view, DNS filter, cloud sync, Paperless-ngx and signed online updates from GitHub.">
 <meta property="og:title" content="ShareOS – a modern system for your NAS">
 <meta property="og:description" content="A current, maintained system for discontinued D-Link NAS boxes that the vendor no longer supports: Linux 6.18 LTS, SMB 3, app store, desktop view, cloud sync and signed online updates.">
 <meta property="og:image" content="https://uniquedroid.github.io/ShareOS/assets/icon-512.png">
@@ -58,7 +58,7 @@
     <div class="hero-text">
       <a class="pill" href="#releases" data-latest-pill><i></i><span>Latest test version</span> <b data-latest-tag>…</b></a>
       <h1>A modern system for your <span class="grad">NAS</span></h1>
-      <p class="lead">ShareOS is a free, open source firmware for discontinued D-Link ShareCenter boxes that have reached their end of support: the DNS-320L, DNS-320, DNS-325, the small DNS-323 and the five-bay DNS-1200-05.
+      <p class="lead">ShareOS is a free, open source firmware for discontinued D-Link ShareCenter boxes that have reached their end of support: the DNS-320L, DNS-320, DNS-325, DNS-327L, the small DNS-323 and the five-bay DNS-1200-05.
         Current Linux, SMB&nbsp;3, an app store, a desktop in the browser, a DNS filter for the whole network and signed online updates – for hardware the vendor gave up on.</p>
       <div class="cta">
         <a class="btn primary" href="#releases" data-dl-btn>
@@ -168,7 +168,8 @@
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-1200-05 <small>rev A</small></h4><p>ShareCenter Pro 1200, five bays. Installed through D-Link's own web interface; settings, SSH, USB, buttons and the way back to D-Link work on rev A1, updates from ShareOS too. 1 GB RAM.</p><code>DNS-1200-05-rev-Ax</code></div>
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-323 <small>rev B1</small></h4><p><b>ShareOS Lite</b> (from 0.4.0-beta.1): kernel and start system in the 8 MB flash, the system on the disk. Installed from D-Link's or Alt-F's interface, updates with fallback tested on rev B1; rev C1 runs from its disk on two boxes, updates untested; rev A1 untested. 64 MB RAM. <a href="wiki.html#DNS-323">Guide</a></p><code>DNS-323-Lite</code></div>
       <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-320 <small>rev B</small></h4><p>Installs and runs; fan, temperature, clock, buttons, LEDs and RAID 1 work with 0.4.0-beta.5. More testers welcome. 128 MB RAM.</p><code>DNS-320-rev-Bx</code></div>
-      <div class="dev plan"><span class="tag plan">planned</span><h4>DNR-322L · DNS-327L</h4><p>The DNS-327L (Armada 370) needs its own kernel and flash layout and a tester.</p></div>
+      <div class="dev part"><span class="tag part">partly tested</span><h4>DNS-327L <small>rev A</small></h4><p>Runs from its flash on one user's box: RAID 1, FTP, fan, clock, buttons. Installed there over the serial console – D-Link's web interface has not been tried yet. 512 MB RAM. <a href="wiki.html#DEVICES">Read this first</a></p><code>DNS-327L-rev-Ax</code></div>
+      <div class="dev plan"><span class="tag plan">planned</span><h4>DNR-322L <small>rev A</small></h4><p>A test image exists; a tester with a serial console is wanted.</p></div>
     </div>
     <p class="note">Have one of the boxes marked “testers wanted”? See <a href="wiki.html#DEVICES">Devices &amp; testers</a> – no soldering, no serial console needed.</p>
   </div>

@@ -22,6 +22,9 @@ extract() {
 	rm -rf $X; mkdir -p $X/mnt $X/etc
 	mtd=$(sed -n 's/^mtd\([0-9]*\):.*"config"$/\1/p' /proc/mtd)
 	[ -n "$mtd" ] || die "no config partition"
+	# DNS-327L: UBI instead of jffs2 – not read yet, and the jffs2 driver would
+	# report every block of it in the kernel log
+	[ "$(nanddump -q -l 2048 "/dev/mtd$mtd" 2>/dev/null | head -c 4 | tr -d '\000')" = "UBI#" ] && { echo "found=0"; exit 0; }
 	modprobe jffs2 2>/dev/null
 	mount -t jffs2 -o ro mtd$mtd $X/mnt 2>/dev/null || { echo "found=0"; exit 0; }
 	last=$(ls $X/mnt/set_*.tgz 2>/dev/null | sort | tail -1)

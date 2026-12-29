@@ -63,7 +63,8 @@ led_busy() {
 # --- 1. USB stick or disk -----------------------------------------------------
 load_storage() {
 	[ -n "${FI_SRC_DIR:-}" ] && return 0
-	for m in usb-common usbcore ehci-hcd ehci-orion usb-storage fat vfat exfat mbcache jbd2 ext4 nls_cp437 nls_iso8859-1; do
+	# xhci: DNS-327L only, its USB port hangs on a USB 3 controller
+	for m in usb-common usbcore ehci-hcd ehci-orion xhci-pci usb-storage fat vfat exfat mbcache jbd2 ext4 nls_cp437 nls_iso8859-1; do
 		modprobe "$m" 2>/dev/null
 	done
 	# USB sticks need a few seconds to show up

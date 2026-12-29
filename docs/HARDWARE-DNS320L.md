@@ -57,8 +57,11 @@ are those of the rev A3; the PCB says "REV-A1". Different:
 
 Seen there, not tied to the revision:
 
-- The power button has no interrupt and is polled every 0.5 s. A quick press can
-  be missed – hold it for 2 to 3 seconds.
+- Hold the power button for 5 to 6 seconds. A shorter press does not reach the
+  processor at all: read 100 times per second, the line (GPIO 29) stayed high and
+  went low only after about 4 to 5 seconds, then it stayed low. Probably the
+  microcontroller passes the press on that late. A rev A3 needs 3 to 4 seconds, a
+  DNS-327L about 5.
 - After a restart from Linux, U-Boot said `egiga0 no link` and the first
   `tftpboot` timed out. The second one worked.
 
