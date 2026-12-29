@@ -17,7 +17,7 @@ endif
 
 define ALT_F_UTILS_BUILD_CMDS
 	$(foreach b,$(ALT_F_UTILS_BINS), \
-		$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -D_GNU_SOURCE \
+		$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -D_GNU_SOURCE -Wall -Wextra \
 			-o $(@D)/$(b) $(@D)/$(b).c || exit 1;)
 endef
 

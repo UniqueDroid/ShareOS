@@ -280,68 +280,7 @@ Object.assign(ACTIONS, {
 	'fb-crumb'(el) { fbLoad(el.dataset.p); },
 	'fb-up'() { const p = S.fb.path.split('/'); p.pop(); fbLoad(p.join('/')); },
 	'fb-dl'(el) { fbDownload(el.dataset.name); },
-	async 'note-read'(el) { try { await rpc('shareos.notify', 'read', { id: el.dataset.id }); } catch (e) { toast(e.message, true); } loadNotes(); },
-	async 'note-del'(el) {
-		if (el.dataset.id === 'all' && !await confirmDlg('Delete all messages?', 'The list is emptied. If a problem persists, the box reports it again at the next check.', 'Delete')) return;
-		try { await rpc('shareos.notify', 'delete', { id: el.dataset.id }); } catch (e) { toast(e.message, true); }
-		loadNotes();
-	},
-	async 'term-open'(el) {
-		el.disabled = true;
-		try { S.term = await termStart(); renderMain(); }
-		catch (e) { toast('Terminal: ' + e.message, true); el.disabled = false; }
-	},
-	// the terminal takes one client and ends when it leaves: the window gets a
-	// session of its own (the one shown in the page ends). The window is opened
-	// right away – a pop-up opened after waiting for the box would be blocked.
-	async 'term-window'(el) {
-		const w = window.open('', 'shareos-terminal', 'popup,width=960,height=620');
-		if (!w) { toast('Window blocked – allow pop-ups for this page.', true); return; }
-		el.disabled = true;
-		try {
-			const t = await termStart();
-			w.location.href = termUrl(t);
-			S.term = { ...t, window: true };
-			renderMain();
-		} catch (e) { w.close(); toast('Terminal: ' + e.message, true); el.disabled = false; }
-	},
-	'term-close'() { S.term = null; renderMain(); },
-	async 'tg-chats'(el) {
-		el.disabled = true;
-		try {
-			const r = await rpc('shareos.notify', 'telegram_chats');
-			if (!r.chats.length) { toast('No message to the bot yet – first save the token, then write to the bot in Telegram.', true); return; }
-			const c = r.chats[r.chats.length - 1];
-			$('#f-notify input[name=push_chat]').value = c.id;
-			toast(`Chat found: ${c.name || c.username || c.id} – now save.`);
-		} catch (e) { toast('Telegram: ' + e.message, true); }
-		finally { el.disabled = false; }
-	},
-	async 'note-test'(el) {
-		el.disabled = true;
-		try { await rpc('shareos.notify', 'test'); toast('Test message sent.'); }
-		catch (e) { toast('Test: ' + e.message, true); }
-		el.disabled = false;
-	},
 	'fb-app'(el) { fbOpenIn(el.dataset.app, el.dataset.name); },
-	'app-launch'(el) { const a = findApp(el.dataset.id); if (a) launchApp(a); },
-	fav(el) {
-		const id = el.dataset.id, ids = favIds();
-		S.me.fav = { bar: favBarOn(), text: favTextOn(), ...S.me.fav, apps: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] };
-		favSave({ apps: S.me.fav.apps });
-	},
-	async 'chip-open'(el) {
-		if (!findApp(el.dataset.app) && !(S.me && S.me.role !== 'admin')) await loadApps(['installed']);
-		const a = findApp(el.dataset.app);
-		if (a) launchApp(a); else location.hash = S.me && S.me.role !== 'admin' ? '#/me' : '#/apps/installed';
-	},
-	// the app of the page in a window of its own: the page goes back to the list
-	'app-window'(el) {
-		const a = findApp(el.dataset.id);
-		if (!a) return;
-		openAppWindow(a);
-		location.hash = isUser() ? '#/me' : '#/apps/installed';
-	},
 	async 'fb-mkdir'() {
 		const name = await promptDlg('New folder', 'Name of the new folder:', '', 'Create', 'text', 255);
 		if (!name) return;

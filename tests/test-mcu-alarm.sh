@@ -51,6 +51,15 @@ check "ReadAlarm sends nothing that switches the alarm" "[ -n \"\$body\" ] && ! 
 wbody=$(sed -n '/^int writeAlarm_cmd/,/^}/p' "$SRC/dns320l-daemon.c")
 check "WriteAlarm switches the alarm on or off" "echo \"\$wbody\" | grep -q 'disable_alarm ? WAlarmDisableCmd : WAlarmEnableCmd'"
 
+# The daemon is built with -Wall -Wextra and compiles without a warning – with
+# the char of this PC (signed) and with the char of ARM (unsigned): a byte of
+# the MCU like 0xfb is never equal to a signed char, so a loop that waits for
+# it would not end where char is signed.
+warn() { ${CC:-cc} -D_GNU_SOURCE -Wall -Wextra -fsyntax-only "$@" "$SRC/dns320l-daemon.c" 2>&1 | grep -c 'warning:\|error:'; }
+check "the daemon compiles without warnings (-Wall -Wextra)" "[ \"\$(warn)\" = 0 ]"
+check "... and with the unsigned char of ARM" "[ \"\$(warn -funsigned-char)\" = 0 ]"
+check "the package builds it with -Wall -Wextra" "grep -q -- '-Wall -Wextra' \"$TOP/package/alt-f-utils/alt-f-utils.mk\""
+
 echo
 echo "test-mcu-alarm: $pass passed, $failed failed"
 [ $failed -eq 0 ]

@@ -57,6 +57,10 @@
 #include "dns320l-daemon.h"
 #include "mcu-alarm.h"
 
+/* a parameter a function has because of its place in a table (cmds[], signal
+   handlers) and does not use */
+#define UNUSED __attribute__((unused))
+
 int ls = -1; // socket descriptor
 int fd = -1; // serial descriptor 
 
@@ -107,7 +111,7 @@ void exit_cleanup() {
 	unlink(stDaemonConfig.serverName);
 }
 
-static void quithandler(int sig) {
+static void quithandler(int sig UNUSED) {
 	if (stDaemonConfig.xcmd == 0) {
 		syslog(LOG_INFO, "Quit Handler called");
 		cleanup(1, ls, SHUT_RDWR);
@@ -116,12 +120,12 @@ static void quithandler(int sig) {
 	exit(EXIT_SUCCESS);
 }
 
-static void debughandler(int sig) {
+static void debughandler(int sig UNUSED) {
 	syslog(LOG_INFO, "Setting loglevel to debug");
 	setlogmask(LOG_UPTO(LOG_DEBUG));
 }
 
-static void infohandler(int sig) {
+static void infohandler(int sig UNUSED) {
 	syslog(LOG_INFO, "Setting loglevel to info");
 	setlogmask(LOG_UPTO(LOG_INFO));
 }
@@ -197,7 +201,7 @@ int send_pkt(int fd, char *cmd) {
 			syslog(LOG_ERR, "send_pkt: error writing byte %i err=%i: %s", i-1, count, msg);
 			return ERR_WRITE_ERROR;
 		}
-	} while(cmd[i-1] != CMD_STOP_MAGIC);
+	} while((unsigned char)cmd[i-1] != CMD_STOP_MAGIC);
 	
 	
 	syslog(LOG_DEBUG, "send_pkt: %s", msg);
@@ -214,11 +218,11 @@ int receive_pkt(int fd, char *buf, int bufsize) {
 		n = read(fd, &buf[i], 1);
 		j += sprintf(&msg[j], "%02x ", buf[i]);
 		i++;
-	} while((n == 1) && (buf[i-1] != CMD_STOP_MAGIC) && i < bufsize);
+	} while((n == 1) && ((unsigned char)buf[i-1] != CMD_STOP_MAGIC) && i < bufsize);
 
 	syslog(LOG_DEBUG, "rcv_pkt:  %s", msg);
 	
-	if(buf[i-1] != CMD_STOP_MAGIC){
+	if((unsigned char)buf[i-1] != CMD_STOP_MAGIC){
 		syslog(LOG_ERR, "rcv_pkt: no stop magic, but read %i bytes!", i);
 		return ERR_WRONG_ANSWER;
 	}
@@ -275,7 +279,7 @@ int _SendCommand(int fd, char *cmd, char *outArray) {
 			return ERR_WRONG_ANSWER;
 		
 		/* copy the answer to the outArray */
-		for(i = 0; i < sizeof(buf); i++)
+		for(i = 0; i < (int)sizeof(buf); i++)
 			outArray[i] = buf[i];
 	}
 		
@@ -438,7 +442,7 @@ int systohc_cmd(char *mcmd, char *retMessage, int retSize) {
 }
 
 /* RTC date/time is in UTC */
-int hctosys_cmd(char *mcmd, char *retMessage, int retSize) {
+int hctosys_cmd(char *mcmd UNUSED, char *retMessage, int retSize) {
 	struct tm strTime;
 	struct timeval setTime;
 	time_t rtcTime;
@@ -559,7 +563,7 @@ int writealarm( int month, int day, int hour, int min) {
 /* MCU alarm date/time is in UTC */
 /* returns 0 on sucess, 1 on error, 2 on elapsed alarm, 3 on disabled alarm */
 /* reading changes nothing in the MCU: writeAlarm_cmd switches the alarm on and off */
-int readAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
+int readAlarm_cmd( char *mcmd UNUSED, char *retMessage, int retSize) {
 	int ret, month=-1, day=-1, hour=-1, min=-1;
 	char *elapsed = " ";
 
@@ -600,11 +604,11 @@ err:
 
 /* MCU alarm date/time is in UTC, user specified date/time is in localtime */
 /* retMessage contains command option string on entry */
-int writeAlarm_cmd( char *mcmd, char *retMessage, int retSize) {
+int writeAlarm_cmd( char *mcmd UNUSED, char *retMessage, int retSize) {
 	int i, disable_alarm = 0, ndays = 0, nmonth = 0, month=-1, day=-1, hour=-1, min=-1;
 	char *ptr, *eptr;
 	time_t utime;
-	struct tm *otm, itm = {0, 0, 0, 0, -1, 0, 0, 0, 0}; // default values to disable alarm 
+	struct tm *otm, itm = { .tm_mon = -1 }; // default values to disable alarm (all else 0) 
 
 	/* get localtime */
 	utime = time(NULL);
@@ -675,7 +679,7 @@ err:
 	return 1;
 }
 
-int deviceshutdown_cmd( char *mcmd, char *retMessage, int retSize) {
+int deviceshutdown_cmd( char *mcmd UNUSED, char *retMessage, int retSize) {
 	int delay;
 	char *eptr;
 	
@@ -690,23 +694,23 @@ int deviceshutdown_cmd( char *mcmd, char *retMessage, int retSize) {
 	return simple_cmd(DeviceShutdownCmd, retMessage, retSize);
 }
 
-int shutdowndaemon_cmd( char *mcmd, char *retMessage, int retSize) {
+int shutdowndaemon_cmd( char *mcmd UNUSED, char *retMessage, int retSize) {
     strncpy(retMessage, "OK", retSize);
     return -2;
 }
 
-int quit_cmd(char *mcmd, char *retMessage, int retSize) {
+int quit_cmd(char *mcmd UNUSED, char *retMessage, int retSize) {
     strncpy(retMessage, "Bye", retSize);
     return -1;
   }
   
-int help_cmd(char *mcmd, char *retMessage, int retSize) {
+int help_cmd(char *mcmd UNUSED, char *retMessage, int retSize) {
 	int i;
 	
 	/* strncat's size is the room that is left, not the size of the buffer:
 	   count what is used and stop before the buffer is full */
 	int n = snprintf(retMessage, retSize, "Available Commands:\n\n");
-	for (i = 0; i < sizeof(cmds)/sizeof(cmd_t) && n >= 0 && n < retSize; i++)
+	for (i = 0; i < (int)(sizeof(cmds)/sizeof(cmd_t)) && n >= 0 && n < retSize; i++)
 		n += snprintf(retMessage + n, retSize - n, "%s%s", i ? ", " : "", cmds[i].ucmd);
 	if (n >= 0 && n < retSize)
 		snprintf(retMessage + n, retSize - n, ".");
@@ -714,7 +718,7 @@ int help_cmd(char *mcmd, char *retMessage, int retSize) {
 }
 
 /* retMessage can be command options on entry and return message on exit */
-int HandleCommand(char *cmd, int cmdLen, char *retMessage, int retSize) {
+int HandleCommand(char *cmd, int cmdLen UNUSED, char *retMessage, int retSize) {
 	int i, j;
 	char *te;
 	
@@ -726,7 +730,7 @@ int HandleCommand(char *cmd, int cmdLen, char *retMessage, int retSize) {
 		strcpy(retMessage, &cmd[j+1]);
 	}
 	
-	for (i = 0; i < sizeof(cmds)/sizeof(cmd_t); i++) {
+	for (i = 0; i < (int)(sizeof(cmds)/sizeof(cmd_t)); i++) {
 
 		if (strcasecmp(cmds[i].ucmd, cmd) == 0) {
 			syslog(LOG_INFO, "Handling Command: \"%s\" opts=\"%s\"", cmds[i].ucmd, retMessage);
