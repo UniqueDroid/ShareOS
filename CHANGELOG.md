@@ -16,6 +16,8 @@ pre-releases for test devices only.
 - **German: *Storage → Health* is called *Zustand* everywhere.** The menu of the desktop view said *Gesundheit*, the tab *ZUSTAND*.
 - **First installation:** the box restarts by itself again when ShareOS has been installed from the USB stick or from GitHub. Since 0.3.0-beta.20 the start system lacked the command for it: the box stayed in rescue mode (orange USB LED blinks slowly) although the installation had succeeded, and had to be switched off and on once. `reboot` works in rescue mode, too.
 - **DNS-323 and DNS-320 (rev A and B): large copies over SMB no longer use up the memory (#307).** The SMB server keeps every write in memory until the drive has taken it, and by default allowed far more of them than a box with 64 or 128 MB can hold. When a client wrote several large files at once, the kernel stopped the web interface, other services and at times a part of the SMB server itself; copies could break off, and in an emulator some files were damaged. ShareOS now limits it to 4 MB (DNS-323) and 16 MB (128 MB of memory) per connection. If you copied many files at the same time to such a box, compare them with the originals. The other boxes keep their settings.
+- **Setting up disks from a D-Link RAID works (#330).** D-Link's firmware keeps its swap on a small RAID 1 of its own. ShareOS turned it on at boot and then could not stop that RAID: *Set up storage* ended with "is still in use by md…" (and at the next start the swap would be on again). The swap is now turned off first.
+- **DNS-320L rev A4** is confirmed by a user's box (#331).
 
 ## 0.4.0-beta.6
 

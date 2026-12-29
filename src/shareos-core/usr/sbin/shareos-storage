@@ -342,6 +342,11 @@ release_disk() {
 		for sl in "$md"/slaves/*; do [ -e "$sl" ] && of_disk "${sl##*/}" $disk && on_disk=1; done
 		if [ $on_disk = 1 ]; then
 			grep -q "^/dev/${md##*/} " /proc/mounts && umount /dev/${md##*/}
+			# swap on the array first (D-Link keeps its swap on a small RAID 1
+			# of its own, #330): an array in use cannot be stopped
+			for sw in $(awk 'NR>1 {print $1}' /proc/swaps); do
+				of_disk "${sw#/dev/}" ${md##*/} && swapoff $sw
+			done
 			mdadm --stop /dev/${md##*/} >/dev/null 2>&1
 		fi
 	done

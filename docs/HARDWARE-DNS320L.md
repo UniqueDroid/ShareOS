@@ -21,7 +21,10 @@ Collected while bringing up ShareOS phase 1 (2026-10-16).
 
 Reading mtd0 with `nanddump` reports uncorrectable ECC errors on the first two
 pages (0x0, 0x800): those pages use the boot ROM ECC layout, not the one the
-Linux NAND driver expects. The rest of the dump is valid.
+Linux NAND driver expects. The rest of the dump is valid on this box. On a rev
+A4 it was not: 233 pages (up to 0x74000) gave ECC errors, and the "correction"
+changed a byte of the boot loader. For a backup of mtd0 read it without ECC, on
+every box: `nanddump -n /dev/mtd0`.
 
 ## Stock U-Boot
 
@@ -41,6 +44,23 @@ Linux NAND driver expects. The rest of the dump is valid.
   runs as board "DB-88F6702A-BP" (board id 14, default when unset), whose GPIO
   table has **no class-17 entry** → `rcvr` can only be started from the serial
   console, there is no button-triggered recovery.
+
+## Rev A4
+
+From a user's report ([#331](https://github.com/UniqueDroid/ShareOS/issues/331),
+one box, 0.4.0-beta.6). SoC, RAM size, NAND, MCU, JP1, partitions and `bootcmd`
+are those of the rev A3; the PCB says "REV-A1". Different:
+
+- RAM chips 2 × Hynix H5PS1G83KFR, Ethernet transformer MNC G2497CG
+- U-Boot 1.1.4 of 17 April 2014 (rev A3: 22 August 2012)
+- ECC errors when mtd0 is read (see *Flash*), none in mtd6
+
+Seen there, not tied to the revision:
+
+- The power button has no interrupt and is polled every 0.5 s. A quick press can
+  be missed – hold it for 2 to 3 seconds.
+- After a restart from Linux, U-Boot said `egiga0 no link` and the first
+  `tftpboot` timed out. The second one worked.
 
 ## kexec
 
