@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Language files: the interface is written in English; tools/i18n/catalog.json
 lists its texts, po/shareos.pot is the gettext template made from it and
-po/<code>.po the translation of a language; every i18n/<code>.json is built
-from them with tools/i18n/build-lang.py --all. Checks that
+po/<code>.po the translation of a language; what the box loads is built from
+them (tools/i18n/build-lang.py --build, not in the repository – this check
+builds it first). Checks that
 
   - po/shareos.pot has the texts of the catalog and every po/<code>.po the
     texts of the template, in its order (run build-lang.py --all after a
     change); no text of the catalog is empty,
   - tools/i18n/<code>.tsv holds nothing but the patterns and words (P<n>,
     W<n>) of the recognition in the browser,
-  - every language in languages.json (except the source "en") has a file,
-    built from the current catalog (no stale or foreign keys),
+  - every language in po/languages.json (except the source "en") has a
+    file, built from the current catalog (no stale or foreign keys),
   - placeholders ($1 …) are kept and every regular expression compiles,
   - no pattern is hidden: an earlier pattern in the file that matches every
     example text of a later one would take all its texts,
@@ -26,6 +27,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, 'tools/i18n')
@@ -35,7 +37,11 @@ D = 'src/shareos-core/www/i18n/'
 ph = re.compile(r'\$\d')
 errors = []
 cat = json.load(open('tools/i18n/catalog.json', encoding='utf-8'))
-langs = json.load(open(D + 'languages.json', encoding='utf-8'))
+langs = json.load(open('po/languages.json', encoding='utf-8'))
+# what the box loads, from the files as they are
+built = subprocess.run([sys.executable, 'tools/i18n/build-lang.py', '--build'], capture_output=True, text=True)
+if built.returncode:
+    errors.append('tools/i18n/build-lang.py --build failed: ' + (built.stdout + built.stderr).strip()[-400:])
 
 exact = set(cat['exact'])
 
@@ -72,19 +78,26 @@ for l in langs:
         errors.append(f'po/{code}.po: "Language" is {head.get("Language")!r}')
 for f in sorted(glob.glob('po/*.po')):
     if os.path.basename(f)[:-3] not in [l['code'] for l in langs]:
-        errors.append(f'{f}: the language is not in {D}languages.json')
-# A language that a machine translated and no native speaker has read says so
-# in the header of its file (X-ShareOS-Translation: machine). The list of the
-# languages, which the interface loads, is written from it – the interface
-# marks these languages.
-for l in langs:
-    if l['code'] == 'en' or not os.path.exists(f'po/{l["code"]}.po'):
-        continue
-    how = po.read(f'po/{l["code"]}.po')[0].get('X-ShareOS-Translation')
-    if how not in (None, 'machine'):
-        errors.append(f'po/{l["code"]}.po: "X-ShareOS-Translation" is {how!r} – "machine" or no such line')
-    if bool(l.get('machine')) != (how == 'machine'):
-        errors.append(f'{D}languages.json: "machine" of {l["code"]} is not what po/{l["code"]}.po says: run tools/i18n/build-lang.py --all')
+        errors.append(f'{f}: the language is not in po/languages.json')
+# The list the interface loads is the one of po/languages.json; a language is
+# marked there ("machine") exactly when it has translations no native speaker
+# has read yet (gettext: fuzzy).
+try:
+    shown = {l['code']: l for l in json.load(open(D + 'languages.json', encoding='utf-8'))}
+except (OSError, ValueError) as e:
+    shown = None
+    errors.append(f'{D}languages.json: {e}')
+if shown is not None:
+    if list(shown) != [l['code'] for l in langs]:
+        errors.append(f'{D}languages.json does not list the languages of po/languages.json')
+    for l in langs:
+        if any('machine' in x for x in (l,)):
+            errors.append(f'po/languages.json: "machine" of {l["code"]} is not written here – it follows from the fuzzy entries of its .po')
+        if l['code'] == 'en' or l['code'] not in shown or not os.path.exists(f'po/{l["code"]}.po'):
+            continue
+        unread = sum(1 for e in po.read(f'po/{l["code"]}.po')[1] if e.msgstr and 'fuzzy' in e.flags)
+        if bool(shown[l['code']].get('machine')) != (unread > 0):
+            errors.append(f'{D}languages.json: "machine" of {l["code"]} does not fit its {unread} fuzzy entries')
 for f in sorted(glob.glob('tools/i18n/*.tsv')):
     for i, line in enumerate(open(f, encoding='utf-8'), 1):
         if line.strip() and not line.startswith('#') and not re.match(r'[PW]\d+\t', line):

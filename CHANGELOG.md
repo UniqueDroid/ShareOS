@@ -16,6 +16,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Names are no longer translated.** The German interface showed a folder *Media* as *Medien* and a share *shared* as *geteilt*. Files, shares, accounts, groups, drives and comments are shown as they are; names in a few selection lists can still be affected. (#333)
 - **The list of languages marks those a machine translated** – eight of the ten – with a `*`. Corrections by native speakers are welcome: `docs/TRANSLATING.md`. (#338)
 - **Translations are gettext files** (`po/<code>.po`) that Poedit and Weblate open. Nothing changes on the box. (#336)
+- **Ready for native speakers:** every text of the eight machine-translated languages is marked as not read yet (`fuzzy`), and a language keeps its `*` until its last text has been read – by editing its `.po` or, once it is set up, on Weblate. How: `docs/TRANSLATING.md`. (#340)
 - **Apps: the description in English** when the app does not have the language of the box; it was the German one. (#333)
 - **Phone: the header fits the screen**, and the "+n" of the hidden notices turns red when an error is among them. (#333)
 - **German:** *Storage → Health* is called *Zustand* everywhere, and messages name the pages as the interface does. (#333, #334)
