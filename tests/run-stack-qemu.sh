@@ -138,6 +138,9 @@ if [ "$CHECK" = "--check" ]; then
 	t "first run: bad time zone rejected" "$(rpc $SID shareos.setup apply '{"timezone":"../../etc/passwd"}')" "'time zone' in d['result'][1]['error']"
 	t "first run applied" "$(rpc $SID shareos.setup apply '{"timezone":"Europe/Vienna","channel":"beta"}')" "d['result'][1]['ok'] and 'timezone' in d['result'][1]['done']"
 	t "first run done afterwards" "$(rpc $SID shareos.setup status)" "d['result'][1]['done']==True and d['result'][1]['timezone']=='Europe/Vienna'"
+	t "a new box is dark, blue and glass" "$(rpc $SID shareos.ui get)" "[d['result'][1][k] for k in ('theme','accent','style')]==['dark','blue','glass']"
+	chroot "$R" uci -q delete shareos.ui.style; chroot "$R" uci commit shareos
+	t "settings without a style (before 0.3.0-beta.17) stay classic" "$(rpc $SID shareos.ui get)" "d['result'][1]['style']=='classic'"
 	t "look is system-wide (theme, accent)" "$(rpc $SID shareos.ui set '{"theme":"system","accent":"green"}')" "d['result'][1]['theme']=='system' and d['result'][1]['accent']=='green'"
 	t "look readable before login" "$(rpc 00000000000000000000000000000000 shareos.ui get)" "d['result'][1]['accent']=='green'"
 	t "invalid accent rejected" "$(rpc $SID shareos.ui set '{"accent":"pink"}')" "'invalid' in d['result'][1]['error']"
