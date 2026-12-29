@@ -145,7 +145,7 @@ check "setup refuses without --yes" "echo \"\$o\" | grep -q 'add --yes'"
 o=$(run shareos-storage setup single "BAD=$A" --yes)
 check "invalid name rejected" "run shareos-storage job | grep -q 'state=error'"
 o=$(run shareos-storage setup single "x=sdz" --yes)
-check "unknown disk rejected" "run shareos-storage job | grep -q \"invalid disk\""
+check "unknown disk rejected" "run shareos-storage job | grep -q 'error=disk-invalid.*disk=sdz'"
 
 o=$(run shareos-storage setup single "daten=$A" "backup=$B" --swap=64 --yes); echo "$o" | sed 's/^/      /'
 check "single setup of two disks finished" "run shareos-storage job | grep -q 'state=done'"
