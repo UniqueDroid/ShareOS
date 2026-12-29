@@ -283,6 +283,7 @@ The desktop view is on every box since 0.4.0-beta.6 (before, it was an app from 
 - **Admins:** Shares → **Files** shows every mounted drive: create folders, upload (also by dragging), download, rename, move, copy, delete.
 - **Users:** enable "Files" in the user account. "My ShareOS" then has a **Files** tab with the own folder and the shares the user has rights to (from 0.2.0-beta.6, see 14m).
 - **Look:** users with web access set light/dark and the accent colour for themselves under **Appearance** (eight colours since 0.3.0-beta.6, among them grey: logo, browser icon and an open app take it on). "Same as for everyone" goes back to the admin's choice.
+- **Look of a new box** (from 0.4.0-beta.7): dark, blue, *Glass*, on the login page too. After an update a box keeps the look it had.
 - **Style Glass:** System → Appearance → **Style: Glass** – every page (classic and desktop view, login page) shows translucent, blurred panes over a soft background in dark and light, with the same element sizes and corners as Classic; the scanline option is hidden. Change it back to Classic: the old look, unchanged. A user can pick a style of their own; "Same as for everyone" follows the admin again.
 - Test idea: upload a large file (e.g. 1 GB) and download it again. It must not stop after 60 s.
 
