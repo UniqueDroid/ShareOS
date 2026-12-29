@@ -1,6 +1,6 @@
 // System -> Messages in the language of the box. A message of the box is kept
 // as its kind and its values, and the box makes the text in its language
-// (shareos-notify, usr/share/shareos/notify.json) – the page shows it as it
+// (shareos-notify, usr/share/shareos/texts.json) – the page shows it as it
 // comes. Before, a message had a German and an English text: every other
 // language got the English one, half translated by the interface ("Mettre à
 // jour available: …"). A message of an app is a text as it is and stays so.
@@ -17,7 +17,7 @@ const TOP = path.resolve(__dirname, '..');
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
 // the texts of the messages are built from po/, not kept in the repository
 require('child_process').execFileSync(path.join(TOP, 'src/shareos-core/build-parts.sh'), { stdio: 'inherit' });
-const TEXTS = JSON.parse(fs.readFileSync(path.join(TOP, 'src/shareos-core/usr/share/shareos/notify.json'), 'utf8'));
+const TEXTS = JSON.parse(fs.readFileSync(path.join(TOP, 'src/shareos-core/usr/share/shareos/texts.json'), 'utf8'));
 let pass = 0, fail = 0;
 function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

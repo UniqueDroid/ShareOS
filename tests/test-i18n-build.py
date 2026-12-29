@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the box loads is built from the translations: tools/i18n/build-lang.py
 --build makes www/i18n/<code>.json, www/i18n/languages.json and
-usr/share/shareos/notify.json from po/<code>.po, po/languages.json, the
+usr/share/shareos/texts.json from po/<code>.po, po/languages.json, the
 catalog and the patterns. The built files are not in the repository – the
 package build, the tests and build-parts.sh build them –, so a change of a
 translation (by hand, or by Weblate, which only touches po/) is one changed
@@ -90,7 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     want = sorted([f'{c}.json' for c in codes] + ['languages.json'])
     got = sorted(os.listdir(os.path.join(out, 'www', 'i18n'))) if os.path.isdir(os.path.join(out, 'www', 'i18n')) else []
     check('--build writes www/i18n/<code>.json for every language and languages.json', got == want, got)
-    check('--build writes usr/share/shareos/notify.json', os.path.exists(os.path.join(out, 'usr/share/shareos/notify.json')))
+    check('--build writes usr/share/shareos/texts.json', os.path.exists(os.path.join(out, 'usr/share/shareos/texts.json')))
     if r.returncode or got != want:
         print(f'\n{passed} passed, {failed} failed')
         sys.exit(1)
@@ -107,11 +107,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check('languages.json: the languages with such texts are marked, English and German are not', machine == sorted(c for c in codes if c != 'de') and len(machine) == 8, machine)
     check('languages.json: order, names and direction as in po/languages.json', [(l['code'], l['name'], l.get('dir')) for l in built.values()] == [(l['code'], l['name'], l.get('dir')) for l in langs])
     check('no header of a .po says how it was translated any more', not any(po.read(os.path.join(TOP, 'po', c + '.po'))[0].get('X-ShareOS-Translation') for c in codes))
-    n = load(os.path.join(out, 'usr/share/shareos/notify.json'))
-    check('notify.json: the messages in every language, fuzzy ones too', sorted(n) == sorted(codes + ['en']) and n['fr']['vol-full'][0] != n['en']['vol-full'][0] and '{name}' in n['fr']['vol-full'][0], list(n)[:4])
+    n = load(os.path.join(out, 'usr/share/shareos/texts.json'))
+    check('texts.json: the messages in every language, fuzzy ones too', sorted(n) == sorted(codes + ['en']) and n['fr']['vol-full'][0] != n['en']['vol-full'][0] and '{name}' in n['fr']['vol-full'][0], list(n)[:4])
 
     # a second build writes nothing
-    stamp = {f: os.stat(f).st_mtime_ns for f in glob.glob(os.path.join(out, 'www/i18n/*.json')) + [os.path.join(out, 'usr/share/shareos/notify.json')]}
+    stamp = {f: os.stat(f).st_mtime_ns for f in glob.glob(os.path.join(out, 'www/i18n/*.json')) + [os.path.join(out, 'usr/share/shareos/texts.json')]}
     time.sleep(0.05)
     r = build(out)
     check('a second build without a change writes nothing', r.returncode == 0 and all(os.stat(f).st_mtime_ns == t for f, t in stamp.items()), r.stdout[-200:])
@@ -152,9 +152,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check('a .po whose language po/languages.json does not name stops the build and says so', r.returncode != 0 and 'nl' in (r.stdout + r.stderr) and 'languages.json' in (r.stdout + r.stderr), r.stdout[-200:] + r.stderr[-200:])
 
 # not in the repository
-tracked = subprocess.run(['git', '-C', TOP, 'ls-files', 'src/shareos-core/www/i18n', 'src/shareos-core/usr/share/shareos/notify.json'], capture_output=True, text=True).stdout.split()
+tracked = subprocess.run(['git', '-C', TOP, 'ls-files', 'src/shareos-core/www/i18n', 'src/shareos-core/usr/share/shareos/texts.json'], capture_output=True, text=True).stdout.split()
 check('the built files are not kept in the repository', tracked == [], tracked)
-built = ['src/shareos-core/www/i18n/fr.json', 'src/shareos-core/www/i18n/languages.json', 'src/shareos-core/usr/share/shareos/notify.json', 'src/shareos-core/.i18n-built']
+built = ['src/shareos-core/www/i18n/fr.json', 'src/shareos-core/www/i18n/languages.json', 'src/shareos-core/usr/share/shareos/texts.json', 'src/shareos-core/.i18n-built']
 ign = subprocess.run(['git', '-C', TOP, 'check-ignore'] + built, capture_output=True, text=True).stdout.split()
 check('and git leaves them alone when they are built there (.gitignore)', ign == built, ign)
 

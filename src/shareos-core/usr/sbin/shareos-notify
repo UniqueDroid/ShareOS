@@ -8,8 +8,11 @@
 //                                      and the values of its text (name=daten
 //                                      used=91). The text is made when it is
 //                                      shown or sent, in the language of the
-//                                      box. A value "@kind" is a text of its
-//                                      own (reason=@fsck-reason-errors). The
+//                                      box. Where the text says {@name}, the
+//                                      value is a text of its own: a kind
+//                                      (reason=fsck-reason-errors) or the line
+//                                      of an error with its values
+//                                      (error=disk-held<TAB>disk=sda …). The
 //                                      same key is one message (counted, sent
 //                                      again after 24 h at most)
 //   shareos-notify send <info|warn|error> <source> <key> <title> <title> [text] [text]
@@ -36,16 +39,18 @@
 // email_level; push, push_type ntfy|gotify|telegram|webhook, push_url,
 // push_token (Telegram: bot token), push_chat (Telegram: chat ID),
 // push_level; temp_max °C, disk_full %). Messages: /etc/shareos/notifications.json
-// (at most 100). Their texts in every language: /usr/share/shareos/notify.json,
-// built from tools/i18n/catalog.json ("notify") and the translations
-// (docs/TRANSLATING.md); the language is UCI shareos.ui.lang.
-// SHAREOS_ROOT: fake root for tests; SHAREOS_NOTIFY_TEXTS: the texts for them;
+// (at most 100). Their texts in every language: /usr/share/shareos/texts.json,
+// built from tools/i18n/catalog.json ("notify", "errors") and the translations
+// (docs/TRANSLATING.md); the rules are in /usr/share/shareos/texts.uc, the
+// language is UCI shareos.ui.lang.
+// SHAREOS_ROOT: fake root for tests; SHAREOS_TEXTS: the texts for them;
 // SHAREOS_NOTIFY_DRY=1 prints the deliveries instead of sending them.
 //
 'use strict';
 
 import { readfile, writefile, mkdir, stat, glob, popen, unlink } from 'fs';
 import { cursor } from 'uci';
+import { lang, known, template, is_kind, from_words, fill, plain } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -98,60 +103,18 @@ function save(list) {
 
 function hostname() { return trim(readfile('/proc/sys/kernel/hostname') ?? 'shareos'); }
 
-// the language of the box (the one of the web interface)
-function lang() {
-	let l = conf().c.get('shareos', 'ui', 'lang');
-	return match(l ?? '', /^[a-z]{2,3}$/) ? l : 'en';
-}
-
 /* ---------- texts ----------
  * A message of the box is stored as its kind and its values:
  *   { msg: 'vol-full', args: { name: 'daten', used: '91' } }
  * and becomes a text when it is shown or sent – in the language of the box,
- * in English when the language has no text for it. A value is a string, a
- * text of its own ("@fsck-reason-errors") or a list of such texts with their
- * own values ([ { msg: 'smart-pending', args: { v: 2 } }, … ]).
+ * in English when the language has no text for it (texts.uc). A value is a
+ * string or a list of texts with their own values
+ * ([ { msg: 'smart-pending', args: { v: 2 } }, … ]); where the text of the
+ * message says {@name}, the string is a text of its own – a kind, or the line
+ * a tool wrote for an error (kind and values apart by tabs).
  * A message given as text ({ title, text }; before 0.4.0-beta.7 a German and
  * an English one: title_de, title_en, text_de, text_en) is shown as it is.
  */
-let TEXTS = null;
-function texts() {
-	if (!TEXTS) TEXTS = jparse(readfile(getenv('SHAREOS_NOTIFY_TEXTS') ?? '/usr/share/shareos/notify.json') ?? 'null');
-	if (type(TEXTS) != 'object') TEXTS = {};
-	return TEXTS;
-}
-function known(kind) { return type(texts().en?.[kind]) == 'array'; }
-// A kind by its shape: a word of small letters and dashes with nothing but
-// name=value behind it. It is a message of the box also when there is no text
-// for it here (the texts cannot be read, a tool is newer than they are) – it
-// is kept as a kind and gets its text as soon as there is one. A text given as
-// it is never looks like this: a second text follows it.
-const KIND_RE = /^[a-z][a-z0-9-]{1,40}$/, ARG_RE = /^([a-z_]{1,16})=(.*)$/s;
-function is_kind(rest) {
-	if (known(rest[0])) return true;
-	if (!match(rest[0], KIND_RE)) return false;
-	for (let a in slice(rest, 1)) if (!match(a, ARG_RE)) return false;
-	return true;
-}
-function template(kind, l) { return texts()[l]?.[kind] ?? texts().en?.[kind] ?? [ kind, '' ]; }
-// no text for a kind: its name and its values, so that what is sent says something
-function plain(m) {
-	let vals = [];
-	for (let k in sort(keys(m.args ?? {}))) if (type(m.args[k]) != 'array') push(vals, k + '=' + m.args[k]);
-	return { title: m.msg, text: join(' ', vals) };
-}
-function fill(tpl, args, l) {
-	return replace(tpl ?? '', /\{([a-z_]+)\}/g, (m, k) => {
-		let v = args?.[k];
-		if (type(v) == 'array') {
-			// a list of texts: "a; b. " – the sentence of the message follows it
-			let parts = map(filter(v, (x) => type(x) == 'object'), (x) => fill(template(x.msg, l)[0], x.args, l));
-			return length(parts) ? join('; ', parts) + '. ' : '';
-		}
-		v = '' + (v ?? '');
-		return substr(v, 0, 1) == '@' && known(substr(v, 1)) ? template(substr(v, 1), l)[0] : v;
-	});
-}
 function render(m, l) {
 	if (m.msg) {
 		if (!known(m.msg)) return plain(m);
@@ -324,13 +287,9 @@ function cmd_send(argv) {
 	if (!LEVELS[level] || !match(source ?? '', /^[a-z][a-z0-9-]{0,31}$/) || !match(key ?? '', /^[a-zA-Z0-9._-]{1,64}$/) || !length(rest[0]))
 		return out({ error: USAGE });
 	if (is_kind(rest)) {
-		let args = {};
-		for (let a in slice(rest, 1)) {
-			let m = match(a, ARG_RE);
-			if (!m) return out({ error: USAGE });
-			args[m[1]] = substr(m[2], 0, 1000);
-		}
-		return send(level, source, key, rest[0], args);
+		let m = from_words(rest);
+		if (!m) return out({ error: USAGE });
+		return send(level, source, key, m.msg, m.args);
 	}
 	// a text as it is: <title> <title> [text] [text] (once German and English)
 	store(level, source, key, { title_de: rest[0], title_en: rest[1] || rest[0], text_de: rest[2] ?? '', text_en: rest[3] ?? rest[2] ?? '' });

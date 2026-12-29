@@ -16,7 +16,7 @@ check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL 
 # the texts of the messages in every language: built from po/ (not kept in
 # the repository)
 "$TOP/src/shareos-core/build-parts.sh"
-export SHAREOS_NOTIFY_TEXTS=$TOP/src/shareos-core/usr/share/shareos/notify.json
+export SHAREOS_TEXTS=$TOP/src/shareos-core/usr/share/shareos/texts.json
 N() { SHAREOS_ROOT=$R SHAREOS_NOTIFY_DRY=1 "$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$TOP/src/shareos-core/usr/sbin/shareos-notify" "$@" 2>&1; }
 U="$BIN/uci -c $R/etc/config"
 js() { python3 -c "import json,sys; d=json.loads(sys.stdin.read().strip().splitlines()[-1]); sys.exit(0 if ($1) else 1)"; }
@@ -57,8 +57,8 @@ o=$(N send warn storage x vol-full name=daten 'used=9 1' bad); check "an argumen
 # the file of the texts cannot be read, or a tool is newer than the texts. The
 # message is kept as a kind and gets its text as soon as there is one.
 one() { js "(lambda x: $2)([x for x in d['items'] if x['key']=='$1'][0])"; }
-o=$( (export SHAREOS_NOTIFY_TEXTS=$T/no-texts.json; N send warn storage vol-full-later vol-full name=later used=92) )
-L=$( (export SHAREOS_NOTIFY_TEXTS=$T/no-texts.json; N list) )
+o=$( (export SHAREOS_TEXTS=$T/no-texts.json; N send warn storage vol-full-later vol-full name=later used=92) )
+L=$( (export SHAREOS_TEXTS=$T/no-texts.json; N list) )
 check "no texts on the box: the message names its kind and its values, not a value as its title" "echo '$L' | one vol-full-later \"x['title']=='vol-full' and 'name=later' in x['text'] and 'used=92' in x['text']\"" "$L"
 L=$(N list)
 check "the texts are back: the message has its text, in the language of the box" "echo '$L' | one vol-full-later \"x['title']=='Laufwerk „later“ zu 92 % voll'\"" "$L"

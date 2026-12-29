@@ -23,7 +23,7 @@ SHAREOS_CORE_DEPENDENCIES += initscripts
 endif
 
 # build-parts.sh: app.js and the rpcd plugin from their parts. build-lang.py:
-# what the box loads of the translations (www/i18n/*.json, notify.json), from
+# what the box loads of the translations (www/i18n/*.json, texts.json), from
 # po/ – needs python3 on the build machine. shareos-crypt: password encryption
 # for settings backups (AES-256-GCM via mbedTLS)
 define SHAREOS_CORE_BUILD_CMDS
@@ -43,6 +43,8 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/etc/init.d/S20storage $(TARGET_DIR)/etc/init.d/S20storage
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-storage $(TARGET_DIR)/usr/sbin/shareos-storage
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-smart $(TARGET_DIR)/usr/sbin/shareos-smart
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-text $(TARGET_DIR)/usr/sbin/shareos-text
+	$(INSTALL) -D -m 0644 $(@D)/usr/lib/shareos/err.sh $(TARGET_DIR)/usr/lib/shareos/err.sh
 	$(INSTALL) -D -m 0644 $(@D)/usr/lib/shareos/overlay-set-aside.sh $(TARGET_DIR)/usr/lib/shareos/overlay-set-aside.sh
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-usb $(TARGET_DIR)/usr/sbin/shareos-usb
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-app-notify $(TARGET_DIR)/usr/sbin/shareos-app-notify
@@ -67,7 +69,8 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/transmission-rpc.uc $(TARGET_DIR)/usr/share/shareos/transmission-rpc.uc
 	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/app-cgi.uc $(TARGET_DIR)/usr/share/shareos/app-cgi.uc
 	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/jpeg-pdf.uc $(TARGET_DIR)/usr/share/shareos/jpeg-pdf.uc
-	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/notify.json $(TARGET_DIR)/usr/share/shareos/notify.json
+	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/texts.uc $(TARGET_DIR)/usr/share/shareos/texts.uc
+	$(INSTALL) -D -m 0644 $(@D)/usr/share/shareos/texts.json $(TARGET_DIR)/usr/share/shareos/texts.json
 	$(INSTALL) -D -m 0755 $(@D)/www-tremote/transmission/rpc $(TARGET_DIR)/www-tremote/transmission/rpc
 	$(INSTALL) -D -m 0755 $(@D)/www-apps/_shareos/cgi/media $(TARGET_DIR)/www-apps/_shareos/cgi/media
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-media $(TARGET_DIR)/usr/sbin/shareos-media

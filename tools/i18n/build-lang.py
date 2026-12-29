@@ -21,7 +21,7 @@ English texts, po/<code>.po one language. --all writes the template from the
 catalog, brings every po/<code>.po in line with it (new texts are added
 untranslated, texts that are gone are removed, translations are kept) and
 builds. What is built – www/i18n/<code>.json, www/i18n/languages.json and
-usr/share/shareos/notify.json below src/shareos-core – is not in the
+usr/share/shareos/texts.json below src/shareos-core – is not in the
 repository: a change of a translation is a change of one .po, whoever makes
 it (a person with an editor, Weblate). Untranslated texts stay English.
 
@@ -62,7 +62,7 @@ def load_cat():
 
 
 ph = re.compile(r'\$\d')
-named = re.compile(r'\{[a-z_]+\}')
+named = re.compile(r'\{@?[a-z_]+\}')
 
 
 def read_tsv(tsv):
@@ -85,6 +85,10 @@ def notify_key(kind, part):
     return f'message:{kind}:{part}'
 
 
+def error_key(kind):
+    return 'error:' + kind
+
+
 def template_entries(cat):
     """the entries of po/shareos.pot, in the order of the catalog"""
     out, seen = [], set()
@@ -100,6 +104,10 @@ def template_entries(cat):
                 values = sorted(set(named.findall(en)))
                 out.append(po.Entry(en, msgctxt=notify_key(kind, part), comments=[
                     f'Message of the box ({kind}), its {part}.' + (' Keep the values: ' + ', '.join(values) if values else '')]))
+    for kind, en in cat.get('errors', []):
+        values = sorted(set(named.findall(en)))
+        out.append(po.Entry(en, msgctxt=error_key(kind), comments=[
+            f'Error a tool of the box reports ({kind}).' + (' Keep the values: ' + ', '.join(values) if values else '')]))
     return out
 
 
@@ -138,6 +146,9 @@ def translations(code, cat, entries):
         for key, part, en in ((f'NT{i}', 'title', title), (f'NB{i}', 'text', text)):
             if (notify_key(kind, part), en) in got:
                 tr[key] = got[(notify_key(kind, part), en)]
+    for i, (kind, en) in enumerate(cat.get('errors', [])):
+        if (error_key(kind), en) in got:
+            tr[f'X{i}'] = got[(error_key(kind), en)]
     tsv = os.path.join(D, code + '.tsv')
     if os.path.exists(tsv):
         tr.update(read_tsv(tsv))
@@ -179,9 +190,14 @@ def languages_text(langs, machine):
 
 
 def notify_text(cat, trs):
-    """usr/share/shareos/notify.json: the messages of the box in every language"""
+    """usr/share/shareos/texts.json: the messages of the box and the errors of its
+    tools in every language – a message is [title, text], an error [sentence]"""
     out, errors = OrderedDict(), []
     out['en'] = OrderedDict((kind, [title, text]) for kind, title, text in cat.get('notify', []))
+    for kind, en in cat.get('errors', []):
+        if kind in out['en']:
+            errors.append(f'{kind}: a message and an error have the same name')
+        out['en'][kind] = [en]
     for code, tr in trs.items():
         texts = OrderedDict()
         for i, (kind, title, text) in enumerate(cat.get('notify', [])):
@@ -192,6 +208,11 @@ def notify_text(cat, trs):
                     errors.append(f'{code} {key}: values differ: {english!r} -> {v!r}')
                 got.append(v)
             texts[kind] = got
+        for i, (kind, english) in enumerate(cat.get('errors', [])):
+            v = tr.get(f'X{i}', english)
+            if sorted(named.findall(v)) != sorted(named.findall(english)):
+                errors.append(f'{code} X{i} ({kind}): values differ: {english!r} -> {v!r}')
+            texts[kind] = [v]
         out[code] = texts
     if errors:
         print('\n'.join(errors))
@@ -306,11 +327,11 @@ def build_all(cat, podir, out, verbose):
     text = notify_text(cat, trs)
     if text is None:
         return False
-    if write_if_changed(os.path.join(out, 'usr', 'share', 'shareos', 'notify.json'), text):
+    if write_if_changed(os.path.join(out, 'usr', 'share', 'shareos', 'texts.json'), text):
         written.append('notify')
     # --build says nothing when it worked: build-parts.sh runs it inside other tools
     if verbose:
-        print(f'notify: {len(cat.get("notify", []))} messages in {len(trs) + 1} languages' + (', written: ' + ' '.join(written) if written else ''))
+        print(f'texts of the box: {len(cat.get("notify", []))} messages and {len(cat.get("errors", []))} errors in {len(trs) + 1} languages' + (', written: ' + ' '.join(written) if written else ''))
     return True
 
 
@@ -343,7 +364,7 @@ def up_to_date(podir, out, sig):
     except OSError:
         return False
     need = [os.path.join(out, 'www', 'i18n', c + '.json') for c in languages(podir) + ['languages']]
-    return all(os.path.exists(f) for f in need + [os.path.join(out, 'usr', 'share', 'shareos', 'notify.json')])
+    return all(os.path.exists(f) for f in need + [os.path.join(out, 'usr', 'share', 'shareos', 'texts.json')])
 
 
 def build_only(podir, out):

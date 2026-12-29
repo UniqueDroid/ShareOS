@@ -14,8 +14,7 @@ function sh_pass(cmd, pass) {
 }
 function tool_result(r) {
 	if (r.rc == 0) return { ok: true, output: trim(r.out) };
-	let m = match(r.out, /error: ([^\n]*)/);
-	return { error: m ? m[1] : (trim(r.out) || 'failed') };
+	return tool_error(r.out);
 }
 
 function opt_args(a) {

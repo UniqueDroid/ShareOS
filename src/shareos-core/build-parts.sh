@@ -7,7 +7,7 @@
 # repository.
 #
 # In the repository it also builds what the box loads of the translations
-# (www/i18n/*.json, usr/share/shareos/notify.json) from po/ – these are not in
+# (www/i18n/*.json, usr/share/shareos/texts.json) from po/ – these are not in
 # the repository either (tools/i18n/build-lang.py --build; it does nothing
 # when nothing changed). The package build has its own copy of this directory
 # and calls build-lang.py itself (package/shareos-core/shareos-core.mk).

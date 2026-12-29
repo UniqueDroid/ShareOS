@@ -22,7 +22,7 @@ correct one.
 
 What the box loads is **built** from these and is not in the repository:
 `src/shareos-core/www/i18n/<code>.json` and `languages.json` (the browser),
-`src/shareos-core/usr/share/shareos/notify.json` (the messages of the box).
+`src/shareos-core/usr/share/shareos/texts.json` (the messages of the box).
 So a change of a translation is a change of one `.po` – whoever makes it.
 
 ```sh
@@ -182,8 +182,13 @@ must not be translated: mark its element with `data-i18n-skip` or use
 
 - `python3 tests/check-i18n.py` – template and `.po` files match the catalog,
   every language is built from them, values are kept, regular expressions are
-  valid, no pattern is hidden by an earlier one, the messages of the box are
-  complete in every language, no text of a language in a tool;
+  valid, no pattern is hidden by an earlier one, the messages of the box and
+  the errors of its tools are complete in every language, no text of a
+  language in a tool, a tool reports only errors of the catalog and with the
+  values of their sentence;
+- `tests/test-texts.sh` – the texts of the box: the sentence of a kind in the
+  language of the box, a message that carries an error, the errors of
+  `shareos-storage` and `shareos-usb` from the tool to the plugin;
 - `python3 tests/test-i18n-po.py` – the `.po` files are well-formed gettext
   (also checked with `msgfmt -c` where gettext is installed; CI installs it
   and runs the test with `--msgfmt`, which fails without it);
@@ -214,15 +219,17 @@ shareos-notify send warn storage vol-full-data vol-full name=data used=91
   title, text]` in English, values as `{name}`. A text may be empty.
 - In a `.po` a message is two entries with `msgctxt "message:<kind>:title"`
   and `"message:<kind>:text"`; the translation keeps the same `{values}`.
-- `build-lang.py --all` writes `usr/share/shareos/notify.json`. A language
+- `build-lang.py --all` writes `usr/share/shareos/texts.json`. A language
   without a text for a kind gets the English one.
 - A kind is known by its shape: a word of small letters and dashes with
   nothing but `name=value` behind it. A kind the box has no text for (the file
   cannot be read, a tool is newer than the texts) is kept as a kind, shows its
   name and values until then, and gets its text as soon as there is one.
-- A value that is a text of its own is given as `@kind`
-  (`reason=@fsck-reason-errors`); the reasons of a SMART rating are a list of
-  such texts.
+- A value that is a text of its own stands as `{@name}` in the text of the
+  message – `{name}` is always set in as it is. Such a value is a kind
+  (`reason=fsck-reason-errors`) or the line of an error with its own values
+  (see *Errors of the tools*); when it is neither, it is shown as it is. The
+  reasons of a SMART rating are a list of such texts.
 - A new message: add its kind at the end of `notify`, build (it appears in
   every `.po`), translate, build again, and call `shareos-notify send … <kind> name=value …` in the
   tool. **No text of any language in a tool** – `tests/check-i18n.py` refuses
@@ -230,8 +237,42 @@ shareos-notify send warn storage vol-full-data vol-full name=data used=91
   language whose messages are still English.
 - Messages of apps come as text (`shareos-app-notify`, the SDK) and are shown
   as the app wrote them.
-- Not translated: what a program said that is part of a message (the error of
-  rclone in *Cloud sync “x” failed*, of a snapshot or a storage job).
+- Not translated: what another program said that is part of a message (the
+  error of rclone in *Cloud sync “x” failed*, of mkfs in a storage job).
+
+## Errors of the tools
+
+A tool of the box does not write a sentence when something goes wrong either.
+It reports the *kind* of the error and its values, and the box makes the
+sentence in its language – for the page, for a message that carries the error
+(*Storage job failed*), and for a person at the terminal:
+
+```sh
+die disk-held "disk=$disk" "by=$h"        # shareos-storage, shareos-usb: usr/lib/shareos/err.sh
+shareos-text say disk-held disk=sda by=md0
+```
+
+- The kinds are the `errors` section of `tools/i18n/catalog.json`: `[kind,
+  sentence]` in English, values as `{name}`. In a `.po` an error is one entry
+  with `msgctxt "error:<kind>"`. Messages and errors share their names – a
+  name is used once – and the file of the box, `usr/share/shareos/texts.json`.
+- What a tool hands on is one line, kind and values apart by tabs
+  (`disk-held<TAB>disk=sda<TAB>by=md0`): to the rpcd plugin (`error: <line>`
+  on the error output), into a job file (`error=<line>`) and to
+  `shareos-notify` (`error=<line>`, shown where the message says `{@error}`).
+  The log gets the same with spaces.
+- The plugin answers `{ error: "<sentence in the language of the box>",
+  error_kind, error_args }`. The page shows the sentence as it is
+  (`boxText()`) and tells errors apart by `error_kind`, never by the sentence.
+- The rules are in one place, `usr/share/shareos/texts.uc`, used by
+  `shareos-notify`, `shareos-text` and the plugin.
+- A new error: add its kind at the end of `errors`, build, translate (German;
+  the other languages with `#, fuzzy`), build again, and call `die` or `fail`
+  with it. `tests/check-i18n.py` refuses a kind that is not in the catalog, a
+  call that gives other values than the sentence sets in, and an error no
+  tool reports.
+- Converted so far: `shareos-storage` and `shareos-usb`. The other tools still
+  write English sentences, which the browser translates where it knows them.
 
 ## Languages shipped
 

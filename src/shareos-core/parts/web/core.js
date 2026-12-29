@@ -146,7 +146,14 @@ const SVC_ICON = { dropbear: I.term, uhttpd: I.globe, ntpd: I.clock, crond: I.cl
 const ZERO_SID = '00000000000000000000000000000000';
 let rpcId = 0;
 
-class RpcError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+// code: 'offline' | 'auth' | 'app' (the box answered with an error) | a number of ubus.
+// kind: the kind of an error of a tool (disk-held, vol-in-use …) when the box
+// named one – tell errors apart by it, never by the sentence, which is in the
+// language of the box.
+class RpcError extends Error { constructor(msg, code, kind) { super(msg); this.code = code; this.kind = kind || null; } }
+// A sentence the box made in its language (the error of a tool, with its kind
+// next to it): shown as it is, not translated once more.
+const boxText = (o) => (o && o.error_kind ? i18nKeep(o.error) : o?.error);
 // what is a state and not an answer of the box (a notice about it goes away by itself, see toast)
 const TXT_OFFLINE = 'Box not reachable', TXT_EXPIRED = 'Session expired – please log in again.';
 
@@ -177,7 +184,7 @@ async function rpcData(obj, method, args = {}, sid = S.sid) {
 
 async function rpc(obj, method, args = {}, sid = S.sid) {
 	const data = await rpcData(obj, method, args, sid);
-	if (data.error) throw new RpcError(data.error, 'app');
+	if (data.error) throw new RpcError(boxText(data), 'app', data.error_kind);
 	return data;
 }
 
