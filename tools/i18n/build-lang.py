@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
-"""Build i18n/<code>.json from the catalog and a translation list.
+"""Builds what the box loads from the texts and their translations.
 
-  tools/i18n/build-lang.py <code> <name> <translations.tsv>
-  tools/i18n/build-lang.py --all          every tools/i18n/<code>.tsv (name from its first line)
-  tools/i18n/build-lang.py --list         the catalog with numbers
+  tools/i18n/build-lang.py --all          after every change of a text or a translation
+  tools/i18n/build-lang.py --list         the patterns and words with their numbers
 
 The interface is written in English. tools/i18n/catalog.json lists its texts:
-"exact" (whole texts), "patterns" ([regular expression on the whole English
-text, the English text with $1 …]) for texts with values, "words" ([regular
-expression, English, flags]) applied to what is left. The TSV has one line per
-translated entry: "E<n>\\ttext", "P<n>\\ttext" (with the same $1 … as the
-English), "W<n>\\ttext", "F<n>\\tname" (names of folders the box creates, see
-"folders"); numbers as printed by --list. Missing entries stay
+"exact" (whole texts), "folders" (names of folders the box creates), "notify"
+(the messages of the box: [kind, title, text] with named values {name}) – and,
+for the translation in the browser that recognises texts after the page is
+drawn, "patterns" ([regular expression on the whole English text, the English
+text with $1 …]) and "words" ([regular expression, English, flags]).
+
+The translations are gettext files: po/shareos.pot is the template with the
+English texts, po/<code>.po one language. --all writes the template from the
+catalog, brings every po/<code>.po in line with it (new texts are added
+untranslated, texts that are gone are removed, translations are kept) and
+builds src/shareos-core/www/i18n/<code>.json and
+src/shareos-core/usr/share/shareos/notify.json. Untranslated texts stay
 English.
 
-"notify" ([kind, title, text]) are the messages of the box (shareos-notify:
-the list under System -> Messages, e-mail, push). Their values are named –
-{name}, {used} – and the TSV has "NT<n>\\ttitle" and "NB<n>\\ttext". They are
-not part of i18n/<code>.json: the box makes the text itself, from
-usr/share/shareos/notify.json, which --all writes for all languages at once.
+Patterns and words are not in the .po files: they exist only for the
+recognition in the browser and go when the pages name their texts themselves
+(docs/TRANSLATING.md). Until then
+their translations are the lines "P<n>\\ttext" (with the same $1 … as the
+English) and "W<n>\\ttext" of tools/i18n/<code>.tsv.
 """
 import glob
 import json
@@ -28,6 +33,11 @@ import sys
 from collections import OrderedDict
 
 D = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, D)
+import po  # noqa: E402
+
+PO = os.path.join(D, '..', '..', 'po')
+POT = os.path.join(PO, 'shareos.pot')
 WWW = os.path.join(D, '..', '..', 'src/shareos-core/www/i18n/')
 NOTIFY = os.path.join(D, '..', '..', 'src/shareos-core/usr/share/shareos/notify.json')
 
@@ -51,13 +61,84 @@ def read_tsv(tsv):
     return tr
 
 
-def build_notify():
+# what a text is in the .po files: (context, English text, comments for translators)
+def folder_key(fid):
+    return 'folder:' + fid
+
+
+def notify_key(kind, part):
+    return f'message:{kind}:{part}'
+
+
+def template_entries(cat):
+    """the entries of po/shareos.pot, in the order of the catalog"""
+    out, seen = [], set()
+    for e in cat['exact']:
+        if e not in seen:           # a text that is in the catalog twice is one text to translate
+            seen.add(e)
+            out.append(po.Entry(e))
+    for fid, en in cat.get('folders', []):
+        out.append(po.Entry(en, msgctxt=folder_key(fid), comments=['Name of a folder the box creates on the disks (no "/", not starting with ".")']))
+    for kind, title, text in cat.get('notify', []):
+        for part, en in (('title', title), ('text', text)):
+            if en:
+                values = sorted(set(named.findall(en)))
+                out.append(po.Entry(en, msgctxt=notify_key(kind, part), comments=[
+                    f'Message of the box ({kind}), its {part}.' + (' Keep the values: ' + ', '.join(values) if values else '')]))
+    return out
+
+
+def write_template(cat):
+    os.makedirs(PO, exist_ok=True)
+    po.write(POT, po.header(None, None), template_entries(cat), comment=[
+        'ShareOS – the English texts of the web interface and of the messages of the box.',
+        'Written by tools/i18n/build-lang.py --all from tools/i18n/catalog.json; do not edit.',
+        'How to translate: docs/TRANSLATING.md'])
+
+
+def sync(code, cat):
+    """po/<code>.po with the texts of the template: translations kept, new texts untranslated"""
+    path = os.path.join(PO, code + '.po')
+    head, old = po.read(path)
+    have = {e.key: e for e in old}
+    entries = []
+    for t in template_entries(cat):
+        o = have.get(t.key)
+        entries.append(po.Entry(t.msgid, o.msgstr if o else '', t.msgctxt, t.comments, o.tcomments if o else [], [], o.flags if o else []))
+    po.write(path, head, entries, comment=po.leading_comment(path))
+    return head, entries
+
+
+def translations(code, cat, entries):
+    """E<n>/F<n>/NT<n>/NB<n> from po/<code>.po, P<n>/W<n> from tools/i18n/<code>.tsv"""
+    got = {e.key: e.msgstr for e in entries if e.msgstr}
+    tr = {}
+    for i, e in enumerate(cat['exact']):
+        if (None, e) in got:
+            tr[f'E{i}'] = got[(None, e)]
+    for i, (fid, en) in enumerate(cat.get('folders', [])):
+        if (folder_key(fid), en) in got:
+            tr[f'F{i}'] = got[(folder_key(fid), en)]
+    for i, (kind, title, text) in enumerate(cat.get('notify', [])):
+        for key, part, en in ((f'NT{i}', 'title', title), (f'NB{i}', 'text', text)):
+            if (notify_key(kind, part), en) in got:
+                tr[key] = got[(notify_key(kind, part), en)]
+    tsv = os.path.join(D, code + '.tsv')
+    if os.path.exists(tsv):
+        tr.update(read_tsv(tsv))
+    return tr
+
+
+def languages():
+    return sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(PO, '*.po')))
+
+
+def build_notify(trs):
     """usr/share/shareos/notify.json: the messages of the box in every language"""
     cat = load_cat()
     out, errors = OrderedDict(), []
     out['en'] = OrderedDict((kind, [title, text]) for kind, title, text in cat.get('notify', []))
-    for t in sorted(glob.glob(os.path.join(D, '*.tsv'))):
-        code, tr = os.path.basename(t)[:-4], read_tsv(t)
+    for code, tr in trs.items():
         texts = OrderedDict()
         for i, (kind, title, text) in enumerate(cat.get('notify', [])):
             got = []
@@ -89,9 +170,8 @@ def generality(rx):
     return sum({'(.*)': 3, '(.+)': 2, r'(\S+)': 1}.get(g, 0) for g in re.findall(r'\((?:[^()\\]|\\.)*\)', rx))
 
 
-def build(code, name, tsv):
+def build(code, name, tr):
     cat = load_cat()
-    tr = read_tsv(tsv)
     errors = []
 
     def pick(key, english):
@@ -143,25 +223,20 @@ def build(code, name, tsv):
 
 if sys.argv[1:2] == ['--list']:
     cat = load_cat()
-    for i, v in enumerate(cat['exact']):
-        print(f'E{i}\t{v}')
     for i, p in enumerate(cat['patterns']):
         print(f'P{i}\t{p[1]}\t[{p[0]}]')
     for i, w in enumerate(cat['words']):
         print(f'W{i}\t{w[1]}\t[{w[0]}]')
-    for i, f in enumerate(cat.get('folders', [])):
-        print(f'F{i}\t{f[1]}\t[folder {f[0]}]')
-    for i, (kind, title, text) in enumerate(cat.get('notify', [])):
-        print(f'NT{i}\t{title}\t[message {kind}]')
-        if text:
-            print(f'NB{i}\t{text}\t[message {kind}, text]')
     sys.exit(0)
 if sys.argv[1:2] == ['--all']:
-    ok = True
-    for t in sorted(glob.glob(os.path.join(D, '*.tsv'))):
-        name = open(t, encoding='utf-8').readline().lstrip('#').strip()
-        ok = build(os.path.basename(t)[:-4], name, t) and ok
-    ok = build_notify() and ok
+    cat = load_cat()
+    write_template(cat)
+    ok, trs = True, OrderedDict()
+    for code in languages():
+        head, entries = sync(code, cat)
+        trs[code] = translations(code, cat, entries)
+        ok = build(code, head.get('Language-Team') or code, trs[code]) and ok
+    ok = build_notify(trs) and ok
     sys.exit(0 if ok else 1)
-code, name, tsv = sys.argv[1:4]
-sys.exit(0 if build(code, name, tsv) else 1)
+print(__doc__)
+sys.exit(2)
