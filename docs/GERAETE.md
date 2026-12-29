@@ -12,7 +12,7 @@ beschrieben.
 
 | Modell | Release-Dateien | RAM | Stand |
 |---|---|---|---|
-| DNS-320L rev A (A1–A3) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** |
+| DNS-320L rev A (A1–A4) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** (rev A4: die Box eines Nutzers mit 0.4.0-beta.6, über die serielle Konsole installiert – der Weg über D-Links Weboberfläche ist dort nicht bestätigt, [#331](https://github.com/UniqueDroid/ShareOS/issues/331)) |
 | DNS-320LW rev A (A2) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** (0.2.0-beta.20) – die weiße DNS-320L: gleiche Platine und gleiches Flash-Layout, nimmt die Dateien der DNS-320L |
 | DNS-320 rev B | `ShareOS-<ver>-DNS-320-rev-Bx.*` | 128 MB | **teilweise getestet** (0.4.0-beta.5: aus der D-Link-Oberfläche installiert, Board-Steuerung, Lüfter, Temperatur, Uhr, Tasten, LEDs, RAID 1, [#314](https://github.com/UniqueDroid/ShareOS/issues/314)), weitere Tester gesucht |
 | DNS-325 rev A | `ShareOS-<ver>-DNS-325-rev-Ax.*` | 256 MB | **getestet** (rev A1, siehe unten) |
@@ -52,7 +52,7 @@ Build der Korrektur für 0.2.0-beta.9).
 | | DNS-320L / 320 rev B | DNS-325 | DNS-320 rev A |
 |---|---|---|---|
 | Lüfter, Temperatur | Weltrend-MCU an ttyS1 (`dns320l-daemon`) | `gpio-fan`, Sensor `lm75` (Kernel) | `gpio-fan`; Temperatur von der MCU an ttyS1 |
-| Ein/Aus-Taster | GPIO 29, abgefragt | gpio-keys | gpio-keys |
+| Ein/Aus-Taster | GPIO 29, alle 0,5 s abgefragt: 2–3 s halten | gpio-keys | gpio-keys |
 | Ausschalten, Einschalten nach Stromausfall | MCU | `gpio-poweroff`, GPIO 37 | `gpio-poweroff`, GPIO 37 |
 | Uhr (RTC) | MCU | Kernel (`/dev/rtc0`) | Kernel |
 | LEDs | `dns320l:*` | `dns325:*` | `dns320:*` |
