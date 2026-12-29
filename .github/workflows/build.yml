@@ -235,6 +235,36 @@ jobs:
           name: shareos-dns323-lite
           path: artifacts-lite/
 
+      # DNS-327L (Armada 370): the same system, its own kernel, modules and
+      # start system. While the model is being added its files are named
+      # "-devtest" (BOARD_DEVTEST in board.sh) and go to "devtest-dns327l";
+      # without it they go to "shareos-dns327l" and into the release.
+      - name: Build the DNS-327L (kernel, modules, start system)
+        if: matrix.board == 'dns320l'
+        run: |
+          sudo apt-get install -y --no-install-recommends device-tree-compiler squashfs-tools u-boot-tools kmod
+          K=$(sed -n 's/^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="\(.*\)"/\1/p' configs/shareos_dns320l_defconfig)
+          W=$(mktemp -d); tar -xf dl/linux/linux-$K.tar.xz -C $W
+          for p in patches/linux/*.patch; do patch -p1 -s -d $W/linux-$K < "$p"; done
+          GCC=$(ls $PWD/output/dns320l/host/bin/arm-*-gcc | head -1)
+          sudo env CROSS_COMPILE=${GCC%gcc} board/dlink/dns327l/build.sh $W/linux-$K \
+            output/dns320l/images/ShareOS-*-DNS-320L-rev-Ax.sysupgrade.tar artifacts-327
+          # no kernel TLS (see the step "No kernel TLS" below)
+          grep -H '^# CONFIG_TLS is not set' artifacts-327/parts/kernel.config
+          sudo rm -rf artifacts-327/parts $W
+          sudo chown -R "$(id -u):$(id -g)" artifacts-327
+          tests/check-initrd-address.sh artifacts-327
+      - uses: actions/upload-artifact@v6
+        if: matrix.board == 'dns320l' && hashFiles('artifacts-327/*-devtest.*') != ''
+        with:
+          name: devtest-dns327l
+          path: artifacts-327/
+      - uses: actions/upload-artifact@v6
+        if: matrix.board == 'dns320l' && hashFiles('artifacts-327/*-devtest.*') == ''
+        with:
+          name: shareos-dns327l
+          path: artifacts-327/
+
       - name: Build system apps (nano, htop … as .sapp, with this toolchain)
         if: matrix.board == 'dns320l'
         run: make sysapps-pack
@@ -425,7 +455,11 @@ jobs:
           pub=src/shareos-core/etc/shareos/release.pub
           ls artifacts/*.sysupgrade.tar >/dev/null
           # every box looks for the package of its model in a release
-          for m in DNS-320L-rev-Ax DNS-323-Lite; do
+          models="DNS-320L-rev-Ax DNS-323-Lite"
+          # the DNS-327L once it is tested (no BOARD_DEVTEST=1 in its case)
+          sed -n '/^\t\*DNS-327L\*)/,/;;/p' board/dlink/dns320l/rootfs-overlay/usr/lib/shareos/board.sh |
+            grep -q 'BOARD_DEVTEST=1' || models="$models DNS-327L-rev-Ax"
+          for m in $models; do
             ls artifacts/ShareOS-*-$m.sysupgrade.tar >/dev/null 2>&1 || { echo "::error::no package for $m in the build"; exit 1; }
           done
           if [ -z "$RELEASE_SIGNING_KEY" ]; then

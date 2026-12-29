@@ -1,0 +1,7 @@
+# QEMU=1 INSTALL=1: a simulated NAND flash, to try the installation
+CONFIG_MTD_NAND_ECC_SW_HAMMING=y
+CONFIG_MTD_NAND_NANDSIM=y
+# a USB port to plug something into: a new box is claimed that way
+CONFIG_PCI_HOST_GENERIC=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_PCI=y
