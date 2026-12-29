@@ -92,6 +92,10 @@ def main():
     shutil.copytree(ROOT / "docs" / "images", out / "docs" / "images")
     for name in ("README.md", "CHANGELOG.md"):
         shutil.copy2(ROOT / name, out / name)
+    # the translations, for the page where native speakers read them (translate.html)
+    (out / "po").mkdir(exist_ok=True)
+    for f in list((ROOT / "po").glob("*.po")) + [ROOT / "po" / "languages.json"]:
+        shutil.copy2(f, out / "po" / f.name)
     (out / ".nojekyll").write_text("")
 
     repo = get(API) or {}
