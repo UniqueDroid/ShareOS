@@ -25,9 +25,9 @@ function fan_settings() {
 		full_temp: +(c.get('shareos', 'fan', 'full_temp') ?? 50),
 		half_temp: +(c.get('shareos', 'fan', 'half_temp') ?? 45)
 	};
-	// while the disks sleep: never above the temperature for full speed
+	// while the disks sleep: 3 °C below full speed at most, so the fan starts at half
 	let sleep_off = c.get('shareos', 'fan', 'sleep_off') == '1';
-	let sleep_temp = min(+(c.get('shareos', 'fan', 'sleep_temp') ?? 50), v.full_temp);
+	let sleep_temp = min(+(c.get('shareos', 'fan', 'sleep_temp') ?? 50), v.full_temp - 3);
 	return { preset, ...v, sleep_off, sleep_temp };
 }
 

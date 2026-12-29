@@ -62,10 +62,10 @@ function fanNow() {
 	const i = S.info || S.hw || {};
 	return `now: ${i.temperature != null ? (i.temperature / 1000).toFixed(0) + ' °C' : '–'} · ${fanTxt(i.fan_pwm)}`;
 }
-// with sleeping drives the fan starts at the latest where the curve asks for full speed
+// with sleeping drives the fan starts at least 3 °C below full speed, so at half speed
 function fanSleepMax() {
 	const f = $('#f-fan'), t = f.sleep_temp;
-	t.max = S.hw.presets?.[$('input[name=preset]:checked', f).value]?.full_temp ?? (f.full_temp.value || 70);
+	t.max = (S.hw.presets?.[$('input[name=preset]:checked', f).value]?.full_temp ?? (f.full_temp.value || 70)) - 3;
 	if (+t.value > +t.max) t.value = t.max;
 }
 async function loadHw() {
@@ -184,7 +184,7 @@ Object.assign(SYS, {
 				</div>
 				<label class="chk" style="margin-top:14px"><input type="checkbox" name="sleep_off"${f.sleep_off ? raw(' checked') : ''}><span>Stop the fan while the drives sleep</span></label>
 				<div id="fan-sleep"${f.sleep_off ? '' : raw(' hidden')}>
-					<div class="fields" style="margin-top:8px"><label class="f"><span>START AGAIN FROM (°C)</span><input name="sleep_temp" type="number" min="30" max="${f.full_temp}" value="${f.sleep_temp}"${f.sleep_off ? '' : raw(' disabled')}></label></div>
+					<div class="fields" style="margin-top:8px"><label class="f"><span>START AGAIN FROM (°C)</span><input name="sleep_temp" type="number" min="30" max="${f.full_temp - 3}" value="${f.sleep_temp}"${f.sleep_off ? '' : raw(' disabled')}></label></div>
 					<p class="note">${h.spindown ? `The drives sleep after ${h.spindown} minutes without use (Storage → Drives).` : 'The drives never sleep: choose a time for SPINDOWN under Storage → Drives.'}</p>
 				</div>
 				<p class="note">The box runs the fan in three steps (off, half, full) according to the board temperature. Changes apply within seconds.</p>
