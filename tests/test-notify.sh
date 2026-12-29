@@ -50,6 +50,22 @@ L=$(N list)
 check "a value that is a text of its own (@kind) comes in the language, too" "echo '$L' | js \"'Im Dateisystem sind Fehler vermerkt (ext3)' in d['items'][0]['text'] and 'errors are recorded in the file system' in d['items'][0]['text_en'] and 'shareos-storage check daten' in d['items'][0]['text']\"" "$L"
 o=$(N send warn cloud cloud-fotos cloud-failed job=fotos 'error=rclone: quota = exceeded'); check "a value may hold blanks and =" "N list | js \"d['items'][0]['title']=='Cloud-Sync „fotos“ fehlgeschlagen' and d['items'][0]['text']=='rclone: quota = exceeded'\"" "$o"
 o=$(N send warn storage x vol-full name=daten 'used=9 1' bad); check "an argument that is not name=value is rejected" "echo '$o' | grep -q usage" "$o"
+# A kind is known by its shape – a word of small letters and dashes with
+# nothing but name=value behind it –, also when this box has no text for it:
+# the file of the texts cannot be read, or a tool is newer than the texts. The
+# message is kept as a kind and gets its text as soon as there is one.
+one() { js "(lambda x: $2)([x for x in d['items'] if x['key']=='$1'][0])"; }
+o=$( (export SHAREOS_NOTIFY_TEXTS=$T/no-texts.json; N send warn storage vol-full-later vol-full name=later used=92) )
+L=$( (export SHAREOS_NOTIFY_TEXTS=$T/no-texts.json; N list) )
+check "no texts on the box: the message names its kind and its values, not a value as its title" "echo '$L' | one vol-full-later \"x['title']=='vol-full' and 'name=later' in x['text'] and 'used=92' in x['text']\"" "$L"
+L=$(N list)
+check "the texts are back: the message has its text, in the language of the box" "echo '$L' | one vol-full-later \"x['title']=='Laufwerk „later“ zu 92 % voll'\"" "$L"
+o=$(N send warn storage kind-newer disk-on-fire name=sda); L=$(N list)
+check "a kind this version has no text for is kept as a kind" "echo '$L' | one kind-newer \"x['title']=='disk-on-fire' and x['text']=='name=sda'\"" "$L"
+o=$(N send warn scripts one-word fehler error); L=$(N list)
+check "a text of one word with a second text behind it is still a text given as it is" "echo '$L' | one one-word \"x['title']=='fehler' and x['title_en']=='error'\"" "$L"
+o=$(N send warn scripts kind-like backup 'done=yes' 'Sicherung fertig'); L=$(N list)
+check "a word with name=value and a sentence behind it is still a text given as it is" "echo '$L' | one kind-like \"x['title']=='backup' and x['text']=='Sicherung fertig'\"" "$L"
 o=$(N send warn apps app-pinger-nas 'Pinger: NAS offline' 'Pinger: NAS offline' 'No answer' 'No answer'); check "a text given as it is (apps, own scripts) is kept as it is in every language" "N list | js \"d['items'][0]['title']=='Pinger: NAS offline' and d['items'][0]['text']=='No answer' and d['items'][0]['title_de']=='Pinger: NAS offline'\"" "$o"
 $U set shareos.notify=notify; $U set shareos.notify.email=1; $U set shareos.notify.smtp_host=mail.example.org; $U set shareos.notify.mail_to=a@example.org; $U commit shareos
 o=$(N send error storage vol-missing-daten vol-missing name=daten); check "e-mail in the language of the box" "echo \"\$o\" | grep -q 'Das Laufwerk ist nicht eingehängt'" "$o"

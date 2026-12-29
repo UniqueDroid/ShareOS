@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Language files: the interface is written in English; tools/i18n/catalog.json
-lists its texts and every i18n/<code>.json is built from it with
-tools/i18n/build-lang.py. Checks that
+lists its texts, po/shareos.pot is the gettext template made from it and
+po/<code>.po the translation of a language; every i18n/<code>.json is built
+from them with tools/i18n/build-lang.py --all. Checks that
 
+  - po/shareos.pot has the texts of the catalog and every po/<code>.po the
+    texts of the template, in its order (run build-lang.py --all after a
+    change); no text of the catalog is empty,
+  - tools/i18n/<code>.tsv holds nothing but the patterns and words (P<n>,
+    W<n>) of the recognition in the browser,
   - every language in languages.json (except the source "en") has a file,
     built from the current catalog (no stale or foreign keys),
   - placeholders ($1 …) are kept and every regular expression compiles,
@@ -16,9 +22,14 @@ tools/i18n/build-lang.py. Checks that
 
   tests/check-i18n.py
 """
+import glob
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, 'tools/i18n')
+import po  # noqa: E402
 
 D = 'src/shareos-core/www/i18n/'
 ph = re.compile(r'\$\d')
@@ -27,6 +38,46 @@ cat = json.load(open('tools/i18n/catalog.json', encoding='utf-8'))
 langs = json.load(open(D + 'languages.json', encoding='utf-8'))
 
 exact = set(cat['exact'])
+
+# the gettext files: template = catalog, every language = template
+if '' in exact:
+    errors.append('catalog: an empty text in "exact" (gettext keeps the header of a file under the empty text)')
+want, seen = [], set()
+for e in cat['exact']:
+    if e not in seen:
+        seen.add(e)
+        want.append((None, e))
+want += [('folder:' + fid, en) for fid, en in cat.get('folders', [])]
+for kind, title, text in cat.get('notify', []):
+    want += [(f'message:{kind}:{part}', en) for part, en in (('title', title), ('text', text)) if en]
+try:
+    pot = [e.key for e in po.read('po/shareos.pot')[1]]
+except (OSError, ValueError) as e:
+    pot = None
+    errors.append(f'po/shareos.pot: {e}')
+if pot is not None and pot != want:
+    errors.append(f'po/shareos.pot is not the catalog ({len(pot)} texts, the catalog has {len(want)}): run tools/i18n/build-lang.py --all')
+for l in langs:
+    code = l['code']
+    if code == 'en':
+        continue
+    try:
+        head, entries = po.read(f'po/{code}.po')
+    except (OSError, ValueError) as e:
+        errors.append(f'po/{code}.po: {e}')
+        continue
+    if [e.key for e in entries] != want:
+        errors.append(f'po/{code}.po does not have the texts of the template: run tools/i18n/build-lang.py --all')
+    if head.get('Language') != code:
+        errors.append(f'po/{code}.po: "Language" is {head.get("Language")!r}')
+for f in sorted(glob.glob('po/*.po')):
+    if os.path.basename(f)[:-3] not in [l['code'] for l in langs]:
+        errors.append(f'{f}: the language is not in {D}languages.json')
+for f in sorted(glob.glob('tools/i18n/*.tsv')):
+    for i, line in enumerate(open(f, encoding='utf-8'), 1):
+        if line.strip() and not line.startswith('#') and not re.match(r'[PW]\d+\t', line):
+            errors.append(f'{f}:{i}: only patterns (P<n>) and words (W<n>) belong here – whole texts are in po/')
+            break
 pat_en = {}
 for rx, en in cat['patterns']:
     if rx in pat_en:
@@ -127,7 +178,7 @@ if texts:
                     errors.append(f'{code}: message {k}: {what} {"missing" if e else "not in English"}')
                 same += code != 'en' and v == e and bool(re.search(r'[a-z]{4} [a-z]{4}', e))
         if same > 3:
-            errors.append(f'{code}: {same} messages are still English (NT<n>/NB<n> in tools/i18n/{code}.tsv)')
+            errors.append(f'{code}: {same} messages are still English (po/{code}.po)')
 # The tools of the box: no text of a language in them (German was written
 # there next to the English until 0.4.0-beta.6) – a message is a kind of the
 # catalog with its values. Every kind is used by a tool, and what a tool names
