@@ -9,7 +9,7 @@
 #   e.g. tests/test-scanner.sh app qemu-arm-static output/dns320l/target
 #
 # <unpacked app>: folder with bin/, lib/ and share/ of the .sapp, or the .sapp.
-# Needs python3, curl, ucode and uci in PATH (else the firmware's, with <qemu-user>).
+# Needs python3, curl, readelf, ucode and uci in PATH (else the firmware's, with <qemu-user>).
 # TARGET_CC=<compiler for the target>: needed for MIPS64, see getifaddrs-lo.c.
 #
 set -u
@@ -21,6 +21,8 @@ trap cleanup EXIT
 SRC=$(readlink -f "$1")
 mkdir -p "$T/app"
 if [ -d "$SRC" ]; then cp -r "$SRC/." "$T/app/"; else tar -xzf "$SRC" -C "$T/app"; fi
+# stack of a thread: MemSiz of GNU_STACK in the program's header (#335)
+STACK=$(($(readelf -lW "$T/app/bin/airsaned" 2>/dev/null | awk '$1 == "GNU_STACK" { print $6 }')))
 if [ -n "${2:-}" ]; then
 	FW=$(cd "$3" && pwd)
 	PRE=
@@ -83,6 +85,7 @@ printf "config global 'global'\n" > "$T/etc/config/storage"
 conf 0
 run apply
 D=$(st scanner | cut -d'|' -f1)
+check "airsaned: 2 MB of stack for a scan, not the 128 KB of musl (#335)" "[ $STACK = 2097152 ]"
 check "the scanner is found, with modes and size" "[ '$D' = test:0 ] && run status | grep -q '^scanner=test:0|Noname|frontend-tester|Gray+Color|75,100,150,200,300,400,600|200|200$'"
 check "resolutions stop at 600 dpi" "! run status | grep '^scanner=' | grep -q 1200"
 check "not shared while switched off" "[ \"\$(st running)\" = 0 ] && ! ls $T/etc/avahi/services/*.service >/dev/null 2>&1"
