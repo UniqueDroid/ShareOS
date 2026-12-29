@@ -119,5 +119,28 @@ afterSystemPage('notifications', () => {
 /* --- clicks (data-act) --- */
 
 Object.assign(ACTIONS, {
-	log() { loadLog(); }
+	log() { loadLog(); },
+	async 'note-read'(el) { try { await rpc('shareos.notify', 'read', { id: el.dataset.id }); } catch (e) { toast(e.message, true); } loadNotes(); },
+	async 'note-del'(el) {
+		if (el.dataset.id === 'all' && !await confirmDlg('Delete all messages?', 'The list is emptied. If a problem persists, the box reports it again at the next check.', 'Delete')) return;
+		try { await rpc('shareos.notify', 'delete', { id: el.dataset.id }); } catch (e) { toast(e.message, true); }
+		loadNotes();
+	},
+	async 'tg-chats'(el) {
+		el.disabled = true;
+		try {
+			const r = await rpc('shareos.notify', 'telegram_chats');
+			if (!r.chats.length) { toast('No message to the bot yet – first save the token, then write to the bot in Telegram.', true); return; }
+			const c = r.chats[r.chats.length - 1];
+			$('#f-notify input[name=push_chat]').value = c.id;
+			toast(`Chat found: ${c.name || c.username || c.id} – now save.`);
+		} catch (e) { toast('Telegram: ' + e.message, true); }
+		finally { el.disabled = false; }
+	},
+	async 'note-test'(el) {
+		el.disabled = true;
+		try { await rpc('shareos.notify', 'test'); toast('Test message sent.'); }
+		catch (e) { toast('Test: ' + e.message, true); }
+		el.disabled = false;
+	}
 });
