@@ -2334,7 +2334,7 @@
 		"Show on the login page",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.",
 		"the desktop view is part of ShareOS now and needs no app",
-		"* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+		"* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 	],
 	"patterns": [
 		[

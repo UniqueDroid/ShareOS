@@ -6954,7 +6954,7 @@ msgstr ""
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr ""
 
-msgid "* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md"
+msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr ""
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")

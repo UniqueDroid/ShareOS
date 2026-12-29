@@ -2,8 +2,10 @@
 // (tests/mock-ubus.py). Eight of the languages were translated by a machine
 // and have not been read by a native speaker: the list marks them, and a note
 // below it says what the mark means – under System -> Appearance and in the
-// first step of the first-time setup. Which language is marked comes from its
-// po/<code>.po (X-ShareOS-Translation: machine), through i18n/languages.json.
+// first step of the first-time setup. A language is marked while its
+// po/<code>.po has translations no native speaker has read yet (gettext:
+// "#, fuzzy"; Weblate: "needs editing") – through i18n/languages.json, which is
+// built from the .po files.
 //
 //   node tests/ui-language.js        (needs playwright and python3)
 'use strict';
@@ -15,9 +17,9 @@ const path = require('path');
 const TOP = path.resolve(__dirname, '..');
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
 const MACHINE = fs.readdirSync(path.join(TOP, 'po')).filter((f) => f.endsWith('.po'))
-	.filter((f) => /^"X-ShareOS-Translation: machine\\n"$/m.test(fs.readFileSync(path.join(TOP, 'po', f), 'utf8'))).map((f) => f.slice(0, -3)).sort();
-const NOTE_EN = '* Translated by a machine and not yet read by a native speaker. Corrections are welcome: docs/TRANSLATING.md';
-const NOTE_DE = '* Maschinell übersetzt und noch von keinem Muttersprachler gelesen. Korrekturen sind willkommen: docs/TRANSLATING.md';
+	.filter((f) => /^#, fuzzy$/m.test(fs.readFileSync(path.join(TOP, 'po', f), 'utf8'))).map((f) => f.slice(0, -3)).sort();
+const NOTE_EN = '* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md';
+const NOTE_DE = '* Enthält maschinell übersetzte Texte, die noch kein Muttersprachler gelesen hat. Korrekturen sind willkommen: docs/TRANSLATING.md';
 let pass = 0, fail = 0;
 function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,7 +37,7 @@ const marked = (opts) => opts.filter(([, t]) => / \*$/.test(t)).map(([c]) => c).
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json());
 	try {
 		for (let i = 0; i < 40; i++) { try { await fetch(url); break; } catch (err) { await sleep(150); } }
-		check('the files of eight languages say that a machine translated them, the German one does not', MACHINE.length === 8 && !MACHINE.includes('de'), MACHINE.join(' '));
+		check('eight languages have texts no native speaker has read yet, German has none', MACHINE.length === 8 && !MACHINE.includes('de'), MACHINE.join(' '));
 		const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
 		const errors = [];
 		p.on('pageerror', (err) => errors.push(err.message));

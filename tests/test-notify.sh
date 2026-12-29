@@ -13,7 +13,9 @@ R=$T/root; mkdir -p "$R/etc/config" "$R/proc" "$R/tmp/sys" "$R/tmp/shareos-stora
 cp "$TOP/src/shareos-core/etc/config/shareos" "$TOP/src/shareos-core/etc/config/storage" "$R/etc/config/"
 pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; echo "      ${3:-}"; failed=$((failed+1)); fi; }
-# the texts of the messages in every language (built by tools/i18n/build-lang.py)
+# the texts of the messages in every language: built from po/ (not kept in
+# the repository)
+"$TOP/src/shareos-core/build-parts.sh"
 export SHAREOS_NOTIFY_TEXTS=$TOP/src/shareos-core/usr/share/shareos/notify.json
 N() { SHAREOS_ROOT=$R SHAREOS_NOTIFY_DRY=1 "$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$TOP/src/shareos-core/usr/sbin/shareos-notify" "$@" 2>&1; }
 U="$BIN/uci -c $R/etc/config"

@@ -22,9 +22,13 @@ ifeq ($(BR2_PACKAGE_INITSCRIPTS),y)
 SHAREOS_CORE_DEPENDENCIES += initscripts
 endif
 
-# password encryption for settings backups (AES-256-GCM via mbedTLS)
+# build-parts.sh: app.js and the rpcd plugin from their parts. build-lang.py:
+# what the box loads of the translations (www/i18n/*.json, notify.json), from
+# po/ – needs python3 on the build machine. shareos-crypt: password encryption
+# for settings backups (AES-256-GCM via mbedTLS)
 define SHAREOS_CORE_BUILD_CMDS
 	sh $(@D)/build-parts.sh $(@D)
+	python3 $(BR2_EXTERNAL_SHAREOS_PATH)/tools/i18n/build-lang.py --build --out $(@D)
 	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -o $(@D)/shareos-crypt $(@D)/src/shareos-crypt.c -lmbedcrypto
 endef
 
