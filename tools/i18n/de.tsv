@@ -1128,7 +1128,7 @@ E1141	MEIN VERBRAUCH
 E1143	FREI
 E1144	LIMIT
 E1145	ZUSTAND
-E1146	Gesundheit
+E1146	Zustand
 E1147	SELBSTTEST
 E1148	GUT
 E1149	ACHTUNG
@@ -2799,3 +2799,85 @@ E2330	Wechselt die Ansicht sofort, in diesem Browser.
 E2331	Auf der Anmeldeseite anzeigen
 E2332	Die beiden Schalter gelten für alle. Ausgeschaltet behält jeder Browser die Ansicht, die er hat.
 E2333	die Desktop-Ansicht gehört jetzt zu ShareOS und braucht keine App
+NT0	Testnachricht
+NB0	Wenn du das liest, kommen Meldungen von ShareOS an.
+NT1	RAID {md} unvollständig
+NB1	Eine Platte fehlt oder ist ausgefallen ({health}). Die Daten liegen nur noch auf einer Platte. Neue Platte einsetzen und unter Speicher „Spiegel reparieren“ wählen.
+NT2	Laufwerk „{name}“ nicht verfügbar
+NB2	Das Laufwerk ist nicht eingehängt (Platte fehlt, defekt oder wird noch geprüft).
+NT3	Laufwerk „{name}“ zu {used} % voll
+NB3	Bitte Platz schaffen oder alte Dateien verschieben.
+NT4	Temperatur der Box nicht lesbar
+NB4	Seit über 90 Sekunden kommt kein Wert; der Lüfter läuft sicherheitshalber mit voller Drehzahl. Die Box neu starten, wenn es so bleibt.
+NT5	Box zu warm: {temp} °C
+NB5	Lüfter, Staub und Aufstellort prüfen (Grenze {max} °C).
+NT6	Platte {disk}: SMART meldet Probleme
+NB6	{reasons}Daten sichern und die Platte bald tauschen.
+NT7	Platte {disk}: SMART meldet Auffälligkeiten
+NB7	{reasons}Unter Speicher → Zustand beobachten.
+NT8	Gesamtbewertung der Platte: FEHLER
+NT9	letzter Selbsttest fehlgeschlagen
+NT10	umgelagerte Sektoren: {v}
+NT11	schwebende Sektoren: {v}
+NT12	nicht korrigierbare Sektoren: {v}
+NT13	Übertragungsfehler (CRC): {v} – Anschluss prüfen
+NT14	Fehler im Fehlerprotokoll: {v}
+NT15	SSD fast verbraucht: noch {v} %
+NT16	SSD-Lebensdauer: noch {v} %
+NT17	Temperatur {v} °C
+NT18	Wert {name} unter der Schwelle
+NT19	Wert {name} unter der Schwelle (früher)
+NT20	Update verfügbar: {version}
+NB20	Unter System → Firmware installieren.
+NT21	Testimage für ein neues Modell
+NB21	root behält das Passwort shareos – die Box nur im eigenen Netz nutzen. Bitte die Geräteinfo schicken: http://<Box>/deviceinfo
+NT22	Geänderte Systemdateien beiseitegelegt
+NB22	Das Update hat auf der Box geänderte Systemdateien nach {dir} verschoben, damit sie die neuen nicht verdecken: {files}
+NT23	DynDNS-Aktualisierung fehlgeschlagen
+NB23	System → Netzwerk → DynDNS: {error}
+NT24	USB-Kopie fertig
+NB24	{files} Dateien ({mb} MB) nach {dest}.
+NT25	USB-Kopie fehlgeschlagen
+NB25	USB-Kopie abgebrochen: {error}
+NT26	Let's-Encrypt-Zertifikat nicht erneuert
+NB26	Neuer Versuch morgen. Protokoll: {log}
+NT27	SMB-Passwort von {user} nicht gesetzt
+NB27	Die Anmeldung an Freigaben geht für dieses Konto nicht. Das Passwort des Kontos noch einmal setzen.
+NT28	Cloud-Sync „{job}“ fehlgeschlagen
+NB28	{error}
+NT29	Snapshot „{job}“ fehlgeschlagen
+NB29	{error}
+NT30	Speicher-Auftrag fehlgeschlagen
+NB30	{error}
+NT31	Laufwerk {name}: Prüfung nötig
+NB31	{reason} ({fs}). Die Prüfung dauert bei dieser Größe Stunden und läuft deshalb nicht beim Start. Daten sichern, dann im Terminal: shareos-storage check {name}
+NT32	Im Dateisystem sind Fehler vermerkt
+NT33	Das Laufwerk wurde nicht sauber ausgehängt
+NT34	Laufwerk {name}: Fehler im Dateisystem
+NB34	Die automatische Prüfung beim Einhängen konnte nicht alles reparieren. Daten sichern und das Dateisystem von Hand prüfen (e2fsck).
+NT35	Aufgabe „{job}“ von {app} fehlgeschlagen
+NB35	Exit-Code {rc} – siehe Protokoll unter Apps → Installiert, Knopf „Aufgaben“ der App.
+NT36	Aufgabe „{job}“ von {app} fehlgeschlagen
+NB36	Zeitlimit überschritten.
+NT37	Stromausfall – die Box läuft über die USV
+NT38	Stromausfall – die Box läuft über die USV
+NB38	Sie fährt nach {minutes} Minuten herunter, wenn der Strom nicht zurückkommt.
+NT39	Strom wieder da
+NT40	USV-Akku fast leer – die Box fährt herunter
+NT41	Die Box fährt wegen der USV herunter
+NT42	Keine Verbindung zur USV
+NB42	USB-Kabel prüfen.
+NT43	USV-Akku tauschen
+NB43	Die USV meldet einen verbrauchten Akku.
+NT44	ShareOS Lite ist auf dem Laufwerk {volume} installiert
+NB44	Bitte die Box jetzt neu starten: Danach läuft das System von der Platte und Einstellungen bleiben erhalten.
+NT45	DNS-323 rev A1: noch nicht getestet
+NB45	ShareOS ist bisher nur auf rev B1 gelaufen. Prozessor und SATA-Chip dieser Revision sind andere, die Treiber dafür sind dabei. Bitte Lüfter, Temperatur (Übersicht), LEDs, Tasten und das Ausschalten prüfen und das Ergebnis auf GitHub melden.
+NT46	DNS-323 rev C1: Lüfter noch nicht getestet
+NB46	ShareOS ist bisher nur auf rev B1 gelaufen. Der Lüftertreiber dieser Revision ist neu und noch auf keiner Box gelaufen: in den ersten Stunden die Temperatur unter Übersicht beobachten und prüfen, ob der Lüfter anläuft. Die Reset-Taste kann das System auf dieser Revision nicht lesen. Bitte das Ergebnis auf GitHub melden.
+NT47	ShareOS Lite läuft aus dem Arbeitsspeicher
+NB47	Noch ist nichts gespeichert. Unter Speicher ein Laufwerk anlegen (ext4): Das System wird darauf installiert, danach die Box neu starten.
+NT48	USB-Kopie fehlgeschlagen
+NB48	Ziellaufwerk {volume} ist nicht eingehängt.
+NT49	USB-Kopie fehlgeschlagen
+NB49	Zu wenig Platz auf {volume}: {need} MB nötig, {free} MB frei. Nichts kopiert.

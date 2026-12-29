@@ -57,16 +57,16 @@ function paperlessView() {
 		${!d.inboxes.length ? html`<div class="panel"><div class="empty">${svg(I.doc)}<span>${d.url ? 'No inbox yet.' : 'No inbox yet. First enter the address of Paperless above.'}</span></div></div>`
 			: isTable('inboxes') ? html`<div class="tw"><table class="t" style="min-width:820px"><thead><tr><th>INBOX</th><th>FOLDER</th><th>WAITING</th><th>LOAD</th><th></th></tr></thead>
 				<tbody>${d.inboxes.map((ib) => html`<tr>
-					<td><b>${ib.name}</b><div class="mut" style="font-size:12px">${ib.owner ? 'personal: ' + ib.owner : 'shared'}${ib.enabled ? '' : ' · off'}</div></td>
+					<td><b data-i18n-skip>${ib.name}</b><div class="mut" style="font-size:12px">${ib.owner ? 'personal: ' + ib.owner : 'shared'}${ib.enabled ? '' : ' · off'}</div></td>
 					<td><code>${inboxWhere(ib)}</code></td><td>${ib.waiting}</td>
-					<td>${ib.recent[0] ? html`${plStateTag(ib.recent[0])} <span class="mut" style="font-size:12px">${ib.recent[0].file}</span>` : html`<span class="mut">–</span>`}</td>
+					<td>${ib.recent[0] ? html`${plStateTag(ib.recent[0])} <span class="mut" style="font-size:12px" data-i18n-skip>${ib.recent[0].file}</span>` : html`<span class="mut">–</span>`}</td>
 					<td><div class="acts">${inboxActions(ib)}</div></td></tr>`)}</tbody></table></div>`
 			: html`<div class="grid">${d.inboxes.map((ib) => html`<div class="card${ib.enabled ? '' : ' off'}">
 				<div class="icon">${svg(I.doc)}<span class="dot ${!(ib.enabled && ib.token_set) ? 'down' : ib.recent[0]?.state === 'FAILURE' ? 'warn' : 'up'}"></span></div>
-				<div class="info"><div class="name">${ib.name}</div>
+				<div class="info"><div class="name" data-i18n-skip>${ib.name}</div>
 					<div class="desc">${ib.owner ? `personal inbox of ${ib.owner} · ` : 'shared inbox · '}${ib.token_hint ? 'token ' + ib.token_hint : 'no token'}</div>
 					<div class="desc" style="margin-top:6px">${ib.waiting ? ib.waiting + ' file(s) waiting' : 'nothing waiting'}</div>
-					${ib.recent.slice(0, 3).map((x) => html`<div class="desc" style="margin-top:4px;font-size:12px">${plStateTag(x)} ${x.file} <span class="mut">${fmtTime(x.time)}</span></div>`)}
+					${ib.recent.slice(0, 3).map((x) => html`<div class="desc" style="margin-top:4px;font-size:12px">${plStateTag(x)} ${nm(x.file)} <span class="mut">${fmtTime(x.time)}</span></div>`)}
 					<div class="ip">${inboxWhere(ib)}</div>
 					<div class="acts" style="margin-top:12px">${inboxActions(ib)}</div></div></div>`)}</div>`}
 		${!e ? html`<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="pl-new" ${d.url ? '' : 'disabled'}>New inbox</button></div>` : ''}
@@ -74,7 +74,7 @@ function paperlessView() {
 	${S.plLog ? html`<section class="sec"><div class="panel">
 		<div class="ph"><span class="pt">LOG · ${S.plLog.name}</span><button class="btn sm ghost ml" type="button" data-act="pl-log-close">Close</button></div>
 		${S.plLog.entries.length ? html`<div class="tw"><table class="t" style="min-width:560px"><thead><tr><th>TIME</th><th>FILE</th><th>STATUS</th><th>MESSAGE</th></tr></thead>
-			<tbody>${S.plLog.entries.map((x) => html`<tr><td class="mut">${fmtTime(x.time)}</td><td>${x.file}</td><td>${plStateTag(x)}</td><td class="mut" style="font-size:12px">${x.message}</td></tr>`)}</tbody></table></div>`
+			<tbody>${S.plLog.entries.map((x) => html`<tr><td class="mut">${fmtTime(x.time)}</td><td data-i18n-skip>${x.file}</td><td>${plStateTag(x)}</td><td class="mut" style="font-size:12px">${x.message}</td></tr>`)}</tbody></table></div>`
 			: html`<p class="mut" style="margin:0">Nothing transferred yet.</p>`}
 	</div></section>` : ''}`;
 }
@@ -91,12 +91,12 @@ function inboxEditor(e) {
 		<div class="ph"><span class="pt">${isNew ? 'NEW INBOX' : 'INBOX ' + x.name.toUpperCase()}</span><button class="btn sm ghost ml" type="button" data-act="pl-cancel">Cancel</button></div>
 		<div class="fields">
 			<label class="f"><span>TYPE</span><select name="kind"${isNew ? '' : raw(' disabled')}><option value="user"${x.owner || isNew ? raw(' selected') : ''}>personal (folder “Paperless” in the personal folder)</option><option value="share"${!x.owner && !isNew ? raw(' selected') : ''}>shared (folder of a share)</option></select></label>
-			<label class="f" id="ib-owner"><span>USER</span><select name="owner"${isNew ? '' : raw(' disabled')}>${users.map((u) => html`<option value="${u.name}"${x.owner === u.name ? raw(' selected') : ''}>${u.name}${u.fullname ? ' – ' + u.fullname : ''}</option>`)}</select></label>
-			<label class="f" id="ib-share" hidden><span>SHARE</span><select name="share"${isNew ? '' : raw(' disabled')}>${S.shares.shares.map((sh) => html`<option value="${sh.name}"${x.share === sh.name ? raw(' selected') : ''}>${sh.name}</option>`)}</select></label>
+			<label class="f" id="ib-owner"><span>USER</span><select name="owner"${isNew ? '' : raw(' disabled')}>${users.map((u) => html`<option value="${u.name}" data-i18n-skip${x.owner === u.name ? raw(' selected') : ''}>${u.name}${u.fullname ? ' – ' + u.fullname : ''}</option>`)}</select></label>
+			<label class="f" id="ib-share" hidden><span>SHARE</span><select name="share"${isNew ? '' : raw(' disabled')}>${S.shares.shares.map((sh) => html`<option value="${sh.name}" data-i18n-skip${x.share === sh.name ? raw(' selected') : ''}>${sh.name}</option>`)}</select></label>
 			<label class="f"><span>API TOKEN${isNew ? '' : ' (EMPTY = KEEP)'}</span><input name="token" type="password" autocomplete="off" placeholder="${x.token_hint || 'from Paperless: Profile → API token'}"${isNew ? raw(' required') : ''}></label>
 		</div>
 		${!isNew && e.tags ? html`<div class="pt" style="margin:16px 0 8px">TAGS FOR NEW DOCUMENTS</div>
-			<div style="display:flex;flex-wrap:wrap;gap:6px 18px">${e.tags.length ? e.tags.map((t) => html`<label class="chk"><input type="checkbox" class="ib-tag" value="${t.id}"${x.tags.includes(String(t.id)) ? raw(' checked') : ''}>${t.name}</label>`) : html`<span class="mut">no tags found</span>`}</div>` : ''}
+			<div style="display:flex;flex-wrap:wrap;gap:6px 18px">${e.tags.length ? e.tags.map((t) => html`<label class="chk"><input type="checkbox" class="ib-tag" value="${t.id}"${x.tags.includes(String(t.id)) ? raw(' checked') : ''}>${nm(t.name)}</label>`) : html`<span class="mut">no tags found</span>`}</div>` : ''}
 		<label class="chk" style="margin-top:12px"><input type="checkbox" name="enabled"${x.enabled !== false ? raw(' checked') : ''}>active</label>
 		${!users.length && isNew ? html`<p class="note">Personal inboxes need a user with a personal folder.</p>` : ''}
 		<div class="acts" style="margin-top:14px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="pl-test">Test connection</button></div>

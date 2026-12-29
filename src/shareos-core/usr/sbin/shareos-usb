@@ -276,7 +276,7 @@ cmd_copy() {
 	[ -n "$rel" ] || rel="USB copies"
 	echo "$vol" | grep -qE '^[A-Za-z0-9._-]+$' || { copy_state state error error "no target set"; exit 1; }
 	echo "/$rel/" | grep -qE '/\.\.?/|//' && { copy_state state error error "invalid target folder"; exit 1; }
-	grep -q " /mnt/$vol " /proc/mounts || { copy_state state error error "target drive not mounted"; notify_copy warn "Ziellaufwerk $vol ist nicht eingehängt." "Target drive $vol is not mounted."; exit 1; }
+	grep -q " /mnt/$vol " /proc/mounts || { copy_state state error error "target drive not mounted"; notify_copy warn usb-copy-no-target "volume=$vol"; exit 1; }
 	mkdir $COPY.lock 2>/dev/null || { log "USB copy is already running"; exit 0; }
 	trap 'rmdir $COPY.lock 2>/dev/null; led off' EXIT
 	srcs=$(cmd_list | awk '{print $2}')
@@ -290,7 +290,7 @@ cmd_copy() {
 	avail=$(df -k /mnt/$vol | awk 'NR == 2 {print $4}')
 	if [ "$need" -gt "$avail" ]; then
 		copy_state state error error "not enough space" need $((need * 1024)) avail $((avail * 1024))
-		notify_copy warn "Zu wenig Platz auf $vol: $((need / 1024)) MB nötig, $((avail / 1024)) MB frei. Nichts kopiert." "Not enough space on $vol: $((need / 1024)) MB needed, $((avail / 1024)) MB free. Nothing copied."
+		notify_copy warn usb-copy-no-space "volume=$vol" "need=$((need / 1024))" "free=$((avail / 1024))"
 		led blink 100; sleep 5; exit 1
 	fi
 	copy_state state running time "$(date +%s)" bytes $((need * 1024))
@@ -307,18 +307,18 @@ cmd_copy() {
 	sync
 	if [ -n "$err" ]; then
 		copy_state state error time "$(date +%s)" error "$err" files $files
-		notify_copy warn "USB-Kopie abgebrochen: $err" "USB copy stopped: $err"
+		notify_copy warn usb-copy-failed "error=$err"
 		led blink 100; sleep 5; exit 1
 	fi
 	copy_state state done time "$(date +%s)" files $files bytes $((need * 1024)) dest "${dests# }"
 	log "USB copy: $files files into${dests}"
-	notify_copy info "$files Dateien ($((need / 1024)) MB) nach $(echo $dests | sed 's|/mnt/||g')." "$files files ($((need / 1024)) MB) into $(echo $dests | sed 's|/mnt/||g')."
+	notify_copy info usb-copy-done "files=$files" "mb=$((need / 1024))" "dest=$(echo $dests | sed 's|/mnt/||g')"
 }
 
-notify_copy() {   # level text_de text_en
-	/usr/sbin/shareos-notify send "$1" storage usb-copy-$(date +%s) \
-		"$([ "$1" = info ] && echo 'USB-Kopie fertig' || echo 'USB-Kopie fehlgeschlagen')" \
-		"$([ "$1" = info ] && echo 'USB copy done' || echo 'USB copy failed')" "$2" "$3" >/dev/null 2>&1
+notify_copy() {   # level kind [name=value …]  (the kinds: tools/i18n/catalog.json "notify")
+	local level=$1 kind=$2
+	shift 2
+	/usr/sbin/shareos-notify send "$level" storage "usb-copy-$(date +%s)" "$kind" "$@" >/dev/null 2>&1
 }
 
 case "$1" in

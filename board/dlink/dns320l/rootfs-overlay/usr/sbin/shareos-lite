@@ -32,6 +32,7 @@ board_detect
 
 log() { logger -t shareos-lite "$*" 2>/dev/null; echo "$*"; }
 die() { log "ERROR: $*"; exit 1; }
+# a message of the box: <level> <source> <key> <kind> [name=value …] (the kinds: tools/i18n/catalog.json "notify")
 notify() { shareos-notify send "$@" >/dev/null 2>&1; }
 
 mode() {
@@ -79,10 +80,7 @@ cmd_install() {
 	sync
 	echo "$v" > "$MARK"
 	log "ShareOS Lite is on volume $v – restart the box to run from the disk"
-	notify info system lite-installed \
-		"ShareOS Lite ist auf dem Volume $v installiert" "ShareOS Lite is installed on volume $v" \
-		"Bitte die Box jetzt neu starten: Danach läuft das System von der Platte und Einstellungen bleiben erhalten." \
-		"Please restart the box now: after that the system runs from the disk and settings are kept."
+	notify info system lite-installed lite-installed "volume=$v"
 }
 
 cmd_finish() {
@@ -101,14 +99,8 @@ rev_note() {
 	[ "$BOARD_ID" = dns323 ] || return 0
 	[ -e "$OV/rev-note" ] && return 0
 	case "$(awk -F': *' '/^Revision/ { print $2 }' "$R/proc/cpuinfo" 2>/dev/null)" in
-	0000) notify warn system lite-rev \
-		"DNS-323 rev A1: noch nicht getestet" "DNS-323 rev A1: not tested yet" \
-		"ShareOS ist bisher nur auf rev B1 gelaufen. Prozessor und SATA-Chip dieser Revision sind andere, die Treiber dafür sind dabei. Bitte Lüfter, Temperatur (Übersicht), LEDs, Tasten und das Ausschalten prüfen und das Ergebnis auf GitHub melden." \
-		"ShareOS has run on rev B1 only so far. Processor and SATA chip of this revision are different ones, their drivers are included. Please check fan, temperature (Overview), LEDs, buttons and switching off, and report the result on GitHub." ;;
-	0002) notify warn system lite-rev \
-		"DNS-323 rev C1: Lüfter noch nicht getestet" "DNS-323 rev C1: fan not tested yet" \
-		"ShareOS ist bisher nur auf rev B1 gelaufen. Der Lüftertreiber dieser Revision ist neu und noch auf keiner Box gelaufen: in den ersten Stunden die Temperatur unter Übersicht beobachten und prüfen, ob der Lüfter anläuft. Die Reset-Taste kann das System auf dieser Revision nicht lesen. Bitte das Ergebnis auf GitHub melden." \
-		"ShareOS has run on rev B1 only so far. The fan driver of this revision is new and has not run on a box yet: watch the temperature under Overview during the first hours and check that the fan starts. The system cannot read the reset button on this revision. Please report the result on GitHub." ;;
+	0000) notify warn system lite-rev lite-rev-a1 ;;
+	0002) notify warn system lite-rev lite-rev-c1 ;;
 	*) return 0 ;;
 	esac
 	[ "$(mode)" = disk ] && : > "$OV/rev-note"
@@ -119,10 +111,7 @@ cmd_confirm() {
 	rev_note
 	case "$(mode)" in
 	live)
-		[ -s "$MARK" ] || notify warn system lite-live \
-			"ShareOS Lite läuft aus dem Arbeitsspeicher" "ShareOS Lite runs from RAM" \
-			"Noch ist nichts gespeichert. Unter Speicher ein Volume anlegen (ext4): Das System wird darauf installiert, danach die Box neu starten." \
-			"Nothing is kept yet. Create a volume (ext4) under Storage: the system is installed on it, then restart the box."
+		[ -s "$MARK" ] || notify warn system lite-live lite-live
 		;;
 	disk)
 		# no slot on trial: this is the system that ran before. A restart that

@@ -237,7 +237,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
 .step.act{border-color:var(--accent);box-shadow:var(--glow)}
 .ft{margin-top:12px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .ft b{color:var(--soft);font-weight:600}
-@media(max-width:640px){.sos{padding:24px 16px 56px}.brand{font-size:32px}.side{align-items:flex-start}.clockline{justify-content:flex-start}.meta{text-align:left}.search kbd{display:none}}
+@media(max-width:640px){.sos{padding:24px 16px 56px}.brand{font-size:32px}.side{align-items:flex-start}.side>.row{justify-content:flex-start;flex-wrap:wrap}.chip.keep small{display:none}.clockline{justify-content:flex-start}.meta{text-align:left}.search kbd{display:none}}
 
 /* --- additions for the real interface ------------------------------------ */
 html,body{margin:0;background:#06090d}

@@ -15,6 +15,7 @@ English texts to that language. No code changes are needed.
 | `tools/i18n/<code>.tsv` | The translation of one language, one line per entry: `E<n>`, `P<n>` or `W<n>`, a tab, the translated text |
 | `src/shareos-core/www/i18n/<code>.json` | Built from the two with `tools/i18n/build-lang.py` – this is what the box loads |
 | `src/shareos-core/www/i18n/languages.json` | The languages offered under System → Appearance → Language |
+| `src/shareos-core/usr/share/shareos/notify.json` | The messages of the box (System → Messages, e-mail, push) in all languages, built from the `notify` section of the catalog and the `NT<n>`/`NB<n>` lines of the lists – see [Messages of the box](#messages-of-the-box) |
 
 The `.json` files are generated: change the `.tsv` and build again, never edit
 the `.json` by hand.
@@ -72,6 +73,39 @@ Checks (also in CI):
   and every English text – the rpc plugin's error messages included – has a translation (pieces that only exist inside a
   longer text at runtime, and names that are the same in every language, are
   listed in `tests/i18n-pieces.json`).
+
+## Messages of the box
+
+What the box reports by itself – a degraded RAID, a full volume, a failed
+cloud sync – is not translated in the browser: the same text also goes out by
+e-mail and push, where there is no browser. A message is kept as its *kind* and
+its values, and `shareos-notify` makes the text in the language of the box
+when it is shown or sent.
+
+```sh
+shareos-notify send warn storage vol-full-data vol-full name=data used=91
+```
+
+- The kinds are the `notify` section of `tools/i18n/catalog.json`: `[kind,
+  title, text]` in English, values as `{name}`. A text may be empty.
+- A translation has `NT<n>` (title) and `NB<n>` (text) in its `.tsv`, with the
+  same `{values}`; `build-lang.py --list` prints them with their numbers.
+  Name pages and buttons as the interface of that language does (*Storage →
+  Health* is *Speicher → Zustand* in German).
+- `build-lang.py --all` writes `usr/share/shareos/notify.json`. A language
+  without a text for a kind gets the English one.
+- A value that is a text of its own is given as `@kind`
+  (`reason=@fsck-reason-errors`); the reasons of a SMART rating are a list of
+  such texts.
+- A new message: add its kind at the end of `notify`, the two lines to every
+  `.tsv`, build, and call `shareos-notify send … <kind> name=value …` in the
+  tool. **No text of any language in a tool** – `tests/check-i18n.py` refuses
+  German there, a kind no tool uses, a translation with other values and a
+  language whose messages are still English.
+- Messages of apps come as text (`shareos-app-notify`, the SDK) and are shown
+  as the app wrote them.
+- Not translated: what a program said that is part of a message (the error of
+  rclone in *Cloud sync “x” failed*, of a snapshot or a storage job).
 
 ## Languages shipped
 

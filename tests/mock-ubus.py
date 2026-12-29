@@ -23,6 +23,24 @@ SID = 'c0ffee00c0ffee00c0ffee00c0ffee00'
 T0 = time.time()
 
 
+def note_texts(m):
+    """a message as shareos-notify lists it: title and text in the language of the box"""
+    with open(WWW.parent / 'usr/share/shareos/notify.json', encoding='utf-8') as f:
+        texts = json.load(f)
+
+    def render(lang):
+        if 'msg' not in m:
+            return (m['title_de'], m['text_de']) if lang == 'de' else (m['title_en'], m['text_en'])
+        t = texts.get(lang, texts['en']).get(m['msg']) or texts['en'][m['msg']]
+        fill = lambda s: __import__('re').sub(r'\{([a-z_]+)\}', lambda k: str(m['args'].get(k.group(1), '')), s)  # noqa: E731
+        return fill(t[0]), fill(t[1])
+    out = dict(m)
+    out['title'], out['text'] = render(STATE['lang'])
+    out['title_en'], out['text_en'] = render('en')
+    out['title_de'], out['text_de'] = render('de')
+    return out
+
+
 def mock_folder(fid):
     """name of a folder the box creates, in the language of the box (i18n/<lang>.json "folders")"""
     en = {'shared': 'Shared', 'usb': 'USB copies'}
@@ -580,19 +598,23 @@ def call(obj, method, args):
     if obj == 'shareos.files':
         return files_call(STATE['sessions'].get(SID, 'root'), method, args)
     if obj == 'shareos.notify':
+        # as the box keeps them: a kind with its values (the text is made in the
+        # language of the box, see note_texts), or – from an app – a text as it is
         N = STATE.setdefault('notes', [
-            {'id': 'a1', 'key': 'raid-md0', 'level': 'error', 'source': 'storage', 'title_de': 'RAID md0 unvollständig', 'title_en': 'RAID md0 degraded',
-             'text_de': 'Eine Platte fehlt oder ist ausgefallen (U_). Neue Platte einsetzen und unter Speicher „Spiegel reparieren“ wählen.',
-             'text_en': 'A disk is missing or failed (U_). Put in a new disk and choose “Repair mirror” under Storage.', 'time': int(time.time()) - 3600, 'last': int(time.time()) - 600, 'count': 7, 'read': False, 'resolved': False},
-            {'id': 'a2', 'key': 'update-0.1.0-beta.9', 'level': 'info', 'source': 'update', 'title_de': 'Update verfügbar: 0.1.0-beta.9', 'title_en': 'Update available: 0.1.0-beta.9',
-             'text_de': 'Unter System → Firmware installieren.', 'text_en': 'Install it under System → Firmware.', 'time': int(time.time()) - 7200, 'last': int(time.time()) - 7200, 'count': 1, 'read': True, 'resolved': False},
-            {'id': 'a3', 'key': 'temp', 'level': 'warn', 'source': 'system', 'title_de': 'Box zu warm: 57 °C', 'title_en': 'Box too warm: 57 °C', 'text_de': '', 'text_en': '',
-             'time': int(time.time()) - 86400, 'last': int(time.time()) - 86000, 'count': 2, 'read': True, 'resolved': True}])
+            {'id': 'a1', 'key': 'raid-md0', 'level': 'error', 'source': 'storage', 'msg': 'raid-degraded', 'args': {'md': 'md0', 'health': 'U_'},
+             'time': int(time.time()) - 3600, 'last': int(time.time()) - 600, 'count': 7, 'read': False, 'resolved': False},
+            {'id': 'a2', 'key': 'update-0.1.0-beta.9', 'level': 'info', 'source': 'update', 'msg': 'update-available', 'args': {'version': '0.1.0-beta.9'},
+             'time': int(time.time()) - 7200, 'last': int(time.time()) - 7200, 'count': 1, 'read': True, 'resolved': False},
+            {'id': 'a3', 'key': 'temp', 'level': 'warn', 'source': 'system', 'msg': 'temp-high', 'args': {'temp': 57, 'max': 55},
+             'time': int(time.time()) - 86400, 'last': int(time.time()) - 86000, 'count': 2, 'read': True, 'resolved': True}]
+            + ([{'id': 'a4', 'key': 'app-pinger-nas', 'level': 'warn', 'source': 'apps', 'title_de': 'Pinger: Check and Recovery', 'title_en': 'Pinger: Check and Recovery',
+                 'text_de': 'Services stopped and running again', 'text_en': 'Services stopped and running again',
+                 'time': int(time.time()) - 500, 'last': int(time.time()) - 500, 'count': 1, 'read': True, 'resolved': False}] if os.environ.get('MOCK_APP_NOTE') else []))
         C = STATE.setdefault('notecfg', {'email': False, 'smtp_host': '', 'smtp_tls': 'starttls', 'smtp_port': '', 'smtp_user': '', 'mail_from': '', 'mail_to': '',
                                           'email_level': 'warn', 'push': True, 'push_type': 'ntfy', 'push_url': 'https://ntfy.sh/skynet-nas', 'push_level': 'warn',
                                           'temp_max': 55, 'disk_full': 90, 'has_pass': False, 'has_token': False})
         if method == 'list':
-            return {'items': N, 'unread': len([x for x in N if not x['read'] and not x['resolved']])}
+            return {'items': [note_texts(x) for x in N], 'unread': len([x for x in N if not x['read'] and not x['resolved']]), 'lang': STATE['lang']}
         if method == 'read':
             for x in N:
                 if args.get('id') in ('all', x['id']): x['read'] = True

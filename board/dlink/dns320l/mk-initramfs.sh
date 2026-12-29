@@ -50,6 +50,17 @@ copy bin/busybox
 
 for p in $BINS $FILES; do copy "$p"; done
 
+# reboot and poweroff: in the firmware they are scripts (rootfs-overlay/sbin),
+# so there is no busybox link to copy – without these the box stayed in the
+# rescue mode after the first installation (0.3.0-beta.20 to 0.4.0-beta.6).
+# Always the forced call: PID 1 here is a script and does not answer a plain one.
+mkdir -p "$R/sbin"
+for a in reboot poweroff; do
+	rm -f "$R/sbin/$a"
+	printf '#!/bin/sh\nsync\nexec busybox %s -f\n' "$a" > "$R/sbin/$a"
+	chmod 0755 "$R/sbin/$a"
+done
+
 # shared libraries (NEEDED, recursively) – musl: libc.so is also the loader
 READELF=$(ls "$HOSTD"/bin/*-readelf | head -1)
 copy lib/ld-musl-arm.so.1

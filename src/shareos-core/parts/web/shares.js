@@ -37,17 +37,17 @@ function sharesView() {
 				<div class="acts" style="margin-top:12px">${e ? '' : html`<button class="btn primary" type="button" data-act="sh-new">Create a share</button>`}</div></div></div></div>`
 			: isTable('shares') ? html`<div class="tw"><table class="t" style="min-width:820px"><thead><tr><th>SHARE</th><th>FOLDER</th><th>LOGS</th><th>ACCESS</th><th></th></tr></thead>
 				<tbody>${list.map((x) => html`<tr>
-					<td><b>${x.name}</b>${x.comment ? html`<div class="mut" style="font-size:12px">${x.comment}</div>` : ''}${shareTakesHome(x) ? SHARE_TAKES_HOME_NOTE() : ''}</td>
+					<td><b data-i18n-skip>${x.name}</b>${x.comment ? html`<div class="mut" style="font-size:12px" data-i18n-skip>${x.comment}</div>` : ''}${shareTakesHome(x) ? SHARE_TAKES_HOME_NOTE() : ''}</td>
 					<td><code>${x.fullpath || x.volume + '/' + x.path}</code>${x.mounted ? '' : html` <span class="tag err">drive missing</span>`}</td>
 					<td>${shareTags(x)}</td><td class="mut" style="font-size:12px">${shareAccessSummary(x)}</td>
 					<td><div class="acts">${shareActions(x)}</div></td></tr>`)}</tbody></table></div>`
 			: html`<div class="grid">${list.map((x) => html`<div class="card${x.mounted ? '' : ' off'}">
 				<div class="icon">${svg(I.folder)}<span class="dot ${x.mounted ? 'up' : 'down'}"></span></div>
-				<div class="info"><div class="name">${x.name}</div>
-					<div class="desc">${x.comment || (x.fullpath || x.volume + '/' + x.path)}</div>
+				<div class="info"><div class="name" data-i18n-skip>${x.name}</div>
+					<div class="desc" data-i18n-skip>${x.comment || (x.fullpath || x.volume + '/' + x.path)}</div>
 					<div class="desc" style="margin-top:8px">${shareTags(x)}</div>
 					<div class="desc" style="margin-top:6px">${shareAccessSummary(x)}</div>
-					<div class="ip">${x.smb ? '\\\\' + host + '\\' + x.name : x.fullpath || ''}</div>${shareTakesHome(x) ? SHARE_TAKES_HOME_NOTE() : ''}
+					<div class="ip" data-i18n-skip>${x.smb ? '\\\\' + host + '\\' + x.name : x.fullpath || ''}</div>${shareTakesHome(x) ? SHARE_TAKES_HOME_NOTE() : ''}
 					<div class="acts" style="margin-top:12px">${shareActions(x)}</div></div></div>`)}</div>`}
 		${list.length && !e ? html`<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="sh-new">New share</button></div>` : ''}
 	</section>
@@ -96,7 +96,7 @@ function shareActions(x) {
 
 function shareEditor(e) {
 	const x = e.data, accs = S.acc;
-	const rows = [...accs.users.map((u) => [u.name, u.fullname ? `${u.name} – ${u.fullname}` : u.name, I.user]),
+	const rows = [...accs.users.map((u) => [u.name, nm(u.fullname ? `${u.name} – ${u.fullname}` : u.name), I.user]),
 		...accs.groups.map((g) => ['@' + g.name, `Group ${g.name}`, I.users])];
 	return html`<section class="sec"><form class="panel" id="f-share" style="border-color:var(--dim);box-shadow:var(--glow)">
 		<div class="ph"><span class="pt">${e.mode === 'new' ? 'NEW SHARE' : 'SHARE ' + x.name.toUpperCase()}</span><button class="btn sm ghost ml" type="button" data-act="sh-cancel">Cancel</button></div>
@@ -168,15 +168,15 @@ function usersView() {
 			<button class="btn ghost" type="button" data-act="u-altf">Import from Alt-F</button></div></div></div></div>`
 		: isTable('users') ? html`<div class="tw"><table class="t" style="min-width:820px"><thead><tr><th>USER</th><th>ROLE</th><th>GROUPS</th><th>PERSONAL FOLDER</th><th>STORAGE</th><th></th></tr></thead>
 			<tbody>${a.users.map((u) => html`<tr>
-				<td><b>${u.name}</b>${u.fullname ? html`<div class="mut" style="font-size:12px">${u.fullname}</div>` : ''}</td>
+				<td><b data-i18n-skip>${u.name}</b>${u.fullname ? html`<div class="mut" style="font-size:12px" data-i18n-skip>${u.fullname}</div>` : ''}</td>
 				<td>${roleTag(u)}</td><td class="mut">${u.groups.join(', ') || '–'}</td>
 				<td class="mut">${u.home ? '/mnt/' + u.home + '/home/' + u.name : '–'}${homeGone(u) ? html` <span style="color:var(--amber)">drive not present</span>` : ''}${homeTakenByShare(u) ? HOME_TAKEN_NOTE() : ''}</td>
 				<td style="font-size:12px;min-width:160px">${usageLine(u)}</td>
 				<td><div class="acts">${userActions(u)}</div></td></tr>`)}</tbody></table></div>`
 		: html`<div class="grid">${a.users.map((u) => html`<div class="card">
 			<div class="icon">${svg(I.user)}</div>
-			<div class="info"><div class="name">${u.name} ${roleTag(u)}</div>
-				<div class="desc">${u.fullname || ''}${u.groups.length ? (u.fullname ? ' · ' : '') + u.groups.join(', ') : ''}</div>
+			<div class="info"><div class="name">${nm(u.name)} ${roleTag(u)}</div>
+				<div class="desc" data-i18n-skip>${u.fullname || ''}${u.groups.length ? (u.fullname ? ' · ' : '') + u.groups.join(', ') : ''}</div>
 				<div class="desc" style="margin-top:8px;font-size:12px">${usageLine(u)}</div>
 				<div class="ip">${u.home ? '/mnt/' + u.home + '/home/' + u.name : 'no personal folder'}${homeGone(u) ? html` <span style="color:var(--amber)">drive not present</span>` : ''}</div>${homeTakenByShare(u) ? HOME_TAKEN_NOTE() : ''}
 				<div class="acts" style="margin-top:12px">${userActions(u)}</div></div></div>`)}</div>`}
@@ -212,7 +212,7 @@ function userEditor(e) {
 		<label class="chk" style="margin-top:6px"><input type="checkbox" name="cloud"${u.cloud ? raw(' checked') : ''}>May create own cloud sync jobs (needs a personal folder)</label>
 		<label class="chk" style="margin-top:6px"><input type="checkbox" name="files"${u.files ? raw(' checked') : ''}>Files: personal folder and shares (by permissions) in the file browser and in apps</label>
 		${S.acc.groups.length ? html`<div class="pt" style="margin:16px 0 8px">GROUPS</div><div style="display:flex;flex-wrap:wrap;gap:6px 18px">${S.acc.groups.map((g) => html`
-			<label class="chk"><input type="checkbox" class="u-group" value="${g.name}"${u.groups.includes(g.name) ? raw(' checked') : ''}>${g.name}</label>`)}</div>` : ''}
+			<label class="chk"><input type="checkbox" class="u-group" value="${g.name}"${u.groups.includes(g.name) ? raw(' checked') : ''}>${nm(g.name)}</label>`)}</div>` : ''}
 		<p class="note">User name: lower-case letters, digits and _, starting with a letter. The storage limit applies per drive, 0 = unlimited. The password is used for shares and – depending on the role – for the web interface.</p>
 		<div class="acts" style="margin-top:14px"><button class="btn primary" type="submit">${isNew ? 'Create' : 'Save'}</button></div>
 	</form></section>`;
@@ -223,7 +223,7 @@ function groupsView() {
 	return html`<section class="sec">
 		<h2 class="gh">GROUPS <span>${a.groups.length ? a.groups.length + ' created' : 'none yet'}</span></h2>
 		${a.groups.length ? html`<div class="tw"><table class="t" style="min-width:560px"><thead><tr><th>GROUP</th><th>DESCRIPTION</th><th>MEMBERS</th><th></th></tr></thead>
-			<tbody>${a.groups.map((g) => html`<tr><td><b>${g.name}</b></td><td class="mut">${g.desc || '–'}</td><td>${g.members.join(', ') || html`<span class="mut">none</span>`}</td>
+			<tbody>${a.groups.map((g) => html`<tr><td><b data-i18n-skip>${g.name}</b></td><td class="mut">${nm(g.desc) || '–'}</td><td>${nm(g.members.join(', ')) || html`<span class="mut">none</span>`}</td>
 				<td><button class="btn sm ghost" type="button" data-act="g-del" data-name="${g.name}">Delete</button></td></tr>`)}</tbody></table></div>`
 			: html`<div class="panel"><div class="empty">${svg(I.users)}<span>Groups bring users together, e.g. “family” or “media”. Share permissions can then be given to the whole group.</span></div></div>`}
 		<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="g-new">New group</button></div>

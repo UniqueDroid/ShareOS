@@ -47,13 +47,15 @@ on() { [ "$(get "$1" "$2")" = 1 ]; }
 # shown by the FTP server: option ftp; a share made before it existed follows smb
 ftp_on() { case "$(get "$1" ftp)" in 1) return 0 ;; '') on "$1" smb ;; *) return 1 ;; esac; }
 global() { uci -q get shares.global."$1"; }
+is_dns323() { grep -q '^BOARD_ID="\{0,1\}dns323' /tmp/sys/board.env 2>/dev/null; }
+
 # Time Machine target (option timemachine, #291): over SMB only, on a drive with
 # extended attributes, no vault. ShareOS Lite keeps the kernel of its start
 # system, whose ksmbd does not have it (by the detected board: the system image
 # is the one of the DNS-320L and names that in /etc/shareos-release).
 tm_on() {
 	on "$1" timemachine && on "$1" smb && ! vault "$1" || return 1
-	grep -q '^BOARD_ID="\{0,1\}dns323' /tmp/sys/board.env 2>/dev/null && return 1
+	is_dns323 && return 1
 	case "$(uci -q get storage."$(get "$1" volume)".fstype)" in vfat|exfat|ntfs) return 1 ;; esac
 	return 0
 }
@@ -188,6 +190,22 @@ apply_acl() {   # share path
 # list of users/@groups for ksmbd (space separated)
 acl_list() { for x in $(get "$1" "$2"); do printf '%s ' "$x"; done; }
 
+# Boxes with little memory (#307). ksmbd keeps every write in memory until the
+# drive has taken it, by default up to 512 MB per connection: a client that
+# writes several large files made the kernel kill rpcd, uhttpd and ksmbd.mountd,
+# and files were damaged. A credit stands for 64 KB. Smaller writes alone do
+# not help, the client sends more of them.
+smb_limits() {
+	if is_dns323; then size=262144 credits=64          # 64 MB RAM: 4 MB
+	elif grep -q '^BOARD_RAM_SMALL="\{0,1\}1' /tmp/sys/board.env 2>/dev/null; then
+		size=1048576 credits=256                   # 128 MB RAM: 16 MB
+	else return 0; fi
+	echo "	smb2 max read = $size"
+	echo "	smb2 max write = $size"
+	echo "	smb2 max trans = $size"
+	echo "	smb2 max credits = $credits"
+}
+
 write_smb() {
 	mkdir -p /etc/ksmbd
 	host=$(cat /proc/sys/kernel/hostname)
@@ -205,6 +223,7 @@ write_smb() {
 		# of AES-CMAC: about twice as fast on the 800 MHz Kirkwood (#94)
 		[ "$(global smb_compat)" = 1 ] && echo "	server max protocol = SMB2_10"
 		echo "	smb2 leases = yes"
+		smb_limits
 		# personal folders: \\box\<account>, one section per account with a
 		# personal folder, for that account only. ksmbd has no [homes] and no
 		# %H (that is Samba): such a section is a share named "homes" on the

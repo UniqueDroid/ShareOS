@@ -13,6 +13,8 @@ R=$T/root; mkdir -p "$R/etc/config" "$R/proc" "$R/tmp/sys" "$R/tmp/shareos-stora
 cp "$TOP/src/shareos-core/etc/config/shareos" "$TOP/src/shareos-core/etc/config/storage" "$R/etc/config/"
 pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; echo "      ${3:-}"; failed=$((failed+1)); fi; }
+# the texts of the messages in every language (built by tools/i18n/build-lang.py)
+export SHAREOS_NOTIFY_TEXTS=$TOP/src/shareos-core/usr/share/shareos/notify.json
 N() { SHAREOS_ROOT=$R SHAREOS_NOTIFY_DRY=1 "$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$TOP/src/shareos-core/usr/sbin/shareos-notify" "$@" 2>&1; }
 U="$BIN/uci -c $R/etc/config"
 js() { python3 -c "import json,sys; d=json.loads(sys.stdin.read().strip().splitlines()[-1]); sys.exit(0 if ($1) else 1)"; }
@@ -27,6 +29,32 @@ o=$(N send warn storage test-1 'Titel' 'Title'); check "after clear: a new messa
 id=$(N list | python3 -c 'import json,sys; print(json.load(sys.stdin)["items"][0]["id"])')
 N read "$id" >/dev/null; check "read marks it" "N list | js \"d['unread']==0\""
 N delete all >/dev/null; check "delete all" "N list | js \"d['items']==[]\""
+
+# A message of the box is a kind (vol-full) with its values: the text is made
+# when it is shown or sent, in the language of the box – every language of the
+# interface, not German and English only.
+o=$(N send warn storage vol-full-daten vol-full name=daten used=91); check "a message by its kind and values" "echo '$o' | js \"d['ok'] and d['sent']\"" "$o"
+L=$(N list)
+check "box in English: the English text with the values" "echo '$L' | js \"d['items'][0]['title']=='Volume “daten” 91 % full' and d['items'][0]['text']=='Please free some space or move old files.'\"" "$L"
+check "the list still has the German and the English text under their old names" "echo '$L' | js \"d['items'][0]['title_de']=='Laufwerk „daten“ zu 91 % voll' and d['items'][0]['title_en']=='Volume “daten” 91 % full' and d['items'][0]['text_de'].startswith('Bitte Platz')\"" "$L"
+$U set shareos.ui=ui; $U set shareos.ui.lang=de; $U commit shareos
+check "box in German: the German text" "N list | js \"d['items'][0]['title']=='Laufwerk „daten“ zu 91 % voll'\""
+$U set shareos.ui.lang=fr; $U commit shareos
+L=$(N list)
+check "box in French: a French text, not the English one" "echo '$L' | js \"'daten' in d['items'][0]['title'] and '91' in d['items'][0]['title'] and d['items'][0]['title'] not in (d['items'][0]['title_en'], d['items'][0]['title_de']) and d['items'][0]['text']!=d['items'][0]['text_en']\"" "$L"
+$U set shareos.ui.lang=xx; $U commit shareos
+check "a language without texts: English" "N list | js \"d['items'][0]['title']=='Volume “daten” 91 % full'\""
+$U set shareos.ui.lang=de; $U commit shareos
+o=$(N send warn storage fsck-daten fsck-needed name=daten fs=ext3 reason=@fsck-reason-errors)
+L=$(N list)
+check "a value that is a text of its own (@kind) comes in the language, too" "echo '$L' | js \"'Im Dateisystem sind Fehler vermerkt (ext3)' in d['items'][0]['text'] and 'errors are recorded in the file system' in d['items'][0]['text_en'] and 'shareos-storage check daten' in d['items'][0]['text']\"" "$L"
+o=$(N send warn cloud cloud-fotos cloud-failed job=fotos 'error=rclone: quota = exceeded'); check "a value may hold blanks and =" "N list | js \"d['items'][0]['title']=='Cloud-Sync „fotos“ fehlgeschlagen' and d['items'][0]['text']=='rclone: quota = exceeded'\"" "$o"
+o=$(N send warn storage x vol-full name=daten 'used=9 1' bad); check "an argument that is not name=value is rejected" "echo '$o' | grep -q usage" "$o"
+o=$(N send warn apps app-pinger-nas 'Pinger: NAS offline' 'Pinger: NAS offline' 'No answer' 'No answer'); check "a text given as it is (apps, own scripts) is kept as it is in every language" "N list | js \"d['items'][0]['title']=='Pinger: NAS offline' and d['items'][0]['text']=='No answer' and d['items'][0]['title_de']=='Pinger: NAS offline'\"" "$o"
+$U set shareos.notify=notify; $U set shareos.notify.email=1; $U set shareos.notify.smtp_host=mail.example.org; $U set shareos.notify.mail_to=a@example.org; $U commit shareos
+o=$(N send error storage vol-missing-daten vol-missing name=daten); check "e-mail in the language of the box" "echo \"\$o\" | grep -q 'Das Laufwerk ist nicht eingehängt'" "$o"
+$U set shareos.ui.lang=en; $U set shareos.notify.email=0; $U commit shareos
+N delete all >/dev/null
 
 # delivery: nothing configured -> nothing sent; e-mail and ntfy
 o=$(N send error storage k1 'A' 'A'); check "no channel switched on: nothing delivered" "! echo '$o' | grep -q '^deliver:'" "$o"

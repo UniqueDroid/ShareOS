@@ -81,13 +81,13 @@ function snapshotsView() {
 		${secHead('snapjobs', 'JOBS', d.jobs.length ? d.jobs.length + ' set up' : 'none yet')}
 		${!d.jobs.length ? html`<div class="panel"><div class="empty">${svg(I.disk)}<span>No snapshot job yet. A job saves a share, the personal folders or a whole drive on a schedule.</span></div></div>`
 			: isTable('snapjobs') ? html`<div class="tw"><table class="t" style="min-width:900px"><thead><tr><th>JOB</th><th>SOURCE → TARGET</th><th>SCHEDULE · KEEP</th><th>LOAD</th><th></th></tr></thead>
-				<tbody>${d.jobs.map((j) => html`<tr><td><b>${j.name}</b><div class="mut" style="font-size:12px">${j.snapshots.length} Snapshots</div></td>
+				<tbody>${d.jobs.map((j) => html`<tr><td><b data-i18n-skip>${j.name}</b><div class="mut" style="font-size:12px">${j.snapshots.length} Snapshots</div></td>
 					<td style="font-size:12px">${snapSourceTxt(d, j.source)} → ${j.target}</td>
 					<td style="font-size:12px">${snapEveryTxt(j)}${j.enabled ? '' : ' · off'}<div class="mut">${snapKeepTxt(j)}</div></td>
 					<td>${snapState(j)}${snapSummary(j)}</td><td><div class="acts">${snapActions(j)}</div></td></tr>`)}</tbody></table></div>`
 			: html`<div class="grid">${d.jobs.map((j) => html`<div class="card${j.enabled ? '' : ' off'}">
 				<div class="icon">${svg(I.disk)}<span class="dot ${j.last?.state === 'error' ? 'down' : j.running || j.last?.warning ? 'warn' : j.last?.state === 'ok' && j.enabled ? 'up' : ''}"></span></div>
-				<div class="info"><div class="name">${j.name}</div>
+				<div class="info"><div class="name" data-i18n-skip>${j.name}</div>
 					<div class="desc" style="font-size:12px">${snapSourceTxt(d, j.source)} → ${j.target}</div>
 					<div class="desc" style="margin-top:6px">${snapEveryTxt(j)}${j.enabled ? '' : html` · <span>off</span>`}</div>
 					<div class="desc mut" style="font-size:12px">${snapKeepTxt(j)}</div>

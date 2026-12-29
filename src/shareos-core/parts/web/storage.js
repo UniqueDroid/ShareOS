@@ -105,7 +105,7 @@ function usbCopyPanel(st) {
 		<div class="fields" style="margin-top:12px">
 			<label class="f"><span>TARGET DRIVE</span><select name="volume">
 				<option value="">–</option>
-				${(st.volumes || []).map((v) => html`<option value="${v.name}"${u.volume === v.name ? raw(' selected') : ''}>${v.name}</option>`)}
+				${(st.volumes || []).map((v) => html`<option value="${v.name}" data-i18n-skip${u.volume === v.name ? raw(' selected') : ''}>${v.name}</option>`)}
 			</select></label>
 			<label class="f"><span>FOLDER</span><input name="path" value="${u.path}" maxlength="200"></label>
 		</div>
@@ -190,7 +190,7 @@ function volumeTable(st, running) {
 		<tbody>${st.volumes.map((v) => {
 			const md = arrayOf(st, v.device), degraded = md && md.health && md.health.includes('_'), p = pct(v.used, v.size), sm = volSmart(st, v);
 			return html`<tr>
-				<td><b>${v.name}</b>${S.storage?.apps === v.name ? html` <span class="tag">APPS</span>` : ''}<div class="mut" style="font-size:12px">${v.mountpoint}</div></td>
+				<td><b data-i18n-skip>${v.name}</b>${S.storage?.apps === v.name ? html` <span class="tag">APPS</span>` : ''}<div class="mut" style="font-size:12px" data-i18n-skip>${v.mountpoint}</div></td>
 				<td>${LAYOUT_TXT[v.layout] || v.layout || ''} · ${FS_NAME[v.fstype] || v.fstype || '?'}${md ? html`<div class="mut" style="font-size:12px">${md.name} · ${md.health || '?'}</div>` : ''}</td>
 				<td>${v.mounted ? html`${fmtBytes(v.used)} / ${fmtBytes(v.size)}` : '–'}</td>
 				<td>${v.mounted ? html`<div class="bar"><i class="${p > 90 ? 'crit' : p > 80 ? 'warn' : ''}" style="width:${p.toFixed(0)}%"></i></div>` : ''}</td>

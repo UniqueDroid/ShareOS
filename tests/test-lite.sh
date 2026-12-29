@@ -70,9 +70,9 @@ check "start: after the confirmation slot b" '[ "$(init pick_slot "$L")" = b ]'
 : > "$T/notify.log"; lite confirm >/dev/null
 check "revision: rev B1 gets no note" '! grep -q lite-rev "$T/notify.log"'
 sed -i 's/0001/0002/' "$T/sysroot/proc/cpuinfo"; lite confirm >/dev/null; lite confirm >/dev/null
-check "revision: rev C1 is told once that its fan is untested" '[ "$(grep -c "lite-rev.*rev C1: fan" "$T/notify.log")" = 1 ] && [ -e "$L/rev-note" ]'
+check "revision: rev C1 is told once that its fan is untested" '[ "$(grep -c "lite-rev lite-rev-c1$" "$T/notify.log")" = 1 ] && [ -e "$L/rev-note" ]'
 rm "$L/rev-note"; sed -i 's/0002/0000/' "$T/sysroot/proc/cpuinfo"; : > "$T/notify.log"; lite confirm >/dev/null
-check "revision: rev A1 is told that it is untested" 'grep -q "lite-rev.*rev A1: not tested" "$T/notify.log"'
+check "revision: rev A1 is told that it is untested" 'grep -q "lite-rev lite-rev-a1$" "$T/notify.log"'
 rm -f "$L/rev-note"; sed -i 's/0000/0001/' "$T/sysroot/proc/cpuinfo"
 
 fresh; sqfs "$L/slot-b" 2.0; echo b > "$L/trying"
