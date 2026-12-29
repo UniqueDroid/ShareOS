@@ -117,7 +117,8 @@ must not be translated: mark its element with `data-i18n-skip` or use
   valid, no pattern is hidden by an earlier one, the messages of the box are
   complete in every language, no text of a language in a tool;
 - `python3 tests/test-i18n-po.py` – the `.po` files are well-formed gettext
-  (also checked with `msgfmt` where gettext is installed);
+  (also checked with `msgfmt -c` where gettext is installed; CI installs it
+  and runs the test with `--msgfmt`, which fails without it);
 - `node tests/check-i18n-coverage.js --list` – no German text in the sources,
   and every English text – the rpc plugin's error messages included – has a
   translation (pieces that only exist inside a longer text at runtime, and
