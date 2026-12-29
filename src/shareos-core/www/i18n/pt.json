@@ -2316,7 +2316,11 @@
 		"Changes the view at once, in this browser.": "Muda a vista de imediato, neste navegador.",
 		"Show on the login page": "Mostrar na página de início de sessão",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Os dois interruptores aplicam-se a todos. Desligados, cada navegador mantém a vista que tem.",
-		"the desktop view is part of ShareOS now and needs no app": "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app"
+		"the desktop view is part of ShareOS now and needs no app": "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app",
+		"Stop the fan while the drives sleep": "Parar a ventoinha enquanto as unidades estão em repouso",
+		"START AGAIN FROM (°C)": "LIGAR DE NOVO A PARTIR DE (°C)",
+		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.": "As unidades nunca entram em repouso: escolha um tempo para REPOUSO em Armazenamento → Unidades.",
+		"invalid temperature for sleeping drives (30 to 70)": "temperatura inválida para unidades em repouso (30 a 70)"
 	},
 	"patterns": [
 		[
@@ -2462,6 +2466,10 @@
 		[
 			"^(\\d+) item\\(s\\) on the clipboard – choose “Paste” in the target folder\\.$",
 			"$1 item(ns) na área de transferência – escolha “Colar” na pasta de destino."
+		],
+		[
+			"^The drives sleep after (\\d+) minutes without use \\(Storage → Drives\\)\\.$",
+			"As unidades entram em repouso após $1 minutos sem uso (Armazenamento → Unidades)."
 		],
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",

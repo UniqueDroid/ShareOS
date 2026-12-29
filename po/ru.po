@@ -6957,6 +6957,18 @@ msgstr "Оба переключателя действуют для всех. Е
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "Останавливать вентилятор, пока диски спят"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "СНОВА ВКЛЮЧАТЬ ОТ (°C)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "Диски никогда не засыпают: выберите время в разделе ОСТАНОВ ДИСКОВ (Хранилище → Диски)."
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "недопустимая температура для спящих дисков (от 30 до 70)"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

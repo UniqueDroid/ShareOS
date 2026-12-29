@@ -6957,6 +6957,18 @@ msgstr "Les deux interrupteurs s’appliquent à tous. Désactivés, chaque navi
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "la vue bureau fait désormais partie de ShareOS et n’a plus besoin d’app"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "Arrêter le ventilateur quand les disques sont en veille"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "REDÉMARRER À PARTIR DE (°C)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "Les disques ne se mettent jamais en veille : choisissez une durée pour MISE EN VEILLE sous Stockage → Disques."
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "température invalide pour les disques en veille (30 à 70)"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

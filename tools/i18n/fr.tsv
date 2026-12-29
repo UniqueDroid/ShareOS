@@ -481,3 +481,4 @@ P435	Nouveau mot de passe pour « $1 » ?
 P436	le broker MQTT n’a pas démarré : $1
 P437	Supprimer « $1 » ?
 P438	Supprimer l’imprimante PDF « $1 » ?
+P439	Les disques se mettent en veille après $1 minutes sans utilisation (Stockage → Disques).

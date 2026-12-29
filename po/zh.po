@@ -6957,6 +6957,18 @@ msgstr "这两个开关对所有人生效。关闭后，每个浏览器保持当
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "桌面视图现已内置于 ShareOS，无需应用"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "硬盘休眠时停止风扇"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "从此温度起重新启动 (°C)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "硬盘从不休眠：请在 存储 → 磁盘 中为“休眠”选择时间。"
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "硬盘休眠时的温度无效（30 到 70）"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

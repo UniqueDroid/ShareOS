@@ -6954,6 +6954,18 @@ msgstr ""
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr ""
 
+msgid "Stop the fan while the drives sleep"
+msgstr ""
+
+msgid "START AGAIN FROM (°C)"
+msgstr ""
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr ""
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

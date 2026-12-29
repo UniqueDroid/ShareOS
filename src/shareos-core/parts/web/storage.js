@@ -330,7 +330,7 @@ Object.assign(VIEWS_AFTER, {
 			catch (err) { toast('USB button: ' + err.message, true); }
 		});
 		$('#spindown')?.addEventListener('change', async (e) => {
-			try { await rpc('shareos.storage', 'spindown', { minutes: +e.target.value }); toast('Spindown saved.'); }
+			try { await rpc('shareos.storage', 'spindown', { minutes: +e.target.value }); S.hw = null; toast('Spindown saved.'); }
 			catch (err) { toast('Standby: ' + err.message, true); }
 		});
 	}

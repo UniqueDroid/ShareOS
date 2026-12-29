@@ -2316,7 +2316,11 @@
 		"Changes the view at once, in this browser.": "इस ब्राउज़र में व्यू तुरंत बदलता है।",
 		"Show on the login page": "लॉगिन पेज पर दिखाएँ",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "दोनों स्विच सभी पर लागू होते हैं। बंद होने पर हर ब्राउज़र अपना मौजूदा व्यू रखता है।",
-		"the desktop view is part of ShareOS now and needs no app": "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं"
+		"the desktop view is part of ShareOS now and needs no app": "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं",
+		"Stop the fan while the drives sleep": "ड्राइव स्लीप में होने पर पंखा रोकें",
+		"START AGAIN FROM (°C)": "इससे फिर चालू (°C)",
+		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.": "ड्राइव कभी स्लीप में नहीं जातीं: स्टोरेज → ड्राइव में स्टैंडबाय का समय चुनें।",
+		"invalid temperature for sleeping drives (30 to 70)": "स्लीप में ड्राइव के लिए अमान्य तापमान (30 से 70)"
 	},
 	"patterns": [
 		[
@@ -2462,6 +2466,10 @@
 		[
 			"^(\\d+) item\\(s\\) on the clipboard – choose “Paste” in the target folder\\.$",
 			"क्लिपबोर्ड में $1 आइटम – लक्ष्य फ़ोल्डर में “चिपकाएँ” चुनें।"
+		],
+		[
+			"^The drives sleep after (\\d+) minutes without use \\(Storage → Drives\\)\\.$",
+			"ड्राइव $1 मिनट उपयोग न होने पर स्लीप में जाती हैं (स्टोरेज → ड्राइव)।"
 		],
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",

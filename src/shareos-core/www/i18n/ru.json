@@ -2316,7 +2316,11 @@
 		"Changes the view at once, in this browser.": "Меняет вид сразу, в этом браузере.",
 		"Show on the login page": "Показывать на странице входа",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "Оба переключателя действуют для всех. Если они выключены, каждый браузер сохраняет свой вид.",
-		"the desktop view is part of ShareOS now and needs no app": "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
+		"the desktop view is part of ShareOS now and needs no app": "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения",
+		"Stop the fan while the drives sleep": "Останавливать вентилятор, пока диски спят",
+		"START AGAIN FROM (°C)": "СНОВА ВКЛЮЧАТЬ ОТ (°C)",
+		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.": "Диски никогда не засыпают: выберите время в разделе ОСТАНОВ ДИСКОВ (Хранилище → Диски).",
+		"invalid temperature for sleeping drives (30 to 70)": "недопустимая температура для спящих дисков (от 30 до 70)"
 	},
 	"patterns": [
 		[
@@ -2462,6 +2466,10 @@
 		[
 			"^(\\d+) item\\(s\\) on the clipboard – choose “Paste” in the target folder\\.$",
 			"Элементов в буфере обмена: $1 – выберите «Вставить» в папке назначения."
+		],
+		[
+			"^The drives sleep after (\\d+) minutes without use \\(Storage → Drives\\)\\.$",
+			"Диски засыпают через $1 мин. без обращений (Хранилище → Диски)."
 		],
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",

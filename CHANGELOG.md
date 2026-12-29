@@ -21,6 +21,8 @@ pre-releases for test devices only.
 - **Setting up disks from a D-Link RAID works (#330).** D-Link's firmware keeps its swap on a small RAID 1 of its own. ShareOS turned it on at boot and then could not stop that RAID: *Set up storage* ended with "is still in use by md…" (and at the next start the swap would be on again). The swap is now turned off first.
 - **DNS-320L rev A4** is confirmed by a user's box (#331).
 - **Scanner app 1.0.1: scanning from the network no longer ends the scanner server (#335).** With some drivers – a Canon LiDE 70, probably some HP scanners as well – it stopped at the first scan of a PC or phone, because a thread had too little memory (128 KB of stack, now 2 MB). The *Scan* button in the web interface was not affected. Update the app under *Apps*.
+- **The fan can stop while the drives sleep.** *System → Power & reset → Fan* has the switch *Stop the fan while the drives sleep*, off at first. While every hard drive in the bays sleeps the fan stays off up to a temperature of your choice (50 °C at first, never above the temperature for full speed), and starts within seconds when a drive is used. USB drives, SSDs and CompactFlash cards do not count.
+- **Drives that ignore their own spin-down timer go to sleep.** Some drives take the time set under *Storage → Drives* and keep running all the same (seen with a Hitachi drive in a DNS-320L). ShareOS now stops such a drive itself two minutes after that time, but not during a SMART self-test.
 
 ## 0.4.0-beta.6
 

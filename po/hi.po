@@ -6957,6 +6957,18 @@ msgstr "दोनों स्विच सभी पर लागू होत�
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "ड्राइव स्लीप में होने पर पंखा रोकें"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "इससे फिर चालू (°C)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "ड्राइव कभी स्लीप में नहीं जातीं: स्टोरेज → ड्राइव में स्टैंडबाय का समय चुनें।"
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "स्लीप में ड्राइव के लिए अमान्य तापमान (30 से 70)"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

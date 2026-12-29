@@ -2316,7 +2316,11 @@
 		"Changes the view at once, in this browser.": "يغيّر طريقة العرض فورًا في هذا المتصفح.",
 		"Show on the login page": "عرض في صفحة تسجيل الدخول",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.": "ينطبق المفتاحان على الجميع. عند إيقافهما يحتفظ كل متصفح بطريقة العرض الحالية.",
-		"the desktop view is part of ShareOS now and needs no app": "عرض سطح المكتب جزء من ShareOS الآن ولا يحتاج إلى تطبيق"
+		"the desktop view is part of ShareOS now and needs no app": "عرض سطح المكتب جزء من ShareOS الآن ولا يحتاج إلى تطبيق",
+		"Stop the fan while the drives sleep": "إيقاف المروحة أثناء سكون الأقراص",
+		"START AGAIN FROM (°C)": "إعادة التشغيل من (°م)",
+		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.": "الأقراص لا تدخل السكون أبدًا: اختر وقتًا لخيار السكون في التخزين ← الأقراص.",
+		"invalid temperature for sleeping drives (30 to 70)": "درجة حرارة غير صالحة للأقراص الساكنة (30 إلى 70)"
 	},
 	"patterns": [
 		[
@@ -2462,6 +2466,10 @@
 		[
 			"^(\\d+) item\\(s\\) on the clipboard – choose “Paste” in the target folder\\.$",
 			"$1 عنصر في الحافظة – اختر «لصق» في المجلد الهدف."
+		],
+		[
+			"^The drives sleep after (\\d+) minutes without use \\(Storage → Drives\\)\\.$",
+			"تدخل الأقراص السكون بعد $1 دقيقة دون استخدام (التخزين ← الأقراص)."
 		],
 		[
 			"^– without confirmation the box returns to the old ones in (\\d+) s\\.$",

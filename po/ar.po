@@ -6957,6 +6957,18 @@ msgstr "ينطبق المفتاحان على الجميع. عند إيقافهم
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "عرض سطح المكتب جزء من ShareOS الآن ولا يحتاج إلى تطبيق"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "إيقاف المروحة أثناء سكون الأقراص"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "إعادة التشغيل من (°م)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "الأقراص لا تدخل السكون أبدًا: اختر وقتًا لخيار السكون في التخزين ← الأقراص."
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "درجة حرارة غير صالحة للأقراص الساكنة (30 إلى 70)"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

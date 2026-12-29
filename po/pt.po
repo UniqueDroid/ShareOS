@@ -6957,6 +6957,18 @@ msgstr "Os dois interruptores aplicam-se a todos. Desligados, cada navegador man
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app"
 
+msgid "Stop the fan while the drives sleep"
+msgstr "Parar a ventoinha enquanto as unidades estão em repouso"
+
+msgid "START AGAIN FROM (°C)"
+msgstr "LIGAR DE NOVO A PARTIR DE (°C)"
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr "As unidades nunca entram em repouso: escolha um tempo para REPOUSO em Armazenamento → Unidades."
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr "temperatura inválida para unidades em repouso (30 a 70)"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

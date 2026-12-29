@@ -25,7 +25,10 @@ function fan_settings() {
 		full_temp: +(c.get('shareos', 'fan', 'full_temp') ?? 50),
 		half_temp: +(c.get('shareos', 'fan', 'half_temp') ?? 45)
 	};
-	return { preset, ...v };
+	// while the disks sleep: never above the temperature for full speed
+	let sleep_off = c.get('shareos', 'fan', 'sleep_off') == '1';
+	let sleep_temp = min(+(c.get('shareos', 'fan', 'sleep_temp') ?? 50), v.full_temp);
+	return { preset, ...v, sleep_off, sleep_temp };
 }
 
 // the colour of a LED of this box, from its name in /tmp/sys/board.env
@@ -359,15 +362,18 @@ add_methods({
 		get: {
 			call: function() {
 				return { fan: fan_settings(), led: led_settings(), presets: FAN_PRESETS,
+					spindown: +(cursor().get('storage', 'global', 'spindown') ?? 0),
 					temperature: box_temp(), fan_pwm: read_int('/tmp/sys/pwm1'), board_control: memo('boardctl', '', 10, board_control) };
 			}
 		},
 
 		set_fan: {
-			args: { preset: '', off_temp: 0, full_temp: 0, half_temp: 0 },
+			args: { preset: '', off_temp: 0, full_temp: 0, half_temp: 0, sleep_off: false, sleep_temp: 0 },
 			call: function(req) {
 				let a = req.args, c = cursor();
 				if (a.preset != 'custom' && !FAN_PRESETS[a.preset ?? '']) return { error: 'unknown preset' };
+				if (a.sleep_off && !(+a.sleep_temp >= 30 && +a.sleep_temp <= 70))
+					return { error: 'invalid temperature for sleeping drives (30 to 70)' };
 				c.set('shareos', 'fan', 'fan');
 				c.set('shareos', 'fan', 'preset', a.preset);
 				if (a.preset == 'custom') {
@@ -378,6 +384,9 @@ add_methods({
 					c.set('shareos', 'fan', 'full_temp', '' + f);
 					c.set('shareos', 'fan', 'half_temp', '' + h);
 				}
+				// a caller that does not know the switch leaves it as it is
+				if (a.sleep_off != null) c.set('shareos', 'fan', 'sleep_off', a.sleep_off ? '1' : '0');
+				if (a.sleep_off) c.set('shareos', 'fan', 'sleep_temp', '' + int(a.sleep_temp));
 				c.commit('shareos');
 				return { ok: true, fan: fan_settings() };
 			}
