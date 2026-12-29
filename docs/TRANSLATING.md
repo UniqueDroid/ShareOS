@@ -93,6 +93,49 @@ To test directly on a box, build (`build-lang.py --build`), copy
 to `/www/i18n/languages.json` there. Both files live in the overlay, so they
 survive a reboot.
 
+## Read a translation on the website
+
+No account on a translation platform, no Git: the page
+[**Translate**](https://uniquedroid.github.io/ShareOS/translate.html) of the
+website shows a language text by text – the English text and its translation.
+A native speaker presses *Correct as it is* or writes the text the way it
+should be, for as many texts as they like; the work is kept in their browser.
+*Send as a GitHub issue* opens an issue with what they read (a long review is
+pasted from the clipboard; without a GitHub account there is *Download as a
+file*).
+
+What arrives is a block of lines. A text is named by the first 12 hex digits
+of the SHA-1 of its context and English text, followed by the first 8 of the
+SHA-1 of the translation that was read:
+
+```
+ShareOS translation review v1
+lang: ru
+reviewer: Olga
+ok 3f2a9c81d07b 5e1c44a0
+fix 9a0c1d2e3f4b 77aa01bc "the corrected translation"
+```
+
+A maintainer takes it into the `.po` file:
+
+```sh
+tools/i18n/apply-review.py --issue 123      # or: apply-review.py review.txt
+python3 tools/i18n/build-lang.py --all
+```
+
+A confirmed text loses its `fuzzy`, a corrected one gets the new translation
+and loses it too; who read it is noted at the text (`# read by @name, issue
+#123, 2026-12-30`). Nothing is taken over blindly: a text whose translation
+changed since it was read is skipped and reported, and so is a correction that
+does not keep the `{values}` of the English text. `--check` says what would
+happen without writing. This is the one case in which a `fuzzy` is removed for
+a language none of the maintainers reads – by the tool, on the word of a
+native speaker, never by hand.
+
+The page shows what is in the `.po` files: the whole texts, the names of the
+folders, the messages of the box and the errors of its tools. The patterns and
+words of the recognition are not in them yet (see below).
+
 ## Weblate
 
 [Weblate](https://weblate.org) lets native speakers read and correct the
@@ -201,7 +244,10 @@ must not be translated: mark its element with `data-i18n-skip` or use
   translation (pieces that only exist inside a longer text at runtime, and
   names that are the same in every language, are listed in
   `tests/i18n-pieces.json`);
-- `node tests/test-i18n-engine.js` – the recognition itself.
+- `node tests/test-i18n-engine.js` – the recognition itself;
+- `python3 tests/test-review.py` – a review from the website is taken into a
+  `.po` file, and the page names every text as the tool does (with node);
+  `node tests/ui-translate.js` – the page itself in a browser.
 
 ## Messages of the box
 

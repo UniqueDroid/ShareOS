@@ -1,0 +1,47 @@
+/* ShareOS: the page for reading a translation (translate.html) */
+.tr{padding-top:34px;padding-bottom:120px;max-width:980px}
+.tr-title{margin:0 0 10px;color:var(--head);font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}
+.tr-lead{margin:0 0 26px;max-width:70ch;line-height:1.65}
+.tr-tools{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;scroll-margin-top:80px}
+.tr-field{display:grid;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tr-field select,.tr-field input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:15px var(--sans);letter-spacing:0;text-transform:none}
+.tr-grow{flex:1 1 240px}
+.tr-filters{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0 0}
+.tr .chips button{text-transform:none}
+.tr-progress{margin:18px 0 8px;font-size:14px;color:var(--muted)}
+.tr-progress b{color:var(--head)}
+.tr-bar{display:block;height:6px;margin-top:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.tr-bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.tr-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.tr-card{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tr-card[data-status="ok"],.tr-card[data-status="fix"]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.tr-card[data-status="sent"]{opacity:.75}
+.tr-k{display:block;margin-bottom:6px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tr-src p{margin:0;color:var(--head);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.tr-src .tr-note{margin-top:8px;color:var(--muted);font-size:13px}
+.tr-dst textarea,.tr-copy{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:15px/1.5 var(--sans);resize:vertical}
+.tr-dst textarea:focus-visible,.tr-field select:focus-visible,.tr-field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tr-warn{margin:6px 0 0;color:var(--amber);font-size:13px}
+.tr-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tr-acts .tag{margin-right:auto}
+.tr-acts button[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.tr-empty{padding:28px 16px;border:1px dashed var(--line2);border-radius:12px;text-align:center}
+.tr-pager{display:flex;gap:14px;align-items:center;justify-content:center;margin:20px 0}
+.tr-send{position:sticky;bottom:12px;z-index:5;margin-top:24px;padding:14px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--panel2);box-shadow:var(--shadow)}
+.tr-send-in{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.tr-send-in>b{margin-right:auto;align-self:center;color:var(--head)}
+.tr-sent{margin:12px 0 0;font-size:14px;line-height:1.6}
+.tr-sent .btn{margin-left:8px}
+.tr-copy{margin-top:10px;font:13px/1.5 var(--mono)}
+.tr-help{margin-top:34px;color:var(--muted);font-size:14.5px;line-height:1.65}
+.tr-help summary{cursor:pointer;color:var(--head);font-weight:600}
+.tr-help code{font:13px var(--mono);color:var(--text)}
+.foot .wrap p{max-width:none}.foot .wrap p+p{margin-top:8px}
+/* a link inside the small print: told apart by its line, not by its colour alone */
+.foot .wrap p a{color:inherit;text-decoration:underline}.foot .wrap p a:hover{color:var(--head)}
+.tr-name input::placeholder{color:transparent}
+@media (max-width:760px){.tr-card{grid-template-columns:1fr}
+  .tr-send{bottom:0;border-radius:14px 14px 0 0;margin-left:-20px;margin-right:-20px;padding:12px 16px}
+  .tr-send-in{gap:8px}.tr-send-in>b{flex:1 1 100%}
+  .tr-name{flex:1 1 100%}.tr-name span{display:none}.tr-name input{min-height:40px}.tr-name input::placeholder{color:var(--muted)}
+  .tr-send-in .btn{flex:1 1 0;justify-content:center;min-height:42px;padding:0 10px;font-size:14px}}

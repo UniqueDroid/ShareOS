@@ -23,7 +23,7 @@ copyright notice and [COPYING](COPYING) for the GPLv2 terms.
 > Claude (Anthropic): architecture, all code, builds, tests and docs. Jan
 > started the project, made the decisions and tested on the real box.
 >
-> **Website:** [uniquedroid.github.io/ShareOS](https://uniquedroid.github.io/ShareOS/) – features, downloads, app store and the docs as a wiki.
+> **Website:** [uniquedroid.github.io/ShareOS](https://uniquedroid.github.io/ShareOS/) – features, downloads, app store and the docs as a wiki. Is ShareOS in your language? [Read its translation](https://uniquedroid.github.io/ShareOS/translate.html) and confirm or correct it.
 >
 > Timeline with timestamps and screenshots:
 > **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** ([Deutsch](docs/ENTWICKLUNG.md)).

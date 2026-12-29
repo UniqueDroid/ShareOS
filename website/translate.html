@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Translate ShareOS</title>
+<meta name="description" content="Read the translation of ShareOS in your language, confirm what is right and correct what is not – no account on a translation platform needed.">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/wiki.css">
+<link rel="stylesheet" href="assets/translate.css">
+<script>try{var t=localStorage.getItem('sos-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="nav-brand" href="./" aria-label="ShareOS home"><img class="logo-dark" src="assets/logo-horizontal-dark.svg" alt="ShareOS" width="150" height="40"><img class="logo-light" src="assets/logo-horizontal-light.svg" alt="ShareOS" width="150" height="40"></a>
+    <span class="wiki-crumb">/ Translate</span>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="nav-links" data-nav>
+      <a href="./#features">Features</a>
+      <a href="./#install">Install</a>
+      <a href="./#releases">Download</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="./#community">Community</a>
+      <a class="nav-gh" href="https://github.com/UniqueDroid/ShareOS" rel="noopener">GitHub ↗</a>
+      <button class="theme-btn" data-theme-toggle aria-label="Switch light/dark">
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap tr" id="main">
+  <h1 class="tr-title">Read ShareOS in your language</h1>
+  <p class="tr-lead">Most translations of ShareOS were made by a machine. If one of these languages is yours, read some of its texts: say that a text is right, or write it the way it should be. Do as many as you like – your work is kept in this browser, and what you send goes to the maintainers as a GitHub issue.</p>
+
+  <div class="tr-tools" data-top>
+    <label class="tr-field"><span>Language</span><select data-language aria-label="Language"></select></label>
+    <label class="tr-field tr-grow"><span>Search</span><input type="search" data-q placeholder="English or translated text …"></label>
+  </div>
+  <div class="tr-filters">
+    <div class="chips" data-show role="group" aria-label="Which texts"></div>
+    <div class="chips" data-groups role="group" aria-label="Kind of text"></div>
+  </div>
+  <p class="tr-progress" data-progress></p>
+
+  <ul class="tr-list" data-list><li class="tr-empty muted">Loading …</li></ul>
+  <div class="tr-pager" data-pager></div>
+
+  <section class="tr-send" data-sendbar hidden aria-label="Send what you read">
+    <div class="tr-send-in">
+      <b data-count>0 confirmed, 0 corrected</b>
+      <label class="tr-field tr-name"><span>Your name (optional)</span><input type="text" data-name maxlength="80" autocomplete="name" placeholder="Your name (optional)"></label>
+      <button class="btn primary" type="button" data-send disabled>Send as a GitHub issue</button>
+      <button class="btn" type="button" data-download disabled>Download as a file</button>
+    </div>
+    <p class="tr-sent" data-sent hidden></p>
+  </section>
+
+  <details class="tr-help">
+    <summary>How this works</summary>
+    <ul>
+      <li><b>Correct as it is</b> confirms the translation that is shown. To change it, type into the field and press <b>Save my correction</b>.</li>
+      <li>Words in braces such as <code>{name}</code> are values the box sets in – keep them exactly as they are; their place in the sentence is yours to choose.</li>
+      <li><b>Send as a GitHub issue</b> needs a GitHub account. Without one, download the file and send it to the maintainers.</li>
+      <li>A text counts as read once the maintainers have taken your review into the project. When every text of a language is read, its <code>*</code> in the list of languages of ShareOS goes.</li>
+      <li>Not on this page yet: a few hundred texts with values the browser still puts together (see <a href="wiki.html#TRANSLATING">Translating</a>). Your language is missing? <a href="https://github.com/UniqueDroid/ShareOS/discussions" rel="noopener">Tell us</a>.</li>
+    </ul>
+  </details>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p class="muted">ShareOS · GPLv2 · The page shows the translations of the <a href="https://github.com/UniqueDroid/ShareOS" rel="noopener">repository</a> as of the last site build. What you read stays in your browser until you send it.</p>
+  <p class="muted">Free domain by <a href="https://open-domains.net/">Open Domains</a> · Made by JanGadget</p>
+</div></footer>
+
+<script src="assets/site.js"></script>
+<script src="assets/translate.js"></script>
+</body>
+</html>
