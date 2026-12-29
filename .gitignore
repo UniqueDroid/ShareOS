@@ -10,3 +10,7 @@ __pycache__/
 # put together from src/shareos-core/parts by build-parts.sh
 /src/shareos-core/www/app.js
 /src/shareos-core/usr/share/rpcd/ucode/shareos.uc
+# built from po/ and tools/i18n by tools/i18n/build-lang.py --build (build-parts.sh runs it)
+/src/shareos-core/www/i18n/*.json
+/src/shareos-core/usr/share/shareos/notify.json
+/src/shareos-core/.i18n-built

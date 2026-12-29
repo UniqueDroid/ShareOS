@@ -1,3 +1,0 @@
-#!/bin/sh
-
-echo "sane	stream	tcp	nowait	root	/usr/sbin/saned	saned # Scanner Access Now Easy daemon" >> /etc/inetd.conf

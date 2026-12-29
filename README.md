@@ -175,7 +175,7 @@ Version in brackets = first release with the feature.
 - Desktop view (0.3.0-beta.5; up to 0.4.0-beta.5 a module from the store): the interface as a desktop in the browser – icons, start menu with search, windows to move, resize and snap, bar with CPU/RAM/network and messages, control panel with categories, own wallpaper from the box; layout per account; a right-click menu of its own on the desktop and its icons (0.3.0-beta.22); the classic view stays
 - FAV APPS: favourite apps per account as an icon bar above the overview status, the installed apps and in *My ShareOS* (with names or icons only, 0.2.0-beta.10)
 - *My ShareOS*: tab *Settings* with look and password, storage as a table per drive with own use, limit and free space (0.2.0-beta.11)
-- 10 languages: English, German, Chinese, Hindi, Spanish, French, Arabic (right to left), Bengali, Portuguese, Russian (beta.7; more: [docs/TRANSLATING.md](docs/TRANSLATING.md)); the box's error messages translated too (0.3.0-beta.23)
+- 10 languages: English, German, Chinese, Hindi, Spanish, French, Arabic (right to left), Bengali, Portuguese, Russian (beta.7; more: [docs/TRANSLATING.md](docs/TRANSLATING.md)). Only English and German are written and read by people: the other eight were translated by a machine, the list of languages marks them with a `*`, and corrections by native speakers are very welcome (the files are `po/<code>.po`, for Poedit or any gettext editor); the box's error messages translated too (0.3.0-beta.23)
 - Time: time zone, NTP on/off with own servers (e.g. the router), sync now, set the clock by hand; the battery clock follows (beta.7)
 - SSH/SFTP (Dropbear), rescue system in the initramfs (SSH after pressing the USB button, flash tools)
 
@@ -206,7 +206,8 @@ Version in brackets = first release with the feature.
 
 ¹ Details of the D-Link firmware are taken from vendor pages and community
 reports and were not checked on a box. Alt-F data from its release notes
-(`legacy/alt-f/NEWS`) and build configuration in this repository. Sources:
+(`legacy/alt-f/NEWS`) and its build configuration (branch
+[`alt-f-reference`](https://github.com/UniqueDroid/ShareOS/tree/alt-f-reference)). Sources:
 [CVE-2024-3273](https://cve.circl.lu/vuln/cve-2024-3273),
 [D-Link storage security notice](https://www.dlink.com/de/de/support/storagesecurity),
 [DNS-320L boot loader banners](https://hackaday.io/project/179084-rebuilding-the-linux-for-dns-320l-nas).
@@ -240,7 +241,7 @@ src/shareos-core/        backend: rpcd ucode plugin, updater, UCI defaults, init
 sysapps/                 system apps (native programs and services) for the store
 tests/                   host and emulator tests (updater, network, users/shares, storage, cloud/Paperless, qemu stack), UI mock
 scripts/                 helper scripts
-legacy/alt-f/            the original Alt-F tree, kept for reference
+legacy/                  two files of Alt-F the code refers to; the whole tree is in the branch alt-f-reference
 ```
 
 ## Apps: where to submit what

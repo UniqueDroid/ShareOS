@@ -15,6 +15,8 @@ const path = require('path');
 
 const TOP = path.resolve(__dirname, '..');
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
+// the texts of the messages are built from po/, not kept in the repository
+require('child_process').execFileSync(path.join(TOP, 'src/shareos-core/build-parts.sh'), { stdio: 'inherit' });
 const TEXTS = JSON.parse(fs.readFileSync(path.join(TOP, 'src/shareos-core/usr/share/shareos/notify.json'), 'utf8'));
 let pass = 0, fail = 0;
 function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }

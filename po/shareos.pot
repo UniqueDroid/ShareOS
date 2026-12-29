@@ -6954,6 +6954,9 @@ msgstr ""
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr ""
 
+msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
+msgstr ""
+
 msgid "Stop the fan while the drives sleep"
 msgstr ""
 

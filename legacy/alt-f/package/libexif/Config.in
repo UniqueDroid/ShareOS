@@ -1,6 +1,0 @@
-config BR2_PACKAGE_LIBEXIF
-	bool "libexif"
-	help
-	 libexif is a library for parsing, editing, and saving EXIF data.
-	 
-	 http://libexif.sourceforge.net/

@@ -60,7 +60,8 @@ echo "== Installed files"
 # every file of shareos-core is listed in its package (the install lines are
 # explicit – a forgotten one passes the host tests and is missing on the box:
 # shareos-migrate in 0.3.0-beta.16/17, catalog.pub in beta.16 to beta.18).
-# www/ is copied as a whole, parts/ are joined by build-parts.sh.
+# www/ is copied as a whole, parts/ are joined by build-parts.sh; .i18n-built
+# only notes what the translations were last built from.
 while IFS= read -r f; do
 	r=${f#src/shareos-core/}
 	# (the name as fixed text, not as a pattern: "catalog.pub" must not match "catalogXpub";
@@ -68,7 +69,7 @@ while IFS= read -r f; do
 	sed 's/$/ /' package/shareos-core/shareos-core.mk | grep -qF -e "(@D)/$r " -e "(@D)/$r)" ||
 		{ echo "$f is not installed by package/shareos-core/shareos-core.mk"; fail=1; }
 done <<EOF_FILES
-$(find src/shareos-core -type f -not -path '*/www/*' -not -path '*/parts/*' | sort)
+$(find src/shareos-core -type f -not -path '*/www/*' -not -path '*/parts/*' -not -name '.i18n-built' | sort)
 EOF_FILES
 
 echo "== Dead code"

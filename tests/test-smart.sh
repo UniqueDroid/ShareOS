@@ -1,8 +1,11 @@
 #!/bin/bash
 #
-# Tests the SMART evaluation of the rpcd plugin (smart_parse/smart_assess in
-# shareos.uc) with smartctl JSON of a healthy disk, a worn SSD and a failing
-# disk (tests/smart/*.json), on the host ucode.
+# Tests SMART: the tool shareos-smart (smartctl -> values, rating and reasons,
+# kept in /tmp/shareos-storage/smart-<disk>.json) with smartctl JSON of a
+# healthy disk, a worn SSD and a failing disk (tests/smart/*.json), and the
+# part of the rpcd plugin that only reads what the tool has written – rpcd
+# answers one call at a time, and smartctl takes more than a second per disk.
+# On the host ucode, with a stand-in for smartctl.
 #
 #   LD_LIBRARY_PATH=<hostroot>/lib tests/test-smart.sh <hostroot>/bin/ucode
 #
@@ -11,18 +14,14 @@ UC=${1:?path to the host ucode binary}
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 pass=0; failed=0
-check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; echo "      $(cat $T/out)"; failed=$((failed+1)); fi; }
-# the SMART part of the plugin, between its first constant and smart_read
-"$TOP/src/shareos-core/build-parts.sh"   # shareos.uc is put together from its parts
-sed -n '/^\/\/ SSD wear from the vendor attributes/,/^function smart_read(/p' "$TOP/src/shareos-core/usr/share/rpcd/ucode/shareos.uc" | sed '$d' > $T/smart.uc
-grep -q '^function smart_parse' $T/smart.uc || { echo "smart_parse not found in shareos.uc"; exit 1; }
-cat >> $T/smart.uc <<'UC'
-import { readfile } from 'fs';
-print(sprintf('%J\n', smart_parse(json(readfile(ARGV[0])))));
-UC
-# "import" must come first in ucode
-{ grep '^import' $T/smart.uc; grep -v '^import' $T/smart.uc; } > $T/run.uc
-p() { "$UC" -L "$(dirname "$(dirname "$UC")")/lib/ucode" $T/run.uc "$1" > $T/out 2>&1; }
+check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; echo "      $(cut -c1-400 $T/out 2>/dev/null)"; failed=$((failed+1)); fi; }
+LIB="$(dirname "$(dirname "$UC")")/lib/ucode"
+R=$T/root; D=$R/tmp/shareos-storage
+mkdir -p "$D" "$T/bin" "$T/sysblock/sda" "$T/sysblock/sdb" "$T/usb1/sdk"; ln -s "$T/usb1/sdk" "$T/sysblock/sdk"
+# the tool with a fake root, fake bays (sda, sdb; sdk hangs on USB) and a
+# stand-in for smartctl first in the PATH
+SM() { SHAREOS_ROOT=$R SHAREOS_TEST_SYSBLOCK=$T/sysblock PATH=$T/bin:$PATH "$UC" -L "$LIB" -S "$TOP/src/shareos-core/usr/sbin/shareos-smart" "$@"; }
+p() { SM parse "$1" > $T/out 2>&1; }
 F=$TOP/tests/smart
 js() { python3 -c "import json,sys; d=json.load(open('$T/out')); sys.exit(0 if ($1) else 1)"; }
 
@@ -45,6 +44,101 @@ print(json.dumps(d))
 PY
 p $T/devstat.json
 check "SSD: device statistics (4 % used) give 96 % left" "js \"d['life_left']==96 and d['rating']=='warn' and d['reasons']==['crc']\""
+
+# --- reading a disk: smartctl -> cache file ----------------------------------
+# The stand-in notes the disk, waits if told to, and answers with the JSON put
+# into answer-<disk>, or "asleep" as smartctl -n standby does.
+cat > $T/bin/smartctl <<FAKE
+#!/bin/sh
+for a in "\$@"; do d=\${a#/dev/}; done
+case " \$* " in *" -t "*|*" -X "*) echo "\$*" >> $T/smartctl.tests; [ -f $T/refuse ] && { echo "SMART command failed"; echo "Read SMART Data failed: scsi error aborted command"; exit 4; }; echo "Testing has begun."; exit 0 ;; esac
+echo "\$d" >> $T/smartctl.calls
+[ -f $T/slow ] && sleep 2
+if [ -f $T/asleep-\$d ]; then echo '{"smartctl":{"exit_status":2,"messages":[{"string":"Device is in STANDBY mode, exit(2)"}]}}'; exit 2; fi
+cat $T/answer-\$d 2>/dev/null
+FAKE
+chmod +x $T/bin/smartctl
+calls() { sort $T/smartctl.calls 2>/dev/null | tr '\n' ' '; }
+left() { ls $D | tr '\n' ' '; }
+cp $F/hdd-ok.json $T/answer-sda; cp $F/hdd-failing.json $T/answer-sdb
+SM read sda > $T/out 2>&1
+check "read: the values of the disk, as JSON" "js \"d['rating']=='good' and d['power_on_hours']==4321 and d['time']>0\""
+check "read: kept in the cache file, whole, and nothing else is left" "python3 -c \"import json; d=json.load(open('$D/smart-sda.json')); assert d['rating']=='good' and len(d['attributes'])==8\" && [ \"\$(left)\" = 'smart-sda.json ' ]"
+touch $T/asleep-sdb; SM read sdb > $T/out 2>&1
+check "read: a sleeping disk says standby and gets no cache file" "js \"d=={'standby':True}\" && [ ! -e $D/smart-sdb.json ]"
+rm -f $T/asleep-sdb; : > $T/answer-sdb; SM read sdb > $T/out 2>&1
+check "read: no answer of smartctl is an error, and nothing is kept" "js \"d=={'error':'no SMART data'}\" && [ ! -e $D/smart-sdb.json ]"
+SM read 'sda;id' > $T/out 2>&1; check "read: not the name of a disk" "js \"d=={'error':'unknown disk'}\""
+SM read sdz > $T/out 2>&1; check "read: a disk that is not there" "js \"d=={'error':'unknown disk'}\""
+
+# --- refresh: every disk in a bay whose values are missing or old -------------
+cp $F/hdd-failing.json $T/answer-sdb; : > $T/smartctl.calls
+SM refresh 1800 > $T/out 2>&1
+check "refresh: reads the disk without values – not the one read a moment ago, not the USB disk" "[ \"\$(calls)\" = 'sdb ' ] && [ \"\$(left)\" = 'smart-sda.json smart-sdb.json ' ]"
+touch -d '40 minutes ago' $D/smart-sda.json; : > $T/smartctl.calls
+SM refresh 1800 > $T/out 2>&1
+check "refresh: reads values older than the given age again" "[ \"\$(calls)\" = 'sda ' ] && [ \$(( \$(date +%s) - \$(stat -c %Y $D/smart-sda.json) )) -lt 60 ]"
+touch -d '40 minutes ago' $D/smart-sda.json $D/smart-sdb.json; : > $T/smartctl.calls; touch $T/slow
+SM refresh 1800 > /dev/null 2>&1 & first=$!
+sleep 0.7; SM refresh 1800 > $T/out 2>&1; second=$(calls)
+wait $first; rm -f $T/slow
+check "refresh: one at a time – a second one while the first runs reads nothing" "[ \"$second\" = 'sda ' ] && [ \"\$(calls)\" = 'sda sdb ' ]"
+check "refresh: nothing is left behind but the values" "[ \"\$(left)\" = 'smart-sda.json smart-sdb.json ' ]"
+mkdir -p $D/smart-refresh.lock; touch -d '20 minutes ago' $D/smart-refresh.lock; touch -d '40 minutes ago' $D/smart-sda.json; : > $T/smartctl.calls
+SM refresh 1800 > $T/out 2>&1
+check "refresh: a lock left behind by a run that died does not stop it for good" "[ \"\$(calls)\" = 'sda ' ] && [ ! -e $D/smart-refresh.lock ]"
+
+# --- self-test: started (or stopped), then the values are read again -----------
+: > $T/smartctl.calls; SM test sda short > $T/out 2>&1
+check "test: a short self-test is started and the values are read right away" "grep -qx -- '-t short /dev/sda' $T/smartctl.tests && [ \"\$(calls)\" = 'sda ' ] && js \"d['rating']=='good'\""
+SM test sda long > /dev/null 2>&1; SM test sda abort > /dev/null 2>&1
+check "test: long and abort" "grep -qx -- '-t long /dev/sda' $T/smartctl.tests && grep -qx -- '-X /dev/sda' $T/smartctl.tests"
+: > $T/smartctl.tests; SM test sda quick > $T/out 2>&1
+check "test: another kind of test is refused" "js \"d=={'error':'invalid test'}\" && [ ! -s $T/smartctl.tests ]"
+SM test sdk short > $T/out 2>&1
+check "test: not on a USB disk" "js \"d=={'error':'unknown disk'}\" && [ ! -s $T/smartctl.tests ]"
+touch $T/refuse; SM test sda short > $T/out 2>&1; rm -f $T/refuse
+check "test: what smartctl says when the disk refuses" "js \"d=={'error':'Read SMART Data failed: scsi error aborted command'}\""
+
+# --- the rpcd plugin: reads the file, starts the tool, never smartctl ---------
+"$TOP/src/shareos-core/build-parts.sh"   # shareos.uc is put together from its parts
+PLUGIN=$TOP/src/shareos-core/usr/share/rpcd/ucode/shareos.uc
+check "the plugin does not run smartctl itself any more (comments aside)" "! grep -v '^[[:space:]]*//' $PLUGIN | grep -n 'smartctl' > $T/out"
+# smart_read() of the plugin with stand-ins for what it calls: a program it
+# starts is noted, not run
+{
+	cat <<UC
+import { readfile, writefile, stat } from 'fs';
+const SMART_DIR = '$D', SMART_MAX_AGE = 1800, SMART = 'shareos-smart';
+let STARTED = [], ASLEEP = {}, MEMO = {};
+function shq(s) { return "'" + s + "'"; }
+function jparse(s) { try { return json(s); } catch (e) { return null; } }
+function system(c) { push(STARTED, 'bg: ' + c); return 0; }
+function sh(c) { push(STARTED, 'wait: ' + c); return { rc: 0, out: '{"rating":"good","time":5}' }; }
+function sh_quiet(c) { return sh(c); }
+function memo(key, stamp, ttl, fn) { MEMO[key] ??= [ fn() ]; return MEMO[key][0]; }
+function disk_standby_memo(d) { return ASLEEP[d] ?? false; }
+UC
+	sed -n '/^function smart_read(/,/^}/p' $PLUGIN
+	cat <<'UC'
+let r = {};
+r.fresh = smart_read('sda', false); r.fresh_started = STARTED; STARTED = [];
+r.old = smart_read('sdb', false); r.old_again = smart_read('sdb', false); r.old_started = STARTED; STARTED = [];
+ASLEEP.sdb = true; MEMO = {};
+r.asleep = smart_read('sdb', false); r.asleep_started = STARTED; STARTED = []; ASLEEP = {}; MEMO = {};
+r.none = smart_read('sdc', false); r.none_started = STARTED; STARTED = [];
+r.now = smart_read('sda', true); r.now_started = STARTED;
+print(sprintf('%J\n', r));
+UC
+} > $T/plugin.uc
+grep -q '^function smart_read' $T/plugin.uc || { echo "smart_read not found in shareos.uc"; exit 1; }
+touch $D/smart-sda.json; touch -d '40 minutes ago' $D/smart-sdb.json
+"$UC" -L "$LIB" $T/plugin.uc > $T/out 2>&1
+check "status, values read a moment ago: from the file, nothing is started" "js \"d['fresh']['rating']=='good' and d['fresh_started']==[]\""
+check "status, old values: the old values at once, and the tool is started in the background – once" "js \"d['old']['rating']=='bad' and d['old_again']['rating']=='bad' and len(d['old_started'])==1 and d['old_started'][0].startswith('bg: ') and 'shareos-smart refresh' in d['old_started'][0] and d['old_started'][0].rstrip().endswith('&')\""
+check "status, old values and the disk asleep: standby, nothing is started" "js \"d['asleep']=={'standby':True} and d['asleep_started']==[]\""
+check "status, no values yet: none, nothing is started (the check of the box reads them)" "js \"d['none'] is None and d['none_started']==[]\""
+check "reading a disk on request waits for the tool and hands on its answer" "js \"d['now']=={'rating':'good','time':5} and d['now_started']==[\\\"wait: shareos-smart read 'sda'\\\"]\""
 
 echo "$pass passed, $failed failed"
 [ $failed = 0 ]

@@ -47,6 +47,13 @@ function html(strings, ...vals) {
 // Not inside <option> (no elements there): put data-i18n-skip on the option.
 const nm = (v) => (v == null || v === '' ? '' : html`<bdi data-i18n-skip>${v}</bdi>`);
 
+// The choice of the language (System -> Appearance, first-time setup). A
+// language with translations by a machine that no native speaker has read yet
+// is marked (i18n/languages.json says which – built from the "fuzzy" entries
+// of its po/<code>.po), and a note below the list says what the mark means.
+const langOptions = () => (S.languages || [{ code: LANG, name: LANG }]).map((l) => html`<option value="${l.code}"${l.code === LANG ? raw(' selected') : ''}>${l.name}${l.machine ? ' *' : ''}</option>`);
+const langNote = () => ((S.languages || []).some((l) => l.machine) ? html`<p class="note">* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md</p>` : '');
+
 const fmtBytes = (b, d = 1) => {
 	if (b == null) return '–';
 	const u = ['B', 'KB', 'MB', 'GB', 'TB'];

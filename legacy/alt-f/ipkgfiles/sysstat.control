@@ -1,9 +1,0 @@
-Package: sysstat
-Description: A collection of performance monitoring tools for Linux
-Version: 10.0.0-3
-Depends: ipkg
-Architecture: arm
-Priority: optional
-Section: admin
-Source: https://sebastien.godard.pagesperso-orange.fr
-Maintainer: jcard

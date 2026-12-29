@@ -12,7 +12,9 @@ anything that is not in Python itself. Checks that
     has the header of its language and no text twice,
   - msgfmt accepts every file, when gettext is installed.
 
-  tests/test-i18n-po.py
+  tests/test-i18n-po.py [--msgfmt]      --msgfmt: msgfmt must be there (CI) –
+                                        without it the check fails instead of
+                                        being left out
 """
 import glob
 import os
@@ -139,7 +141,10 @@ for f in files + ([pot] if os.path.exists(pot) else []):
         r = subprocess.run(['msgfmt', '-c', '-o', os.devnull, f], capture_output=True, text=True)
         check(f'{name}: msgfmt accepts it', r.returncode == 0, r.stderr.strip()[:300])
 if not shutil.which('msgfmt'):
-    print('note  msgfmt (gettext) is not installed: the files were not checked with it')
+    if '--msgfmt' in sys.argv[1:]:
+        check('msgfmt (gettext) is installed', False, 'the files were not checked with it')
+    else:
+        print('note  msgfmt (gettext) is not installed: the files were not checked with it')
 
 print(f'\n{passed} passed, {failed} failed')
 sys.exit(1 if failed else 0)

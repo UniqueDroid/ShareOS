@@ -277,8 +277,9 @@ Object.assign(SYS, {
 		<div class="panel" style="max-width:560px;margin-top:16px">
 			<div class="ph"><span class="pt">LANGUAGE</span><span class="tag ml">applies to everyone</span></div>
 			<div class="fields" style="grid-template-columns:1fr"><label class="f"><span>INTERFACE LANGUAGE</span><select id="opt-lang" data-i18n-skip>
-				${(S.languages || [{ code: LANG, name: LANG }]).map((l) => html`<option value="${l.code}"${l.code === LANG ? raw(' selected') : ''}>${l.name}</option>`)}
+				${langOptions()}
 			</select></label></div>
+			${langNote()}
 			<p class="note">More languages: one file in <code>/www/i18n/</code> – see docs/TRANSLATING.md.</p>
 		</div>
 		<div class="panel" style="max-width:560px;margin-top:16px">
