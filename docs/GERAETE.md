@@ -133,6 +133,11 @@ kann. Die Daten auf den Platten werden nie angefasst.
 3. Ein Fall in `board_detect` von `board.sh` (Modelltext, LEDs, Steuerung,
    Tasten) und in `tests/test-boards.sh`.
 
+Was Alt-F über ein Modell wusste – Device-Tree, Kernel-Patches und
+Board-Skripte –, steht im Branch
+[`alt-f-reference`](https://github.com/UniqueDroid/ShareOS/tree/alt-f-reference)
+(der Alt-F-Baum, der bis 0.4.0-beta.6 in `legacy/alt-f` lag).
+
 ### Devtest-Image: das erste Image für ein neues Modell
 
 Ein Modell, das hinzukommt, wird bis zum Test als **Devtest-Image** gebaut:

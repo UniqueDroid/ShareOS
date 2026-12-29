@@ -206,7 +206,8 @@ Version in brackets = first release with the feature.
 
 ¹ Details of the D-Link firmware are taken from vendor pages and community
 reports and were not checked on a box. Alt-F data from its release notes
-(`legacy/alt-f/NEWS`) and build configuration in this repository. Sources:
+(`legacy/alt-f/NEWS`) and its build configuration (branch
+[`alt-f-reference`](https://github.com/UniqueDroid/ShareOS/tree/alt-f-reference)). Sources:
 [CVE-2024-3273](https://cve.circl.lu/vuln/cve-2024-3273),
 [D-Link storage security notice](https://www.dlink.com/de/de/support/storagesecurity),
 [DNS-320L boot loader banners](https://hackaday.io/project/179084-rebuilding-the-linux-for-dns-320l-nas).
@@ -240,7 +241,7 @@ src/shareos-core/        backend: rpcd ucode plugin, updater, UCI defaults, init
 sysapps/                 system apps (native programs and services) for the store
 tests/                   host and emulator tests (updater, network, users/shares, storage, cloud/Paperless, qemu stack), UI mock
 scripts/                 helper scripts
-legacy/alt-f/            the original Alt-F tree, kept for reference
+legacy/                  two files of Alt-F the code refers to; the whole tree is in the branch alt-f-reference
 ```
 
 ## Apps: where to submit what

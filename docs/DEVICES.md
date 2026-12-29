@@ -129,6 +129,11 @@ touched.
 3. A case in `board_detect` of `board.sh` (model text, LEDs, control,
    buttons) and in `tests/test-boards.sh`.
 
+What Alt-F knew about a model – its device tree, kernel patches and board
+scripts – is in the branch
+[`alt-f-reference`](https://github.com/UniqueDroid/ShareOS/tree/alt-f-reference)
+(the Alt-F tree that was in `legacy/alt-f` until 0.4.0-beta.6).
+
 ### Devtest image: the first image for a new model
 
 A model that is being added is built as a **devtest image** until it has been
