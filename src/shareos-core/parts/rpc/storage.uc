@@ -90,17 +90,19 @@ function smart_read(disk, refresh) {
 		return jparse(sh_quiet(SMART + ' read ' + shq(disk)).out) ?? { error: 'no SMART data' };
 	let cache = SMART_DIR + '/smart-' + disk + '.json';
 	let st = stat(cache);
-	// no values yet: the check of the box reads them (shareos-notify, every 10 min)
-	if (!st)
-		return null;
-	let c = jparse(readfile(cache) ?? '');
+	let c = st ? jparse(readfile(cache) ?? '') : null;
 	if (c && time() - st.mtime < SMART_MAX_AGE)
 		return c;
-	// old values and the disk asleep (asked every 30 s at most): it stays asleep
+	// old values or none, and the disk asleep (asked every 30 s at most): it
+	// stays asleep. The old values still know its full model name – the kernel
+	// has the first 16 characters only.
 	if (disk_standby_memo(disk) === true)
-		return { standby: true };
-	// one start a minute at most, whatever the number of disks and of polls
-	memo('smart-refresh', '', 60, () => { system(SMART + ' refresh ' + SMART_MAX_AGE + ' >/dev/null 2>&1 </dev/null &'); return true; });
+		return c?.model ? { standby: true, model: c.model } : { standby: true };
+	// One start a minute at most, whatever the number of disks and of polls.
+	// No values yet: after a start of the box the first status asks for them
+	// (the check of the box comes 10 minutes later) – and then every 10 minutes
+	// at most, so that a disk which gives none is not asked again and again.
+	memo(c ? 'smart-refresh' : 'smart-first', '', c ? 60 : 600, () => { system(SMART + ' refresh ' + SMART_MAX_AGE + ' >/dev/null 2>&1 </dev/null &'); return true; });
 	return c;
 }
 

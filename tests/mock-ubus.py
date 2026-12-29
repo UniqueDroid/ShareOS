@@ -71,16 +71,22 @@ STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full
                             'anna_phone': {'owner': 'anna', 'remote': 'gdrive', 'remote_path': 'Phone', 'local': 'home', 'mode': 'download', 'schedule': '0 */6 * * *', 'bwlimit': '', 'enabled': True, 'state': 'error', 'error': 'token expired – log in again', 'summary': ''}}},
          'net': {'proto': 'dhcp', 'ipaddr': '', 'netmask': '255.255.255.0', 'gateway': '', 'dns': []}, 'net_pending': None}
 
+# MOCK_SMART_BAD=1: the disks as a real box shows them – the kernel (lsblk)
+# has the first 16 characters of a model name only, sda sleeps and its values
+# are old (the status then says "standby" and the model name of the old
+# values), sdb is an old disk that is failing
+REAL = bool(os.environ.get('MOCK_SMART_BAD'))
 DISK = lambda n, model, serial: {
-    'name': n, 'type': 'disk', 'size': 4000787030016, 'model': model, 'serial': serial, 'tran': 'sata', 'rm': False, 'rota': True,
+    'name': n, 'type': 'disk', 'size': 4000787030016, 'model': model[:16] if REAL else model, 'serial': serial, 'tran': 'sata', 'rm': False, 'rota': True,
     'children': [] if os.environ.get('MOCK_DISKS') == 'empty' else [
         {'name': n + '1', 'type': 'part', 'size': 542830592, 'fstype': 'swap'},
         {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'ext3', 'uuid': '546e86ea-e6c2-41bf-9e76-' + n}]
     if os.environ.get('MOCK_DISKS') == 'data' else [
-        {'name': n + '1', 'type': 'part', 'size': 1073741824, 'fstype': 'swap', 'label': 'shareos-swap'},
+        {'name': n + '1', 'type': 'part', 'size': 1073741824, 'fstype': 'swap', 'label': 'shareos-swap', 'mountpoint': '[SWAP]'},
         {'name': n + '2', 'type': 'part', 'size': 3999713288192, 'fstype': 'linux_raid_member', 'label': 'shareos:data',
          'children': [{'name': 'md0', 'type': 'raid1', 'fstype': 'ext4', 'label': 'data', 'mountpoint': '/mnt/data'}]}],
-    'smart': SMART.get(n), 'standby': n == 'sdb'}
+    'smart': SMART.get(n) if not REAL or n != 'sda' else {'standby': True, 'model': SMART[n]['model']},
+    'standby': n == ('sda' if REAL else 'sdb')}
 
 ATTR = lambda i, name, v, w, t, raw, wf='': {'id': i, 'name': name, 'value': v, 'worst': w, 'thresh': t, 'raw': raw, 'when_failed': wf, 'prefail': i in (1, 5)}
 # SMART values as the rpcd plugin gives them (smart_parse): sda healthy, sdb with warnings
@@ -131,6 +137,13 @@ def info():
             {'source': 'tmpfs', 'mount': '/tmp', 'size': 123 << 20, 'used': 1 << 20, 'avail': 122 << 20}],
         'disks': [{'name': 'sda', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False, 'usb': False, 'standby': False, 'smart': 'good'},
                   {'name': 'sdb', 'model': 'WDC WD40EFPX', 'size': 4000787030016, 'removable': False, 'usb': False, 'standby': True, 'smart': 'good'}]}
+
+
+# sdb with large numbers (a real one: 5896 sectors it could not read after
+# seven years of running)
+if REAL:
+    SMART['sdb'].update({'power_on_hours': 61771, 'reallocated': 32, 'pending': 5896, 'uncorrectable': 5896, 'crc_errors': 0, 'error_count': 27,
+                         'rating': 'bad', 'reasons': ['pending', 'reallocated', 'uncorrectable', 'errors']})
 
 
 def storage():

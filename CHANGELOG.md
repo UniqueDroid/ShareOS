@@ -21,6 +21,8 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Phone: the header fits the screen**, and the "+n" of the hidden notices turns red when an error is among them. (#333)
 - **German:** *Storage → Health* is called *Zustand* everywhere, and messages name the pages as the interface does. (#333, #334)
 - **Storage: the interface no longer stalls while the disks are asked for their SMART values.** That took more than a second per disk every half hour, and nothing else was answered meanwhile; a tool of its own reads them in the background now. (#339)
+- **Storage: the drives stay readable at every width.** A number keeps its unit, a path is not cut in the middle, no dot is left alone at the end of a line, every partition has its own line, and the model name is the full one (`ST4000VN000-1H4168`, not its first 16 characters); *Health* writes a number in the reasons as in the table (5,896). (#344)
+- **SMART values right after a start of the box.** *Storage* said “SMART not read yet” for up to ten minutes; it asks for the values at its first view now. (#344)
 - **First installation: the box restarts by itself again** after installing from the USB stick or from GitHub. Since 0.3.0-beta.20 it stayed in rescue mode and had to be switched off and on once. (#327)
 - **DNS-323 and DNS-320 (rev A and B): large copies over SMB no longer use up the memory.** If you copied many files at the same time to such a box, compare them with the originals. (#307, #329)
 - **Setting up disks from a D-Link RAID works.** *Set up storage* ended with "is still in use by md…" because D-Link's swap RAID was still on. (#330, #332)
