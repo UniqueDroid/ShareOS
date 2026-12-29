@@ -8,11 +8,11 @@ function smartReason(sm, r) {
 	return {
 		failed: 'The disk itself reports: failure is imminent (SMART overall assessment FAILED).',
 		test_failed: 'The last self-test failed.',
-		reallocated: `${sm.reallocated} sectors have already been replaced (reallocated).`,
-		pending: `${sm.pending} sectors are uncertain (pending) – they are checked on the next write.`,
-		uncorrectable: `${sm.uncorrectable} sectors could not be read.`,
-		crc: `${sm.crc_errors} transfer errors (CRC) – usually the connector or cable, not the disk itself.`,
-		errors: `${sm.error_count} entries in the disk's error log.`,
+		reallocated: `${fmtNum(sm.reallocated)} sectors have already been replaced (reallocated).`,
+		pending: `${fmtNum(sm.pending)} sectors are uncertain (pending) – they are checked on the next write.`,
+		uncorrectable: `${fmtNum(sm.uncorrectable)} sectors could not be read.`,
+		crc: `${fmtNum(sm.crc_errors)} transfer errors (CRC) – usually the connector or cable, not the disk itself.`,
+		errors: `${fmtNum(sm.error_count)} entries in the disk's error log.`,
 		worn: `The SSD is almost worn out: ${sm.life_left} % life left.`,
 		wearing: `The SSD is wearing: ${sm.life_left} % life left.`,
 		hot: `Very warm: ${sm.temperature} °C.`,
@@ -25,6 +25,8 @@ function smartRating(sm) {
 	return sm.passed === false ? 'bad' : (sm.reallocated || sm.pending || sm.uncorrectable) ? 'warn' : 'good';
 }
 const fmtHours = (h) => (h >= 24 * 365 ? `${(h / 24 / 365).toLocaleString(LOC, { maximumFractionDigits: 1 })} years` : `${Math.round(h / 24)} days`);
+// a count as the tables write it (5,896 – 5.896 in German)
+const fmtNum = (n) => Number(n).toLocaleString(LOC);
 const fmtTestMin = (m) => (m >= 90 ? `${Math.round(m / 60)} h` : `${m} min`);
 
 function healthCard(d) {
@@ -32,7 +34,7 @@ function healthCard(d) {
 	const head = html`<div class="ph"><span class="pt">${bay ? 'BAY' : 'USB'} · ${d.name}</span>
 		${d.standby != null ? html`<span class="tag ml">${d.standby ? 'ASLEEP' : 'ACTIVE'}</span>` : ''}
 		${sm && !sm.standby && !sm.error ? html`<span class="tag ${d.standby != null ? '' : 'ml'} ${SMART_RATING[smartRating(sm)][0]}">${SMART_RATING[smartRating(sm)][1]}</span>` : ''}</div>
-		<div class="mut" style="font-size:13px;margin:-4px 0 12px"><span>${d.model || sm?.model || 'unknown model'}</span> · ${fmtBytes(d.size)}${sm?.ssd ? ' · SSD' : sm?.rpm ? html` · <span>${sm.rpm} rpm</span>` : ''}${(sm?.serial || d.serial) ? ' · ' + (sm?.serial || d.serial) : ''}${sm?.firmware ? ' · ' + sm.firmware : ''}</div>`;
+		<div class="mut" style="font-size:13px;margin:-4px 0 12px"><span>${diskModel(d) || 'unknown model'}</span> · ${fmtBytes(d.size)}${sm?.ssd ? ' · SSD' : sm?.rpm ? html` · <span>${sm.rpm} rpm</span>` : ''}${(sm?.serial || d.serial) ? ' · ' + (sm?.serial || d.serial) : ''}${sm?.firmware ? ' · ' + sm.firmware : ''}</div>`;
 	const read = html`<button class="btn sm" type="button" data-act="smart" data-disk="${d.name}">${sm ? 'Read again' : 'Read now'}</button>`;
 	if (!sm || sm.standby || sm.error) return html`<div class="panel">${head}
 		<p class="mut" style="margin:0 0 12px;font-size:13px">${!sm ? 'SMART not read yet. Reading wakes the disk up.' : sm.standby ? 'The disk is asleep – the values come when it next wakes up.' : bay ? 'This disk gives no SMART values.' : 'This USB adapter does not pass on SMART values.'}</p>
@@ -40,14 +42,14 @@ function healthCard(d) {
 	const rating = smartRating(sm), reasons = sm.reasons || [];
 	const kv = [
 		['Temperature', sm.temperature == null ? null : sm.temperature_max != null ? `${sm.temperature} °C (highest: ${sm.temperature_max} °C)` : `${sm.temperature} °C`],
-		['Running time', sm.power_on_hours != null ? `${fmtHours(sm.power_on_hours)} (${sm.power_on_hours.toLocaleString(LOC)} h)` : null],
+		['Running time', sm.power_on_hours != null ? `${fmtHours(sm.power_on_hours)} (${fmtNum(sm.power_on_hours)} h)` : null],
 		['Power cycles', sm.power_cycles],
 		['Motor start-ups', sm.ssd ? null : sm.start_stops],
 		['Reallocated sectors', sm.reallocated],
 		['Pending sectors', sm.pending],
 		['Unreadable sectors', sm.uncorrectable],
 		['Transfer errors (CRC)', sm.crc_errors],
-		['Error log', sm.error_count != null ? `${sm.error_count} entries` : null],
+		['Error log', sm.error_count != null ? `${fmtNum(sm.error_count)} entries` : null],
 		['Written', sm.written != null ? fmtBytes(sm.written) : null]
 	].filter(([, v]) => v != null);
 	const t = sm.test_running, last = sm.last_test, mins = sm.test_minutes || {};
@@ -56,7 +58,7 @@ function healthCard(d) {
 			: html`<p style="margin:0 0 12px;font-size:13px">Nothing unusual.</p>`}
 		${sm.life_left != null ? html`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;font-size:13px"><span>SSD life</span><b>${sm.life_left} % left</b></div>
 			<div class="bar" style="margin-top:4px"><i class="${sm.life_left <= 10 ? 'crit' : sm.life_left <= 20 ? 'warn' : ''}" style="width:${sm.life_left}%"></i></div></div>` : ''}
-		<dl class="kv">${kv.map(([k, v]) => html`<dt>${k}</dt><dd>${typeof v === 'number' ? v.toLocaleString(LOC) : v}</dd>`)}</dl>
+		<dl class="kv">${kv.map(([k, v]) => html`<dt>${k}</dt><dd>${typeof v === 'number' ? fmtNum(v) : v}</dd>`)}</dl>
 		<div class="pt" style="margin:16px 0 8px">SELF-TEST</div>
 		${t ? html`<div style="font-size:13px">Running – ${t.remaining} % left<div class="bar busy" style="margin-top:4px"><i style="width:${100 - t.remaining}%"></i></div></div>`
 			: last ? html`<div style="font-size:13px"><span class="tag ${last.passed === false ? 'err' : 'ok'}">${last.passed === false ? 'FAILED' : 'OK'}</span> <span>${({ 'Short offline': 'Short test', 'Extended offline': 'Long test', 'Short captive': 'Short test', 'Extended captive': 'Long test' })[last.type] || last.type}</span> · ${last.passed === false ? last.status : html`<span>without errors</span>`}${last.hours != null ? html` <span class="mut">(at ${last.hours.toLocaleString(LOC)} h)</span>` : ''}</div>`
@@ -104,9 +106,9 @@ function healthView() {
 function diskTable(st, running) {
 	return html`<div class="tw"><table class="t" style="min-width:820px"><thead><tr><th>DRIVE</th><th>MODEL</th><th>SIZE</th><th>SMART</th><th>CONTENTS</th><th></th></tr></thead>
 		<tbody>${st.disks.map((d) => html`<tr>
-			<td><b>${d.usb || d.tran === 'usb' ? 'USB' : 'Bay'} · ${d.name}</b></td>
-			<td>${d.model || 'unknown model'}${d.serial ? html`<div class="mut" style="font-size:12px">${d.serial}</div>` : ''}</td>
-			<td>${fmtBytes(d.size)}</td><td>${smartLine(d.smart)}</td><td class="mut" style="font-size:12px">${diskUse(st, d).txt}</td>
+			<td style="white-space:nowrap"><b>${d.usb || d.tran === 'usb' ? 'USB' : 'Bay'} · ${d.name}</b></td>
+			<td>${diskModel(d) || 'unknown model'}${d.serial ? html`<div class="mut" style="font-size:12px">${d.serial}</div>` : ''}</td>
+			<td style="white-space:nowrap">${fmtBytes(d.size)}</td><td>${smartLine(d.smart)}</td><td>${partsList(d)}</td>
 			<td><div class="acts">${diskActions(d, running)}</div></td></tr>`)}</tbody></table></div>`;
 }
 
@@ -165,15 +167,14 @@ function usbLines(st, d) {
 }
 
 function diskCard(st, d, running) {
-	const use = diskUse(st, d);
-	const sm = d.smart;
-	return html`<div class="card">
+	const sm = d.smart, model = diskModel(d);
+	return html`<div class="card drive">
 		<div class="icon">${svg(d.rm || d.tran === 'usb' ? I.usb : I.disk)}<span class="dot${diskDot({ smart: sm && !sm.standby && !sm.error ? smartRating(sm) : null, standby: d.standby })}"></span></div>
 		<div class="info">
 			<div class="name">${d.usb || d.tran === 'usb' ? 'USB' : 'Bay'} · ${d.name}${d.standby ? html` <span class="tag">ASLEEP</span>` : ''}</div>
-			<div class="desc">${d.model || 'unknown model'} · ${fmtBytes(d.size)}${d.serial ? ' · ' + d.serial : ''}</div>
+			<div class="desc dots"><span class="brk"${model ? raw(' data-i18n-skip') : ''}>${model || 'unknown model'}</span><span>${fmtBytes(d.size)}</span>${d.serial ? html`<span class="brk" data-i18n-skip>${d.serial}</span>` : ''}</div>
 			${d.usb ? usbLines(st, d) : html`<div class="desc" style="margin-top:8px">${smartLine(sm)}</div>`}
-			<div class="ip">${use.txt}</div>
+			${partsList(d)}
 			<div class="acts" style="margin-top:12px">${diskActions(d, running)}</div>
 		</div></div>`;
 }

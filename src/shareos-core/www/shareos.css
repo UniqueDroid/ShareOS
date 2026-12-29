@@ -117,6 +117,21 @@ kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
 .desc{color:var(--text);opacity:.85;font-size:12px;margin-top:3px}
 .ip{color:var(--muted);font-size:12px;margin-top:8px;word-break:break-all}
 .ip::before{content:"› ";color:var(--dim)}
+/* values in a row: the dot between two of them is drawn in front of the second
+   one, and the dot a line would begin with is cut off – no separator is left
+   alone at the end or at the start of a line. A value stays on one line
+   (30 °C, 220 days); .brk is for a name or a path, which may be longer than
+   the line and is then broken – and only then. */
+.dots{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:3px;margin-left:-14px;clip-path:inset(-4px -4px -4px 14px)}
+.dots>span{position:relative;padding-left:14px;white-space:nowrap;min-width:0;max-width:100%}
+.dots>span::before{content:"·";content:"·" / "";position:absolute;left:0;width:14px;text-align:center;color:var(--muted)}
+.dots>span.to::before{content:"→";content:"→" / ""}
+.dots>span.brk{white-space:normal;overflow-wrap:anywhere}
+/* what is on a disk: a line per partition, its name first */
+.parts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;color:var(--muted);font-size:12px}
+.parts li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+.parts b{color:var(--soft);font-weight:600}
+td .parts{margin:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tiles.dft{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .dfpause{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
