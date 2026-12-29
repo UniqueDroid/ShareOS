@@ -51,7 +51,7 @@ def mock_folder(fid):
         return en[fid]
 
 
-STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full_temp': 50, 'half_temp': 45}, 'led': {'status': 'heartbeat', 'power': 'on', 'disks': 'off', 'colours': {'status': 'blue', 'usb': 'orange', 'disks': 'red'}}, 'logo': True, 'lang': 'en', 'channel': 'beta', 'job': None, 'https': True, 'redirect': False, 'theme': 'dark', 'accent': 'blue', 'style': 'classic', 'autostart_off': ['crond'],
+STATE = {'setup_done': False, 'fan': {'preset': 'balanced', 'off_temp': 0, 'full_temp': 50, 'half_temp': 45, 'sleep_off': False, 'sleep_temp': 47}, 'led': {'status': 'heartbeat', 'power': 'on', 'disks': 'off', 'colours': {'status': 'blue', 'usb': 'orange', 'disks': 'red'}}, 'logo': True, 'lang': 'en', 'channel': 'beta', 'job': None, 'https': True, 'redirect': False, 'theme': 'dark', 'accent': 'blue', 'style': 'classic', 'autostart_off': ['crond'],
          'users': {'jan': {'role': 'admin', 'fullname': 'Jan', 'groups': ['family'], 'home': 'data', 'quota': 0, 'web': True, 'pw': 'shareos'},
                    'anna': {'role': 'user', 'fullname': 'Anna', 'groups': ['family'], 'home': 'data', 'quota': 200000, 'web': True, 'cloud': True, 'files': True, 'pw': 'anna123'},
                    'tv': {'role': 'share', 'fullname': 'TV', 'groups': ['media'], 'home': '', 'quota': 0, 'web': True, 'pw': 'tv1234'}},
@@ -969,9 +969,10 @@ def call(obj, method, args):
     if obj == 'shareos.hw':
         if method == 'set_fan':
             STATE['fan'].update(args)
+            return {'ok': True, 'fan': STATE['fan']}
         if method == 'set_led':
             STATE['led'].update({k: v for k, v in args.items() if v})
-        return {'fan': STATE['fan'], 'led': STATE['led'], 'temperature': 41000, 'fan_pwm': 100,
+        return {'fan': STATE['fan'], 'led': STATE['led'], 'spindown': int(os.environ.get('MOCK_SPINDOWN', 20)), 'temperature': 41000, 'fan_pwm': 100,
                 'presets': {'quiet': {'off_temp': 40, 'full_temp': 55, 'half_temp': 50}, 'balanced': {'off_temp': 0, 'full_temp': 50, 'half_temp': 45},
                             'cool': {'off_temp': 0, 'full_temp': 45, 'half_temp': 42}},
                 'board_control': {'control': 'mcu', 'running': True, 'sensor': True}}

@@ -9275,6 +9275,18 @@ msgstr "桌面视图现已内置于 ShareOS，无需应用"
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* 包含由机器翻译、尚未经母语使用者审阅的文本。欢迎更正：docs/TRANSLATING.md"
 
+msgid "Stop the fan while the drives sleep"
+msgstr ""
+
+msgid "START AGAIN FROM (°C)"
+msgstr ""
+
+msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
+msgstr ""
+
+msgid "invalid temperature for sleeping drives (30 to 70)"
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

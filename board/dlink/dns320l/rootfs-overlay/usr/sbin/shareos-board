@@ -19,6 +19,10 @@
 # The curve comes from UCI shareos.fan (presets or custom temperatures) and is
 # re-read every cycle, so changes apply within seconds.
 #
+# shareos.fan.sleep_off=1: while every disk in the bays sleeps the fan stays off
+# below sleep_temp, which is at least 3 °C below the temperature for full speed:
+# the fan starts again at half speed. See watch_disks.
+#
 # A reading older than MAX_AGE seconds is not used (the MCU or the sensor does
 # not answer any more): after MISS_MAX cycles without a fresh value the fan
 # goes to full speed until readings come back. The web interface and
@@ -149,6 +153,63 @@ cpu_floor() {
 	fi
 }
 
+# --- disks in the bays: all asleep? (disks_asleep=1) ---
+# Any read or write counts as use. The power mode (hdparm -C, wakes nothing) is
+# asked only once the spin-down time is over, so that asking cannot restart the
+# disk's own timer. Without the switch no disk is asked at all.
+# SSDs and the CompactFlash card of the DNS-1200-05 do not count.
+disks_asleep=0 disk_cycle=0 ask=$R/tmp/sys/disk_answer ask_pid=
+watch_disks() {
+	disks_asleep=0
+	[ "$SLEEP_T" -gt 0 ] || return 0
+	up=$(cut -d. -f1 "$R/proc/uptime" 2>/dev/null); up=${up:-0}
+	limit=$(uci -q get storage.global.spindown)
+	case "$limit" in ''|*[!0-9]*) limit=0 ;; esac
+	limit=$((limit * 60))
+	found=0 awake=0
+	for d in "$R"/sys/block/sd*; do
+		[ -r "$d/stat" ] || continue
+		case "$(readlink "$d")" in */usb*|*compact-flash*) continue ;; esac
+		[ "$(cat "$d/queue/rotational" 2>/dev/null)" != 0 ] || continue
+		n=${d##*/} found=1
+		read -r rd _ _ _ wr _ < "$d/stat"
+		eval "old=\${io_$n:-} used=\${used_$n:-$up} zz=\${zz_$n:-0}"
+		if [ "$old" != "$rd/$wr" ]; then
+			[ -z "$old" ] && disk_sleeps "$n" && zz=1 || zz=0
+			used=$up
+		elif [ $((disk_cycle % 6)) = 0 ] && { [ "$zz" = 1 ] || [ $((up - used)) -ge "$limit" ]; }; then
+			if disk_sleeps "$n"; then zz=1
+			elif [ "$zz" = 1 ]; then zz=0 used=$up          # woken without a read or write
+			fi
+		fi
+		[ "$zz" = 1 ] || awake=1
+		eval "io_$n=$rd/$wr used_$n=$used zz_$n=$zz"
+	done
+	disk_cycle=$((disk_cycle + 1))
+	[ "$found" = 1 ] && [ "$awake" = 0 ] && disks_asleep=1
+}
+# A failing disk can hold a command for minutes, and the fan and the power
+# button cannot wait for it: 5 s at most, and no new one while it still hangs.
+ask_disk() {
+	if [ -n "$ask_pid" ]; then
+		[ -s "$ask.rc" ] || return 1
+		wait "$ask_pid"
+	fi
+	rm -f "$ask.rc"
+	{ "$@" > "$ask" 2>/dev/null; echo $? > "$ask.rc"; } &
+	ask_pid=$! waited=0
+	while [ ! -s "$ask.rc" ]; do
+		[ $waited -lt 25 ] || return 1
+		sleep 0.2
+		waited=$((waited + 1))
+	done
+	wait "$ask_pid"
+	ask_pid=
+}
+disk_sleeps() {
+	ask_disk hdparm -C "/dev/$1" && grep -qE 'standby|sleeping' "$ask"
+}
+
 # DNS-320 rev A: the MCU on ttyS1 answers "f0 f0 d0 x 02 <°C> … cs cs cs"
 mcu_temp() {
 	stty -F /dev/ttyS1 cs8 -cstopb -crtscts -ixon -ixoff -ignpar cread raw -echo 19200 2>/dev/null || return 1
@@ -231,6 +292,13 @@ read_curve() {
 	fi
 	OFF_T=$((o * 1000)); FULL_T=$((f * 1000)); HALF_T=$((h * 1000))
 	[ $HALF_T -lt $FULL_T ] || HALF_T=$((FULL_T - 3000))
+	SLEEP_T=0
+	if [ "$(uci -q get shareos.fan.sleep_off)" = 1 ]; then
+		s=$(uci -q get shareos.fan.sleep_temp)
+		case "$s" in ''|*[!0-9]*) s=50 ;; esac
+		SLEEP_T=$((s * 1000))
+		[ $SLEEP_T -le $((FULL_T - 3000)) ] || SLEEP_T=$((FULL_T - 3000))
+	fi
 }
 
 set_fan() {
@@ -252,7 +320,7 @@ set_fan() {
 	if [ -n "$cpu_t" ]; then
 		logger -t shareos-board "temperature ${t:-unknown }m°C, CPU ${cpu_t}m°C, fan $1${why_cpu:+ (CPU)}"
 	else
-		logger -t shareos-board "temperature ${t:-unknown }m°C, fan $1"
+		logger -t shareos-board "temperature ${t:-unknown }m°C, fan $1${why_sleep:+ (disks asleep)}"
 	fi
 	state=$1
 }
@@ -261,7 +329,8 @@ set_fan() {
 
 while true; do
 	read_curve
-	t=$(read_temp)
+	watch_disks
+	t=$(read_temp) why_sleep=
 	case "$t" in
 		''|*[!0-9]*)
 			# no fresh reading: after a while cool as much as possible
@@ -287,6 +356,13 @@ while true; do
 				want=off
 			else
 				want=half
+			fi
+			# disks asleep: off up to sleep_temp, same 2 °C hysteresis; from full
+			# speed only below half_temp, or the fan would go off and full in turns
+			if [ "$disks_asleep" = 1 ] && [ "$want" != off ] &&
+				{ [ "$state" != full ] || [ "$t" -lt "$HALF_T" ]; } &&
+				{ [ "$t" -lt $((SLEEP_T - 2000)) ] || { [ "$state" = off ] && [ "$t" -lt "$SLEEP_T" ]; }; }; then
+				want=off why_sleep=1
 			fi
 			# the CPU may ask for more than the air does
 			cpu_floor

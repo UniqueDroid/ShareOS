@@ -170,6 +170,79 @@ SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "unknown preset: the fan never stops" "[ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 100 ]"
 printf '#!/bin/sh\nexit 1\n' > $S/uci
 
+# --- sleeping disks: shareos.fan.sleep_off. Stand-ins: hdparm keeps the power mode in $T/mode.<disk>
+# and logs its calls, every cycle moves the uptime on by $STEP seconds.
+printf '#!/bin/sh\nd=${2##*/}\ncase "$*" in\n-C*) echo "ask $d" >> %s; echo " drive state is:  $(cat %s.$d)" ;;\nesac\n' \
+	$T/hdparm.log $T/mode > $S/hdparm
+printf '#!/bin/sh\nshift 2; echo "$*" >> %s\n' $T/logger.log > $S/logger
+# uci: values from $T/uci; asked once per cycle for the preset, the clock moves then
+printf '#!/bin/sh\ncase "$3" in shareos.fan.preset) read -r u _ < %s; echo "$((${u%%%%.*} + $(cat %s))).00 0" > %s ;; esac\ngrep "^$3=" %s | cut -d= -f2 | grep .\n' \
+	$SHAREOS_ROOT/proc/uptime $T/step $SHAREOS_ROOT/proc/uptime $T/uci > $S/uci
+chmod 755 $S/*
+disk() { # name, path below /sys/devices, power mode
+	mkdir -p "$SHAREOS_ROOT/sys/devices/$2/$1" $SHAREOS_ROOT/sys/block
+	ln -sfn "../devices/$2/$1" $SHAREOS_ROOT/sys/block/$1
+	echo '10 0 80 5 20 0 160 9 0 0 0' > $SHAREOS_ROOT/sys/block/$1/stat; echo "$3" > $T/mode.$1
+}
+sleepbox() { # power mode of sda and sdb, °C, then the uci values
+	box "D-Link DNS-320L-rev-Ax NAS"; echo '1000.00 0' > $SHAREOS_ROOT/proc/uptime
+	disk sda platform/ata1/host0 "$1"; disk sdb platform/ata2/host1 "$2"; disk sdc platform/usb1/1-1/host2 active/idle
+	echo "${3}000" > $SHAREOS_ROOT/tmp/sys/temp1_input; shift 3
+	printf '%s\n' "$@" > $T/uci; echo 5 > $T/step; : > $T/hdparm.log; : > $T/logger.log
+}
+cycles() { SHAREOS_BOARD_ONCE=$1 sh $O/usr/sbin/shareos-board; }
+pwm() { cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null || echo half; }   # no change: still at half speed
+ON="shareos.fan.sleep_off=1"
+sleepbox standby standby 41 $ON; cycles 1
+check "sleeping disks: fan off at 41 °C although balanced never stops it, a USB disk does not count" "[ \"\$(pwm)\" = 0 ] && grep -q 'fan off (disks asleep)' $T/logger.log && ! grep -q sdc $T/hdparm.log"
+sleepbox standby standby 41 shareos.fan.sleep_off=0 storage.global.spindown=20; echo 60 > $T/step; cycles 30
+check "sleeping disks: without the switch the fan keeps running and no disk is asked" "[ \"\$(pwm)\" = half ] && [ ! -s $T/hdparm.log ]"
+sleepbox standby active/idle 41 $ON; cycles 1
+check "sleeping disks: one disk awake -> the fan keeps running" "[ \"\$(pwm)\" = half ]"
+sleepbox standby standby 46 $ON; cycles 1
+check "sleeping disks: 46 °C -> not switched off (balanced: 2 °C below the limit of 47)" "[ \"\$(pwm)\" = half ]"
+sleepbox standby standby 56 $ON; cycles 1
+check "sleeping disks: 56 °C -> full" "[ \"\$(pwm)\" = 255 ]"
+sleepbox standby standby 41 $ON shareos.fan.preset=cool shareos.fan.sleep_temp=60; cycles 1
+check "sleeping disks: the limit is at least 3 °C below full speed (cool: 42 °C)" "[ \"\$(pwm)\" = half ]"
+sleepbox standby standby 41 $ON shareos.fan.preset=nonsense shareos.fan.sleep_temp=x; cycles 1
+check "sleeping disks: an unusable limit counts as 50 °C, and never above 47 with balanced" "[ \"\$(pwm)\" = 0 ]"
+box "D-Link DNS-320L-rev-Ax NAS"; echo '1000.00 0' > $SHAREOS_ROOT/proc/uptime; echo 41000 > $SHAREOS_ROOT/tmp/sys/temp1_input; echo $ON > $T/uci; cycles 1
+check "no disk in the bays: the fan follows the curve" "[ \"\$(pwm)\" = half ]"
+# one cycle = 60 s, 20 minutes + 120 s of grace
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; echo 60 > $T/step; cycles 20
+check "disks in use until now: not asked for the power mode before the time is over" "[ \"\$(sort $T/hdparm.log | uniq -c | tr -s ' ' | tr '\n' ',')\" = ' 1 ask sda, 1 ask sdb,' ] && [ \"\$(pwm)\" = half ]"
+sleepbox unknown unknown 41 $ON storage.global.spindown=20; echo 60 > $T/step; cycles 32
+check "unknown power mode: the fan keeps running" "[ \"\$(pwm)\" = half ]"
+sleepbox standby active/idle 41 $ON storage.global.spindown=20; mkdir -p $SHAREOS_ROOT/sys/block/sdb/queue; echo 0 > $SHAREOS_ROOT/sys/block/sdb/queue/rotational; echo 60 > $T/step; cycles 32
+check "an SSD does not count and is left alone" "[ \"\$(pwm)\" = 0 ] && ! grep -q sdb $T/hdparm.log"
+sleepbox standby standby 41 $ON storage.global.spindown=20; disk sdd platform/1d040000.compact-flash/ata5/host4 active/idle; echo 60 > $T/step; cycles 32
+check "a CompactFlash card does not count and is left alone" "[ \"\$(pwm)\" = 0 ] && ! grep -q sdd $T/hdparm.log"
+sleepbox standby standby 41 $ON; cp $S/hdparm $T/hdparm.ok; printf '#!/bin/sh\necho hang >> %s\nexec sleep 20\n' $T/hdparm.log > $S/hdparm; a=$(date +%s); cycles 3; a=$(($(date +%s) - a))
+check "a disk that does not answer: 5 s once, no second command, the fan keeps running" "[ $a -lt 10 ] && [ \"\$(grep -c hang $T/hdparm.log)\" = 1 ] && [ \"\$(pwm)\" = half ]"
+cp $T/hdparm.ok $S/hdparm
+# things that change while the program runs: "<cycle> <file> <text>" in $T/later
+cp $S/uci $T/uci.ok
+{ echo '#!/bin/sh'; echo "if [ \"\$3\" = shareos.fan.preset ]; then echo x >> $T/count; read -r c f x < $T/later; [ \"\$(wc -l < $T/count)\" != \"\$c\" ] || echo \"\$x\" > \"\$f\"; fi"; echo "exec $T/uci.ok \"\$@\""; } > $S/uci
+sleepbox standby standby 41 $ON; rm -f $T/count; echo "3 $SHAREOS_ROOT/tmp/sys/temp1_input 47000" > $T/later; cycles 5
+check "sleeping disks: at the limit the stopped fan starts at half speed, not full" "[ \"\$(pwm)\" = 100 ] && grep -q 'fan off (disks asleep)' $T/logger.log && ! grep -q 'fan full' $T/logger.log"
+sleepbox standby standby 41 $ON; rm -f $T/count; echo "3 $SHAREOS_ROOT/tmp/sys/temp1_input 46000" > $T/later; cycles 5
+check "sleeping disks: just below the limit the fan stays off" "[ \"\$(pwm)\" = 0 ]"
+sleepbox standby standby 51 $ON; rm -f $T/count; echo "2 $SHAREOS_ROOT/tmp/sys/temp1_input 46000" > $T/later; cycles 4
+check "sleeping disks: from full speed the fan does not stop at 46 °C (off and full in turns)" "[ \"\$(pwm)\" = 255 ]"
+sleepbox standby standby 51 $ON; rm -f $T/count; echo "2 $SHAREOS_ROOT/tmp/sys/temp1_input 44000" > $T/later; cycles 4
+check "sleeping disks: from full speed the fan stops below 45 °C" "[ \"\$(pwm)\" = 0 ]"
+cp $T/uci.ok $S/uci
+# a read wakes the disks: the counter changes while the program runs
+sleepbox standby standby 41 $ON storage.global.spindown=20
+printf '#!/bin/sh\necho "$*" >> %s\n' $T/logger.log > $S/logger
+printf '#!/bin/sh\n[ "$3" != storage.global.spindown ] || { echo x >> %s; [ "$(wc -l < %s)" != 3 ] || echo "11 0 88 5 20 0 160 9 0 0 0" > %s; }\n[ "$3" = shareos.fan.sleep_off ] && echo 1 && exit 0\n[ "$3" = storage.global.spindown ] && echo 20 && exit 0\nexit 1\n' \
+	$T/count $T/count $SHAREOS_ROOT/sys/block/sda/stat > $S/uci
+rm -f $T/count; cycles 2; a=$(pwm); rm -f $T/count; cycles 4
+check "a read on a sleeping disk starts the fan within one cycle" "[ \"$a\" = 0 ] && [ \"\$(pwm)\" = 100 ]"
+rm -f $S/hdparm $SHAREOS_ROOT/proc/uptime
+printf '#!/bin/sh\nexit 0\n' > $S/logger; printf '#!/bin/sh\nexit 1\n' > $S/uci; chmod 755 $S/*
+
 # DNS-1200-05: G751 air temperature, fan through the microcontroller
 # (a stand-in dns1200-mcu logs what it was asked), D-Link's curve as balanced
 dns1200() { # fake root of a DNS-1200-05 with its two sensors

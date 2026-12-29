@@ -7,8 +7,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A pull request runs what it brings along (build scripts, tests): no job
+# writes to the repository, except the release of a tag (see there).
 permissions:
-  contents: write
+  contents: read
 
 # one build per branch/PR; a newer push cancels the running one
 concurrency:
@@ -392,6 +394,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: release
+    # creates the release of the tag and uploads its files
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
 
