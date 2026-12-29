@@ -64,6 +64,11 @@
       if (byPath[target]) a.setAttribute('href', '#' + byPath[target].key + anchor);
       else { a.setAttribute('href', GH + target + (parts[1] ? '#' + parts[1] : '')); a.rel = 'noopener'; }
     });
+    // the picture for the dark look (README header) has its address in srcset
+    $$('source[srcset]', root).forEach(function (el) {
+      var set = el.getAttribute('srcset');
+      if (!/^[a-z]+:|[\s,]/i.test(set)) el.setAttribute('srcset', RAW + normalize(base + set));
+    });
     $$('img[src]', root).forEach(function (img) {
       var src = img.getAttribute('src');
       if (/^(https?:|data:)/i.test(src)) return;
