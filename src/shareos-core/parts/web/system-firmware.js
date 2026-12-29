@@ -120,7 +120,7 @@ async function refreshUpdateStatus() {
 // was checked at installation, on a release when it carries a signature
 // small: only the shield (in the list of versions)
 function fwSeal(title, small = false) {
-	return small ? html`<span class="seal-s" title="${title}" aria-label="${title}">${svg(I.shield)}</span>`
+	return small ? html`<span class="seal-s" role="img" title="${title}" aria-label="${title}">${svg(I.shield)}</span>`
 		: html`<span class="tag ok seal" title="${title}">${svg(I.shield)}SIGNED</span>`;
 }
 

@@ -31,7 +31,7 @@ const viewIcon = (id) => svg({ classic: I.classic, desktop: I.desk, side: I.side
 const curView = () => S.desk ? 'desktop' : S.side ? 'side' : 'classic';
 const viewPick = (view, act) => html`<div class="viewpick">
 				<span class="vseg" role="radiogroup" aria-label="View">${Object.entries(VIEW_NAMES).map(([id, name]) =>
-					html`<button class="vbtn${view === id ? ' on' : ''}" type="button" role="radio" aria-checked="${view === id}" data-view="${id}"${act ? raw(` data-act="${act}"`) : ''} aria-label="${name}" title="${name}">${viewIcon(id)}</button>`)}</span>
+					html`<button class="vbtn${view === id ? ' on' : ''}" type="button" role="radio" aria-checked="${view === id ? 'true' : 'false'}" data-view="${id}"${act ? raw(` data-act="${act}"`) : ''} aria-label="${name}" title="${name}">${viewIcon(id)}</button>`)}</span>
 				<span class="vname"><span>View</span>: ${Object.entries(VIEW_NAMES).map(([id, name]) => html`<b data-vname="${id}"${view === id ? '' : raw(' hidden')}>${name}</b>`)}</span>
 			</div>`;
 
