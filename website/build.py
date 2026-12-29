@@ -4,7 +4,7 @@
     python3 website/build.py [out]          (default: _site)
 
 Copies the static pages from website/, the Markdown documents and their
-images (docs/*.md, docs/images, README.md, CHANGELOG.md) for the wiki, and
+images (docs/*.md, docs/changelog, docs/images, README.md, CHANGELOG.md) for the wiki, and
 writes data.json with a snapshot of releases, discussions, repository stats
 and the app catalog. The pages ask the GitHub API live and fall back to this
 snapshot (rate limit, offline). Network errors only leave parts of data.json
@@ -87,6 +87,8 @@ def main():
     (out / "docs").mkdir(exist_ok=True)
     for md in (ROOT / "docs").glob("*.md"):
         shutil.copy2(md, out / "docs" / md.name)
+    # the changelogs of finished series
+    shutil.copytree(ROOT / "docs" / "changelog", out / "docs" / "changelog")
     shutil.copytree(ROOT / "docs" / "images", out / "docs" / "images")
     for name in ("README.md", "CHANGELOG.md"):
         shutil.copy2(ROOT / name, out / name)

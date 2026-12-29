@@ -23,6 +23,9 @@
     { key: 'HARDWARE-DNS320L', path: 'docs/HARDWARE-DNS320L.md', title: 'DNS-320L hardware', group: 'Development' },
     { key: 'RELEASE', path: 'docs/RELEASE.md', title: 'Releasing', group: 'Development' },
     { key: 'CHANGELOG', path: 'CHANGELOG.md', title: 'Changelog', group: 'History' },
+    { key: 'CHANGELOG-0.3.0', path: 'docs/changelog/0.3.0.md', title: 'Changelog 0.3.0', group: 'History' },
+    { key: 'CHANGELOG-0.2.0', path: 'docs/changelog/0.2.0.md', title: 'Changelog 0.2.0', group: 'History' },
+    { key: 'CHANGELOG-0.1.0', path: 'docs/changelog/0.1.0.md', title: 'Changelog 0.1.0', group: 'History' },
     // German versions (reachable through the language switch and links)
     { key: 'UMSTIEG', path: 'docs/UMSTIEG.md', title: 'Umstieg', en: 'SWITCHING', hidden: true },
     { key: 'GERAETE', path: 'docs/GERAETE.md', title: 'Geräte', en: 'DEVICES', hidden: true },

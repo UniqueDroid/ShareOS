@@ -28,7 +28,7 @@ First test on real hardware with a serial console (0.2.0-beta.7 and a build
 of the fix for 0.2.0-beta.9).
 
 - **Works:** boots from flash (from 0.2.0-beta.9; the beta.7 `.bin` restarts
-  in a loop, see the [changelog](../CHANGELOG.md)), model and RAM (256 MB), 1
+  in a loop, see the [changelog](changelog/0.2.0.md)), model and RAM (256 MB), 1
   Gbit/s Ethernet, temperature sensor, clock, USB, the 6 flash partitions, the
   LEDs, the fan presets (quiet, balanced, cool), the power, reset and USB
   buttons (from 0.2.0-beta.10; before, `shareos-buttons` found no input device

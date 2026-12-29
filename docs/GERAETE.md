@@ -30,7 +30,7 @@ Erster Test auf echter Hardware mit serieller Konsole (0.2.0-beta.7 und ein
 Build der Korrektur für 0.2.0-beta.9).
 
 - **Funktioniert:** Start aus dem Flash (ab 0.2.0-beta.9; die `.bin` von
-  beta.7 startet in einer Schleife neu, siehe [Changelog](../CHANGELOG.md)),
+  beta.7 startet in einer Schleife neu, siehe [Changelog](changelog/0.2.0.md)),
   Modell und RAM (256 MB), 1-Gbit/s-Ethernet, Temperatursensor, Uhr, USB, die
   6 Flash-Partitionen, die LEDs, die Lüfterstufen (leise, ausgewogen, kühl),
   die Tasten (Ein/Aus, Reset, USB; ab 0.2.0-beta.10 – vorher fand
