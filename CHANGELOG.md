@@ -19,6 +19,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Apps: the description in English** when the app does not have the language of the box; it was the German one. (#333)
 - **Phone: the header fits the screen**, and the "+n" of the hidden notices turns red when an error is among them. (#333)
 - **German:** *Storage → Health* is called *Zustand* everywhere, and messages name the pages as the interface does. (#333, #334)
+- **Storage: the interface no longer stalls while the disks are asked for their SMART values.** That took more than a second per disk every half hour, and nothing else was answered meanwhile; a tool of its own reads them in the background now. (#339)
 - **First installation: the box restarts by itself again** after installing from the USB stick or from GitHub. Since 0.3.0-beta.20 it stayed in rescue mode and had to be switched off and on once. (#327)
 - **DNS-323 and DNS-320 (rev A and B): large copies over SMB no longer use up the memory.** If you copied many files at the same time to such a box, compare them with the originals. (#307, #329)
 - **Setting up disks from a D-Link RAID works.** *Set up storage* ended with "is still in use by md…" because D-Link's swap RAID was still on. (#330, #332)

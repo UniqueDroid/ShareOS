@@ -44,7 +44,7 @@
 //
 'use strict';
 
-import { readfile, writefile, mkdir, stat, glob, popen, unlink, lsdir, realpath } from 'fs';
+import { readfile, writefile, mkdir, stat, glob, popen, unlink } from 'fs';
 import { cursor } from 'uci';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
@@ -61,10 +61,9 @@ const DRY = !!getenv('SHAREOS_NOTIFY_DRY');
 const TEMP_MAX_AGE = 90;
 // SMART values older than this are read again by "check"
 const SMART_REFRESH = 6 * 3600;
-// tests: a stand-in for ubus and for /sys/block; with a fake root and no
-// stand-in SMART is not read
-const UBUS = getenv('SHAREOS_TEST_UBUS') ?? (ROOT ? null : 'ubus');
-const SYSBLOCK = getenv('SHAREOS_TEST_SYSBLOCK') ?? ROOT + '/sys/block';
+// reads the SMART values of the disks; tests: a stand-in for it – with a
+// fake root and no stand-in SMART is not read
+const SMART = getenv('SHAREOS_TEST_SMART') ?? (ROOT ? null : '/usr/sbin/shareos-smart');
 const CA = '/etc/ssl/certs/ca-certificates.crt';
 const CURL = [ 'curl', '-sS', '--max-time', '30', ...(stat(CA) ? [ '--cacert', CA ] : []) ];
 
@@ -475,20 +474,12 @@ function smart_reason(s, r) {
 	return { msg: kind, args: { v: SMART_VALUE[r] ? s[SMART_VALUE[r]] ?? '?' : '' } };
 }
 
-// internal disks (not USB)
-function bay_disks() {
-	return filter(sort(lsdir(SYSBLOCK) ?? []), (d) => match(d, /^sd[a-z]$/) && index(realpath(SYSBLOCK + '/' + d) ?? '', '/usb') < 0);
-}
-// Read SMART of the internal disks when there are no values yet or they are
-// older than SMART_REFRESH. rpcd reads with "smartctl -n standby": a sleeping
-// disk stays asleep and is asked again at the next check.
+// Has shareos-smart read the disks in the bays whose values are missing or
+// older than SMART_REFRESH (a sleeping disk stays asleep and is asked again at
+// the next check). Not through rpcd: it answers one call at a time, and
+// smartctl takes more than a second per disk.
 function smart_refresh() {
-	if (!UBUS) return;
-	for (let d in bay_disks()) {
-		let st = stat(ROOT + '/tmp/shareos-storage/smart-' + d + '.json');
-		if (st && time() - st.mtime < SMART_REFRESH) continue;
-		sh_out(sprintf('%s -t 120 call shareos.storage smart %s 2>/dev/null', UBUS, shq(sprintf('{"disk":"%s"}', d))));
-	}
+	if (SMART) system(sprintf('%s refresh %d >/dev/null 2>&1', SMART, SMART_REFRESH));
 }
 
 function check_smart() {

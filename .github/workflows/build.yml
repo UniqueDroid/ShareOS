@@ -119,13 +119,14 @@ jobs:
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-zabbix-items.sh "$HOME/hostroot/bin"
       - name: Camera controller (MediaMTX and go2rtc configuration, recordings)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-camera.sh "$HOME/hostroot/bin"
-      - name: SMART evaluation (disk health)
+      - name: SMART (shareos-smart reads and rates the disks, rpcd only reads its files)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-smart.sh "$HOME/hostroot/bin/ucode"
       - name: rpcd plugin compiles, no forward references
         run: |
           tests/check-ucode-order.py src/shareos-core/usr/share/rpcd/ucode/shareos.uc
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-apps
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-notify
+          tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-smart
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-ddns
           tests/check-ucode-regex.py
           tests/check-acl.py

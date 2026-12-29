@@ -832,6 +832,7 @@ Nothing new to operate; these steps check that the corrections work on a real bo
 **SMART**
 
 12. `rm -f /tmp/shareos-storage/smart-*.json; shareos-notify check`: the files are there again (the check reads SMART itself when the values are older than 6 hours). A disk in standby is not woken for it.
+    Since 0.4.0-beta.7 a tool of its own asks the disks (`shareos-smart`), not the service behind the web interface, which answers one call at a time. With the disks awake: `touch -d @$(( $(date +%s) - 2400 )) /tmp/shareos-storage/smart-*.json; time ubus call shareos.storage status >/dev/null` answers in well under a second (it took more than a second per disk), and within a minute `ls -l /tmp/shareos-storage/` shows the files with the current time.
 
 **Secrets**
 

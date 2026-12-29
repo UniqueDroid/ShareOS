@@ -63,7 +63,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | Part | ubus objects / content | Lines |
 |---|---|---|
 | `core.uc` | imports, shell helpers, cached results, writing files, the method table | 345 |
-| `storage.uc` | shareos.storage, SMART | 534 |
+| `storage.uc` | shareos.storage; the SMART values `shareos-smart` keeps | 475 |
 | `web.uc` | shareos.ui, shareos.web (language, logo, HTTPS) | 286 |
 | `network.uc` | shareos.net | 162 |
 | `system.uc` | shareos.system, service, hw, setup | 438 |
