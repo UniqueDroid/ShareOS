@@ -173,10 +173,12 @@ SHAREOS_BOARD_ONCE=1 sh $O/usr/sbin/shareos-board
 check "unknown preset: the fan never stops" "[ \"\$(cat $SHAREOS_ROOT/tmp/sys/pwm1)\" = 100 ]"
 printf '#!/bin/sh\nexit 1\n' > $S/uci
 
-# --- sleeping disks: shareos.fan.sleep_off. Stand-ins: hdparm keeps the power mode in $T/mode.<disk>
+# --- sleeping disks: shareos.fan.sleep_off, and disks that ignore their own
+# spin-down timer. Stand-ins: hdparm keeps the power mode in $T/mode.<disk>
 # and logs its calls, every cycle moves the uptime on by $STEP seconds.
-printf '#!/bin/sh\nd=${2##*/}\ncase "$*" in\n-C*) echo "ask $d" >> %s; echo " drive state is:  $(cat %s.$d)" ;;\nesac\n' \
-	$T/hdparm.log $T/mode > $S/hdparm
+printf '#!/bin/sh\nd=${2##*/}; [ "$1" = -q ] && d=${3##*/}\ncase "$*" in\n-C*) echo "ask $d" >> %s; echo " drive state is:  $(cat %s.$d)" ;;\n"-q -y"*) echo "stop $d" >> %s; [ -e %s ] || echo standby > %s.$d ;;\nesac\n' \
+	$T/hdparm.log $T/mode $T/hdparm.log $T/deaf $T/mode > $S/hdparm
+printf '#!/bin/sh\ncat %s; exit $(cat %s)\n' $T/selftest $T/selftest.rc > $S/smartctl
 printf '#!/bin/sh\nshift 2; echo "$*" >> %s\n' $T/logger.log > $S/logger
 # uci: values from $T/uci; asked once per cycle for the preset, the clock moves then
 printf '#!/bin/sh\ncase "$3" in shareos.fan.preset) read -r u _ < %s; echo "$((${u%%%%.*} + $(cat %s))).00 0" > %s ;; esac\ngrep "^$3=" %s | cut -d= -f2 | grep .\n' \
@@ -187,19 +189,20 @@ disk() { # name, path below /sys/devices, power mode
 	ln -sfn "../devices/$2/$1" $SHAREOS_ROOT/sys/block/$1
 	echo '10 0 80 5 20 0 160 9 0 0 0' > $SHAREOS_ROOT/sys/block/$1/stat; echo "$3" > $T/mode.$1
 }
+selftest() { printf 'Self-test execution status:      ( %3s)\tThe previous self-test routine completed\n' "$1" > $T/selftest; echo "${2:-0}" > $T/selftest.rc; }
 sleepbox() { # power mode of sda and sdb, °C, then the uci values
 	box "D-Link DNS-320L-rev-Ax NAS"; echo '1000.00 0' > $SHAREOS_ROOT/proc/uptime
 	disk sda platform/ata1/host0 "$1"; disk sdb platform/ata2/host1 "$2"; disk sdc platform/usb1/1-1/host2 active/idle
 	echo "${3}000" > $SHAREOS_ROOT/tmp/sys/temp1_input; shift 3
-	printf '%s\n' "$@" > $T/uci; echo 5 > $T/step; : > $T/hdparm.log; : > $T/logger.log
+	printf '%s\n' "$@" > $T/uci; echo 5 > $T/step; selftest 0; rm -f $T/deaf; : > $T/hdparm.log; : > $T/logger.log
 }
 cycles() { SHAREOS_BOARD_ONCE=$1 sh $O/usr/sbin/shareos-board; }
 pwm() { cat $SHAREOS_ROOT/tmp/sys/pwm1 2>/dev/null || echo half; }   # no change: still at half speed
 ON="shareos.fan.sleep_off=1"
 sleepbox standby standby 41 $ON; cycles 1
 check "sleeping disks: fan off at 41 °C although balanced never stops it, a USB disk does not count" "[ \"\$(pwm)\" = 0 ] && grep -q 'fan off (disks asleep)' $T/logger.log && ! grep -q sdc $T/hdparm.log"
-sleepbox standby standby 41 shareos.fan.sleep_off=0 storage.global.spindown=20; echo 60 > $T/step; cycles 30
-check "sleeping disks: without the switch the fan keeps running and no disk is asked" "[ \"\$(pwm)\" = half ] && [ ! -s $T/hdparm.log ]"
+sleepbox standby standby 41 shareos.fan.sleep_off=0 storage.global.spindown=0; echo 60 > $T/step; cycles 30
+check "sleeping disks: without the switch and without a spin-down time the fan keeps running and no disk is asked" "[ \"\$(pwm)\" = half ] && [ ! -s $T/hdparm.log ]"
 sleepbox standby active/idle 41 $ON; cycles 1
 check "sleeping disks: one disk awake -> the fan keeps running" "[ \"\$(pwm)\" = half ]"
 sleepbox standby standby 46 $ON; cycles 1
@@ -215,8 +218,28 @@ check "no disk in the bays: the fan follows the curve" "[ \"\$(pwm)\" = half ]"
 # one cycle = 60 s, 20 minutes + 120 s of grace
 sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; echo 60 > $T/step; cycles 20
 check "disks in use until now: not asked for the power mode before the time is over" "[ \"\$(sort $T/hdparm.log | uniq -c | tr -s ' ' | tr '\n' ',')\" = ' 1 ask sda, 1 ask sdb,' ] && [ \"\$(pwm)\" = half ]"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; echo 60 > $T/step; cycles 32
+check "a disk that ignores its timer is stopped, then the fan" "[ \"\$(grep -c stop $T/hdparm.log)\" = 2 ] && [ \"\$(pwm)\" = 0 ] && grep -q 'sda did not sleep by itself' $T/logger.log"
+sleepbox active/idle active/idle 41 storage.global.spindown=20; echo 60 > $T/step; cycles 60
+check "without the fan switch such a disk is stopped too, once" "[ \"\$(grep -c stop $T/hdparm.log)\" = 2 ] && [ \"\$(pwm)\" = half ]"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=0; echo 60 > $T/step; cycles 60
+check "SPINDOWN never: no disk is stopped" "! grep -q stop $T/hdparm.log"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; selftest 249; echo 60 > $T/step; cycles 32
+check "a running SMART self-test: the disks are not stopped" "! grep -q stop $T/hdparm.log"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; : > $T/selftest; echo 60 > $T/step; cycles 32
+check "no answer about the self-test: the disks are not stopped" "! grep -q stop $T/hdparm.log"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; echo "Self-test execution status: unknown" > $T/selftest; echo 60 > $T/step; cycles 32
+check "an unusable answer about the self-test: the disks are not stopped" "! grep -q stop $T/hdparm.log"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; selftest 0 4; echo 60 > $T/step; cycles 32
+check "smartctl reports a failed command: the disks are not stopped" "! grep -q stop $T/hdparm.log"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; selftest 0 192; echo 60 > $T/step; cycles 32
+check "smartctl reports old errors in the disk's log: the disks are stopped all the same" "[ \"\$(grep -c stop $T/hdparm.log)\" = 2 ]"
 sleepbox unknown unknown 41 $ON storage.global.spindown=20; echo 60 > $T/step; cycles 32
-check "unknown power mode: the fan keeps running" "[ \"\$(pwm)\" = half ]"
+check "unknown power mode: not stopped, the fan keeps running" "! grep -q stop $T/hdparm.log && [ \"\$(pwm)\" = half ]"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; touch $T/deaf; echo 60 > $T/step; cycles 40
+check "a disk that does not stop: tried once per spin-down time" "[ \"\$(grep -c 'stop sda' $T/hdparm.log)\" = 1 ]"
+sleepbox active/idle active/idle 41 $ON storage.global.spindown=20; echo '10 0 80 5 20 0 160 9 1 0 0' > $SHAREOS_ROOT/sys/block/sda/stat; echo 60 > $T/step; cycles 32
+check "a request under way: this disk is not stopped, the other one is" "! grep -q 'stop sda' $T/hdparm.log && grep -q 'stop sdb' $T/hdparm.log"
 sleepbox standby active/idle 41 $ON storage.global.spindown=20; mkdir -p $SHAREOS_ROOT/sys/block/sdb/queue; echo 0 > $SHAREOS_ROOT/sys/block/sdb/queue/rotational; echo 60 > $T/step; cycles 32
 check "an SSD does not count and is left alone" "[ \"\$(pwm)\" = 0 ] && ! grep -q sdb $T/hdparm.log"
 sleepbox standby standby 41 $ON storage.global.spindown=20; disk sdd platform/1d040000.compact-flash/ata5/host4 active/idle; echo 60 > $T/step; cycles 32
@@ -235,6 +258,8 @@ sleepbox standby standby 51 $ON; rm -f $T/count; echo "2 $SHAREOS_ROOT/tmp/sys/t
 check "sleeping disks: from full speed the fan does not stop at 46 °C (off and full in turns)" "[ \"\$(pwm)\" = 255 ]"
 sleepbox standby standby 51 $ON; rm -f $T/count; echo "2 $SHAREOS_ROOT/tmp/sys/temp1_input 44000" > $T/later; cycles 4
 check "sleeping disks: from full speed the fan stops below 45 °C" "[ \"\$(pwm)\" = 0 ]"
+sleepbox standby standby 41 storage.global.spindown=20; rm -f $T/count; echo "3 $T/mode.sda active/idle" > $T/later; echo 60 > $T/step; cycles 45
+check "a disk woken without a read or write is stopped again, also without the fan switch" "[ \"\$(grep -c 'stop sda' $T/hdparm.log)\" = 1 ]"
 cp $T/uci.ok $S/uci
 # a read wakes the disks: the counter changes while the program runs
 sleepbox standby standby 41 $ON storage.global.spindown=20
@@ -243,7 +268,7 @@ printf '#!/bin/sh\n[ "$3" != storage.global.spindown ] || { echo x >> %s; [ "$(w
 	$T/count $T/count $SHAREOS_ROOT/sys/block/sda/stat > $S/uci
 rm -f $T/count; cycles 2; a=$(pwm); rm -f $T/count; cycles 4
 check "a read on a sleeping disk starts the fan within one cycle" "[ \"$a\" = 0 ] && [ \"\$(pwm)\" = 100 ]"
-rm -f $S/hdparm $SHAREOS_ROOT/proc/uptime
+rm -f $S/hdparm $S/smartctl $SHAREOS_ROOT/proc/uptime
 printf '#!/bin/sh\nexit 0\n' > $S/logger; printf '#!/bin/sh\nexit 1\n' > $S/uci; chmod 755 $S/*
 
 # DNS-1200-05: G751 air temperature, fan through the microcontroller
