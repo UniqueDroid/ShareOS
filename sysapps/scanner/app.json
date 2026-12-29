@@ -1,7 +1,7 @@
 {
 	"id": "scanner",
 	"name": "SANE + AirSane",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"publisher": "UniqueDroid",
 	"description": {
 		"de": "USB-Scanner im Netzwerk: Auch ältere Flachbettscanner wie Canon CanoScan LiDE, für die es unter Windows 10/11 keinen Treiber mehr gibt, scannen wieder – Windows, macOS und Mopria finden sie von selbst, ohne Treiber (eSCL/AirScan). Oder ganz ohne Programm: Knopf „Scannen“ in der Weboberfläche, das Bild landet in einer Freigabe oder im Paperless-Eingang. Einstellungen unter Dienste → Scanner.",
