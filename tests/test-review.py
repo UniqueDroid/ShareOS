@@ -40,7 +40,6 @@ def check(name, ok, info=''):
 
 
 T = tempfile.mkdtemp()
-shutil.copy(os.path.join(TOP, 'po', 'ru.po'), os.path.join(T, 'ru.po'))
 ENV = dict(os.environ, SHAREOS_PO=T)
 
 
@@ -60,9 +59,24 @@ def line(what, e, new=None):
     return s + (' ' + json.dumps(new, ensure_ascii=False) if new is not None else '')
 
 
+KEYS = [(None, 'Log out'), ('message:vol-full:title', 'Volume “{name}” {used} % full'), ('error:not-usb', '{disk} is not a USB drive.'), (None, 'OVERVIEW'),
+        (None, 'makes the box reachable as <name>.local')]
+
+
+def unread_copy():
+    """the copy of ru.po, with the texts of the test not read yet – whatever
+    native speakers have confirmed in the file of the repository since"""
+    head, es = po.read(os.path.join(TOP, 'po', 'ru.po'))
+    for e in es:
+        if e.key in KEYS and 'fuzzy' not in e.flags:
+            e.flags.append('fuzzy')
+    po.write(os.path.join(T, 'ru.po'), head, es, comment=po.leading_comment(os.path.join(TOP, 'po', 'ru.po')))
+
+
+unread_copy()
 E = entries()
-a, b, c, d = E[(None, 'Log out')], E[('message:vol-full:title', 'Volume “{name}” {used} % full')], E[('error:not-usb', '{disk} is not a USB drive.')], E[(None, 'OVERVIEW')]
-check('the texts of the test are there and not read yet', all('fuzzy' in x.flags and x.msgstr for x in (a, b, c, d)))
+a, b, c, d, g = (E[k] for k in KEYS)
+check('the texts of the test are there and not read yet', all('fuzzy' in x.flags and x.msgstr for x in (a, b, c, d, g)))
 check('a text is named by the SHA-1 of context and English text, 12 digits',
       rev.entry_id('message:vol-full:title', 'Volume “{name}” {used} % full') == hashlib.sha1('message:vol-full:title\x04Volume “{name}” {used} % full'.encode()).hexdigest()[:12]
       and rev.entry_id(None, 'Log out') == hashlib.sha1('\x04Log out'.encode()).hexdigest()[:12])
@@ -115,6 +129,32 @@ check('a review without a language: exit 2', rc == 2 and 'names no language' in 
 rc, out = run(f'ShareOS translation review v1\nlang: ru\nfix {rev.entry_id(d.msgctxt, d.msgid)} {rev.text_hash(d.msgstr)} "  "\n')
 check('an empty correction: exit 2', rc == 2 and 'empty' in out, out)
 
+# --- what could do harm where the text is shown or sent ---
+rc, out = run(f"ShareOS translation review v1\nlang: ru\n{line('fix', d, 'ОБЗОР <img src=x>')}\n")
+check('a correction with "<" or ">" the English text does not have is refused', rc == 1 and 'angle brackets' in out and entries()[(None, 'OVERVIEW')].msgstr == d.msgstr, out)
+rc, out = run(f"ShareOS translation review v1\nlang: ru\n{line('fix', g, 'устройство доступно в сети как <name>.local')}\n")
+check('… and taken where the English text has them (<name>.local)', rc == 0 and '0 confirmed, 1 corrected' in out, out)
+rc, out = run(f"ShareOS translation review v1\nlang: ru\n{line('fix', d, 'ОБЗОР' + chr(10) + 'вторая строка')}\n")
+check('a correction with a line break the English text does not have is refused', rc == 1 and 'line break' in out and entries()[(None, 'OVERVIEW')].msgstr == d.msgstr, out)
+rc, out = run(f"ShareOS translation review v1\nlang: ru\n{line('fix', d, 'ОБЗОР' + chr(27) + '[31m')}\n")
+check('… and one with a control character', rc == 1 and 'control character' in out, out)
+
+# --- --report: what is said in a comment of the issue (the action) ---
+unread_copy()
+R = os.path.join(T, 'report.md')
+rc, out = run(f"ShareOS translation review v1\nlang: ru\n{line('ok', a)}\nok 000000000000 00000000\n", '--check', '--report', R)
+rep = open(R, encoding='utf-8').read() if os.path.exists(R) else ''
+check('--report writes what the tool says as a block of text for a comment', rc == 1 and rep.count('```') == 2 and 'po/ru.po: 1 confirmed, 0 corrected' in rep and 'no such text' in rep, rep or out)
+rc, out = run("ShareOS translation review v1\nlang: ru\nplease run ``` @everyone $(id) and | this\n", '--check', '--report', R)
+rep = open(R, encoding='utf-8').read() if os.path.exists(R) else ''
+check('a line that is none of a review cannot leave the block: no ` of it reaches the comment', rc == 2 and rep.count('`') == 6 and 'not a line of a review' in rep, rep or out)
+many = ''.join(f'ok {i:012x} 00000000\n' for i in range(400))
+rc, out = run("ShareOS translation review v1\nlang: ru\n" + many, '--check', '--report', R)
+rep = open(R, encoding='utf-8').read() if os.path.exists(R) else ''
+check('a long list is cut for the comment and says how many lines are left out', rc == 1 and len(rep.split(chr(10))) < 80 and 'more lines' in rep and out.count('no such text') == 400, rep[-300:] or out[-300:])
+if os.path.exists(R):
+    os.remove(R)
+
 # --- the page: the same names, and a review the tool takes ---
 node = shutil.which('node')
 if not node:
@@ -122,7 +162,7 @@ if not node:
     if '--node' in sys.argv:
         failed += 1
 else:
-    shutil.copy(os.path.join(TOP, 'po', 'ru.po'), os.path.join(T, 'ru.po'))
+    unread_copy()
     js = r"""
 const R = require(process.argv[2]);
 const fs = require('fs');

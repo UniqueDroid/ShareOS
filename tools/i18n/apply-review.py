@@ -23,11 +23,15 @@ over blindly:
 - the translation the reader saw must still be the one in the file – when it
   changed in between, the line is skipped and reported;
 - a correction must keep the values of the English text ({name}, {@error});
+- a correction brings no "<" or ">", no line break and no control character
+  the English text does not have – it is shown in pages and sent in e-mails;
 - a line that names no text of the file is reported.
 
     tools/i18n/apply-review.py review.txt           the block in a file ("-": standard input)
     tools/i18n/apply-review.py --issue 123          the body of a GitHub issue (needs gh)
     tools/i18n/apply-review.py --check review.txt   say what would happen, change nothing
+    … --report FILE     also write what is said as a comment for the issue
+                        (Markdown; tools/i18n/review-action.sh posts it)
 
 Afterwards: python3 tools/i18n/build-lang.py --all, the tests of
 docs/TRANSLATING.md, and a pull request. Exit 1 when a line could not be
@@ -46,7 +50,8 @@ sys.path.insert(0, D)
 import po  # noqa: E402
 
 PO = os.path.join(os.path.dirname(os.path.dirname(D)), 'po')
-REPO = 'UniqueDroid/ShareOS'
+REPO = os.environ.get('GITHUB_REPOSITORY') or 'UniqueDroid/ShareOS'
+REPORT_LINES = 60      # of a comment: a review can name thousands of texts
 HEAD = 'ShareOS translation review v1'
 named = re.compile(r'\{@?[a-z_]+\}')
 
@@ -103,6 +108,28 @@ def parse(text):
     return lang, reviewer, items
 
 
+def harmful(new, english):
+    """what a correction must not bring along: a translation is shown in pages
+    and sent in e-mails and push messages"""
+    if ('<' in new or '>' in new) and '<' not in english and '>' not in english:
+        return 'angle brackets'
+    if '\n' in new and '\n' not in english:
+        return 'a line break'
+    if any((ord(ch) < 32 and ch != '\n') or ord(ch) == 127 for ch in new):
+        return 'a control character'
+    return ''
+
+
+def report(lines):
+    """what the tool said, as a comment for the issue: a block of text. Part of
+    it can be a line of the issue (anyone writes one), so no ` of it stays –
+    nothing leaves the block and is read as Markdown"""
+    lines = [l.replace('`', "'") for l in lines]
+    if len(lines) > REPORT_LINES:
+        lines = lines[:REPORT_LINES] + [f'… and {len(lines) - REPORT_LINES} more lines']
+    return '```text\n' + '\n'.join(lines) + '\n```\n'
+
+
 def apply(entries, items, note=''):
     """-> (confirmed, corrected, [problems]); changes the entries"""
     by = {entry_id(e.msgctxt, e.msgid): e for e in entries if e.msgid}
@@ -124,6 +151,10 @@ def apply(entries, items, note=''):
             if sorted(named.findall(new)) != sorted(named.findall(e.msgid)):
                 problems.append(f'{eid}: the correction does not keep the values {sorted(set(named.findall(e.msgid)))} – skipped ({short!r})')
                 continue
+            harm = harmful(new, e.msgid)
+            if harm:
+                problems.append(f'{eid}: the correction has {harm} the English text does not have – skipped ({short!r})')
+                continue
             if new != e.msgstr:
                 e.msgstr = new
                 fixed += 1
@@ -141,14 +172,33 @@ def apply(entries, items, note=''):
 
 
 def main(argv):
+    said = []
+
+    def say(line):
+        print(line)
+        said.append(line)
+
     check = '--check' in argv
     argv = [a for a in argv if a != '--check']
+    target = None
+    if '--report' in argv[:-1]:
+        i = argv.index('--report')
+        target = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    rc = run(argv, check, say)
+    if target:
+        with open(target, 'w', encoding='utf-8') as f:
+            f.write(report(said))
+    return rc
+
+
+def run(argv, check, say):
     issue = None
     if len(argv) == 2 and argv[0] == '--issue' and argv[1].isdigit():
         issue = argv[1]
         r = subprocess.run(['gh', 'api', f'repos/{REPO}/issues/{issue}'], capture_output=True, text=True)
         if r.returncode != 0:
-            print(f'issue {issue}: {r.stderr.strip() or "gh failed"}')
+            say(f'issue {issue}: {r.stderr.strip() or "gh failed"}')
             return 2
         data = json.loads(r.stdout)
         text, who = data.get('body') or '', (data.get('user') or {}).get('login', '')
@@ -160,11 +210,11 @@ def main(argv):
     try:
         lang, reviewer, items = parse(text)
     except ValueError as e:
-        print(f'review: {e}')
+        say(f'review: {e}')
         return 2
     path = os.path.join(os.environ.get('SHAREOS_PO', PO), lang + '.po')
     if not os.path.exists(path):
-        print(f'review: there is no po/{lang}.po')
+        say(f'review: there is no po/{lang}.po')
         return 2
     head, entries = po.read(path)
     name = ('@' + who) if who else reviewer
@@ -173,9 +223,9 @@ def main(argv):
     left = sum(1 for e in entries if e.msgid and 'fuzzy' in e.flags)
     if not check:
         po.write(path, head, entries, comment=po.leading_comment(path))
-    print(f'po/{lang}.po: {ok} confirmed, {fixed} corrected{" (not written: --check)" if check else ""}; {left} of {sum(1 for e in entries if e.msgid)} texts not read yet')
+    say(f'po/{lang}.po: {ok} confirmed, {fixed} corrected{" (not written: --check)" if check else ""}; {left} of {sum(1 for e in entries if e.msgid)} texts not read yet')
     for p in problems:
-        print('  ' + p)
+        say('  ' + p)
     return 1 if problems else 0
 
 

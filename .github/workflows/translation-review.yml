@@ -1,0 +1,71 @@
+name: translation-review
+
+# A native speaker reads a translation on the website and sends what they read
+# as an issue (docs/TRANSLATING.md, "Read a translation on the website").
+#
+#   a new issue with such a review   -> a comment says what it would change
+#   the label "apply-review" on it   -> the review is taken into po/<code>.po
+#                                       on the branch review/issue-<n>, the
+#                                       checks of the translations run, and a
+#                                       pull request is opened
+#
+# The label is the go-ahead of a maintainer: anyone can open an issue, only
+# who may write to the repository gets a branch and a pull request for it
+# (tools/i18n/review-action.sh asks GitHub for the rights of who set it).
+#
+# The text of an issue is written by anyone. It never becomes part of a
+# command: the steps hand over the number of the issue, the tool fetches the
+# text itself and reads it line by line (tests/check-workflows.py keeps
+# "${{ github.event… }}" out of every script; tests/test-review-action.sh
+# plays an issue with commands in its text and title).
+#
+# A workflow started by an issue runs the file of the default branch – the
+# scripts are the ones of main, never the ones of a pull request.
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: translation-review-${{ github.event.issue.number }}
+
+jobs:
+  check:
+    name: say what a review would change
+    if: github.event.action == 'opened' && contains(github.event.issue.body, 'ShareOS translation review v1')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: tools/i18n/review-action.sh check "$ISSUE"
+
+  apply:
+    name: take a review into the translation
+    if: github.event.action == 'labeled' && github.event.label.name == 'apply-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: gettext (msgfmt reads the files, too)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+      - name: Branch, checks of the translations, pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          REVIEW_SENDER: ${{ github.event.sender.login }}
+        run: tools/i18n/review-action.sh apply "$ISSUE"
