@@ -104,7 +104,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check('a text marked fuzzy is built like any other', j['exact'].get('Log out') == 'Se déconnecter' and len(j['exact']) > 2000, j['exact'].get('Log out'))
     built = {l['code']: l for l in load(os.path.join(out, 'www/i18n/languages.json'))}
     machine = sorted(c for c, l in built.items() if l.get('machine'))
-    check('languages.json: the languages with such texts are marked, English and German are not', machine == sorted(c for c in codes if c != 'de') and len(machine) == 8, machine)
+    check('languages.json: the languages with such texts are marked, English and German are not', machine == sorted(c for c in codes if c != 'de') and len(machine) == 9, machine)
     check('languages.json: order, names and direction as in po/languages.json', [(l['code'], l['name'], l.get('dir')) for l in built.values()] == [(l['code'], l['name'], l.get('dir')) for l in langs])
     check('no header of a .po says how it was translated any more', not any(po.read(os.path.join(TOP, 'po', c + '.po'))[0].get('X-ShareOS-Translation') for c in codes))
     n = load(os.path.join(out, 'usr/share/shareos/texts.json'))

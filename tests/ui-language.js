@@ -1,5 +1,5 @@
 // The choice of the language in Chromium with Playwright, against the mock box
-// (tests/mock-ubus.py). Eight of the languages were translated by a machine
+// (tests/mock-ubus.py). Nine of the languages were translated by a machine
 // and have not been read by a native speaker: the list marks them, and a note
 // below it says what the mark means – under System -> Appearance and in the
 // first step of the first-time setup. A language is marked while its
@@ -37,7 +37,7 @@ const marked = (opts) => opts.filter(([, t]) => / \*$/.test(t)).map(([c]) => c).
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json());
 	try {
 		for (let i = 0; i < 40; i++) { try { await fetch(url); break; } catch (err) { await sleep(150); } }
-		check('eight languages have texts no native speaker has read yet, German has none', MACHINE.length === 8 && !MACHINE.includes('de'), MACHINE.join(' '));
+		check('nine languages have texts no native speaker has read yet, German has none', MACHINE.length === 9 && !MACHINE.includes('de'), MACHINE.join(' '));
 		const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
 		const errors = [];
 		p.on('pageerror', (err) => errors.push(err.message));
