@@ -10,7 +10,7 @@
 #
 # With a package (build.sh, FILES=<outdir>) an update with it follows.
 #
-# Needs qemu-system-arm, dtc (fdtput), python3, sshpass, cpio.
+# Needs qemu-system-arm, dtc (fdtput), python3, sshpass, cpio, curl.
 #
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,15 +27,22 @@ WEAK="nandsim.weakpages=5187:1"
 # shellcheck disable=SC2086
 qemu-system-arm $M -machine "dumpdtb=$T/v.dtb" -nographic >/dev/null 2>&1
 fdtput -t s "$T/v.dtb" / model "D-Link DNS-327L"
-box() { sshpass -p shareos ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -p "$SSH" root@127.0.0.1 "$@"; }
+PW=shareos; WEB=${WEB:-18327}
+box() { sshpass -p "$PW" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -p "$SSH" root@127.0.0.1 "$@"; }
+web() { curl -s -m 5 "http://127.0.0.1:$WEB/" | grep -qi shareos; }
+rpc() {   # method json – of shareos.setup, before anybody has signed in
+	curl -s -m 20 -H 'Content-Type: application/json' "http://127.0.0.1:$WEB/ubus" \
+		-d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"call\",\"params\":[\"00000000000000000000000000000000\",\"shareos.setup\",\"$1\",$2]}"
+}
+READY="box true"
 start() {   # kernel initrd console append [more]
 	local k=$1 i=$2 c=$3 a=$4; shift 4
 	# shellcheck disable=SC2086
 	qemu-system-arm $M -kernel "$k" -initrd "$i" -dtb "$T/v.dtb" -append "console=ttyAMA0 panic=-1 $a" \
 		-no-reboot -display none -monitor none -serial "file:$c" \
-		-netdev "user,id=n,hostfwd=tcp:127.0.0.1:$SSH-:22" -device virtio-net-device,netdev=n "$@" &
+		-netdev "user,id=n,hostfwd=tcp:127.0.0.1:$SSH-:22,hostfwd=tcp:127.0.0.1:$WEB-:80" -device virtio-net-device,netdev=n "$@" &
 	QPID=$!; PIDS+=("$QPID")
-	for _ in $(seq 1 100); do box true 2>/dev/null && return 0; kill -0 "$QPID" 2>/dev/null || return 1; sleep 2; done
+	for _ in $(seq 1 100); do $READY 2>/dev/null && return 0; kill -0 "$QPID" 2>/dev/null || return 1; sleep 2; done
 	return 1
 }
 strip() { dd if="$1" of="$2" bs=64 skip=1 status=none; }   # U-Boot's header
@@ -108,8 +115,30 @@ P
 chmod +x "$T/pre/pre-init"
 # padded to 4 bytes between the two archives
 { (cd "$T/pre" && echo pre-init | cpio -o -H newc --quiet); cat "$T/i2"; } > "$T/i3"
-start "$T/k2" "$T/i3" "$T/console2" "root=/dev/ram rdinit=/pre-init $NAND" -drive "file=$T/f-image,format=raw,if=none,id=v" -device virtio-blk-device,drive=v
-check "starts from the flash: sign-in works" "box true"
+# a new box: nobody signs in with the factory password, somebody at the box
+# plugs in a USB device and chooses a password in the web interface
+READY=web
+start "$T/k2" "$T/i3" "$T/console2" "root=/dev/ram rdinit=/pre-init $NAND" -drive "file=$T/f-image,format=raw,if=none,id=v" -device virtio-blk-device,drive=v \
+	-device qemu-xhci,id=xhci -qmp "unix:$T/qmp,server=on,wait=off"
+READY="box true"
+check "starts from the flash: web interface answers" web
+check "new box: waits to be claimed" "rpc claim_state '{}' | grep -q '\"unclaimed\": *true'"
+check "new box: root / shareos is refused" "! box true"
+check "new box: no password from the network alone" "rpc claim '{\"password\":\"Test-327-claim\"}' | grep -q 'press the USB'"
+sleep 100   # USB devices count from 90 seconds after the start
+python3 - "$T/qmp" <<'P'
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); f = s.makefile("rw")
+f.readline()
+for c in ({"execute": "qmp_capabilities"},
+          {"execute": "device_add", "arguments": {"driver": "usb-kbd", "bus": "xhci.0", "id": "stick"}}):
+    f.write(json.dumps(c) + "\n"); f.flush(); print(f.readline().strip())
+P
+for _ in $(seq 1 20); do rpc claim_state '{}' | grep -q '"window": *true' && break; sleep 1; done
+check "USB device plugged in: the box can be claimed" "rpc claim '{\"password\":\"Test-327-claim\"}' | grep -q '\"ok\"'"
+PW=Test-327-claim
+check "sign-in with the password chosen" "box true"
+check "the box takes part in multicast (IGMP)" "box test -e /proc/net/igmp"
 check "system from UBI, settings in the flash" "box 'grep -q \"^/dev/ubiblock0_[0-9]* /rom squashfs\" /proc/mounts && grep -q \" /overlay ubifs rw\" /proc/mounts'"
 check "version of the installation" "box cat /etc/shareos-release | grep -q \"\$(sed -n 's/^# DNS-327L: installs ShareOS \\([^ ]*\\) .*/\\1/p' $O/install327)\""
 check "settings can be written" "box 'touch /etc/config/x327 && sync && [ -e /overlay/upper/etc/config/x327 ]'"

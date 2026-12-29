@@ -211,7 +211,8 @@ read_button() {
 # DNS-327L: Alt-F makes the line an output (low) for a moment before it reads
 # it. The button has to be held for about 5 seconds, a short press never gets
 # here – the same under Alt-F (#61). The line reads 1 before and after the
-# pulse; whether it is needed at all is not known.
+# pulse. Whether it is needed is not known; it stays, because the button works
+# on the one box this was tried on, and that box has only been tried with it.
 if [ "$BOARD_ID" = dns327l ]; then
 	b=$(read_button)
 	gpioset -t 0 -c "${BOARD_POWER_BUTTON%%:*}" "${BOARD_POWER_BUTTON#*:}=0" 2>/dev/null

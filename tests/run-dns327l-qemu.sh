@@ -43,7 +43,7 @@ check "kernel: start system runs from memory" "grep -q 'test from memory' $T/con
 check "no kernel error, no killed program" "! grep -Eqi 'oops|kernel panic|undefined instruction|segfault|unhandled fault|STOPPED' $T/console"
 check "web page answers" "curl -s -m 5 http://127.0.0.1:$HTTP/ | grep -qi shareos"
 S=$(rpc 00000000000000000000000000000000 session login '{"username":"root","password":"shareos"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"][1]["ubus_rpc_session"])' 2>/dev/null)
-check "signing in with root / shareos (devtest: no claiming)" "[ ${#S} = 32 ]"
+check "signing in with root / shareos (test from memory: no claiming)" "[ ${#S} = 32 ]"
 rpc "$S" shareos.system info '{}' > "$T/info"
 check "the box is known as DNS-327L" "grep -q 'DNS-327L' $T/info"
 check "SSH answers" "python3 -c \"import socket; s=socket.create_connection(('127.0.0.1',$SSH),10); s.settimeout(20); assert s.recv(40).startswith(b'SSH-2.0')\""
@@ -51,6 +51,7 @@ box() {   # command on the box
 	sshpass -p shareos ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -p "$SSH" root@127.0.0.1 "$@"
 }
 check "the disk is write-protected" "[ \"\$(box cat /sys/block/sda/ro)\" = 1 ]"
+check "the box takes part in multicast (IGMP)" "box test -e /proc/net/igmp"
 box 'mkfs.ext4 -F /dev/sda; dd if=/dev/zero of=/dev/sda bs=4096 count=16; sync' > "$T/write" 2>&1
 check "formatting it fails, the data is unchanged" "[ \"\$(sha256sum < $T/disk)\" = '$before' ] && [ -s $T/write ]"
 # the guided test, every question answered (no hardware: only that it gets to its end)

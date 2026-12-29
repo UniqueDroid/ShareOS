@@ -1,25 +1,21 @@
-# D-Link DNS-327L (being added)
+# D-Link DNS-327L
 
 Marvell Armada 370 (ARMv7, 1.2 GHz), 512 MB RAM, 128 MB NAND, two bays, USB 3.
 Request and tester: [#61](https://github.com/UniqueDroid/ShareOS/issues/61).
-State: test images that run from memory work on one box; the installation into
-the flash is prepared and was tried in an emulator only.
+State: released, **partly tested** on one box (rev Ax, 0.4.0-beta.6 plus this
+board, 27 to 29 Dec 2026): installed over the serial console, starts from its
+flash, RAID 1 of two disks, disks sleep at the set time, web interface, SSH, FTP,
+1 Gbit/s network, clock, fan off/half/full, disk LEDs, USB button, a USB stick,
+shutdown by the power button and by `poweroff`.
 
-First start on a rev Ax on 27 Dec 2026: kernel, flash (read, with D-Link's bad
-block table), 1 Gbit/s network with its own MAC address, clock of the
-microcontroller, USB 2 and USB 3 controllers, crypto unit, web interface.
-`test327` in the image leads through the rest: buttons, fan, LEDs, disks, USB.
+Not tried on a box yet: the `.bin` through the web interface of D-Link or Alt-F,
+an update from ShareOS, a USB 3 device, the way back to D-Link or Alt-F.
 
-Second test the same day, twice, without disks: fan off, half and full (by
-ear; the rpm shown are fixed values per step, not measured), temperature of the microcontroller, both amber disk LEDs, USB button,
-a USB stick (480 Mbit/s), shutdown by the power button and by `poweroff`.
-The box switches off completely. The power button has to be held for about 5
-seconds, a short press does nothing (the same under Alt-F).
-Open: disks, RAID, USB 3 speed.
-
-Next, before anything is installed: a start with the parts as the flash will
-hold them, and `check327` – tests the disks, checks what is in the flash and
-copies it to the PC. See [below](#start-it-the-way-the-flash-will).
+- The power button has to be held for about 5 seconds, a short press does
+  nothing (the same under Alt-F).
+- **Open:** *Overview* stayed at 44 °C on this box while the disks and a
+  thermometer in the case showed something else (#61). The fan follows this
+  value: if it does not move, the fan does not react to heat.
 
 The idea is the one of the DNS-323: a kernel of its own, and the system of the
 DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
@@ -108,7 +104,7 @@ Result on the box of #61 (27 Dec 2026): everything fine – start system at
 0x1200000, one SATA disk with 127 MB/s, all checksums in the flash right, no
 bit errors, the same two bad blocks the boot loader knows.
 
-## Installation into the flash (not done on a box yet)
+## Installation into the flash over the serial console
 
 ```
 sudo INSTALL=1 board/dlink/dns327l/build-ram.sh <linux> <bundle> out-install
@@ -146,17 +142,15 @@ needed and never used.
 `tests/run-dns327l-install.sh` tries it in QEMU on a simulated flash: refusals,
 a cut in the middle, a flash page that fails, and a start from the result.
 
+Result on the box of #61 (27 Dec 2026): all three parts written and read back,
+no new bad blocks, no bit errors, two starts from the flash.
+
 ## Files like those of the other boxes
 
 `build.sh` makes `ShareOS-<version>-DNS-327L-rev-Ax.bin` and
 `.sysupgrade.tar` from a finished DNS-320L build; the workflow `build` runs it
 in the DNS-320L job, so a release gets them signed and with checksums like all
 others, and the box finds them under *System → Firmware*.
-
-Until the installation has been confirmed on a box the names end in `-devtest`
-(artifact `devtest-dns327l`, never in a release). To release the model: take
-`BOARD_DEVTEST=1` out of its case in `board.sh` and adapt its check in
-`tests/test-boards.sh`; the release job then insists on its package.
 
 Version of a build between two releases: with a dot (`0.4.0-beta.6.1`), not a
 hyphen – the updater takes `0.4.0-beta.6-327.1` for newer than `0.4.0-beta.7`

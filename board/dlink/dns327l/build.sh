@@ -16,9 +16,6 @@
 #                       D-Link's format (+ .sha256, .sha1)
 #   ShareOS-<version>-DNS-327L-rev-Ax.sysupgrade.tar  the same plus the system:
 #                       updates, installation from a USB stick (+ .sha256)
-# While the model is being added (BOARD_DEVTEST=1 in board.sh) the names end in
-# "-devtest" and never go into a release. The tested model: take
-# BOARD_DEVTEST=1 out of board.sh (and out of tests/test-boards.sh), nothing else.
 #
 # FILES=<dir>  take kernel327, start327 and system327 of an INSTALL=1 build
 #
@@ -47,7 +44,7 @@ P=$T/su; mkdir "$P"
 cp "$F/kernel327" "$P/uImage"; cp "$F/start327" "$P/urootfs"; cp "$F/system327" "$P/rootfs.squashfs"
 sed "s/^SHAREOS_FWNAME=.*/SHAREOS_FWNAME=\"$FWNAME\"/" "$T/shareos-release" > "$P/shareos-release"
 
-# D-Link's format, signature of the model (legacy/alt-f/mkfw.sh), split again
+# D-Link's format, signature of the model (mkfw.sh of Alt-F), split again
 # and compared
 gcc -O2 -w -o "$T/dns323-fw" "$TOP/src/alt-f-utils/dns323-fw.c"
 BIN=ShareOS-$VERSION-$FILE.bin; TAR=ShareOS-$VERSION-$FILE.sysupgrade.tar

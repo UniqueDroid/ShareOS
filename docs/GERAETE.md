@@ -12,7 +12,7 @@ beschrieben.
 
 | Modell | Release-Dateien | RAM | Stand |
 |---|---|---|---|
-| DNS-320L rev A (A1–A4) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** (rev A4: die Box eines Nutzers mit 0.4.0-beta.6, über die serielle Konsole installiert – der Weg über D-Links Weboberfläche ist dort nicht bestätigt, [#331](https://github.com/UniqueDroid/ShareOS/issues/331)) |
+| DNS-320L rev A (A1–A4) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** (rev A4: die Box eines Nutzers mit 0.4.0-beta.6, über die serielle Konsole installiert – der Weg über D-Links Weboberfläche ist dort nicht bestätigt; das Update über die Weboberfläche geht, [#331](https://github.com/UniqueDroid/ShareOS/issues/331)) |
 | DNS-320LW rev A (A2) | `ShareOS-<ver>-DNS-320L-rev-Ax.*` | 256 MB | **getestet** (0.2.0-beta.20) – die weiße DNS-320L: gleiche Platine und gleiches Flash-Layout, nimmt die Dateien der DNS-320L |
 | DNS-320 rev B | `ShareOS-<ver>-DNS-320-rev-Bx.*` | 128 MB | **teilweise getestet** (0.4.0-beta.5: aus der D-Link-Oberfläche installiert, Board-Steuerung, Lüfter, Temperatur, Uhr, Tasten, LEDs, RAID 1, [#314](https://github.com/UniqueDroid/ShareOS/issues/314)), weitere Tester gesucht |
 | DNS-325 rev A | `ShareOS-<ver>-DNS-325-rev-Ax.*` | 256 MB | **getestet** (rev A1, siehe unten) |
@@ -20,7 +20,7 @@ beschrieben.
 | DNR-322L rev A | `ShareOS-<ver>-DNR-322L-rev-Ax-devtest.*` | 256 MB | **Devtest-Image** (root / shareos, Geräteinfo, siehe unten) aus dem Build des Pull Requests, **nicht auf Hardware probiert** ([#180](https://github.com/UniqueDroid/ShareOS/issues/180)) – die Platine des DNS-320 rev A als Videorekorder; Systempartition 70 MB, die NUUO-Partition bleibt unberührt. Vorderseite (D-Link-Handbuch): Ein/Aus-Taste, Power- und Festplatten-LEDs und ein USB-Anschluss für eine USV – **keine USB-Taste** – sobald es freigegeben ist, wird eine neue Box mit einem kurzen Druck (unter 5 s) auf die Reset-Taste hinten übernommen; das Devtest-Image braucht kein Übernehmen. Eine USB-LED gibt es nicht: Bei der Erstinstallation und im Rettungsmodus blinkt die **Power-LED** (schnell beim Installieren, langsam im Rettungsmodus). Es gibt eine zweite Version, den DNR-322L **rev B** (Gehäuse wie ein DNS-320L, vorne eine Lupen-Taste). Seine Platine ist noch nicht bekannt – vermutlich die des DNS-320L. Dieser Build ist nur für rev A (die Revision steht auf dem Aufkleber unten): **nicht auf einen rev B flashen**. Ein Boot-Log eines rev B (serielle Konsole oder `dmesg` unter Alt-F) würde zeigen, was er braucht. Ein erster Test braucht eine serielle Konsole in Reichweite (siehe unten) |
 | DNS-1200-05 Rev. A | `ShareOS-<ver>-DNS-1200-05-rev-Ax.*` | 1 GB | **teilweise getestet** (Rev. A1 mit 0.3.0-beta.20: Installation über D-Links Weboberfläche, Beanspruchen, Einstellungen und SSH über Neustarts, USB, Tasten und Ausschalten, Rückweg zu D-Link). Das Update aus ShareOS in die andere Bank funktioniert (0.4.0-beta.5 und der Stand vor 0.4.0-beta.6), das erste entfernt D-Links Firmware. Siehe [unten](#cavium-octeon-d-link-dns-1200-05) |
 | DNS-323 Rev. B1 | `ShareOS-<ver>-DNS-323-Lite.*` (ab 0.4.0-beta.1) | 64 MB | **ShareOS Lite, getestet auf einer Rev. B1**: über D-Links Weboberfläche und von Alt-F aus installiert, läuft von ihrer Platte, aus ShareOS aktualisiert, geht nach einem Update, das nicht startet, von selbst zurück. Rev. C1 läuft auf zwei Boxen von der Platte (0.4.0-beta.4, #307), ein Update, das den Flash schreibt, ist dort ungetestet. Rev. A1 ungetestet. Siehe [unten](#shareos-lite-d-link-dns-323) |
-| DNS-327L | – | 512 MB | in Arbeit: ein erstes Test-Image, das nur aus dem Speicher läuft ([board/dlink/dns327l](../board/dlink/dns327l/README.md), [#61](https://github.com/UniqueDroid/ShareOS/issues/61)); noch nichts zum Installieren |
+| DNS-327L rev A | `ShareOS-<ver>-DNS-327L-rev-Ax.*` | 512 MB | **teilweise getestet** (Box eines Nutzers: über die serielle Konsole installiert, startet aus dem Flash, RAID 1, Platten schlafen, Lüfter, Uhr, Tasten, LEDs, FTP, [#61](https://github.com/UniqueDroid/ShareOS/issues/61)). **Noch nicht erprobt: die `.bin` über die Weboberfläche von D-Link oder Alt-F installieren** – nur mit serieller Konsole zur Hand, oder einen Bericht abwarten. Siehe [board/dlink/dns327l](../board/dlink/dns327l/README.md) |
 
 Nicht unterstützt: DNS-321, DNS-343 (64 MB RAM, 8 MB Flash – ShareOS Lite wird nur für die DNS-323 gebaut).
 
@@ -52,7 +52,7 @@ Build der Korrektur für 0.2.0-beta.9).
 | | DNS-320L / 320 rev B | DNS-325 | DNS-320 rev A |
 |---|---|---|---|
 | Lüfter, Temperatur | Weltrend-MCU an ttyS1 (`dns320l-daemon`) | `gpio-fan`, Sensor `lm75` (Kernel) | `gpio-fan`; Temperatur von der MCU an ttyS1 |
-| Ein/Aus-Taster | GPIO 29, alle 0,5 s abgefragt: 2–3 s halten | gpio-keys | gpio-keys |
+| Ein/Aus-Taster | GPIO 29, abgefragt: 5–6 s halten | gpio-keys | gpio-keys |
 | Ausschalten, Einschalten nach Stromausfall | MCU | `gpio-poweroff`, GPIO 37 | `gpio-poweroff`, GPIO 37 |
 | Uhr (RTC) | MCU | Kernel (`/dev/rtc0`) | Kernel |
 | LEDs | `dns320l:*` | `dns325:*` | `dns320:*` |
@@ -145,7 +145,7 @@ Status `devtest` in seiner `MODELS`-Zeile (Dateien
 `ShareOS-<version>-<name>-devtest.bin` / `.sysupgrade.tar`) und
 `BOARD_DEVTEST=1` in seinem Fall von `board.sh`. Seine Tester bekommen die
 Dateien aus einem Build (Actions → Artefakt `devtest-dns320l`, für die
-OCTEON-Boxen `devtest-octeon`, für die DNS-327L `devtest-dns327l`; ihr Status ist
+OCTEON-Boxen `devtest-octeon`; ihr Status ist
 allein `BOARD_DEVTEST`), nie aus einem Release: Der Build hält sie aus dem
 Artefakt `shareos-dns320l` heraus, das der Release-Job nimmt, und der
 Release-Job lehnt Devtest-Dateien zusätzlich ab. So ein Modell kann deshalb

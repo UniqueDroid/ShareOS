@@ -10,7 +10,7 @@
 ShareOS is a free, open source alternative firmware for discontinued
 D-Link ShareCenter NAS boxes that have reached their end of support and
 no longer get firmware from the vendor: the DNS-320L, DNS-320 (rev A/B),
-DNS-325, DNS-323 (as *ShareOS Lite*) and the five-bay DNS-1200-05 (later perhaps more, e.g. the DNS-327L). It is not meant
+DNS-325, DNS-327L, DNS-323 (as *ShareOS Lite*) and the five-bay DNS-1200-05. It is not meant
 for devices D-Link still sells or supports, and it is not a D-Link
 product – see [Trademarks and disclaimer](#trademarks-and-disclaimer).
 
@@ -227,7 +227,7 @@ sample data via `tests/mock-ubus.py`.
 - More native apps in the same store: system apps for the terminal (0.2.0-beta.1), Transmission (0.2.0-beta.4), FFmpeg (0.2.0-beta.5), the media server MiniDLNA and OpenVPN (0.2.0-beta.6), Tailscale (0.2.0-beta.7), autobrr (0.2.0-beta.9) and Syncthing (0.2.0-beta.20) are there
 - More of the app platform: "open with" defaults per file type
 - Storage: **LVM2**; RAID 5 only makes sense with three or more disks (the DNS-320L has two bays)
-- More devices: hardware tests of the DNS-320 rev B; the DNS-327L (Armada 370, ARMv7) needs its own kernel configuration and a tester ([#61](https://github.com/UniqueDroid/ShareOS/issues/61))
+- More devices: hardware tests of the DNS-320 rev B and of the ways to install the DNS-327L ([#61](https://github.com/UniqueDroid/ShareOS/issues/61))
 
 ## Layout
 
@@ -269,7 +269,7 @@ ShareOS is an independent, non-commercial open source project. It is
 
 - *D-Link* and *ShareCenter* are trademarks or registered trademarks of
   D-Link Corporation and its subsidiaries. Model names such as DNS-320L,
-  DNS-320, DNS-325 and DNS-1200-05 belong to their owner. They are used
+  DNS-320, DNS-325, DNS-327L and DNS-1200-05 belong to their owner. They are used
   here only to say which devices ShareOS runs on.
 - ShareOS is meant for devices that have reached their **end of support**
   and no longer get firmware updates from the vendor. It is not a

@@ -11,6 +11,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 
 ## Unreleased
 
+- **New box: D-Link DNS-327L** (Marvell Armada 370, 512 MB of memory). It has a kernel of its own and otherwise the same system as the DNS-320L. One user's box runs it from its flash with a RAID 1. It was installed there over the serial console: **the `.bin` through the web interface of D-Link or Alt-F has not been tried yet.** (#61, #324)
 - **Messages in every language of the interface.** What the box reports – RAID, drives, temperature, SMART, updates, cloud sync, snapshots, the USB copy, the UPS and more – is shown and sent (e-mail, push) in the language of the box. Only German and English had texts; the other languages got half-translated English. Messages of apps are shown as the app wrote them. (#334)
 - **For scripts:** `shareos-notify send <level> <source> <key> <kind> [name=value …]`. The old form with a German and an English text still works, and `shareos-notify list` keeps `title_en`/`title_de` beside the new `title` and `text`. (#334, #336)
 - **Names are no longer translated.** The German interface showed a folder *Media* as *Medien* and a share *shared* as *geteilt*. Files, shares, accounts, groups, drives and comments are shown as they are; names in a few selection lists can still be affected. (#333)
@@ -24,7 +25,8 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **First installation: the box restarts by itself again** after installing from the USB stick or from GitHub. Since 0.3.0-beta.20 it stayed in rescue mode and had to be switched off and on once. (#327)
 - **DNS-323 and DNS-320 (rev A and B): large copies over SMB no longer use up the memory.** If you copied many files at the same time to such a box, compare them with the originals. (#307, #329)
 - **Setting up disks from a D-Link RAID works.** *Set up storage* ended with "is still in use by md…" because D-Link's swap RAID was still on. (#330, #332)
-- **DNS-320L rev A4** is confirmed by a user's box. (#331)
+- **DNS-320L rev A4** is confirmed by a user's box, the update through the web interface included. (#331)
+- **Power button:** hold it for 5 to 6 seconds to switch the box off; a shorter press may not reach the system. The documentation said 2 to 3. (#331)
 - **Scanner app 1.0.1: scanning from the network no longer ends the scanner server.** It stopped at the first scan of a PC or phone with some drivers (a Canon LiDE 70, probably some HP scanners); update the app under *Apps*. (#335, #337)
 - **Repository:** the Alt-F tree (4853 files) moved from `legacy/alt-f` to the branch `alt-f-reference`; the changelogs of 0.1.0 to 0.3.0 moved to `docs/changelog/`. (#338)
 

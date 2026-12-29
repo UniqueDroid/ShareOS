@@ -29,6 +29,14 @@ CONFIG_MVNETA=y
 # CONFIG_SFP is not set
 # the PHY needs the delays and LED settings of the device tree (rgmii-id)
 CONFIG_MARVELL_PHY=y
+# Set in mvebu_v5_defconfig (all Kirkwood boxes) and missing in mvebu_v7_defconfig.
+# Without IP_MULTICAST the box never tells the router or switch which groups it
+# listens to (IGMP): with IGMP snooping a search for the NAS or the media server
+# does not reach it (#61).
+CONFIG_IP_MULTICAST=y
+CONFIG_COMPACTION=y
+CONFIG_NO_HZ_IDLE=y
+CONFIG_CHR_DEV_SG=y
 CONFIG_PCI=y
 CONFIG_PCI_MVEBU=y
 # CONFIG_PCI_QUIRKS is not set
