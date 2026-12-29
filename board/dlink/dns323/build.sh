@@ -58,7 +58,15 @@ src/shareos-core/usr/sbin/shareos-flash-bin:usr/sbin/shareos-flash-bin
 src/shareos-core/usr/share/rpcd/acl.d/shareos.json:usr/share/rpcd/acl.d/shareos.json
 src/shareos-core/www/app.js:www/app.js
 src/shareos-core/usr/share/rpcd/ucode/shareos.uc:usr/share/rpcd/ucode/shareos.uc
+src/shareos-core/usr/share/shareos/texts.uc:usr/share/shareos/texts.uc
+src/shareos-core/usr/share/shareos/texts.json:usr/share/shareos/texts.json
+src/shareos-core/usr/lib/shareos/err.sh:usr/lib/shareos/err.sh
+src/shareos-core/usr/sbin/shareos-text:usr/sbin/shareos-text
+src/shareos-core/usr/sbin/shareos-notify:usr/sbin/shareos-notify
 "
+# (the plugin and the tools import texts.uc – the texts of the box, with the
+# errors of shareos-storage and shareos-usb; a system older than 0.4.0-beta.7
+# does not have it)
 
 # the start system is unpacked and packed again with its device nodes
 [ "$(id -u)" = 0 ] || { echo "build: run as root (sudo) – the start system has device nodes (/dev/console)"; exit 1; }
@@ -114,7 +122,8 @@ if [ "${OVERLAY:-0}" = 1 ]; then
 		[ -n "$src" ] || continue
 		install -D -m 0755 "$TOP/$src" "$T/sys/$dst"
 	done
-	chmod 0644 "$T/sys/usr/lib/shareos/board.sh" "$T/sys/www/app.js" "$T/sys/usr/share/rpcd/ucode/shareos.uc"
+	chmod 0644 "$T/sys/usr/lib/shareos/board.sh" "$T/sys/www/app.js" "$T/sys/usr/share/rpcd/ucode/shareos.uc" \
+		"$T/sys/usr/share/shareos/texts.uc" "$T/sys/usr/share/shareos/texts.json" "$T/sys/usr/lib/shareos/err.sh"
 	# the translations of this tree's web interface
 	install -m 0644 "$TOP"/src/shareos-core/www/i18n/*.json "$T/sys/www/i18n/"
 	if [ -n "${LITE_VERSION:-}" ]; then

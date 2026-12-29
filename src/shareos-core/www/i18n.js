@@ -92,8 +92,21 @@ function i18nValue(v, keep, depth = 0) {
 	return v;
 }
 
+// A sentence the box made in its own language – the error of a tool, see
+// rpc() – is not English and must not be translated again: i18nKeep() puts it
+// between two U+2063 (invisible), and i18nText() sets what stands between
+// them in as it is. Without a language nothing is translated and nothing is
+// marked.
+const I18N_KEPT = /\u2063([^\u2063]*)\u2063/g;
+function i18nKeep(s) { return I18N ? '\u2063' + s + '\u2063' : s; }
+
 function i18nText(s) {
 	if (!I18N) return s;
+	if (s.includes('\u2063')) {
+		const kept = [];
+		const r = i18nText(s.replace(I18N_KEPT, (x, v) => { kept.push(v); return '\u0002' + (kept.length - 1) + '\u0002'; }));
+		return r.replace(/\u0002(\d+)\u0002/g, (x, i) => kept[+i]).replace(/\u2063/g, '');
+	}
 	const t = s.trim();
 	if (!t) return s;
 	const at = s.indexOf(t), pre = s.slice(0, at), post = s.slice(at + t.length);

@@ -9581,11 +9581,11 @@ msgctxt "message:storage-job-failed:title"
 msgid "Storage job failed"
 msgstr "Сбой задания хранилища"
 
-#. Message of the box (storage-job-failed), its text. Keep the values: {error}
+#. Message of the box (storage-job-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:storage-job-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (fsck-needed), its title. Keep the values: {name}
 #, fuzzy
@@ -9593,11 +9593,11 @@ msgctxt "message:fsck-needed:title"
 msgid "Volume {name}: check needed"
 msgstr "Том {name}: требуется проверка"
 
-#. Message of the box (fsck-needed), its text. Keep the values: {fs}, {name}, {reason}
+#. Message of the box (fsck-needed), its text. Keep the values: {@reason}, {fs}, {name}
 #, fuzzy
 msgctxt "message:fsck-needed:text"
-msgid "On this {fs} drive: {reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
-msgstr "На этом диске {fs}: {reason}. При таком размере проверка длится часами, поэтому при запуске она не выполняется. Сделайте резервную копию данных, затем в терминале: shareos-storage check {name}"
+msgid "On this {fs} drive: {@reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
+msgstr "На этом диске {fs}: {@reason}. При таком размере проверка длится часами, поэтому при запуске она не выполняется. Сделайте резервную копию данных, затем в терминале: shareos-storage check {name}"
 
 #. Message of the box (fsck-reason-errors), its title.
 #, fuzzy
@@ -9778,3 +9778,231 @@ msgstr "Не удалось скопировать с USB"
 msgctxt "message:usb-copy-no-space:text"
 msgid "Not enough space on {volume}: {need} MB needed, {free} MB free. Nothing copied."
 msgstr "Недостаточно места на {volume}: нужно {need} МБ, свободно {free} МБ. Ничего не скопировано."
+
+#. Error a tool of the box reports (vol-in-use). Keep the values: {name}
+#, fuzzy
+msgctxt "error:vol-in-use"
+msgid "Volume {name} is in use – stop the services and apps that use it first."
+msgstr "Том {name} используется – сначала остановите службы и приложения, которые его используют."
+
+#. Error a tool of the box reports (disk-held). Keep the values: {by}, {disk}
+#, fuzzy
+msgctxt "error:disk-held"
+msgid "{disk} is still in use by {by} (RAID or another firmware) – restart the box and try again."
+msgstr "{disk} всё ещё используется {by} (RAID или другая прошивка) – перезагрузите устройство и повторите попытку."
+
+#. Error a tool of the box reports (disk-system). Keep the values: {disk}
+#, fuzzy
+msgctxt "error:disk-system"
+msgid "{disk} carries the running ShareOS system and cannot be erased."
+msgstr "На {disk} находится работающая система ShareOS, диск нельзя стереть."
+
+#. Error a tool of the box reports (erase-failed). Keep the values: {detail}, {disk}
+#, fuzzy
+msgctxt "error:erase-failed"
+msgid "Erasing {disk} failed. {detail}"
+msgstr "Не удалось стереть {disk}. {detail}"
+
+#. Error a tool of the box reports (part-failed). Keep the values: {disk}
+#, fuzzy
+msgctxt "error:part-failed"
+msgid "Partitioning {disk} failed."
+msgstr "Не удалось разметить {disk}."
+
+#. Error a tool of the box reports (part-missing). Keep the values: {part}
+#, fuzzy
+msgctxt "error:part-missing"
+msgid "The new partition did not appear: {part}"
+msgstr "Новый раздел не появился: {part}"
+
+#. Error a tool of the box reports (mkswap-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:mkswap-failed"
+msgid "Setting up swap on {part} failed."
+msgstr "Не удалось настроить подкачку на {part}."
+
+#. Error a tool of the box reports (dev-missing). Keep the values: {dev}
+#, fuzzy
+msgctxt "error:dev-missing"
+msgid "{dev} is not there."
+msgstr "{dev} отсутствует."
+
+#. Error a tool of the box reports (mkfs-failed). Keep the values: {detail}, {dev}, {fs}
+#, fuzzy
+msgctxt "error:mkfs-failed"
+msgid "Creating the file system ({fs}) on {dev} failed. {detail}"
+msgstr "Не удалось создать файловую систему ({fs}) на {dev}. {detail}"
+
+#. Error a tool of the box reports (no-uuid). Keep the values: {dev}
+#, fuzzy
+msgctxt "error:no-uuid"
+msgid "{dev} has no UUID."
+msgstr "У {dev} нет UUID."
+
+#. Error a tool of the box reports (mount-failed). Keep the values: {name}
+#, fuzzy
+msgctxt "error:mount-failed"
+msgid "Mounting {name} failed."
+msgstr "Не удалось смонтировать {name}."
+
+#. Error a tool of the box reports (name-invalid). Keep the values: {name}
+#, fuzzy
+msgctxt "error:name-invalid"
+msgid "Invalid name “{name}” – small letters a–z, digits and _, at most 16 characters, not starting with _."
+msgstr "Недопустимое имя «{name}» – строчные буквы a–z, цифры и _, не более 16 символов, не начинается с _."
+
+#. Error a tool of the box reports (two-disks).
+#, fuzzy
+msgctxt "error:two-disks"
+msgid "This layout needs two different disks."
+msgstr "Для этой схемы нужны два разных диска."
+
+#. Error a tool of the box reports (vol-exists). Keep the values: {name}
+#, fuzzy
+msgctxt "error:vol-exists"
+msgid "A volume named {name} exists already."
+msgstr "Том с именем {name} уже существует."
+
+#. Error a tool of the box reports (raid-create-failed).
+#, fuzzy
+msgctxt "error:raid-create-failed"
+msgid "Creating the RAID failed (mdadm --create)."
+msgstr "Не удалось создать RAID (mdadm --create)."
+
+#. Error a tool of the box reports (raid-add-failed).
+#, fuzzy
+msgctxt "error:raid-add-failed"
+msgid "Adding the disk to the mirror failed (mdadm --add)."
+msgstr "Не удалось добавить диск в зеркало (mdadm --add)."
+
+#. Error a tool of the box reports (no-disks).
+#, fuzzy
+msgctxt "error:no-disks"
+msgid "No disks given."
+msgstr "Диски не указаны."
+
+#. Error a tool of the box reports (disk-invalid). Keep the values: {disk}
+#, fuzzy
+msgctxt "error:disk-invalid"
+msgid "Invalid disk “{disk}”."
+msgstr "Недопустимый диск «{disk}»."
+
+#. Error a tool of the box reports (fs-invalid). Keep the values: {fs}
+#, fuzzy
+msgctxt "error:fs-invalid"
+msgid "Unknown file system “{fs}”."
+msgstr "Неизвестная файловая система «{fs}»."
+
+#. Error a tool of the box reports (layout-unknown). Keep the values: {layout}
+#, fuzzy
+msgctxt "error:layout-unknown"
+msgid "Unknown layout “{layout}” (mirror, stripe, span or single)."
+msgstr "Неизвестная схема «{layout}» (mirror, stripe, span или single)."
+
+#. Error a tool of the box reports (not-mirror). Keep the values: {name}
+#, fuzzy
+msgctxt "error:not-mirror"
+msgid "{name} is not a mirror."
+msgstr "{name} не является зеркалом."
+
+#. Error a tool of the box reports (mirror-missing). Keep the values: {name}
+#, fuzzy
+msgctxt "error:mirror-missing"
+msgid "The mirror {name} was not found."
+msgstr "Зеркало {name} не найдено."
+
+#. Error a tool of the box reports (mirror-complete). Keep the values: {name}
+#, fuzzy
+msgctxt "error:mirror-complete"
+msgid "The mirror {name} is complete – nothing to repair."
+msgstr "Зеркало {name} в порядке – восстанавливать нечего."
+
+#. Error a tool of the box reports (disk-member). Keep the values: {disk}, {name}
+#, fuzzy
+msgctxt "error:disk-member"
+msgid "{disk} already belongs to {name}."
+msgstr "{disk} уже входит в {name}."
+
+#. Error a tool of the box reports (disk-small). Keep the values: {disk}, {name}
+#, fuzzy
+msgctxt "error:disk-small"
+msgid "{disk} is too small for {name}."
+msgstr "{disk} слишком мал для {name}."
+
+#. Error a tool of the box reports (part-invalid). Keep the values: {part}
+#, fuzzy
+msgctxt "error:part-invalid"
+msgid "Invalid partition “{part}”."
+msgstr "Недопустимый раздел «{part}»."
+
+#. Error a tool of the box reports (dev-mounted). Keep the values: {dev}
+#, fuzzy
+msgctxt "error:dev-mounted"
+msgid "{dev} is mounted already."
+msgstr "{dev} уже смонтирован."
+
+#. Error a tool of the box reports (fs-unsupported). Keep the values: {dev}, {fs}
+#, fuzzy
+msgctxt "error:fs-unsupported"
+msgid "No supported file system on {dev} ({fs})."
+msgstr "На {dev} нет поддерживаемой файловой системы ({fs})."
+
+#. Error a tool of the box reports (dev-is-volume). Keep the values: {dev}, {name}
+#, fuzzy
+msgctxt "error:dev-is-volume"
+msgid "{dev} is the volume {name} already."
+msgstr "{dev} уже является томом {name}."
+
+#. Error a tool of the box reports (raid-level). Keep the values: {dev}
+#, fuzzy
+msgctxt "error:raid-level"
+msgid "{dev}: only RAID 1, RAID 0 and linear arrays can be taken over."
+msgstr "{dev}: можно принять только массивы RAID 1, RAID 0 и линейные."
+
+#. Error a tool of the box reports (job-running).
+#, fuzzy
+msgctxt "error:job-running"
+msgid "Another storage job is running."
+msgstr "Уже выполняется другое задание хранилища."
+
+#. Error a tool of the box reports (job-ended).
+#, fuzzy
+msgctxt "error:job-ended"
+msgid "The job ended unexpectedly."
+msgstr "Задание неожиданно завершилось."
+
+#. Error a tool of the box reports (vol-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:vol-unknown"
+msgid "Unknown volume “{name}”."
+msgstr "Неизвестный том «{name}»."
+
+#. Error a tool of the box reports (check-no-fs). Keep the values: {fs}, {name}
+#, fuzzy
+msgctxt "error:check-no-fs"
+msgid "Volume {name}: there is no check for {fs}."
+msgstr "Том {name}: для {fs} проверка не предусмотрена."
+
+#. Error a tool of the box reports (vol-no-fs). Keep the values: {name}
+#, fuzzy
+msgctxt "error:vol-no-fs"
+msgid "Volume {name}: the file system was not found."
+msgstr "Том {name}: файловая система не найдена."
+
+#. Error a tool of the box reports (not-usb). Keep the values: {disk}
+#, fuzzy
+msgctxt "error:not-usb"
+msgid "{disk} is not a USB drive."
+msgstr "{disk} не является USB-накопителем."
+
+#. Error a tool of the box reports (disk-busy). Keep the values: {by}, {disk}
+#, fuzzy
+msgctxt "error:disk-busy"
+msgid "{disk} is still in use ({by})."
+msgstr "{disk} всё ещё используется ({by})."
+
+#. Error a tool of the box reports (label-invalid).
+#, fuzzy
+msgctxt "error:label-invalid"
+msgid "Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
+msgstr "Недопустимое имя – буквы, цифры, пробелы, - и _, от 1 до 16 символов."

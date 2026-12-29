@@ -143,7 +143,7 @@ function storageView() {
 	const running = job?.state === 'running';
 	return html`
 	${running ? html`<div class="banner" style="border-color:var(--dim)"><div class="spin" style="margin:0;width:20px;height:20px"></div><span><b>Setup running</b> – ${job.step || ''}. Do not switch the box off.</span></div>` : ''}
-	${job?.state === 'error' ? html`<div class="banner">${svg(I.warn)}<span style="flex:1"><b>Setup failed:</b> ${job.error}</span>${closeX('job-clear')}</div>` : ''}
+	${job?.state === 'error' ? html`<div class="banner">${svg(I.warn)}<span style="flex:1"><b>Setup failed:</b> ${boxText(job)}</span>${closeX('job-clear')}</div>` : ''}
 	${S.wiz ? wizardView(st) : ''}
 	<section class="sec">
 		${secHead('volumes', 'VOLUMES', st.volumes.length ? st.volumes.length + ' set up' : 'none yet')}

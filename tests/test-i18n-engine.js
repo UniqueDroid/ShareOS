@@ -23,7 +23,7 @@ function check(name, got, want) {
 // browser it touches while loading, then hand it the language file
 const page = { console, WeakMap, document: {}, NodeFilter: {}, MutationObserver: function () {}, fetch: async (f) => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(WWW, f), 'utf8')) }) };
 vm.createContext(page);
-vm.runInContext(fs.readFileSync(path.join(WWW, 'i18n.js'), 'utf8') + '\nthis.load = i18nLoad; this.text = i18nText;', page);
+vm.runInContext(fs.readFileSync(path.join(WWW, 'i18n.js'), 'utf8') + '\nthis.load = i18nLoad; this.text = i18nText; this.keep = typeof i18nKeep === "function" ? i18nKeep : (x) => x;', page);
 
 (async () => {
 	if (!await page.load('de')) { console.log('FAIL  i18n/de.json loads'); process.exit(1); }
@@ -41,6 +41,16 @@ vm.runInContext(fs.readFileSync(path.join(WWW, 'i18n.js'), 'utf8') + '\nthis.loa
 	check('a quoted name made of words of the interface', t('Delete “Backup and Recovery”?'), '„Backup and Recovery“ löschen?');
 	check('a quoted name that is a whole text of the interface', t('Vault “Check” locked.'), 'Tresor „Check“ gesperrt.');
 	check('a quoted name in a message of the box', t('Share “Films and music” saved.'), 'Freigabe „Films and music“ gespeichert.');
+
+	// A sentence the box made in its own language – the error of a tool – is
+	// set in as it is: it is not English, and what looks like a word of the
+	// interface in it ("Check", "and", "running") is not one.
+	const k = page.keep;
+	check('a sentence of the box behind a prefix: the prefix is translated, the sentence is not', t('Storage: ' + k('sda wird noch von md0 benutzt – Check and Recovery running')), 'Speicher: sda wird noch von md0 benutzt – Check and Recovery running');
+	check('a sentence of the box alone', t(k('Free space and Check')), 'Free space and Check');
+	check('a sentence of the box that is a whole text of the interface', t(k('Log out')), 'Log out');
+	check('nothing of the mark is left in the text', /[\u2063\u0002]/.test(t('Storage: ' + k('stopped'))), false);
+	check('… the sentence itself is not translated either', t('Storage: ' + k('stopped')), 'Speicher: stopped');
 
 	// one page, one name: the tab (HEALTH) and the entry in the menu of the desktop view (Health)
 	check('Storage → Health has the same German name in every view', t('Health').toUpperCase(), t('HEALTH'));

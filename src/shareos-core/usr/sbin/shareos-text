@@ -1,0 +1,37 @@
+#!/usr/bin/ucode -S
+//
+// shareos-text – a text of the box in the language of the box
+//
+//   shareos-text say <kind> [name=value …]   the sentence of a kind with its
+//                                            values: shareos-text say disk-held disk=sda by=md0
+//   shareos-text line <line>                 the sentence of what a tool wrote
+//                                            as its error – kind and values
+//                                            apart by tabs; a text that is no
+//                                            kind is printed as it is
+//   shareos-text json <line>                 the same as JSON: { text, kind, args }
+//
+// For the shell tools (shareos-storage, shareos-usb …), which report an error
+// as its kind and say the sentence to a person at the terminal. The texts and
+// the rules are in /usr/share/shareos/texts.uc. No options with a dash: ucode
+// takes those for its own. SHAREOS_LANG=en: English whatever the language of
+// the box.
+//
+'use strict';
+
+import { is_kind, from_words, sentence, error_of, lang } from '../share/shareos/texts.uc';
+
+const cmd = ARGV[0], rest = slice(ARGV, 1);
+if (cmd == 'say' && length(rest) && is_kind(rest)) {
+	let m = from_words(rest);
+	print(m ? sentence(m, lang()) : join(' ', rest), '\n');
+}
+else if (cmd == 'say' && length(rest))
+	print(join(' ', rest), '\n');
+else if (cmd == 'line' && length(rest) == 1)
+	print(error_of(rest[0]).text, '\n');
+else if (cmd == 'json' && length(rest) == 1)
+	print(sprintf('%J\n', error_of(rest[0])));
+else {
+	warn('usage: shareos-text say <kind> [name=value …] | line <line> | json <line>\n');
+	exit(2);
+}

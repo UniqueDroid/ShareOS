@@ -27,7 +27,21 @@ ST=/tmp/shareos-usb          # one file per mount point: the device
 SYS=${SHAREOS_USB_SYS:-/sys}
 
 log() { logger -t shareos-usb "$*"; echo "$*"; }
-die() { log "ERROR: $*"; job_set state error error "$*"; exit 1; }
+# An error is its kind and its values, the sentence is made by the box in its
+# language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	# This tool runs at every start of the box: without the file an error is
+	# still reported, as its kind and values in one line.
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { _e=$(err_line "$@"); log "ERROR: $(err_plain "$_e")"; job_set state error error "$_e"; err_say "$_e"; exit 1; }
 
 job_set() {
 	[ -n "$IN_JOB" ] || return 0
@@ -40,7 +54,7 @@ job_set() {
 }
 job_start() {
 	mkdir -p $JOBDIR
-	mkdir $JOBDIR/lock 2>/dev/null || { echo "another storage job is running" >&2; exit 1; }
+	mkdir $JOBDIR/lock 2>/dev/null || { fail job-running; exit 1; }
 	trap 'rmdir $JOBDIR/lock 2>/dev/null' EXIT
 	IN_JOB=1
 	printf 'state=running\nstarted=%s\naction=%s\n' "$(date +%s)" "$*" > $JOB
@@ -174,9 +188,9 @@ release() {   # disk: unmount everything on it
 
 cmd_eject() {
 	d=$1
-	is_usb "$d" || { echo "error: $d is not a USB drive" >&2; exit 1; }
+	is_usb "$d" || { fail not-usb "disk=$d"; exit 1; }
 	busy=$(release "$d" | sed -n 's/^busy://p')
-	[ -z "$busy" ] || { echo "error: still in use: $busy" >&2; exit 1; }
+	[ -z "$busy" ] || { fail disk-busy "disk=$d" "by=$busy"; exit 1; }
 	# power down: the drive disappears and can be pulled
 	if [ -w "$SYS/block/$d/device/delete" ]; then
 		echo 1 > "$SYS/block/$d/device/delete"
@@ -188,24 +202,24 @@ cmd_eject() {
 cmd_format() {
 	d=$1 fs=${2:-exfat} name=$3
 	[ "$4" = --yes ] || { echo "format erases $d – add --yes" >&2; exit 2; }
-	is_usb "$d" || { echo "error: $d is not a USB drive" >&2; exit 1; }
-	case "$fs" in exfat) t=7 ;; ntfs) t=7 ;; vfat) t=c ;; ext4) t=83 ;; *) echo "error: unknown file system $fs" >&2; exit 2 ;; esac
-	printf '%s' "$name" | grep -qE '^[A-Za-z0-9 _-]{1,16}$' || { echo "error: invalid name" >&2; exit 2; }
+	is_usb "$d" || { fail not-usb "disk=$d"; exit 1; }
+	case "$fs" in exfat) t=7 ;; ntfs) t=7 ;; vfat) t=c ;; ext4) t=83 ;; *) fail fs-invalid "fs=$fs"; exit 2 ;; esac
+	printf '%s' "$name" | grep -qE '^[A-Za-z0-9 _-]{1,16}$' || { fail label-invalid; exit 2; }
 	job_start "usb format $d $fs"
 	step "unmounting $d"
 	busy=$(release "$d" | sed -n 's/^busy://p')
-	[ -z "$busy" ] || die "$d is still in use ($busy)"
+	[ -z "$busy" ] || die disk-busy "disk=$d" "by=$busy"
 	step "partitioning $d"
-	out=$(wipefs -q -a -f /dev/$d 2>&1) || die "erasing $d failed: $(echo "$out" | tail -1)"
+	out=$(wipefs -q -a -f /dev/$d 2>&1) || die erase-failed "disk=$d" "detail=$(echo "$out" | tail -1)"
 	# MBR with one partition: readable by every computer, camera and TV
 	printf 'label: dos\n,,%s\n' $t | sfdisk -q --wipe always --wipe-partitions always /dev/$d >/dev/null \
-		|| die "partitioning $d failed"
+		|| die part-failed "disk=$d"
 	# the node can exist and still go away once more: udev reads the new
 	# partition table again and recreates it – wait until it can be opened
 	# (as shareos-storage does), and give mkfs a second try
 	p=$(partn $d 1); i=0
 	until [ -b $p ] && dd if=$p of=/dev/null bs=512 count=1 2>/dev/null; do
-		[ $i -lt 20 ] || die "partition $p did not appear"
+		[ $i -lt 20 ] || die part-missing "part=$p"
 		[ $i = 4 ] && blockdev --rereadpt /dev/$d 2>/dev/null
 		sleep 0.5; i=$((i + 1))
 	done
@@ -218,8 +232,8 @@ cmd_format() {
 			ext4) mkfs.ext4 -F -q -m 0 -L "$name" $p ;;
 		esac
 	}
-	mkfs_usb || { sleep 2; mkfs_usb; } || die "creating the file system failed"
-	mount_one "${p#/dev/}" || die "mounting $p failed"
+	mkfs_usb || { sleep 2; mkfs_usb; } || die mkfs-failed "fs=$fs" "dev=$p" detail=
+	mount_one "${p#/dev/}" || die mount-failed "name=$p"
 	# ext4: let every user write, like on the other file systems
 	[ "$fs" = ext4 ] && chmod 1777 "$(awk -v p=$p '$1 == p {print $2}' /proc/mounts)"
 	job_set state done step "finished"

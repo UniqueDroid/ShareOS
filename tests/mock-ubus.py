@@ -25,7 +25,7 @@ T0 = time.time()
 
 def note_texts(m):
     """a message as shareos-notify lists it: title and text in the language of the box"""
-    with open(WWW.parent / 'usr/share/shareos/notify.json', encoding='utf-8') as f:
+    with open(WWW.parent / 'usr/share/shareos/texts.json', encoding='utf-8') as f:
         texts = json.load(f)
 
     def render(lang):

@@ -55,9 +55,25 @@ SYSBLOCK=/sys/class/block
 RAID_WAIT=40   # seconds to wait for late RAID members at boot
 
 log() { logger -t shareos-storage "$*"; echo "$*"; }
+# An error is its kind and its values (die disk-held "disk=$disk" "by=$h"),
+# the sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	# This tool runs at every start of the box: without the file an error is
+	# still reported, as its kind and values in one line.
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
 die() {
-	log "ERROR: $*"; job_set state error error "$*"
-	[ -n "$IN_JOB" ] && shareos-notify send error storage storage-job storage-job-failed "error=$*" >/dev/null 2>&1
+	_e=$(err_line "$@")
+	log "ERROR: $(err_plain "$_e")"; job_set state error error "$_e"
+	[ -n "$IN_JOB" ] && shareos-notify send error storage storage-job storage-job-failed "error=$_e" >/dev/null 2>&1
+	err_say "$_e"
 	exit 1
 }
 
@@ -74,7 +90,7 @@ job_set() {
 job_start() {
 	mkdir -p $JOBDIR
 	if ! mkdir $JOBDIR/lock 2>/dev/null; then
-		echo "another storage job is running" >&2; exit 1
+		fail job-running; exit 1
 	fi
 	trap 'rmdir $JOBDIR/lock 2>/dev/null' EXIT
 	IN_JOB=1
@@ -147,7 +163,7 @@ check_small() {   # name device fs reason kind-of-the-reason (tools/i18n/catalog
 		return 0
 	fi
 	log "volume $n: $fs, $4, too large for a check during the start"
-	/usr/sbin/shareos-notify send warn storage "fsck-$n" fsck-needed "name=$n" "fs=$fs" "reason=@$5" >/dev/null 2>&1
+	/usr/sbin/shareos-notify send warn storage "fsck-$n" fsck-needed "name=$n" "fs=$fs" "reason=$5" >/dev/null 2>&1
 	return 1
 }
 check_volume() {   # name device fs [full]
@@ -187,11 +203,11 @@ check_volume() {   # name device fs [full]
 # the full check at a time the user chooses: unmount, check, mount again
 cmd_check() {
 	local n=$1 fs dev rc t
-	valid_name "$n" && [ "$(uci -q get storage.$n)" = volume ] || { echo "unknown volume $n" >&2; return 2; }
+	valid_name "$n" && [ "$(uci -q get storage.$n)" = volume ] || { fail vol-unknown "name=$n"; return 2; }
 	fs=$(uci -q get storage.$n.fstype || echo ext4)
-	case "$fs" in ext[234]) ;; *) echo "volume $n: no check for $fs" >&2; return 2 ;; esac
-	dev=$(volume_dev $n) || { echo "volume $n: file system not found" >&2; return 1; }
-	umount_volume "$n" || { echo "volume $n is busy – stop the services and apps that use it first" >&2; return 1; }
+	case "$fs" in ext[234]) ;; *) fail check-no-fs "name=$n" "fs=$fs"; return 2 ;; esac
+	dev=$(volume_dev $n) || { fail vol-no-fs "name=$n"; return 1; }
+	umount_volume "$n" || { fail vol-in-use "name=$n"; return 1; }
 	echo "checking $dev ($fs), do not switch the box off"
 	echo "This can take hours. It goes on when this window is closed; the log then has the result."
 	# a closed terminal must not end it halfway, the volume has to be mounted again
@@ -221,7 +237,7 @@ mount_volume() {
 
 mount_volume_now() {
 	local n=$1 dev fs rc m
-	[ "$(uci -q get storage.$n)" = volume ] || { echo "unknown volume $n" >&2; return 1; }
+	[ "$(uci -q get storage.$n)" = volume ] || { fail vol-unknown "name=$n"; return 1; }
 	is_mounted /mnt/$n && return 0
 	dev=$(volume_dev $n) || { log "volume $n: file system not found"; return 1; }
 	fs=$(uci -q get storage.$n.fstype || echo ext4)
@@ -330,7 +346,7 @@ release_disk() {
 			*) of_disk $base $disk && on_disk=1 ;;
 		esac
 		if [ $on_disk = 1 ]; then
-			umount_volume $n || die "volume $n on $disk is busy"
+			umount_volume $n || die vol-in-use "name=$n"
 			uci delete storage.$n
 		fi
 	done
@@ -383,23 +399,23 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 	local disk=$1 sw p i
 	# still claimed by something (RAID, device mapper)? say what instead of failing blindly
 	for h in /sys/block/$disk/holders/* /sys/block/$disk/$disk*/holders/*; do
-		[ -e "$h" ] && die "$disk is still in use by ${h##*/} (RAID or another firmware) – restart the box and try again"
+		[ -e "$h" ] && die disk-held "disk=$disk" "by=${h##*/}"
 	done
 	# ShareOS Lite: the system runs from a volume on this disk
 	if [ -x /usr/sbin/shareos-lite ] && shareos-lite holds "$disk"; then
-		die "$disk carries the running ShareOS system and cannot be erased"
+		die disk-system "disk=$disk"
 	fi
 	out=$(wipefs -q -a /dev/$disk 2>&1) || {
 		# the kernel may still hold the old partition table for a moment
 		sleep 2; blockdev --rereadpt /dev/$disk 2>/dev/null
-		out=$(wipefs -q -a -f /dev/$disk 2>&1) || die "erasing $disk failed: $(echo "$out" | tail -1)"
+		out=$(wipefs -q -a -f /dev/$disk 2>&1) || die erase-failed "disk=$disk" "detail=$(echo "$out" | tail -1)"
 	}
 	if [ "$SWAP_MB" -gt 0 ]; then
 		printf 'label: gpt\n,%sMiB,S\n,,%s\n' "$SWAP_MB" "$2"
 	else
 		printf 'label: gpt\n,,%s\n' "$2"
 	fi | sfdisk -q --wipe always --wipe-partitions always /dev/$disk >/dev/null \
-		|| die "partitioning $disk failed"
+		|| die part-failed "disk=$disk"
 	if [ "$SWAP_MB" -gt 0 ]; then sw=$(partn $disk 1); p=$(partn $disk 2); else sw=; p=$(partn $disk 1); fi
 	# The partitions must be there and stay: where something reads the table
 	# again after sfdisk has closed the disk (udev on a PC; the box has none),
@@ -410,12 +426,12 @@ partition() {   # disk type(L|R) -> [swap partition] + data partition; prints th
 		[ $i = 4 ] && blockdev --rereadpt /dev/$disk 2>/dev/null
 		sleep 0.5; i=$((i + 1))
 	done
-	part_open $p $sw || die "partition $p did not appear"
+	part_open $p $sw || die part-missing "part=$p"
 	wipefs -q -a $p
 	if [ -n "$sw" ]; then
 		i=0
 		until mkswap -L shareos-swap $sw >/dev/null 2>&1; do
-			i=$((i + 1)); [ $i -lt 5 ] || die "mkswap on $sw failed"
+			i=$((i + 1)); [ $i -lt 5 ] || die mkswap-failed "part=$sw"
 			sleep 1
 		done
 		swapon -p 10 $sw 2>/dev/null
@@ -475,7 +491,7 @@ mkfs_run() {   # dev name fs; what the tool said goes to $MKFS_ERR
 make_fs() {   # dev name fs
 	local i
 	step "creating file system ($3) on $1"
-	wait_parts "$1" || die "$1 is not there"
+	wait_parts "$1" || die dev-missing "dev=$1"
 	MKFS_ERR=/tmp/shareos-storage.mkfs.$$
 	if ! mkfs_run "$@"; then
 		# On a disk that had partitions before, the kernel may still be reading
@@ -485,7 +501,7 @@ make_fs() {   # dev name fs
 		while [ ! -b "$1" ] && [ $i -lt 20 ]; do sleep 0.5; i=$((i + 1)); done
 		mkfs_run "$@" || {
 			i=$(tail -n 1 "$MKFS_ERR" 2>/dev/null); rm -f "$MKFS_ERR"
-			die "mkfs ($3) on $1 failed${i:+: $i}"
+			die mkfs-failed "fs=$3" "dev=$1" "detail=$i"
 		}
 	fi
 	rm -f "$MKFS_ERR"
@@ -504,7 +520,7 @@ add_volume() {   # name dev layout fs
 		[ -n "$uuid" ] || [ $i -ge 5 ] && break
 		i=$((i + 1)); sleep 1
 	done
-	[ -n "$uuid" ] || die "no UUID on $2"
+	[ -n "$uuid" ] || die no-uuid "dev=$2"
 	uci -q delete storage.$1
 	uci set storage.$1=volume
 	uci set storage.$1.uuid="$uuid"
@@ -514,7 +530,7 @@ add_volume() {   # name dev layout fs
 	uci commit storage
 	# the file system was made a moment ago: finding it by its UUID or
 	# mounting it can still fail once (seen with btrfs) – try once more
-	mount_volume $1 || { sleep 2; mount_volume $1; } || die "mounting $1 failed"
+	mount_volume $1 || { sleep 2; mount_volume $1; } || die mount-failed "name=$1"
 }
 
 free_md() {
@@ -545,16 +561,16 @@ cmd_setup() {
 	mirror|stripe|span)
 		name=$1 d1=$2 d2=$3
 		case "$layout" in mirror) what=mirror ;; stripe) what="RAID 0" ;; span) what=JBOD ;; esac
-		valid_name "$name" || die "invalid name '$name'"
-		valid_disk "$d1" && valid_disk "$d2" && [ "$d1" != "$d2" ] || die "$what needs two different disks"
+		valid_name "$name" || die name-invalid "name=$name"
+		valid_disk "$d1" && valid_disk "$d2" && [ "$d1" != "$d2" ] || die two-disks
 		uci -q get storage.$name >/dev/null && [ "$(uci -q get storage.$name)" = volume ] && \
-			{ dev=$(volume_dev $name); case "$dev" in /dev/$d1*|/dev/$d2*|/dev/md*) ;; *) die "volume $name exists" ;; esac; }
+			{ dev=$(volume_dev $name); case "$dev" in /dev/$d1*|/dev/$d2*|/dev/md*) ;; *) die vol-exists "name=$name" ;; esac; }
 		step "preparing $d1 and $d2"
 		release_disk $d1; release_disk $d2
 		step "partitioning $d1"; partition $d1 R; p1=$DATA
 		step "partitioning $d2"; partition $d2 R; p2=$DATA
 		# the first disk's partitions can be gone again for a moment by now
-		wait_parts $p1 $p2 || die "the new partitions $p1 and $p2 are not there"
+		wait_parts $p1 $p2 || die part-missing "part=$p1 $p2"
 		md=$(free_md)
 		step "creating $what $md"
 		case "$layout" in
@@ -564,20 +580,20 @@ cmd_setup() {
 				--name="$name" --chunk=512 $p1 $p2 ;;
 			span) mdadm --create $md --run --quiet --level=linear --raid-devices=2 --metadata=1.2 \
 				--name="$name" $p1 $p2 ;;
-		esac || die "mdadm --create failed"
+		esac || die raid-create-failed
 		write_mdconf
 		make_fs $md "$name" $FS
 		add_volume "$name" $md $layout $FS
 		apps_area "$name"
 		;;
 	single)
-		[ $# -ge 1 ] || die "no disks given"
+		[ $# -ge 1 ] || die no-disks
 		for v; do
 			n=${v%%=*} d=${v#*=}; f=$FS
 			case "$d" in *:*) f=${d#*:}; d=${d%%:*} ;; esac
-			valid_name "$n" || die "invalid name '$n'"
-			valid_disk "$d" || die "invalid disk '$d'"
-			valid_fs "$f" || die "invalid file system '$f'"
+			valid_name "$n" || die name-invalid "name=$n"
+			valid_disk "$d" || die disk-invalid "disk=$d"
+			valid_fs "$f" || die fs-invalid "fs=$f"
 		done
 		for v; do
 			n=${v%%=*} d=${v#*=}; f=$FS
@@ -591,7 +607,7 @@ cmd_setup() {
 		done
 		write_mdconf
 		;;
-	*) die "unknown layout '$layout' (mirror|stripe|span|single)" ;;
+	*) die layout-unknown "layout=$layout" ;;
 	esac
 	apply_spindown
 	job_set state done step "finished"
@@ -637,15 +653,15 @@ cmd_repair() {
 	echo "$SWAP_MB" | grep -qE '^[0-9]+$' && [ "$SWAP_MB" -le 8192 ] || { echo "invalid --swap" >&2; exit 2; }
 	[ $yes = 1 ] || { echo "repair erases $disk – add --yes" >&2; exit 2; }
 	job_start "repair $name $disk"
-	[ "$(uci -q get storage.$name.layout)" = mirror ] || die "$name is not a mirror"
+	[ "$(uci -q get storage.$name.layout)" = mirror ] || die not-mirror "name=$name"
 	md=$(volume_dev $name)
-	case "$md" in /dev/md*) ;; *) die "mirror $name not found" ;; esac
+	case "$md" in /dev/md*) ;; *) die mirror-missing "name=$name" ;; esac
 	b=${md#/dev/}
-	[ "$(cat /sys/block/$b/md/degraded 2>/dev/null || echo 0)" -ge 1 ] || die "mirror $name is complete – nothing to repair"
-	valid_disk "$disk" || die "invalid disk '$disk'"
+	[ "$(cat /sys/block/$b/md/degraded 2>/dev/null || echo 0)" -ge 1 ] || die mirror-complete "name=$name"
+	valid_disk "$disk" || die disk-invalid "disk=$disk"
 	for sl in /sys/block/$b/slaves/*; do
 		[ -e "$sl" ] || continue
-		of_disk ${sl##*/} $disk && die "$disk already belongs to $name"
+		of_disk ${sl##*/} $disk && die disk-member "disk=$disk" "name=$name"
 	done
 	# The disk was a member of this mirror before: take it back as it is. With
 	# the mirror's bitmap only what changed in between is copied (--re-add);
@@ -668,17 +684,17 @@ cmd_repair() {
 	# (sectors) – roughly here, exactly once the partition exists
 	need=$(mirror_data /sys/block/$b)
 	have=$(( $(cat /sys/block/$disk/size) - SWAP_MB * 2048 - 4096 ))
-	[ "$have" -ge "$need" ] || die "$disk is too small for $name"
+	[ "$have" -ge "$need" ] || die disk-small "disk=$disk" "name=$name"
 	need=$(mirror_member /sys/block/$b)
 	step "preparing $disk"
 	release_disk $disk
 	step "partitioning $disk"; partition $disk R; p=$DATA
-	[ "$(cat /sys/class/block/${p#/dev/}/size 2>/dev/null || echo 0)" -ge "$need" ] || die "$disk is too small for $name"
+	[ "$(cat /sys/class/block/${p#/dev/}/size 2>/dev/null || echo 0)" -ge "$need" ] || die disk-small "disk=$disk" "name=$name"
 	mdadm --manage $md --remove failed >/dev/null 2>&1
 	mdadm --manage $md --remove detached >/dev/null 2>&1
 	step "adding $disk to $name"
-	wait_parts $p || die "the new partition $p is not there"
-	mdadm --manage $md --add $p || die "mdadm --add failed"
+	wait_parts $p || die part-missing "part=$p"
+	mdadm --manage $md --add $p || die raid-add-failed
 	write_mdconf
 	swap_on
 	job_set state done step "rebuilding $name"
@@ -775,26 +791,27 @@ cmd_smart_test() {
 
 # a partition with a file system becomes a volume as it is (nothing erased)
 # like die, but without marking the setup job as failed
-adie() { log "ERROR: $*"; exit 1; }
+# taking over runs without a job: nothing but the report happens
+adie() { die "$@"; }
 cmd_adopt() {   # name partition
 	n=$1 p=${2#/dev/}
-	valid_name "$n" || adie "invalid name (a-z, 0-9 and _, at most 16 characters)"
-	[ -z "$(uci -q get storage.$n)" ] || adie "a volume named $n exists"
-	echo "$p" | grep -qE "^(sd[a-z]+[0-9]+|md[0-9]+${SHAREOS_STORAGE_DISKS:+|($SHAREOS_STORAGE_DISKS)p[0-9]+})\$" || adie "invalid partition $2"
-	[ -b /dev/$p ] || adie "/dev/$p not found"
-	grep -q "^/dev/$p " /proc/mounts && adie "/dev/$p is mounted already"
+	valid_name "$n" || adie name-invalid "name=$n"
+	[ -z "$(uci -q get storage.$n)" ] || adie vol-exists "name=$n"
+	echo "$p" | grep -qE "^(sd[a-z]+[0-9]+|md[0-9]+${SHAREOS_STORAGE_DISKS:+|($SHAREOS_STORAGE_DISKS)p[0-9]+})\$" || adie part-invalid "part=$2"
+	[ -b /dev/$p ] || adie dev-missing "dev=/dev/$p"
+	grep -q "^/dev/$p " /proc/mounts && adie dev-mounted "dev=/dev/$p"
 	fs=$(blkid -s TYPE -o value /dev/$p)
-	valid_fs "$fs" || adie "no supported file system on /dev/$p (${fs:-none})"
+	valid_fs "$fs" || adie fs-unsupported "dev=/dev/$p" "fs=${fs:-–}"
 	uuid=$(blkid -s UUID -o value /dev/$p)
-	[ -n "$uuid" ] || adie "no UUID on /dev/$p"
+	[ -n "$uuid" ] || adie no-uuid "dev=/dev/$p"
 	for v in $(uci -q show storage | sed -n "s/^storage\.\([^.=]*\)=volume$/\1/p"); do
-		[ "$(uci -q get storage.$v.uuid)" = "$uuid" ] && adie "/dev/$p is volume $v already"
+		[ "$(uci -q get storage.$v.uuid)" = "$uuid" ] && adie dev-is-volume "dev=/dev/$p" "name=$v"
 	done
 	layout=single
 	case "$p" in md*)
 		case "$(cat /sys/block/$p/md/level 2>/dev/null)" in
 			raid1) layout=mirror ;; raid0) layout=stripe ;; linear) layout=span ;;
-			*) adie "/dev/$p: only RAID 1, RAID 0 and linear arrays can be taken over" ;;
+			*) adie raid-level "dev=/dev/$p" ;;
 		esac ;;
 	esac
 	uci set storage.$n=volume
@@ -805,7 +822,7 @@ cmd_adopt() {   # name partition
 	uci commit storage
 	if ! mount_volume "$n"; then
 		uci -q delete storage.$n; uci commit storage
-		adie "mounting /dev/$p failed"
+		adie mount-failed "name=/dev/$p"
 	fi
 	uci set storage.global=global
 	apps_area "$n"
@@ -836,11 +853,11 @@ case "$1" in
 	check) cmd_check "$2" ;;
 	umount)
 		valid_name "$2" || exit 2
-		umount_volume "$2" || { echo "volume $2 is busy" >&2; exit 1; }
+		umount_volume "$2" || { fail vol-in-use "name=$2"; exit 1; }
 		uci set storage.$2.enabled=0 && uci commit storage ;;
 	forget)
 		valid_name "$2" || exit 2
-		umount_volume "$2" || { echo "volume $2 is busy" >&2; exit 1; }
+		umount_volume "$2" || { fail vol-in-use "name=$2"; exit 1; }
 		uci -q delete storage.$2
 		[ "$(uci -q get storage.global.apps)" = "$2" ] && uci -q delete storage.global.apps
 		uci commit storage

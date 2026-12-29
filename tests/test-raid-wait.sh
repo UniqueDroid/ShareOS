@@ -10,6 +10,8 @@
 set -u
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT=$TOP/src/shareos-core/usr/sbin/shareos-storage
+# the test runs a changed copy of the tool: tell it where its error helpers are
+export SHAREOS_ERR_SH=$TOP/src/shareos-core/usr/lib/shareos/err.sh
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 pass=0; fail=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass + 1)); else echo "FAIL  $1"; fail=$((fail + 1)); fi; }

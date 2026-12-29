@@ -110,6 +110,16 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		check('German: the button is called "Schließen"', await p.locator('#toast button').getAttribute('aria-label') === 'Schließen', await p.locator('#toast button').getAttribute('aria-label').catch(() => ''));
 		await say(p, 'Error number 1', true);
 		check('German: the same error is still shown once', (await shown(p)).filter((x) => x[1]).length === 1, JSON.stringify(await shown(p)));
+		// The error of a tool comes from the box as a sentence in its language,
+		// with its kind (rpc() -> boxText()): the page shows it as it is. Here
+		// with words the page would otherwise translate once more.
+		await p.evaluate(() => document.querySelectorAll('#toast > div').forEach((d) => d.remove()));
+		await p.evaluate(() => toast('Storage: ' + boxText({ error: 'sda wird noch von md0 benutzt – Check and Recovery', error_kind: 'disk-held' }), true));
+		await p.evaluate(() => toast('Storage: ' + boxText({ error: 'mirror data is complete' }), true));
+		await sleep(400);
+		s = await shown(p);
+		check('German: a sentence of the box is shown as it is, only what the page wrote is translated', s[0]?.[0] === 'Speicher: sda wird noch von md0 benutzt – Check and Recovery', JSON.stringify(s));
+		check('German: an error without a kind is still translated by the page as before', s[1]?.[0].startsWith('Speicher: ') && !/[\u2063\u0002]/.test(s.map((x) => x[0]).join('')), JSON.stringify(s));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

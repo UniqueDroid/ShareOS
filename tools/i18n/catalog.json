@@ -4475,12 +4475,12 @@
 		[
 			"storage-job-failed",
 			"Storage job failed",
-			"{error}"
+			"{@error}"
 		],
 		[
 			"fsck-needed",
 			"Volume {name}: check needed",
-			"On this {fs} drive: {reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
+			"On this {fs} drive: {@reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
 		],
 		[
 			"fsck-reason-errors",
@@ -4571,6 +4571,160 @@
 			"usb-copy-no-space",
 			"USB copy failed",
 			"Not enough space on {volume}: {need} MB needed, {free} MB free. Nothing copied."
+		]
+	],
+	"errors": [
+		[
+			"vol-in-use",
+			"Volume {name} is in use – stop the services and apps that use it first."
+		],
+		[
+			"disk-held",
+			"{disk} is still in use by {by} (RAID or another firmware) – restart the box and try again."
+		],
+		[
+			"disk-system",
+			"{disk} carries the running ShareOS system and cannot be erased."
+		],
+		[
+			"erase-failed",
+			"Erasing {disk} failed. {detail}"
+		],
+		[
+			"part-failed",
+			"Partitioning {disk} failed."
+		],
+		[
+			"part-missing",
+			"The new partition did not appear: {part}"
+		],
+		[
+			"mkswap-failed",
+			"Setting up swap on {part} failed."
+		],
+		[
+			"dev-missing",
+			"{dev} is not there."
+		],
+		[
+			"mkfs-failed",
+			"Creating the file system ({fs}) on {dev} failed. {detail}"
+		],
+		[
+			"no-uuid",
+			"{dev} has no UUID."
+		],
+		[
+			"mount-failed",
+			"Mounting {name} failed."
+		],
+		[
+			"name-invalid",
+			"Invalid name “{name}” – small letters a–z, digits and _, at most 16 characters, not starting with _."
+		],
+		[
+			"two-disks",
+			"This layout needs two different disks."
+		],
+		[
+			"vol-exists",
+			"A volume named {name} exists already."
+		],
+		[
+			"raid-create-failed",
+			"Creating the RAID failed (mdadm --create)."
+		],
+		[
+			"raid-add-failed",
+			"Adding the disk to the mirror failed (mdadm --add)."
+		],
+		[
+			"no-disks",
+			"No disks given."
+		],
+		[
+			"disk-invalid",
+			"Invalid disk “{disk}”."
+		],
+		[
+			"fs-invalid",
+			"Unknown file system “{fs}”."
+		],
+		[
+			"layout-unknown",
+			"Unknown layout “{layout}” (mirror, stripe, span or single)."
+		],
+		[
+			"not-mirror",
+			"{name} is not a mirror."
+		],
+		[
+			"mirror-missing",
+			"The mirror {name} was not found."
+		],
+		[
+			"mirror-complete",
+			"The mirror {name} is complete – nothing to repair."
+		],
+		[
+			"disk-member",
+			"{disk} already belongs to {name}."
+		],
+		[
+			"disk-small",
+			"{disk} is too small for {name}."
+		],
+		[
+			"part-invalid",
+			"Invalid partition “{part}”."
+		],
+		[
+			"dev-mounted",
+			"{dev} is mounted already."
+		],
+		[
+			"fs-unsupported",
+			"No supported file system on {dev} ({fs})."
+		],
+		[
+			"dev-is-volume",
+			"{dev} is the volume {name} already."
+		],
+		[
+			"raid-level",
+			"{dev}: only RAID 1, RAID 0 and linear arrays can be taken over."
+		],
+		[
+			"job-running",
+			"Another storage job is running."
+		],
+		[
+			"job-ended",
+			"The job ended unexpectedly."
+		],
+		[
+			"vol-unknown",
+			"Unknown volume “{name}”."
+		],
+		[
+			"check-no-fs",
+			"Volume {name}: there is no check for {fs}."
+		],
+		[
+			"vol-no-fs",
+			"Volume {name}: the file system was not found."
+		],
+		[
+			"not-usb",
+			"{disk} is not a USB drive."
+		],
+		[
+			"disk-busy",
+			"{disk} is still in use ({by})."
+		],
+		[
+			"label-invalid",
+			"Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
 		]
 	]
 }

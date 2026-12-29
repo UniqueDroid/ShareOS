@@ -7212,9 +7212,9 @@ msgctxt "message:storage-job-failed:title"
 msgid "Storage job failed"
 msgstr ""
 
-#. Message of the box (storage-job-failed), its text. Keep the values: {error}
+#. Message of the box (storage-job-failed), its text. Keep the values: {@error}
 msgctxt "message:storage-job-failed:text"
-msgid "{error}"
+msgid "{@error}"
 msgstr ""
 
 #. Message of the box (fsck-needed), its title. Keep the values: {name}
@@ -7222,9 +7222,9 @@ msgctxt "message:fsck-needed:title"
 msgid "Volume {name}: check needed"
 msgstr ""
 
-#. Message of the box (fsck-needed), its text. Keep the values: {fs}, {name}, {reason}
+#. Message of the box (fsck-needed), its text. Keep the values: {@reason}, {fs}, {name}
 msgctxt "message:fsck-needed:text"
-msgid "On this {fs} drive: {reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
+msgid "On this {fs} drive: {@reason}. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check {name}"
 msgstr ""
 
 #. Message of the box (fsck-reason-errors), its title.
@@ -7375,4 +7375,194 @@ msgstr ""
 #. Message of the box (usb-copy-no-space), its text. Keep the values: {free}, {need}, {volume}
 msgctxt "message:usb-copy-no-space:text"
 msgid "Not enough space on {volume}: {need} MB needed, {free} MB free. Nothing copied."
+msgstr ""
+
+#. Error a tool of the box reports (vol-in-use). Keep the values: {name}
+msgctxt "error:vol-in-use"
+msgid "Volume {name} is in use – stop the services and apps that use it first."
+msgstr ""
+
+#. Error a tool of the box reports (disk-held). Keep the values: {by}, {disk}
+msgctxt "error:disk-held"
+msgid "{disk} is still in use by {by} (RAID or another firmware) – restart the box and try again."
+msgstr ""
+
+#. Error a tool of the box reports (disk-system). Keep the values: {disk}
+msgctxt "error:disk-system"
+msgid "{disk} carries the running ShareOS system and cannot be erased."
+msgstr ""
+
+#. Error a tool of the box reports (erase-failed). Keep the values: {detail}, {disk}
+msgctxt "error:erase-failed"
+msgid "Erasing {disk} failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (part-failed). Keep the values: {disk}
+msgctxt "error:part-failed"
+msgid "Partitioning {disk} failed."
+msgstr ""
+
+#. Error a tool of the box reports (part-missing). Keep the values: {part}
+msgctxt "error:part-missing"
+msgid "The new partition did not appear: {part}"
+msgstr ""
+
+#. Error a tool of the box reports (mkswap-failed). Keep the values: {part}
+msgctxt "error:mkswap-failed"
+msgid "Setting up swap on {part} failed."
+msgstr ""
+
+#. Error a tool of the box reports (dev-missing). Keep the values: {dev}
+msgctxt "error:dev-missing"
+msgid "{dev} is not there."
+msgstr ""
+
+#. Error a tool of the box reports (mkfs-failed). Keep the values: {detail}, {dev}, {fs}
+msgctxt "error:mkfs-failed"
+msgid "Creating the file system ({fs}) on {dev} failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (no-uuid). Keep the values: {dev}
+msgctxt "error:no-uuid"
+msgid "{dev} has no UUID."
+msgstr ""
+
+#. Error a tool of the box reports (mount-failed). Keep the values: {name}
+msgctxt "error:mount-failed"
+msgid "Mounting {name} failed."
+msgstr ""
+
+#. Error a tool of the box reports (name-invalid). Keep the values: {name}
+msgctxt "error:name-invalid"
+msgid "Invalid name “{name}” – small letters a–z, digits and _, at most 16 characters, not starting with _."
+msgstr ""
+
+#. Error a tool of the box reports (two-disks).
+msgctxt "error:two-disks"
+msgid "This layout needs two different disks."
+msgstr ""
+
+#. Error a tool of the box reports (vol-exists). Keep the values: {name}
+msgctxt "error:vol-exists"
+msgid "A volume named {name} exists already."
+msgstr ""
+
+#. Error a tool of the box reports (raid-create-failed).
+msgctxt "error:raid-create-failed"
+msgid "Creating the RAID failed (mdadm --create)."
+msgstr ""
+
+#. Error a tool of the box reports (raid-add-failed).
+msgctxt "error:raid-add-failed"
+msgid "Adding the disk to the mirror failed (mdadm --add)."
+msgstr ""
+
+#. Error a tool of the box reports (no-disks).
+msgctxt "error:no-disks"
+msgid "No disks given."
+msgstr ""
+
+#. Error a tool of the box reports (disk-invalid). Keep the values: {disk}
+msgctxt "error:disk-invalid"
+msgid "Invalid disk “{disk}”."
+msgstr ""
+
+#. Error a tool of the box reports (fs-invalid). Keep the values: {fs}
+msgctxt "error:fs-invalid"
+msgid "Unknown file system “{fs}”."
+msgstr ""
+
+#. Error a tool of the box reports (layout-unknown). Keep the values: {layout}
+msgctxt "error:layout-unknown"
+msgid "Unknown layout “{layout}” (mirror, stripe, span or single)."
+msgstr ""
+
+#. Error a tool of the box reports (not-mirror). Keep the values: {name}
+msgctxt "error:not-mirror"
+msgid "{name} is not a mirror."
+msgstr ""
+
+#. Error a tool of the box reports (mirror-missing). Keep the values: {name}
+msgctxt "error:mirror-missing"
+msgid "The mirror {name} was not found."
+msgstr ""
+
+#. Error a tool of the box reports (mirror-complete). Keep the values: {name}
+msgctxt "error:mirror-complete"
+msgid "The mirror {name} is complete – nothing to repair."
+msgstr ""
+
+#. Error a tool of the box reports (disk-member). Keep the values: {disk}, {name}
+msgctxt "error:disk-member"
+msgid "{disk} already belongs to {name}."
+msgstr ""
+
+#. Error a tool of the box reports (disk-small). Keep the values: {disk}, {name}
+msgctxt "error:disk-small"
+msgid "{disk} is too small for {name}."
+msgstr ""
+
+#. Error a tool of the box reports (part-invalid). Keep the values: {part}
+msgctxt "error:part-invalid"
+msgid "Invalid partition “{part}”."
+msgstr ""
+
+#. Error a tool of the box reports (dev-mounted). Keep the values: {dev}
+msgctxt "error:dev-mounted"
+msgid "{dev} is mounted already."
+msgstr ""
+
+#. Error a tool of the box reports (fs-unsupported). Keep the values: {dev}, {fs}
+msgctxt "error:fs-unsupported"
+msgid "No supported file system on {dev} ({fs})."
+msgstr ""
+
+#. Error a tool of the box reports (dev-is-volume). Keep the values: {dev}, {name}
+msgctxt "error:dev-is-volume"
+msgid "{dev} is the volume {name} already."
+msgstr ""
+
+#. Error a tool of the box reports (raid-level). Keep the values: {dev}
+msgctxt "error:raid-level"
+msgid "{dev}: only RAID 1, RAID 0 and linear arrays can be taken over."
+msgstr ""
+
+#. Error a tool of the box reports (job-running).
+msgctxt "error:job-running"
+msgid "Another storage job is running."
+msgstr ""
+
+#. Error a tool of the box reports (job-ended).
+msgctxt "error:job-ended"
+msgid "The job ended unexpectedly."
+msgstr ""
+
+#. Error a tool of the box reports (vol-unknown). Keep the values: {name}
+msgctxt "error:vol-unknown"
+msgid "Unknown volume “{name}”."
+msgstr ""
+
+#. Error a tool of the box reports (check-no-fs). Keep the values: {fs}, {name}
+msgctxt "error:check-no-fs"
+msgid "Volume {name}: there is no check for {fs}."
+msgstr ""
+
+#. Error a tool of the box reports (vol-no-fs). Keep the values: {name}
+msgctxt "error:vol-no-fs"
+msgid "Volume {name}: the file system was not found."
+msgstr ""
+
+#. Error a tool of the box reports (not-usb). Keep the values: {disk}
+msgctxt "error:not-usb"
+msgid "{disk} is not a USB drive."
+msgstr ""
+
+#. Error a tool of the box reports (disk-busy). Keep the values: {by}, {disk}
+msgctxt "error:disk-busy"
+msgid "{disk} is still in use ({by})."
+msgstr ""
+
+#. Error a tool of the box reports (label-invalid).
+msgctxt "error:label-invalid"
+msgid "Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
 msgstr ""

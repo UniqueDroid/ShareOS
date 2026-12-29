@@ -17,7 +17,7 @@ builds it first). Checks that
     example text of a later one would take all its texts,
   - the catalog has no regular expression twice,
   - the messages of the box (catalog "notify", built into
-    usr/share/shareos/notify.json) are there in every language, built from
+    usr/share/shareos/texts.json) are there in every language, built from
     the current catalog, with the same values ({name} …) as the English text;
     a value that names a text of its own (@kind) names one that exists.
 
@@ -56,6 +56,7 @@ for e in cat['exact']:
 want += [('folder:' + fid, en) for fid, en in cat.get('folders', [])]
 for kind, title, text in cat.get('notify', []):
     want += [(f'message:{kind}:{part}', en) for part, en in (('title', title), ('text', text)) if en]
+want += [('error:' + kind, en) for kind, en in cat.get('errors', [])]
 try:
     pot = [e.key for e in po.read('po/shareos.pot')[1]]
 except (OSError, ValueError) as e:
@@ -167,15 +168,19 @@ for l in langs:
             re.compile(w[0])
         except re.error as e:
             errors.append(f'{code}: bad word pattern {w[0]!r}: {e}')
-# the messages of the box
-NOTIFY = 'src/shareos-core/usr/share/shareos/notify.json'
-named = re.compile(r'\{[a-z_]+\}')
+# the texts of the box: its messages ([title, text]) and the errors of its tools ([sentence])
+NOTIFY = 'src/shareos-core/usr/share/shareos/texts.json'
+named = re.compile(r'\{@?[a-z_]+\}')
 kinds = [n[0] for n in cat.get('notify', [])]
-for k in kinds:
+ekinds = [n[0] for n in cat.get('errors', [])]
+for k in kinds + ekinds:
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,31}', k):
-        errors.append(f'catalog: not a kind of message: {k!r}')
-    if kinds.count(k) > 1:
-        errors.append(f'catalog: message twice: {k!r}')
+        errors.append(f'catalog: not a kind of message or error: {k!r}')
+    if (kinds + ekinds).count(k) > 1:
+        errors.append(f'catalog: message or error twice: {k!r}')
+for k, e in cat.get('errors', []):
+    if not e.strip() or '\n' in e:
+        errors.append(f'catalog: error {k}: one sentence on one line')
 try:
     texts = json.load(open(NOTIFY, encoding='utf-8'))
 except Exception as e:  # noqa: BLE001
@@ -183,6 +188,7 @@ except Exception as e:  # noqa: BLE001
     errors.append(f'{NOTIFY}: {e}')
 if texts:
     en = {k: [t, x] for k, t, x in cat.get('notify', [])}
+    en.update({k: [e] for k, e in cat.get('errors', [])})
     if texts.get('en') != en:
         errors.append(f'{NOTIFY}: "en" is not the catalog (rebuild with tools/i18n/build-lang.py --all)')
     for l in langs:
@@ -190,12 +196,12 @@ if texts:
         if code not in texts:
             errors.append(f'{NOTIFY}: language {code} missing')
             continue
-        if list(texts[code]) != kinds:
-            errors.append(f'{NOTIFY}: {code} does not have the messages of the catalog (rebuild)')
+        if list(texts[code]) != kinds + ekinds:
+            errors.append(f'{NOTIFY}: {code} does not have the messages and errors of the catalog (rebuild)')
             continue
         same = 0
-        for k in kinds:
-            for i, what in enumerate(('title', 'text')):
+        for k in kinds + ekinds:
+            for i, what in enumerate(('title', 'text') if k in kinds else ('sentence',)):
                 v, e = texts[code][k][i], en[k][i]
                 if sorted(named.findall(v)) != sorted(named.findall(e)):
                     errors.append(f'{code}: message {k}, {what}: values differ from {e!r}')
@@ -226,6 +232,36 @@ for f in TOOLS:
 for k in kinds:
     if k not in used and not k.startswith('smart-'):      # the reasons of SMART are put together from the rating
         errors.append(f'catalog: message {k} is used by no tool')
+# an error of the catalog is reported by a tool or by the rpcd plugin
+SOURCES = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in TOOLS + sorted(glob.glob('src/shareos-core/parts/rpc/*.uc')) if os.path.isfile(f))
+for k in ekinds:
+    if not re.search(r'(?<![a-z0-9-])' + re.escape(k) + r'(?![a-z0-9-])', SOURCES):
+        errors.append(f'catalog: error {k} is reported by no tool')
 
-print('\n'.join(errors) if errors else f'{len(langs) - 1} languages OK (catalog: {len(cat["exact"])} texts, {len(cat["patterns"])} patterns, {len(cat["words"])} words, {len(kinds)} messages)')
+# A shell tool reports an error as "die <kind> name=value …" (also adie, fail;
+# usr/lib/shareos/err.sh): the kind is in the catalog and gets exactly the
+# values its sentence sets in – a forgotten one would leave a gap in the
+# sentence, a misspelt one too.
+evalues = {k: sorted(v.strip('{@}') for v in named.findall(e)) for k, e in cat.get('errors', [])}
+for f in TOOLS:
+    try:
+        lines = open(f, encoding='utf-8').read().split('\n')
+    except (UnicodeDecodeError, IsADirectoryError):
+        continue
+    if not any('err.sh' in l for l in lines):
+        continue
+    for i, line in enumerate(lines, 1):
+        if line.lstrip().startswith('#'):
+            continue
+        for m in re.finditer(r'(?<![\w-])(?:die|adie|fail) +([a-z][a-z0-9-]*)(?![\w(])(.*)', line):
+            kind, rest = m.group(1), m.group(2)
+            # the statement ends at the first ";" that is not inside quotes
+            end = next((j for j, c in enumerate(rest) if c == ';' and rest[:j].count('"') % 2 == 0), len(rest))
+            got = sorted(set(re.findall(r'(?:^|[\s"])([a-z_]+)=', rest[:end])))
+            if kind not in evalues:
+                errors.append(f'{f}:{i}: {kind} is not an error of the catalog')
+            elif got != evalues[kind]:
+                errors.append(f'{f}:{i}: {kind} gets {got}, its sentence sets in {evalues[kind]}')
+
+print('\n'.join(errors) if errors else f'{len(langs) - 1} languages OK (catalog: {len(cat["exact"])} texts, {len(cat["patterns"])} patterns, {len(cat["words"])} words, {len(kinds)} messages, {len(ekinds)} errors)')
 sys.exit(1 if errors else 0)

@@ -177,12 +177,12 @@ P=$(run blkid -L neu | tr -d '\r')
 o=$(run shareos-storage adopt alt "${P#/dev/}")
 check "adopt: existing file system taken over, data kept" "mounted alt && grep -qx keep $R/mnt/alt/keep && run uci get storage.alt.layout | grep -qx single && run uci get storage.alt.fstype | grep -qx ext4" "$o"
 o=$(run shareos-storage adopt alt2 "${P#/dev/}")
-check "adopt: a mounted partition is refused" "echo \"\$o\" | grep -q 'mounted already'" "$o"
+check "adopt: a mounted partition is refused" "echo \"\$o\" | grep -q 'dev-mounted'" "$o"
 run shareos-storage umount alt >/dev/null
 o=$(run shareos-storage adopt alt2 "${P#/dev/}")
-check "adopt: the same file system twice is refused" "echo \"\$o\" | grep -q 'is volume alt already'" "$o"
+check "adopt: the same file system twice is refused" "echo \"\$o\" | grep -q 'dev-is-volume.*name=alt'" "$o"
 o=$(run shareos-storage adopt alt3 sdz9)
-check "adopt: unknown partition refused" "echo \"\$o\" | grep -q 'not found'" "$o"
+check "adopt: unknown partition refused" "echo \"\$o\" | grep -q 'dev-missing'" "$o"
 run shareos-storage forget alt >/dev/null
 o=$(run shareos-storage spindown 30)
 check "spindown stored" "run uci get storage.global.spindown | grep -qx 30"
@@ -318,12 +318,18 @@ if hostfs ext2; then
 	run shareos-storage umount vext2 >/dev/null
 	check "ext2: clean after the check" "[ '$(fsstate $P)' = clean ]"
 fi
-check "check: an unknown volume is refused" "run shareos-storage check nosuch | grep -q 'unknown volume'"
+check "check: an unknown volume is refused" "run shareos-storage check nosuch | grep -q 'vol-unknown.*name=nosuch'"
 run shareos-storage setup single "bad=$B:fat" --yes >/dev/null
-check "unknown file system rejected" "run shareos-storage job | grep -q 'invalid file system'"
+check "unknown file system rejected" "run shareos-storage job | grep -q 'error=fs-invalid'"
 o=$(run shareos-storage repair nur $A 2>&1); check "repair needs --yes" "echo '$o' | grep -q 'add --yes'"
 run shareos-storage repair nur $A --yes >/dev/null
-check "repair of a volume that is no mirror refused" "run shareos-storage job | grep -q 'is not a mirror'"
+check "repair of a volume that is no mirror refused" "run shareos-storage job | grep -q 'error=not-mirror'"
+# an error is a kind with values; the box makes the sentence in its language
+# (texts.uc, texts.json and shareos-text are part of the firmware)
+o=$(run "shareos-text line \"\$(shareos-storage job | sed -n 's/^error=//p')\"")
+check "… and the box makes the sentence of that error" "[ '$o' = 'nur is not a mirror.' ]" "$o"
+o=$(run SHAREOS_LANG=de shareos-text say not-mirror name=nur)
+check "… in German when that is the language" "[ '$o' = 'nur ist kein Spiegel.' ]" "$o"
 run shareos-storage setup single "nur=$B:exfat" --swap=0 --yes >/dev/null
 check "no app area on exFAT" "! run uci -q get storage.global.apps | grep -qx nur"
 
@@ -421,7 +427,7 @@ for f in exfat vfat ntfs; do
 done
 check "usb: NTFS/exFAT partition type 7" "ptype $C ${C}p1 | grep -qx 7"
 o=$(usb shareos-usb format $B ext4 X --yes)
-check "usb format refuses a non-USB disk" "echo \"\$o\" | grep -q 'not a USB drive'"
+check "usb format refuses a non-USB disk" "echo \"\$o\" | grep -q 'not-usb'"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

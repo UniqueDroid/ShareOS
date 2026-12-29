@@ -158,8 +158,10 @@ function storage_job() {
 	}
 	if (j.state == 'running' && !stat(SMART_DIR + '/lock')) {
 		j.state = 'error';
-		j.error = j.error ?? 'job ended unexpectedly';
+		j.error = j.error ?? 'job-ended';
 	}
+	// the error of a job is a kind with values: the sentence in the language of the box
+	if (j.error != null) j = { ...j, ...line_error(j.error) };
 	return length(j) ? j : null;
 }
 
@@ -375,7 +377,7 @@ add_methods({
 				if (!match(p ?? '', /^(sd[a-z]+[0-9]+|md[0-9]+)$/)) return { error: 'invalid partition' };
 				if (storage_job()?.state == 'running') return { error: 'a storage job is running' };
 				let r = sh(STORAGE + ' adopt ' + shq(n) + ' ' + shq(p));
-				if (r.rc != 0) return { error: trim(replace(r.out, /^.*ERROR: /s, '')) || 'adopt failed' };
+				if (r.rc != 0) return tool_error(r.out, 'adopt failed');
 				system(USERS + ' sync >/dev/null 2>&1');
 				return { ok: true };
 			}
@@ -389,7 +391,7 @@ add_methods({
 				if (!(act in { mount: 1, umount: 1, forget: 1 })) return { error: 'unknown action' };
 				let r = sh(STORAGE + ' ' + act + ' ' + shq(n));
 				if (r.rc == 0) system(USERS + ' sync >/dev/null 2>&1');
-				return r.rc == 0 ? { ok: true } : { error: trim(r.out) || act + ' failed' };
+				return r.rc == 0 ? { ok: true } : tool_error(r.out, act + ' failed');
 			}
 		},
 
@@ -397,9 +399,9 @@ add_methods({
 		usb_eject: {
 			args: { disk: '' },
 			call: function(req) {
-				if (!is_usb(req.args.disk)) return { error: 'not a USB drive' };
+				if (!is_usb(req.args.disk)) return kind_error('not-usb', 'disk=' + req.args.disk);
 				let r = sh(USB + ' eject ' + req.args.disk);
-				if (r.rc != 0) return { error: replace(trim(r.out), /^error: /, '') || 'eject failed' };
+				if (r.rc != 0) return tool_error(r.out, 'eject failed');
 				return { ok: true };
 			}
 		},
@@ -444,7 +446,7 @@ add_methods({
 				if (flash_busy()) return { error: FLASH_BUSY };
 				let a = req.args;
 				if (a.confirm !== true) return { error: 'confirm must be true' };
-				if (!is_usb(a.disk)) return { error: 'not a USB drive' };
+				if (!is_usb(a.disk)) return kind_error('not-usb', 'disk=' + a.disk);
 				let fs = a.fs || 'exfat';
 				if (!FS_USB[fs]) return { error: 'invalid file system' };
 				if (type(a.name) != 'string' || !match(a.name, /^[A-Za-z0-9 _-]{1,16}$/)) return { error: 'invalid name' };

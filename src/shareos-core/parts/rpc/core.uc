@@ -27,6 +27,8 @@
 
 import { readfile, writefile, open as fopen, popen, glob, stat, lstat, lsdir, realpath, readlink, symlink, unlink, rename } from 'fs';
 import { cursor } from 'uci';
+// the texts of the box: an error of a tool is a kind with values (texts.uc)
+import { error_of } from '../../shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -105,6 +107,21 @@ function memo(key, stamp, ttl, fn) {
 	return v;
 }
 function forget(key) { delete MEMO[key]; }
+// What a tool wrote as its error – "error: <line>", else all it wrote – for
+// the page: a kind with values (shareos-storage, shareos-usb: "disk-held",
+// disk=sda …; see texts.uc) becomes the sentence in the language of the box,
+// with error_kind and error_args for whoever wants to tell errors apart;
+// anything else is handed on as it is.
+function line_error(line) {
+	let e = error_of(line);
+	return e.kind ? { error: e.text, error_kind: e.kind, error_args: e.args } : { error: e.text };
+}
+function tool_error(out, fallback) {
+	let m = match(out ?? '', /error: ([^\n]*)/);
+	return line_error(m ? m[1] : (trim(out ?? '') || fallback || 'failed'));
+}
+// an error the plugin reports itself, as a tool does: kind_error('not-usb', 'disk=' + d)
+function kind_error(kind, ...values) { return line_error(join('\t', [ kind, ...values ])); }
 // stamp of files: size and modification time (missing files count too).
 // Modification times count in seconds: a file changed a moment ago can change
 // again without its stamp changing, so such a stamp is made to match nothing.
