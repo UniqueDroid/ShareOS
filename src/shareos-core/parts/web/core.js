@@ -147,6 +147,8 @@ const ZERO_SID = '00000000000000000000000000000000';
 let rpcId = 0;
 
 class RpcError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+// what is a state and not an answer of the box (a notice about it goes away by itself, see toast)
+const TXT_OFFLINE = 'Box not reachable', TXT_EXPIRED = 'Session expired – please log in again.';
 
 // rpcData: the answer as it is, also one with an "error" field – for a status
 // that reports an error as part of its state (shareos.update status)
@@ -159,12 +161,12 @@ async function rpcData(obj, method, args = {}, sid = S.sid) {
 			body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method: 'call', params: [sid || ZERO_SID, obj, method, args] })
 		});
 	} catch (e) {
-		throw new RpcError('Box not reachable', 'offline');
+		throw new RpcError(TXT_OFFLINE, 'offline');
 	}
 	if (!res.ok) throw new RpcError('HTTP ' + res.status, res.status);
 	const j = await res.json();
 	if (j.error) {
-		if (j.error.code === -32002) { sessionExpired(); throw new RpcError('Session expired – please log in again.', 'auth'); }
+		if (j.error.code === -32002) { sessionExpired(); throw new RpcError(TXT_EXPIRED, 'auth'); }
 		throw new RpcError(j.error.message, j.error.code);
 	}
 	const [code, data] = j.result;

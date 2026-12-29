@@ -3,6 +3,8 @@
 #   - ShellCheck over the shell scripts of the firmware
 #   - ESLint over the web interface and the app SDK (eslint.config.mjs)
 #   - tests/check-dead-code.py (top-level names of the page nobody uses)
+#   - tests/check-workflows.py (no workflow hands its jobs the right to write
+#     to the repository; the release job is the one exception)
 #   - complexity of the functions of the web interface (ESLint "complexity")
 # The ucode checks (compile, check-ucode-order/-regex), check-acl and the
 # i18n checks run in the "backend-tests" job; CodeQL (security analysis of
@@ -74,6 +76,9 @@ EOF_FILES
 
 echo "== Dead code"
 python3 tests/check-dead-code.py || fail=1
+
+echo "== Workflows (what their token may do)"
+python3 tests/check-workflows.py || fail=1
 
 if [ $REPORT = 1 ]; then
 	echo "== Complexity (cyclomatic, the 20 most complex functions)"

@@ -65,18 +65,38 @@ function volSmart(st, v) {
 }
 const volSmartTag = (sm) => (sm && sm !== 'good' ? html`<span class="tag ${SMART_RATING[sm][0]}" title="SMART values of a disk of this volume">${SMART_RATING[sm][1]}</span>` : '');
 
-function diskUse(st, d) {
-	// what is on a disk: ShareOS volume / RAID member / foreign file system / empty
-	const parts = d.children || [];
-	if (!parts.length && !d.fstype) return { empty: true, txt: 'empty' };
-	const txt = parts.map((p) => {
+// The full model name of a disk is in its SMART values (also of a sleeping
+// disk: the box hands on the name read before); the kernel (lsblk) has the
+// first 16 characters only – "ST4000VN000-1H41" for ST4000VN000-1H4168.
+const diskModel = (d) => d?.smart?.model || d?.model || '';
+
+// What is on a disk, partition by partition: a member of a RAID ("RAID member
+// of" + array and name of the volume) or a file system with its label and the
+// place it is mounted at. "[SWAP]" is no place: lsblk writes it for swap in use.
+function diskParts(d) {
+	const one = (p) => {
 		if (p.fstype === 'linux_raid_member') {
-			const md = (p.children || [])[0];
-			return `RAID member${md ? ' of ' + md.name : ''}${p.label ? ' (' + p.label.replace(/^.*:/, '') + ')' : ''}`;
+			const md = (p.children || [])[0], label = (p.label || '').replace(/^.*:/, '');
+			return { name: p.name, text: md ? 'RAID member of' : 'RAID member', of: [md?.name, label ? `(${label})` : ''].filter(Boolean).join(' ') };
 		}
-		return [p.name, p.fstype || 'no file system', p.label, p.mountpoint ? '→ ' + p.mountpoint : ''].filter(Boolean).join(' · ');
-	});
-	return { empty: false, txt: txt.join(' | ') || d.fstype };
+		return { name: p.name, fs: FS_NAME[p.fstype] || p.fstype || '', label: p.label || '', mount: (p.mountpoint || '').startsWith('/') ? p.mountpoint : '' };
+	};
+	const parts = d.children || [];
+	return parts.length ? parts.map(one) : d.fstype ? [one(d)] : [];
+}
+// the same in a few words, for a sentence: "swap (shareos-swap), RAID member of md0 (data)"
+function diskUse(st, d) {
+	const parts = diskParts(d);
+	if (!parts.length) return { empty: true, txt: 'empty' };
+	return { empty: false, txt: parts.map((p) => (p.text ? [p.text, p.of].filter(Boolean).join(' ') : (p.fs || 'no file system') + (p.label ? ` (${p.label})` : ''))).join(', ') };
+}
+// ... and as lines of a card or of a table. Names of the box are not texts.
+function partsList(d) {
+	const parts = diskParts(d);
+	if (!parts.length) return html`<div class="ip">empty</div>`;
+	return html`<ul class="parts">${parts.map((p) => html`<li><b data-i18n-skip>${p.name}</b><span class="dots">${p.text
+		? html`<span class="brk"><span>${p.text}</span>${p.of ? html` <span data-i18n-skip>${p.of}</span>` : ''}</span>`
+		: html`<span${p.fs ? raw(' data-i18n-skip') : ''}>${p.fs || 'no file system'}</span>${p.label ? html`<span class="brk" data-i18n-skip>${p.label}</span>` : ''}${p.mount ? html`<span class="to brk" data-i18n-skip>${p.mount}</span>` : ''}`}</span></li>`)}</ul>`;
 }
 
 function smartLine(sm) {
@@ -84,11 +104,11 @@ function smartLine(sm) {
 	if (sm.standby) return html`<span class="mut">asleep (SMART on next wake-up)</span>`;
 	if (sm.error) return html`<span class="mut">${sm.error}</span>`;
 	const r = smartRating(sm);
-	return html`<a class="tag ${SMART_RATING[r][0]}" href="#/storage/health" title="Health">SMART <span>${SMART_RATING[r][1]}</span></a>
-		${sm.temperature != null ? html` · <span>${sm.temperature} °C</span>` : ''}
-		${sm.power_on_hours != null ? html` · <span>${Math.round(sm.power_on_hours / 24)} days powered on</span>` : ''}
-		${sm.life_left != null ? html` · <span>SSD ${sm.life_left} % left</span>` : ''}
-		${sm.test_running ? html` · <span>self-test running</span>` : ''}`;
+	return html`<span class="dots"><span><a class="tag ${SMART_RATING[r][0]}" href="#/storage/health" title="Health">SMART <span>${SMART_RATING[r][1]}</span></a></span>
+		${sm.temperature != null ? html`<span>${sm.temperature} °C</span>` : ''}
+		${sm.power_on_hours != null ? html`<span>${fmtNum(Math.round(sm.power_on_hours / 24))} days powered on</span>` : ''}
+		${sm.life_left != null ? html`<span>SSD ${sm.life_left} % left</span>` : ''}
+		${sm.test_running ? html`<span>self-test running</span>` : ''}</span>`;
 }
 
 // small "x" that hides a message for good (the box forgets it)
@@ -214,7 +234,7 @@ function wizardView(st) {
 			${liteLive() ? html`<p class="note" style="margin:0 0 12px">ShareOS is installed on the drive that is set up here. It needs the file system ext4.</p>` : ''}
 			<div style="display:grid;gap:8px">${(disks.length ? disks : st.disks).map((d) => { const u = diskUse(st, d); return html`
 				<label class="chk" style="align-items:flex-start"><input type="checkbox" class="wiz-disk" value="${d.name}"${w.disks.includes(d.name) ? raw(' checked') : ''}>
-				<span><b>${d.name}</b> · ${d.model || ''} · ${fmtBytes(d.size)}<br><span class="mut" style="font-size:12px">${u.empty ? 'empty' : 'contains: ' + u.txt}</span></span></label>`; })}</div>`;
+				<span><b>${d.name}</b> · ${diskModel(d)} · ${fmtBytes(d.size)}<br><span class="mut" style="font-size:12px">${u.empty ? 'empty' : 'contains: ' + u.txt}</span></span></label>`; })}</div>`;
 	} else if (w.step === 1) {
 		const two = chosen.length === 2;
 		const opts = two
@@ -384,7 +404,7 @@ Object.assign(ACTIONS, {
 		if (!r) return;
 		const name = r.name.toLowerCase();
 		if (!NAME_RE.test(name)) { toast('Invalid name.', true); return; }
-		if (!await confirmDlg(`Erase ${disk}?`, `${disk} (${d?.model || ''}, ${fmtBytes(d?.size)}) is erased completely and set up again as volume “${name}” (${FS_NAME[r.fs]}).`, 'Erase & format', true)) return;
+		if (!await confirmDlg(`Erase ${disk}?`, `${disk} (${diskModel(d)}, ${fmtBytes(d?.size)}) is erased completely and set up again as volume “${name}” (${FS_NAME[r.fs]}).`, 'Erase & format', true)) return;
 		try { await rpc('shareos.storage', 'setup', { layout: 'single', volumes: [{ name, disk, fs: r.fs }], confirm: true }); toast('Formatting started.'); setTimeout(loadStorage, 1000); }
 		catch (e) { toast('Format: ' + e.message, true); }
 	},
@@ -398,7 +418,7 @@ Object.assign(ACTIONS, {
 	},
 	async 'usb-format'(el) {
 		const disk = el.dataset.disk, d = S.storage.disks.find((x) => x.name === disk);
-		const r = await fsDlg(`Format ${disk}`, `${d?.model || 'USB drive'}, ${fmtBytes(d?.size)} – name (letters, digits, spaces, - and _) and file system:`, 'USB', FS_USB, 'exfat', 'Next');
+		const r = await fsDlg(`Format ${disk}`, `${diskModel(d) || 'USB drive'}, ${fmtBytes(d?.size)} – name (letters, digits, spaces, - and _) and file system:`, 'USB', FS_USB, 'exfat', 'Next');
 		if (!r) return;
 		if (!/^[A-Za-z0-9 _-]{1,16}$/.test(r.name)) { toast('Invalid name.', true); return; }
 		if (!await confirmDlg(`Erase ${disk}?`, `Everything on ${disk} is erased. Afterwards it is a ${FS_NAME[r.fs]} drive “${r.name}”.`, 'Erase & format', true)) return;
@@ -418,8 +438,8 @@ Object.assign(ACTIONS, {
 		// a disk that was a member of this mirror before comes back as it is
 		const back = cand.find((c) => (md.back || []).includes(c.name)), d = back || cand[0];
 		if (!await (back
-			? confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${d.model || ''} · ${fmtBytes(d.size)}) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased. Should that not be possible, the disk is erased and set up for the mirror anew.`, 'Repair mirror')
-			: confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${d.model || ''} · ${fmtBytes(d.size)}) is erased completely and added to the mirror as the second disk. The data is then copied in the background (several hours for large disks); the volume stays usable.`, 'Erase & repair', true))) return;
+			? confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${diskModel(d)} · ${fmtBytes(d.size)}) was part of this mirror before and is taken back as it is: only what changed in between is copied, nothing on it is erased. Should that not be possible, the disk is erased and set up for the mirror anew.`, 'Repair mirror')
+			: confirmDlg(`Repair mirror “${name}”?`, `${d.name} (${diskModel(d)} · ${fmtBytes(d.size)}) is erased completely and added to the mirror as the second disk. The data is then copied in the background (several hours for large disks); the volume stays usable.`, 'Erase & repair', true))) return;
 		try { await rpc('shareos.storage', 'repair', { name, disk: d.name, confirm: true }); toast('Repair started.'); }
 		catch (e) { toast(`${name}: ${e.message}`, true); }
 		loadStorage();

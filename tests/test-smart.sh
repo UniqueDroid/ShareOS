@@ -110,13 +110,13 @@ check "the plugin does not run smartctl itself any more (comments aside)" "! gre
 	cat <<UC
 import { readfile, writefile, stat } from 'fs';
 const SMART_DIR = '$D', SMART_MAX_AGE = 1800, SMART = 'shareos-smart';
-let STARTED = [], ASLEEP = {}, MEMO = {};
+let STARTED = [], ASLEEP = {}, MEMO = {}, TTL = {};
 function shq(s) { return "'" + s + "'"; }
 function jparse(s) { try { return json(s); } catch (e) { return null; } }
 function system(c) { push(STARTED, 'bg: ' + c); return 0; }
 function sh(c) { push(STARTED, 'wait: ' + c); return { rc: 0, out: '{"rating":"good","time":5}' }; }
 function sh_quiet(c) { return sh(c); }
-function memo(key, stamp, ttl, fn) { MEMO[key] ??= [ fn() ]; return MEMO[key][0]; }
+function memo(key, stamp, ttl, fn) { TTL[key] = ttl; MEMO[key] ??= [ fn() ]; return MEMO[key][0]; }
 function disk_standby_memo(d) { return ASLEEP[d] ?? false; }
 UC
 	sed -n '/^function smart_read(/,/^}/p' $PLUGIN
@@ -126,8 +126,11 @@ r.fresh = smart_read('sda', false); r.fresh_started = STARTED; STARTED = [];
 r.old = smart_read('sdb', false); r.old_again = smart_read('sdb', false); r.old_started = STARTED; STARTED = [];
 ASLEEP.sdb = true; MEMO = {};
 r.asleep = smart_read('sdb', false); r.asleep_started = STARTED; STARTED = []; ASLEEP = {}; MEMO = {};
-r.none = smart_read('sdc', false); r.none_started = STARTED; STARTED = [];
+r.none = smart_read('sdc', false); r.none_again = smart_read('sdc', false); r.none_started = STARTED; STARTED = []; MEMO = {};
+ASLEEP.sdc = true;
+r.none_asleep = smart_read('sdc', false); r.none_asleep_started = STARTED; STARTED = []; ASLEEP = {}; MEMO = {};
 r.now = smart_read('sda', true); r.now_started = STARTED;
+r.ttl = TTL;
 print(sprintf('%J\n', r));
 UC
 } > $T/plugin.uc
@@ -136,8 +139,10 @@ touch $D/smart-sda.json; touch -d '40 minutes ago' $D/smart-sdb.json
 "$UC" -L "$LIB" $T/plugin.uc > $T/out 2>&1
 check "status, values read a moment ago: from the file, nothing is started" "js \"d['fresh']['rating']=='good' and d['fresh_started']==[]\""
 check "status, old values: the old values at once, and the tool is started in the background – once" "js \"d['old']['rating']=='bad' and d['old_again']['rating']=='bad' and len(d['old_started'])==1 and d['old_started'][0].startswith('bg: ') and 'shareos-smart refresh' in d['old_started'][0] and d['old_started'][0].rstrip().endswith('&')\""
-check "status, old values and the disk asleep: standby, nothing is started" "js \"d['asleep']=={'standby':True} and d['asleep_started']==[]\""
-check "status, no values yet: none, nothing is started (the check of the box reads them)" "js \"d['none'] is None and d['none_started']==[]\""
+check "status, old values and the disk asleep: standby and the full model name from the old values, nothing is started" "js \"d['asleep']=={'standby':True,'model':'ST2000DM001'} and d['asleep_started']==[]\""
+check "status, no values yet (after a start of the box): none, and the tool is started in the background – once" "js \"d['none'] is None and d['none_again'] is None and len(d['none_started'])==1 and d['none_started'][0].startswith('bg: ') and 'shareos-smart refresh' in d['none_started'][0] and d['none_started'][0].rstrip().endswith('&')\""
+check "a disk that gives no values is not asked every minute: old values once a minute, none once in ten minutes (as the check of the box)" "js \"d['ttl']=={'smart-refresh':60,'smart-first':600}\""
+check "status, no values yet and the disk asleep: standby, nothing is started" "js \"d['none_asleep']=={'standby':True} and d['none_asleep_started']==[]\""
 check "reading a disk on request waits for the tool and hands on its answer" "js \"d['now']=={'rating':'good','time':5} and d['now_started']==[\\\"wait: shareos-smart read 'sda'\\\"]\""
 
 echo "$pass passed, $failed failed"

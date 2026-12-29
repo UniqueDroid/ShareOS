@@ -475,6 +475,44 @@ function appsAfter() {
 }
 
 Object.assign(ACTIONS, {
+	async 'term-open'(el) {
+		el.disabled = true;
+		try { S.term = await termStart(); renderMain(); }
+		catch (e) { toast('Terminal: ' + e.message, true); el.disabled = false; }
+	},
+	// the terminal takes one client and ends when it leaves: the window gets a
+	// session of its own (the one shown in the page ends). The window is opened
+	// right away – a pop-up opened after waiting for the box would be blocked.
+	async 'term-window'(el) {
+		const w = window.open('', 'shareos-terminal', 'popup,width=960,height=620');
+		if (!w) { toast('Window blocked – allow pop-ups for this page.', true); return; }
+		el.disabled = true;
+		try {
+			const t = await termStart();
+			w.location.href = termUrl(t);
+			S.term = { ...t, window: true };
+			renderMain();
+		} catch (e) { w.close(); toast('Terminal: ' + e.message, true); el.disabled = false; }
+	},
+	'term-close'() { S.term = null; renderMain(); },
+	'app-launch'(el) { const a = findApp(el.dataset.id); if (a) launchApp(a); },
+	fav(el) {
+		const id = el.dataset.id, ids = favIds();
+		S.me.fav = { bar: favBarOn(), text: favTextOn(), ...S.me.fav, apps: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] };
+		favSave({ apps: S.me.fav.apps });
+	},
+	async 'chip-open'(el) {
+		if (!findApp(el.dataset.app) && !(S.me && S.me.role !== 'admin')) await loadApps(['installed']);
+		const a = findApp(el.dataset.app);
+		if (a) launchApp(a); else location.hash = S.me && S.me.role !== 'admin' ? '#/me' : '#/apps/installed';
+	},
+	// the app of the page in a window of its own: the page goes back to the list
+	'app-window'(el) {
+		const a = findApp(el.dataset.id);
+		if (!a) return;
+		openAppWindow(a);
+		location.hash = isUser() ? '#/me' : '#/apps/installed';
+	},
 	'app-refresh'() { refreshCatalog(); },
 	'app-cat'(el) { S.apps.cat = el.dataset.cat; renderMain(); },
 	async 'app-install'(el) {

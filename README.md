@@ -16,8 +16,8 @@ product – see [Trademarks and disclaimer](#trademarks-and-disclaimer).
 
 It is a fork of [Alt-F](http://sourceforge.net/projects/alt-f) by João
 Cardoso. All credit for the original design, the hardware support and
-years of work goes to the Alt-F project — see [LICENSE](LICENSE) and
-[COPYING](COPYING) for the GPLv2 terms.
+years of work goes to the Alt-F project — see [NOTICE](NOTICE) for its
+copyright notice and [COPYING](COPYING) for the GPLv2 terms.
 
 > **Built by an AI.** Apart from importing Alt-F, ShareOS was developed by
 > Claude (Anthropic): architecture, all code, builds, tests and docs. Jan
@@ -262,6 +262,14 @@ make dns320l
 # -> output/dns320l/images/ShareOS-<version>-DNS-320L-rev-Ax.bin
 ```
 
+## License
+
+ShareOS is free software under the
+[GNU General Public License, version 2](COPYING). It is a fork of Alt-F;
+the copyright notice of the Alt-F project is in [NOTICE](NOTICE). The
+programs the firmware is built from (the packages of buildroot, the apps)
+keep their own licenses.
+
 ## Trademarks and disclaimer
 
 ShareOS is an independent, non-commercial open source project. It is
@@ -276,5 +284,5 @@ ShareOS is an independent, non-commercial open source project. It is
   replacement firmware for products D-Link currently sells or supports.
 - Installing ShareOS replaces the vendor's firmware. You do that at your
   own risk; the software comes **without any warranty** (see
-  [LICENSE](LICENSE) and [COPYING](COPYING)). Do not ask D-Link for
-  support for a box that runs ShareOS.
+  [COPYING](COPYING)). Do not ask D-Link for support for a box that runs
+  ShareOS.
