@@ -6955,6 +6955,9 @@ msgstr "Die beiden Schalter gelten für alle. Ausgeschaltet behält jeder Browse
 msgid "the desktop view is part of ShareOS now and needs no app"
 msgstr "die Desktop-Ansicht gehört jetzt zu ShareOS und braucht keine App"
 
+msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
+msgstr "* Enthält maschinell übersetzte Texte, die noch kein Muttersprachler gelesen hat. Korrekturen sind willkommen: docs/TRANSLATING.md"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

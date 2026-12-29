@@ -46,7 +46,7 @@ jobs:
       - name: Install host packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3 busybox-static mtd-utils
+          sudo apt-get install -y --no-install-recommends cmake libjson-c-dev u-boot-tools curl python3 busybox-static mtd-utils gettext
       - name: Fetch buildroot (for pinned libubox version)
         run: make buildroot
       - name: Build ucode for the host (same commits as the firmware)
@@ -119,20 +119,22 @@ jobs:
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-zabbix-items.sh "$HOME/hostroot/bin"
       - name: Camera controller (MediaMTX and go2rtc configuration, recordings)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-camera.sh "$HOME/hostroot/bin"
-      - name: SMART evaluation (disk health)
+      - name: SMART (shareos-smart reads and rates the disks, rpcd only reads its files)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-smart.sh "$HOME/hostroot/bin/ucode"
       - name: rpcd plugin compiles, no forward references
         run: |
           tests/check-ucode-order.py src/shareos-core/usr/share/rpcd/ucode/shareos.uc
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-apps
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-notify
+          tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-smart
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-ddns
           tests/check-ucode-regex.py
           tests/check-acl.py
           tests/check-i18n.py
           node tests/check-i18n-coverage.js
           node tests/test-i18n-engine.js
-          python3 tests/test-i18n-po.py
+          python3 tests/test-i18n-po.py --msgfmt
+          python3 tests/test-i18n-build.py --msgfmt
           LD_LIBRARY_PATH="$HOME/hostroot/lib" "$HOME/hostroot/bin/ucode" -c -o /tmp/apps.ucc src/shareos-core/usr/sbin/shareos-apps
           src/shareos-core/build-parts.sh
           LD_LIBRARY_PATH="$HOME/hostroot/lib" "$HOME/hostroot/bin/ucode" -c -o /tmp/shareos.ucc src/shareos-core/usr/share/rpcd/ucode/shareos.uc

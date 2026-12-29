@@ -8,7 +8,12 @@
    DNS-1200-05's files for a console test are in `console-octeon`, never in
    the release.
 2. **Docs are up to date in the same merge:**
-   - `CHANGELOG.md`: section `## <version>` with the changes (it is attached to the GitHub release automatically)
+   - `CHANGELOG.md`: section `## <version>` with the changes (it is attached to the GitHub release automatically).
+     An entry is one or two sentences – what changes for someone who uses the
+     box – with the pull request in brackets; the reasons, the details and the
+     tests are in the pull request. When a new series begins (0.5.0), the
+     sections of the one before move to `docs/changelog/<series>.md`, with a
+     line in `website/assets/wiki.js`.
    - `README.md`: status and feature list
    - `docs/TESTEN.md` / `docs/TESTING.md`: test steps for new functions
    - `docs/ENTWICKLUNG.md` / `docs/DEVELOPMENT.md`: screenshots when the interface changed. Their timeline covers the first month only (16 Oct – 16 Nov 2026) and is not continued – later changes are in the CHANGELOG

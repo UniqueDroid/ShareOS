@@ -53,7 +53,7 @@ import { readfile, writefile, unlink, stat, popen, lsdir, realpath } from 'fs';
 import { cursor } from 'uci';
 
 // tests: SHAREOS_ROOT=<dir> (a fake root), SHAREOS_TEST_SYSBLOCK (fake disks),
-// SHAREOS_TEST_UBUS (a fake ubus)
+// SHAREOS_TEST_SMART (a stand-in for shareos-smart)
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const BIN = ROOT + '/opt/shareos/bin/zabbix-agentd';
 const SELF = '/usr/sbin/shareos-zabbix';
@@ -66,7 +66,7 @@ const PSK_RUN = RUN + '/psk';
 const PSK = ROOT + '/etc/shareos/zabbix.psk';
 const SMART_DIR = ROOT + '/tmp/shareos-storage';
 const SYSBLOCK = getenv('SHAREOS_TEST_SYSBLOCK') ?? ROOT + '/sys/block';
-const UBUS = getenv('SHAREOS_TEST_UBUS') ?? 'ubus';
+const SMART = getenv('SHAREOS_TEST_SMART') ?? '/usr/sbin/shareos-smart';
 const USER = 'zabbix';
 const INTERVALS = { '10': 1, '15': 1, '20': 1, '30': 1, '60': 1 };
 const HOST_RE = /^[A-Za-z0-9._ -]{1,128}$/;
@@ -226,8 +226,10 @@ function bay_disks() {
 	return l;
 }
 
-// the cached SMART values of Storage → Health (rpcd), refreshed through rpcd
-// when older than max_age: smartctl -n standby does not wake a sleeping disk
+// the SMART values shareos-smart keeps (Storage → Health shows the same),
+// read again by it when older than max_age – a sleeping disk is not woken.
+// Not through rpcd: it answers one call at a time, and smartctl takes more
+// than a second per disk
 function smart_of(disk, max_age) {
 	let cache = SMART_DIR + '/smart-' + disk + '.json', st = stat(cache);
 	if (st && time() - st.mtime < max_age) {
@@ -235,7 +237,7 @@ function smart_of(disk, max_age) {
 		try { c = json(readfile(cache)); } catch (e) { }
 		if (type(c) == 'object' && c.time) return c;
 	}
-	let r = sh(sprintf('%s -t 120 call shareos.storage smart %s', UBUS, shq(sprintf('{"disk":"%s"}', disk))));
+	let r = sh(sprintf('%s read %s', SMART, shq(disk)));
 	let j = null;
 	try { j = json(r.out); } catch (e) { }
 	return type(j) == 'object' ? j : null;
@@ -328,8 +330,8 @@ function start() {
 	sh(sprintf('mkdir -p %s && chown %s:%s %s && chmod 750 %s && touch %s && chown %s:%s %s',
 		shq(RUN), USER, USER, shq(RUN), shq(RUN), shq(LOG), USER, USER, shq(LOG)));
 	write_conf(c);
-	// called by rpcd (apps, permission "zabbix"): reading the disks asks rpcd
-	// (shareos.storage smart), which waits for us – so in the background
+	// called by rpcd (apps, permission "zabbix"): reading the disks takes more
+	// than a second per disk, and rpcd waits for us – so in the background
 	if (getenv('SHAREOS_ZABBIX_RPCD')) sh('( /usr/sbin/shareos-zabbix collect </dev/null >/dev/null 2>&1 & )');
 	else collect();
 	// -f: stays in the foreground, so start-stop-daemon keeps its pid

@@ -10,6 +10,13 @@ SHAREOS_AIRSANE_LICENSE = GPL-3.0+
 SHAREOS_AIRSANE_LICENSE_FILES = LICENSE
 SHAREOS_AIRSANE_DEPENDENCIES = sane-backends jpeg libpng libusb
 
+# Each request runs in a thread, a scan as well. musl gives a thread 128 KB of
+# stack; one function of the driver canon_lide70 alone takes 316 KB, and the
+# server died at the first scan from the network (#335). musl takes the default
+# from the program's header; the memory is only used when it is needed.
+SHAREOS_AIRSANE_CONF_OPTS = \
+	-DCMAKE_EXE_LINKER_FLAGS="$(TARGET_LDFLAGS) -Wl,-z,stack-size=2097152"
+
 # only the program: its own install rules want systemd and look into the
 # host's /etc
 define SHAREOS_AIRSANE_INSTALL_TARGET_CMDS

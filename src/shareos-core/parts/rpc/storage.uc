@@ -3,6 +3,8 @@
 const STORAGE = '/usr/sbin/shareos-storage';
 const SMART_DIR = '/tmp/shareos-storage';
 const SMART_MAX_AGE = 1800;     // s; SMART reads keep disks awake, so cache them
+// asks the disks (smartctl) and keeps their values in SMART_DIR – not rpcd
+const SMART = '/usr/sbin/shareos-smart';
 
 // names of volumes and shares are uci section names: letters, digits and "_"
 // only – uci drops a section with "-" at the commit without an error (#253)
@@ -66,90 +68,6 @@ function lsblk() {
 // the sleep state for the storage page: asked at most every 30 s per disk
 function disk_standby_memo(d) { return memo('standby:' + d, '', 30, () => disk_standby(d)); }
 
-// SSD wear from the vendor attributes (normalized value = life left in %)
-const WEAR_ATTRS = [ 'Percent_Lifetime_Remain', 'SSD_Life_Left', 'Remaining_Lifetime_Perc', 'Media_Wearout_Indicator', 'Wear_Leveling_Count', 'Percent_Life_Remaining' ];
-// written bytes: attribute name -> bytes per raw unit (LBAs: the logical block size)
-const WRITE_ATTRS = { Total_LBAs_Written: 0, Host_Writes_32MiB: 33554432, Host_Writes_GiB: 1073741824, Lifetime_Writes_GiB: 1073741824, Total_Writes_GB: 1000000000 };
-
-// health of a disk from its SMART values: rating good | warn | bad and the
-// reasons (codes; the interface turns them into text)
-function smart_assess(s) {
-	let bad = [], warn = [];
-	if (s.passed === false) push(bad, 'failed');
-	for (let a in s.attributes ?? []) {
-		if (a.when_failed == 'now') push(bad, 'attr_now:' + a.name);
-		else if (a.when_failed == 'past') push(warn, 'attr_past:' + a.name);
-	}
-	if (s.last_test?.passed === false) push(bad, 'test_failed');
-	if (+s.reallocated > 100) push(bad, 'reallocated'); else if (+s.reallocated > 0) push(warn, 'reallocated');
-	if (+s.pending > 10) push(bad, 'pending'); else if (+s.pending > 0) push(warn, 'pending');
-	if (+s.uncorrectable > 0) push(warn, 'uncorrectable');
-	if (+s.crc_errors > 0) push(warn, 'crc');
-	if (+s.error_count > 0) push(warn, 'errors');
-	if (s.life_left != null) { if (s.life_left <= 10) push(bad, 'worn'); else if (s.life_left <= 20) push(warn, 'wearing'); }
-	if (s.temperature != null) { if (s.temperature >= 60) push(bad, 'hot'); else if (s.temperature >= 55) push(warn, 'warm'); }
-	return { rating: length(bad) ? 'bad' : length(warn) ? 'warn' : 'good', reasons: [ ...bad, ...warn ] };
-}
-
-function smart_parse(j) {
-	let attr = {}, table = [];
-	for (let a in j.ata_smart_attributes?.table ?? []) {
-		attr[a.id] = a.raw?.value;
-		attr[a.name] = a;
-		push(table, { id: a.id, name: a.name, value: a.value, worst: a.worst, thresh: a.thresh,
-			raw: a.raw?.string ?? '' + a.raw?.value, when_failed: a.when_failed ?? '', prefail: !!a.flags?.prefailure });
-	}
-	let ssd = j.rotation_rate === 0 || !!match(j.device?.type ?? '', /nvme/);
-	// life left: the endurance indicator of the device statistics, else the vendor attribute
-	let life = null;
-	for (let p in j.ata_device_statistics?.pages ?? [])
-		for (let e in p.table ?? [])
-			if (e.name == 'Percentage Used Endurance Indicator' && type(e.value) == 'int') life = 100 - e.value;
-	if (life == null && ssd)
-		for (let n in WEAR_ATTRS)
-			if (attr[n] && life == null) life = attr[n].value;
-	if (life != null) life = life < 0 ? 0 : life > 100 ? 100 : life;
-	let written = null;
-	for (let n, u in WRITE_ATTRS)
-		if (attr[n] && written == null) written = +attr[n].raw?.value * (u || +(j.logical_block_size ?? 512));
-	// lifetime maximum temperature: "35 (Min/Max 18/52)" in the raw text of 194 (WD, HGST)
-	let tmax = j.temperature?.lifetime_max;
-	if (tmax == null) { let m = match(attr['Temperature_Celsius']?.raw?.string ?? '', /Min\/Max [0-9]+\/([0-9]+)/); if (m) tmax = +m[1]; }
-	let st = j.ata_smart_data?.self_test, log = j.ata_smart_self_test_log?.standard?.table ?? [];
-	let tests = map(slice(log, 0, 5), (t) => ({ type: t.type?.string ?? '', status: t.status?.string ?? '', passed: t.status?.passed, hours: t.lifetime_hours }));
-	let res = {
-		time: time(),
-		passed: j.smart_status?.passed,
-		temperature: j.temperature?.current,
-		temperature_max: tmax,
-		power_on_hours: j.power_on_time?.hours,
-		power_cycles: j.power_cycle_count,
-		start_stops: attr[4],
-		reallocated: attr[5],
-		pending: attr[197],
-		uncorrectable: attr[198],
-		crc_errors: attr[199],
-		error_count: j.ata_smart_error_log?.summary?.count ?? 0,
-		model: j.model_name,
-		serial: j.serial_number,
-		firmware: j.firmware_version,
-		rpm: j.rotation_rate,
-		ssd,
-		life_left: life,
-		written,
-		capacity: j.user_capacity?.bytes,
-		// a running self-test: remaining_percent; otherwise the last result
-		test_running: st?.status?.remaining_percent != null ? { remaining: st.status.remaining_percent, text: st.status.string } : null,
-		test_minutes: { short: st?.polling_minutes?.short, long: st?.polling_minutes?.extended },
-		last_test: length(tests) ? tests[0] : null,
-		tests,
-		attributes: table
-	};
-	let h = smart_assess(res);
-	res.rating = h.rating; res.reasons = h.reasons;
-	return res;
-}
-
 // USB copy (USB button / interface): settings and the state of the last run
 function usb_copy_info() {
 	let c = cursor(), st = {};
@@ -162,35 +80,28 @@ function usb_copy_info() {
 		path: c.get('shareos', 'usbcopy', 'path') ?? folder_name('usb'), last: length(st) ? st : null };
 }
 
+// SMART values of a disk. smartctl takes more than a second per disk and rpcd
+// answers one call at a time, so the status only reads what shareos-smart has
+// kept: old values are handed on as they are, and the tool reads new ones in
+// the background (they are there at the next poll). refresh: ask the disk now
+// and wait for it – the button on Storage → Health, a self-test.
 function smart_read(disk, refresh) {
+	if (refresh)
+		return jparse(sh_quiet(SMART + ' read ' + shq(disk)).out) ?? { error: 'no SMART data' };
 	let cache = SMART_DIR + '/smart-' + disk + '.json';
 	let st = stat(cache);
-	if (!refresh && st && time() - st.mtime < SMART_MAX_AGE) {
-		let c = null;
-		try { c = json(readfile(cache)); } catch (e) { }
-		if (c) return c;
-	}
-	if (!refresh && !st)
+	// no values yet: the check of the box reads them (shareos-notify, every 10 min)
+	if (!st)
 		return null;
-	// old values and the disk asleep (asked every 30 s at most): no smartctl
-	// at every status poll just to hear "standby" again
-	if (!refresh && disk_standby_memo(disk) === true)
+	let c = jparse(readfile(cache) ?? '');
+	if (c && time() - st.mtime < SMART_MAX_AGE)
+		return c;
+	// old values and the disk asleep (asked every 30 s at most): it stays asleep
+	if (disk_standby_memo(disk) === true)
 		return { standby: true };
-	// -n standby: do not wake a sleeping disk just for SMART; -a: health,
-	// attributes, error and self-test log; devstat: the SSD endurance indicator
-	let r = sh_quiet('smartctl -j -n standby -a -l devstat /dev/' + disk);
-	let j = null;
-	try { j = json(r.out); } catch (e) { }
-	if (!j)
-		return { error: 'no SMART data' };
-	if (j.smartctl?.exit_status == 2 && match(r.out, /standby|STANDBY|sleep/))
-		return { standby: true };
-	if (!j.smart_status && !j.ata_smart_attributes)
-		return { error: 'no SMART data' };
-	let res = smart_parse(j);
-	system('mkdir -p ' + SMART_DIR);
-	writefile(cache, sprintf('%J', res));
-	return res;
+	// one start a minute at most, whatever the number of disks and of polls
+	memo('smart-refresh', '', 60, () => { system(SMART + ' refresh ' + SMART_MAX_AGE + ' >/dev/null 2>&1 </dev/null &'); return true; });
+	return c;
 }
 
 function mdstat() {
@@ -366,12 +277,8 @@ add_methods({
 			call: function(req) {
 				let d = req.args.disk, t = req.args.type;
 				if (!valid_disk(d) || is_usb(d)) return { error: 'unknown disk' };
-				let opt = { short: '-t short', long: '-t long', abort: '-X' }[t];
-				if (!opt) return { error: 'invalid test' };
-				let r = sh('smartctl ' + opt + ' /dev/' + d);
-				// exit bits 0-2: command line, open, SMART command failed (the others are the disk's state)
-				if (r.rc & 7) { let l = filter(split(trim(r.out), '\n'), (x) => length(trim(x))); return { error: trim(l[length(l) - 1] ?? '') || 'failed' }; }
-				return smart_read(d, true);
+				if (!({ short: 1, long: 1, abort: 1 })[t]) return { error: 'invalid test' };
+				return jparse(sh_quiet(SMART + ' test ' + shq(d) + ' ' + shq(t)).out) ?? { error: 'failed' };
 			}
 		},
 

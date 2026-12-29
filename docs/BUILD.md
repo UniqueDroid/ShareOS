@@ -12,6 +12,9 @@ sudo apt-get install build-essential bc bison flex cpio rsync unzip file wget \
                      libssl-dev libncurses-dev python3
 ```
 
+`python3` is also what builds the language files of the box from `po/`
+while the package `shareos-core` is built (`tools/i18n/build-lang.py --build`).
+
 About 10 GB disk. A first build takes roughly 1 hour on 4 cores (most of
 it is the cross toolchain).
 

@@ -6,6 +6,12 @@
 # order of the file ORDER next to them. The two results are not in the
 # repository.
 #
+# In the repository it also builds what the box loads of the translations
+# (www/i18n/*.json, usr/share/shareos/notify.json) from po/ – these are not in
+# the repository either (tools/i18n/build-lang.py --build; it does nothing
+# when nothing changed). The package build has its own copy of this directory
+# and calls build-lang.py itself (package/shareos-core/shareos-core.mk).
+#
 #   src/shareos-core/build-parts.sh [directory of shareos-core]
 #
 set -e
@@ -40,3 +46,6 @@ join_parts() {  # directory of the parts, result
 mkdir -p "$D/www" "$D/usr/share/rpcd/ucode"
 join_parts "$D/parts/web" "$D/www/app.js"
 join_parts "$D/parts/rpc" "$D/usr/share/rpcd/ucode/shareos.uc"
+if [ -f "$D/../../tools/i18n/build-lang.py" ] && [ -d "$D/../../po" ]; then
+	python3 "$D/../../tools/i18n/build-lang.py" --build --out "$D"
+fi

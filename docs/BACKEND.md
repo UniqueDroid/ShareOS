@@ -38,6 +38,7 @@ libubox (buildroot 2026.08.2), see the `.mk` files.
 | `/usr/share/rpcd/acl.d/unauthenticated.json` | anonymous clients may only call `session.login` |
 | `/usr/sbin/shareos-update` | updater (ucode CLI, also usable from SSH) |
 | `/usr/sbin/shareos-usb` | USB sticks/disks: mount on plug-in (mdev), eject, format |
+| `/usr/sbin/shareos-smart` | asks the disks for their SMART values (`smartctl`), rates them and keeps them in `/tmp/shareos-storage/smart-<disk>.json`; rpcd, the messages and Zabbix read these files |
 | `/usr/sbin/shareos-flash-bin` | writes another D-Link `.bin` (e.g. back to Alt-F) |
 | `/etc/init.d/S12ubus`, `S13rpcd`, `S50uhttpd` | services |
 | `/www/index.html` | backend test page (the real UI follows) |

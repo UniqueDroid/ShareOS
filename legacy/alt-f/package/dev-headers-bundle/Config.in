@@ -1,6 +1,0 @@
-config BR2_PACKAGE_DEV_HEADERS_BUNDLE
-	bool "dev-headers-bundle"
-	help
-	  All libraries header files (complements dev-bundle)
-
-

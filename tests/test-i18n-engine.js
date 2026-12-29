@@ -10,6 +10,8 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'src/shareos-core/www');
+// the language files are built from po/, not kept in the repository
+require('child_process').execFileSync(path.join(__dirname, '..', 'src/shareos-core/build-parts.sh'), { stdio: 'inherit' });
 let pass = 0, fail = 0;
 function check(name, got, want) {
 	const ok = got === want;
