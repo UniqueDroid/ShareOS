@@ -24,6 +24,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **DNS-323 and DNS-320 (rev A and B): large copies over SMB no longer use up the memory.** If you copied many files at the same time to such a box, compare them with the originals. (#307, #329)
 - **Setting up disks from a D-Link RAID works.** *Set up storage* ended with "is still in use by md…" because D-Link's swap RAID was still on. (#330, #332)
 - **DNS-320L rev A4** is confirmed by a user's box. (#331)
+- **Scanner app 1.0.1: scanning from the network no longer ends the scanner server.** It stopped at the first scan of a PC or phone with some drivers (a Canon LiDE 70, probably some HP scanners); update the app under *Apps*. (#335, #337)
 - **Repository:** the Alt-F tree (4853 files) moved from `legacy/alt-f` to the branch `alt-f-reference`; the changelogs of 0.1.0 to 0.3.0 moved to `docs/changelog/`. (#338)
 
 ## 0.4.0-beta.6
