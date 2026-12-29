@@ -2815,3 +2815,85 @@ E2330	Change la vue aussitôt, dans ce navigateur.
 E2331	Afficher sur la page de connexion
 E2332	Les deux interrupteurs s’appliquent à tous. Désactivés, chaque navigateur garde sa vue actuelle.
 E2333	la vue bureau fait désormais partie de ShareOS et n’a plus besoin d’app
+NT0	Message de test
+NB0	Si vous lisez ceci, les messages de ShareOS arrivent.
+NT1	RAID {md} dégradé
+NB1	Un disque manque ou est en panne ({health}). Les données ne sont plus que sur un seul disque. Insérez un nouveau disque et choisissez « Réparer le miroir » sous Stockage.
+NT2	Volume « {name} » indisponible
+NB2	Le volume n'est pas monté (disque absent, défectueux ou encore en cours de vérification).
+NT3	Volume « {name} » plein à {used} %
+NB3	Libérez de l'espace ou déplacez d'anciens fichiers.
+NT4	Température du boîtier illisible
+NB4	Aucune valeur depuis plus de 90 secondes ; par sécurité, le ventilateur tourne à pleine vitesse. Redémarrez le boîtier si cela persiste.
+NT5	Boîtier trop chaud : {temp} °C
+NB5	Vérifiez le ventilateur, la poussière et l'emplacement du boîtier (limite {max} °C).
+NT6	Disque {disk} : SMART signale des problèmes
+NB6	{reasons}Sauvegardez les données et remplacez bientôt le disque.
+NT7	Disque {disk} : SMART signale des anomalies
+NB7	{reasons}À surveiller sous Stockage → Santé.
+NT8	évaluation globale du disque : ÉCHEC
+NT9	dernier autotest échoué
+NT10	secteurs réalloués : {v}
+NT11	secteurs en attente : {v}
+NT12	secteurs non corrigeables : {v}
+NT13	erreurs de transfert (CRC) : {v} – vérifiez le branchement
+NT14	erreurs dans le journal d'erreurs : {v}
+NT15	SSD presque usé : {v} % restants
+NT16	durée de vie du SSD : {v} % restants
+NT17	température {v} °C
+NT18	attribut {name} sous son seuil
+NT19	attribut {name} sous son seuil (auparavant)
+NT20	Mise à jour disponible : {version}
+NB20	À installer sous Système → Firmware.
+NT21	Image de test pour un nouveau modèle
+NB21	root garde le mot de passe shareos – n'utilisez le boîtier que dans votre propre réseau. Merci d'envoyer les informations de l'appareil : http://<boîtier>/deviceinfo
+NT22	Fichiers système modifiés mis de côté
+NB22	La mise à jour a déplacé les fichiers système modifiés sur le boîtier vers {dir}, pour qu’ils ne masquent pas les nouveaux : {files}
+NT23	Échec de la mise à jour du DNS dynamique
+NB23	Système → Réseau → DynDNS : {error}
+NT24	Copie USB terminée
+NB24	{files} fichiers ({mb} Mo) vers {dest}.
+NT25	Échec de la copie USB
+NB25	Copie USB interrompue : {error}
+NT26	Certificat Let's Encrypt non renouvelé
+NB26	Nouvel essai demain. Journal : {log}
+NT27	Mot de passe SMB de {user} non défini
+NB27	Ce compte ne peut pas se connecter aux partages. Définissez de nouveau le mot de passe du compte.
+NT28	Échec de la synchronisation cloud « {job} »
+NB28	{error}
+NT29	Échec de l'instantané « {job} »
+NB29	{error}
+NT30	Échec de la tâche de stockage
+NB30	{error}
+NT31	Volume {name} : vérification nécessaire
+NB31	Sur ce disque {fs} : {reason}. À cette taille, la vérification prend des heures et ne se fait donc pas au démarrage. Sauvegardez les données, puis dans le terminal : shareos-storage check {name}
+NT32	des erreurs sont consignées dans le système de fichiers
+NT33	le volume n'a pas été démonté proprement
+NT34	Volume {name} : erreurs dans le système de fichiers
+NB34	La vérification automatique au montage n'a pas pu tout réparer. Sauvegardez les données et vérifiez le système de fichiers à la main (e2fsck).
+NT35	Échec de la tâche « {job} » de {app}
+NB35	Code de sortie {rc} – voir le journal sous Apps → Installées, bouton « Tâches » de l'app.
+NT36	Échec de la tâche « {job} » de {app}
+NB36	Limite de temps dépassée.
+NT37	Coupure de courant – le boîtier fonctionne sur l'onduleur
+NT38	Coupure de courant – le boîtier fonctionne sur l'onduleur
+NB38	Il s'éteint après {minutes} minutes si le courant ne revient pas.
+NT39	Le courant est revenu
+NT40	Batterie de l'onduleur presque vide – le boîtier s'éteint
+NT41	Le boîtier s'éteint à cause de l'onduleur
+NT42	Pas de connexion à l'onduleur
+NB42	Vérifiez le câble USB.
+NT43	Remplacer la batterie de l'onduleur
+NB43	L'onduleur signale une batterie usée.
+NT44	ShareOS Lite est installé sur le volume {volume}
+NB44	Redémarrez le boîtier maintenant : le système fonctionnera ensuite depuis le disque et les réglages seront conservés.
+NT45	DNS-323 rev A1 : pas encore testé
+NB45	ShareOS n'a fonctionné jusqu'ici que sur la rev B1. Le processeur et la puce SATA de cette révision sont différents, leurs pilotes sont inclus. Merci de vérifier le ventilateur, la température (Aperçu), les LED, les boutons et l'extinction, et de signaler le résultat sur GitHub.
+NT46	DNS-323 rev C1 : ventilateur pas encore testé
+NB46	ShareOS n'a fonctionné jusqu'ici que sur la rev B1. Le pilote du ventilateur de cette révision est nouveau et n'a encore tourné sur aucun boîtier : surveillez la température sous Aperçu pendant les premières heures et vérifiez que le ventilateur démarre. Sur cette révision, le système ne peut pas lire le bouton de réinitialisation. Merci de signaler le résultat sur GitHub.
+NT47	ShareOS Lite fonctionne depuis la mémoire vive
+NB47	Rien n'est encore conservé. Créez un volume (ext4) sous Stockage : le système y est installé, puis redémarrez le boîtier.
+NT48	Échec de la copie USB
+NB48	Le volume cible {volume} n'est pas monté.
+NT49	Échec de la copie USB
+NB49	Pas assez de place sur {volume} : {need} Mo nécessaires, {free} Mo libres. Rien n'a été copié.

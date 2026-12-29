@@ -37,9 +37,11 @@ uget() { if [ -n "$SHAREOS_ROOT" ]; then uci -q -c "$R/etc/config" get "$1"; els
 enabled() { [ "$(uget ups.main.enabled)" = 1 ]; }
 installed() { [ -x "$BIN/upsd" ] && [ -x "$BIN/upsmon" ] && [ -x "$BIN/usbhid-ups" ]; }
 num() { echo "$1" | grep -qE '^[0-9]+$' && [ "$1" -ge "$2" ] && [ "$1" -le "$3" ] && echo "$1" || echo "$4"; }
-notify() {   # <level> <key> <de> <en> [<text de> <text en>]
+notify() {   # <level> <key> <kind> [name=value …]  (the kinds: tools/i18n/catalog.json "notify")
 	[ -n "$SHAREOS_ROOT" ] && { echo "notify $*" >> $RUN/notify.log; return; }
-	/usr/sbin/shareos-notify send "$1" ups "$2" "$3" "$4" "${5:-}" "${6:-}" >/dev/null 2>&1
+	local level=$1
+	shift
+	/usr/sbin/shareos-notify send "$level" ups "$@" >/dev/null 2>&1
 }
 clear_note() { [ -n "$SHAREOS_ROOT" ] && { echo "clear $1" >> $RUN/notify.log; return; }; /usr/sbin/shareos-notify clear "$1" >/dev/null 2>&1; }
 
@@ -159,23 +161,23 @@ event() {
 	case "$NOTIFYTYPE" in
 		ONBATT)
 			m=$(uget ups.main.minutes)
-			notify warn ups-onbatt "Stromausfall – die Box läuft über die USV" "Power failure – the box runs on the UPS" \
-				"$( [ "$(uget ups.main.shutdown)" = minutes ] && echo "Sie fährt nach $(num "$m" 1 120 5) Minuten herunter, wenn der Strom nicht zurückkommt." )" \
-				"$( [ "$(uget ups.main.shutdown)" = minutes ] && echo "It shuts down after $(num "$m" 1 120 5) minutes unless the power comes back." )"
 			if [ "$(uget ups.main.shutdown)" = minutes ]; then
+				notify warn ups-onbatt ups-onbatt-timer "minutes=$(num "$m" 1 120 5)"
 				timer_stop
 				( sleep $(( $(num "$m" 1 120 5) * 60 )); "$0" timer ) >/dev/null 2>&1 &
 				echo $! > $RUN/timer.pid
+			else
+				notify warn ups-onbatt ups-onbatt
 			fi ;;
 		ONLINE)
 			timer_stop
 			clear_note ups-onbatt
-			notify info ups-online "Strom wieder da" "Power is back" ;;
-		LOWBATT) notify error ups-lowbatt "USV-Akku fast leer – die Box fährt herunter" "UPS battery low – the box shuts down" ;;
-		FSD|SHUTDOWN) notify error ups-shutdown "Die Box fährt wegen der USV herunter" "The box shuts down because of the UPS" ;;
-		COMMBAD|NOCOMM) notify warn ups-comm "Keine Verbindung zur USV" "No connection to the UPS" "USB-Kabel prüfen." "Check the USB cable." ;;
+			notify info ups-online ups-online ;;
+		LOWBATT) notify error ups-lowbatt ups-lowbatt ;;
+		FSD|SHUTDOWN) notify error ups-shutdown ups-shutdown ;;
+		COMMBAD|NOCOMM) notify warn ups-comm ups-comm ;;
 		COMMOK) clear_note ups-comm ;;
-		REPLBATT) notify warn ups-replbatt "USV-Akku tauschen" "Replace the UPS battery" "Die USV meldet einen verbrauchten Akku." "The UPS reports a worn battery." ;;
+		REPLBATT) notify warn ups-replbatt ups-replbatt ;;
 	esac
 }
 

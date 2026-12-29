@@ -57,7 +57,7 @@ RAID_WAIT=40   # seconds to wait for late RAID members at boot
 log() { logger -t shareos-storage "$*"; echo "$*"; }
 die() {
 	log "ERROR: $*"; job_set state error error "$*"
-	[ -n "$IN_JOB" ] && shareos-notify send error storage storage-job "Speicher-Auftrag fehlgeschlagen" "Storage job failed" "$*" "$*" >/dev/null 2>&1
+	[ -n "$IN_JOB" ] && shareos-notify send error storage storage-job storage-job-failed "error=$*" >/dev/null 2>&1
 	exit 1
 }
 
@@ -138,7 +138,7 @@ is_mounted() { grep -q " $1 " /proc/mounts; }
 BOOT_CHECK_MB=${SHAREOS_BOOT_CHECK_MB:-65536}
 fs_state() { LC_ALL=C tune2fs -l "$1" 2>/dev/null | sed -n 's/^Filesystem state: *//p'; }
 # full check of a small volume; 1: too large for the start, only a message
-check_small() {   # name device fs reason reason-de
+check_small() {   # name device fs reason kind-of-the-reason (tools/i18n/catalog.json "notify")
 	local n=$1 dev=$2 fs=$3 mb
 	mb=$(($(cat "$SYSBLOCK/${dev##*/}/size" 2>/dev/null || echo 0) / 2048))
 	# size unknown: counts as large
@@ -147,9 +147,7 @@ check_small() {   # name device fs reason reason-de
 		return 0
 	fi
 	log "volume $n: $fs, $4, too large for a check during the start"
-	/usr/sbin/shareos-notify send warn storage "fsck-$n" "Laufwerk $n: Prüfung nötig" "Volume $n: check needed" \
-		"$5 ($fs). Die Prüfung dauert bei dieser Größe Stunden und läuft deshalb nicht beim Start. Daten sichern, dann im Terminal: shareos-storage check $n" \
-		"On this $fs drive: $4. At this size the check takes hours, so it does not run during the start. Back up the data, then in the terminal: shareos-storage check $n" >/dev/null 2>&1
+	/usr/sbin/shareos-notify send warn storage "fsck-$n" fsck-needed "name=$n" "fs=$fs" "reason=@$5" >/dev/null 2>&1
 	return 1
 }
 check_volume() {   # name device fs [full]
@@ -164,14 +162,14 @@ check_volume() {   # name device fs [full]
 		ext3)
 			e2fsck -p -E journal_only "$dev" >/dev/null 2>&1; rc=$?
 			if [ $rc -ge 4 ] || [ "$(fs_state "$dev")" != clean ]; then
-				check_small "$n" "$dev" "$fs" "errors are recorded in the file system" "Im Dateisystem sind Fehler vermerkt" || return 0
+				check_small "$n" "$dev" "$fs" "errors are recorded in the file system" fsck-reason-errors || return 0
 				e2fsck -p "$dev" >/dev/null 2>&1; rc=$?
 			fi ;;
 		ext2)
 			if [ "$(fs_state "$dev")" != clean ]; then
 				case "$(fs_state "$dev")" in
-					*error*) check_small "$n" "$dev" "$fs" "errors are recorded in the file system" "Im Dateisystem sind Fehler vermerkt" ;;
-					*) check_small "$n" "$dev" "$fs" "not unmounted cleanly" "Das Laufwerk wurde nicht sauber ausgehängt" ;;
+					*error*) check_small "$n" "$dev" "$fs" "errors are recorded in the file system" fsck-reason-errors ;;
+					*) check_small "$n" "$dev" "$fs" "not unmounted cleanly" fsck-reason-unclean ;;
 				esac || return 0
 				e2fsck -p "$dev" >/dev/null 2>&1; rc=$?
 			fi ;;
@@ -179,9 +177,7 @@ check_volume() {   # name device fs [full]
 	# 4 and above: errors are left that the automatic check must not fix
 	if [ $rc -ge 4 ]; then
 		log "volume $n: the file system check left errors (e2fsck exit $rc)"
-		/usr/sbin/shareos-notify send error storage "fsck-$n" "Laufwerk $n: Fehler im Dateisystem" "Volume $n: file system errors" \
-			"Die automatische Prüfung beim Einhängen konnte nicht alles reparieren. Daten sichern und das Dateisystem von Hand prüfen (e2fsck)." \
-			"The automatic check at mounting could not repair everything. Back up the data and check the file system by hand (e2fsck)." >/dev/null 2>&1
+		/usr/sbin/shareos-notify send error storage "fsck-$n" fsck-errors "name=$n" >/dev/null 2>&1
 		return 1
 	fi
 	/usr/sbin/shareos-notify clear "fsck-$n" >/dev/null 2>&1

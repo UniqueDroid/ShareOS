@@ -1,12 +1,20 @@
 /* ---------- System: Notifications, Logs --------------------------------------- */
 
+// Title and text of a message. The box makes them in its language (the
+// language of this interface) from the kind of the message and its values;
+// they are shown as they come, never translated again. A box that still
+// answers with a German and an English text only (before 0.4.0-beta.7) is
+// read the old way.
+const noteText = (x) => (x.title != null ? { title: x.title, text: x.text || '' }
+	: LANG === 'de' ? { title: x.title_de, text: x.text_de } : { title: x.title_en, text: x.text_en });
+
 /* --- the pages --- */
 
 Object.assign(SYS, {
 	notifications() {
 		const n = S.notes, c = S.noteCfg;
 		if (!n || !c) return html`<div class="panel"><div class="empty"><div class="spin" style="margin:0"></div><span>Loading …</span></div></div>`;
-		const de = LANG === 'de', when = (t) => fmtTime(t);
+		const when = (t) => fmtTime(t);
 		const LV = { error: ['err', 'ERROR'], warn: ['warn', 'WARNING'], info: ['', 'INFO'] };
 		const lvSel = (name, v) => html`<select name="${name}">${[['info', 'everything (info, warning, error)'], ['warn', 'warnings and errors'], ['error', 'errors only']].map(([k, t]) => html`<option value="${k}"${(v || 'warn') === k ? raw(' selected') : ''}>${t}</option>`)}</select>`;
 		return html`<div class="split">
@@ -18,9 +26,9 @@ Object.assign(SYS, {
 				${S.noteChip === false ? html`<p class="note" style="margin:0 0 12px">The header shows no messages now, not even errors. E-mail and push go on.</p>` : ''}
 				${n.items.length ? html`<div class="notelist">${n.items.map((x) => html`<div class="panel note-item${x.read || x.resolved ? ' read' : ''}">
 					<div class="ph" style="gap:8px"><span class="tag ${x.resolved ? 'ok' : LV[x.level]?.[0] || ''}">${x.resolved ? 'RESOLVED' : LV[x.level]?.[1] || x.level}</span>
-						<b class="name" style="font-size:14px">${de ? x.title_de : x.title_en}</b>${x.count > 1 ? html`<span class="tag">${x.count}×</span>` : ''}
+						<b class="name" style="font-size:14px" data-i18n-skip>${noteText(x).title}</b>${x.count > 1 ? html`<span class="tag">${x.count}×</span>` : ''}
 						<span class="ml mut" style="font-size:12px">${when(x.last)}</span></div>
-					${(de ? x.text_de : x.text_en) ? html`<p class="mut" style="margin:6px 0 0;font-size:13px">${de ? x.text_de : x.text_en}</p>` : ''}
+					${noteText(x).text ? html`<p class="mut" style="margin:6px 0 0;font-size:13px" data-i18n-skip>${noteText(x).text}</p>` : ''}
 					<div class="acts" style="margin-top:10px">${x.read || x.resolved ? '' : html`<button class="btn sm" type="button" data-act="note-read" data-id="${x.id}">Read</button>`}
 						<button class="btn sm ghost" type="button" data-act="note-del" data-id="${x.id}">Delete</button></div></div>`)}</div>`
 				: html`<div class="panel"><div class="empty">${svg(I.ok)}<span>No messages.</span></div></div>`}

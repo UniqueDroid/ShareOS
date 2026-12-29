@@ -119,6 +119,13 @@ echo "test disks: $A $B"
 
 run() { chroot "$R" /usr/bin/env SHAREOS_STORAGE_DISKS='loop[0-9]+' /bin/sh -c "$*" 2>&1; }
 pass=0; failed=0
+# a message of the box with that key is there and marked as done (the list is
+# JSON; a message holds its values as an object of its own)
+note_done() {
+	run shareos-notify list | python3 -c 'import json, sys
+items = json.loads(sys.stdin.read().strip().splitlines()[-1])["items"]
+sys.exit(0 if any(x["key"] == sys.argv[1] and x.get("resolved") for x in items) else 1)' "$1"
+}
 check() {
 	if eval "$2"; then
 		echo "PASS  $1"; pass=$((pass+1))
@@ -294,7 +301,7 @@ for f in ext2 ext3; do
 	o=$(again v$f 1); m=no; mounted v$f && m=yes
 	check "$f: errors recorded, large -> mounted with a message, not checked" "echo \"\$o\" | grep -q 'errors are recorded.*too large for a check' && [ $m = yes ] && run shareos-notify list | grep -q 'fsck-v$f'"
 	o=$(run "SHAREOS_BOOT_CHECK_MB=1 shareos-storage check v$f"); m=no; mounted v$f && m=yes; run shareos-storage umount v$f >/dev/null
-	check "$f: then checked at a chosen time, clean, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && [ '$(fsstate $P)' = clean ] && run shareos-notify list | tr '{' '\n' | grep 'fsck-v$f' | grep -q '\"resolved\": true'"
+	check "$f: then checked at a chosen time, clean, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && [ '$(fsstate $P)' = clean ] && note_done fsck-v$f"
 done
 if hostfs ext2; then
 	run shareos-storage setup single "vext2=$B:ext2" --swap=0 --yes >/dev/null
@@ -307,7 +314,7 @@ if hostfs ext2; then
 	check "ext2: not unmounted cleanly, large -> mounted with a message, not checked" "echo \"\$o\" | grep -q 'too large for a check' && [ $m = yes ] && run shareos-notify list | grep -q 'fsck-vext2'"
 	o=$(run "SHAREOS_BOOT_CHECK_MB=0 shareos-storage check vext2"); m=no; mounted vext2 && m=yes
 	[ -n "${VERBOSE:-}" ] && echo "$o"
-	check "ext2: shareos-storage check -> checked and mounted again, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && run shareos-notify list | tr '{' '\n' | grep 'fsck-vext2' | grep -q '\"resolved\": true'"
+	check "ext2: shareos-storage check -> checked and mounted again, message done" "echo \"\$o\" | grep -q 'no errors left' && [ $m = yes ] && note_done fsck-vext2"
 	run shareos-storage umount vext2 >/dev/null
 	check "ext2: clean after the check" "[ '$(fsstate $P)' = clean ]"
 fi

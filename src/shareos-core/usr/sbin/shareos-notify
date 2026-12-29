@@ -3,9 +3,20 @@
 // shareos-notify – messages of the box: kept for the web interface and sent
 // by e-mail and/or push (ntfy, Gotify, Telegram, webhook)
 //
-//   shareos-notify send <info|warn|error> <source> <key> <title_de> <title_en> [text_de] [text_en]
-//                                      a message; the same key is one message
-//                                      (counted, sent again after 24 h at most)
+//   shareos-notify send <info|warn|error> <source> <key> <kind> [name=value …]
+//                                      a message of the box: its kind (vol-full)
+//                                      and the values of its text (name=daten
+//                                      used=91). The text is made when it is
+//                                      shown or sent, in the language of the
+//                                      box. A value "@kind" is a text of its
+//                                      own (reason=@fsck-reason-errors). The
+//                                      same key is one message (counted, sent
+//                                      again after 24 h at most)
+//   shareos-notify send <info|warn|error> <source> <key> <title> <title> [text] [text]
+//                                      a text given as it is, the same in
+//                                      every language (messages of apps; the
+//                                      form of versions before 0.4.0-beta.7,
+//                                      which took a German and an English text)
 //   shareos-notify clear <key>         the cause is gone (e.g. the mirror is
 //                                      complete again); "<prefix>-*": all
 //                                      keys starting with "<prefix>-"
@@ -25,8 +36,11 @@
 // email_level; push, push_type ntfy|gotify|telegram|webhook, push_url,
 // push_token (Telegram: bot token), push_chat (Telegram: chat ID),
 // push_level; temp_max °C, disk_full %). Messages: /etc/shareos/notifications.json
-// (at most 100). SHAREOS_ROOT: fake root for tests; SHAREOS_NOTIFY_DRY=1
-// prints the deliveries instead of sending them.
+// (at most 100). Their texts in every language: /usr/share/shareos/notify.json,
+// built from tools/i18n/catalog.json ("notify") and the translations
+// (docs/TRANSLATING.md); the language is UCI shareos.ui.lang.
+// SHAREOS_ROOT: fake root for tests; SHAREOS_NOTIFY_TEXTS: the texts for them;
+// SHAREOS_NOTIFY_DRY=1 prints the deliveries instead of sending them.
 //
 'use strict';
 
@@ -85,9 +99,49 @@ function save(list) {
 
 function hostname() { return trim(readfile('/proc/sys/kernel/hostname') ?? 'shareos'); }
 
+// the language of the box (the one of the web interface)
 function lang() {
 	let l = conf().c.get('shareos', 'ui', 'lang');
-	return l == 'de' ? 'de' : 'en';
+	return match(l ?? '', /^[a-z]{2,3}$/) ? l : 'en';
+}
+
+/* ---------- texts ----------
+ * A message of the box is stored as its kind and its values:
+ *   { msg: 'vol-full', args: { name: 'daten', used: '91' } }
+ * and becomes a text when it is shown or sent – in the language of the box,
+ * in English when the language has no text for it. A value is a string, a
+ * text of its own ("@fsck-reason-errors") or a list of such texts with their
+ * own values ([ { msg: 'smart-pending', args: { v: 2 } }, … ]).
+ * A message given as text ({ title, text }; before 0.4.0-beta.7 a German and
+ * an English one: title_de, title_en, text_de, text_en) is shown as it is.
+ */
+let TEXTS = null;
+function texts() {
+	if (!TEXTS) TEXTS = jparse(readfile(getenv('SHAREOS_NOTIFY_TEXTS') ?? '/usr/share/shareos/notify.json') ?? 'null');
+	if (type(TEXTS) != 'object') TEXTS = {};
+	return TEXTS;
+}
+function known(kind) { return type(texts().en?.[kind]) == 'array'; }
+function template(kind, l) { return texts()[l]?.[kind] ?? texts().en?.[kind] ?? [ kind, '' ]; }
+function fill(tpl, args, l) {
+	return replace(tpl ?? '', /\{([a-z_]+)\}/g, (m, k) => {
+		let v = args?.[k];
+		if (type(v) == 'array') {
+			// a list of texts: "a; b. " – the sentence of the message follows it
+			let parts = map(filter(v, (x) => type(x) == 'object'), (x) => fill(template(x.msg, l)[0], x.args, l));
+			return length(parts) ? join('; ', parts) + '. ' : '';
+		}
+		v = '' + (v ?? '');
+		return substr(v, 0, 1) == '@' && known(substr(v, 1)) ? template(substr(v, 1), l)[0] : v;
+	});
+}
+function render(m, l) {
+	if (m.msg) {
+		let t = template(m.msg, l);
+		return { title: fill(t[0], m.args, l), text: fill(t[1], m.args, l) };
+	}
+	if (m.title != null) return { title: m.title, text: m.text ?? '' };
+	return l == 'de' ? { title: m.title_de ?? m.title_en ?? '', text: m.text_de ?? '' } : { title: m.title_en ?? m.title_de ?? '', text: m.text_en ?? '' };
 }
 
 function run(argv, input) {
@@ -113,12 +167,12 @@ function send_mail(n, m) {
 	let tls = n.smtp_tls ?? 'starttls', port = n.smtp_port ?? (tls == 'ssl' ? '465' : '587');
 	let url = (tls == 'ssl' ? 'smtps://' : 'smtp://') + host + ':' + port;
 	let from = n.mail_from || to;
-	let L = lang();
-	let subj = '[ShareOS ' + hostname() + '] ' + (L == 'de' ? m.title_de : m.title_en);
+	let t = render(m, lang());
+	let subj = '[ShareOS ' + hostname() + '] ' + t.title;
 	// RFC 2047 for non-ASCII subjects
 	let b64 = b64enc(subj);
 	let body = sprintf('From: ShareOS <%s>\r\nTo: %s\r\nSubject: =?UTF-8?B?%s?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n%s\r\n\r\n-- \r\nShareOS %s\r\n',
-		from, to, b64, (L == 'de' ? (m.text_de || m.title_de) : (m.text_en || m.title_en)), hostname());
+		from, to, b64, t.text || t.title, hostname());
 	let argv = [ ...CURL, '--url', url, '--mail-from', from ];
 	for (let r in split(to, /[ ,;]+/)) if (length(r)) push(argv, '--mail-rcpt', r);
 	if (tls == 'starttls') push(argv, '--ssl-reqd');
@@ -168,8 +222,8 @@ function secret_args(argv, hdr, url) {
 
 function send_push(n, m) {
 	let url = n.push_url, typ = n.push_type ?? 'ntfy';
-	let L = lang(), title = 'ShareOS ' + hostname() + ': ' + (L == 'de' ? m.title_de : m.title_en);
-	let text = (L == 'de' ? (m.text_de || m.title_de) : (m.text_en || m.title_en));
+	let t = render(m, lang()), title = 'ShareOS ' + hostname() + ': ' + t.title;
+	let text = t.text || t.title;
 	if (typ == 'telegram') {
 		if (!match(n.push_chat ?? '', /^-?[0-9]{1,20}$|^@[A-Za-z0-9_]{5,32}$/)) return 'push: telegram chat ID missing';
 		let icon = m.level == 'error' ? '🚨 ' : m.level == 'warn' ? '⚠️ ' : 'ℹ️ ';
@@ -214,32 +268,54 @@ function deliver(m, force) {
 
 /* ---------- messages ---------- */
 
-function cmd_send(level, source, key, tde, ten, xde, xen) {
-	if (!LEVELS[level] || !match(source ?? '', /^[a-z][a-z0-9-]{0,31}$/) || !match(key ?? '', /^[a-zA-Z0-9._-]{1,64}$/) || !tde)
-		return out({ error: 'usage: send <info|warn|error> <source> <key> <title_de> <title_en> [text_de] [text_en]' });
+// m: what the message says – { msg, args } (a kind with its values) or
+// { title_de, title_en, text_de, text_en } (a text as it is)
+function store(level, source, key, say) {
 	let list = load(), now = time(), m = null;
 	for (let x in list) if (x.key == key && !x.resolved) { m = x; break; }
 	let again = false;
 	if (m) {
 		m.last = now; m.count = (m.count ?? 1) + 1; m.level = level;
-		m.title_de = tde; m.title_en = ten || tde; m.text_de = xde ?? ''; m.text_en = xen ?? xde ?? '';
+		for (let k in [ 'msg', 'args', 'title', 'text', 'title_de', 'title_en', 'text_de', 'text_en' ]) delete m[k];
+		for (let k, v in say) m[k] = v;
 		again = now - (m.delivered ?? 0) >= RESEND;
 		if (again) m.read = false;
 	} else {
-		m = { id: substr(newid(), 0, 16), key, level, source, title_de: tde, title_en: ten || tde,
-			text_de: xde ?? '', text_en: xen ?? xde ?? '', time: now, last: now, count: 1, read: false, resolved: false };
+		m = { id: substr(newid(), 0, 16), key, level, source, ...say, time: now, last: now, count: 1, read: false, resolved: false };
 		push(list, m);
 		again = true;
 	}
 	// the list lives in the flash: a problem that stays (checked every 10
 	// minutes) only updates its counter there once an hour; texts or the level
 	// that changed are saved at once
-	let changed = !m.saved || m.level != m.saved_level || m.text_de != m.saved_text;
-	if (again || changed || now - m.saved >= 3600) { m.saved = now; m.saved_level = m.level; m.saved_text = m.text_de; }
+	let said = sprintf('%J', say);
+	let changed = !m.saved || m.level != m.saved_level || said != m.saved_text;
+	if (again || changed || now - m.saved >= 3600) { m.saved = now; m.saved_level = m.level; m.saved_text = said; }
 	if (again) { m.delivered = now; save(list); deliver(m); }
 	else if (m.saved == now) save(list);
-	system('logger -t shareos-notify ' + shq(level + ' ' + key + ': ' + m.title_en));
+	system('logger -t shareos-notify ' + shq(level + ' ' + key + ': ' + render(m, 'en').title));
 	out({ ok: true, id: m.id, sent: again });
+}
+
+// a message of the box by its kind (checks below, and "send" of the tools)
+function send(level, source, key, kind, args) { store(level, source, key, { msg: kind, args: args ?? {} }); }
+
+const USAGE = 'usage: send <info|warn|error> <source> <key> <kind> [name=value …]';
+function cmd_send(argv) {
+	let level = argv[0], source = argv[1], key = argv[2], rest = slice(argv, 3);
+	if (!LEVELS[level] || !match(source ?? '', /^[a-z][a-z0-9-]{0,31}$/) || !match(key ?? '', /^[a-zA-Z0-9._-]{1,64}$/) || !length(rest[0]))
+		return out({ error: USAGE });
+	if (known(rest[0])) {
+		let args = {};
+		for (let a in slice(rest, 1)) {
+			let m = match(a, /^([a-z_]{1,16})=(.*)$/s);
+			if (!m) return out({ error: USAGE });
+			args[m[1]] = substr(m[2], 0, 1000);
+		}
+		return send(level, source, key, rest[0], args);
+	}
+	// a text as it is: <title> <title> [text] [text] (once German and English)
+	store(level, source, key, { title_de: rest[0], title_en: rest[1] || rest[0], text_de: rest[2] ?? '', text_en: rest[3] ?? rest[2] ?? '' });
 }
 
 function cmd_clear(key) {
@@ -252,9 +328,18 @@ function cmd_clear(key) {
 	out({ ok: true, cleared: n });
 }
 
+// the list with the texts: title and text in the language of the box; the
+// German and the English text under the names they had before 0.4.0-beta.7
+// (ShareOS Desktop and scripts read them)
 function cmd_list() {
-	let list = load();
-	out({ items: reverse(list), unread: length(filter(list, (x) => !x.read && !x.resolved)) });
+	let list = load(), l = lang();
+	for (let x in list) {
+		let t = render(x, l), en = render(x, 'en'), de = render(x, 'de');
+		x.title = t.title; x.text = t.text;
+		x.title_en = en.title; x.text_en = en.text; x.title_de = de.title; x.text_de = de.text;
+		delete x.saved_text;
+	}
+	out({ items: reverse(list), unread: length(filter(list, (x) => !x.read && !x.resolved)), lang: l });
 }
 
 function cmd_mark(what, del) {
@@ -267,9 +352,7 @@ function cmd_mark(what, del) {
 
 function cmd_test() {
 	let n = conf().n;
-	let m = { level: 'info', source: 'system', key: 'test', last: time(),
-		title_de: 'Testnachricht', title_en: 'Test message',
-		text_de: 'Wenn du das liest, kommen Nachrichten von ShareOS an.', text_en: 'If you read this, messages from ShareOS arrive.' };
+	let m = { level: 'info', source: 'system', key: 'test', last: time(), msg: 'test', args: {} };
 	if (n.email != '1' && n.push != '1') return out({ error: 'neither e-mail nor push is switched on' });
 	let errs = deliver(m, true);
 	out(length(errs) ? { error: join('; ', errs) } : { ok: true });
@@ -300,9 +383,7 @@ function check_raid() {
 		let h = cur ? match(line, /\[[0-9]+\/[0-9]+\] \[([U_]+)\]/) : null;
 		if (!h) continue;
 		if (index(h[1], '_') >= 0)
-			cmd_send('error', 'storage', 'raid-' + cur, 'RAID ' + cur + ' unvollständig', 'RAID ' + cur + ' degraded',
-				'Eine Platte fehlt oder ist ausgefallen (' + h[1] + '). Die Daten liegen nur noch auf einer Platte. Neue Platte einsetzen und unter Speicher „Spiegel reparieren“ wählen.',
-				'A disk is missing or failed (' + h[1] + '). The data is on one disk only. Put in a new disk and choose “Repair mirror” under Storage.');
+			send('error', 'storage', 'raid-' + cur, 'raid-degraded', { md: cur, health: h[1] });
 		else cmd_clear('raid-' + cur);
 		cur = null;
 	}
@@ -316,16 +397,14 @@ function check_volumes(n) {
 		if (v.enabled == '0') return;
 		let mp = '/mnt/' + name;
 		if (index(mounts, ' ' + mp + ' ') < 0) {
-			cmd_send('error', 'storage', 'vol-missing-' + name, 'Laufwerk „' + name + '“ nicht verfügbar', 'Volume “' + name + '” not available',
-				'Das Laufwerk ist nicht eingehängt (Platte fehlt, defekt oder wird noch geprüft).', 'The volume is not mounted (disk missing, broken or still being checked).');
+			send('error', 'storage', 'vol-missing-' + name, 'vol-missing', { name });
 			return;
 		}
 		cmd_clear('vol-missing-' + name);
 		let f = split(trim(split(sh_out('df -k ' + shq(mp)), '\n')[1] ?? ''), /\s+/);
 		let used = length(f) >= 5 ? +replace(f[4], '%', '') : 0;
 		if (used >= full)
-			cmd_send(used >= 98 ? 'error' : 'warn', 'storage', 'vol-full-' + name, 'Laufwerk „' + name + '“ zu ' + used + ' % voll', 'Volume “' + name + '” ' + used + ' % full',
-				'Bitte Platz schaffen oder alte Dateien verschieben.', 'Please free some space or move old files.');
+			send(used >= 98 ? 'error' : 'warn', 'storage', 'vol-full-' + name, 'vol-full', { name, used });
 		else if (used < full - 2) cmd_clear('vol-full-' + name);
 	});
 }
@@ -354,40 +433,27 @@ function check_temp(n) {
 		// a box with fan control that gives no reading: the MCU daemon or the
 		// sensor is gone, shareos-board has put the fan to full speed
 		if (board_control())
-			cmd_send('error', 'system', 'temp-sensor', 'Temperatur der Box nicht lesbar', 'Temperature of the box cannot be read',
-				'Seit über 90 Sekunden kommt kein Wert; der Lüfter läuft sicherheitshalber mit voller Drehzahl. Die Box neu starten, wenn es so bleibt.',
-				'No value for more than 90 seconds; the fan runs at full speed to be safe. Restart the box if it stays that way.');
+			send('error', 'system', 'temp-sensor', 'temp-sensor');
 		return;
 	}
 	cmd_clear('temp-sensor');
 	if (t >= max)
-		cmd_send('warn', 'system', 'temp', 'Box zu warm: ' + int(t) + ' °C', 'Box too warm: ' + int(t) + ' °C',
-			'Lüfter, Staub und Aufstellort prüfen (Grenze ' + max + ' °C).', 'Check the fan, dust and where the box stands (limit ' + max + ' °C).');
+		send('warn', 'system', 'temp', 'temp-high', { temp: int(t), max });
 	else if (t < max - 3) cmd_clear('temp');
 }
 
-// reasons of the SMART rating (rpcd smart_assess) as text
-const SMART_TXT = {
-	failed: [ 'Gesamtbewertung der Platte: FEHLER', 'overall assessment of the disk: FAILED' ],
-	test_failed: [ 'letzter Selbsttest fehlgeschlagen', 'last self-test failed' ],
-	reallocated: [ 'umgelagerte Sektoren: %s', 'reallocated sectors: %s' ],
-	pending: [ 'schwebende Sektoren: %s', 'pending sectors: %s' ],
-	uncorrectable: [ 'nicht korrigierbare Sektoren: %s', 'uncorrectable sectors: %s' ],
-	crc: [ 'Übertragungsfehler (CRC): %s – Anschluss prüfen', 'transfer errors (CRC): %s – check the connection' ],
-	errors: [ 'Fehler im Fehlerprotokoll: %s', 'errors in the error log: %s' ],
-	worn: [ 'SSD fast verbraucht: noch %s %%', 'SSD almost worn out: %s %% left' ],
-	wearing: [ 'SSD-Lebensdauer: noch %s %%', 'SSD life: %s %% left' ],
-	hot: [ 'Temperatur %s °C', 'temperature %s °C' ],
-	warm: [ 'Temperatur %s °C', 'temperature %s °C' ]
-};
-function smart_reason(s, r, en) {
+// a reason of the SMART rating (rpcd smart_assess) as a text of its own with
+// its value: { msg: 'smart-pending', args: { v: 2 } }
+const SMART_VALUE = { reallocated: 'reallocated', pending: 'pending', uncorrectable: 'uncorrectable', crc: 'crc_errors', errors: 'error_count',
+	worn: 'life_left', wearing: 'life_left', hot: 'temperature', warm: 'temperature' };
+const SMART_KIND = { failed: 'smart-failed', test_failed: 'smart-test-failed', hot: 'smart-temp', warm: 'smart-temp' };
+function smart_reason(s, r) {
 	let m = match(r, /^attr_(now|past):(.+)$/);
-	if (m) return sprintf(en ? 'attribute %s below its threshold%s' : 'Wert %s unter der Schwelle%s', m[2], m[1] == 'past' ? (en ? ' (earlier)' : ' (früher)') : '');
-	let t = SMART_TXT[r];
-	if (!t) return r;
-	let v = { reallocated: s.reallocated, pending: s.pending, uncorrectable: s.uncorrectable, crc: s.crc_errors, errors: s.error_count,
-		worn: s.life_left, wearing: s.life_left, hot: s.temperature, warm: s.temperature }[r];
-	return sprintf(t[en ? 1 : 0], v ?? '?');
+	if (m) return { msg: 'smart-attr-' + m[1], args: { name: m[2] } };
+	let kind = SMART_KIND[r] ?? 'smart-' + r;
+	// a reason this version has no text for: its name as it is
+	if (!known(kind)) return { msg: r };
+	return { msg: kind, args: { v: SMART_VALUE[r] ? s[SMART_VALUE[r]] ?? '?' : '' } };
 }
 
 // internal disks (not USB)
@@ -417,12 +483,8 @@ function check_smart() {
 		let rating = s.rating ?? (s.passed === false ? 'bad' : ((+s.reallocated > 0 || +s.pending > 0 || +s.uncorrectable > 0) ? 'warn' : 'good'));
 		let reasons = s.reasons ?? [];
 		if (rating == 'good') { cmd_clear('smart-' + disk); continue; }
-		let de = join('; ', map(reasons, (r) => smart_reason(s, r, false))), en = join('; ', map(reasons, (r) => smart_reason(s, r, true)));
-		cmd_send(rating == 'bad' ? 'error' : 'warn', 'storage', 'smart-' + disk,
-			'Platte ' + disk + ': ' + (rating == 'bad' ? 'SMART meldet Probleme' : 'SMART meldet Auffälligkeiten'),
-			'Disk ' + disk + ': ' + (rating == 'bad' ? 'SMART reports problems' : 'SMART reports warnings'),
-			(de ? de + '. ' : '') + (rating == 'bad' ? 'Daten sichern und die Platte bald tauschen.' : 'Unter Speicher → Gesundheit beobachten.'),
-			(en ? en + '. ' : '') + (rating == 'bad' ? 'Back up the data and replace the disk soon.' : 'Keep an eye on it under Storage → Health.'));
+		send(rating == 'bad' ? 'error' : 'warn', 'storage', 'smart-' + disk, rating == 'bad' ? 'smart-bad' : 'smart-warn',
+			{ disk, reasons: map(reasons, (r) => smart_reason(s, r)) });
 	}
 }
 
@@ -431,8 +493,7 @@ function check_update() {
 	try { s = json(readfile(ROOT + '/tmp/shareos-update/state.json') ?? 'null'); } catch (e) { }
 	let c = s?.check;
 	if (c?.update_available && c.latest)
-		cmd_send('info', 'update', 'update-' + c.latest, 'Update verfügbar: ' + c.latest, 'Update available: ' + c.latest,
-			'Unter System → Firmware installieren.', 'Install it under System → Firmware.');
+		send('info', 'update', 'update-' + c.latest, 'update-available', { version: c.latest });
 }
 
 // a box of a model that is being added (BOARD_DEVTEST, board.sh): a reminder
@@ -440,9 +501,7 @@ function check_update() {
 // view, which has no overview banner)
 function check_devtest() {
 	if (match(readfile(ROOT + '/tmp/sys/board.env') ?? '', /(^|\n)BOARD_DEVTEST="?1"?/))
-		cmd_send('info', 'system', 'devtest', 'Testimage für ein neues Modell', 'Test image for a new model',
-			'root behält das Passwort shareos – die Box nur im eigenen Netz nutzen. Bitte die Geräteinfo schicken: http://<Box>/deviceinfo',
-			'root keeps the password shareos – use the box only in your own network. Please send the device info: http://<box>/deviceinfo');
+		send('info', 'system', 'devtest', 'devtest');
 }
 
 // an update set changed system files aside (overlay-set-aside.sh in the start
@@ -455,10 +514,7 @@ function check_set_aside() {
 		if (!length(files)) continue;
 		let shown = join(', ', slice(files, 0, 5)) + (length(files) > 5 ? sprintf(' (+%d)', length(files) - 5) : '');
 		let at = substr(dir, length(ROOT));
-		cmd_send('warn', 'system', 'set-aside-' + substr(at, length('/overlay/replaced-')),
-			'Geänderte Systemdateien beiseitegelegt', 'Changed system files set aside',
-			sprintf('Das Update hat auf der Box geänderte Systemdateien nach %s verschoben, damit sie die neuen nicht verdecken: %s', at, shown),
-			sprintf('The update moved system files changed on the box to %s, so they do not hide the new ones: %s', at, shown));
+		send('warn', 'system', 'set-aside-' + substr(at, length('/overlay/replaced-')), 'set-aside', { dir: at, files: shown });
 		writefile(dir + '/.notified', '');
 	}
 }
@@ -473,7 +529,7 @@ function cmd_check() {
 }
 
 switch (ARGV[0]) {
-case 'send': cmd_send(ARGV[1], ARGV[2], ARGV[3], ARGV[4], ARGV[5], ARGV[6], ARGV[7]); break;
+case 'send': cmd_send(slice(ARGV, 1)); break;
 case 'clear': cmd_clear(ARGV[1]); break;
 case 'check': cmd_check(); break;
 case 'list': cmd_list(); break;

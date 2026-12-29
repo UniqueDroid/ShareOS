@@ -8,7 +8,11 @@ tools/i18n/build-lang.py. Checks that
   - placeholders ($1 …) are kept and every regular expression compiles,
   - no pattern is hidden: an earlier pattern in the file that matches every
     example text of a later one would take all its texts,
-  - the catalog has no regular expression twice.
+  - the catalog has no regular expression twice,
+  - the messages of the box (catalog "notify", built into
+    usr/share/shareos/notify.json) are there in every language, built from
+    the current catalog, with the same values ({name} …) as the English text;
+    a value that names a text of its own (@kind) names one that exists.
 
   tests/check-i18n.py
 """
@@ -87,5 +91,65 @@ for l in langs:
             re.compile(w[0])
         except re.error as e:
             errors.append(f'{code}: bad word pattern {w[0]!r}: {e}')
-print('\n'.join(errors) if errors else f'{len(langs) - 1} languages OK (catalog: {len(cat["exact"])} texts, {len(cat["patterns"])} patterns, {len(cat["words"])} words)')
+# the messages of the box
+NOTIFY = 'src/shareos-core/usr/share/shareos/notify.json'
+named = re.compile(r'\{[a-z_]+\}')
+kinds = [n[0] for n in cat.get('notify', [])]
+for k in kinds:
+    if not re.fullmatch(r'[a-z][a-z0-9-]{1,31}', k):
+        errors.append(f'catalog: not a kind of message: {k!r}')
+    if kinds.count(k) > 1:
+        errors.append(f'catalog: message twice: {k!r}')
+try:
+    texts = json.load(open(NOTIFY, encoding='utf-8'))
+except Exception as e:  # noqa: BLE001
+    texts = {}
+    errors.append(f'{NOTIFY}: {e}')
+if texts:
+    en = {k: [t, x] for k, t, x in cat.get('notify', [])}
+    if texts.get('en') != en:
+        errors.append(f'{NOTIFY}: "en" is not the catalog (rebuild with tools/i18n/build-lang.py --all)')
+    for l in langs:
+        code = l['code']
+        if code not in texts:
+            errors.append(f'{NOTIFY}: language {code} missing')
+            continue
+        if list(texts[code]) != kinds:
+            errors.append(f'{NOTIFY}: {code} does not have the messages of the catalog (rebuild)')
+            continue
+        same = 0
+        for k in kinds:
+            for i, what in enumerate(('title', 'text')):
+                v, e = texts[code][k][i], en[k][i]
+                if sorted(named.findall(v)) != sorted(named.findall(e)):
+                    errors.append(f'{code}: message {k}, {what}: values differ from {e!r}')
+                if bool(v) != bool(e):
+                    errors.append(f'{code}: message {k}: {what} {"missing" if e else "not in English"}')
+                same += code != 'en' and v == e and bool(re.search(r'[a-z]{4} [a-z]{4}', e))
+        if same > 3:
+            errors.append(f'{code}: {same} messages are still English (NT<n>/NB<n> in tools/i18n/{code}.tsv)')
+# The tools of the box: no text of a language in them (German was written
+# there next to the English until 0.4.0-beta.6) – a message is a kind of the
+# catalog with its values. Every kind is used by a tool, and what a tool names
+# as "@kind" (a value that is a text of its own) exists.
+import glob  # noqa: E402
+TOOLS = sorted(glob.glob('src/shareos-core/usr/sbin/*') + glob.glob('board/dlink/*/rootfs-overlay/usr/sbin/*') + glob.glob('board/dlink/*/rootfs-overlay/etc/init.d/*'))
+used = set()
+for f in TOOLS:
+    try:
+        src = open(f, encoding='utf-8').read()
+    except (UnicodeDecodeError, IsADirectoryError):
+        continue
+    for i, line in enumerate(src.split('\n'), 1):
+        if re.search(r'[äöüÄÖÜß„]', line):
+            errors.append(f'{f}:{i}: German text in a tool: {line.strip()[:70]}')
+    for m in re.finditer(r'@([a-z][a-z0-9-]+)', src):
+        if m.group(1).startswith(('fsck-', 'smart-')) and m.group(1) not in kinds:
+            errors.append(f'{f}: @{m.group(1)} is not a message of the catalog')
+    used |= {k for k in kinds if re.search(r'(?<![a-z0-9-])' + re.escape(k) + r'(?![a-z0-9-])', src)}
+for k in kinds:
+    if k not in used and not k.startswith('smart-'):      # the reasons of SMART are put together from the rating
+        errors.append(f'catalog: message {k} is used by no tool')
+
+print('\n'.join(errors) if errors else f'{len(langs) - 1} languages OK (catalog: {len(cat["exact"])} texts, {len(cat["patterns"])} patterns, {len(cat["words"])} words, {len(kinds)} messages)')
 sys.exit(1 if errors else 0)

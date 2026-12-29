@@ -2815,3 +2815,85 @@ E2330	Muda a vista de imediato, neste navegador.
 E2331	Mostrar na página de início de sessão
 E2332	Os dois interruptores aplicam-se a todos. Desligados, cada navegador mantém a vista que tem.
 E2333	a vista de ambiente de trabalho já faz parte do ShareOS e não precisa de app
+NT0	Mensagem de teste
+NB0	Se você está lendo isto, as mensagens do ShareOS estão chegando.
+NT1	RAID {md} degradado
+NB1	Um disco está faltando ou falhou ({health}). Os dados estão em apenas um disco. Coloque um disco novo e escolha “Reparar espelho” em Armazenamento.
+NT2	Volume “{name}” indisponível
+NB2	O volume não está montado (disco ausente, com defeito ou ainda em verificação).
+NT3	Volume “{name}” {used} % cheio
+NB3	Libere espaço ou mova arquivos antigos.
+NT4	Não é possível ler a temperatura do equipamento
+NB4	Nenhum valor há mais de 90 segundos; por segurança, o ventilador gira na velocidade máxima. Reinicie o equipamento se continuar assim.
+NT5	Equipamento quente demais: {temp} °C
+NB5	Verifique o ventilador, a poeira e o local do equipamento (limite {max} °C).
+NT6	Disco {disk}: o SMART relata problemas
+NB6	{reasons}Faça backup dos dados e troque o disco em breve.
+NT7	Disco {disk}: o SMART relata anomalias
+NB7	{reasons}Acompanhe em Armazenamento → Saúde.
+NT8	avaliação geral do disco: FALHA
+NT9	o último autoteste falhou
+NT10	setores realocados: {v}
+NT11	setores pendentes: {v}
+NT12	setores incorrigíveis: {v}
+NT13	erros de transferência (CRC): {v} – verifique a conexão
+NT14	erros no registro de erros: {v}
+NT15	SSD quase gasto: restam {v} %
+NT16	vida útil do SSD: restam {v} %
+NT17	temperatura {v} °C
+NT18	atributo {name} abaixo do limite
+NT19	atributo {name} abaixo do limite (anteriormente)
+NT20	Atualização disponível: {version}
+NB20	Instale em Sistema → Firmware.
+NT21	Imagem de teste para um novo modelo
+NB21	root mantém a senha shareos – use o equipamento apenas na sua própria rede. Envie as informações do dispositivo: http://<equipamento>/deviceinfo
+NT22	Arquivos de sistema alterados postos de lado
+NB22	A atualização moveu para {dir} os arquivos de sistema alterados no equipamento, para que não escondam os novos: {files}
+NT23	Falha na atualização do DNS dinâmico
+NB23	Sistema → Rede → DynDNS: {error}
+NT24	Cópia USB concluída
+NB24	{files} arquivos ({mb} MB) em {dest}.
+NT25	Falha na cópia USB
+NB25	Cópia USB interrompida: {error}
+NT26	Certificado Let's Encrypt não renovado
+NB26	Nova tentativa amanhã. Registro: {log}
+NT27	Senha SMB de {user} não definida
+NB27	Esta conta não consegue entrar nos compartilhamentos. Defina a senha da conta novamente.
+NT28	Falha na sincronização em nuvem “{job}”
+NB28	{error}
+NT29	Falha no snapshot “{job}”
+NB29	{error}
+NT30	Falha na tarefa de armazenamento
+NB30	{error}
+NT31	Volume {name}: verificação necessária
+NB31	Nesta unidade {fs}: {reason}. Com este tamanho a verificação leva horas, por isso não é feita na inicialização. Faça backup dos dados e depois, no terminal: shareos-storage check {name}
+NT32	há erros registrados no sistema de arquivos
+NT33	não foi desmontado corretamente
+NT34	Volume {name}: erros no sistema de arquivos
+NB34	A verificação automática na montagem não conseguiu reparar tudo. Faça backup dos dados e verifique o sistema de arquivos manualmente (e2fsck).
+NT35	Falha na tarefa “{job}” de {app}
+NB35	Código de saída {rc} – veja o registro em Apps → Instalados, botão “Tarefas” do app.
+NT36	Falha na tarefa “{job}” de {app}
+NB36	Limite de tempo excedido.
+NT37	Falta de energia – o equipamento está no nobreak
+NT38	Falta de energia – o equipamento está no nobreak
+NB38	Ele desliga após {minutes} minutos se a energia não voltar.
+NT39	A energia voltou
+NT40	Bateria do nobreak quase vazia – o equipamento desliga
+NT41	O equipamento desliga por causa do nobreak
+NT42	Sem conexão com o nobreak
+NB42	Verifique o cabo USB.
+NT43	Trocar a bateria do nobreak
+NB43	O nobreak relata uma bateria gasta.
+NT44	ShareOS Lite está instalado no volume {volume}
+NB44	Reinicie o equipamento agora: depois disso o sistema roda a partir do disco e as configurações são mantidas.
+NT45	DNS-323 rev A1: ainda não testado
+NB45	Até agora o ShareOS rodou apenas na rev B1. O processador e o chip SATA desta revisão são outros; os drivers deles estão incluídos. Verifique o ventilador, a temperatura (Visão geral), os LEDs, os botões e o desligamento, e relate o resultado no GitHub.
+NT46	DNS-323 rev C1: ventilador ainda não testado
+NB46	Até agora o ShareOS rodou apenas na rev B1. O driver do ventilador desta revisão é novo e ainda não rodou em nenhum equipamento: acompanhe a temperatura em Visão geral nas primeiras horas e verifique se o ventilador liga. Nesta revisão o sistema não consegue ler o botão de reset. Relate o resultado no GitHub.
+NT47	ShareOS Lite roda a partir da memória RAM
+NB47	Nada é guardado ainda. Crie um volume (ext4) em Armazenamento: o sistema é instalado nele; depois reinicie o equipamento.
+NT48	Falha na cópia USB
+NB48	A unidade de destino {volume} não está montada.
+NT49	Falha na cópia USB
+NB49	Espaço insuficiente em {volume}: são necessários {need} MB, há {free} MB livres. Nada foi copiado.

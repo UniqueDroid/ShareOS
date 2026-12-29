@@ -11,10 +11,11 @@ function notify_run(args) {
 	try { j = json(trim(r.out) || 'null'); } catch (e) { }
 	return type(j) == 'object' ? j : { error: trim(r.out) || 'failed' };
 }
-// the list only when the messages changed; anything else changes them
+// the list only when the messages or the language of the box changed (the
+// tool makes the texts in that language); anything else changes them
 function notify_json(args) {
 	if (args[0] == 'list')
-		return memo('notes', fstamp('/etc/shareos/notifications.json'), 60, () => notify_run(args));
+		return memo('notes', fstamp('/etc/shareos/notifications.json') + '|' + (cursor().get('shareos', 'ui', 'lang') ?? ''), 60, () => notify_run(args));
 	forget('notes');
 	return notify_run(args);
 }

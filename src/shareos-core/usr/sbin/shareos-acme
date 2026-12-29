@@ -95,8 +95,7 @@ renew() {
 		   logger -t shareos-acme "certificate for $(name) renewed" 2>/dev/null; echo renewed ;;
 		1) echo "still valid" ;;
 		*) echo "renewal failed" > /tmp/shareos-acme.error
-		   /usr/sbin/shareos-notify send warn network acme-error "Let's-Encrypt-Zertifikat nicht erneuert" \
-			"Let's Encrypt certificate not renewed" "Neuer Versuch morgen. Protokoll: $LOG" "Next try tomorrow. Log: $LOG" >/dev/null 2>&1
+		   /usr/sbin/shareos-notify send warn network acme-error acme-failed "log=$LOG" >/dev/null 2>&1
 		   exit 1 ;;
 	esac
 }

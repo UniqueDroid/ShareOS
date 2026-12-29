@@ -41,7 +41,7 @@
 // for the local domains ([/<domain>/]) to the DNS servers it got from the
 // network (the router). Both are kept apart from the upstream servers set
 // in the web interface; the names set last are in LOCAL_STATE.
-// Own local entries (DNS-FILTER tab → Lokale Einträge, or AdGuard's own
+// Own local entries (DNS FILTER tab → LOCAL ENTRIES, or AdGuard's own
 // "DNS rewrites") are plain rewrites too; the box's names are not offered there.
 //
 // HTTPS: AdGuard's interface also runs on https_port (default web_port + 1)
