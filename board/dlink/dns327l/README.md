@@ -13,9 +13,11 @@ an update from ShareOS, a USB 3 device, the way back to D-Link or Alt-F.
 
 - The power button has to be held for about 5 seconds, a short press does
   nothing (the same under Alt-F).
-- **Open:** *Overview* stayed at 44 °C on this box while the disks and a
-  thermometer in the case showed something else (#61). The fan follows this
-  value: if it does not move, the fan does not react to heat.
+- *Overview* shows the sensor of the microcontroller on the board, not the air
+  or the disks. On this box it was 41 °C with the disks at 34 to 36 °C and a
+  thermometer in the case at 35.4 to 35.8 °C. It is not stuck (38 to 44 °C on
+  different days), but moves slowly: six minutes of full fan speed changed
+  neither this value nor the processor's (59 °C).
 
 The idea is the one of the DNS-323: a kernel of its own, and the system of the
 DNS-320L. Its programs are built for ARMv5 and run on ARMv7.
