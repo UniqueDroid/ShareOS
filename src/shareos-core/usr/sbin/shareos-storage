@@ -744,8 +744,9 @@ cmd_boot() {
 }
 
 # SMART self-test on every disk in a bay (cron: storage.global.smart_test).
-# When all tests are done (long: hours) the values are read again through
-# rpcd, so the overview and the messages (shareos-notify) see the result.
+# When all tests are done (long: hours) the values are read again
+# (shareos-smart), so the overview and the messages (shareos-notify) see the
+# result.
 cmd_smart_test() {
 	case "$1" in short|long) ;; *) echo "smart-test short|long" >&2; return 2 ;; esac
 	started=
@@ -766,7 +767,7 @@ cmd_smart_test() {
 			[ $busy = 0 ] && break
 			sleep 1800; i=$((i + 1))
 		done
-		for n in $started; do ubus call shareos.storage smart "{\"disk\":\"$n\"}" >/dev/null 2>&1; done
+		for n in $started; do /usr/sbin/shareos-smart read "$n" >/dev/null 2>&1; done
 		/usr/sbin/shareos-notify check >/dev/null 2>&1
 	) >/dev/null 2>&1 </dev/null &
 	return 0

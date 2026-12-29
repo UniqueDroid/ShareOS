@@ -40,17 +40,23 @@ EOF
 cat > $T/tmp/shareos-storage/smart-sdb.json <<EOF
 {"time":$now,"passed":true,"temperature":35,"model":"Samsung SSD 870","serial":"S-TEST2","life_left":97,"rating":"good"}
 EOF
-# a fake ubus: sda is asleep, sdb gets fresh values (as rpcd would read them)
-cat > $T/ubus <<EOF
+# a stand-in for shareos-smart: sda is asleep, sdb gets fresh values. And one
+# for ubus, which must not be asked: rpcd answers one call at a time, and
+# smartctl takes more than a second per disk
+cat > $T/smart <<EOF
 #!/bin/sh
-echo "\$*" >> $T/ubus.log
+echo "\$*" >> $T/smart.log
 case "\$*" in
 	*sda*) echo '{"standby":true}' ;;
 	*sdb*) echo '{"time":$now,"passed":false,"temperature":61,"model":"Samsung SSD 870","serial":"S-TEST2","life_left":8,"rating":"bad"}' ;;
 esac
 EOF
-chmod 755 $T/ubus
-export SHAREOS_ROOT=$T SHAREOS_TEST_UBUS=$T/ubus
+cat > $T/ubus <<EOF
+#!/bin/sh
+echo "\$*" >> $T/ubus.log
+EOF
+chmod 755 $T/smart $T/ubus
+export SHAREOS_ROOT=$T SHAREOS_TEST_UBUS=$T/ubus SHAREOS_TEST_SMART=$T/smart
 run() { "$UCODE" -L "${BIN:+$BIN/../lib/ucode}" "$Z" "$@"; }
 set_() { echo "$1" | run set; }
 js() { python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if ($1) else 1)"; }
@@ -73,17 +79,18 @@ check "PSK: a key needs its identity" "set_ '{\"psk_identity\":\"\"}' | js \"'ps
 check "PSK: removed together" "set_ '{\"psk\":\"\",\"psk_identity\":\"\"}' | js \"not d['psk'] and d['psk_identity']==''\" && [ ! -e $T/etc/shareos/zabbix.psk ]"
 check "switching on without the system app: clear error" "set_ '{\"enabled\":true}' | js \"'not installed' in d['error']\""
 
-check "collect: the disks in the bays from the SMART cache, no USB stick" "run collect | js \"sorted(d['disks'])==['sda','sdb'] and d['disks']['sda']['temperature']==38 and d['disks']['sda']['rating']==1\" && [ ! -e $T/ubus.log ]"
+check "collect: the disks in the bays from the SMART cache, no USB stick" "run collect | js \"sorted(d['disks'])==['sda','sdb'] and d['disks']['sda']['temperature']==38 and d['disks']['sda']['rating']==1\" && [ ! -e $T/ubus.log ] && [ ! -e $T/smart.log ]"
 check "discovery disk: LLD macros" "run discovery disk | js \"d==[{'{#DISK}':'sda','{#MODEL}':'WDC WD40EFRX','{#SERIAL}':'WD-TEST1'},{'{#DISK}':'sdb','{#MODEL}':'Samsung SSD 870','{#SERIAL}':'S-TEST2'}]\""
 g() { run get "$@"; }
 check "disk values" "[ \"\$(g disk sda temperature)\" = 38 ] && [ \"\$(g disk sda pending)\" = 2 ] && [ \"\$(g disk sda passed)\" = 1 ] && [ \"\$(g disk sda standby)\" = 0 ] && [ \"\$(g disk sdb life_left)\" = 97 ] && [ \"\$(g disk sda model)\" = 'WDC WD40EFRX' ]"
 check "disk age in seconds" "a=\$(g disk sda age); [ \"\$a\" -ge 0 ] && [ \"\$a\" -lt 60 ]"
 check "missing value: empty" "[ -z \"\$(g disk sda life_left)\" ]"
 check "unknown disk / key / invalid name: error text" "g disk sdz temperature | grep -q '^error: no values' && g disk sda nonsense | grep -q '^error: unknown key' && g disk 'sda;id' temperature | grep -q '^error: invalid disk'"
-# older cache: rpcd is asked again – sda sleeps (keeps its values), sdb has new ones
+# older cache: the disks are asked again through shareos-smart – sda sleeps
+# (keeps its values), sdb has new ones
 touch -d '2 hours ago' $T/tmp/shareos-storage/smart-sda.json $T/tmp/shareos-storage/smart-sdb.json
 run collect >/dev/null
-check "older cache: read again through ubus (rpcd), without waking disks" "grep -q 'call shareos.storage smart {\"disk\":\"sda\"}' $T/ubus.log && grep -q '\"disk\":\"sdb\"' $T/ubus.log"
+check "older cache: read again by shareos-smart, not through rpcd" "grep -qx 'read sda' $T/smart.log && grep -qx 'read sdb' $T/smart.log && [ ! -e $T/ubus.log ]"
 check "a sleeping disk keeps its last values, standby 1" "[ \"\$(g disk sda standby)\" = 1 ] && [ \"\$(g disk sda temperature)\" = 38 ]"
 check "new values of a disk: critical, hot, worn" "[ \"\$(g disk sdb rating)\" = 2 ] && [ \"\$(g disk sdb temperature)\" = 61 ] && [ \"\$(g disk sdb life_left)\" = 8 ] && [ \"\$(g disk sdb passed)\" = 0 ]"
 check "box values: temperature, fan, version, model" "[ \"\$(g box temperature)\" = 41 ] && [ \"\$(g box fan_rpm)\" = 2200 ] && [ \"\$(g box fan_pwm)\" = 127 ] && [ \"\$(g box version)\" = 0.2.0-beta.15 ] && [ \"\$(g box board)\" = 'DNS-320L rev A' ]"

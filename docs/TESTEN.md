@@ -837,6 +837,7 @@ Nichts Neues zu bedienen; die Schritte prüfen, ob die Korrekturen auf einer ech
 **SMART**
 
 12. `rm -f /tmp/shareos-storage/smart-*.json; shareos-notify check`: Die Dateien sind wieder da (die Prüfung liest SMART selbst, wenn die Werte älter als 6 Stunden sind). Eine Platte im Standby wird dafür nicht geweckt.
+    Seit 0.4.0-beta.7 fragt ein eigenes Werkzeug die Platten (`shareos-smart`), nicht mehr der Dienst hinter der Weboberfläche, der einen Aufruf nach dem anderen beantwortet. Bei wachen Platten: `touch -d @$(( $(date +%s) - 2400 )) /tmp/shareos-storage/smart-*.json; time ubus call shareos.storage status >/dev/null` antwortet in deutlich unter einer Sekunde (vorher über eine Sekunde je Platte), und innerhalb einer Minute zeigt `ls -l /tmp/shareos-storage/` die Dateien mit der aktuellen Uhrzeit.
 
 **Geheimnisse**
 
