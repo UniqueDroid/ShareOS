@@ -9,6 +9,7 @@ on:
     paths:
       - 'website/**'
       - 'docs/**'
+      - 'po/**'   # the page Translate shows the language files, and the languages in the making
       - 'README.md'
       - 'CHANGELOG.md'
       - '.github/workflows/pages.yml'

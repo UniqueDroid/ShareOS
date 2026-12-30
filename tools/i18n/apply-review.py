@@ -27,6 +27,14 @@ over blindly:
   the English text does not have – it is shown in pages and sent in e-mails;
 - a line that names no text of the file is reported.
 
+A language that is not there yet comes the same way: the block names it
+("name: Nederlands", for a language written from right to left "dir: rtl")
+and its lines are corrections of an empty translation. It is kept in
+po/draft/<code>.po – a language in the making, made from the template
+po/shareos.pot and brought up to it with every part that arrives. The
+firmware does not build it; a maintainer moves it to po/ when it is complete
+(docs/TRANSLATING.md, "A new language").
+
     tools/i18n/apply-review.py review.txt           the block in a file ("-": standard input)
     tools/i18n/apply-review.py --issue 123          the body of a GitHub issue (needs gh)
     tools/i18n/apply-review.py --check review.txt   say what would happen, change nothing
@@ -68,12 +76,17 @@ def text_hash(s):
 
 def parse(text):
     """the block of a review out of a text around it (an issue body) -> (lang, reviewer, [(what, id, seen, new)])"""
+    return parse_all(text)[:3]
+
+
+def parse_all(text):
+    """… and what a new language says about itself -> (lang, reviewer, items, { name, dir })"""
     lines = text.replace('\r\n', '\n').split('\n')
     try:
         start = next(i for i, l in enumerate(lines) if l.strip() == HEAD)
     except StopIteration:
         raise ValueError(f'no review found (the line "{HEAD}" is missing)')
-    lang, reviewer, items = None, '', []
+    lang, reviewer, items, about = None, '', [], {}
     for n, line in enumerate(lines[start + 1:], start + 2):
         line = line.strip()
         if line.startswith('```'):      # the end of the block in an issue
@@ -87,6 +100,14 @@ def parse(text):
         m = re.fullmatch(r'reviewer: (.{0,80})', line)
         if m:
             reviewer = m.group(1).strip()
+            continue
+        m = re.fullmatch(r'name: (.{1,40})', line)
+        if m:
+            about['name'] = m.group(1).strip()
+            continue
+        m = re.fullmatch(r'dir: (ltr|rtl)', line)
+        if m:
+            about['dir'] = m.group(1)
             continue
         m = re.fullmatch(r'ok ([0-9a-f]{12}) ([0-9a-f]{8})', line)
         if m:
@@ -105,7 +126,42 @@ def parse(text):
         raise ValueError(f'line {n}: not a line of a review: {line[:60]!r}')
     if not lang:
         raise ValueError('the review names no language ("lang: xx")')
-    return lang, reviewer, items
+    return lang, reviewer, items, about
+
+
+def start_language(folder, lang, about):
+    """the entries of a language in the making, up to the template -> (head, entries, is new);
+    raises ValueError when the language cannot be started"""
+    path = os.path.join(folder, 'draft', lang + '.po')
+    have, head, fresh = {}, None, not os.path.exists(path)
+    if fresh:
+        name = about.get('name', '')
+        if lang == 'en':
+            raise ValueError('English is the language the texts are written in – it cannot be added')
+        if not name:
+            raise ValueError(f'there is no po/{lang}.po; a new language needs its name ("name: …")')
+        if harmful(name, '') or '"' in name or '\\' in name:
+            raise ValueError('the name of the language has characters a name does not need')
+        head = po.header(lang, name)
+        if about.get('dir') == 'rtl':
+            head['X-ShareOS-Direction'] = 'rtl'
+    else:
+        head, old = po.read(path)
+        have = {e.key: e for e in old if e.msgid}
+    _, template = po.read(os.path.join(folder, 'shareos.pot'))
+    entries = []
+    for t in template:
+        if not t.msgid:
+            continue
+        e = have.get(t.key) or po.Entry(t.msgid, '', t.msgctxt)
+        e.comments = list(t.comments)       # what the source says about the text is the template's
+        entries.append(e)
+    return head, entries, fresh
+
+
+DRAFT_NOTE = ['ShareOS – {name}',
+              'A language in the making: translated by people on the website of ShareOS, part by part.',
+              'The firmware does not build it yet – docs/TRANSLATING.md, "A new language".']
 
 
 def harmful(new, english):
@@ -208,14 +264,14 @@ def run(argv, check, say):
         print(__doc__)
         return 2
     try:
-        lang, reviewer, items = parse(text)
+        lang, reviewer, items, about = parse_all(text)
     except ValueError as e:
         say(f'review: {e}')
         return 2
-    path = os.path.join(os.environ.get('SHAREOS_PO', PO), lang + '.po')
+    folder = os.environ.get('SHAREOS_PO', PO)
+    path = os.path.join(folder, lang + '.po')
     if not os.path.exists(path):
-        say(f'review: there is no po/{lang}.po')
-        return 2
+        return run_draft(folder, lang, about, items, ('@' + who) if who else reviewer, issue, check, say)
     head, entries = po.read(path)
     name = ('@' + who) if who else reviewer
     note = 'read by ' + ', '.join(x for x in (name, ('issue #' + issue) if issue else '', datetime.date.today().isoformat()) if x)
@@ -224,6 +280,28 @@ def run(argv, check, say):
     if not check:
         po.write(path, head, entries, comment=po.leading_comment(path))
     say(f'po/{lang}.po: {ok} confirmed, {fixed} corrected{" (not written: --check)" if check else ""}; {left} of {sum(1 for e in entries if e.msgid)} texts not read yet')
+    for p in problems:
+        say('  ' + p)
+    return 1 if problems else 0
+
+
+def run_draft(folder, lang, about, items, name, issue, check, say):
+    """a part of a language that is not among the languages of the box yet"""
+    try:
+        head, entries, fresh = start_language(folder, lang, about)
+    except (ValueError, OSError) as e:
+        say(f'review: {e}')
+        return 2
+    note = 'translated by ' + ', '.join(x for x in (name, ('issue #' + issue) if issue else '', datetime.date.today().isoformat()) if x)
+    ok, fixed, problems = apply(entries, items, note if (name or issue) else '')
+    left = sum(1 for e in entries if not e.msgstr)
+    path = os.path.join(folder, 'draft', lang + '.po')
+    if not check and (fixed or ok or not fresh):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        comment = po.leading_comment(path) if not fresh else [c.format(name=head.get('Language-Team', lang)) for c in DRAFT_NOTE]
+        po.write(path, head, entries, comment=comment)
+    say(f'po/draft/{lang}.po ({"new language" if fresh else "language in the making"} “{head.get("Language-Team", lang)}”): {fixed} translated'
+        f'{", " + str(ok) + " confirmed" if ok else ""}{" (not written: --check)" if check else ""}; {left} of {len(entries)} texts not translated yet')
     for p in problems:
         say('  ' + p)
     return 1 if problems else 0

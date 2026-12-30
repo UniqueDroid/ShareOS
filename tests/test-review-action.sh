@@ -80,6 +80,11 @@ ln = lambda what, e, new=None: f'{what} {rev.entry_id(e.msgctxt, e.msgid)} {rev.
 hostile = f'Hello $(touch {t}/pwned-body) `touch {t}/pwned-tick` ; touch {t}/pwned-semi\n"; touch {t}/pwned-quote #\n@everyone\n'
 if kind == 'review':
     body = hostile + '\n```\nShareOS translation review v1\nlang: ru\nreviewer: Olga\n' + ln('ok', a) + '\n' + ln('fix', b, 'Исправленный перевод') + '\n```\n'
+elif kind == 'newlang':
+    # a language that is not there yet: its name, and two texts of the template translated
+    T = [e for e in po.read(os.path.join(repo, 'po', 'shareos.pot'))[1] if e.msgid and e.msgctxt is None and '{' not in e.msgid][:2]
+    body = hostile + '\n```\nShareOS translation review v1\nlang: nl\nname: Nederlands\nreviewer: Sanne\n' + ''.join(
+        f'fix {rev.entry_id(e.msgctxt, e.msgid)} {rev.text_hash("")} ' + json.dumps('NL ' + e.msgid) + '\n' for e in T) + '```\n'
 elif kind == 'stale':
     body = 'ShareOS translation review v1\nlang: ru\nok ' + rev.entry_id(a.msgctxt, a.msgid) + ' 00000000\n'
 else:
@@ -148,6 +153,18 @@ check "apply again: the branch is made anew from main, no second pull request" "
 check "apply again: the issue says that the branch was made anew, and what that means for commits on it" "comments | grep -q 'was made anew' && comments | grep -q 'by hand are lost'" "$(comments)"
 reset_gh
 
+# --- a language that is not there yet: a file of its own, a pull request of its own ---
+issue 12 newlang
+out=$(cd "$T/repo" && sh "$ACT" check 12 2>&1); rc=$?
+check "new language, check: the comment says that it is a new language, nothing is written" "[ $rc = 0 ] && comments | grep -q 'new language “Nederlands”' && comments | grep -q '2 translated' && [ -z \"\$(cd $T/repo && git status --porcelain)\" ]" "$out $(comments)"
+reset_gh
+out=$(cd "$T/repo" && REVIEW_SENDER=jan sh "$ACT" apply 12 2>&1); rc=$?
+files=$(git --git-dir="$T/origin.git" diff --name-only main review/issue-12 2>/dev/null | tr '\n' ' ')
+check "new language, apply: the branch holds po/draft/nl.po and nothing else" "[ $rc = 0 ] && [ \"$files\" = 'po/draft/nl.po ' ]" "$out / $files"
+check "new language, apply: the two translations are in it" "[ \"\$(git --git-dir=$T/origin.git show review/issue-12:po/draft/nl.po | grep -c '^msgstr \\\"NL ')\" = 2 ]" "$(git --git-dir="$T/origin.git" show review/issue-12:po/draft/nl.po 2>&1 | head -20)"
+check "new language, apply: the pull request says what it is" "[ \"\$(cat $G/pr-title 2>/dev/null)\" = 'New language in the making: nl (issue #12)' ] && grep -q 'Closes #12' $G/pr-body.md && grep -q 'does not build it' $G/pr-body.md" "$(cat "$G/pr-title" 2>/dev/null) $(cat "$G/pr-body.md" 2>/dev/null | head -5)"
+check "new language: the working copy is back on main and clean, nothing was run" "[ \"\$(cd $T/repo && git symbolic-ref --short HEAD)\" = main ] && [ -z \"\$(cd $T/repo && git status --porcelain)\" ] && ! ls $T | grep -q '^pwned'" "$(cd "$T/repo" && git status --porcelain | head -5)"
+reset_gh
 # --- a review of which nothing can be taken ---
 issue 9 stale
 out=$(cd "$T/repo" && REVIEW_SENDER=jan sh "$ACT" apply 9 2>&1); rc=$?

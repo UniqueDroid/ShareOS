@@ -13,6 +13,7 @@ empty; the build never fails because of them.
 GITHUB_TOKEN (set in Actions) raises the API rate limit.
 """
 import json
+import re
 import os
 import shutil
 import sys
@@ -79,6 +80,16 @@ def apps():
     return out
 
 
+def po_header(path):
+    """the fields of the header of a .po file (the entry with the empty text)"""
+    head = {}
+    for line in path.read_text(encoding="utf-8").split("\n\n", 1)[0].splitlines():
+        m = re.fullmatch(r'"([A-Za-z-]+): (.*)\\n"', line.strip())
+        if m:
+            head[m.group(1)] = m.group(2)
+    return head
+
+
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "_site").resolve()
     if out.exists():
@@ -94,8 +105,18 @@ def main():
         shutil.copy2(ROOT / name, out / name)
     # the translations, for the page where native speakers read them (translate.html)
     (out / "po").mkdir(exist_ok=True)
-    for f in list((ROOT / "po").glob("*.po")) + [ROOT / "po" / "languages.json"]:
+    for f in list((ROOT / "po").glob("*.po")) + [ROOT / "po" / "languages.json", ROOT / "po" / "shareos.pot"]:
         shutil.copy2(f, out / "po" / f.name)
+    # languages in the making (po/draft/, sent part by part through that page): the
+    # page offers them for the next parts; the template is what a new one starts from
+    (out / "po" / "draft").mkdir(exist_ok=True)
+    drafts = []
+    for f in sorted((ROOT / "po" / "draft").glob("*.po")):
+        shutil.copy2(f, out / "po" / "draft" / f.name)
+        head = po_header(f)
+        drafts.append({"code": f.stem, "name": head.get("Language-Team") or f.stem,
+                       **({"dir": "rtl"} if head.get("X-ShareOS-Direction") == "rtl" else {})})
+    (out / "po" / "draft" / "index.json").write_text(json.dumps(drafts, ensure_ascii=False), encoding="utf-8")
     (out / ".nojekyll").write_text("")
 
     repo = get(API) or {}

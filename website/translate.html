@@ -40,12 +40,22 @@
 
 <main class="wrap tr" id="main">
   <h1 class="tr-title">Read ShareOS in your language</h1>
-  <p class="tr-lead">Most translations of ShareOS were made by a machine. If one of these languages is yours, read some of its texts: say that a text is right, or write it the way it should be. Do as many as you like – your work is kept in this browser, and what you send goes to the maintainers as a GitHub issue.</p>
+  <p class="tr-lead">Most translations of ShareOS were made by a machine. If one of these languages is yours, read some of its texts: say that a text is right, or write it the way it should be. Do as many as you like – your work is kept in this browser, and what you send goes to the maintainers as a GitHub issue. Your language is not in the list? Choose <b>Add a language …</b> there and translate the English texts.</p>
 
   <div class="tr-tools" data-top>
     <label class="tr-field"><span>Language</span><select data-language aria-label="Language"></select></label>
     <label class="tr-field tr-grow"><span>Search</span><input type="search" data-q placeholder="English or translated text …"></label>
   </div>
+  <form class="tr-new" data-new hidden aria-label="Add a language">
+    <p><b>A language ShareOS does not have yet.</b> You translate the English texts one by one, as many as you like at a time; what you send is kept as a language in the making until it is complete.</p>
+    <div class="tr-tools">
+      <label class="tr-field tr-grow"><span>Name of the language, as its speakers write it</span><input type="text" data-new-name maxlength="40" placeholder="Nederlands" required></label>
+      <label class="tr-field"><span>Code (ISO 639)</span><input type="text" data-new-code maxlength="3" size="4" placeholder="nl" pattern="[A-Za-z]{2,3}" required></label>
+      <label class="tr-check"><input type="checkbox" data-new-rtl> written from right to left</label>
+    </div>
+    <p class="tr-warn" data-new-msg hidden></p>
+    <div class="tr-acts"><button class="btn primary" type="submit">Start translating</button><button class="btn ghost" type="reset">Cancel</button></div>
+  </form>
   <div class="tr-filters">
     <div class="chips" data-show role="group" aria-label="Which texts"></div>
     <div class="chips" data-groups role="group" aria-label="Kind of text"></div>
@@ -72,7 +82,7 @@
       <li>Words in braces such as <code>{name}</code> are values the box sets in – keep them exactly as they are; their place in the sentence is yours to choose.</li>
       <li><b>Send as a GitHub issue</b> needs a GitHub account. Without one, download the file and send it to the maintainers.</li>
       <li>A text counts as read once the maintainers have taken your review into the project. When every text of a language is read, its <code>*</code> in the list of languages of ShareOS goes.</li>
-      <li>Not on this page yet: a few hundred texts with values the browser still puts together (see <a href="wiki.html#TRANSLATING">Translating</a>). Your language is missing? <a href="https://github.com/UniqueDroid/ShareOS/discussions" rel="noopener">Tell us</a>.</li>
+      <li>Not on this page yet: a few hundred texts with values the browser still puts together (see <a href="wiki.html#TRANSLATING">Translating</a>). Your language is missing? Choose <b>Add a language …</b> in the list of languages: you translate the English texts, and the maintainers add what the browser still puts together.</li>
     </ul>
   </details>
 </main>

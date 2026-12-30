@@ -197,6 +197,68 @@ const fs = require('fs');
               rc == 0 and '1 confirmed, 1 corrected' in out and E2[('error:not-usb', '{disk} is not a USB drive.')].msgstr == '{disk} — это не USB-накопитель.'
               and 'fuzzy' not in E2[(None, 'Log out')].flags and any('read by Olga' in t for t in E2[(None, 'Log out')].tcomments), out + j['review'])
 
+# --- a language that is not there yet ----------------------------------------
+# The page also takes a whole new language: the reader translates the English
+# texts, the block names the language ("name:") and its lines are corrections
+# of an empty translation. The tool keeps it in po/draft/<code>.po – a language
+# in the making, which the firmware does not build – from the template.
+shutil.copy(os.path.join(TOP, 'po', 'shareos.pot'), os.path.join(T, 'shareos.pot'))
+TEMPLATE = [e for e in po.read(os.path.join(T, 'shareos.pot'))[1] if e.msgid]
+EMPTY = rev.text_hash('')
+DRAFT = os.path.join(T, 'draft', 'nl.po')
+
+
+def new_line(key, text, what='fix'):
+    return f'{what} {rev.entry_id(*key)} {EMPTY}' + (' ' + json.dumps(text, ensure_ascii=False) if text is not None else '')
+
+
+def draft(code='nl'):
+    head, es = po.read(os.path.join(T, 'draft', code + '.po'))
+    return head, {(e.msgctxt, e.msgid): e for e in es if e.msgid}
+
+
+NEW = f'{rev.HEAD}\nlang: nl\nname: Nederlands\nreviewer: Sanne\n'
+rc, out = run(f'{rev.HEAD}\nlang: nl\n' + new_line((None, 'Log out'), 'Afmelden') + '\n')
+check('a language without a file and without its name is not made up', rc == 2 and 'name:' in out and not os.path.exists(DRAFT), out)
+rc, out = run(NEW + new_line((None, 'Log out'), 'Afmelden') + '\n', '--check')
+check('--check of a new language writes nothing', rc == 0 and 'Nederlands' in out and not os.path.exists(DRAFT), out)
+rc, out = run(NEW + new_line((None, 'Log out'), 'Afmelden') + '\n' + new_line(('message:vol-full:title', 'Volume “{name}” {used} % full'), 'Volume “{name}” voor {used} % vol') + '\n')
+head, D = draft() if os.path.exists(DRAFT) else ({}, {})
+check('a new language: kept as a language in the making, not among the languages of the box',
+      rc == 0 and os.path.exists(DRAFT) and not os.path.exists(os.path.join(T, 'nl.po')) and 'new language' in out and '2 translated' in out, out)
+check('… with its code and name in the header', head.get('Language') == 'nl' and head.get('Language-Team') == 'Nederlands', str(dict(head)))
+check('… every text of the template in it, the two translated ones not fuzzy',
+      len(D) == len(TEMPLATE) and D.get((None, 'Log out')) is not None and D[(None, 'Log out')].msgstr == 'Afmelden' and 'fuzzy' not in D[(None, 'Log out')].flags
+      and sum(1 for e in D.values() if e.msgstr) == 2, f'{len(D)} of {len(TEMPLATE)}')
+check('… and who translated them', any('Sanne' in t for t in D[(None, 'Log out')].tcomments), str(D[(None, 'Log out')].tcomments) if D else '')
+rc, out = run(NEW + new_line((None, 'OVERVIEW'), 'OVERZICHT') + '\n')
+head, D = draft()
+check('the next part goes into the same file and keeps the first', rc == 0 and D[(None, 'OVERVIEW')].msgstr == 'OVERZICHT' and D[(None, 'Log out')].msgstr == 'Afmelden' and '1 translated' in out, out)
+rc, out = run(NEW + new_line(('error:not-usb', '{disk} is not a USB drive.'), 'Dat is geen USB-schijf.') + '\n')
+check('a translation that loses a value is not taken', rc == 1 and 'values' in out and not draft()[1][('error:not-usb', '{disk} is not a USB drive.')].msgstr, out)
+rc, out = run(NEW + new_line((None, 'SHARES'), None, 'ok') + '\n')
+check('nothing to confirm where nothing is translated', rc == 1 and 'no translation to confirm' in out, out)
+rc, out = run(f'{rev.HEAD}\nlang: fy\nname: <b>Frysk</b>\n' + new_line((None, 'Log out'), 'Ofmelde') + '\n')
+check('a name with angle brackets is refused', rc == 2 and not os.path.exists(os.path.join(T, 'draft', 'fy.po')), out)
+rc, out = run(f'{rev.HEAD}\nlang: en\nname: English\n' + new_line((None, 'Log out'), 'Log off') + '\n')
+check('English is the source, not a language to add', rc == 2 and not os.path.exists(os.path.join(T, 'draft', 'en.po')), out)
+rc, out = run(f'{rev.HEAD}\nlang: fa\nname: فارسی\ndir: rtl\n' + new_line((None, 'Log out'), 'خروج') + '\n')
+check('a language written from right to left says so in its header', rc == 0 and draft('fa')[0].get('X-ShareOS-Direction') == 'rtl', out)
+unread_copy()
+E = entries()
+rc, out = run(f'{rev.HEAD}\nlang: ru\nname: Something else\n' + line('ok', E[(None, 'Log out')]) + '\n')
+check('a name in the review of a language that exists changes nothing about it',
+      rc == 0 and '1 confirmed' in out and not os.path.exists(os.path.join(T, 'draft', 'ru.po')) and po.read(os.path.join(T, 'ru.po'))[0].get('Language-Team') != 'Something else', out)
+# the template moves on: the file of the language in the making follows at the next part
+head, es = po.read(os.path.join(T, 'shareos.pot'))
+es = [e for e in es if e.key != (None, 'SHARES')] + [po.Entry('A text that is new in the template')]
+po.write(os.path.join(T, 'shareos.pot'), head, es, comment=po.leading_comment(os.path.join(TOP, 'po', 'shareos.pot')))
+rc, out = run(NEW + f'fix {rev.entry_id(None, "A text that is new in the template")} {EMPTY} "Een nieuwe tekst"\n')
+D = draft()[1]
+check('the template changed: a new text is there, a removed one gone, the translations stay',
+      rc == 0 and D.get((None, 'A text that is new in the template')) is not None and D[(None, 'A text that is new in the template')].msgstr == 'Een nieuwe tekst'
+      and (None, 'SHARES') not in D and D[(None, 'Log out')].msgstr == 'Afmelden' and len(D) == len(TEMPLATE), out)
+
 shutil.rmtree(T)
 print(f'\n{passed} passed, {failed} failed')
 sys.exit(1 if failed else 0)

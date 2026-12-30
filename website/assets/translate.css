@@ -45,3 +45,6 @@
   .tr-send-in{gap:8px}.tr-send-in>b{flex:1 1 100%}
   .tr-name{flex:1 1 100%}.tr-name span{display:none}.tr-name input{min-height:40px}.tr-name input::placeholder{color:var(--muted)}
   .tr-send-in .btn{flex:1 1 0;justify-content:center;min-height:42px;padding:0 10px;font-size:14px}}
+.tr-new { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.tr-new p { margin: 0 0 10px; }
+.tr-check { display: flex; align-items: center; gap: 8px; align-self: end; padding-bottom: 9px; }
