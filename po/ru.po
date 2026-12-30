@@ -56,7 +56,7 @@ msgstr "В СЕТИ"
 msgid "OFFLINE"
 msgstr "НЕ В СЕТИ"
 
-#, fuzzy
+# read by @UniqueDroid, issue #355, 2026-12-30
 msgid "Log out"
 msgstr "Выйти"
 
