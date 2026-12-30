@@ -1,7 +1,17 @@
 /* ---------- cloud (rclone) ---------- */
 
 const CLOUD = '/usr/sbin/shareos-cloud';
-const CLOUD_OFF = { error: 'Cloud is not installed (system app cloud)' };
+// What goes wrong in the tool or here is a kind with values (docs/TRANSLATING.md,
+// "Errors of the tools"): the page gets the sentence in the language of the box.
+// A function, not a constant: the language can change while rpcd runs.
+function cloud_off() { return kind_error('cloud-off'); }
+// the error of a job or of the installation as the state file holds it: a
+// kind with values, or what rclone said
+function cloud_error(line) {
+	if (!line) return { error: '', error_kind: null };
+	let e = line_error(line);
+	return { error: e.error, error_kind: e.error_kind ?? null };
+}
 const CLOUD_ST = '/tmp/shareos-cloud';
 const REMOTE_KEYS = {
 	webdav: { plain: [ 'url', 'vendor', 'user' ], secret: [ 'pass' ] },
@@ -46,8 +56,9 @@ function cloud_status() {
 		let m = match(l, /^([a-z_]+)=(.*)$/);
 		if (m) st[m[1]] = m[2];
 	}
+	let e = st.install_state == 'error' ? cloud_error(st.install_error || 'cloud-download-failed') : null;
 	return { installed: !!st.rclone, version: st.version ?? null, apps: st.apps || null,
-		installing: st.install_state == 'installing', install_error: st.install_state == 'error' ? st.install_error : null };
+		installing: st.install_state == 'installing', install_error: e?.error ?? null, install_error_kind: e?.error_kind ?? null };
 }
 
 function cloud_remotes(owner) {
@@ -68,7 +79,7 @@ function cloud_job_alive(n) {
 // it without waiting for rclone; shareos-cloud replaces it with the result –
 // also when the run cannot start. A job that is running is left alone.
 function cloud_job_start(n) {
-	if (cloud_job_alive(n)) return { error: 'the job is already running' };
+	if (cloud_job_alive(n)) return kind_error('cloud-job-running', 'job=' + n);
 	system(sprintf('mkdir -p %s; printf "state=running\\nstarted=%%s\\n" "$(date +%%s)" > %s/%s.state; start-stop-daemon -S -b -x %s -- run %s',
 		CLOUD_ST, CLOUD_ST, n, CLOUD, n));
 	return { started: true };
@@ -90,12 +101,12 @@ function cloud_jobs(c, owner) {   // owner null = all
 		// after the start the PID is not written yet.
 		if (st.state == 'running' && !cloud_job_alive(n) && time() - +(st.started ?? 0) > 20) {
 			st.state = 'error';
-			st.error = 'the run was interrupted';
+			st.error = 'cloud-run-interrupted';
 			st.ended = st.started;
 		}
 		push(list, { name: n, owner: o, remote: x.remote ?? '', remote_path: x.remote_path ?? '', local: x.local ?? '',
 			mode: x.mode ?? 'upload', schedule: x.schedule ?? '', bwlimit: x.bwlimit ?? '', enabled: x.enabled != '0',
-			state: st.state ?? null, started: +(st.started ?? 0), ended: +(st.ended ?? 0), summary: st.summary ?? '', error: st.error ?? '' });
+			state: st.state ?? null, started: +(st.started ?? 0), ended: +(st.ended ?? 0), summary: st.summary ?? '', ...cloud_error(st.error) });
 	});
 	return sort(list, (a, b) => a.name < b.name ? -1 : 1);
 }
@@ -198,38 +209,38 @@ function me_cloud_allowed(u) { return u != 'root' && cursor().get('accounts', u,
 
 add_methods({
 	'shareos.cloud': {
-		status: { call: function() { if (!module_on('cloud')) return CLOUD_OFF; return cloud_status(); } },
+		status: { call: function() { if (!module_on('cloud')) return cloud_off(); return cloud_status(); } },
 
 		install: {
-			call: function() { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function() { if (!module_on('cloud')) return cloud_off();
 				let st = cloud_status();
-				if (!st.apps) return { error: 'no apps area – set up a volume first (Storage)' };
+				if (!st.apps) return kind_error('cloud-no-apps');
 				system('mkdir -p ' + CLOUD_ST + ' && echo state=installing > ' + CLOUD_ST + '/install');
 				system('start-stop-daemon -S -b -x ' + CLOUD + ' -- install');
 				return { started: true };
 			}
 		},
 
-		remotes: { call: function() { if (!module_on('cloud')) return CLOUD_OFF; return { remotes: cloud_remotes('-') }; } },
+		remotes: { call: function() { if (!module_on('cloud')) return cloud_off(); return { remotes: cloud_remotes('-') }; } },
 
 		remote_add: {
 			args: { name: '', type: '', params: {}, raw: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF; let r = cloud_remote_add('', req.args); return r.error ? r : { ok: true, remotes: cloud_remotes('-') }; }
+			call: function(req) { if (!module_on('cloud')) return cloud_off(); let r = cloud_remote_add('', req.args); return r.error ? r : { ok: true, remotes: cloud_remotes('-') }; }
 		},
 
 		auth_start: {
 			args: { type: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF; return cloud_auth_start('', req.args.type); }
+			call: function(req) { if (!module_on('cloud')) return cloud_off(); return cloud_auth_start('', req.args.type); }
 		},
 
 		auth_finish: {
 			args: { url: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF; return cloud_auth_finish('', req.args.url); }
+			call: function(req) { if (!module_on('cloud')) return cloud_off(); return cloud_auth_finish('', req.args.url); }
 		},
 
 		remote_del: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				if (!match(req.args.name ?? '', /^[a-z][a-z0-9_]{0,31}$/)) return { error: 'invalid name' };
 				let r = tool_result(sh(CLOUD + ' remote-del - ' + shq(req.args.name)));
 				return r.error ? r : { ok: true, remotes: cloud_remotes('-') };
@@ -238,7 +249,7 @@ add_methods({
 
 		remote_test: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				if (!match(req.args.name ?? '', /^[a-z][a-z0-9_]{0,31}$/)) return { error: 'invalid name' };
 				let r = sh(CLOUD + ' remote-test - ' + shq(req.args.name));
 				let m = match(r.out, /ok folders=([0-9]+)/);
@@ -246,11 +257,11 @@ add_methods({
 			}
 		},
 
-		jobs: { call: function() { if (!module_on('cloud')) return CLOUD_OFF; return { jobs: cloud_jobs(cursor(), null) }; } },
+		jobs: { call: function() { if (!module_on('cloud')) return cloud_off(); return { jobs: cloud_jobs(cursor(), null) }; } },
 
 		job_set: {
 			args: { name: '', remote: '', remote_path: '', local: '', mode: '', schedule: '', bwlimit: '', enabled: true },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let c = cursor();
 				// the admin edits system jobs here; a user's job keeps its owner
 				let owner = c.get('cloud', req.args.name) == 'job' ? (c.get('cloud', req.args.name, 'owner') ?? '') : '';
@@ -261,7 +272,7 @@ add_methods({
 
 		job_del: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let c = cursor();
 				if (c.get('cloud', req.args.name) != 'job') return { error: 'unknown job' };
 				c.delete('cloud', req.args.name); c.commit('cloud');
@@ -272,7 +283,7 @@ add_methods({
 
 		job_run: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				if (cursor().get('cloud', req.args.name) != 'job') return { error: 'unknown job' };
 				return cloud_job_start(req.args.name);
 			}
@@ -280,7 +291,7 @@ add_methods({
 
 		job_stop: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				if (cursor().get('cloud', req.args.name) != 'job') return { error: 'unknown job' };
 				return tool_result(sh(CLOUD + ' stop ' + shq(req.args.name)));
 			}
@@ -288,7 +299,7 @@ add_methods({
 
 		job_log: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let c = cursor();
 				if (c.get('cloud', req.args.name) != 'job') return { error: 'unknown job' };
 				return { lines: cloud_log(c, req.args.name, 80) };

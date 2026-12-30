@@ -127,7 +127,7 @@ if [ "$CHECK" = "--check" ]; then
 	t "no cloud module: no cloud jobs in crontab" "$(chroot "$R" /bin/sh -c 'uci set cloud.x=job; uci set cloud.x.schedule="5 1 * * *"; uci commit cloud; shareos-cron sync; grep -c "shareos-cloud run" /etc/crontabs/root; true' | python3 -c 'import sys,json; print(json.dumps({"n": sys.stdin.read().strip()}))')" "d['n']=='0'"
 	t "Paperless is a module: off until installed, not switchable" "$(rpc $SID shareos.ui set '{"areas":{"paperless":true}}')" "d['result'][1]['areas']['paperless']==False"
 	t "Paperless methods refused without the module" "$(rpc $SID shareos.paperless get)" "'not installed' in d['result'][1]['error']"
-	t "Cloud methods refused without the module" "$(rpc $SID shareos.cloud status)" "'not installed' in d['result'][1]['error']"
+	t "Cloud methods refused without the module" "$(rpc $SID shareos.cloud status)" "d['result'][1].get('error_kind')=='cloud-off'"
 	t "hardware settings readable" "$(rpc $SID shareos.hw get)" "d['result'][1]['fan']['preset']=='balanced' and d['result'][1]['led']['status']=='heartbeat'"
 	t "fan: custom curve validated" "$(rpc $SID shareos.hw set_fan '{"preset":"custom","off_temp":0,"full_temp":40,"half_temp":45}')" "'invalid' in d['result'][1]['error']"
 	t "fan: custom curve stored" "$(rpc $SID shareos.hw set_fan '{"preset":"custom","off_temp":35,"full_temp":52,"half_temp":47}')" "d['result'][1]['fan']['full_temp']==52 and d['result'][1]['fan']['preset']=='custom'"

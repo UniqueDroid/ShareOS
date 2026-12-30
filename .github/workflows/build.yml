@@ -75,6 +75,8 @@ jobs:
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-notify.sh "$HOME/hostroot/bin"
       - name: Texts of the box (an error of a tool is a kind with values, the box makes the sentence)
         run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-texts.sh "$HOME/hostroot/bin"
+      - name: Errors of shareos-cloud (a kind with values, the sentence in the language of the box)
+        run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-cloud-errors.sh "$HOME/hostroot/bin"
       - name: RAID members that come up late at boot
         run: tests/test-raid-wait.sh
       - name: Start snapshots (shareos-bootlog)

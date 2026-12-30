@@ -7464,10 +7464,6 @@ msgid "no apps to install"
 msgstr "no hay apps que instalar"
 
 #, fuzzy
-msgid "Cloud is not installed (system app cloud)"
-msgstr "Cloud no está instalado (app del sistema cloud)"
-
-#, fuzzy
 msgid "no sign-in for this type"
 msgstr "no hay inicio de sesión para este tipo"
 
@@ -7514,10 +7510,6 @@ msgstr "pega una sección de rclone.conf que empiece por [name]"
 #, fuzzy
 msgid "unknown type"
 msgstr "tipo desconocido"
-
-#, fuzzy
-msgid "no apps area – set up a volume first (Storage)"
-msgstr "no hay área de apps: configura primero un volumen (Storage)"
 
 #, fuzzy
 msgid "updater returned no result"
@@ -8090,10 +8082,6 @@ msgstr "este proceso mantiene ShareOS en marcha"
 #, fuzzy
 msgid "certificate and CA keys need an encrypted backup"
 msgstr "las claves del certificado y de la CA necesitan una copia cifrada"
-
-#, fuzzy
-msgid "the job is already running"
-msgstr "la tarea ya está en marcha"
 
 #, fuzzy
 msgid "invalid name (a-z, 0-9 and _)"
@@ -9573,11 +9561,11 @@ msgctxt "message:cloud-failed:title"
 msgid "Cloud sync “{job}” failed"
 msgstr "Falló la sincronización en la nube «{job}»"
 
-#. Message of the box (cloud-failed), its text. Keep the values: {error}
+#. Message of the box (cloud-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:cloud-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (snapshot-failed), its title. Keep the values: {job}
 #, fuzzy
@@ -10022,3 +10010,213 @@ msgstr "{disk} todavía está en uso ({by})."
 msgctxt "error:label-invalid"
 msgid "Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
 msgstr "Nombre no válido: letras, dígitos, espacios, - y _, de 1 a 16 caracteres."
+
+#. Error a tool of the box reports (cloud-off).
+#, fuzzy
+msgctxt "error:cloud-off"
+msgid "Cloud is not installed (system app “cloud” in the store)."
+msgstr "Cloud no está instalado (app del sistema «cloud» en la tienda)."
+
+#. Error a tool of the box reports (cloud-user-unknown). Keep the values: {user}
+#, fuzzy
+msgctxt "error:cloud-user-unknown"
+msgid "Unknown user “{user}”."
+msgstr "Usuario desconocido «{user}»."
+
+#. Error a tool of the box reports (cloud-no-home). Keep the values: {user}
+#, fuzzy
+msgctxt "error:cloud-no-home"
+msgid "“{user}” has no personal folder – cloud sync keeps its settings there."
+msgstr "«{user}» no tiene carpeta personal: la sincronización en la nube guarda allí sus ajustes."
+
+#. Error a tool of the box reports (cloud-no-conf). Keep the values: {owner}
+#, fuzzy
+msgctxt "error:cloud-no-conf"
+msgid "There is no place for the cloud settings of “{owner}”."
+msgstr "No hay lugar para los ajustes de la nube de «{owner}»."
+
+#. Error a tool of the box reports (cloud-no-apps).
+#, fuzzy
+msgctxt "error:cloud-no-apps"
+msgid "No apps area – set up a volume first (Storage)."
+msgstr "No hay área de apps: configure primero un volumen (Almacenamiento)."
+
+#. Error a tool of the box reports (cloud-download-failed).
+#, fuzzy
+msgctxt "error:cloud-download-failed"
+msgid "Downloading rclone failed."
+msgstr "La descarga de rclone ha fallado."
+
+#. Error a tool of the box reports (cloud-checksum).
+#, fuzzy
+msgctxt "error:cloud-checksum"
+msgid "The download of rclone is damaged (checksum mismatch) – it was not installed."
+msgstr "La descarga de rclone está dañada (la suma de comprobación no coincide): no se ha instalado."
+
+#. Error a tool of the box reports (cloud-unzip-failed).
+#, fuzzy
+msgctxt "error:cloud-unzip-failed"
+msgid "The download of rclone could not be unpacked."
+msgstr "No se pudo descomprimir la descarga de rclone."
+
+#. Error a tool of the box reports (cloud-rclone-broken).
+#, fuzzy
+msgctxt "error:cloud-rclone-broken"
+msgid "rclone does not run on this box."
+msgstr "rclone no funciona en este equipo."
+
+#. Error a tool of the box reports (cloud-name-invalid). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-name-invalid"
+msgid "Invalid name “{name}” – lower-case letters a–z, digits and _, a letter first, at most 32 characters."
+msgstr "Nombre no válido «{name}»: letras minúsculas a–z, cifras y _, primero una letra, 32 caracteres como máximo."
+
+#. Error a tool of the box reports (cloud-no-rclone).
+#, fuzzy
+msgctxt "error:cloud-no-rclone"
+msgid "rclone is not installed."
+msgstr "rclone no está instalado."
+
+#. Error a tool of the box reports (cloud-remote-exists). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-remote-exists"
+msgid "There is already a connection named “{name}”."
+msgstr "Ya existe una conexión llamada «{name}»."
+
+#. Error a tool of the box reports (cloud-type-unknown). Keep the values: {type}
+#, fuzzy
+msgctxt "error:cloud-type-unknown"
+msgid "Unknown type “{type}”."
+msgstr "Tipo desconocido «{type}»."
+
+#. Error a tool of the box reports (cloud-raw-invalid).
+#, fuzzy
+msgctxt "error:cloud-raw-invalid"
+msgid "The pasted text must start with [name]."
+msgstr "El texto pegado debe empezar por [name]."
+
+#. Error a tool of the box reports (cloud-option-invalid).
+#, fuzzy
+msgctxt "error:cloud-option-invalid"
+msgid "An option of the connection is not valid."
+msgstr "Una opción de la conexión no es válida."
+
+#. Error a tool of the box reports (cloud-auth-missing).
+#, fuzzy
+msgctxt "error:cloud-auth-missing"
+msgid "Sign in first – the sign-in is missing or was for another service."
+msgstr "Inicie sesión primero: falta el inicio de sesión o era para otro servicio."
+
+#. Error a tool of the box reports (cloud-onedrive-drive).
+#, fuzzy
+msgctxt "error:cloud-onedrive-drive"
+msgid "OneDrive: the drive of the account could not be read – sign in again."
+msgstr "OneDrive: no se pudo leer la unidad de la cuenta; inicie sesión de nuevo."
+
+#. Error a tool of the box reports (cloud-config-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-config-failed"
+msgid "rclone could not create the connection. {detail}"
+msgstr "rclone no pudo crear la conexión. {detail}"
+
+#. Error a tool of the box reports (cloud-write-failed).
+#, fuzzy
+msgctxt "error:cloud-write-failed"
+msgid "The connection could not be written."
+msgstr "No se pudo escribir la conexión."
+
+#. Error a tool of the box reports (cloud-auth-type). Keep the values: {type}
+#, fuzzy
+msgctxt "error:cloud-auth-type"
+msgid "There is no sign-in for “{type}”."
+msgstr "No hay inicio de sesión para «{type}»."
+
+#. Error a tool of the box reports (cloud-auth-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-auth-not-started"
+msgid "rclone did not start the sign-in. {detail}"
+msgstr "rclone no inició el inicio de sesión. {detail}"
+
+#. Error a tool of the box reports (cloud-auth-restart).
+#, fuzzy
+msgctxt "error:cloud-auth-restart"
+msgid "Start the sign-in again."
+msgstr "Vuelva a empezar el inicio de sesión."
+
+#. Error a tool of the box reports (cloud-auth-address).
+#, fuzzy
+msgctxt "error:cloud-auth-address"
+msgid "Paste the whole address from the browser (it starts with http://127.0.0.1:53682/)."
+msgstr "Pegue la dirección completa del navegador (empieza por http://127.0.0.1:53682/)."
+
+#. Error a tool of the box reports (cloud-auth-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-auth-failed"
+msgid "The sign-in failed. {detail}"
+msgstr "El inicio de sesión ha fallado. {detail}"
+
+#. Error a tool of the box reports (cloud-auth-no-answer).
+#, fuzzy
+msgctxt "error:cloud-auth-no-answer"
+msgid "The sign-in failed: no answer from the service."
+msgstr "El inicio de sesión ha fallado: el servicio no responde."
+
+#. Error a tool of the box reports (cloud-remote-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-remote-unknown"
+msgid "Unknown connection “{name}”."
+msgstr "Conexión desconocida «{name}»."
+
+#. Error a tool of the box reports (cloud-test-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-test-failed"
+msgid "The connection does not work. {detail}"
+msgstr "La conexión no funciona. {detail}"
+
+#. Error a tool of the box reports (cloud-job-unknown). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-unknown"
+msgid "Unknown job “{job}”."
+msgstr "Tarea desconocida «{job}»."
+
+#. Error a tool of the box reports (cloud-folder-missing). Keep the values: {folder}
+#, fuzzy
+msgctxt "error:cloud-folder-missing"
+msgid "The local folder of the job is missing ({folder})."
+msgstr "Falta la carpeta local de la tarea ({folder})."
+
+#. Error a tool of the box reports (cloud-folder-invalid).
+#, fuzzy
+msgctxt "error:cloud-folder-invalid"
+msgid "The folder of the job is not valid."
+msgstr "La carpeta de la tarea no es válida."
+
+#. Error a tool of the box reports (cloud-mode-unknown).
+#, fuzzy
+msgctxt "error:cloud-mode-unknown"
+msgid "The job has no valid direction."
+msgstr "La tarea no tiene una dirección válida."
+
+#. Error a tool of the box reports (cloud-job-running). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-running"
+msgid "The job “{job}” is already running."
+msgstr "La tarea «{job}» ya está en curso."
+
+#. Error a tool of the box reports (cloud-job-idle). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-idle"
+msgid "The job “{job}” is not running."
+msgstr "La tarea «{job}» no está en curso."
+
+#. Error a tool of the box reports (cloud-rclone-exit). Keep the values: {code}
+#, fuzzy
+msgctxt "error:cloud-rclone-exit"
+msgid "rclone ended with an error (exit code {code})."
+msgstr "rclone terminó con un error (código de salida {code})."
+
+#. Error a tool of the box reports (cloud-run-interrupted).
+#, fuzzy
+msgctxt "error:cloud-run-interrupted"
+msgid "The run was interrupted."
+msgstr "La ejecución se interrumpió."

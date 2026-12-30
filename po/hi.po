@@ -7464,10 +7464,6 @@ msgid "no apps to install"
 msgstr "इंस्टॉल करने के लिए कोई ऐप नहीं"
 
 #, fuzzy
-msgid "Cloud is not installed (system app cloud)"
-msgstr "Cloud इंस्टॉल नहीं है (सिस्टम ऐप cloud)"
-
-#, fuzzy
 msgid "no sign-in for this type"
 msgstr "इस प्रकार के लिए साइन-इन नहीं"
 
@@ -7514,10 +7510,6 @@ msgstr "[name] से शुरू होने वाला rclone.conf का 
 #, fuzzy
 msgid "unknown type"
 msgstr "अज्ञात प्रकार"
-
-#, fuzzy
-msgid "no apps area – set up a volume first (Storage)"
-msgstr "कोई ऐप क्षेत्र नहीं – पहले एक वॉल्यूम सेट करें (Storage)"
 
 #, fuzzy
 msgid "updater returned no result"
@@ -8090,10 +8082,6 @@ msgstr "यह प्रोसेस ShareOS को चलाए रखती �
 #, fuzzy
 msgid "certificate and CA keys need an encrypted backup"
 msgstr "प्रमाणपत्र और CA कुंजियों के लिए एन्क्रिप्टेड बैकअप चाहिए"
-
-#, fuzzy
-msgid "the job is already running"
-msgstr "कार्य पहले से चल रहा है"
 
 #, fuzzy
 msgid "invalid name (a-z, 0-9 and _)"
@@ -9573,11 +9561,11 @@ msgctxt "message:cloud-failed:title"
 msgid "Cloud sync “{job}” failed"
 msgstr "क्लाउड सिंक “{job}” विफल"
 
-#. Message of the box (cloud-failed), its text. Keep the values: {error}
+#. Message of the box (cloud-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:cloud-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (snapshot-failed), its title. Keep the values: {job}
 #, fuzzy
@@ -10022,3 +10010,213 @@ msgstr "{disk} अभी भी उपयोग में है ({by})।"
 msgctxt "error:label-invalid"
 msgid "Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
 msgstr "अमान्य नाम – अक्षर, अंक, रिक्त स्थान, - और _, 1 से 16 वर्ण।"
+
+#. Error a tool of the box reports (cloud-off).
+#, fuzzy
+msgctxt "error:cloud-off"
+msgid "Cloud is not installed (system app “cloud” in the store)."
+msgstr "Cloud इंस्टॉल नहीं है (स्टोर में सिस्टम ऐप “cloud”)।"
+
+#. Error a tool of the box reports (cloud-user-unknown). Keep the values: {user}
+#, fuzzy
+msgctxt "error:cloud-user-unknown"
+msgid "Unknown user “{user}”."
+msgstr "अज्ञात उपयोगकर्ता “{user}”।"
+
+#. Error a tool of the box reports (cloud-no-home). Keep the values: {user}
+#, fuzzy
+msgctxt "error:cloud-no-home"
+msgid "“{user}” has no personal folder – cloud sync keeps its settings there."
+msgstr "“{user}” का कोई निजी फ़ोल्डर नहीं है – क्लाउड सिंक अपनी सेटिंग वहीं रखता है।"
+
+#. Error a tool of the box reports (cloud-no-conf). Keep the values: {owner}
+#, fuzzy
+msgctxt "error:cloud-no-conf"
+msgid "There is no place for the cloud settings of “{owner}”."
+msgstr "“{owner}” की क्लाउड सेटिंग के लिए कोई जगह नहीं है।"
+
+#. Error a tool of the box reports (cloud-no-apps).
+#, fuzzy
+msgctxt "error:cloud-no-apps"
+msgid "No apps area – set up a volume first (Storage)."
+msgstr "कोई ऐप क्षेत्र नहीं – पहले एक वॉल्यूम सेट करें (स्टोरेज)।"
+
+#. Error a tool of the box reports (cloud-download-failed).
+#, fuzzy
+msgctxt "error:cloud-download-failed"
+msgid "Downloading rclone failed."
+msgstr "rclone डाउनलोड नहीं हो सका।"
+
+#. Error a tool of the box reports (cloud-checksum).
+#, fuzzy
+msgctxt "error:cloud-checksum"
+msgid "The download of rclone is damaged (checksum mismatch) – it was not installed."
+msgstr "rclone का डाउनलोड ख़राब है (चेकसम मेल नहीं खाता) – इंस्टॉल नहीं किया गया।"
+
+#. Error a tool of the box reports (cloud-unzip-failed).
+#, fuzzy
+msgctxt "error:cloud-unzip-failed"
+msgid "The download of rclone could not be unpacked."
+msgstr "rclone का डाउनलोड खोला नहीं जा सका।"
+
+#. Error a tool of the box reports (cloud-rclone-broken).
+#, fuzzy
+msgctxt "error:cloud-rclone-broken"
+msgid "rclone does not run on this box."
+msgstr "rclone इस डिवाइस पर नहीं चलता।"
+
+#. Error a tool of the box reports (cloud-name-invalid). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-name-invalid"
+msgid "Invalid name “{name}” – lower-case letters a–z, digits and _, a letter first, at most 32 characters."
+msgstr "अमान्य नाम “{name}” – छोटे अक्षर a–z, अंक और _, पहले एक अक्षर, अधिकतम 32 वर्ण।"
+
+#. Error a tool of the box reports (cloud-no-rclone).
+#, fuzzy
+msgctxt "error:cloud-no-rclone"
+msgid "rclone is not installed."
+msgstr "rclone इंस्टॉल नहीं है।"
+
+#. Error a tool of the box reports (cloud-remote-exists). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-remote-exists"
+msgid "There is already a connection named “{name}”."
+msgstr "“{name}” नाम का कनेक्शन पहले से मौजूद है।"
+
+#. Error a tool of the box reports (cloud-type-unknown). Keep the values: {type}
+#, fuzzy
+msgctxt "error:cloud-type-unknown"
+msgid "Unknown type “{type}”."
+msgstr "अज्ञात प्रकार “{type}”।"
+
+#. Error a tool of the box reports (cloud-raw-invalid).
+#, fuzzy
+msgctxt "error:cloud-raw-invalid"
+msgid "The pasted text must start with [name]."
+msgstr "चिपकाया गया पाठ [name] से शुरू होना चाहिए।"
+
+#. Error a tool of the box reports (cloud-option-invalid).
+#, fuzzy
+msgctxt "error:cloud-option-invalid"
+msgid "An option of the connection is not valid."
+msgstr "कनेक्शन का एक विकल्प मान्य नहीं है।"
+
+#. Error a tool of the box reports (cloud-auth-missing).
+#, fuzzy
+msgctxt "error:cloud-auth-missing"
+msgid "Sign in first – the sign-in is missing or was for another service."
+msgstr "पहले साइन इन करें – साइन-इन नहीं हुआ है या किसी दूसरी सेवा के लिए था।"
+
+#. Error a tool of the box reports (cloud-onedrive-drive).
+#, fuzzy
+msgctxt "error:cloud-onedrive-drive"
+msgid "OneDrive: the drive of the account could not be read – sign in again."
+msgstr "OneDrive: खाते की ड्राइव पढ़ी नहीं जा सकी – फिर से साइन इन करें।"
+
+#. Error a tool of the box reports (cloud-config-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-config-failed"
+msgid "rclone could not create the connection. {detail}"
+msgstr "rclone कनेक्शन नहीं बना सका। {detail}"
+
+#. Error a tool of the box reports (cloud-write-failed).
+#, fuzzy
+msgctxt "error:cloud-write-failed"
+msgid "The connection could not be written."
+msgstr "कनेक्शन लिखा नहीं जा सका।"
+
+#. Error a tool of the box reports (cloud-auth-type). Keep the values: {type}
+#, fuzzy
+msgctxt "error:cloud-auth-type"
+msgid "There is no sign-in for “{type}”."
+msgstr "“{type}” के लिए कोई साइन-इन नहीं है।"
+
+#. Error a tool of the box reports (cloud-auth-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-auth-not-started"
+msgid "rclone did not start the sign-in. {detail}"
+msgstr "rclone ने साइन-इन शुरू नहीं किया। {detail}"
+
+#. Error a tool of the box reports (cloud-auth-restart).
+#, fuzzy
+msgctxt "error:cloud-auth-restart"
+msgid "Start the sign-in again."
+msgstr "साइन-इन फिर से शुरू करें।"
+
+#. Error a tool of the box reports (cloud-auth-address).
+#, fuzzy
+msgctxt "error:cloud-auth-address"
+msgid "Paste the whole address from the browser (it starts with http://127.0.0.1:53682/)."
+msgstr "ब्राउज़र से पूरा पता चिपकाएँ (यह http://127.0.0.1:53682/ से शुरू होता है)।"
+
+#. Error a tool of the box reports (cloud-auth-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-auth-failed"
+msgid "The sign-in failed. {detail}"
+msgstr "साइन-इन विफल रहा। {detail}"
+
+#. Error a tool of the box reports (cloud-auth-no-answer).
+#, fuzzy
+msgctxt "error:cloud-auth-no-answer"
+msgid "The sign-in failed: no answer from the service."
+msgstr "साइन-इन विफल रहा: सेवा से कोई उत्तर नहीं मिला।"
+
+#. Error a tool of the box reports (cloud-remote-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cloud-remote-unknown"
+msgid "Unknown connection “{name}”."
+msgstr "अज्ञात कनेक्शन “{name}”।"
+
+#. Error a tool of the box reports (cloud-test-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cloud-test-failed"
+msgid "The connection does not work. {detail}"
+msgstr "कनेक्शन काम नहीं करता। {detail}"
+
+#. Error a tool of the box reports (cloud-job-unknown). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-unknown"
+msgid "Unknown job “{job}”."
+msgstr "अज्ञात कार्य “{job}”।"
+
+#. Error a tool of the box reports (cloud-folder-missing). Keep the values: {folder}
+#, fuzzy
+msgctxt "error:cloud-folder-missing"
+msgid "The local folder of the job is missing ({folder})."
+msgstr "कार्य का स्थानीय फ़ोल्डर मौजूद नहीं है ({folder})।"
+
+#. Error a tool of the box reports (cloud-folder-invalid).
+#, fuzzy
+msgctxt "error:cloud-folder-invalid"
+msgid "The folder of the job is not valid."
+msgstr "कार्य का फ़ोल्डर मान्य नहीं है।"
+
+#. Error a tool of the box reports (cloud-mode-unknown).
+#, fuzzy
+msgctxt "error:cloud-mode-unknown"
+msgid "The job has no valid direction."
+msgstr "कार्य की कोई मान्य दिशा नहीं है।"
+
+#. Error a tool of the box reports (cloud-job-running). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-running"
+msgid "The job “{job}” is already running."
+msgstr "कार्य “{job}” पहले से चल रहा है।"
+
+#. Error a tool of the box reports (cloud-job-idle). Keep the values: {job}
+#, fuzzy
+msgctxt "error:cloud-job-idle"
+msgid "The job “{job}” is not running."
+msgstr "कार्य “{job}” नहीं चल रहा है।"
+
+#. Error a tool of the box reports (cloud-rclone-exit). Keep the values: {code}
+#, fuzzy
+msgctxt "error:cloud-rclone-exit"
+msgid "rclone ended with an error (exit code {code})."
+msgstr "rclone त्रुटि के साथ समाप्त हुआ (एग्ज़िट कोड {code})।"
+
+#. Error a tool of the box reports (cloud-run-interrupted).
+#, fuzzy
+msgctxt "error:cloud-run-interrupted"
+msgid "The run was interrupted."
+msgstr "रन बीच में रुक गया।"

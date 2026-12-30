@@ -50,7 +50,7 @@ $U set shareos.ui.lang=de; $U commit shareos
 o=$(N send warn storage fsck-daten fsck-needed name=daten fs=ext3 reason=@fsck-reason-errors)
 L=$(N list)
 check "a value that is a text of its own (@kind) comes in the language, too" "echo '$L' | js \"'Im Dateisystem sind Fehler vermerkt (ext3)' in d['items'][0]['text'] and 'errors are recorded in the file system' in d['items'][0]['text_en'] and 'shareos-storage check daten' in d['items'][0]['text']\"" "$L"
-o=$(N send warn cloud cloud-fotos cloud-failed job=fotos 'error=rclone: quota = exceeded'); check "a value may hold blanks and =" "N list | js \"d['items'][0]['title']=='Cloud-Sync „fotos“ fehlgeschlagen' and d['items'][0]['text']=='rclone: quota = exceeded'\"" "$o"
+o=$(N send warn cloud cloud-fotos cloud-failed job=fotos 'error=rclone: quota = exceeded'); check "a value may hold blanks and = (what rclone said stays as it is)" "N list | js \"d['items'][0]['title']=='Cloud-Sync „fotos“ fehlgeschlagen' and d['items'][0]['text']=='rclone: quota = exceeded'\"" "$o"
 o=$(N send warn storage x vol-full name=daten 'used=9 1' bad); check "an argument that is not name=value is rejected" "echo '$o' | grep -q usage" "$o"
 # A kind is known by its shape – a word of small letters and dashes with
 # nothing but name=value behind it –, also when this box has no text for it:
@@ -177,6 +177,14 @@ N check >/dev/null
 check "set aside by an update: one warning naming the files and the folder" "N list | js \"[x['key'] for x in d['items'] if x['key'].startswith('set-aside')]==['set-aside-0.4.0-beta.4'] and any('/usr/sbin/shareos-ftp' in (x.get('text_en') or x.get('text') or str(x)) and '/overlay/replaced-0.4.0-beta.4' in str(x) for x in d['items'])\"" "$(N list)"
 N delete all >/dev/null; N check >/dev/null
 check "set aside: said only once" "N list | js \"not any(x['key'].startswith('set-aside') for x in d['items'])\""
+
+# The error of a tool as a value of a message ({@error}): a kind with its
+# values behind a tab – the message gets its sentence in every language. Last in
+# this file: the list then holds a tab, which the "echo" of the checks above
+# would not hand on as it is.
+N delete all >/dev/null
+o=$(N send warn cloud cloud-akten cloud-failed job=akten "error=cloud-rclone-exit$(printf '\t')code=3")
+check "cloud-failed: the error of the tool is a kind – the message has its sentence in every language" "N list | js \"d['items'][0]['text_de']=='rclone endete mit einem Fehler (Exit-Code 3).' and d['items'][0]['text_en']=='rclone ended with an error (exit code 3).'\"" "$o $(N list)"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

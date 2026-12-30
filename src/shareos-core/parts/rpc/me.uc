@@ -122,7 +122,7 @@ add_methods({
 		},
 
 		cloud: {
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req);
 				if (!u || !me_cloud_allowed(u)) return { allowed: false };
 				let c = cursor(), st = cloud_status();
@@ -134,7 +134,7 @@ add_methods({
 
 		cloud_remote_add: {
 			args: { name: '', type: '', params: {}, raw: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req);
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				let r = cloud_remote_add(u, req.args);
@@ -144,7 +144,7 @@ add_methods({
 
 		cloud_auth_start: {
 			args: { type: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req);
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				return cloud_auth_start(u, req.args.type);
@@ -153,7 +153,7 @@ add_methods({
 
 		cloud_auth_finish: {
 			args: { url: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req);
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				return cloud_auth_finish(u, req.args.url);
@@ -162,7 +162,7 @@ add_methods({
 
 		cloud_remote_del: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req);
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				if (!match(req.args.name ?? '', /^[a-z][a-z0-9_]{0,31}$/)) return { error: 'invalid name' };
@@ -173,7 +173,7 @@ add_methods({
 
 		cloud_job_set: {
 			args: { name: '', remote: '', remote_path: '', local: '', mode: '', schedule: '', bwlimit: '', enabled: true },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req), c = cursor();
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				let r = cloud_job_save(c, u, req.args);
@@ -183,7 +183,7 @@ add_methods({
 
 		cloud_job_del: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req), c = cursor();
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				if (c.get('cloud', req.args.name) != 'job' || c.get('cloud', req.args.name, 'owner') != u) return { error: 'unknown job' };
@@ -195,7 +195,7 @@ add_methods({
 
 		cloud_job_run: {
 			args: { name: '' },
-			call: function(req) { if (!module_on('cloud')) return CLOUD_OFF;
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let u = session_user(req), c = cursor();
 				if (!u || !me_cloud_allowed(u)) return { error: 'not allowed' };
 				if (c.get('cloud', req.args.name) != 'job' || c.get('cloud', req.args.name, 'owner') != u) return { error: 'unknown job' };

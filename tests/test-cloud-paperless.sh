@@ -196,7 +196,7 @@ run "ubus call shareos.recovery discard" >/dev/null
 cp $R/tmp/shareos.keep $R/etc/config/shareos; cp $R/tmp/shadow.keep $R/etc/shadow; rm -f $R/tmp/bk-show.json $R/tmp/bk-apply.json
 
 # --- Cloud is a module (system app "cloud") --------------------------------------------
-check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q 'not installed' && run 'shareos-cloud run x' | grep -q 'not installed'"
+check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q 'error_kind.*cloud-off' && run 'shareos-cloud run x' | grep -q '^error: cloud-off'"
 check "cloud module: not taken over while unused" "[ -f $R/etc/shareos/module-migrated.cloud ] && [ ! -e $R/opt/shareos/sysapps/cloud ]"
 run "uci set cloud.mig=job; uci commit cloud; rm -f /etc/shareos/module-migrated.cloud" >/dev/null
 check "cloud module: taken over where jobs exist" "run 'shareos-apps modules migrate' | js \"d['installed']==['cloud']\" && run 'ubus call shareos.ui get' | js \"d['areas']['cloud']\""
@@ -219,14 +219,14 @@ if [ -n "$RDL" ] && [ -d "$RDL" ]; then
 	o=$(run "echo 'pass=geheim2' | shareos-cloud remote-add - ftpbox ftp host=ftp.example.com user=jan")
 	check "remote: FTP from the list of services" "grep -A4 '^\[ftpbox\]' $R/etc/shareos/cloud/rclone.conf | grep -q '^type = ftp' && ! grep -q geheim2 $R/etc/shareos/cloud/rclone.conf"
 	o=$(run "shareos-cloud remote-add - gd gdrive < /dev/null" 2>&1)
-	check "remote: Google Drive needs the sign-in first" "echo \"\$o\" | grep -q 'sign in first'" "$o"
+	check "remote: Google Drive needs the sign-in first" "echo \"\$o\" | grep -q '^error: cloud-auth-missing'" "$o"
 	o=$(run "shareos-cloud auth-start - gdrive")
 	check "sign-in: rclone gives the Google sign-in address" "echo \"\$o\" | grep -q '^url=https://accounts.google.com/'" "$o"
 	o=$(run "shareos-cloud auth-finish - 'https://example.com/?code=x'" 2>&1)
-	check "sign-in: only the local address is taken" "echo \"\$o\" | grep -q 'paste the whole address'" "$o"
+	check "sign-in: only the local address is taken" "echo \"\$o\" | grep -q '^error: cloud-auth-address'" "$o"
 	st=$(echo "$o" | head -1)
 	o=$(run "shareos-cloud auth-finish - 'http://127.0.0.1:53682/?state=falsch&code=x'" 2>&1)
-	check "sign-in: wrong state ends with an error, no token" "echo \"\$o\" | grep -q 'sign-in failed' && [ ! -s $R/tmp/shareos-cloud/auth.token ]" "$o"
+	check "sign-in: wrong state ends with an error, no token" "echo \"\$o\" | grep -Eq '^error: cloud-auth-(failed|no-answer)' && [ ! -s $R/tmp/shareos-cloud/auth.token ]" "$o"
 	o=$(run "ubus call shareos.cloud auth_start '{\"type\":\"onedrive\"}'")
 	check "rpc: sign-in address for OneDrive" "echo '$o' | js \"d['url'].startswith('https://login.microsoftonline.com/')\"" "$o"
 	run "shareos-cloud auth-finish - x" >/dev/null 2>&1; pkill -f 'rclone authorize' 2>/dev/null
@@ -273,7 +273,7 @@ if [ -n "$RDL" ] && [ -d "$RDL" ]; then
 	mkdir -p $R/tmp/shareos-cloud; printf - > $R/tmp/shareos-cloud/auth.owner; printf onedrive > $R/tmp/shareos-cloud/auth.type
 	printf '{"access_token":"at","token_type":"Bearer","refresh_token":"rt","expiry":"2030-01-01T00:00:00Z"}' > $R/tmp/shareos-cloud/auth.token
 	o=$(run "SHAREOS_GRAPH_URL=file:///tmp/nothing shareos-cloud remote-add - od onedrive </dev/null")
-	check "OneDrive: no drive – no remote, the sign-in stays" "echo \"\$o\" | grep -q 'could not be read' && [ -s $R/tmp/shareos-cloud/auth.token ] && ! grep -q '^\[od\]' $R/etc/shareos/cloud/rclone.conf" "$o"
+	check "OneDrive: no drive – no remote, the sign-in stays" "echo \"\$o\" | grep -q '^error: cloud-onedrive-drive' && [ -s $R/tmp/shareos-cloud/auth.token ] && ! grep -q '^\[od\]' $R/etc/shareos/cloud/rclone.conf" "$o"
 	o=$(run "SHAREOS_GRAPH_URL=file:///tmp/graph shareos-cloud remote-add - od onedrive </dev/null")
 	check "OneDrive: remote with drive_id and drive_type" "grep -A6 '^\[od\]' $R/etc/shareos/cloud/rclone.conf | grep -q '^drive_id = b!Xy_1' && grep -A6 '^\[od\]' $R/etc/shareos/cloud/rclone.conf | grep -q '^drive_type = personal' && [ ! -e $R/tmp/shareos-cloud/auth.token ]" "$o; $(grep -A6 '^\[od\]' $R/etc/shareos/cloud/rclone.conf)"
 	run "shareos-cron sync" >/dev/null

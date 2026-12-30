@@ -260,6 +260,9 @@ must not be translated: mark its element with `data-i18n-skip` or use
 - `tests/test-texts.sh` – the texts of the box: the sentence of a kind in the
   language of the box, a message that carries an error, the errors of
   `shareos-storage` and `shareos-usb` from the tool to the plugin;
+- `tests/test-cloud-errors.sh` – `shareos-cloud` reports its errors as kinds
+  with their values (the ones that need no rclone; the others run in the
+  emulator, `tests/test-cloud-paperless.sh`);
 - `python3 tests/test-i18n-po.py` – the `.po` files are well-formed gettext
   (also checked with `msgfmt -c` where gettext is installed; CI installs it
   and runs the test with `--msgfmt`, which fails without it);
@@ -322,7 +325,7 @@ sentence in its language – for the page, for a message that carries the error
 (*Storage job failed*), and for a person at the terminal:
 
 ```sh
-die disk-held "disk=$disk" "by=$h"        # shareos-storage, shareos-usb: usr/lib/shareos/err.sh
+die disk-held "disk=$disk" "by=$h"        # shareos-storage, shareos-usb, shareos-cloud: usr/lib/shareos/err.sh
 shareos-text say disk-held disk=sda by=md0
 ```
 
@@ -345,8 +348,13 @@ shareos-text say disk-held disk=sda by=md0
   with it. `tests/check-i18n.py` refuses a kind that is not in the catalog, a
   call that gives other values than the sentence sets in, and an error no
   tool reports.
-- Converted so far: `shareos-storage` and `shareos-usb`. The other tools still
-  write English sentences, which the browser translates where it knows them.
+- What another program said is no kind: it goes along as a value, as it is
+  (`die cloud-test-failed "detail=$(… | last_line)"` – *The connection does
+  not work. 401 Unauthorized*). A value never names a secret: an option of a
+  cloud connection that is not valid is reported without its text.
+- Converted so far: `shareos-storage`, `shareos-usb` and `shareos-cloud` (its
+  kinds start with `cloud-`). The other tools still write English sentences,
+  which the browser translates where it knows them.
 
 ## Languages shipped
 

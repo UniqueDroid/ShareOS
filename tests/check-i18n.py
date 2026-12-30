@@ -238,7 +238,8 @@ for k in ekinds:
     if not re.search(r'(?<![a-z0-9-])' + re.escape(k) + r'(?![a-z0-9-])', SOURCES):
         errors.append(f'catalog: error {k} is reported by no tool')
 
-# A shell tool reports an error as "die <kind> name=value …" (also adie, fail;
+# A shell tool reports an error as "die <kind> name=value …" (also adie, fail,
+# fail_run, fail_install;
 # usr/lib/shareos/err.sh): the kind is in the catalog and gets exactly the
 # values its sentence sets in – a forgotten one would leave a gap in the
 # sentence, a misspelt one too.
@@ -253,7 +254,7 @@ for f in TOOLS:
     for i, line in enumerate(lines, 1):
         if line.lstrip().startswith('#'):
             continue
-        for m in re.finditer(r'(?<![\w-])(?:die|adie|fail) +([a-z][a-z0-9-]*)(?![\w(])(.*)', line):
+        for m in re.finditer(r'(?<![\w-])(?:die|adie|fail_run|fail_install|fail) +([a-z][a-z0-9-]*)(?![\w(])(.*)', line):
             kind, rest = m.group(1), m.group(2)
             # the statement ends at the first ";" that is not inside quotes
             end = next((j for j, c in enumerate(rest) if c == ';' and rest[:j].count('"') % 2 == 0), len(rest))

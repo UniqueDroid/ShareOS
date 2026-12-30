@@ -61,7 +61,7 @@ async function loadCloud(scope) {
 function jobState(j) {
 	if (j.state === 'running') return html`<span class="tag warn">running since ${fmtTime(j.started)}</span>`;
 	if (j.state === 'ok') return html`<span class="tag ok" title="${j.summary}">ok · ${fmtTime(j.ended)}</span>`;
-	if (j.state === 'error') return html`<span class="tag err" title="${j.error}">Error · ${fmtTime(j.ended)}</span>`;
+	if (j.state === 'error') return html`<span class="tag err" title="${boxText(j)}">Error · ${fmtTime(j.ended)}</span>`;
 	return html`<span class="tag">not run yet</span>`;
 }
 const schedTxt = (s) => (CLOUD_SCHED.find(([v]) => v === s) || [s, s ? 'cron: ' + s : 'manual only'])[1];
@@ -82,7 +82,7 @@ function cloudSection(scope) {
 			${scope === 'admin' ? html`<span>Cloud sync uses <b>rclone</b> (Nextcloud, WebDAV, S3, SFTP, Google Drive, OneDrive, Dropbox and more). The program (about 20 MB) goes into the apps area on the disk${st.apps ? ` (${st.apps})` : ''}.</span>
 				${st.installing ? html`<div style="margin-top:12px;display:flex;gap:10px;align-items:center"><div class="spin" style="margin:0;width:18px;height:18px"></div><span>downloading and checking …</span></div>`
 				: html`<div class="acts" style="margin-top:12px"><button class="btn primary" type="button" data-act="cl-install" ${st.apps ? '' : 'disabled'}>Install rclone</button></div>`}
-				${st.install_error ? html`<p class="note" style="color:var(--red)">Error: ${st.install_error}</p>` : ''}
+				${st.install_error ? html`<p class="note" style="color:var(--red)">Error: ${boxText({ error: st.install_error, error_kind: st.install_error_kind })}</p>` : ''}
 				${st.apps ? '' : html`<p class="note">First, under <a href="#/storage">Storage</a> set up a drive.</p>`}`
 			: html`<span>Cloud sync is not set up on this box yet – please ask the administrator.</span>`}
 		</div></div></div></section>`;
@@ -120,7 +120,7 @@ function cloudSection(scope) {
 					<div class="desc" style="font-size:12px">${jobRoute(d, j)}</div>
 					<div class="desc" style="margin-top:6px">${schedTxt(j.schedule)}${scope === 'admin' && j.owner ? html` · <span>${'owner: ' + j.owner}</span>` : ''}</div>
 					<div class="desc" style="margin-top:6px">${jobState(j)}</div>
-					${j.state === 'error' && j.error ? html`<div class="desc" style="margin-top:4px;font-size:12px;color:var(--red)">${j.error}</div>` : j.summary ? html`<div class="desc mut" style="margin-top:4px;font-size:12px">${j.summary}</div>` : ''}
+					${j.state === 'error' && j.error ? html`<div class="desc" style="margin-top:4px;font-size:12px;color:var(--red)">${boxText(j)}</div>` : j.summary ? html`<div class="desc mut" style="margin-top:4px;font-size:12px">${j.summary}</div>` : ''}
 					<div class="acts" style="margin-top:12px">${jobActions(scope, j)}</div></div></div>`)}</div>`}
 		${!je && d.remotes.length ? html`<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="cl-jnew" data-scope="${scope}">New job</button></div>` : ''}
 	</section>
