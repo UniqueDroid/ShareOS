@@ -112,39 +112,39 @@ ok "kernel1-initrd1 and app1 written" "cmp -s -n \$(stat -c %s $T/b/good/kernel.
 
 fresh; bank 0 true; upload good
 o=$(run apply local)
-check "a start that is not confirmed yet: refused (the other bank is the way back)" "$o" "d['state']=='error' and 'not confirmed' in d['error']"
+check "a start that is not confirmed yet: refused (the other bank is the way back)" "$o" "d['state']=='error' and d.get('error_kind')=='update-start-unconfirmed'"
 ok "nothing written then" "[ ! -s $T/log ]"
 
 fresh; bank 0 false; upload good; touch "$T/trial-fails"
 o=$(run apply local)
-check "trial start cannot be set: error" "$o" "d['state']=='error' and 'could not be set' in d['error']"
+check "trial start cannot be set: error" "$o" "d['state']=='error' and d.get('error_kind')=='update-bank-not-set'"
 ok "\"writes\" cleared after the error" "[ \"\$(cat $W)\" = N ]"
 rm -f "$T/trial-fails"
 
 fresh; bank 0 false; bundle big 0.3.0-beta.22 $FWN $((KSIZE)); cp "$T/big.tar" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar")
-check "kernel.jffs2 larger than a bank's kernel partition: refused" "$o" "d['state']=='error' and 'a bank holds' in d['error']"
+check "kernel.jffs2 larger than a bank's kernel partition: refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-bank-size'"
 
 bundle notjffs 0.3.0-beta.23 $FWN 3000000 uimage; cp "$T/notjffs.tar" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar")
-check "kernel.jffs2 that is no JFFS2: refused" "$o" "d['state']=='error' and 'not a JFFS2' in d['error']"
+check "kernel.jffs2 that is no JFFS2: refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-not-jffs2'"
 
 bundle other 0.3.0-beta.24 DNS-320L-rev-Ax; cp "$T/other.tar" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar")
-check "bundle of another box: refused" "$o" "d['state']=='error' and 'DNS-320L' in d['error']"
+check "bundle of another box: refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-wrong-box'"
 
 # a DNS-320L bundle (uImage, urootfs, rootfs.squashfs) on this box
 d=$T/b/m; mkdir -p "$d"; : > "$d/uImage"; : > "$d/urootfs"; printf hsqs > "$d/rootfs.squashfs"
 printf 'SHAREOS_VERSION="0.3.0-beta.25"\nSHAREOS_FWNAME="%s"\n' $FWN > "$d/shareos-release"
 (cd "$d" && sha256sum uImage urootfs rootfs.squashfs > SHA256SUMS && tar -cf "$ROOT/tmp/up.tar" uImage urootfs rootfs.squashfs shareos-release SHA256SUMS)
 o=$(run local "$ROOT/tmp/up.tar")
-check "a bundle without kernel.jffs2: refused" "$o" "d['state']=='error' and 'kernel.jffs2' in d['error']"
+check "a bundle without kernel.jffs2: refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-sums-missing'"
 
 # another model in board.env (the model check of apply)
 fresh; bank 0 false; upload good
 sed -i 's/BOARD_NAME=.*/BOARD_NAME="D-Link DNS-320L rev A"/' "$ROOT/tmp/sys/board.env"
 o=$(run apply local)
-check "board.sh names another model: refused" "$o" "d['state']=='error' and 'unexpected board' in d['error']"
+check "board.sh names another model: refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-wrong-board'"
 ok "nothing written then" "[ ! -s $T/log ]"
 
 echo

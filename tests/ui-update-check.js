@@ -55,11 +55,11 @@ async function run(b, env) {
 		check('the session stays', !r.login);
 		check('no script errors', !r.errors.length, r.errors.join(' | '));
 		r = await run(b, { MOCK_CHECK_FAIL: '1' });
-		check('no internet: the reason of the failed check is shown', /Check failed: curl: \(6\)/.test(r.toast), r.toast);
+		check('no internet: the reason of the failed check is shown', /Check failed: \u2063?GitHub could not be reached\. curl: \(6\)/.test(r.toast), r.toast);
 		check('no internet: the session stays', !r.login);
 		const t = Date.now();
 		r = await run(b, { MOCK_CHECK_ERROR: '1' });
-		check('an error of the updater itself is shown at once, not after the timeout', /Check failed: unknown firmware name/.test(r.toast) && Date.now() - t < 15000, r.toast);
+		check('an error of the updater itself is shown at once, not after the timeout', /Check failed: \u2063?The firmware name of this box is not known/.test(r.toast) && Date.now() - t < 15000, r.toast);
 	} finally { await b.close(); }
 	console.log(`\n${pass} passed, ${fail} failed`);
 	process.exit(fail ? 1 : 0);

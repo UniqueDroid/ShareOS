@@ -67,12 +67,12 @@ async function checkUpdates(quiet = false) {
 			try { s = await rpcData('shareos.update', 'status'); } catch (e) { if (e.code === 'auth') throw e; continue; }
 			if ((s.check?.time || 0) !== t0 || (s.check_failed?.time || 0) !== f0) break;
 			// the updater can also end with an error of its own (no firmware name)
-			if (s.state === 'error' && s.error && s.error !== e0) throw new RpcError(s.error, 'app');
+			if (s.state === 'error' && s.error && s.error !== e0) throw new RpcError(boxText(s), 'app');
 			s = null;
 		}
 		if (!s) throw new RpcError('no answer from the update check', 'app');
 		S.upd = s;
-		if ((s.check_failed?.time || 0) !== f0 && (s.check?.time || 0) === t0) throw new RpcError(s.check_failed.error || 'no answer from GitHub', 'app');
+		if ((s.check_failed?.time || 0) !== f0 && (s.check?.time || 0) === t0) throw new RpcError(boxText(s.check_failed) || 'no answer from GitHub', 'app');
 		S.check = { ...s.check, current: s.current };
 		if (!quiet) toast(S.check.update_available ? `Update ${S.check.latest} available.` : 'ShareOS is up to date.');
 	} catch (e) {
@@ -165,7 +165,7 @@ Object.assign(SYS, {
 						${u.state === 'ready' ? html`<div class="acts" style="margin-top:14px"><button class="btn primary" type="button" data-act="apply" data-tag="${u.release.tag}" data-ver="${u.release.version}"${u.signing && u.release.signature !== 'valid' ? raw(' data-unsigned="1"') : ''} ${bootOk ? '' : 'disabled'}>Install ${svg(I.dl)}${u.release.version}</button><button class="btn ghost" type="button" data-act="cancel">Discard</button></div>
 							<p class="note"><span>${u.release.local ? (u.release.sha_checked ? 'Uploaded file – verified: SHA-256 of the .sha256 file, checksums of all parts, made for this device.' : 'Uploaded file – verified: checksums of all parts, made for this device (without .sha256 file).') : 'Verified: SHA-256, checksums of all parts, made for this device.'}</span> ${u.signing ? (u.release.signature === 'valid' ? html`<span>The signature of the ShareOS project is valid.</span>` : html`<b style="color:var(--amber)">Not signed by the ShareOS project.</b>`) : ''} <span>Settings and packages are kept.</span></p>` : ''}`
 					: ''}
-					${u.state === 'error' ? html`<div class="banner" style="margin:16px 0 0">${svg(I.warn)}<span><b>Error:</b> ${u.error}</span><button class="btn sm ghost" type="button" data-act="cancel">OK</button></div>` : ''}
+					${u.state === 'error' ? html`<div class="banner" style="margin:16px 0 0">${svg(I.warn)}<span><b>Error:</b> ${boxText(u)}</span><button class="btn sm ghost" type="button" data-act="cancel">OK</button></div>` : ''}
 					<div class="fields" style="margin-top:18px">
 						<label class="f"><span>UPDATE CHANNEL</span><select id="channel">
 							<option value="stable"${ch !== 'beta' ? raw(' selected') : ''}>Stable (releases)</option>

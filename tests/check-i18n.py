@@ -322,7 +322,7 @@ for f in TOOLS + sorted(glob.glob('src/shareos-core/parts/rpc/*.uc')):
                 elif got != evalues[kind]:
                     errors.append(f'{f}:{i}: {kind} gets {got}, its sentence sets in {evalues[kind]}')
             continue
-        for m in re.finditer(r"(?<![\w.])(?:failure|die|fail)\(\s*'([a-z][a-z0-9]*-[a-z0-9-]*)'\s*(?:,\s*\{(.*?)\}\s*)?\)", line):
+        for m in re.finditer(r"(?<![\w.])(?:failure|die|fail)\(\s*(?:[a-z_]+\s*,\s*)?'([a-z][a-z0-9]*-[a-z0-9-]*)'\s*(?:,\s*\{(.*?)\}\s*)?\)", line):
             kind, got = m.group(1), object_keys(m.group(2) or '')
             if kind not in evalues:
                 errors.append(f'{f}:{i}: {kind} is not an error of the catalog')

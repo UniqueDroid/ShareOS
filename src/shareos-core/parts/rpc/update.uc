@@ -56,7 +56,7 @@ add_methods({
 					return { error: 'tag missing' };
 				let s = run_updater([ 'status' ]);
 				if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-					return { error: 'busy: ' + s.state };
+					return kind_error('update-busy', 'state=' + s.state);
 				return spawn_updater([ 'download', req.args.tag ]);
 			}
 		},
@@ -74,7 +74,7 @@ add_methods({
 					return { error: 'release not downloaded and verified' };
 				let unsigned = s.release?.local && req.args.unsigned === true;
 				if (s.signing && s.release?.signature != 'valid' && !unsigned)
-					return { error: 'not signed by the ShareOS project' };
+					return kind_error('update-not-ours');
 				return spawn_updater(unsigned ? [ 'apply', req.args.tag, 'unsigned' ] : [ 'apply', req.args.tag ]);
 			}
 		},
@@ -110,11 +110,11 @@ add_methods({
 			call: function(req) {
 				let sha = req.args.sha256 ?? '';
 				let m = match(sha, /[0-9a-f]{64}/);
-				if (sha != '' && !m) return { error: 'checksum file is invalid' };
-				if (!stat('/tmp/shareos-fw/upload.tar')) return { error: 'no uploaded file' };
+				if (sha != '' && !m) return kind_error('update-checksum-invalid');
+				if (!stat('/tmp/shareos-fw/upload.tar')) return kind_error('update-no-upload');
 				let s = run_updater([ 'status' ]);
 				if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-					return { error: 'busy: ' + s.state };
+					return kind_error('update-busy', 'state=' + s.state);
 				let sigfile = '';
 				unlink('/tmp/shareos-fw/upload.sig');
 				if ((req.args.sig ?? '') != '') {
@@ -139,7 +139,7 @@ add_methods({
 
 		bin_info: {
 			call: function() {
-				if (!stat('/tmp/shareos-fw/upload.bin')) return { error: 'no uploaded file' };
+				if (!stat('/tmp/shareos-fw/upload.bin')) return kind_error('update-no-upload');
 				let r = sh('/usr/sbin/shareos-flash-bin info /tmp/shareos-fw/upload.bin'), o = {};
 				if (r.rc != 0) { unlink('/tmp/shareos-fw/upload.bin'); return { error: replace(trim(r.out), /^error: /, '') }; }
 				for (let l in split(r.out, '\n')) { let m = match(l, /^([a-z_]+)=(.*)$/); if (m) o[m[1]] = m[2]; }
@@ -151,7 +151,7 @@ add_methods({
 			args: { confirm: false },
 			call: function(req) {
 				if (req.args.confirm !== true) return { error: 'confirm must be true' };
-				if (!stat('/tmp/shareos-fw/upload.bin')) return { error: 'no uploaded file' };
+				if (!stat('/tmp/shareos-fw/upload.bin')) return kind_error('update-no-upload');
 				// a NOR flash takes minutes for this (ShareOS Lite): started
 				// detached, the page asks bin_status for the result
 				if (board().system == 'disk') {

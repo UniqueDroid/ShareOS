@@ -138,6 +138,11 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		const STORE = 'https://example.org/apps.json: Der Store war nicht erreichbar. – Check and Recovery';
 		const notes = await p.evaluate(() => [...document.querySelectorAll('p.note')].map((d) => d.textContent.trim()));
 		check('German: what the store says about a source is the sentence of the box, not translated again', notes.includes(STORE), JSON.stringify(notes.slice(0, 12)));
+		// … and of the update (System → Firmware): the error kept in its state
+		await p.goto(url + '#/system/firmware'); await sleep(900);
+		const UPD = 'Die Firmware ist für „DNS-325-rev-Ax“, diese Box braucht „DNS-320L-rev-Ax“ – Check and Recovery';
+		const ban = await p.evaluate(() => [...document.querySelectorAll('.banner span')].map((d) => d.textContent.trim()));
+		check('German: the error of the update is the sentence of the box, not translated again', ban.some((t) => t.endsWith(UPD)), JSON.stringify(ban.slice(0, 6)));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

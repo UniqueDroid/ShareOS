@@ -6749,80 +6749,8 @@ msgid "Settings and packages are kept."
 msgstr "Οι ρυθμίσεις και τα πακέτα διατηρούνται."
 
 #, fuzzy
-msgid "SHA-256 mismatch – download is corrupt or was tampered with"
-msgstr "ασυμφωνία SHA-256 – η λήψη είναι κατεστραμμένη ή έχει αλλοιωθεί"
-
-#, fuzzy
-msgid "SHA-256 mismatch – the file does not match its .sha256"
-msgstr "ασυμφωνία SHA-256 – το αρχείο δεν ταιριάζει με το .sha256 του"
-
-#, fuzzy
-msgid "cannot cancel while flashing"
-msgstr "δεν είναι δυνατή η ακύρωση κατά την εγγραφή στο flash"
-
-#, fuzzy
-msgid "cannot move the uploaded file"
-msgstr "δεν είναι δυνατή η μετακίνηση του αρχείου που ανέβηκε"
-
-#, fuzzy
-msgid "cannot move the uploaded signature"
-msgstr "δεν είναι δυνατή η μετακίνηση της υπογραφής που ανέβηκε"
-
-#, fuzzy
-msgid "cannot read the uploaded file"
-msgstr "δεν είναι δυνατή η ανάγνωση του αρχείου που ανέβηκε"
-
-#, fuzzy
-msgid "checksum file is invalid"
-msgstr "το αρχείο αθροίσματος ελέγχου δεν είναι έγκυρο"
-
-#, fuzzy
 msgid "signature file is invalid"
 msgstr "το αρχείο υπογραφής δεν είναι έγκυρο"
-
-#, fuzzy
-msgid "download of the checksum failed"
-msgstr "η λήψη του αθροίσματος ελέγχου απέτυχε"
-
-#, fuzzy
-msgid "download of the firmware failed"
-msgstr "η λήψη του υλικολογισμικού απέτυχε"
-
-#, fuzzy
-msgid "download of the signature failed"
-msgstr "η λήψη της υπογραφής απέτυχε"
-
-#, fuzzy
-msgid "no uploaded file"
-msgstr "δεν υπάρχει αρχείο που ανέβηκε"
-
-#, fuzzy
-msgid "not running from flash (no UBIFS on /overlay) – use shareos-install-ubi"
-msgstr "δεν εκτελείται από το flash (χωρίς UBIFS στο /overlay) – χρησιμοποιήστε το shareos-install-ubi"
-
-#, fuzzy
-msgid "rootfs.squashfs is not a squashfs image"
-msgstr "το rootfs.squashfs δεν είναι εικόνα squashfs"
-
-#, fuzzy
-msgid "the signature does not match this file"
-msgstr "η υπογραφή δεν ταιριάζει με αυτό το αρχείο"
-
-#, fuzzy
-msgid "the signature is not valid any more – not installed"
-msgstr "η υπογραφή δεν είναι πλέον έγκυρη – δεν εγκαταστάθηκε"
-
-#, fuzzy
-msgid "the signature of this release is not valid – not installed"
-msgstr "η υπογραφή αυτής της έκδοσης δεν είναι έγκυρη – δεν εγκαταστάθηκε"
-
-#, fuzzy
-msgid "this release is not signed – not installed"
-msgstr "αυτή η έκδοση δεν είναι υπογεγραμμένη – δεν εγκαταστάθηκε"
-
-#, fuzzy
-msgid "unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)"
-msgstr "άγνωστο όνομα υλικολογισμικού για αυτή τη συσκευή (/tmp/sys/board.env, /etc/shareos-release)"
 
 #, fuzzy
 msgid "not signed by the ShareOS project"
@@ -10759,3 +10687,303 @@ msgstr "Ο χρήστης της εφαρμογής λείπει – εγκατ�
 msgctxt "error:app-no-drive"
 msgid "No drive for apps."
 msgstr "Δεν υπάρχει δίσκος για εφαρμογές."
+
+#. Error a tool of the box reports (update-interrupted). Keep the values: {where}
+#, fuzzy
+msgctxt "error:update-interrupted"
+msgid "The update was interrupted ({where})."
+msgstr "Η ενημέρωση διακόπηκε ({where})."
+
+#. Error a tool of the box reports (update-no-fwname).
+#, fuzzy
+msgctxt "error:update-no-fwname"
+msgid "The firmware name of this box is not known (/tmp/sys/board.env, /etc/shareos-release)."
+msgstr "Το όνομα υλικολογισμικού αυτής της συσκευής δεν είναι γνωστό (/tmp/sys/board.env, /etc/shareos-release)."
+
+#. Error a tool of the box reports (update-check-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-check-failed"
+msgid "GitHub could not be reached. {detail}"
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο GitHub. {detail}"
+
+#. Error a tool of the box reports (update-bad-answer).
+#, fuzzy
+msgctxt "error:update-bad-answer"
+msgid "Unexpected answer from GitHub."
+msgstr "Απροσδόκητη απάντηση από το GitHub."
+
+#. Error a tool of the box reports (update-fetch-failed). Keep the values: {@error}, {api}, {repo}
+#, fuzzy
+msgctxt "error:update-fetch-failed"
+msgid "The releases could not be fetched from {api} ({repo}): {@error}"
+msgstr "Δεν ήταν δυνατή η λήψη των εκδόσεων από {api} ({repo}): {@error}"
+
+#. Error a tool of the box reports (update-not-uboot). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-not-uboot"
+msgid "{file} is not a U-Boot image."
+msgstr "Το {file} δεν είναι εικόνα U-Boot."
+
+#. Error a tool of the box reports (update-not-shareos). Keep the values: {file}, {name}
+#, fuzzy
+msgctxt "error:update-not-shareos"
+msgid "{file}: the image name “{name}” is not ShareOS."
+msgstr "{file}: το όνομα εικόνας «{name}» δεν είναι ShareOS."
+
+#. Error a tool of the box reports (update-uboot-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-uboot-size"
+msgid "{file} is {size} bytes, the U-Boot of this box only loads {max}."
+msgstr "Το {file} είναι {size} byte, το U-Boot αυτής της συσκευής φορτώνει μόνο {max}."
+
+#. Error a tool of the box reports (update-checksum-invalid).
+#, fuzzy
+msgctxt "error:update-checksum-invalid"
+msgid "The checksum file is invalid."
+msgstr "Το αρχείο αθροίσματος ελέγχου δεν είναι έγκυρο."
+
+#. Error a tool of the box reports (update-checksum-mismatch).
+#, fuzzy
+msgctxt "error:update-checksum-mismatch"
+msgid "The SHA-256 does not match – the download is damaged or was tampered with."
+msgstr "Το SHA-256 δεν ταιριάζει – η λήψη είναι κατεστραμμένη ή παραποιήθηκε."
+
+#. Error a tool of the box reports (update-checksum-file).
+#, fuzzy
+msgctxt "error:update-checksum-file"
+msgid "The SHA-256 does not match – the file does not fit its .sha256."
+msgstr "Το SHA-256 δεν ταιριάζει – το αρχείο δεν αντιστοιχεί στο .sha256 του."
+
+#. Error a tool of the box reports (update-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-unpack-failed"
+msgid "The bundle cannot be unpacked. {detail}"
+msgstr "Το πακέτο δεν μπορεί να αποσυμπιεστεί. {detail}"
+
+#. Error a tool of the box reports (update-wrong-box). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:update-wrong-box"
+msgid "The firmware is for “{got}”, this box needs “{want}”."
+msgstr "Το υλικολογισμικό είναι για «{got}», αυτή η συσκευή χρειάζεται «{want}»."
+
+#. Error a tool of the box reports (update-sums-missing). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-sums-missing"
+msgid "SHA256SUMS does not cover {file}."
+msgstr "Το SHA256SUMS δεν καλύπτει το {file}."
+
+#. Error a tool of the box reports (update-bundle-damaged). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-bundle-damaged"
+msgid "The bundle is damaged (SHA256SUMS). {detail}"
+msgstr "Το πακέτο είναι κατεστραμμένο (SHA256SUMS). {detail}"
+
+#. Error a tool of the box reports (update-not-squashfs).
+#, fuzzy
+msgctxt "error:update-not-squashfs"
+msgid "rootfs.squashfs is not a squashfs image."
+msgstr "Το rootfs.squashfs δεν είναι εικόνα squashfs."
+
+#. Error a tool of the box reports (update-not-jffs2).
+#, fuzzy
+msgctxt "error:update-not-jffs2"
+msgid "kernel.jffs2 is not a JFFS2 image."
+msgstr "Το kernel.jffs2 δεν είναι εικόνα JFFS2."
+
+#. Error a tool of the box reports (update-no-banks).
+#, fuzzy
+msgctxt "error:update-no-banks"
+msgid "The banks of this box are not in /proc/mtd."
+msgstr "Οι τράπεζες αυτής της συσκευής δεν υπάρχουν στο /proc/mtd."
+
+#. Error a tool of the box reports (update-bank-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-bank-size"
+msgid "{file} is {size} bytes, a bank holds {max}."
+msgstr "Το {file} είναι {size} byte, μια τράπεζα χωρά {max}."
+
+#. Error a tool of the box reports (update-ubi-size). Keep the values: {max}, {size}
+#, fuzzy
+msgctxt "error:update-ubi-size"
+msgid "The root file system is {size} bytes, the UBI volume holds {max}."
+msgstr "Το ριζικό σύστημα αρχείων είναι {size} byte, ο τόμος UBI χωρά {max}."
+
+#. Error a tool of the box reports (update-no-partitions).
+#, fuzzy
+msgctxt "error:update-no-partitions"
+msgid "The flash partitions of the kernel and the start system are not in /proc/mtd."
+msgstr "Τα διαμερίσματα flash του πυρήνα και του συστήματος εκκίνησης δεν υπάρχουν στο /proc/mtd."
+
+#. Error a tool of the box reports (update-release-unknown). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-release-unknown"
+msgid "Unknown release {tag} – run the check first."
+msgstr "Άγνωστη έκδοση {tag} – εκτελέστε πρώτα τον έλεγχο."
+
+#. Error a tool of the box reports (update-unsigned).
+#, fuzzy
+msgctxt "error:update-unsigned"
+msgid "This release is not signed – it is not installed."
+msgstr "Αυτή η έκδοση δεν είναι υπογεγραμμένη – δεν εγκαθίσταται."
+
+#. Error a tool of the box reports (update-download-signature).
+#, fuzzy
+msgctxt "error:update-download-signature"
+msgid "The download of the signature failed."
+msgstr "Η λήψη της υπογραφής απέτυχε."
+
+#. Error a tool of the box reports (update-download-checksum).
+#, fuzzy
+msgctxt "error:update-download-checksum"
+msgid "The download of the checksum failed."
+msgstr "Η λήψη του αθροίσματος ελέγχου απέτυχε."
+
+#. Error a tool of the box reports (update-download-firmware).
+#, fuzzy
+msgctxt "error:update-download-firmware"
+msgid "The download of the firmware failed."
+msgstr "Η λήψη του υλικολογισμικού απέτυχε."
+
+#. Error a tool of the box reports (update-signature-invalid).
+#, fuzzy
+msgctxt "error:update-signature-invalid"
+msgid "The signature of this release is not valid – it is not installed."
+msgstr "Η υπογραφή αυτής της έκδοσης δεν είναι έγκυρη – δεν εγκαθίσταται."
+
+#. Error a tool of the box reports (update-busy). Keep the values: {state}
+#, fuzzy
+msgctxt "error:update-busy"
+msgid "An update is under way ({state})."
+msgstr "Μια ενημέρωση βρίσκεται σε εξέλιξη ({state})."
+
+#. Error a tool of the box reports (update-no-upload).
+#, fuzzy
+msgctxt "error:update-no-upload"
+msgid "No uploaded file."
+msgstr "Δεν υπάρχει μεταφορτωμένο αρχείο."
+
+#. Error a tool of the box reports (update-move-file).
+#, fuzzy
+msgctxt "error:update-move-file"
+msgid "The uploaded file could not be moved."
+msgstr "Το μεταφορτωμένο αρχείο δεν μπόρεσε να μετακινηθεί."
+
+#. Error a tool of the box reports (update-move-signature).
+#, fuzzy
+msgctxt "error:update-move-signature"
+msgid "The uploaded signature could not be moved."
+msgstr "Η μεταφορτωμένη υπογραφή δεν μπόρεσε να μετακινηθεί."
+
+#. Error a tool of the box reports (update-signature-mismatch).
+#, fuzzy
+msgctxt "error:update-signature-mismatch"
+msgid "The signature does not match this file."
+msgstr "Η υπογραφή δεν ταιριάζει με αυτό το αρχείο."
+
+#. Error a tool of the box reports (update-read-upload).
+#, fuzzy
+msgctxt "error:update-read-upload"
+msgid "The uploaded file cannot be read."
+msgstr "Το μεταφορτωμένο αρχείο δεν μπορεί να διαβαστεί."
+
+#. Error a tool of the box reports (update-erase-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-erase-failed"
+msgid "Erasing {part} failed. {detail}"
+msgstr "Η διαγραφή του {part} απέτυχε. {detail}"
+
+#. Error a tool of the box reports (update-write-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-write-failed"
+msgid "Writing {part} failed. {detail}"
+msgstr "Η εγγραφή του {part} απέτυχε. {detail}"
+
+#. Error a tool of the box reports (update-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback"
+msgid "{part}: what was written reads back differently – DO NOT RESTART, write the firmware again."
+msgstr "{part}: ό,τι γράφτηκε διαβάζεται διαφορετικά – ΜΗΝ ΚΑΝΕΤΕ ΕΠΑΝΕΚΚΙΝΗΣΗ, γράψτε ξανά το υλικολογισμικό."
+
+#. Error a tool of the box reports (update-readback-safe). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback-safe"
+msgid "{part}: what was written reads back differently – the running system is untouched, try the update again."
+msgstr "{part}: ό,τι γράφτηκε διαβάζεται διαφορετικά – το σύστημα που εκτελείται είναι ανέγγιχτο, δοκιμάστε ξανά την ενημέρωση."
+
+#. Error a tool of the box reports (update-no-partition). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-no-partition"
+msgid "The flash partition “{part}” was not found."
+msgstr "Το διαμέρισμα flash «{part}» δεν βρέθηκε."
+
+#. Error a tool of the box reports (update-image-too-large). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-image-too-large"
+msgid "{part}: the image is larger than the partition."
+msgstr "{part}: η εικόνα είναι μεγαλύτερη από το διαμέρισμα."
+
+#. Error a tool of the box reports (update-bank-unknown).
+#, fuzzy
+msgctxt "error:update-bank-unknown"
+msgid "The running bank is not known (shareos-bank status)."
+msgstr "Η τράπεζα που εκτελείται δεν είναι γνωστή (shareos-bank status)."
+
+#. Error a tool of the box reports (update-start-unconfirmed).
+#, fuzzy
+msgctxt "error:update-start-unconfirmed"
+msgid "This start is not confirmed yet – wait a minute and try again."
+msgstr "Αυτή η εκκίνηση δεν έχει επιβεβαιωθεί ακόμη – περιμένετε ένα λεπτό και δοκιμάστε ξανά."
+
+#. Error a tool of the box reports (update-bank-not-set). Keep the values: {bank}, {detail}
+#, fuzzy
+msgctxt "error:update-bank-not-set"
+msgid "Bank {bank} is written, but the start from it could not be set. {detail}"
+msgstr "Η τράπεζα {bank} γράφτηκε, αλλά η εκκίνηση από αυτήν δεν μπόρεσε να οριστεί. {detail}"
+
+#. Error a tool of the box reports (update-not-downloaded). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-not-downloaded"
+msgid "The release {tag} is not downloaded and verified."
+msgstr "Η έκδοση {tag} δεν έχει ληφθεί και επαληθευτεί."
+
+#. Error a tool of the box reports (update-signature-stale).
+#, fuzzy
+msgctxt "error:update-signature-stale"
+msgid "The signature is not valid any more – it is not installed."
+msgstr "Η υπογραφή δεν είναι πλέον έγκυρη – δεν εγκαθίσταται."
+
+#. Error a tool of the box reports (update-not-ours).
+#, fuzzy
+msgctxt "error:update-not-ours"
+msgid "Not signed by the ShareOS project."
+msgstr "Δεν είναι υπογεγραμμένο από το έργο ShareOS."
+
+#. Error a tool of the box reports (update-wrong-board). Keep the values: {model}
+#, fuzzy
+msgctxt "error:update-wrong-board"
+msgid "Refusing to write the flash: unexpected board “{model}”."
+msgstr "Άρνηση εγγραφής στη flash: απροσδόκητη πλακέτα «{model}»."
+
+#. Error a tool of the box reports (update-runs-from-ram).
+#, fuzzy
+msgctxt "error:update-runs-from-ram"
+msgid "The system runs from RAM – create a volume first (Storage), restart, then update."
+msgstr "Το σύστημα εκτελείται από τη RAM – δημιουργήστε πρώτα έναν τόμο (Αποθήκευση), επανεκκινήστε και μετά ενημερώστε."
+
+#. Error a tool of the box reports (update-not-from-flash).
+#, fuzzy
+msgctxt "error:update-not-from-flash"
+msgid "The system does not run from the flash (no UBIFS on /overlay) – use shareos-install-ubi."
+msgstr "Το σύστημα δεν εκτελείται από τη flash (χωρίς UBIFS στο /overlay) – χρησιμοποιήστε το shareos-install-ubi."
+
+#. Error a tool of the box reports (update-stage-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-stage-failed"
+msgid "The system could not be staged in /overlay (full?). {detail}"
+msgstr "Το σύστημα δεν μπόρεσε να προετοιμαστεί στο /overlay (γεμάτο;). {detail}"
+
+#. Error a tool of the box reports (update-no-cancel).
+#, fuzzy
+msgctxt "error:update-no-cancel"
+msgid "An update cannot be cancelled while the flash is written."
+msgstr "Μια ενημέρωση δεν μπορεί να ακυρωθεί όσο γράφεται η flash."
