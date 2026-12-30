@@ -34,6 +34,8 @@ note=$tmp/comment.md
 
 comment() { gh issue comment "$issue" --body-file "$note" >/dev/null; }
 unlabel() { gh issue edit "$issue" --remove-label "$LABEL" >/dev/null 2>&1; return 0; }
+# the label is a "start over": said where a maintainer reads it
+again() { echo "Setting the label \`$LABEL\` again starts over: the branch \`review/issue-$issue\` is made anew from \`${base:-main}\` and this review, and commits pushed onto it by hand are lost."; }
 # what the tool said; without it (the tool broke) a line that says so
 said() { if [ -s "$report" ]; then cat "$report"; else echo 'apply-review.py gave no answer.'; fi; }
 
@@ -170,6 +172,8 @@ if [ -z "$pr" ]; then
 		echo 'Checks of the translations: passed (`build-lang.py --all`, `check-i18n.py`, `check-i18n-coverage.js`, `test-i18n-engine.js`, `test-i18n-po.py`, `test-i18n-build.py`).'
 		echo
 		echo 'Before merging, look at the corrected texts under *Files changed*: the tool checks their form, not what they say. The other workflows do not run on a pull request an action opened; they run on `main` after the merge.'
+		echo
+		again
 	} > "$tmp/pr.md"
 	where=$(gh pr create --base "$base" --head "$branch" --title "Translation review: $lang (issue #$issue)" --body-file "$tmp/pr.md" 2> "$tmp/pr.log")
 	if [ -z "$where" ]; then
@@ -197,6 +201,8 @@ fi
 	said
 	echo
 	echo 'The texts count as read once the pull request is merged.'
+	echo
+	again
 } > "$note"
 comment
 unlabel
