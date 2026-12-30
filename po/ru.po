@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "в режиме сна (SMART при пробуждении)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "нет данных SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART в норме"
 
@@ -7872,14 +7868,6 @@ msgid "invalid exclusions"
 msgstr "недопустимые исключения"
 
 #, fuzzy
-msgid "unknown disk"
-msgstr "неизвестный диск"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "недопустимый тест"
-
-#, fuzzy
 msgid "invalid swap size"
 msgstr "недопустимый размер swap"
 
@@ -10477,13 +10465,13 @@ msgstr "Нет данных SMART."
 #, fuzzy
 msgctxt "error:smart-test-invalid"
 msgid "Invalid self-test."
-msgstr "Недопустимая самопроверка."
+msgstr "Недопустимый самотест."
 
 #. Error a tool of the box reports (smart-test-refused). Keep the values: {detail}
 #, fuzzy
 msgctxt "error:smart-test-refused"
 msgid "The self-test could not be started. {detail}"
-msgstr "Не удалось запустить самопроверку. {detail}"
+msgstr "Не удалось запустить самотест. {detail}"
 
 #. Error a tool of the box reports (notify-mail-missing).
 #, fuzzy

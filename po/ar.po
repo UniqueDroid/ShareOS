@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "في وضع السكون (SMART عند الاستيقاظ)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "لا توجد بيانات SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART سليم"
 
@@ -7870,14 +7866,6 @@ msgstr "احتفظ بلقطة واحدة على الأقل"
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "استثناءات غير صالحة"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "قرص غير معروف"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "اختبار غير صالح"
 
 #, fuzzy
 msgid "invalid swap size"

@@ -62,6 +62,11 @@ rm -f $T/ip
 
 conf provider=duckdns host=mybox token=x; touch $T/duck-ko
 check "duckdns KO: error" "run update | js \"d.get('error_kind')=='ddns-duck-refused'\""
+# the state keeps kind and values, so whoever reads it gets the sentence in the
+# language the box has then
+check "the failure is kept with its kind" "run status | js \"d['last']['ok']==False and d['last']['error_kind']=='ddns-duck-refused' and d['last']['error']=='DuckDNS refused it – name or token wrong.'\""
+printf "config ui 'ui'\n\toption lang 'de'\n" >> $T/etc/config/shareos
+check "box in German: status says the kept failure in German" "run status | js \"d['last']['error']=='DuckDNS hat es abgelehnt – Name oder Token falsch.' and d['last']['error_kind']=='ddns-duck-refused'\""
 rm $T/duck-ko; : > $T/curl.log
 SHAREOS_DDNS_NOW=$((1800000000 + 600)) check "failure: not asked again within 30 minutes" "run update | js \"d.get('skipped')\" && ! grep -q duckdns $T/curl.log"
 SHAREOS_DDNS_NOW=$((1800000000 + 1900)) check "failure: asked again after 30 minutes" "run update | js \"d.get('ok')\""

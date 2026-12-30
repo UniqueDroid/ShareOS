@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "ঘুমন্ত (জাগলে SMART)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "SMART তথ্য নেই"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART ঠিক আছে"
 
@@ -7870,14 +7866,6 @@ msgstr "অন্তত একটি স্ন্যাপশট রাখুন
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "অবৈধ বাদ দেওয়া তালিকা"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "অজানা ডিস্ক"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "অবৈধ পরীক্ষা"
 
 #, fuzzy
 msgid "invalid swap size"

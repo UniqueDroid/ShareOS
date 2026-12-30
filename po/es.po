@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "en reposo (SMART al despertar)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "sin datos SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART OK"
 
@@ -7872,14 +7868,6 @@ msgid "invalid exclusions"
 msgstr "exclusiones no válidas"
 
 #, fuzzy
-msgid "unknown disk"
-msgstr "disco desconocido"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "prueba no válida"
-
-#, fuzzy
 msgid "invalid swap size"
 msgstr "tamaño de swap no válido"
 
@@ -10459,7 +10447,7 @@ msgstr "No se pudo fijar la alarma de encendido. {detail}"
 #, fuzzy
 msgctxt "error:power-schedule-off"
 msgid "The schedule is off."
-msgstr "La programación está desactivada."
+msgstr "El horario está desactivado."
 
 #. Error a tool of the box reports (flash-busy).
 #, fuzzy

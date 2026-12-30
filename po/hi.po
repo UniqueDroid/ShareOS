@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "स्लीप में (जागने पर SMART)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "SMART डेटा नहीं"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART ठीक"
 
@@ -7870,14 +7866,6 @@ msgstr "कम से कम एक स्नैपशॉट रखें"
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "अमान्य अपवाद"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "अज्ञात डिस्क"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "अमान्य परीक्षण"
 
 #, fuzzy
 msgid "invalid swap size"

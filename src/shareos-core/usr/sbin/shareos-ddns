@@ -125,6 +125,9 @@ function public6() {
 
 function duck_name(h) { return replace(h, /\.duckdns\.org$/, ''); }
 
+// an answer that is no success and says nothing we know: the status and what came with it
+function http_error(r) { return failure('ddns-http', { code: r.code, detail: substr(r.body ?? '', 0, 120) }); }
+
 // first word of a dyndns2 answer
 function dyn2(r) {
 	let w = split(trim(r.body), ' ')[0];
@@ -135,8 +138,6 @@ function dyn2(r) {
 	if (r.code >= 200 && r.code < 300) return null;
 	return http_error(r);
 }
-// an answer that is no success and says nothing we know: the status and what came with it
-function http_error(r) { return failure('ddns-http', { code: r.code, detail: substr(r.body ?? '', 0, 120) }); }
 
 // Cloudflare: zone of a name (the longest suffix that is a zone)
 function cf_hdr(c) { return [ 'Authorization: Bearer ' + c.token ]; }

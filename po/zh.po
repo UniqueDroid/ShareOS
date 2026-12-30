@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "休眠中 (唤醒时读取 SMART)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "无 SMART 数据"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART 正常"
 
@@ -7870,14 +7866,6 @@ msgstr "至少保留一个快照"
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "无效排除项"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "未知磁盘"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "无效测试"
 
 #, fuzzy
 msgid "invalid swap size"

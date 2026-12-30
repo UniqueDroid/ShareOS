@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "σε αδράνεια (SMART στην επόμενη αφύπνιση)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "χωρίς δεδομένα SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART OK"
 
@@ -7871,14 +7867,6 @@ msgstr "κρατήστε τουλάχιστον ένα στιγμιότυπο"
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "μη έγκυρες εξαιρέσεις"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "άγνωστος δίσκος"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "μη έγκυρος έλεγχος"
 
 #, fuzzy
 msgid "invalid swap size"

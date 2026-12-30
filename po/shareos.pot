@@ -405,9 +405,6 @@ msgstr ""
 msgid "asleep (SMART on next wake-up)"
 msgstr ""
 
-msgid "no SMART data"
-msgstr ""
-
 msgid "SMART OK"
 msgstr ""
 
@@ -5902,12 +5899,6 @@ msgid "keep at least one snapshot"
 msgstr ""
 
 msgid "invalid exclusions"
-msgstr ""
-
-msgid "unknown disk"
-msgstr ""
-
-msgid "invalid test"
 msgstr ""
 
 msgid "invalid swap size"

@@ -406,9 +406,6 @@ msgstr "SMART noch nicht gelesen"
 msgid "asleep (SMART on next wake-up)"
 msgstr "schläft (SMART beim nächsten Aufwachen)"
 
-msgid "no SMART data"
-msgstr "keine SMART-Daten"
-
 msgid "SMART OK"
 msgstr "SMART OK"
 
@@ -5904,12 +5901,6 @@ msgstr "behalte mindestens einen Snapshot"
 
 msgid "invalid exclusions"
 msgstr "ungültige Ausschlüsse"
-
-msgid "unknown disk"
-msgstr "unbekannte Festplatte"
-
-msgid "invalid test"
-msgstr "ungültiger Test"
 
 msgid "invalid swap size"
 msgstr "ungültige Swap-Größe"

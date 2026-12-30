@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "em repouso (SMART ao acordar)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "sem dados SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART OK"
 
@@ -7872,14 +7868,6 @@ msgid "invalid exclusions"
 msgstr "exclusões inválidas"
 
 #, fuzzy
-msgid "unknown disk"
-msgstr "disco desconhecido"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "teste inválido"
-
-#, fuzzy
 msgid "invalid swap size"
 msgstr "tamanho de swap inválido"
 
@@ -10237,13 +10225,13 @@ msgstr "Tarefa de instantâneo «{job}» desconhecida."
 #, fuzzy
 msgctxt "error:snapshot-running"
 msgid "The snapshot “{job}” is running."
-msgstr "O instantâneo «{job}» está em curso."
+msgstr "O instantâneo «{job}» está em execução."
 
 #. Error a tool of the box reports (snapshot-idle). Keep the values: {job}
 #, fuzzy
 msgctxt "error:snapshot-idle"
 msgid "The snapshot “{job}” is not running."
-msgstr "O instantâneo «{job}» não está em curso."
+msgstr "O instantâneo «{job}» não está em execução."
 
 #. Error a tool of the box reports (snapshot-source-drive). Keep the values: {source}
 #, fuzzy
@@ -10267,7 +10255,7 @@ msgstr "A unidade de destino não está presente ({target})."
 #, fuzzy
 msgctxt "error:snapshot-no-links"
 msgid "The target drive ({fs}) has no hard links – use ext4 or Btrfs."
-msgstr "A unidade de destino ({fs}) não tem ligações físicas – use ext4 ou Btrfs."
+msgstr "A unidade de destino ({fs}) não tem links físicos – use ext4 ou Btrfs."
 
 #. Error a tool of the box reports (snapshot-copy-failed). Keep the values: {detail}
 #, fuzzy
@@ -10303,19 +10291,19 @@ msgstr "Não foi possível remover o instantâneo {name}."
 #, fuzzy
 msgctxt "error:ddns-badauth"
 msgid "User name or password wrong."
-msgstr "Nome de utilizador ou palavra-passe errados."
+msgstr "Nome de usuário ou senha incorretos."
 
 #. Error a tool of the box reports (ddns-nohost).
 #, fuzzy
 msgctxt "error:ddns-nohost"
 msgid "The provider does not know this host name."
-msgstr "O fornecedor não conhece este nome de anfitrião."
+msgstr "O fornecedor não conhece este nome do host."
 
 #. Error a tool of the box reports (ddns-notfqdn).
 #, fuzzy
 msgctxt "error:ddns-notfqdn"
 msgid "Not a full host name."
-msgstr "Não é um nome de anfitrião completo."
+msgstr "Não é um nome do host completo."
 
 #. Error a tool of the box reports (ddns-abuse).
 #, fuzzy
@@ -10399,25 +10387,25 @@ msgstr "Nenhum fornecedor escolhido."
 #, fuzzy
 msgctxt "error:ddns-no-host"
 msgid "No host name."
-msgstr "Sem nome de anfitrião."
+msgstr "Sem nome do host."
 
 #. Error a tool of the box reports (ddns-host-no-domain).
 #, fuzzy
 msgctxt "error:ddns-host-no-domain"
 msgid "The host name has no domain."
-msgstr "O nome de anfitrião não tem domínio."
+msgstr "O nome do host não tem domínio."
 
 #. Error a tool of the box reports (ddns-no-token).
 #, fuzzy
 msgctxt "error:ddns-no-token"
 msgid "No token or password."
-msgstr "Sem token nem palavra-passe."
+msgstr "Sem token nem senha."
 
 #. Error a tool of the box reports (ddns-no-user).
 #, fuzzy
 msgctxt "error:ddns-no-user"
 msgid "No user name."
-msgstr "Sem nome de utilizador."
+msgstr "Sem nome de usuário."
 
 #. Error a tool of the box reports (ddns-no-family).
 #, fuzzy
@@ -10441,7 +10429,7 @@ msgstr "Nenhum endereço IPv6 global em eth0."
 #, fuzzy
 msgctxt "error:ddns-txt-refused"
 msgid "DuckDNS refused the TXT record."
-msgstr "O DuckDNS recusou o registo TXT."
+msgstr "O DuckDNS recusou o registro TXT."
 
 #. Error a tool of the box reports (ddns-txt-provider).
 #, fuzzy
@@ -10453,19 +10441,19 @@ msgstr "O Let’s Encrypt por DNS precisa de DuckDNS ou Cloudflare."
 #, fuzzy
 msgctxt "error:power-alarm-failed"
 msgid "Setting the wake-up alarm failed. {detail}"
-msgstr "Não foi possível definir o alarme de arranque. {detail}"
+msgstr "Não foi possível definir o alarme para ligar. {detail}"
 
 #. Error a tool of the box reports (power-schedule-off).
 #, fuzzy
 msgctxt "error:power-schedule-off"
 msgid "The schedule is off."
-msgstr "O agendamento está desligado."
+msgstr "O agendamento está desativado."
 
 #. Error a tool of the box reports (flash-busy).
 #, fuzzy
 msgctxt "error:flash-busy"
 msgid "The firmware is being written – wait until it has finished."
-msgstr "O firmware está a ser escrito – aguarde até terminar."
+msgstr "O firmware está sendo gravado – aguarde até terminar."
 
 #. Error a tool of the box reports (smart-no-data).
 #, fuzzy
@@ -10525,7 +10513,7 @@ msgstr "Push: endereço inválido."
 #, fuzzy
 msgctxt "error:notify-ntfy-address"
 msgid "Push: the ntfy address must look like https://ntfy.sh/<topic>."
-msgstr "Push: o endereço ntfy tem de ser como https://ntfy.sh/<topic>."
+msgstr "Push: o endereço ntfy deve ser como https://ntfy.sh/<topic>."
 
 #. Error a tool of the box reports (notify-push-failed). Keep the values: {detail}
 #, fuzzy
@@ -10537,7 +10525,7 @@ msgstr "Não foi possível enviar a mensagem push. {detail}"
 #, fuzzy
 msgctxt "error:notify-all-off"
 msgid "Neither e-mail nor push is switched on."
-msgstr "Nem o e-mail nem o push estão ligados."
+msgstr "Nem o e-mail nem o push estão ativados."
 
 #. Error a tool of the box reports (notify-send-failed). Keep the values: {detail}
 #, fuzzy

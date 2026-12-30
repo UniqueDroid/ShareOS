@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "en veille (SMART au réveil)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "pas de données SMART"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART OK"
 
@@ -7870,14 +7866,6 @@ msgstr "conservez au moins un instantané"
 #, fuzzy
 msgid "invalid exclusions"
 msgstr "exclusions invalides"
-
-#, fuzzy
-msgid "unknown disk"
-msgstr "disque inconnu"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "test invalide"
 
 #, fuzzy
 msgid "invalid swap size"

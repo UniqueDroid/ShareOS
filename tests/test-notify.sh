@@ -185,6 +185,12 @@ check "set aside: said only once" "N list | js \"not any(x['key'].startswith('se
 N delete all >/dev/null
 o=$(N send warn cloud cloud-akten cloud-failed job=akten "error=cloud-rclone-exit$(printf '\t')code=3")
 check "cloud-failed: the error of the tool is a kind – the message has its sentence in every language" "N list | js \"d['items'][0]['text_de']=='rclone endete mit einem Fehler (Exit-Code 3).' and d['items'][0]['text_en']=='rclone ended with an error (exit code 3).'\"" "$o $(N list)"
+N delete all >/dev/null
+o=$(N send warn network ddns-error ddns-failed "error=ddns-http$(printf '\t')code=500$(printf '\t')detail=oops")
+check "ddns-failed: the same, with what the provider said behind the sentence" "N list | js \"d['items'][0]['text_de']=='System → Netzwerk → DynDNS: Der Anbieter antwortete mit HTTP 500. oops' and d['items'][0]['text_en']=='System → Network → DynDNS: The provider answered with HTTP 500. oops'\"" "$o $(N list)"
+N delete all >/dev/null
+o=$(N send warn storage snapshot-fotos snapshot-failed job=fotos "error=snapshot-target-drive$(printf '\t')target=backup")
+check "snapshot-failed: the error of shareos-snapshot is a kind" "N list | js \"d['items'][0]['text_de']=='Das Ziellaufwerk ist nicht da (backup).' and d['items'][0]['text_en']=='The target drive is not there (backup).'\"" "$o $(N list)"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]
