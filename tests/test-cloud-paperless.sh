@@ -196,7 +196,7 @@ run "ubus call shareos.recovery discard" >/dev/null
 cp $R/tmp/shareos.keep $R/etc/config/shareos; cp $R/tmp/shadow.keep $R/etc/shadow; rm -f $R/tmp/bk-show.json $R/tmp/bk-apply.json
 
 # --- Cloud is a module (system app "cloud") --------------------------------------------
-check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q '"error_kind": *"cloud-off"' && run 'shareos-cloud run x' | grep -q '^error: cloud-off'"
+check "cloud module not installed: rpc and run refused" "run 'ubus call shareos.cloud status' | grep -q 'error_kind.*cloud-off' && run 'shareos-cloud run x' | grep -q '^error: cloud-off'"
 check "cloud module: not taken over while unused" "[ -f $R/etc/shareos/module-migrated.cloud ] && [ ! -e $R/opt/shareos/sysapps/cloud ]"
 run "uci set cloud.mig=job; uci commit cloud; rm -f /etc/shareos/module-migrated.cloud" >/dev/null
 check "cloud module: taken over where jobs exist" "run 'shareos-apps modules migrate' | js \"d['installed']==['cloud']\" && run 'ubus call shareos.ui get' | js \"d['areas']['cloud']\""
