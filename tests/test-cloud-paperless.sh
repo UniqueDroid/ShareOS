@@ -178,7 +178,7 @@ old_app; mkdir -p $R/mnt/daten/.shareos/sysapps; mv "$D" $R/mnt/daten/.shareos/s
 check "a choice that was made stays; an app on the drive is removed there" "run 'shareos-apps modules migrate' >/dev/null 2>&1; run 'ubus call shareos.ui get' | js \"d['view_login'] and not d['view_header']\" && [ ! -L $D ] && [ ! -e $R/mnt/daten/.shareos/sysapps/desktop ]"
 printf '{"id":"desktop","name":"Desktop view","version":"1.0.0","type":"system","module":"desktop","commands":[],"min_shareos":"0.3.0-beta.5"}' > "$R/tmp/app.json"
 (cd "$R/tmp" && tar -cf - app.json | gzip -c > "$R/tmp/desktop.sapp")
-check "installing the old app: refused, with the reason" "run 'shareos-apps install-file /tmp/desktop.sapp' 2>&1 | grep -q 'part of ShareOS now' && [ ! -e $D ]"
+check "installing the old app: refused, with the reason" "run 'shareos-apps install-file /tmp/desktop.sapp' 2>&1 | grep -q 'app-desktop-builtin' && [ ! -e $D ]"
 
 # a settings backup of an older version that lists the app
 cp $R/etc/config/shareos $R/tmp/shareos.keep; cp $R/etc/shadow $R/tmp/shadow.keep

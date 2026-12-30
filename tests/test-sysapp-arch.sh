@@ -131,14 +131,14 @@ install() { PATH=$T/fakebin:$PATH SHAREOS_ROOT=$1 "$UC" "$APPS" install-file "$2
 
 pkg "$T/a.sapp" tool-a armv5 1 1 40
 r=$(install "$O" "$T/a.sapp")
-case "$r" in *"built for armv5, this box is mips64"*) ok "OCTEON: a package for armv5 refused";; *) bad "OCTEON armv5 package: $r";; esac
+case "$r" in *'"error_kind": "app-arch"'*'"arch": "armv5"'*'"box": "mips64"'*) ok "OCTEON: a package for armv5 refused";; *) bad "OCTEON armv5 package: $r";; esac
 [ ! -e "$O/opt/shareos/sysapps/tool-a" ] && [ -z "$(ls -A "$O/www-apps")" ] && ok "refused: nothing left behind" || bad "refused package left files"
 pkg "$T/b.sapp" tool-b "" 1 1 40
 r=$(install "$O" "$T/b.sapp")
-case "$r" in *"bin/tool-b is built for armv5, this box is mips64"*) ok "OCTEON: a package without arch, its programs checked";; *) bad "OCTEON package without arch: $r";; esac
+case "$r" in *'"error_kind": "app-arch-file"'*'"file": "bin/tool-b"'*) ok "OCTEON: a package without arch, its programs checked";; *) bad "OCTEON package without arch: $r";; esac
 pkg "$T/c.sapp" tool-c "" 2 2 8
 r=$(install "$K" "$T/c.sapp")
-case "$r" in *"is built for mips64, this box is armv5"*) ok "Kirkwood: a program for mips64 refused";; *) bad "Kirkwood mips64 package: $r";; esac
+case "$r" in *'"error_kind": "app-arch-file"'*'"arch": "mips64"'*'"box": "armv5"'*) ok "Kirkwood: a program for mips64 refused";; *) bad "Kirkwood mips64 package: $r";; esac
 
 # the DNS-1200-05: its flash only holds the settings (JFFS2 under /overlay)
 mkdir -p "$O/proc"; echo "mtd:cfg2 /overlay jffs2 rw,noatime 0 0" > "$O/proc/mounts"

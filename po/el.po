@@ -6957,10 +6957,6 @@ msgid "Its checksum only shows that the download is complete – not who made it
 msgstr "Το άθροισμα ελέγχου της δείχνει μόνο ότι η λήψη είναι πλήρης – όχι ποιος την έφτιαξε."
 
 #, fuzzy
-msgid "catalog signature missing or invalid – not used"
-msgstr "η υπογραφή του καταλόγου λείπει ή δεν είναι έγκυρη – δεν χρησιμοποιείται"
-
-#, fuzzy
 msgid "MOVE TO A NEW DRIVE"
 msgstr "ΜΕΤΑΦΟΡΑ ΣΕ ΝΕΟ ΔΙΣΚΟ"
 
@@ -9245,10 +9241,6 @@ msgid "The two switches apply to everyone. Switched off, every browser keeps the
 msgstr "Οι δύο διακόπτες ισχύουν για όλους. Όταν είναι απενεργοποιημένοι, κάθε πρόγραμμα περιήγησης κρατά την προβολή που έχει."
 
 #, fuzzy
-msgid "the desktop view is part of ShareOS now and needs no app"
-msgstr "η προβολή επιφάνειας εργασίας είναι πλέον μέρος του ShareOS και δεν χρειάζεται εφαρμογή"
-
-#, fuzzy
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Έχει κείμενα μεταφρασμένα από μηχανή που δεν έχει διαβάσει ακόμη φυσικός ομιλητής. Οι διορθώσεις είναι ευπρόσδεκτες: docs/TRANSLATING.md"
 
@@ -10533,3 +10525,237 @@ msgstr "Ούτε το e-mail ούτε το push είναι ενεργοποιη�
 msgctxt "error:notify-send-failed"
 msgid "Sending failed. {detail}"
 msgstr "Η αποστολή απέτυχε. {detail}"
+
+#. Error a tool of the box reports (app-interrupted).
+#, fuzzy
+msgctxt "error:app-interrupted"
+msgid "The installation was interrupted."
+msgstr "Η εγκατάσταση διακόπηκε."
+
+#. Error a tool of the box reports (app-catalog-unreachable). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-catalog-unreachable"
+msgid "The store could not be reached. {detail}"
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο κατάστημα. {detail}"
+
+#. Error a tool of the box reports (app-catalog-invalid).
+#, fuzzy
+msgctxt "error:app-catalog-invalid"
+msgid "This is not a ShareOS app catalog."
+msgstr "Αυτό δεν είναι κατάλογος εφαρμογών ShareOS."
+
+#. Error a tool of the box reports (app-catalog-unsigned).
+#, fuzzy
+msgctxt "error:app-catalog-unsigned"
+msgid "The signature of the catalog is missing or invalid – it is not used."
+msgstr "Η υπογραφή του καταλόγου λείπει ή δεν είναι έγκυρη – δεν χρησιμοποιείται."
+
+#. Error a tool of the box reports (app-package-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-package-invalid"
+msgid "This is not a valid ShareOS app: {detail}"
+msgstr "Αυτό δεν είναι έγκυρη εφαρμογή ShareOS: {detail}"
+
+#. Error a tool of the box reports (app-arch). Keep the values: {arch}, {box}
+#, fuzzy
+msgctxt "error:app-arch"
+msgid "The app is built for {arch}, this box is {box}."
+msgstr "Η εφαρμογή έχει δημιουργηθεί για {arch}, αυτή η συσκευή είναι {box}."
+
+#. Error a tool of the box reports (app-arch-file). Keep the values: {arch}, {box}, {file}
+#, fuzzy
+msgctxt "error:app-arch-file"
+msgid "{file} of the app is built for {arch}, this box is {box}."
+msgstr "Το {file} της εφαρμογής έχει δημιουργηθεί για {arch}, αυτή η συσκευή είναι {box}."
+
+#. Error a tool of the box reports (app-desktop-builtin).
+#, fuzzy
+msgctxt "error:app-desktop-builtin"
+msgid "The desktop view is part of ShareOS now and needs no app."
+msgstr "Η προβολή επιφάνειας εργασίας είναι πλέον μέρος του ShareOS και δεν χρειάζεται εφαρμογή."
+
+#. Error a tool of the box reports (app-needs-shareos). Keep the values: {version}
+#, fuzzy
+msgctxt "error:app-needs-shareos"
+msgid "The app needs ShareOS {version} or newer."
+msgstr "Η εφαρμογή χρειάζεται ShareOS {version} ή νεότερο."
+
+#. Error a tool of the box reports (app-type-unsupported). Keep the values: {type}
+#, fuzzy
+msgctxt "error:app-type-unsupported"
+msgid "This ShareOS version does not support apps of the type “{type}” yet."
+msgstr "Αυτή η έκδοση του ShareOS δεν υποστηρίζει ακόμη εφαρμογές τύπου «{type}»."
+
+#. Error a tool of the box reports (app-permission-unknown). Keep the values: {permission}
+#, fuzzy
+msgctxt "error:app-permission-unknown"
+msgid "The app asks for the permission “{permission}”, which this ShareOS version does not know – update ShareOS first."
+msgstr "Η εφαρμογή ζητά το δικαίωμα «{permission}», που αυτή η έκδοση του ShareOS δεν γνωρίζει – ενημερώστε πρώτα το ShareOS."
+
+#. Error a tool of the box reports (app-module-unknown). Keep the values: {module}
+#, fuzzy
+msgctxt "error:app-module-unknown"
+msgid "This ShareOS version has no module “{module}”."
+msgstr "Αυτή η έκδοση του ShareOS δεν έχει τη μονάδα «{module}»."
+
+#. Error a tool of the box reports (app-command-builtin). Keep the values: {command}
+#, fuzzy
+msgctxt "error:app-command-builtin"
+msgid "The command {command} is part of ShareOS already."
+msgstr "Η εντολή {command} είναι ήδη μέρος του ShareOS."
+
+#. Error a tool of the box reports (app-command-taken). Keep the values: {app}, {command}
+#, fuzzy
+msgctxt "error:app-command-taken"
+msgid "The command {command} comes from the app “{app}” already."
+msgstr "Η εντολή {command} προέρχεται ήδη από την εφαρμογή «{app}»."
+
+#. Error a tool of the box reports (app-needs-drive).
+#, fuzzy
+msgctxt "error:app-needs-drive"
+msgid "Apps need an apps drive on this box – its flash only holds the settings (Storage)."
+msgstr "Σε αυτή τη συσκευή οι εφαρμογές χρειάζονται δίσκο εφαρμογών – η μνήμη flash κρατά μόνο τις ρυθμίσεις (Αποθήκευση)."
+
+#. Error a tool of the box reports (app-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-unpack-failed"
+msgid "Unpacking failed. {detail}"
+msgstr "Η αποσυμπίεση απέτυχε. {detail}"
+
+#. Error a tool of the box reports (app-install-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-install-failed"
+msgid "Installing failed. {detail}"
+msgstr "Η εγκατάσταση απέτυχε. {detail}"
+
+#. Error a tool of the box reports (app-id-invalid).
+#, fuzzy
+msgctxt "error:app-id-invalid"
+msgid "Invalid app ID."
+msgstr "Μη έγκυρο αναγνωριστικό εφαρμογής."
+
+#. Error a tool of the box reports (app-not-in-store). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-not-in-store"
+msgid "“{app}” is not in the store."
+msgstr "Η «{app}» δεν υπάρχει στο κατάστημα."
+
+#. Error a tool of the box reports (app-unknown-refresh).
+#, fuzzy
+msgctxt "error:app-unknown-refresh"
+msgid "Unknown app – refresh the store first."
+msgstr "Άγνωστη εφαρμογή – ανανεώστε πρώτα το κατάστημα."
+
+#. Error a tool of the box reports (app-version-unknown).
+#, fuzzy
+msgctxt "error:app-version-unknown"
+msgid "Unknown version."
+msgstr "Άγνωστη έκδοση."
+
+#. Error a tool of the box reports (app-download-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-download-failed"
+msgid "The download failed. {detail}"
+msgstr "Η λήψη απέτυχε. {detail}"
+
+#. Error a tool of the box reports (app-checksum).
+#, fuzzy
+msgctxt "error:app-checksum"
+msgid "The checksum does not match – the package was not installed."
+msgstr "Το άθροισμα ελέγχου δεν ταιριάζει – το πακέτο δεν εγκαταστάθηκε."
+
+#. Error a tool of the box reports (app-other-app). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-other-app"
+msgid "The package contains another app ({app})."
+msgstr "Το πακέτο περιέχει άλλη εφαρμογή ({app})."
+
+#. Error a tool of the box reports (app-requires-deep).
+#, fuzzy
+msgctxt "error:app-requires-deep"
+msgid "The apps this one needs form too long a chain."
+msgstr "Οι εφαρμογές που χρειάζεται αυτή σχηματίζουν πολύ μεγάλη αλυσίδα."
+
+#. Error a tool of the box reports (app-needs). Keep the values: {@error}, {app}
+#, fuzzy
+msgctxt "error:app-needs"
+msgid "“{app}” is needed and could not be installed: {@error}"
+msgstr "Η «{app}» είναι απαραίτητη και δεν μπόρεσε να εγκατασταθεί: {@error}"
+
+#. Error a tool of the box reports (app-file-missing).
+#, fuzzy
+msgctxt "error:app-file-missing"
+msgid "File not found."
+msgstr "Το αρχείο δεν βρέθηκε."
+
+#. Error a tool of the box reports (app-package-too-large).
+#, fuzzy
+msgctxt "error:app-package-too-large"
+msgid "The package is too large."
+msgstr "Το πακέτο είναι πολύ μεγάλο."
+
+#. Error a tool of the box reports (app-notify-denied).
+#, fuzzy
+msgctxt "error:app-notify-denied"
+msgid "The app has no permission “notify”."
+msgstr "Η εφαρμογή δεν έχει το δικαίωμα «notify»."
+
+#. Error a tool of the box reports (app-notify-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-notify-invalid"
+msgid "The message was refused: {detail}"
+msgstr "Το μήνυμα απορρίφθηκε: {detail}"
+
+#. Error a tool of the box reports (app-notify-limit). Keep the values: {max}
+#, fuzzy
+msgctxt "error:app-notify-limit"
+msgid "Too many messages (at most {max} an hour)."
+msgstr "Πάρα πολλά μηνύματα (το πολύ {max} την ώρα)."
+
+#. Error a tool of the box reports (app-notify-failed).
+#, fuzzy
+msgctxt "error:app-notify-failed"
+msgid "Sending the message failed."
+msgstr "Η αποστολή του μηνύματος απέτυχε."
+
+#. Error a tool of the box reports (app-unknown).
+#, fuzzy
+msgctxt "error:app-unknown"
+msgid "Unknown app."
+msgstr "Άγνωστη εφαρμογή."
+
+#. Error a tool of the box reports (app-needed-by). Keep the values: {apps}
+#, fuzzy
+msgctxt "error:app-needed-by"
+msgid "Other apps need this one: {apps}"
+msgstr "Άλλες εφαρμογές χρειάζονται αυτήν: {apps}"
+
+#. Error a tool of the box reports (app-job-invalid).
+#, fuzzy
+msgctxt "error:app-job-invalid"
+msgid "Invalid app or job."
+msgstr "Μη έγκυρη εφαρμογή ή εργασία."
+
+#. Error a tool of the box reports (app-job-unknown).
+#, fuzzy
+msgctxt "error:app-job-unknown"
+msgid "Unknown job."
+msgstr "Άγνωστη εργασία."
+
+#. Error a tool of the box reports (app-job-running).
+#, fuzzy
+msgctxt "error:app-job-running"
+msgid "The job is running already."
+msgstr "Η εργασία εκτελείται ήδη."
+
+#. Error a tool of the box reports (app-user-missing).
+#, fuzzy
+msgctxt "error:app-user-missing"
+msgid "The app user is missing – reinstall the app."
+msgstr "Ο χρήστης της εφαρμογής λείπει – εγκαταστήστε ξανά την εφαρμογή."
+
+#. Error a tool of the box reports (app-no-drive).
+#, fuzzy
+msgctxt "error:app-no-drive"
+msgid "No drive for apps."
+msgstr "Δεν υπάρχει δίσκος για εφαρμογές."

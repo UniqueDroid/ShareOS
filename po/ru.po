@@ -6956,10 +6956,6 @@ msgid "Its checksum only shows that the download is complete – not who made it
 msgstr "Его контрольная сумма показывает лишь, что загрузка завершена, но не то, кто его создал."
 
 #, fuzzy
-msgid "catalog signature missing or invalid – not used"
-msgstr "подпись каталога отсутствует или недействительна – не используется"
-
-#, fuzzy
 msgid "MOVE TO A NEW DRIVE"
 msgstr "ПЕРЕНОС НА НОВЫЙ ДИСК"
 
@@ -9244,10 +9240,6 @@ msgid "The two switches apply to everyone. Switched off, every browser keeps the
 msgstr "Оба переключателя действуют для всех. Если они выключены, каждый браузер сохраняет свой вид."
 
 #, fuzzy
-msgid "the desktop view is part of ShareOS now and needs no app"
-msgstr "вид «Рабочий стол» теперь входит в ShareOS и не требует приложения"
-
-#, fuzzy
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Содержит тексты, переведённые машиной и ещё не прочитанные носителем языка. Исправления приветствуются: docs/TRANSLATING.md"
 
@@ -10532,3 +10524,237 @@ msgstr "Не включены ни почта, ни push."
 msgctxt "error:notify-send-failed"
 msgid "Sending failed. {detail}"
 msgstr "Отправка не удалась. {detail}"
+
+#. Error a tool of the box reports (app-interrupted).
+#, fuzzy
+msgctxt "error:app-interrupted"
+msgid "The installation was interrupted."
+msgstr "Установка была прервана."
+
+#. Error a tool of the box reports (app-catalog-unreachable). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-catalog-unreachable"
+msgid "The store could not be reached. {detail}"
+msgstr "Магазин недоступен. {detail}"
+
+#. Error a tool of the box reports (app-catalog-invalid).
+#, fuzzy
+msgctxt "error:app-catalog-invalid"
+msgid "This is not a ShareOS app catalog."
+msgstr "Это не каталог приложений ShareOS."
+
+#. Error a tool of the box reports (app-catalog-unsigned).
+#, fuzzy
+msgctxt "error:app-catalog-unsigned"
+msgid "The signature of the catalog is missing or invalid – it is not used."
+msgstr "Подпись каталога отсутствует или недействительна – он не используется."
+
+#. Error a tool of the box reports (app-package-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-package-invalid"
+msgid "This is not a valid ShareOS app: {detail}"
+msgstr "Это не действительное приложение ShareOS: {detail}"
+
+#. Error a tool of the box reports (app-arch). Keep the values: {arch}, {box}
+#, fuzzy
+msgctxt "error:app-arch"
+msgid "The app is built for {arch}, this box is {box}."
+msgstr "Приложение собрано для {arch}, это устройство – {box}."
+
+#. Error a tool of the box reports (app-arch-file). Keep the values: {arch}, {box}, {file}
+#, fuzzy
+msgctxt "error:app-arch-file"
+msgid "{file} of the app is built for {arch}, this box is {box}."
+msgstr "{file} приложения собран для {arch}, это устройство – {box}."
+
+#. Error a tool of the box reports (app-desktop-builtin).
+#, fuzzy
+msgctxt "error:app-desktop-builtin"
+msgid "The desktop view is part of ShareOS now and needs no app."
+msgstr "Вид «Рабочий стол» теперь входит в ShareOS, приложение для него не нужно."
+
+#. Error a tool of the box reports (app-needs-shareos). Keep the values: {version}
+#, fuzzy
+msgctxt "error:app-needs-shareos"
+msgid "The app needs ShareOS {version} or newer."
+msgstr "Приложению нужна ShareOS {version} или новее."
+
+#. Error a tool of the box reports (app-type-unsupported). Keep the values: {type}
+#, fuzzy
+msgctxt "error:app-type-unsupported"
+msgid "This ShareOS version does not support apps of the type “{type}” yet."
+msgstr "Эта версия ShareOS пока не поддерживает приложения типа «{type}»."
+
+#. Error a tool of the box reports (app-permission-unknown). Keep the values: {permission}
+#, fuzzy
+msgctxt "error:app-permission-unknown"
+msgid "The app asks for the permission “{permission}”, which this ShareOS version does not know – update ShareOS first."
+msgstr "Приложение запрашивает разрешение «{permission}», которого эта версия ShareOS не знает – сначала обновите ShareOS."
+
+#. Error a tool of the box reports (app-module-unknown). Keep the values: {module}
+#, fuzzy
+msgctxt "error:app-module-unknown"
+msgid "This ShareOS version has no module “{module}”."
+msgstr "В этой версии ShareOS нет модуля «{module}»."
+
+#. Error a tool of the box reports (app-command-builtin). Keep the values: {command}
+#, fuzzy
+msgctxt "error:app-command-builtin"
+msgid "The command {command} is part of ShareOS already."
+msgstr "Команда {command} уже входит в ShareOS."
+
+#. Error a tool of the box reports (app-command-taken). Keep the values: {app}, {command}
+#, fuzzy
+msgctxt "error:app-command-taken"
+msgid "The command {command} comes from the app “{app}” already."
+msgstr "Команда {command} уже поставляется приложением «{app}»."
+
+#. Error a tool of the box reports (app-needs-drive).
+#, fuzzy
+msgctxt "error:app-needs-drive"
+msgid "Apps need an apps drive on this box – its flash only holds the settings (Storage)."
+msgstr "На этом устройстве приложениям нужен диск для приложений – во флеш-памяти хранятся только настройки (Хранилище)."
+
+#. Error a tool of the box reports (app-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-unpack-failed"
+msgid "Unpacking failed. {detail}"
+msgstr "Распаковка не удалась. {detail}"
+
+#. Error a tool of the box reports (app-install-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-install-failed"
+msgid "Installing failed. {detail}"
+msgstr "Установка не удалась. {detail}"
+
+#. Error a tool of the box reports (app-id-invalid).
+#, fuzzy
+msgctxt "error:app-id-invalid"
+msgid "Invalid app ID."
+msgstr "Недопустимый идентификатор приложения."
+
+#. Error a tool of the box reports (app-not-in-store). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-not-in-store"
+msgid "“{app}” is not in the store."
+msgstr "«{app}» нет в магазине."
+
+#. Error a tool of the box reports (app-unknown-refresh).
+#, fuzzy
+msgctxt "error:app-unknown-refresh"
+msgid "Unknown app – refresh the store first."
+msgstr "Неизвестное приложение – сначала обновите магазин."
+
+#. Error a tool of the box reports (app-version-unknown).
+#, fuzzy
+msgctxt "error:app-version-unknown"
+msgid "Unknown version."
+msgstr "Неизвестная версия."
+
+#. Error a tool of the box reports (app-download-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-download-failed"
+msgid "The download failed. {detail}"
+msgstr "Загрузка не удалась. {detail}"
+
+#. Error a tool of the box reports (app-checksum).
+#, fuzzy
+msgctxt "error:app-checksum"
+msgid "The checksum does not match – the package was not installed."
+msgstr "Контрольная сумма не совпадает – пакет не установлен."
+
+#. Error a tool of the box reports (app-other-app). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-other-app"
+msgid "The package contains another app ({app})."
+msgstr "Пакет содержит другое приложение ({app})."
+
+#. Error a tool of the box reports (app-requires-deep).
+#, fuzzy
+msgctxt "error:app-requires-deep"
+msgid "The apps this one needs form too long a chain."
+msgstr "Приложения, которые нужны этому, образуют слишком длинную цепочку."
+
+#. Error a tool of the box reports (app-needs). Keep the values: {@error}, {app}
+#, fuzzy
+msgctxt "error:app-needs"
+msgid "“{app}” is needed and could not be installed: {@error}"
+msgstr "«{app}» необходимо, но установить его не удалось: {@error}"
+
+#. Error a tool of the box reports (app-file-missing).
+#, fuzzy
+msgctxt "error:app-file-missing"
+msgid "File not found."
+msgstr "Файл не найден."
+
+#. Error a tool of the box reports (app-package-too-large).
+#, fuzzy
+msgctxt "error:app-package-too-large"
+msgid "The package is too large."
+msgstr "Пакет слишком большой."
+
+#. Error a tool of the box reports (app-notify-denied).
+#, fuzzy
+msgctxt "error:app-notify-denied"
+msgid "The app has no permission “notify”."
+msgstr "У приложения нет разрешения «notify»."
+
+#. Error a tool of the box reports (app-notify-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-notify-invalid"
+msgid "The message was refused: {detail}"
+msgstr "Сообщение отклонено: {detail}"
+
+#. Error a tool of the box reports (app-notify-limit). Keep the values: {max}
+#, fuzzy
+msgctxt "error:app-notify-limit"
+msgid "Too many messages (at most {max} an hour)."
+msgstr "Слишком много сообщений (не более {max} в час)."
+
+#. Error a tool of the box reports (app-notify-failed).
+#, fuzzy
+msgctxt "error:app-notify-failed"
+msgid "Sending the message failed."
+msgstr "Не удалось отправить сообщение."
+
+#. Error a tool of the box reports (app-unknown).
+#, fuzzy
+msgctxt "error:app-unknown"
+msgid "Unknown app."
+msgstr "Неизвестное приложение."
+
+#. Error a tool of the box reports (app-needed-by). Keep the values: {apps}
+#, fuzzy
+msgctxt "error:app-needed-by"
+msgid "Other apps need this one: {apps}"
+msgstr "Это приложение нужно другим: {apps}"
+
+#. Error a tool of the box reports (app-job-invalid).
+#, fuzzy
+msgctxt "error:app-job-invalid"
+msgid "Invalid app or job."
+msgstr "Недопустимое приложение или задание."
+
+#. Error a tool of the box reports (app-job-unknown).
+#, fuzzy
+msgctxt "error:app-job-unknown"
+msgid "Unknown job."
+msgstr "Неизвестное задание."
+
+#. Error a tool of the box reports (app-job-running).
+#, fuzzy
+msgctxt "error:app-job-running"
+msgid "The job is running already."
+msgstr "Задание уже выполняется."
+
+#. Error a tool of the box reports (app-user-missing).
+#, fuzzy
+msgctxt "error:app-user-missing"
+msgid "The app user is missing – reinstall the app."
+msgstr "Отсутствует пользователь приложения – переустановите приложение."
+
+#. Error a tool of the box reports (app-no-drive).
+#, fuzzy
+msgctxt "error:app-no-drive"
+msgid "No drive for apps."
+msgstr "Нет диска для приложений."

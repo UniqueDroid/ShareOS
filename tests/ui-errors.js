@@ -133,6 +133,11 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		const SNAP = 'Das Ziellaufwerk ist nicht da (usb) – Check and Recovery';
 		const snap = await p.evaluate(() => [...document.querySelectorAll('.desc')].map((d) => d.textContent.trim()));
 		check('German: the error of a snapshot job is the sentence of the box, not translated again', snap.includes(SNAP), JSON.stringify(snap.slice(0, 12)));
+		// … and of a source of the app store (Apps → Store)
+		await p.goto(url + '#/apps/store'); await sleep(900);
+		const STORE = 'https://example.org/apps.json: Der Store war nicht erreichbar. – Check and Recovery';
+		const notes = await p.evaluate(() => [...document.querySelectorAll('p.note')].map((d) => d.textContent.trim()));
+		check('German: what the store says about a source is the sentence of the box, not translated again', notes.includes(STORE), JSON.stringify(notes.slice(0, 12)));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

@@ -369,9 +369,15 @@ out(failure('snapshot-idle', { job }));
   cloud connection that is not valid is reported without its text.
 - Converted so far: `shareos-storage`, `shareos-usb`, `shareos-cloud` (its
   kinds start with `cloud-`), `shareos-snapshot`, `shareos-ddns`,
-  `shareos-power`, `shareos-smart` and what `shareos-notify` says when a
-  message cannot be sent. The other tools still write English sentences, which
+  `shareos-power`, `shareos-smart`, what `shareos-notify` says when a
+  message cannot be sent, and `shareos-apps`. The other tools still write English sentences, which
   the browser translates where it knows them.
+- What a check of an app package finds (`app.json` is not valid JSON,
+  `service.delay is 0 … 60 seconds`) is for whoever built the package: it
+  stays English, with the names of `app.json` in it, and is the value
+  `detail` of the kind `app-package-invalid` (*This is not a valid ShareOS
+  app: …*). What the owner of a box can act on – built for another box,
+  needs a newer ShareOS, not in the store – is a kind of its own.
 - A test that checks an error compares `error_kind` (or the line of a shell
   tool), never the sentence: the sentence is in the language the box has at
   that moment, and it may be reworded.

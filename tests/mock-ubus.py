@@ -445,7 +445,10 @@ def apps_catalog():
         out.append(dict(a, versions=vs, latest=vs[0]['version'], installed=i['version'] if i else None,
                         update_available=bool(i) and i['version'] != vs[0]['version'], compatible=True, source=APPS['sources'][0],
                         added=int(time.time()) - 2 * 86400 if a['id'] in new else 0))
-    return {'time': APPS['refreshed'], 'channel': APPS['channel'], 'sources': APPS['sources'], 'errors': [], 'apps': out}
+    # MOCK_CLOUD_KIND=1: a source could not be read – the box says so in its language (here German), with the kind
+    errors = [{'source': 'https://example.org/apps.json', 'error': 'Der Store war nicht erreichbar. – Check and Recovery',
+               'error_kind': 'app-catalog-unreachable', 'error_args': {'detail': ''}}] if os.environ.get('MOCK_CLOUD_KIND') else []
+    return {'time': APPS['refreshed'], 'channel': APPS['channel'], 'sources': APPS['sources'], 'errors': errors, 'apps': out}
 
 
 def apps_call(method, args):
