@@ -110,6 +110,15 @@ SMART = {
 }
 
 
+# MOCK_DEMO=<version>: the box of the screenshots (tools/screenshots.js) – that
+# version with no update waiting, both disks in order, no messages, the mirror in
+# sync and the DNS filter running
+DEMO = os.environ.get('MOCK_DEMO', '')
+VERSION = DEMO or '0.1.0-beta.1'
+if DEMO:
+    SMART['sdb'] = dict(SMART['sda'], temperature=37, power_on_hours=18190, serial='WD-WX98B7654321')
+
+
 def info():
     up = time.time() - T0 + 5 * 86400
     return {
@@ -122,14 +131,14 @@ def info():
                  if os.environ.get('MOCK_LITE') else None),
         # ShareOS Lite (MOCK_BOOT=disk or MOCK_LITE): kernel and start system in the NOR flash
         'nor': {'size': 8060928, 'used': 5679740} if os.environ.get('MOCK_BOOT') == 'disk' or os.environ.get('MOCK_LITE') else None,
-        'release': {'version': '0.1.0-beta.1', 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},
+        'release': {'version': VERSION, 'board': 'dns320l', 'fwname': 'DNS-320L-rev-Ax', 'stage': 'beta'},
         'board': {'id': 'dns320l', 'name': 'D-Link DNS-320L rev A', 'fwname': 'DNS-320L-rev-Ax', 'tested': True, 'devtest': bool(os.environ.get('MOCK_DEVTEST'))},
         'time': int(time.time()), 'uptime': up, 'load': [0.42, 0.38, 0.35],
         'cpu': {'total': int(up * 100), 'idle': int(up * 85)},
         'memory': {'memtotal': 253092 * 1024, 'memavailable': 160000 * 1024},
         'temperature': 41000, 'fan_pwm': 100, 'board_control': {'control': 'mcu', 'running': True, 'sensor': True},
         'network': {'eth0': {'ipv4': {'address': '10.241.1.106', 'prefix': 24}, 'gateway': '10.241.1.1', 'dns': ['10.243.1.100'],
-                             'speed': 1000, 'mac': 'c4:a8:1d:81:f3:c2', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)},
+                             'speed': 1000, 'mac': '02:00:00:00:00:01', 'rx_bytes': int(up * 2_000_000), 'tx_bytes': int(up * 150_000)},
                     **({'eth1': {'ipv4': None, 'speed': None, 'mac': '02:00:00:00:00:02', 'rx_bytes': 0, 'tx_bytes': 0}} if os.environ.get('MOCK_TWO_PORTS') else {})},
         'filesystems': [
             {'source': 'ubi0:rootfs_data', 'mount': '/overlay', 'size': 46 << 20, 'used': 3 << 20, 'avail': 43 << 20},
@@ -161,7 +170,7 @@ def storage():
                            **({'back': ['sdb']} if os.environ.get('MOCK_BACK') else {})}
                    if os.environ.get('MOCK_DEGRADED') and not STATE.get('repair_t') else
                    {'name': 'md0', 'state': 'active', 'level': 'raid1', 'members': ['sdb2', 'sda2'], 'disks': 2, 'active': 2,
-                    'health': 'UU', 'sync': {'action': 'recovery' if STATE.get('repair_t') else 'resync', 'percent': pct, 'finish': '412.5min'}}},
+                    'health': 'UU', **({} if DEMO else {'sync': {'action': 'recovery' if STATE.get('repair_t') else 'resync', 'percent': pct, 'finish': '412.5min'}})}},
         # MOCK_DISKS=empty|data: no volume set up yet (a new box) – blank disks, or disks of another firmware
         'volumes': ([] if os.environ.get('MOCK_DISKS') else
                     [{'name': 'data', 'uuid': '1b4e28ba-2fa1-11d2-883f-0016d3cca427', 'fstype': 'ext4', 'layout': 'mirror', 'enabled': True,
@@ -261,6 +270,8 @@ def cloud_jobs(owner):
     now = int(time.time())
     out = []
     for n, j in sorted(STATE['cloud']['jobs'].items()):
+        if DEMO and j['state'] != 'ok':
+            j.update({'state': 'ok', 'error': '', 'summary': '120 MiB / 120 MiB, 100%, 48 files'})
         if owner is not None and j['owner'] != owner:
             continue
         out.append(dict({'name': n, 'started': now - 4000, 'ended': 0 if j['state'] == 'running' else now - 3500, 'error': ''}, **j))
@@ -613,7 +624,7 @@ def call(obj, method, args):
     if obj == 'shareos.notify':
         # as the box keeps them: a kind with its values (the text is made in the
         # language of the box, see note_texts), or – from an app – a text as it is
-        N = STATE.setdefault('notes', [
+        N = STATE.setdefault('notes', [] if DEMO else [
             {'id': 'a1', 'key': 'raid-md0', 'level': 'error', 'source': 'storage', 'msg': 'raid-degraded', 'args': {'md': 'md0', 'health': 'U_'},
              'time': int(time.time()) - 3600, 'last': int(time.time()) - 600, 'count': 7, 'read': False, 'resolved': False},
             {'id': 'a2', 'key': 'update-0.1.0-beta.9', 'level': 'info', 'source': 'update', 'msg': 'update-available', 'args': {'version': '0.1.0-beta.9'},
@@ -666,6 +677,8 @@ def call(obj, method, args):
             return {'entries': pl_inbox(args['inbox'])['recent']}
         return {'started': True}
     if obj == 'shareos.status':
+        if DEMO:
+            return {'chips': []}
         return {'chips': [{'id': 'svc:vpn', 'label': 'VPN', 'detail': '10.8.0.6', 'state': 'ok', 'app': 'nettunnel'},
                           {'id': 'svc:torrent', 'label': 'TORRENT', 'detail': '↓ 2 ↑ 1', 'state': 'ok', 'app': 'transmission'},
                           {'id': 'app:webpad', 'label': '2 ungespeichert', 'state': 'warn', 'app': 'webpad', 'name': 'Webpad'}]}
@@ -1059,6 +1072,8 @@ def call(obj, method, args):
             'filters': [{'name': 'AdGuard DNS filter', 'url': 'https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt', 'enabled': True, 'rules': 188364, 'updated': None},
                         {'name': 'AdAway Default Blocklist', 'url': 'https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt', 'enabled': False, 'rules': 6540, 'updated': None}]})
         fl = d['filters']
+        if DEMO:
+            d.update({'enabled': True, 'running': True, 'dns': True, 'ready': True, 'rss_mb': 41.5, 'queries': 12873, 'blocked': 2214, 'rules': 188364, 'lists': len(fl)})
         # a timed pause of the filtering runs out by itself
         d['pause_left'] = max(0, int(d.get('_pause_end', 0) - time.time()))
         if d.get('_pause_end') and not d['pause_left']:
@@ -1302,10 +1317,12 @@ def call(obj, method, args):
         fails = os.environ.get('MOCK_CHECK_FAIL')
         check = {'time': 1797000000 if fails or os.environ.get('MOCK_CHECK_ERROR') else int(time.time()), 'channel': STATE['channel'], 'repo': 'UniqueDroid/ShareOS', 'releases': RELEASES,
                  'latest': 'v0.2.0-beta.1', 'update_available': True}
+        if DEMO:
+            check.update({'latest': 'v' + DEMO, 'update_available': False})
         if method == 'check':
-            return {'current': '0.1.0-beta.1', 'fwname': 'DNS-320L-rev-Ax', **check}
+            return {'current': VERSION, 'fwname': 'DNS-320L-rev-Ax', **check}
         # MOCK_INSTALLED_SIG: valid (default), none or '' – how the running version was installed
-        r = {'state': 'idle', 'current': '0.1.0-beta.1', 'check': check, 'last_upgrade': 'ok 0.1.0-beta.1', 'signing': True,
+        r = {'state': 'idle', 'current': VERSION, 'check': check, 'last_upgrade': 'ok ' + VERSION, 'signing': True,
              'channel': STATE['channel']}
         # MOCK_NO_CHECK: no check yet since the box started (as after an update)
         if os.environ.get('MOCK_NO_CHECK'):

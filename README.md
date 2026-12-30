@@ -32,7 +32,7 @@ copyright notice and [COPYING](COPYING) for the GPLv2 terms.
 > **First sign-in:** `http://<box-IP>/` – a new box has no known password (0.3.0-beta.2+): press the **USB button** on the front (or the reset button briefly, under 5 s; or plug in or remove a USB stick), then choose the password for **root** on the page (also for SSH). Older versions: user **root**, password **shareos**.
 > Translating the web interface: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
-![ShareOS web interface](docs/images/gui-uebersicht.png)
+![ShareOS web interface](website/assets/shots/overview.webp)
 
 ## Status: public test versions (beta)
 

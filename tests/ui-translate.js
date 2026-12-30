@@ -120,7 +120,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 		await p.setViewportSize({ width: 1280, height: 900 });
 
 		const foot = await p.locator('footer p').last().innerHTML();
-		check('the last line of the footer', foot === 'Free domain by <a href="https://open-domains.net/">Open Domains</a> · Made by JanGadget', foot);
+		check('the last line of the footer', foot === 'Free domain by <a href="https://open-domains.net/">Open Domains</a> · Made by JanGadget with Ai', foot);
 
 		let axe = null;
 		try { axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (err) { console.log('SKIP  accessibility (axe-core is not installed)'); }
