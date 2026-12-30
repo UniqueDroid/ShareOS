@@ -9275,17 +9275,21 @@ msgstr "вид «Рабочий стол» теперь входит в ShareOS 
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Содержит тексты, переведённые машиной и ещё не прочитанные носителем языка. Исправления приветствуются: docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "Останавливать вентилятор, пока накопители спят"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "СНОВА ВКЛЮЧАТЬ ОТ (°C)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "Накопители никогда не засыпают: задайте время в разделе ОСТАНОВ ДИСКОВ (Хранилище → Накопители)."
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "недопустимая температура для спящих накопителей (от 30 до 70)"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

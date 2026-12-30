@@ -9275,17 +9275,21 @@ msgstr "ডেস্কটপ ভিউ এখন ShareOS-এর অংশ, ক�
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* এতে যন্ত্র দ্বারা অনূদিত এমন পাঠ আছে যা এখনও কোনো মাতৃভাষী পড়েননি। সংশোধন স্বাগত: docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "ড্রাইভ ঘুমন্ত থাকা পর্যন্ত পাখা থামান"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "এর থেকে আবার চালু (°C)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "ড্রাইভ কখনো ঘুমায় না: স্টোরেজ → ড্রাইভ-এ স্ট্যান্ডবাই-এর জন্য সময় বেছে নিন।"
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "ঘুমন্ত ড্রাইভের জন্য অবৈধ তাপমাত্রা (30 থেকে 70)"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

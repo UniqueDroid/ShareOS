@@ -9275,17 +9275,21 @@ msgstr "桌面视图现已内置于 ShareOS，无需应用"
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* 包含由机器翻译、尚未经母语使用者审阅的文本。欢迎更正：docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "驱动器休眠时停止风扇"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "从此温度起重新启动 (°C)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "驱动器从不休眠：请在“存储 → 驱动器”的“休眠”中选择时间。"
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "驱动器休眠时的温度无效（30 到 70）"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
