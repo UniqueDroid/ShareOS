@@ -16,7 +16,7 @@
      line in `website/assets/wiki.js`.
    - `README.md`: status and feature list
    - `docs/TESTEN.md` / `docs/TESTING.md`: test steps for new functions
-   - `docs/ENTWICKLUNG.md` / `docs/DEVELOPMENT.md`: screenshots when the interface changed. Their timeline covers the first month only (16 Oct – 16 Nov 2026) and is not continued – later changes are in the CHANGELOG
+   - `docs/ENTWICKLUNG.md` / `docs/DEVELOPMENT.md`: screenshots when the interface changed. Their timeline covers the first month only (16 Oct – 16 Nov 2026) and is not continued – later changes are in the CHANGELOG. The pictures of the website and the README come from `node tools/screenshots.js <version> [catalog.json]`; take them again when the interface looks different
 3. On GitHub: *Releases → Draft a new release*, tag `v<version>` (new) on `main`,
    tick **pre-release** for test versions, publish. A short text is enough –
    the CHANGELOG section is appended by the build.

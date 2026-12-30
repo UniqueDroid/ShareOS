@@ -246,6 +246,9 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 .foot h5{margin:0 0 10px;color:var(--head);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .foot-links a{display:block;color:var(--muted);font-size:14px;padding:3px 0}
 .foot-links a:hover{color:var(--head)}
+.foot p+p,.foot-made{margin-top:8px}.foot-made p{margin:0}.foot-made{padding-top:14px}
+/* a link inside the small print: told apart by its line, not by its colour alone */
+.foot p a{color:inherit;text-decoration:underline}.foot p a:hover{color:var(--head)}
 @media (max-width:760px){.foot-in{grid-template-columns:1fr}}
 
 /* rendered markdown (release notes, wiki) */
