@@ -95,16 +95,23 @@ with tempfile.TemporaryDirectory() as tmp:
         print(f'\n{passed} passed, {failed} failed')
         sys.exit(1)
 
-    # read by a person or not
-    fr = os.path.join(TOP, 'po', 'fr.po')
-    n_fr, n_de = len(fuzzy(fr)), len(fuzzy(os.path.join(TOP, 'po', 'de.po')))
-    total = len([e for e in po.read(fr)[1] if e.msgstr])
-    check('fr.po: its translations are marked as not read by a native speaker yet (fuzzy); de.po: none is', n_fr == total > 2000 and n_de == 0, f'fr {n_fr} of {total}, de {n_de}')
-    j = load(os.path.join(out, 'www/i18n/fr.json'))
-    check('a text marked fuzzy is built like any other', j['exact'].get('Log out') == 'Se déconnecter' and len(j['exact']) > 2000, j['exact'].get('Log out'))
+    # read by a person or not: a translation is marked (fuzzy) until a native
+    # speaker has read it. The marked ones get fewer as people read on the
+    # website, so these checks take what the .po files say – not today's numbers.
+    n_de = len(fuzzy(os.path.join(TOP, 'po', 'de.po')))
+    check('de.po: German is written by people – no text is marked as not read yet (fuzzy)', n_de == 0, f'de {n_de}')
+    unread = {c: fuzzy(os.path.join(TOP, 'po', c + '.po')) for c in codes}
+    some = next(((c, e) for c in codes for e in unread[c] if e.msgctxt is None and e.msgstr != e.msgid), None)
+    if some:
+        c, e = some
+        j = load(os.path.join(out, f'www/i18n/{c}.json'))
+        check('a text marked fuzzy is built like any other', j['exact'].get(e.msgid) == e.msgstr and len(j['exact']) > 2000, f'{c}: {e.msgid!r} -> {j["exact"].get(e.msgid)!r}')
+    else:
+        print('SKIP  a text marked fuzzy is built like any other (native speakers have read every text)')
     built = {l['code']: l for l in load(os.path.join(out, 'www/i18n/languages.json'))}
     machine = sorted(c for c, l in built.items() if l.get('machine'))
-    check('languages.json: the languages with such texts are marked, English and German are not', machine == sorted(c for c in codes if c != 'de') and len(machine) == 9, machine)
+    check('languages.json: the languages with such texts are marked, the others – English, German – are not',
+          machine == sorted(c for c in codes if unread[c]) and 'de' not in machine and 'en' not in machine, machine)
     check('languages.json: order, names and direction as in po/languages.json', [(l['code'], l['name'], l.get('dir')) for l in built.values()] == [(l['code'], l['name'], l.get('dir')) for l in langs])
     check('no header of a .po says how it was translated any more', not any(po.read(os.path.join(TOP, 'po', c + '.po'))[0].get('X-ShareOS-Translation') for c in codes))
     n = load(os.path.join(out, 'usr/share/shareos/texts.json'))
@@ -121,6 +128,9 @@ with tempfile.TemporaryDirectory() as tmp:
     pod = os.path.join(tmp, 'po')
     shutil.copytree(os.path.join(TOP, 'po'), pod)
     head, es = po.read(os.path.join(pod, 'fr.po'))
+    for e in es:        # in this copy nobody has read French yet, whatever is read in the repository
+        if e.msgstr and 'fuzzy' not in e.flags:
+            e.flags.append('fuzzy')
     for e in es:
         if e.msgid == 'Log out' and e.msgctxt is None:
             e.msgstr, e.flags = 'Déconnexion', [f for f in e.flags if f != 'fuzzy']

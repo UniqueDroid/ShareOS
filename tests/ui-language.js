@@ -1,6 +1,6 @@
 // The choice of the language in Chromium with Playwright, against the mock box
-// (tests/mock-ubus.py). Nine of the languages were translated by a machine
-// and have not been read by a native speaker: the list marks them, and a note
+// (tests/mock-ubus.py). Most of the languages were translated by a machine
+// and are not read by a native speaker to the end: the list marks them, and a note
 // below it says what the mark means – under System -> Appearance and in the
 // first step of the first-time setup. A language is marked while its
 // po/<code>.po has translations no native speaker has read yet (gettext:
@@ -18,6 +18,8 @@ const TOP = path.resolve(__dirname, '..');
 const SID = 'c0ffee00c0ffee00c0ffee00c0ffee00';
 const MACHINE = fs.readdirSync(path.join(TOP, 'po')).filter((f) => f.endsWith('.po'))
 	.filter((f) => /^#, fuzzy$/m.test(fs.readFileSync(path.join(TOP, 'po', f), 'utf8'))).map((f) => f.slice(0, -3)).sort();
+// French as the list shows it: with the mark while it has texts nobody has read
+const FR = 'Français' + (MACHINE.includes('fr') ? ' *' : '');
 const NOTE_EN = '* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md';
 const NOTE_DE = '* Enthält maschinell übersetzte Texte, die noch kein Muttersprachler gelesen hat. Korrekturen sind willkommen: docs/TRANSLATING.md';
 let pass = 0, fail = 0;
@@ -37,7 +39,7 @@ const marked = (opts) => opts.filter(([, t]) => / \*$/.test(t)).map(([c]) => c).
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json());
 	try {
 		for (let i = 0; i < 40; i++) { try { await fetch(url); break; } catch (err) { await sleep(150); } }
-		check('nine languages have texts no native speaker has read yet, German has none', MACHINE.length === 9 && !MACHINE.includes('de'), MACHINE.join(' '));
+		check('German has no text that is marked as not read by a native speaker', !MACHINE.includes('de'), MACHINE.join(' '));
 		const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
 		const errors = [];
 		p.on('pageerror', (err) => errors.push(err.message));
@@ -65,7 +67,7 @@ const marked = (opts) => opts.filter(([, t]) => / \*$/.test(t)).map(([c]) => c).
 		await p.waitForSelector('#opt-lang');
 		o = await options(p, '#opt-lang');
 		check('System -> Appearance: the same marks', JSON.stringify(marked(o)) === JSON.stringify(MACHINE), JSON.stringify(o));
-		check('the names of the languages are as they are, the mark behind them', o.some(([c, t]) => c === 'fr' && t === 'Français *') && o.some(([c, t]) => c === 'de' && t === 'Deutsch') && o.some(([c, t]) => c === 'en' && t === 'English'), JSON.stringify(o));
+		check('the names of the languages are as they are, the mark behind them', o.some(([c, t]) => c === 'fr' && t === FR) && o.some(([c, t]) => c === 'de' && t === 'Deutsch') && o.some(([c, t]) => c === 'en' && t === 'English'), JSON.stringify(o));
 		check('the note below the list', (await p.locator('.panel', { has: p.locator('#opt-lang') }).innerText()).includes(NOTE_EN));
 
 		// the note in the language of the box
@@ -76,7 +78,7 @@ const marked = (opts) => opts.filter(([, t]) => / \*$/.test(t)).map(([c]) => c).
 		const panel = await p.locator('.panel', { has: p.locator('#opt-lang') }).innerText();
 		check('German: the note is German', panel.includes(NOTE_DE), panel.replace(/\n/g, ' | '));
 		o = await options(p, '#opt-lang');
-		check('German: the names of the languages are not translated', o.some(([c, t]) => c === 'fr' && t === 'Français *') && o.some(([c, t]) => c === 'en' && t === 'English'), JSON.stringify(o));
+		check('German: the names of the languages are not translated', o.some(([c, t]) => c === 'fr' && t === FR) && o.some(([c, t]) => c === 'en' && t === 'English'), JSON.stringify(o));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

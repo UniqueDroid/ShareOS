@@ -116,10 +116,32 @@ ok 3f2a9c81d07b 5e1c44a0
 fix 9a0c1d2e3f4b 77aa01bc "the corrected translation"
 ```
 
-A maintainer takes it into the `.po` file:
+**What happens to the issue** (workflow `translation-review`):
+
+1. A comment says what the review would change – so many confirmed, so many
+   corrected, and the lines that cannot be taken with the reason. Nothing is
+   changed yet.
+2. A maintainer reads the issue and sets the label **`apply-review`**. That is
+   the go-ahead: the review is taken into `po/<code>.po` on the branch
+   `review/issue-<n>`, the checks of the translations run, and a pull request
+   is opened that closes the issue. The label is taken off again; set it once
+   more to make the pull request anew from the current `main` (after another
+   review of the same language was merged, say).
+3. The maintainer looks at the corrected texts under *Files changed* and
+   merges. Then the texts count as read.
+
+Only someone who may write to the repository starts step 2; the label of
+anyone else gets a comment and nothing more. When the checks fail, no pull
+request is opened and the issue says what failed. The other workflows do not
+run on a pull request opened by an action – they run on `main` after the merge.
+For the pull request the repository needs *Settings → Actions → General →
+Allow GitHub Actions to create and approve pull requests*.
+
+By hand, for a review that came as a file or when the action is not at hand:
 
 ```sh
-tools/i18n/apply-review.py --issue 123      # or: apply-review.py review.txt
+tools/i18n/apply-review.py --check --issue 123   # what would happen
+tools/i18n/apply-review.py --issue 123           # or: apply-review.py review.txt
 python3 tools/i18n/build-lang.py --all
 ```
 
@@ -127,10 +149,15 @@ A confirmed text loses its `fuzzy`, a corrected one gets the new translation
 and loses it too; who read it is noted at the text (`# read by @name, issue
 #123, 2026-12-30`). Nothing is taken over blindly: a text whose translation
 changed since it was read is skipped and reported, and so is a correction that
-does not keep the `{values}` of the English text. `--check` says what would
-happen without writing. This is the one case in which a `fuzzy` is removed for
-a language none of the maintainers reads – by the tool, on the word of a
-native speaker, never by hand.
+does not keep the `{values}` of the English text or brings `<`, `>`, a line
+break or a control character the English text does not have. This is the one
+case in which a `fuzzy` is removed for a language none of the maintainers
+reads – by the tool, on the word of a native speaker, never by hand.
+
+The text of an issue is written by anyone, so it is never part of a command:
+the workflow hands over the number of the issue, `apply-review.py` fetches the
+text itself and reads it line by line, and what is said back is a block of
+text (`tools/i18n/review-action.sh`, `tests/test-review-action.sh`).
 
 The page shows what is in the `.po` files: the whole texts, the names of the
 folders, the messages of the box and the errors of its tools. The patterns and
