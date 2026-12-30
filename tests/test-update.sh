@@ -12,6 +12,10 @@ set -u
 UCODE=$(realpath "${1:?ucode binary}")
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT="$TOP/src/shareos-core/usr/sbin/shareos-update"
+# the sentences of the errors in every language: built from po/ (not kept in
+# the repository)
+"$TOP/src/shareos-core/build-parts.sh"
+export SHAREOS_TEXTS=$TOP/src/shareos-core/usr/share/shareos/texts.json
 
 T=$(mktemp -d)
 [ -d "$T" ] || exit 1
@@ -268,7 +272,7 @@ S1=ShareOS-0.4.0-$FWN.sysupgrade.tar
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"; cp "$WEB/dl/$S1.sig" "$ROOT/tmp/up.sig"
 o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: with its .sig the signature is valid" "$o" "d['state']=='ready' and d['release']['signature']=='valid'"
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"; cp "$WEB/dl/ShareOS-0.4.1-$FWN.sysupgrade.tar.sig" "$ROOT/tmp/up.sig"
-o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: a .sig that does not fit is rejected" "$o" "d['state']=='error' and 'does not match' in d['error']"
+o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: a .sig that does not fit is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-mismatch'"
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar"); check "signed, local: without .sig the file counts as unsigned" "$o" "d['state']=='ready' and d['release']['signature']=='none'"
 o=$(run apply local);    check "signed, local: an unsigned file is not installed just so" "$o" "d.get('error_kind')=='update-not-ours'"
