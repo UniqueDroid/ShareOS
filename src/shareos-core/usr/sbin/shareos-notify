@@ -50,7 +50,7 @@
 
 import { readfile, writefile, mkdir, stat, glob, popen, unlink } from 'fs';
 import { cursor } from 'uci';
-import { lang, known, template, is_kind, from_words, fill, plain } from '../share/shareos/texts.uc';
+import { lang, known, template, is_kind, from_words, fill, plain, failure, shown } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -144,7 +144,7 @@ function run(argv, input) {
 
 function send_mail(n, m) {
 	let host = n.smtp_host, to = n.mail_to;
-	if (!host || !to) return 'e-mail: server or recipient missing';
+	if (!host || !to) return failure('notify-mail-missing');
 	let tls = n.smtp_tls ?? 'starttls', port = n.smtp_port ?? (tls == 'ssl' ? '465' : '587');
 	let url = (tls == 'ssl' ? 'smtps://' : 'smtp://') + host + ':' + port;
 	let from = n.mail_from || to;
@@ -167,14 +167,14 @@ function send_mail(n, m) {
 	push(argv, '-T', '-');
 	let r = run(argv, body);
 	if (netrc && !DRY) unlink(netrc);
-	return r.rc == 0 ? null : 'e-mail: ' + (trim(r.out) || 'curl exit ' + r.rc);
+	return r.rc == 0 ? null : failure('notify-mail-failed', { detail: trim(r.out) || 'curl exit ' + r.rc });
 }
 
 // Telegram: the bot token is part of the address – handed to curl in a file
 // (mode 600), never on the command line
 const TG_TOKEN = /^[0-9]{3,15}:[A-Za-z0-9_-]{20,80}$/;
 function telegram(token, method, body) {
-	if (!match(token ?? '', TG_TOKEN)) return { error: 'telegram: invalid bot token (from @BotFather, like 123456:ABC…)' };
+	if (!match(token ?? '', TG_TOKEN)) return failure('notify-telegram-token');
 	let cfg = '/tmp/shareos-notify-tg.' + newid();
 	let argv = [ ...CURL, '-H', 'Content-Type: application/json', '-K', DRY ? 'url = https://api.telegram.org/bot<token>/' + method : cfg ];
 	if (body != null) push(argv, '-X', 'POST', '--data-binary', '@-');
@@ -183,8 +183,8 @@ function telegram(token, method, body) {
 	if (!DRY) unlink(cfg);
 	if (DRY) return { ok: true, result: [] };
 	let j = jparse(r.out || 'null');
-	if (type(j) != 'object') return { error: 'telegram: ' + (trim(r.out) || 'curl exit ' + r.rc) };
-	if (!j.ok) return { error: 'telegram: ' + (j.description ?? 'failed') };
+	if (type(j) != 'object') return failure('notify-telegram-failed', { detail: trim(r.out) || 'curl exit ' + r.rc });
+	if (!j.ok) return failure('notify-telegram-failed', { detail: j.description ?? '' });
 	return j;
 }
 
@@ -206,17 +206,17 @@ function send_push(n, m) {
 	let t = render(m, lang()), title = 'ShareOS ' + hostname() + ': ' + t.title;
 	let text = t.text || t.title;
 	if (typ == 'telegram') {
-		if (!match(n.push_chat ?? '', /^-?[0-9]{1,20}$|^@[A-Za-z0-9_]{5,32}$/)) return 'push: telegram chat ID missing';
+		if (!match(n.push_chat ?? '', /^-?[0-9]{1,20}$|^@[A-Za-z0-9_]{5,32}$/)) return failure('notify-telegram-chat');
 		let icon = m.level == 'error' ? '🚨 ' : m.level == 'warn' ? '⚠️ ' : 'ℹ️ ';
 		let r = telegram(n.push_token, 'sendMessage', { chat_id: n.push_chat, text: icon + title + (text && text != title ? '\n\n' + text : ''), disable_web_page_preview: true });
-		return r.error ? 'push: ' + r.error : null;
+		return r.error ? r : null;
 	}
-	if (!url || !match(url, /^https?:\/\/[^ ]+$/)) return 'push: invalid address';
+	if (!url || !match(url, /^https?:\/\/[^ ]+$/)) return failure('notify-push-address');
 	let prio = { info: 3, warn: 4, error: 5 }[m.level] ?? 3;
 	let argv = [ ...CURL, '-f', '-H', 'Content-Type: application/json' ], body, hdr = null;
 	if (typ == 'ntfy') {
 		let u = match(url, /^(https?:\/\/[^\/]+)\/([^\/?#]+)$/);
-		if (!u) return 'push: ntfy address must be like https://ntfy.sh/<topic>';
+		if (!u) return failure('notify-ntfy-address');
 		body = { topic: u[2], title, message: text, priority: prio, tags: [ m.level == 'error' ? 'rotating_light' : m.level == 'warn' ? 'warning' : 'information_source' ] };
 		url = u[1];
 		if (n.push_token) hdr = 'Authorization: Bearer ' + n.push_token;
@@ -232,7 +232,7 @@ function send_push(n, m) {
 	let cfg = secret_args(argv, hdr, url);
 	let r = run(argv, sprintf('%J', body));
 	if (cfg) unlink(cfg);
-	return r.rc == 0 ? null : 'push: ' + (trim(r.out) || 'curl exit ' + r.rc);
+	return r.rc == 0 ? null : failure('notify-push-failed', { detail: trim(r.out) || 'curl exit ' + r.rc });
 }
 
 function deliver(m, force) {
@@ -243,7 +243,7 @@ function deliver(m, force) {
 	if (n.push == '1' && (force || lv >= (LEVELS[n.push_level ?? 'warn'] ?? 2))) {
 		let e = send_push(n, m); if (e) push(errs, e);
 	}
-	if (length(errs)) system('logger -t shareos-notify ' + shq(join('; ', errs)));
+	if (length(errs)) system('logger -t shareos-notify ' + shq(join('; ', map(errs, (e) => shown(e, 'en').error))));
 	return errs;
 }
 
@@ -330,15 +330,16 @@ function cmd_mark(what, del) {
 function cmd_test() {
 	let n = conf().n;
 	let m = { level: 'info', source: 'system', key: 'test', last: time(), msg: 'test', args: {} };
-	if (n.email != '1' && n.push != '1') return out({ error: 'neither e-mail nor push is switched on' });
+	if (n.email != '1' && n.push != '1') return out(failure('notify-all-off'));
 	let errs = deliver(m, true);
-	out(length(errs) ? { error: join('; ', errs) } : { ok: true });
+	// one way failed: its error; both: one sentence with the two behind it
+	out(length(errs) == 1 ? errs[0] : length(errs) ? failure('notify-send-failed', { detail: join(' ', map(errs, (e) => e.error)) }) : { ok: true });
 }
 
 // chats that wrote to the bot (getUpdates): to find the chat ID
 function cmd_tg_chats() {
 	let r = telegram(conf().n.push_token, 'getUpdates', null);
-	if (r.error) return out({ error: r.error });
+	if (r.error) return out(r);
 	let seen = {}, chats = [];
 	for (let u in r.result ?? []) {
 		let c = (u.message ?? u.channel_post ?? u.my_chat_member ?? {}).chat;

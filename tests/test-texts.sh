@@ -184,7 +184,7 @@ bad = [f'{l}:{k}' for l in langs for k, e in cat['errors'] if not texts.get(l, {
 print(len(cat['errors']), len(langs), ' '.join(bad))
 PY
 )
-check "every error has its sentence in every language (73 errors, 11 languages)" "[ \"\$o\" = '73 11 ' ]" "$o"
+check "every error has its sentence in every language (127 errors, 11 languages)" "[ \"\$o\" = '127 11 ' ]" "$o"
 
 # --- the rpcd plugin hands the sentence to the page ----------------------------
 # tool_error() of the plugin with the texts of the box; the import of the
@@ -211,7 +211,7 @@ check "plugin: a text that is no kind is handed on as it is" "echo '$o' | js \"d
 check "plugin: no output at all: the fallback" "echo '$o' | js \"d['none']=={'error':'adopt failed'}\"" "$o"
 check "plugin: the error of a job (job file) – an empty value leaves no gap" "echo '$o' | js \"d['job']['error']=='Das Dateisystem (ext4) auf /dev/md0 konnte nicht angelegt werden.' and d['job']['error_kind']=='mkfs-failed'\"" "$o"
 check "plugin: an error it reports itself, the same way" "echo '$o' | js \"d['own']=={'error':'sda ist kein USB-Laufwerk.','error_kind':'not-usb','error_args':{'disk':'sda'}}\"" "$o"
-check "the plugin imports the texts relative to its own file" "grep -q \"^import { error_of } from '../../shareos/texts.uc';\" '$PLUGIN'"
+check "the plugin imports the texts relative to its own file" "grep -q \"^import { error_of, shown } from '../../shareos/texts.uc';\" '$PLUGIN'"
 
 echo "$pass passed, $failed failed"
 [ $failed = 0 ]

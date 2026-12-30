@@ -9501,11 +9501,11 @@ msgctxt "message:ddns-failed:title"
 msgid "Dynamic DNS update failed"
 msgstr "فشل تحديث DNS الديناميكي"
 
-#. Message of the box (ddns-failed), its text. Keep the values: {error}
+#. Message of the box (ddns-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:ddns-failed:text"
-msgid "System → Network → DynDNS: {error}"
-msgstr "النظام ← الشبكة ← DynDNS: {error}"
+msgid "System → Network → DynDNS: {@error}"
+msgstr "النظام ← الشبكة ← DynDNS: {@error}"
 
 #. Message of the box (usb-copy-done), its title.
 #, fuzzy
@@ -9573,11 +9573,11 @@ msgctxt "message:snapshot-failed:title"
 msgid "Snapshot “{job}” failed"
 msgstr "فشلت اللقطة «{job}»"
 
-#. Message of the box (snapshot-failed), its text. Keep the values: {error}
+#. Message of the box (snapshot-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:snapshot-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (storage-job-failed), its title.
 #, fuzzy
@@ -10220,3 +10220,327 @@ msgstr "انتهى rclone بخطأ (رمز الخروج {code})."
 msgctxt "error:cloud-run-interrupted"
 msgid "The run was interrupted."
 msgstr "قُوطع التشغيل."
+
+#. Error a tool of the box reports (snapshot-job-invalid).
+#, fuzzy
+msgctxt "error:snapshot-job-invalid"
+msgid "Invalid snapshot job."
+msgstr "مهمة اللقطة غير صالحة."
+
+#. Error a tool of the box reports (snapshot-job-unknown). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-job-unknown"
+msgid "Unknown snapshot job “{job}”."
+msgstr "مهمة لقطة غير معروفة «{job}»."
+
+#. Error a tool of the box reports (snapshot-running). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-running"
+msgid "The snapshot “{job}” is running."
+msgstr "اللقطة «{job}» قيد التشغيل."
+
+#. Error a tool of the box reports (snapshot-idle). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-idle"
+msgid "The snapshot “{job}” is not running."
+msgstr "اللقطة «{job}» ليست قيد التشغيل."
+
+#. Error a tool of the box reports (snapshot-source-drive). Keep the values: {source}
+#, fuzzy
+msgctxt "error:snapshot-source-drive"
+msgid "The source drive is not there ({source})."
+msgstr "قرص المصدر غير موجود ({source})."
+
+#. Error a tool of the box reports (snapshot-source-folder). Keep the values: {path}
+#, fuzzy
+msgctxt "error:snapshot-source-folder"
+msgid "The source folder is missing: {path}"
+msgstr "مجلد المصدر مفقود: {path}"
+
+#. Error a tool of the box reports (snapshot-target-drive). Keep the values: {target}
+#, fuzzy
+msgctxt "error:snapshot-target-drive"
+msgid "The target drive is not there ({target})."
+msgstr "قرص الوجهة غير موجود ({target})."
+
+#. Error a tool of the box reports (snapshot-no-links). Keep the values: {fs}
+#, fuzzy
+msgctxt "error:snapshot-no-links"
+msgid "The target drive ({fs}) has no hard links – use ext4 or Btrfs."
+msgstr "قرص الوجهة ({fs}) لا يدعم الروابط الصلبة – استخدم ext4 أو Btrfs."
+
+#. Error a tool of the box reports (snapshot-copy-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:snapshot-copy-failed"
+msgid "Copying failed. {detail}"
+msgstr "فشل النسخ. {detail}"
+
+#. Error a tool of the box reports (snapshot-rename).
+#, fuzzy
+msgctxt "error:snapshot-rename"
+msgid "The finished snapshot could not be put in its place."
+msgstr "تعذّر وضع اللقطة المكتملة في مكانها."
+
+#. Error a tool of the box reports (snapshot-invalid).
+#, fuzzy
+msgctxt "error:snapshot-invalid"
+msgid "Invalid snapshot."
+msgstr "لقطة غير صالحة."
+
+#. Error a tool of the box reports (snapshot-unknown).
+#, fuzzy
+msgctxt "error:snapshot-unknown"
+msgid "Unknown snapshot."
+msgstr "لقطة غير معروفة."
+
+#. Error a tool of the box reports (snapshot-remove-failed). Keep the values: {name}
+#, fuzzy
+msgctxt "error:snapshot-remove-failed"
+msgid "The snapshot {name} could not be removed."
+msgstr "تعذّرت إزالة اللقطة {name}."
+
+#. Error a tool of the box reports (ddns-badauth).
+#, fuzzy
+msgctxt "error:ddns-badauth"
+msgid "User name or password wrong."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+#. Error a tool of the box reports (ddns-nohost).
+#, fuzzy
+msgctxt "error:ddns-nohost"
+msgid "The provider does not know this host name."
+msgstr "المزوّد لا يعرف اسم المضيف هذا."
+
+#. Error a tool of the box reports (ddns-notfqdn).
+#, fuzzy
+msgctxt "error:ddns-notfqdn"
+msgid "Not a full host name."
+msgstr "ليس اسم مضيف كاملاً."
+
+#. Error a tool of the box reports (ddns-abuse).
+#, fuzzy
+msgctxt "error:ddns-abuse"
+msgid "Blocked by the provider (abuse)."
+msgstr "محظور من المزوّد (إساءة استخدام)."
+
+#. Error a tool of the box reports (ddns-provider-down).
+#, fuzzy
+msgctxt "error:ddns-provider-down"
+msgid "The provider has a problem – try again later."
+msgstr "لدى المزوّد مشكلة – حاول مرة أخرى لاحقاً."
+
+#. Error a tool of the box reports (ddns-badagent).
+#, fuzzy
+msgctxt "error:ddns-badagent"
+msgid "The provider refused this client."
+msgstr "رفض المزوّد هذا العميل."
+
+#. Error a tool of the box reports (ddns-http). Keep the values: {code}, {detail}
+#, fuzzy
+msgctxt "error:ddns-http"
+msgid "The provider answered with HTTP {code}. {detail}"
+msgstr "ردّ المزوّد بـ HTTP {code}. {detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ddns-cloudflare"
+msgid "Cloudflare did not accept it. {detail}"
+msgstr "لم يقبله Cloudflare. {detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare-silent).
+#, fuzzy
+msgctxt "error:ddns-cloudflare-silent"
+msgid "Cloudflare did not answer."
+msgstr "لم يردّ Cloudflare."
+
+#. Error a tool of the box reports (ddns-no-zone). Keep the values: {name}
+#, fuzzy
+msgctxt "error:ddns-no-zone"
+msgid "No Cloudflare zone for {name} (the token needs Zone:Read and DNS:Edit)."
+msgstr "لا توجد منطقة Cloudflare للاسم {name} (يحتاج الرمز إلى Zone:Read و DNS:Edit)."
+
+#. Error a tool of the box reports (ddns-duck-refused).
+#, fuzzy
+msgctxt "error:ddns-duck-refused"
+msgid "DuckDNS refused it – name or token wrong."
+msgstr "رفضه DuckDNS – الاسم أو الرمز غير صحيح."
+
+#. Error a tool of the box reports (ddns-dynv6-token).
+#, fuzzy
+msgctxt "error:ddns-dynv6-token"
+msgid "dynv6: the token is wrong."
+msgstr "dynv6: الرمز غير صحيح."
+
+#. Error a tool of the box reports (ddns-dynv6-zone).
+#, fuzzy
+msgctxt "error:ddns-dynv6-zone"
+msgid "dynv6: the zone is unknown."
+msgstr "dynv6: المنطقة غير معروفة."
+
+#. Error a tool of the box reports (ddns-no-url).
+#, fuzzy
+msgctxt "error:ddns-no-url"
+msgid "No update address."
+msgstr "لا يوجد عنوان تحديث."
+
+#. Error a tool of the box reports (ddns-provider-unknown).
+#, fuzzy
+msgctxt "error:ddns-provider-unknown"
+msgid "Unknown provider."
+msgstr "مزوّد غير معروف."
+
+#. Error a tool of the box reports (ddns-no-provider).
+#, fuzzy
+msgctxt "error:ddns-no-provider"
+msgid "No provider chosen."
+msgstr "لم يُختر مزوّد."
+
+#. Error a tool of the box reports (ddns-no-host).
+#, fuzzy
+msgctxt "error:ddns-no-host"
+msgid "No host name."
+msgstr "لا يوجد اسم مضيف."
+
+#. Error a tool of the box reports (ddns-host-no-domain).
+#, fuzzy
+msgctxt "error:ddns-host-no-domain"
+msgid "The host name has no domain."
+msgstr "اسم المضيف بلا نطاق."
+
+#. Error a tool of the box reports (ddns-no-token).
+#, fuzzy
+msgctxt "error:ddns-no-token"
+msgid "No token or password."
+msgstr "لا يوجد رمز أو كلمة مرور."
+
+#. Error a tool of the box reports (ddns-no-user).
+#, fuzzy
+msgctxt "error:ddns-no-user"
+msgid "No user name."
+msgstr "لا يوجد اسم مستخدم."
+
+#. Error a tool of the box reports (ddns-no-family).
+#, fuzzy
+msgctxt "error:ddns-no-family"
+msgid "Neither IPv4 nor IPv6 chosen."
+msgstr "لم يُختر IPv4 ولا IPv6."
+
+#. Error a tool of the box reports (ddns-no-ipv4).
+#, fuzzy
+msgctxt "error:ddns-no-ipv4"
+msgid "No public IPv4 address found (offline, or the line has no IPv4 address of its own – try IPv6)."
+msgstr "لم يُعثر على عنوان IPv4 عام (غير متصل، أو ليس للخط عنوان IPv4 خاص به – جرّب IPv6)."
+
+#. Error a tool of the box reports (ddns-no-ipv6).
+#, fuzzy
+msgctxt "error:ddns-no-ipv6"
+msgid "No global IPv6 address on eth0."
+msgstr "لا يوجد عنوان IPv6 عام على eth0."
+
+#. Error a tool of the box reports (ddns-txt-refused).
+#, fuzzy
+msgctxt "error:ddns-txt-refused"
+msgid "DuckDNS refused the TXT record."
+msgstr "رفض DuckDNS سجل TXT."
+
+#. Error a tool of the box reports (ddns-txt-provider).
+#, fuzzy
+msgctxt "error:ddns-txt-provider"
+msgid "Let’s Encrypt over DNS needs DuckDNS or Cloudflare."
+msgstr "يحتاج Let’s Encrypt عبر DNS إلى DuckDNS أو Cloudflare."
+
+#. Error a tool of the box reports (power-alarm-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:power-alarm-failed"
+msgid "Setting the wake-up alarm failed. {detail}"
+msgstr "فشل ضبط منبّه التشغيل. {detail}"
+
+#. Error a tool of the box reports (power-schedule-off).
+#, fuzzy
+msgctxt "error:power-schedule-off"
+msgid "The schedule is off."
+msgstr "الجدول متوقف."
+
+#. Error a tool of the box reports (flash-busy).
+#, fuzzy
+msgctxt "error:flash-busy"
+msgid "The firmware is being written – wait until it has finished."
+msgstr "تجري كتابة البرنامج الثابت – انتظر حتى تنتهي."
+
+#. Error a tool of the box reports (smart-no-data).
+#, fuzzy
+msgctxt "error:smart-no-data"
+msgid "No SMART data."
+msgstr "لا توجد بيانات SMART."
+
+#. Error a tool of the box reports (smart-test-invalid).
+#, fuzzy
+msgctxt "error:smart-test-invalid"
+msgid "Invalid self-test."
+msgstr "اختبار ذاتي غير صالح."
+
+#. Error a tool of the box reports (smart-test-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:smart-test-refused"
+msgid "The self-test could not be started. {detail}"
+msgstr "تعذّر بدء الاختبار الذاتي. {detail}"
+
+#. Error a tool of the box reports (notify-mail-missing).
+#, fuzzy
+msgctxt "error:notify-mail-missing"
+msgid "E-mail: server or recipient missing."
+msgstr "البريد الإلكتروني: الخادم أو المستلم مفقود."
+
+#. Error a tool of the box reports (notify-mail-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-mail-failed"
+msgid "Sending the e-mail failed. {detail}"
+msgstr "تعذّر إرسال البريد الإلكتروني. {detail}"
+
+#. Error a tool of the box reports (notify-telegram-token).
+#, fuzzy
+msgctxt "error:notify-telegram-token"
+msgid "Telegram: invalid bot token (from @BotFather, like 123456:ABC…)."
+msgstr "Telegram: رمز البوت غير صالح (من @BotFather، مثل 123456:ABC…)."
+
+#. Error a tool of the box reports (notify-telegram-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-telegram-failed"
+msgid "Telegram did not accept it. {detail}"
+msgstr "لم يقبله Telegram. {detail}"
+
+#. Error a tool of the box reports (notify-telegram-chat).
+#, fuzzy
+msgctxt "error:notify-telegram-chat"
+msgid "Push: the Telegram chat ID is missing."
+msgstr "الإشعار: معرّف محادثة Telegram مفقود."
+
+#. Error a tool of the box reports (notify-push-address).
+#, fuzzy
+msgctxt "error:notify-push-address"
+msgid "Push: invalid address."
+msgstr "الإشعار: عنوان غير صالح."
+
+#. Error a tool of the box reports (notify-ntfy-address).
+#, fuzzy
+msgctxt "error:notify-ntfy-address"
+msgid "Push: the ntfy address must look like https://ntfy.sh/<topic>."
+msgstr "الإشعار: يجب أن يكون عنوان ntfy مثل https://ntfy.sh/<topic>."
+
+#. Error a tool of the box reports (notify-push-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-push-failed"
+msgid "Sending the push message failed. {detail}"
+msgstr "تعذّر إرسال رسالة الإشعار. {detail}"
+
+#. Error a tool of the box reports (notify-all-off).
+#, fuzzy
+msgctxt "error:notify-all-off"
+msgid "Neither e-mail nor push is switched on."
+msgstr "لا البريد الإلكتروني ولا الإشعارات مفعّلة."
+
+#. Error a tool of the box reports (notify-send-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-send-failed"
+msgid "Sending failed. {detail}"
+msgstr "فشل الإرسال. {detail}"

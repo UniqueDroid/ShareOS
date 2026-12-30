@@ -4445,7 +4445,7 @@
 		[
 			"ddns-failed",
 			"Dynamic DNS update failed",
-			"System → Network → DynDNS: {error}"
+			"System → Network → DynDNS: {@error}"
 		],
 		[
 			"usb-copy-done",
@@ -4475,7 +4475,7 @@
 		[
 			"snapshot-failed",
 			"Snapshot “{job}” failed",
-			"{error}"
+			"{@error}"
 		],
 		[
 			"storage-job-failed",
@@ -4870,6 +4870,222 @@
 		[
 			"cloud-run-interrupted",
 			"The run was interrupted."
+		],
+		[
+			"snapshot-job-invalid",
+			"Invalid snapshot job."
+		],
+		[
+			"snapshot-job-unknown",
+			"Unknown snapshot job “{job}”."
+		],
+		[
+			"snapshot-running",
+			"The snapshot “{job}” is running."
+		],
+		[
+			"snapshot-idle",
+			"The snapshot “{job}” is not running."
+		],
+		[
+			"snapshot-source-drive",
+			"The source drive is not there ({source})."
+		],
+		[
+			"snapshot-source-folder",
+			"The source folder is missing: {path}"
+		],
+		[
+			"snapshot-target-drive",
+			"The target drive is not there ({target})."
+		],
+		[
+			"snapshot-no-links",
+			"The target drive ({fs}) has no hard links – use ext4 or Btrfs."
+		],
+		[
+			"snapshot-copy-failed",
+			"Copying failed. {detail}"
+		],
+		[
+			"snapshot-rename",
+			"The finished snapshot could not be put in its place."
+		],
+		[
+			"snapshot-invalid",
+			"Invalid snapshot."
+		],
+		[
+			"snapshot-unknown",
+			"Unknown snapshot."
+		],
+		[
+			"snapshot-remove-failed",
+			"The snapshot {name} could not be removed."
+		],
+		[
+			"ddns-badauth",
+			"User name or password wrong."
+		],
+		[
+			"ddns-nohost",
+			"The provider does not know this host name."
+		],
+		[
+			"ddns-notfqdn",
+			"Not a full host name."
+		],
+		[
+			"ddns-abuse",
+			"Blocked by the provider (abuse)."
+		],
+		[
+			"ddns-provider-down",
+			"The provider has a problem – try again later."
+		],
+		[
+			"ddns-badagent",
+			"The provider refused this client."
+		],
+		[
+			"ddns-http",
+			"The provider answered with HTTP {code}. {detail}"
+		],
+		[
+			"ddns-cloudflare",
+			"Cloudflare did not accept it. {detail}"
+		],
+		[
+			"ddns-cloudflare-silent",
+			"Cloudflare did not answer."
+		],
+		[
+			"ddns-no-zone",
+			"No Cloudflare zone for {name} (the token needs Zone:Read and DNS:Edit)."
+		],
+		[
+			"ddns-duck-refused",
+			"DuckDNS refused it – name or token wrong."
+		],
+		[
+			"ddns-dynv6-token",
+			"dynv6: the token is wrong."
+		],
+		[
+			"ddns-dynv6-zone",
+			"dynv6: the zone is unknown."
+		],
+		[
+			"ddns-no-url",
+			"No update address."
+		],
+		[
+			"ddns-provider-unknown",
+			"Unknown provider."
+		],
+		[
+			"ddns-no-provider",
+			"No provider chosen."
+		],
+		[
+			"ddns-no-host",
+			"No host name."
+		],
+		[
+			"ddns-host-no-domain",
+			"The host name has no domain."
+		],
+		[
+			"ddns-no-token",
+			"No token or password."
+		],
+		[
+			"ddns-no-user",
+			"No user name."
+		],
+		[
+			"ddns-no-family",
+			"Neither IPv4 nor IPv6 chosen."
+		],
+		[
+			"ddns-no-ipv4",
+			"No public IPv4 address found (offline, or the line has no IPv4 address of its own – try IPv6)."
+		],
+		[
+			"ddns-no-ipv6",
+			"No global IPv6 address on eth0."
+		],
+		[
+			"ddns-txt-refused",
+			"DuckDNS refused the TXT record."
+		],
+		[
+			"ddns-txt-provider",
+			"Let’s Encrypt over DNS needs DuckDNS or Cloudflare."
+		],
+		[
+			"power-alarm-failed",
+			"Setting the wake-up alarm failed. {detail}"
+		],
+		[
+			"power-schedule-off",
+			"The schedule is off."
+		],
+		[
+			"flash-busy",
+			"The firmware is being written – wait until it has finished."
+		],
+		[
+			"smart-no-data",
+			"No SMART data."
+		],
+		[
+			"smart-test-invalid",
+			"Invalid self-test."
+		],
+		[
+			"smart-test-refused",
+			"The self-test could not be started. {detail}"
+		],
+		[
+			"notify-mail-missing",
+			"E-mail: server or recipient missing."
+		],
+		[
+			"notify-mail-failed",
+			"Sending the e-mail failed. {detail}"
+		],
+		[
+			"notify-telegram-token",
+			"Telegram: invalid bot token (from @BotFather, like 123456:ABC…)."
+		],
+		[
+			"notify-telegram-failed",
+			"Telegram did not accept it. {detail}"
+		],
+		[
+			"notify-telegram-chat",
+			"Push: the Telegram chat ID is missing."
+		],
+		[
+			"notify-push-address",
+			"Push: invalid address."
+		],
+		[
+			"notify-ntfy-address",
+			"Push: the ntfy address must look like https://ntfy.sh/<topic>."
+		],
+		[
+			"notify-push-failed",
+			"Sending the push message failed. {detail}"
+		],
+		[
+			"notify-all-off",
+			"Neither e-mail nor push is switched on."
+		],
+		[
+			"notify-send-failed",
+			"Sending failed. {detail}"
 		]
 	]
 }

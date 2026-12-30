@@ -86,10 +86,10 @@ o=$(N test); check "test message: Gotify with its key" "echo \"\$o\" | grep -q '
 $U set shareos.notify.push_type=telegram; $U set shareos.notify.push_token=123456789:AAH-telegram_secret_token_abcdefgh; $U set shareos.notify.push_chat=-100123; $U commit shareos
 o=$(N test); check "test message: Telegram bot, token not on the command line" "echo \"\$o\" | grep -q 'api.telegram.org/bot<token>/sendMessage' && echo \"\$o\" | grep -q '\"chat_id\": \"-100123\"' && ! echo \"\$o\" | grep -q 'telegram_secret'" "$o"
 $U set shareos.notify.push_chat=; $U commit shareos
-o=$(N test); check "Telegram without chat ID reported" "echo '$o' | grep -q 'chat ID missing'" "$o"
+o=$(N test); check "Telegram without chat ID reported" "echo '$o' | grep -q 'notify-telegram-chat'" "$o"
 $U set shareos.notify.push_chat=-100123; $U set shareos.notify.push_token=kaputt; $U commit shareos
-o=$(N test); check "invalid Telegram token reported" "echo '$o' | grep -q 'invalid bot token'" "$o"
-o=$(N telegram-chats); check "telegram-chats answers JSON" "echo '$o' | grep -q 'invalid bot token'" "$o"
+o=$(N test); check "invalid Telegram token reported" "echo '$o' | grep -q 'notify-telegram-token'" "$o"
+o=$(N telegram-chats); check "telegram-chats answers JSON" "echo '$o' | grep -q 'notify-telegram-token'" "$o"
 $U set shareos.notify.push_type=gotify; $U set shareos.notify.push_url='ftp://x'; $U commit shareos
 o=$(N test); check "invalid push address reported" "echo '$o' | grep -q 'invalid address'" "$o"
 $U set shareos.notify.push=0; $U commit shareos

@@ -41,7 +41,7 @@ function snapState(j) {
 function snapSummary(j) {
 	const l = j.last;
 	if (!l || j.running) return '';
-	if (l.state === 'error') return html`<div class="desc" style="margin-top:4px;font-size:12px;color:var(--red)">${l.error || ''}</div>`;
+	if (l.state === 'error') return html`<div class="desc" style="margin-top:4px;font-size:12px;color:var(--red)">${boxText(l) || ''}</div>`;
 	if (l.state !== 'ok') return '';
 	return html`<div class="desc mut" style="margin-top:4px;font-size:12px"><span>${l.files} files</span> · <span>${l.changed} changed</span> (${fmtBytes(l.bytes)})${l.removed ? html` · <span>${l.removed} old ones removed</span>` : ''}</div>
 		${l.warning ? html`<div class="desc" style="margin-top:4px;font-size:12px;color:var(--amber)">${l.warning}</div>` : ''}`;

@@ -29,6 +29,7 @@
 
 import { readfile, writefile, stat, popen, mkdir, unlink } from 'fs';
 import { cursor } from 'uci';
+import { failure, line_of, shown } from '../share/shareos/texts.uc';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const STATE = ROOT + '/tmp/shareos-ddns.json';
@@ -128,13 +129,14 @@ function duck_name(h) { return replace(h, /\.duckdns\.org$/, ''); }
 function dyn2(r) {
 	let w = split(trim(r.body), ' ')[0];
 	if (r.code >= 200 && r.code < 300 && (w == 'good' || w == 'nochg')) return null;
-	let msgs = { badauth: 'user name or password wrong', nohost: 'host name unknown to the provider',
-		notfqdn: 'not a full host name', abuse: 'blocked by the provider (abuse)', '911': 'provider has a problem, try later',
-		dnserr: 'provider has a problem, try later', badagent: 'client refused by the provider' };
-	if (msgs[w]) return msgs[w];
+	let kinds = { badauth: 'ddns-badauth', nohost: 'ddns-nohost', notfqdn: 'ddns-notfqdn', abuse: 'ddns-abuse',
+		'911': 'ddns-provider-down', dnserr: 'ddns-provider-down', badagent: 'ddns-badagent' };
+	if (kinds[w]) return failure(kinds[w]);
 	if (r.code >= 200 && r.code < 300) return null;
-	return 'HTTP ' + r.code + (r.body ? ': ' + substr(r.body, 0, 120) : '');
+	return http_error(r);
 }
+// an answer that is no success and says nothing we know: the status and what came with it
+function http_error(r) { return failure('ddns-http', { code: r.code, detail: substr(r.body ?? '', 0, 120) }); }
 
 // Cloudflare: zone of a name (the longest suffix that is a zone)
 function cf_hdr(c) { return [ 'Authorization: Bearer ' + c.token ]; }
@@ -143,16 +145,16 @@ function cf_get(c, path) {
 	try { j = json(r.body); } catch (e) { }
 	return j;
 }
-function cf_err(j) { return j?.errors?.[0]?.message ?? 'Cloudflare: no answer'; }
+function cf_err(j) { let m = j?.errors?.[0]?.message; return m ? failure('ddns-cloudflare', { detail: m }) : failure('ddns-cloudflare-silent'); }
 function cf_zone(c, name) {
 	let p = split(name, '.');
 	for (let i = 0; i < length(p) - 1; i++) {
 		let z = join('.', slice(p, i));
 		let j = cf_get(c, '/zones?name=' + enc(z));
-		if (j && !j.success) return { error: cf_err(j) };
+		if (j && !j.success) return cf_err(j);
 		if (j?.result?.[0]?.id) return { id: j.result[0].id };
 	}
-	return { error: 'no Cloudflare zone for ' + name + ' (token needs Zone:Read and DNS:Edit)' };
+	return failure('ddns-no-zone', { name });
 }
 function cf_set(c, zone, type, name, content) {
 	let j = cf_get(c, sprintf('/zones/%s/dns_records?type=%s&name=%s', zone, type, enc(name)));
@@ -167,19 +169,19 @@ function cf_set(c, zone, type, name, content) {
 	return k?.success ? null : cf_err(k);
 }
 
-// send the addresses; null or an error text
+// send the addresses; null or the error (failure())
 function send(c, ip4, ip6) {
 	let p = c.provider, h = c.host;
 	if (p == 'duckdns') {
 		let r = http('GET', sprintf('https://www.duckdns.org/update?domains=%s&token=%s&ip=%s%s',
 			enc(duck_name(h)), enc(c.token), ip4 ?? '', ip6 ? '&ipv6=' + ip6 : ''));
-		return trim(r.body) == 'OK' ? null : r.code == 200 ? 'DuckDNS refused it (KO: name or token wrong)' : 'HTTP ' + r.code;
+		return trim(r.body) == 'OK' ? null : r.code == 200 ? failure('ddns-duck-refused') : failure('ddns-http', { code: r.code, detail: '' });
 	}
 	if (p == 'dynv6') {
 		let r = http('GET', sprintf('https://dynv6.com/api/update?hostname=%s&token=%s%s%s',
 			enc(h), enc(c.token), ip4 ? '&ipv4=' + ip4 : '', ip6 ? '&ipv6=' + ip6 : ''));
-		return r.code >= 200 && r.code < 300 ? null : r.code == 401 || r.code == 403 ? 'dynv6: token wrong' :
-			r.code == 404 ? 'dynv6: zone unknown' : 'HTTP ' + r.code + (r.body ? ': ' + substr(r.body, 0, 120) : '');
+		return r.code >= 200 && r.code < 300 ? null : r.code == 401 || r.code == 403 ? failure('ddns-dynv6-token') :
+			r.code == 404 ? failure('ddns-dynv6-zone') : http_error(r);
 	}
 	if (p == 'noip') {
 		let r = http('GET', sprintf('https://dynupdate.no-ip.com/nic/update?hostname=%s%s%s',
@@ -188,36 +190,36 @@ function send(c, ip4, ip6) {
 	}
 	if (p == 'cloudflare') {
 		let z = cf_zone(c, h);
-		if (z.error) return z.error;
+		if (z.error) return z;
 		let e = ip4 ? cf_set(c, z.id, 'A', h, ip4) : null;
 		if (!e && ip6) e = cf_set(c, z.id, 'AAAA', h, ip6);
 		return e;
 	}
 	if (p == 'custom') {
-		if (!match(c.url, /^https?:\/\//)) return 'no update URL';
+		if (!match(c.url, /^https?:\/\//)) return failure('ddns-no-url');
 		let u = c.url;
 		for (let k, v in { host: enc(h), ip: ip4 ?? '', ip6: ip6 ?? '', user: enc(c.user), token: enc(c.token) })
 			u = replace(u, '{' + k + '}', v);
 		let r = http('GET', u, c.user != '' && !match(c.url, /\{(user|token)\}/) ? { auth: c.user + ':' + c.token } : null);
 		return dyn2(r);
 	}
-	return 'unknown provider';
+	return failure('ddns-provider-unknown');
 }
 
 function valid(c) {
-	if (!PROVIDERS[c.provider]) return 'no provider chosen';
-	if (!match(c.host, /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/)) return 'no host name';
-	if (c.provider != 'duckdns' && !match(c.host, /\./)) return 'host name without domain';
-	if (c.provider != 'custom' && c.token == '') return 'no token or password';
-	if (c.provider == 'noip' && c.user == '') return 'no user name';
-	if (!c.ipv4 && !c.ipv6) return 'neither IPv4 nor IPv6 chosen';
+	if (!PROVIDERS[c.provider]) return failure('ddns-no-provider');
+	if (!match(c.host, /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/)) return failure('ddns-no-host');
+	if (c.provider != 'duckdns' && !match(c.host, /\./)) return failure('ddns-host-no-domain');
+	if (c.provider != 'custom' && c.token == '') return failure('ddns-no-token');
+	if (c.provider == 'noip' && c.user == '') return failure('ddns-no-user');
+	if (!c.ipv4 && !c.ipv6) return failure('ddns-no-family');
 	return null;
 }
 
 function notify(err) {
 	if (getenv('SHAREOS_DDNS_CURL')) return;
 	if (err)
-		system(sprintf('/usr/sbin/shareos-notify send warn network ddns-error ddns-failed %s >/dev/null 2>&1', shq('error=' + err)));
+		system(sprintf('/usr/sbin/shareos-notify send warn network ddns-error ddns-failed %s >/dev/null 2>&1', shq('error=' + line_of(err))));
 	else system('/usr/sbin/shareos-notify clear ddns-error >/dev/null 2>&1');
 }
 
@@ -225,30 +227,31 @@ function update(force) {
 	let c = conf(), s = state(), t = now();
 	if (!c.enabled) return { skipped: 'off' };
 	let e = valid(c);
-	if (e) { save({ ...s, ok: false, error: e, checked: t }); return { error: e }; }
+	if (e) { save({ ...s, ok: false, ...e, checked: t }); return e; }
 	let ip4 = c.ipv4 ? public4() : null, ip6 = c.ipv6 ? public6() : null;
 	if (!ip4 && !ip6) {
-		e = c.ipv4 ? 'no public IPv4 address found (offline, or the line has no own IPv4 address – try IPv6)' : 'no global IPv6 address on eth0';
-		save({ ...s, ok: false, error: e, checked: t });
-		return { error: e };
+		e = failure(c.ipv4 ? 'ddns-no-ipv4' : 'ddns-no-ipv6');
+		save({ ...s, ok: false, ...e, checked: t });
+		return e;
 	}
 	let same = s.ip4 == ip4 && s.ip6 == ip6 && s.host == c.host && s.provider == c.provider;
 	if (!force && same && ((s.ok && t - (s.sent ?? 0) < DAILY) || (!s.ok && t - (s.checked ?? 0) < RETRY)))
 		return { skipped: 'unchanged', ip4, ip6 };
 	e = send(c, ip4, ip6);
-	let n = { provider: c.provider, host: c.host, ip4, ip6, checked: t, ok: !e, error: e,
+	// the state keeps the error as the tool reports it: sentence, kind and values
+	let n = { provider: c.provider, host: c.host, ip4, ip6, checked: t, ok: !e, error: null, ...(e ?? {}),
 		sent: e ? s.sent : t, changed: !e && !same ? t : s.changed };
 	save(n);
-	if (e) log('update of ' + c.host + ' failed: ' + e);
+	if (e) log('update of ' + c.host + ' failed: ' + shown(e, 'en').error);
 	else if (!same) log(c.host + ' -> ' + join(' ', filter([ ip4, ip6 ], length)));
 	if (e || !s.ok) notify(e);
-	return e ? { error: e } : { ok: true, ip4, ip6 };
+	return e ?? { ok: true, ip4, ip6 };
 }
 
 function status() {
 	let c = conf(), s = state();
 	return { enabled: c.enabled, provider: c.provider, host: c.host, user: c.user, url: c.url,
-		token_set: c.token != '', ipv4: c.ipv4, ipv6: c.ipv6, last: length(s) ? s : null };
+		token_set: c.token != '', ipv4: c.ipv4, ipv6: c.ipv6, last: length(s) ? shown(s) : null };
 }
 
 // Let's Encrypt DNS-01: _acme-challenge.<host> TXT <value>
@@ -259,16 +262,16 @@ function txt(set, name, value) {
 		// DuckDNS keeps one TXT value for the whole domain
 		let r = http('GET', sprintf('https://www.duckdns.org/update?domains=%s&token=%s&txt=%s%s',
 			enc(duck_name(c.host)), enc(c.token), set ? enc(value) : '', set ? '' : '&clear=true'));
-		return trim(r.body) == 'OK' ? { ok: true } : { error: 'DuckDNS refused the TXT record' };
+		return trim(r.body) == 'OK' ? { ok: true } : failure('ddns-txt-refused');
 	}
 	if (c.provider == 'cloudflare') {
 		let z = cf_zone(c, substr(name, length('_acme-challenge.')));
-		if (z.error) return { error: z.error };
+		if (z.error) return z;
 		if (set) {
 			let r = http('POST', sprintf('%s/zones/%s/dns_records', CF, z.id), { headers: cf_hdr(c),
 				json: { type: 'TXT', name, content: value, ttl: 120 } });
 			let j = null; try { j = json(r.body); } catch (e) { }
-			return j?.success ? { ok: true } : { error: cf_err(j) };
+			return j?.success ? { ok: true } : cf_err(j);
 		}
 		let j = cf_get(c, sprintf('/zones/%s/dns_records?type=TXT&name=%s', z.id, enc(name)));
 		for (let rec in j?.result ?? [])
@@ -276,7 +279,7 @@ function txt(set, name, value) {
 				http('DELETE', sprintf('%s/zones/%s/dns_records/%s', CF, z.id, rec.id), { headers: cf_hdr(c) });
 		return { ok: true };
 	}
-	return { error: 'Let\'s Encrypt over DNS needs DuckDNS or Cloudflare' };
+	return failure('ddns-txt-provider');
 }
 
 const ARGS = ARGV;

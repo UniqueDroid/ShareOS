@@ -90,7 +90,7 @@ u job_set '{"name":"fotos","source":"share:fotos","target":"backup","every":"day
 # remove one snapshot
 S=$(ls $R$B | grep -E '^[0-9]{4}-' | head -1)
 check "remove one snapshot" "u remove '{\"name\":\"fotos\",\"snapshot\":\"$S\"}' | js \"d.get('ok')\" && [ ! -e $R$B/$S ]"
-check "remove: invalid name refused" "u remove '{\"name\":\"fotos\",\"snapshot\":\"../x\"}' | js \"d.get('error')=='invalid snapshot'\""
+check "remove: invalid name refused" "u remove '{\"name\":\"fotos\",\"snapshot\":\"../x\"}' | js \"d.get('error_kind')=='snapshot-invalid'\""
 
 # stop a running snapshot, the next run continues
 run 'mkdir -p /mnt/daten/fotos/viel; i=0; while [ $i -lt 400 ]; do echo $i > /mnt/daten/fotos/viel/f$i; i=$((i+1)); done' >/dev/null

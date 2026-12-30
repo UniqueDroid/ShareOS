@@ -27,6 +27,7 @@
 'use strict';
 
 import { readfile, writefile, mkdir, rmdir, rename, stat, popen, lsdir, realpath } from 'fs';
+import { failure } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON
 function jparse(s) { try { return json(s); } catch (e) { return null; } }
@@ -138,17 +139,17 @@ function smart_parse(j) {
 
 // asks the disk and keeps what it says
 function read(disk) {
-	if (!valid(disk)) return { error: 'unknown disk' };
+	if (!valid(disk)) return failure('disk-invalid', { disk: '' + (disk ?? '') });
 	// -n standby: do not wake a sleeping disk just for SMART; -a: health,
 	// attributes, error and self-test log; devstat: the SSD endurance indicator
 	let r = sh('smartctl -j -n standby -a -l devstat /dev/' + disk + ' 2>/dev/null');
 	let j = jparse(r.out);
 	if (type(j) != 'object')
-		return { error: 'no SMART data' };
+		return failure('smart-no-data');
 	if (j.smartctl?.exit_status == 2 && match(r.out, /standby|STANDBY|sleep/))
 		return { standby: true };
 	if (!j.smart_status && !j.ata_smart_attributes)
-		return { error: 'no SMART data' };
+		return failure('smart-no-data');
 	let res = smart_parse(j);
 	// whole or not at all: rpcd reads the file while it is written
 	system('mkdir -p ' + DIR);
@@ -173,14 +174,14 @@ function refresh(age) {
 }
 
 function test(disk, kind) {
-	if (!valid(disk) || is_usb(disk)) return { error: 'unknown disk' };
+	if (!valid(disk) || is_usb(disk)) return failure('disk-invalid', { disk: '' + (disk ?? '') });
 	let opt = { short: '-t short', long: '-t long', abort: '-X' }[kind];
-	if (!opt) return { error: 'invalid test' };
+	if (!opt) return failure('smart-test-invalid');
 	let r = sh('smartctl ' + opt + ' /dev/' + disk + ' 2>&1');
 	// exit bits 0-2: command line, open, SMART command failed (the others are the disk's state)
 	if (r.rc & 7) {
 		let l = filter(split(trim(r.out), '\n'), (x) => length(trim(x)));
-		return { error: trim(l[length(l) - 1] ?? '') || 'failed' };
+		return failure('smart-test-refused', { detail: trim(l[length(l) - 1] ?? '') });
 	}
 	// the values are read again right away, so the running test shows
 	return read(disk);
@@ -192,7 +193,7 @@ case 'refresh': refresh(match(ARGV[1] ?? '', /^[0-9]+$/) ? +ARGV[1] : REFRESH_AG
 case 'test': out(test(ARGV[1], ARGV[2])); break;
 case 'parse': {
 	let j = jparse(readfile(ARGV[1] ?? '') ?? '');
-	out(type(j) == 'object' ? smart_parse(j) : { error: 'no SMART data' });
+	out(type(j) == 'object' ? smart_parse(j) : failure('smart-no-data'));
 	break;
 }
 default:

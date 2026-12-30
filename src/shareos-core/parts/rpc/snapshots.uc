@@ -23,6 +23,7 @@ function snap_jobs() {
 		let n = x['.name'];
 		let st = null;
 		try { st = json(readfile(SNAP_ST + '/' + n + '.state') ?? readfile('/mnt/' + (x.target ?? '-') + '/Snapshots/' + n + '/.state.json') ?? 'null'); } catch (e) { }
+		st = shown(st);   // an error kept there: the sentence in the language of the box now
 		// the list of snapshots: read again when the job's state changed, a
 		// snapshot was deleted (forget below) or after 30 s – not at every poll
 		let l = memo('snaplist:' + n, fstamp(SNAP_ST + '/' + n + '.state') + (x.target ?? ''), 30, () => snap_tool([ 'list', n ]));

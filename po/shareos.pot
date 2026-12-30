@@ -7145,9 +7145,9 @@ msgctxt "message:ddns-failed:title"
 msgid "Dynamic DNS update failed"
 msgstr ""
 
-#. Message of the box (ddns-failed), its text. Keep the values: {error}
+#. Message of the box (ddns-failed), its text. Keep the values: {@error}
 msgctxt "message:ddns-failed:text"
-msgid "System → Network → DynDNS: {error}"
+msgid "System → Network → DynDNS: {@error}"
 msgstr ""
 
 #. Message of the box (usb-copy-done), its title.
@@ -7205,9 +7205,9 @@ msgctxt "message:snapshot-failed:title"
 msgid "Snapshot “{job}” failed"
 msgstr ""
 
-#. Message of the box (snapshot-failed), its text. Keep the values: {error}
+#. Message of the box (snapshot-failed), its text. Keep the values: {@error}
 msgctxt "message:snapshot-failed:text"
-msgid "{error}"
+msgid "{@error}"
 msgstr ""
 
 #. Message of the box (storage-job-failed), its title.
@@ -7743,4 +7743,274 @@ msgstr ""
 #. Error a tool of the box reports (cloud-run-interrupted).
 msgctxt "error:cloud-run-interrupted"
 msgid "The run was interrupted."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-job-invalid).
+msgctxt "error:snapshot-job-invalid"
+msgid "Invalid snapshot job."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-job-unknown). Keep the values: {job}
+msgctxt "error:snapshot-job-unknown"
+msgid "Unknown snapshot job “{job}”."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-running). Keep the values: {job}
+msgctxt "error:snapshot-running"
+msgid "The snapshot “{job}” is running."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-idle). Keep the values: {job}
+msgctxt "error:snapshot-idle"
+msgid "The snapshot “{job}” is not running."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-source-drive). Keep the values: {source}
+msgctxt "error:snapshot-source-drive"
+msgid "The source drive is not there ({source})."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-source-folder). Keep the values: {path}
+msgctxt "error:snapshot-source-folder"
+msgid "The source folder is missing: {path}"
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-target-drive). Keep the values: {target}
+msgctxt "error:snapshot-target-drive"
+msgid "The target drive is not there ({target})."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-no-links). Keep the values: {fs}
+msgctxt "error:snapshot-no-links"
+msgid "The target drive ({fs}) has no hard links – use ext4 or Btrfs."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-copy-failed). Keep the values: {detail}
+msgctxt "error:snapshot-copy-failed"
+msgid "Copying failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-rename).
+msgctxt "error:snapshot-rename"
+msgid "The finished snapshot could not be put in its place."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-invalid).
+msgctxt "error:snapshot-invalid"
+msgid "Invalid snapshot."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-unknown).
+msgctxt "error:snapshot-unknown"
+msgid "Unknown snapshot."
+msgstr ""
+
+#. Error a tool of the box reports (snapshot-remove-failed). Keep the values: {name}
+msgctxt "error:snapshot-remove-failed"
+msgid "The snapshot {name} could not be removed."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-badauth).
+msgctxt "error:ddns-badauth"
+msgid "User name or password wrong."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-nohost).
+msgctxt "error:ddns-nohost"
+msgid "The provider does not know this host name."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-notfqdn).
+msgctxt "error:ddns-notfqdn"
+msgid "Not a full host name."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-abuse).
+msgctxt "error:ddns-abuse"
+msgid "Blocked by the provider (abuse)."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-provider-down).
+msgctxt "error:ddns-provider-down"
+msgid "The provider has a problem – try again later."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-badagent).
+msgctxt "error:ddns-badagent"
+msgid "The provider refused this client."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-http). Keep the values: {code}, {detail}
+msgctxt "error:ddns-http"
+msgid "The provider answered with HTTP {code}. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (ddns-cloudflare). Keep the values: {detail}
+msgctxt "error:ddns-cloudflare"
+msgid "Cloudflare did not accept it. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (ddns-cloudflare-silent).
+msgctxt "error:ddns-cloudflare-silent"
+msgid "Cloudflare did not answer."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-zone). Keep the values: {name}
+msgctxt "error:ddns-no-zone"
+msgid "No Cloudflare zone for {name} (the token needs Zone:Read and DNS:Edit)."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-duck-refused).
+msgctxt "error:ddns-duck-refused"
+msgid "DuckDNS refused it – name or token wrong."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-dynv6-token).
+msgctxt "error:ddns-dynv6-token"
+msgid "dynv6: the token is wrong."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-dynv6-zone).
+msgctxt "error:ddns-dynv6-zone"
+msgid "dynv6: the zone is unknown."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-url).
+msgctxt "error:ddns-no-url"
+msgid "No update address."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-provider-unknown).
+msgctxt "error:ddns-provider-unknown"
+msgid "Unknown provider."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-provider).
+msgctxt "error:ddns-no-provider"
+msgid "No provider chosen."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-host).
+msgctxt "error:ddns-no-host"
+msgid "No host name."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-host-no-domain).
+msgctxt "error:ddns-host-no-domain"
+msgid "The host name has no domain."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-token).
+msgctxt "error:ddns-no-token"
+msgid "No token or password."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-user).
+msgctxt "error:ddns-no-user"
+msgid "No user name."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-family).
+msgctxt "error:ddns-no-family"
+msgid "Neither IPv4 nor IPv6 chosen."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-ipv4).
+msgctxt "error:ddns-no-ipv4"
+msgid "No public IPv4 address found (offline, or the line has no IPv4 address of its own – try IPv6)."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-no-ipv6).
+msgctxt "error:ddns-no-ipv6"
+msgid "No global IPv6 address on eth0."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-txt-refused).
+msgctxt "error:ddns-txt-refused"
+msgid "DuckDNS refused the TXT record."
+msgstr ""
+
+#. Error a tool of the box reports (ddns-txt-provider).
+msgctxt "error:ddns-txt-provider"
+msgid "Let’s Encrypt over DNS needs DuckDNS or Cloudflare."
+msgstr ""
+
+#. Error a tool of the box reports (power-alarm-failed). Keep the values: {detail}
+msgctxt "error:power-alarm-failed"
+msgid "Setting the wake-up alarm failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (power-schedule-off).
+msgctxt "error:power-schedule-off"
+msgid "The schedule is off."
+msgstr ""
+
+#. Error a tool of the box reports (flash-busy).
+msgctxt "error:flash-busy"
+msgid "The firmware is being written – wait until it has finished."
+msgstr ""
+
+#. Error a tool of the box reports (smart-no-data).
+msgctxt "error:smart-no-data"
+msgid "No SMART data."
+msgstr ""
+
+#. Error a tool of the box reports (smart-test-invalid).
+msgctxt "error:smart-test-invalid"
+msgid "Invalid self-test."
+msgstr ""
+
+#. Error a tool of the box reports (smart-test-refused). Keep the values: {detail}
+msgctxt "error:smart-test-refused"
+msgid "The self-test could not be started. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (notify-mail-missing).
+msgctxt "error:notify-mail-missing"
+msgid "E-mail: server or recipient missing."
+msgstr ""
+
+#. Error a tool of the box reports (notify-mail-failed). Keep the values: {detail}
+msgctxt "error:notify-mail-failed"
+msgid "Sending the e-mail failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (notify-telegram-token).
+msgctxt "error:notify-telegram-token"
+msgid "Telegram: invalid bot token (from @BotFather, like 123456:ABC…)."
+msgstr ""
+
+#. Error a tool of the box reports (notify-telegram-failed). Keep the values: {detail}
+msgctxt "error:notify-telegram-failed"
+msgid "Telegram did not accept it. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (notify-telegram-chat).
+msgctxt "error:notify-telegram-chat"
+msgid "Push: the Telegram chat ID is missing."
+msgstr ""
+
+#. Error a tool of the box reports (notify-push-address).
+msgctxt "error:notify-push-address"
+msgid "Push: invalid address."
+msgstr ""
+
+#. Error a tool of the box reports (notify-ntfy-address).
+msgctxt "error:notify-ntfy-address"
+msgid "Push: the ntfy address must look like https://ntfy.sh/<topic>."
+msgstr ""
+
+#. Error a tool of the box reports (notify-push-failed). Keep the values: {detail}
+msgctxt "error:notify-push-failed"
+msgid "Sending the push message failed. {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (notify-all-off).
+msgctxt "error:notify-all-off"
+msgid "Neither e-mail nor push is switched on."
+msgstr ""
+
+#. Error a tool of the box reports (notify-send-failed). Keep the values: {detail}
+msgctxt "error:notify-send-failed"
+msgid "Sending failed. {detail}"
 msgstr ""

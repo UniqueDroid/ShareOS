@@ -216,7 +216,7 @@ check "smart: schedule off removes the entry" "! grep -q smart-test $R/etc/cront
 E=$(run ubus call shareos.storage smart_schedule "'{\"mode\":\"hourly\"}'")
 check "smart: invalid schedule rejected" "echo '$E' | grep -q 'invalid value'"
 E=$(run ubus call shareos.storage smart_test "'{\"disk\":\"sdz\",\"type\":\"short\"}'")
-check "smart: self-test on an unknown disk refused" "echo '$E' | grep -q 'unknown disk'"
+check "smart: self-test on an unknown disk refused" "echo '$E' | grep -q 'disk-invalid'"
 o=$(run shareos-storage smart-test short; echo rc=$?)
 check "smart-test without disks in bays: nothing to do, no error" "echo '$o' | grep -q 'rc=0'"
 o=$(run shareos-storage smart-test medium; echo rc=$?)

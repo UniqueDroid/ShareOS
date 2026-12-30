@@ -30,6 +30,7 @@
 //
 import { readfile, writefile, rename, lsdir, stat, unlink, popen, mkdir } from 'fs';
 import { cursor } from 'uci';
+import { failure, line_of } from '../share/shareos/texts.uc';
 
 const ST = '/tmp/shareos-snapshots';
 const NAME_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}$/;
@@ -44,7 +45,8 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is a kind with values (texts.uc): die('snapshot-idle', { job })
+function die(kind, args) { out(type(kind) == 'object' ? kind : failure(kind, args)); exit(1); }
 function now() { return time(); }
 function stamp(t) {
 	let l = localtime(t);
@@ -60,9 +62,9 @@ function mount_of(mp) {
 }
 
 function job_of(j) {
-	if (!match(j ?? '', JOB_RE)) die('invalid job');
+	if (!match(j ?? '', JOB_RE)) die('snapshot-job-invalid');
 	let x = cursor().get_all('snapshots', j);
-	if (!x || x['.type'] != 'job') die('unknown job ' + j);
+	if (!x || x['.type'] != 'job') die('snapshot-job-unknown', { job: j });
 	return x;
 }
 
@@ -138,23 +140,24 @@ function log_append(dest, text) {
 
 function cmd_run(job) {
 	let x = job_of(job);
-	if (running_pid(job)) die('snapshot ' + job + ' is already running');
+	if (running_pid(job)) die('snapshot-running', { job });
 	sh('mkdir -p ' + ST);
 	writefile(ST + '/' + job + '.pid', split(readfile('/proc/self/stat') ?? '0', ' ')[0] + '\n');
 	unlink(ST + '/' + job + '.stop');
 	let started = now();
-	let fail = (msg) => {
-		save_state(job, x, { state: 'error', started, ended: now(), error: msg });
-		sh(sprintf('shareos-notify send warn storage %s snapshot-failed %s %s', shq('snapshot-' + job), shq('job=' + job), shq('error=' + msg)));
+	let fail = (kind, args) => {
+		let e = failure(kind, args);
+		save_state(job, x, { state: 'error', started, ended: now(), ...e });
+		sh(sprintf('shareos-notify send warn storage %s snapshot-failed %s %s', shq('snapshot-' + job), shq('job=' + job), shq('error=' + line_of(e))));
 		unlink(ST + '/' + job + '.pid');
-		die(msg);
+		die(e);
 	};
 	let src = source_of(x.source);
-	if (!src || !mount_of('/mnt/' + src.volume)) fail('source drive is not there (' + (x.source ?? '?') + ')');
-	if (stat(src.path)?.type != 'directory') fail('source folder missing: ' + src.path);
+	if (!src || !mount_of('/mnt/' + src.volume)) fail('snapshot-source-drive', { source: x.source ?? '?' });
+	if (stat(src.path)?.type != 'directory') fail('snapshot-source-folder', { path: src.path });
 	let tm = mount_of('/mnt/' + x.target);
-	if (!x.target || !tm) fail('target drive is not there (' + (x.target ?? '?') + ')');
-	if (NO_LINKS[tm.fstype]) fail('the target drive (' + tm.fstype + ') has no hard links – use ext4 or Btrfs');
+	if (!x.target || !tm) fail('snapshot-target-drive', { target: x.target ?? '?' });
+	if (NO_LINKS[tm.fstype]) fail('snapshot-no-links', { fs: tm.fstype });
 	let root = '/mnt/' + x.target + '/Snapshots', dest = root + '/' + job;
 	sh(sprintf('mkdir -p %s && chmod 700 %s && chown root:root %s', shq(dest), shq(root), shq(root)));
 	// leftovers of an interrupted delete
@@ -187,10 +190,10 @@ function cmd_run(job) {
 	// 24: files vanished while copying (normal on a live share)
 	if (r.rc != 0 && r.rc != 24) {
 		let errs = filter(split(o, '\n'), (l) => match(l, /^rsync( error)?:|failed:/));
-		fail(length(errs) ? substr(errs[length(errs) - 1], 0, 200) : 'rsync failed (' + r.rc + ')');
+		fail('snapshot-copy-failed', { detail: length(errs) ? substr(errs[length(errs) - 1], 0, 200) : 'rsync exit ' + r.rc });
 	}
 	let name = stamp(ended);
-	if (!rename(work, dest + '/' + name)) fail('cannot rename the snapshot');
+	if (!rename(work, dest + '/' + name)) fail('snapshot-rename');
 	sh('touch ' + shq(dest + '/' + name));
 	// what no rule keeps goes
 	let all = snapshots(dest), keep = to_keep(all, x), removed = 0;
@@ -204,7 +207,7 @@ function cmd_run(job) {
 
 function cmd_stop(job) {
 	let x = job_of(job), p = running_pid(job);
-	if (!p) die('snapshot ' + job + ' is not running');
+	if (!p) die('snapshot-idle', { job });
 	writefile(ST + '/' + job + '.stop', '');
 	// the rsync of this job writes into <dest>/.incomplete ("[r]" keeps the
 	// pattern from matching the shell that runs pkill)
@@ -223,15 +226,15 @@ function cmd_list(job) {
 
 function cmd_delete(job, name) {
 	let x = job_of(job), dest = dest_of(job, x);
-	if (!match(name ?? '', NAME_RE)) die('invalid snapshot');
-	if (stat(dest + '/' + name)?.type != 'directory') die('unknown snapshot');
-	if (!remove_dir(dest, name)) die('cannot remove ' + name);
+	if (!match(name ?? '', NAME_RE)) die('snapshot-invalid');
+	if (stat(dest + '/' + name)?.type != 'directory') die('snapshot-unknown');
+	if (!remove_dir(dest, name)) die('snapshot-remove-failed', { name });
 	out({ ok: true });
 }
 
 function cmd_purge(job) {
 	let x = job_of(job), dest = dest_of(job, x);
-	if (running_pid(job)) die('snapshot ' + job + ' is running');
+	if (running_pid(job)) die('snapshot-running', { job });
 	if (stat(dest)?.type == 'directory') {
 		let gone = '/mnt/' + x.target + '/Snapshots/.deleting-' + job;
 		rename(dest, gone);
