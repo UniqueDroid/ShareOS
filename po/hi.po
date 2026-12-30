@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "स्लीप में (जागने पर SMART)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "SMART डेटा नहीं"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART ठीक"
 
@@ -7872,14 +7868,6 @@ msgid "invalid exclusions"
 msgstr "अमान्य अपवाद"
 
 #, fuzzy
-msgid "unknown disk"
-msgstr "अज्ञात डिस्क"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "अमान्य परीक्षण"
-
-#, fuzzy
 msgid "invalid swap size"
 msgstr "अमान्य स्वैप आकार"
 
@@ -9501,11 +9489,11 @@ msgctxt "message:ddns-failed:title"
 msgid "Dynamic DNS update failed"
 msgstr "डायनेमिक DNS अपडेट विफल"
 
-#. Message of the box (ddns-failed), its text. Keep the values: {error}
+#. Message of the box (ddns-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:ddns-failed:text"
-msgid "System → Network → DynDNS: {error}"
-msgstr "सिस्टम → नेटवर्क → DynDNS: {error}"
+msgid "System → Network → DynDNS: {@error}"
+msgstr "सिस्टम → नेटवर्क → DynDNS: {@error}"
 
 #. Message of the box (usb-copy-done), its title.
 #, fuzzy
@@ -9573,11 +9561,11 @@ msgctxt "message:snapshot-failed:title"
 msgid "Snapshot “{job}” failed"
 msgstr "स्नैपशॉट “{job}” विफल"
 
-#. Message of the box (snapshot-failed), its text. Keep the values: {error}
+#. Message of the box (snapshot-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:snapshot-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (storage-job-failed), its title.
 #, fuzzy
@@ -10220,3 +10208,327 @@ msgstr "rclone त्रुटि के साथ समाप्त हुआ 
 msgctxt "error:cloud-run-interrupted"
 msgid "The run was interrupted."
 msgstr "रन बीच में रुक गया।"
+
+#. Error a tool of the box reports (snapshot-job-invalid).
+#, fuzzy
+msgctxt "error:snapshot-job-invalid"
+msgid "Invalid snapshot job."
+msgstr "स्नैपशॉट कार्य अमान्य है।"
+
+#. Error a tool of the box reports (snapshot-job-unknown). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-job-unknown"
+msgid "Unknown snapshot job “{job}”."
+msgstr "अज्ञात स्नैपशॉट कार्य “{job}”।"
+
+#. Error a tool of the box reports (snapshot-running). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-running"
+msgid "The snapshot “{job}” is running."
+msgstr "स्नैपशॉट “{job}” चल रहा है।"
+
+#. Error a tool of the box reports (snapshot-idle). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-idle"
+msgid "The snapshot “{job}” is not running."
+msgstr "स्नैपशॉट “{job}” नहीं चल रहा है।"
+
+#. Error a tool of the box reports (snapshot-source-drive). Keep the values: {source}
+#, fuzzy
+msgctxt "error:snapshot-source-drive"
+msgid "The source drive is not there ({source})."
+msgstr "स्रोत ड्राइव मौजूद नहीं है ({source})।"
+
+#. Error a tool of the box reports (snapshot-source-folder). Keep the values: {path}
+#, fuzzy
+msgctxt "error:snapshot-source-folder"
+msgid "The source folder is missing: {path}"
+msgstr "स्रोत फ़ोल्डर नहीं मिला: {path}"
+
+#. Error a tool of the box reports (snapshot-target-drive). Keep the values: {target}
+#, fuzzy
+msgctxt "error:snapshot-target-drive"
+msgid "The target drive is not there ({target})."
+msgstr "लक्ष्य ड्राइव मौजूद नहीं है ({target})।"
+
+#. Error a tool of the box reports (snapshot-no-links). Keep the values: {fs}
+#, fuzzy
+msgctxt "error:snapshot-no-links"
+msgid "The target drive ({fs}) has no hard links – use ext4 or Btrfs."
+msgstr "लक्ष्य ड्राइव ({fs}) में हार्ड लिंक नहीं होते – ext4 या Btrfs का उपयोग करें।"
+
+#. Error a tool of the box reports (snapshot-copy-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:snapshot-copy-failed"
+msgid "Copying failed. {detail}"
+msgstr "कॉपी करना विफल रहा। {detail}"
+
+#. Error a tool of the box reports (snapshot-rename).
+#, fuzzy
+msgctxt "error:snapshot-rename"
+msgid "The finished snapshot could not be put in its place."
+msgstr "तैयार स्नैपशॉट को उसकी जगह नहीं रखा जा सका।"
+
+#. Error a tool of the box reports (snapshot-invalid).
+#, fuzzy
+msgctxt "error:snapshot-invalid"
+msgid "Invalid snapshot."
+msgstr "अमान्य स्नैपशॉट।"
+
+#. Error a tool of the box reports (snapshot-unknown).
+#, fuzzy
+msgctxt "error:snapshot-unknown"
+msgid "Unknown snapshot."
+msgstr "अज्ञात स्नैपशॉट।"
+
+#. Error a tool of the box reports (snapshot-remove-failed). Keep the values: {name}
+#, fuzzy
+msgctxt "error:snapshot-remove-failed"
+msgid "The snapshot {name} could not be removed."
+msgstr "स्नैपशॉट {name} हटाया नहीं जा सका।"
+
+#. Error a tool of the box reports (ddns-badauth).
+#, fuzzy
+msgctxt "error:ddns-badauth"
+msgid "User name or password wrong."
+msgstr "उपयोगकर्ता नाम या पासवर्ड गलत है।"
+
+#. Error a tool of the box reports (ddns-nohost).
+#, fuzzy
+msgctxt "error:ddns-nohost"
+msgid "The provider does not know this host name."
+msgstr "प्रदाता इस होस्ट नाम को नहीं जानता।"
+
+#. Error a tool of the box reports (ddns-notfqdn).
+#, fuzzy
+msgctxt "error:ddns-notfqdn"
+msgid "Not a full host name."
+msgstr "यह पूरा होस्ट नाम नहीं है।"
+
+#. Error a tool of the box reports (ddns-abuse).
+#, fuzzy
+msgctxt "error:ddns-abuse"
+msgid "Blocked by the provider (abuse)."
+msgstr "प्रदाता ने ब्लॉक किया है (दुरुपयोग)।"
+
+#. Error a tool of the box reports (ddns-provider-down).
+#, fuzzy
+msgctxt "error:ddns-provider-down"
+msgid "The provider has a problem – try again later."
+msgstr "प्रदाता में समस्या है – बाद में फिर प्रयास करें।"
+
+#. Error a tool of the box reports (ddns-badagent).
+#, fuzzy
+msgctxt "error:ddns-badagent"
+msgid "The provider refused this client."
+msgstr "प्रदाता ने इस क्लाइंट को अस्वीकार कर दिया।"
+
+#. Error a tool of the box reports (ddns-http). Keep the values: {code}, {detail}
+#, fuzzy
+msgctxt "error:ddns-http"
+msgid "The provider answered with HTTP {code}. {detail}"
+msgstr "प्रदाता ने HTTP {code} के साथ उत्तर दिया। {detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ddns-cloudflare"
+msgid "Cloudflare did not accept it. {detail}"
+msgstr "Cloudflare ने इसे स्वीकार नहीं किया। {detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare-silent).
+#, fuzzy
+msgctxt "error:ddns-cloudflare-silent"
+msgid "Cloudflare did not answer."
+msgstr "Cloudflare ने उत्तर नहीं दिया।"
+
+#. Error a tool of the box reports (ddns-no-zone). Keep the values: {name}
+#, fuzzy
+msgctxt "error:ddns-no-zone"
+msgid "No Cloudflare zone for {name} (the token needs Zone:Read and DNS:Edit)."
+msgstr "{name} के लिए कोई Cloudflare ज़ोन नहीं (टोकन को Zone:Read और DNS:Edit चाहिए)।"
+
+#. Error a tool of the box reports (ddns-duck-refused).
+#, fuzzy
+msgctxt "error:ddns-duck-refused"
+msgid "DuckDNS refused it – name or token wrong."
+msgstr "DuckDNS ने इसे अस्वीकार कर दिया – नाम या टोकन गलत है।"
+
+#. Error a tool of the box reports (ddns-dynv6-token).
+#, fuzzy
+msgctxt "error:ddns-dynv6-token"
+msgid "dynv6: the token is wrong."
+msgstr "dynv6: टोकन गलत है।"
+
+#. Error a tool of the box reports (ddns-dynv6-zone).
+#, fuzzy
+msgctxt "error:ddns-dynv6-zone"
+msgid "dynv6: the zone is unknown."
+msgstr "dynv6: ज़ोन अज्ञात है।"
+
+#. Error a tool of the box reports (ddns-no-url).
+#, fuzzy
+msgctxt "error:ddns-no-url"
+msgid "No update address."
+msgstr "कोई अपडेट पता नहीं।"
+
+#. Error a tool of the box reports (ddns-provider-unknown).
+#, fuzzy
+msgctxt "error:ddns-provider-unknown"
+msgid "Unknown provider."
+msgstr "अज्ञात प्रदाता।"
+
+#. Error a tool of the box reports (ddns-no-provider).
+#, fuzzy
+msgctxt "error:ddns-no-provider"
+msgid "No provider chosen."
+msgstr "कोई प्रदाता नहीं चुना गया।"
+
+#. Error a tool of the box reports (ddns-no-host).
+#, fuzzy
+msgctxt "error:ddns-no-host"
+msgid "No host name."
+msgstr "कोई होस्ट नाम नहीं।"
+
+#. Error a tool of the box reports (ddns-host-no-domain).
+#, fuzzy
+msgctxt "error:ddns-host-no-domain"
+msgid "The host name has no domain."
+msgstr "होस्ट नाम में डोमेन नहीं है।"
+
+#. Error a tool of the box reports (ddns-no-token).
+#, fuzzy
+msgctxt "error:ddns-no-token"
+msgid "No token or password."
+msgstr "कोई टोकन या पासवर्ड नहीं।"
+
+#. Error a tool of the box reports (ddns-no-user).
+#, fuzzy
+msgctxt "error:ddns-no-user"
+msgid "No user name."
+msgstr "कोई उपयोगकर्ता नाम नहीं।"
+
+#. Error a tool of the box reports (ddns-no-family).
+#, fuzzy
+msgctxt "error:ddns-no-family"
+msgid "Neither IPv4 nor IPv6 chosen."
+msgstr "न IPv4 चुना गया, न IPv6।"
+
+#. Error a tool of the box reports (ddns-no-ipv4).
+#, fuzzy
+msgctxt "error:ddns-no-ipv4"
+msgid "No public IPv4 address found (offline, or the line has no IPv4 address of its own – try IPv6)."
+msgstr "कोई सार्वजनिक IPv4 पता नहीं मिला (ऑफ़लाइन, या लाइन का अपना IPv4 पता नहीं है – IPv6 आज़माएँ)।"
+
+#. Error a tool of the box reports (ddns-no-ipv6).
+#, fuzzy
+msgctxt "error:ddns-no-ipv6"
+msgid "No global IPv6 address on eth0."
+msgstr "eth0 पर कोई ग्लोबल IPv6 पता नहीं।"
+
+#. Error a tool of the box reports (ddns-txt-refused).
+#, fuzzy
+msgctxt "error:ddns-txt-refused"
+msgid "DuckDNS refused the TXT record."
+msgstr "DuckDNS ने TXT रिकॉर्ड अस्वीकार कर दिया।"
+
+#. Error a tool of the box reports (ddns-txt-provider).
+#, fuzzy
+msgctxt "error:ddns-txt-provider"
+msgid "Let’s Encrypt over DNS needs DuckDNS or Cloudflare."
+msgstr "DNS के ज़रिए Let’s Encrypt के लिए DuckDNS या Cloudflare चाहिए।"
+
+#. Error a tool of the box reports (power-alarm-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:power-alarm-failed"
+msgid "Setting the wake-up alarm failed. {detail}"
+msgstr "वेक-अप अलार्म सेट नहीं हो सका। {detail}"
+
+#. Error a tool of the box reports (power-schedule-off).
+#, fuzzy
+msgctxt "error:power-schedule-off"
+msgid "The schedule is off."
+msgstr "शेड्यूल बंद है।"
+
+#. Error a tool of the box reports (flash-busy).
+#, fuzzy
+msgctxt "error:flash-busy"
+msgid "The firmware is being written – wait until it has finished."
+msgstr "फ़र्मवेयर लिखा जा रहा है – पूरा होने तक प्रतीक्षा करें।"
+
+#. Error a tool of the box reports (smart-no-data).
+#, fuzzy
+msgctxt "error:smart-no-data"
+msgid "No SMART data."
+msgstr "कोई SMART डेटा नहीं।"
+
+#. Error a tool of the box reports (smart-test-invalid).
+#, fuzzy
+msgctxt "error:smart-test-invalid"
+msgid "Invalid self-test."
+msgstr "अमान्य स्व-परीक्षण।"
+
+#. Error a tool of the box reports (smart-test-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:smart-test-refused"
+msgid "The self-test could not be started. {detail}"
+msgstr "स्व-परीक्षण शुरू नहीं हो सका। {detail}"
+
+#. Error a tool of the box reports (notify-mail-missing).
+#, fuzzy
+msgctxt "error:notify-mail-missing"
+msgid "E-mail: server or recipient missing."
+msgstr "ई-मेल: सर्वर या प्राप्तकर्ता नहीं दिया गया।"
+
+#. Error a tool of the box reports (notify-mail-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-mail-failed"
+msgid "Sending the e-mail failed. {detail}"
+msgstr "ई-मेल भेजा नहीं जा सका। {detail}"
+
+#. Error a tool of the box reports (notify-telegram-token).
+#, fuzzy
+msgctxt "error:notify-telegram-token"
+msgid "Telegram: invalid bot token (from @BotFather, like 123456:ABC…)."
+msgstr "Telegram: बॉट टोकन अमान्य है (@BotFather से, जैसे 123456:ABC…)।"
+
+#. Error a tool of the box reports (notify-telegram-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-telegram-failed"
+msgid "Telegram did not accept it. {detail}"
+msgstr "Telegram ने इसे स्वीकार नहीं किया। {detail}"
+
+#. Error a tool of the box reports (notify-telegram-chat).
+#, fuzzy
+msgctxt "error:notify-telegram-chat"
+msgid "Push: the Telegram chat ID is missing."
+msgstr "पुश: Telegram चैट ID नहीं दी गई।"
+
+#. Error a tool of the box reports (notify-push-address).
+#, fuzzy
+msgctxt "error:notify-push-address"
+msgid "Push: invalid address."
+msgstr "पुश: पता अमान्य है।"
+
+#. Error a tool of the box reports (notify-ntfy-address).
+#, fuzzy
+msgctxt "error:notify-ntfy-address"
+msgid "Push: the ntfy address must look like https://ntfy.sh/<topic>."
+msgstr "पुश: ntfy पता https://ntfy.sh/<topic> जैसा होना चाहिए।"
+
+#. Error a tool of the box reports (notify-push-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-push-failed"
+msgid "Sending the push message failed. {detail}"
+msgstr "पुश संदेश भेजा नहीं जा सका। {detail}"
+
+#. Error a tool of the box reports (notify-all-off).
+#, fuzzy
+msgctxt "error:notify-all-off"
+msgid "Neither e-mail nor push is switched on."
+msgstr "न ई-मेल चालू है, न पुश।"
+
+#. Error a tool of the box reports (notify-send-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-send-failed"
+msgid "Sending failed. {detail}"
+msgstr "भेजना विफल रहा। {detail}"

@@ -128,6 +128,11 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		check('German: the error of a cloud job is the sentence of the box, not translated again', !!job && job.includes(BOX), JSON.stringify(job));
 		const tip = await p.evaluate(() => [...document.querySelectorAll('.tag.err[title]')].map((x) => x.getAttribute('title')));
 		check('German: … in the tooltip of the job, too', tip.some((t) => t.replace(/[\u2063]/g, '') === BOX), JSON.stringify(tip));
+		// … and of a snapshot job (Storage → Snapshots)
+		await p.goto(url + '#/storage/snapshots'); await sleep(900);
+		const SNAP = 'Das Ziellaufwerk ist nicht da (usb) – Check and Recovery';
+		const snap = await p.evaluate(() => [...document.querySelectorAll('.desc')].map((d) => d.textContent.trim()));
+		check('German: the error of a snapshot job is the sentence of the box, not translated again', snap.includes(SNAP), JSON.stringify(snap.slice(0, 12)));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

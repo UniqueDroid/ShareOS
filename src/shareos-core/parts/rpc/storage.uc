@@ -87,7 +87,7 @@ function usb_copy_info() {
 // and wait for it – the button on Storage → Health, a self-test.
 function smart_read(disk, refresh) {
 	if (refresh)
-		return jparse(sh_quiet(SMART + ' read ' + shq(disk)).out) ?? { error: 'no SMART data' };
+		return jparse(sh_quiet(SMART + ' read ' + shq(disk)).out) ?? kind_error('smart-no-data');
 	let cache = SMART_DIR + '/smart-' + disk + '.json';
 	let st = stat(cache);
 	let c = st ? jparse(readfile(cache) ?? '') : null;
@@ -268,7 +268,7 @@ add_methods({
 			args: { disk: '' },
 			call: function(req) {
 				if (!valid_disk(req.args.disk))
-					return { error: 'unknown disk' };
+					return kind_error('disk-invalid', 'disk=' + (req.args.disk ?? ''));
 				return smart_read(req.args.disk, true);
 			}
 		},
@@ -280,9 +280,9 @@ add_methods({
 			args: { disk: '', type: '' },
 			call: function(req) {
 				let d = req.args.disk, t = req.args.type;
-				if (!valid_disk(d) || is_usb(d)) return { error: 'unknown disk' };
-				if (!({ short: 1, long: 1, abort: 1 })[t]) return { error: 'invalid test' };
-				return jparse(sh_quiet(SMART + ' test ' + shq(d) + ' ' + shq(t)).out) ?? { error: 'failed' };
+				if (!valid_disk(d) || is_usb(d)) return kind_error('disk-invalid', 'disk=' + (d ?? ''));
+				if (!({ short: 1, long: 1, abort: 1 })[t]) return kind_error('smart-test-invalid');
+				return jparse(sh_quiet(SMART + ' test ' + shq(d) + ' ' + shq(t)).out) ?? kind_error('smart-test-refused', 'detail=');
 			}
 		},
 

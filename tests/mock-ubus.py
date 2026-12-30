@@ -776,6 +776,11 @@ def call(obj, method, args):
             'keep_last': 3, 'keep_daily': 7, 'keep_weekly': 4, 'keep_monthly': 6, 'running': False, 'mounted': True, 'path': '/mnt/usb/Snapshots/photos',
             'last': {'state': 'ok', 'started': int(T0) - 3700, 'ended': int(T0) - 3600, 'files': 18342, 'changed': 27, 'bytes': 81234567, 'removed': 1},
             'snapshots': [{'name': 'snap%d' % k, 'time': int(T0) - 3600 - k * 86400} for k in range(9)]}})
+        # MOCK_CLOUD_KIND=1: the last run failed with an error of the tool – the
+        # box hands out the sentence in its language (here German) and the kind
+        if os.environ.get('MOCK_CLOUD_KIND') and sn['photos']['last'].get('state') == 'ok':
+            sn['photos']['last'] = {'state': 'error', 'started': int(T0) - 3700, 'ended': int(T0) - 3600,
+                                    'error': 'Das Ziellaufwerk ist nicht da (usb) – Check and Recovery', 'error_kind': 'snapshot-target-drive', 'error_args': {'target': 'usb'}}
         vols = [{'name': 'data', 'fstype': 'ext4', 'links': True}, {'name': 'usb', 'fstype': 'ext4', 'links': True}, {'name': 'stick', 'fstype': 'vfat', 'links': False}]
         srcs = [{'id': 'share:photos', 'kind': 'share', 'name': 'photos', 'volume': 'data'}, {'id': 'share:music', 'kind': 'share', 'name': 'music', 'volume': 'data'},
                 {'id': 'homes:data', 'kind': 'homes', 'name': 'data'}, {'id': 'volume:data', 'kind': 'volume', 'name': 'data'}]
@@ -1236,7 +1241,7 @@ def call(obj, method, args):
         if method == 'smart_test':
             sm = SMART.get(args.get('disk'))
             if not sm:
-                return {'error': 'unknown disk'}
+                return {'error': 'Invalid disk “%s”.' % args.get('disk', ''), 'error_kind': 'disk-invalid', 'error_args': {'disk': args.get('disk', '')}}
             sm['test_running'] = None if args.get('type') == 'abort' else {'remaining': 90, 'text': 'in progress'}
             return sm
         if method == 'smart_schedule':
@@ -1246,7 +1251,7 @@ def call(obj, method, args):
             sm = SMART.get(args.get('disk'))
             if sm and sm['test_running']:
                 sm['test_running']['remaining'] = max(0, sm['test_running']['remaining'] - 10)
-            return sm or {'error': 'no SMART data'}
+            return sm or {'error': 'No SMART data.', 'error_kind': 'smart-no-data', 'error_args': {}}
         if method == 'usb_copy_config':
             u = STATE.setdefault('usb_copy', {'enabled': False, 'volume': '', 'path': mock_folder('usb'), 'last': None})
             u.update(enabled=bool(args.get('enabled')), volume=args.get('volume', ''), path=args.get('path') or mock_folder('usb'))

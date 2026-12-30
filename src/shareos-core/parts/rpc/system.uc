@@ -227,7 +227,7 @@ add_methods({
 				try { arm = json(trim(sh('/usr/sbin/shareos-power arm').out) || 'null'); } catch (e) { }
 				try { j = json(trim(sh('/usr/sbin/shareos-power status').out) || 'null'); } catch (e) { }
 				if (type(j) != 'object') j = { ok: true };
-				if (a.enabled && type(arm) == 'object' && arm.error) j.arm_error = arm.error;
+				if (a.enabled && type(arm) == 'object' && arm.error) j.arm_error = arm.error_args?.detail ?? arm.error;
 				return j;
 			}
 		},

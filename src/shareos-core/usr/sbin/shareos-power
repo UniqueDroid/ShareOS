@@ -23,6 +23,7 @@
 
 import { readfile, stat, popen } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const DAYS = [ 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ];   // localtime().wday % 7
@@ -100,19 +101,19 @@ function arm() {
 		let l = localtime(at);
 		r = capture(sprintf('%s -x WriteAlarm %d %d %d %d', DAEMON, l.mon, l.mday, l.hour, l.min));
 	}
-	if (match(r, /^ERR/)) { log('setting the wake-up alarm failed: ' + r); return { error: r }; }
+	if (match(r, /^ERR/)) { log('setting the wake-up alarm failed: ' + r); return failure('power-alarm-failed', { detail: r }); }
 	return { ok: true, armed: fmt(at), alarm: r };
 }
 
 function power_off() {
-	if (!conf().enabled) return { error: 'the schedule is off' };
+	if (!conf().enabled) return failure('power-schedule-off');
 	if (stat(ROOT + '/tmp/shareos-storage/lock')) {
 		log('scheduled switch-off skipped: a storage job is running');
-		return { error: 'a storage job is running' };
+		return failure('job-running');
 	}
 	if (system((getenv('SHAREOS_UPDATE') ?? '/usr/sbin/shareos-update') + ' busy >/dev/null 2>&1') == 0) {
 		log('scheduled switch-off skipped: firmware is being written');
-		return { error: 'firmware is being written' };
+		return failure('flash-busy');
 	}
 	let a = arm();
 	log('scheduled switch-off' + (a.armed ? ', back on ' + a.armed : ''));

@@ -541,10 +541,6 @@ msgid "asleep (SMART on next wake-up)"
 msgstr "休眠中 (唤醒时读取 SMART)"
 
 #, fuzzy
-msgid "no SMART data"
-msgstr "无 SMART 数据"
-
-#, fuzzy
 msgid "SMART OK"
 msgstr "SMART 正常"
 
@@ -7872,14 +7868,6 @@ msgid "invalid exclusions"
 msgstr "无效排除项"
 
 #, fuzzy
-msgid "unknown disk"
-msgstr "未知磁盘"
-
-#, fuzzy
-msgid "invalid test"
-msgstr "无效测试"
-
-#, fuzzy
 msgid "invalid swap size"
 msgstr "无效交换空间大小"
 
@@ -9501,11 +9489,11 @@ msgctxt "message:ddns-failed:title"
 msgid "Dynamic DNS update failed"
 msgstr "动态 DNS 更新失败"
 
-#. Message of the box (ddns-failed), its text. Keep the values: {error}
+#. Message of the box (ddns-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:ddns-failed:text"
-msgid "System → Network → DynDNS: {error}"
-msgstr "系统 → 网络 → DynDNS：{error}"
+msgid "System → Network → DynDNS: {@error}"
+msgstr "系统 → 网络 → DynDNS：{@error}"
 
 #. Message of the box (usb-copy-done), its title.
 #, fuzzy
@@ -9573,11 +9561,11 @@ msgctxt "message:snapshot-failed:title"
 msgid "Snapshot “{job}” failed"
 msgstr "快照“{job}”失败"
 
-#. Message of the box (snapshot-failed), its text. Keep the values: {error}
+#. Message of the box (snapshot-failed), its text. Keep the values: {@error}
 #, fuzzy
 msgctxt "message:snapshot-failed:text"
-msgid "{error}"
-msgstr "{error}"
+msgid "{@error}"
+msgstr "{@error}"
 
 #. Message of the box (storage-job-failed), its title.
 #, fuzzy
@@ -10220,3 +10208,327 @@ msgstr "rclone 以错误结束（退出代码 {code}）。"
 msgctxt "error:cloud-run-interrupted"
 msgid "The run was interrupted."
 msgstr "运行被中断。"
+
+#. Error a tool of the box reports (snapshot-job-invalid).
+#, fuzzy
+msgctxt "error:snapshot-job-invalid"
+msgid "Invalid snapshot job."
+msgstr "快照任务无效。"
+
+#. Error a tool of the box reports (snapshot-job-unknown). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-job-unknown"
+msgid "Unknown snapshot job “{job}”."
+msgstr "未知的快照任务“{job}”。"
+
+#. Error a tool of the box reports (snapshot-running). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-running"
+msgid "The snapshot “{job}” is running."
+msgstr "快照“{job}”正在运行。"
+
+#. Error a tool of the box reports (snapshot-idle). Keep the values: {job}
+#, fuzzy
+msgctxt "error:snapshot-idle"
+msgid "The snapshot “{job}” is not running."
+msgstr "快照“{job}”未在运行。"
+
+#. Error a tool of the box reports (snapshot-source-drive). Keep the values: {source}
+#, fuzzy
+msgctxt "error:snapshot-source-drive"
+msgid "The source drive is not there ({source})."
+msgstr "源驱动器不存在（{source}）。"
+
+#. Error a tool of the box reports (snapshot-source-folder). Keep the values: {path}
+#, fuzzy
+msgctxt "error:snapshot-source-folder"
+msgid "The source folder is missing: {path}"
+msgstr "源文件夹不存在：{path}"
+
+#. Error a tool of the box reports (snapshot-target-drive). Keep the values: {target}
+#, fuzzy
+msgctxt "error:snapshot-target-drive"
+msgid "The target drive is not there ({target})."
+msgstr "目标驱动器不存在（{target}）。"
+
+#. Error a tool of the box reports (snapshot-no-links). Keep the values: {fs}
+#, fuzzy
+msgctxt "error:snapshot-no-links"
+msgid "The target drive ({fs}) has no hard links – use ext4 or Btrfs."
+msgstr "目标驱动器（{fs}）不支持硬链接 – 请使用 ext4 或 Btrfs。"
+
+#. Error a tool of the box reports (snapshot-copy-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:snapshot-copy-failed"
+msgid "Copying failed. {detail}"
+msgstr "复制失败。{detail}"
+
+#. Error a tool of the box reports (snapshot-rename).
+#, fuzzy
+msgctxt "error:snapshot-rename"
+msgid "The finished snapshot could not be put in its place."
+msgstr "无法将完成的快照放到位。"
+
+#. Error a tool of the box reports (snapshot-invalid).
+#, fuzzy
+msgctxt "error:snapshot-invalid"
+msgid "Invalid snapshot."
+msgstr "快照无效。"
+
+#. Error a tool of the box reports (snapshot-unknown).
+#, fuzzy
+msgctxt "error:snapshot-unknown"
+msgid "Unknown snapshot."
+msgstr "未知的快照。"
+
+#. Error a tool of the box reports (snapshot-remove-failed). Keep the values: {name}
+#, fuzzy
+msgctxt "error:snapshot-remove-failed"
+msgid "The snapshot {name} could not be removed."
+msgstr "无法删除快照 {name}。"
+
+#. Error a tool of the box reports (ddns-badauth).
+#, fuzzy
+msgctxt "error:ddns-badauth"
+msgid "User name or password wrong."
+msgstr "用户名或密码错误。"
+
+#. Error a tool of the box reports (ddns-nohost).
+#, fuzzy
+msgctxt "error:ddns-nohost"
+msgid "The provider does not know this host name."
+msgstr "提供商不认识此主机名。"
+
+#. Error a tool of the box reports (ddns-notfqdn).
+#, fuzzy
+msgctxt "error:ddns-notfqdn"
+msgid "Not a full host name."
+msgstr "不是完整的主机名。"
+
+#. Error a tool of the box reports (ddns-abuse).
+#, fuzzy
+msgctxt "error:ddns-abuse"
+msgid "Blocked by the provider (abuse)."
+msgstr "已被提供商封禁（滥用）。"
+
+#. Error a tool of the box reports (ddns-provider-down).
+#, fuzzy
+msgctxt "error:ddns-provider-down"
+msgid "The provider has a problem – try again later."
+msgstr "提供商出现问题 – 请稍后再试。"
+
+#. Error a tool of the box reports (ddns-badagent).
+#, fuzzy
+msgctxt "error:ddns-badagent"
+msgid "The provider refused this client."
+msgstr "提供商拒绝了此客户端。"
+
+#. Error a tool of the box reports (ddns-http). Keep the values: {code}, {detail}
+#, fuzzy
+msgctxt "error:ddns-http"
+msgid "The provider answered with HTTP {code}. {detail}"
+msgstr "提供商返回 HTTP {code}。{detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ddns-cloudflare"
+msgid "Cloudflare did not accept it. {detail}"
+msgstr "Cloudflare 未接受。{detail}"
+
+#. Error a tool of the box reports (ddns-cloudflare-silent).
+#, fuzzy
+msgctxt "error:ddns-cloudflare-silent"
+msgid "Cloudflare did not answer."
+msgstr "Cloudflare 没有应答。"
+
+#. Error a tool of the box reports (ddns-no-zone). Keep the values: {name}
+#, fuzzy
+msgctxt "error:ddns-no-zone"
+msgid "No Cloudflare zone for {name} (the token needs Zone:Read and DNS:Edit)."
+msgstr "没有用于 {name} 的 Cloudflare 区域（令牌需要 Zone:Read 和 DNS:Edit）。"
+
+#. Error a tool of the box reports (ddns-duck-refused).
+#, fuzzy
+msgctxt "error:ddns-duck-refused"
+msgid "DuckDNS refused it – name or token wrong."
+msgstr "DuckDNS 拒绝了 – 名称或令牌错误。"
+
+#. Error a tool of the box reports (ddns-dynv6-token).
+#, fuzzy
+msgctxt "error:ddns-dynv6-token"
+msgid "dynv6: the token is wrong."
+msgstr "dynv6：令牌错误。"
+
+#. Error a tool of the box reports (ddns-dynv6-zone).
+#, fuzzy
+msgctxt "error:ddns-dynv6-zone"
+msgid "dynv6: the zone is unknown."
+msgstr "dynv6：区域未知。"
+
+#. Error a tool of the box reports (ddns-no-url).
+#, fuzzy
+msgctxt "error:ddns-no-url"
+msgid "No update address."
+msgstr "没有更新地址。"
+
+#. Error a tool of the box reports (ddns-provider-unknown).
+#, fuzzy
+msgctxt "error:ddns-provider-unknown"
+msgid "Unknown provider."
+msgstr "未知的提供商。"
+
+#. Error a tool of the box reports (ddns-no-provider).
+#, fuzzy
+msgctxt "error:ddns-no-provider"
+msgid "No provider chosen."
+msgstr "未选择提供商。"
+
+#. Error a tool of the box reports (ddns-no-host).
+#, fuzzy
+msgctxt "error:ddns-no-host"
+msgid "No host name."
+msgstr "没有主机名。"
+
+#. Error a tool of the box reports (ddns-host-no-domain).
+#, fuzzy
+msgctxt "error:ddns-host-no-domain"
+msgid "The host name has no domain."
+msgstr "主机名没有域名。"
+
+#. Error a tool of the box reports (ddns-no-token).
+#, fuzzy
+msgctxt "error:ddns-no-token"
+msgid "No token or password."
+msgstr "没有令牌或密码。"
+
+#. Error a tool of the box reports (ddns-no-user).
+#, fuzzy
+msgctxt "error:ddns-no-user"
+msgid "No user name."
+msgstr "没有用户名。"
+
+#. Error a tool of the box reports (ddns-no-family).
+#, fuzzy
+msgctxt "error:ddns-no-family"
+msgid "Neither IPv4 nor IPv6 chosen."
+msgstr "既未选择 IPv4 也未选择 IPv6。"
+
+#. Error a tool of the box reports (ddns-no-ipv4).
+#, fuzzy
+msgctxt "error:ddns-no-ipv4"
+msgid "No public IPv4 address found (offline, or the line has no IPv4 address of its own – try IPv6)."
+msgstr "未找到公网 IPv4 地址（离线，或线路没有自己的 IPv4 地址 – 请尝试 IPv6）。"
+
+#. Error a tool of the box reports (ddns-no-ipv6).
+#, fuzzy
+msgctxt "error:ddns-no-ipv6"
+msgid "No global IPv6 address on eth0."
+msgstr "eth0 上没有全局 IPv6 地址。"
+
+#. Error a tool of the box reports (ddns-txt-refused).
+#, fuzzy
+msgctxt "error:ddns-txt-refused"
+msgid "DuckDNS refused the TXT record."
+msgstr "DuckDNS 拒绝了 TXT 记录。"
+
+#. Error a tool of the box reports (ddns-txt-provider).
+#, fuzzy
+msgctxt "error:ddns-txt-provider"
+msgid "Let’s Encrypt over DNS needs DuckDNS or Cloudflare."
+msgstr "通过 DNS 使用 Let’s Encrypt 需要 DuckDNS 或 Cloudflare。"
+
+#. Error a tool of the box reports (power-alarm-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:power-alarm-failed"
+msgid "Setting the wake-up alarm failed. {detail}"
+msgstr "设置唤醒闹钟失败。{detail}"
+
+#. Error a tool of the box reports (power-schedule-off).
+#, fuzzy
+msgctxt "error:power-schedule-off"
+msgid "The schedule is off."
+msgstr "计划已关闭。"
+
+#. Error a tool of the box reports (flash-busy).
+#, fuzzy
+msgctxt "error:flash-busy"
+msgid "The firmware is being written – wait until it has finished."
+msgstr "正在写入固件 – 请等待完成。"
+
+#. Error a tool of the box reports (smart-no-data).
+#, fuzzy
+msgctxt "error:smart-no-data"
+msgid "No SMART data."
+msgstr "没有 SMART 数据。"
+
+#. Error a tool of the box reports (smart-test-invalid).
+#, fuzzy
+msgctxt "error:smart-test-invalid"
+msgid "Invalid self-test."
+msgstr "自检无效。"
+
+#. Error a tool of the box reports (smart-test-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:smart-test-refused"
+msgid "The self-test could not be started. {detail}"
+msgstr "无法启动自检。{detail}"
+
+#. Error a tool of the box reports (notify-mail-missing).
+#, fuzzy
+msgctxt "error:notify-mail-missing"
+msgid "E-mail: server or recipient missing."
+msgstr "电子邮件：缺少服务器或收件人。"
+
+#. Error a tool of the box reports (notify-mail-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-mail-failed"
+msgid "Sending the e-mail failed. {detail}"
+msgstr "发送电子邮件失败。{detail}"
+
+#. Error a tool of the box reports (notify-telegram-token).
+#, fuzzy
+msgctxt "error:notify-telegram-token"
+msgid "Telegram: invalid bot token (from @BotFather, like 123456:ABC…)."
+msgstr "Telegram：机器人令牌无效（来自 @BotFather，形如 123456:ABC…）。"
+
+#. Error a tool of the box reports (notify-telegram-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-telegram-failed"
+msgid "Telegram did not accept it. {detail}"
+msgstr "Telegram 未接受。{detail}"
+
+#. Error a tool of the box reports (notify-telegram-chat).
+#, fuzzy
+msgctxt "error:notify-telegram-chat"
+msgid "Push: the Telegram chat ID is missing."
+msgstr "推送：缺少 Telegram 聊天 ID。"
+
+#. Error a tool of the box reports (notify-push-address).
+#, fuzzy
+msgctxt "error:notify-push-address"
+msgid "Push: invalid address."
+msgstr "推送：地址无效。"
+
+#. Error a tool of the box reports (notify-ntfy-address).
+#, fuzzy
+msgctxt "error:notify-ntfy-address"
+msgid "Push: the ntfy address must look like https://ntfy.sh/<topic>."
+msgstr "推送：ntfy 地址必须形如 https://ntfy.sh/<topic>。"
+
+#. Error a tool of the box reports (notify-push-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-push-failed"
+msgid "Sending the push message failed. {detail}"
+msgstr "发送推送消息失败。{detail}"
+
+#. Error a tool of the box reports (notify-all-off).
+#, fuzzy
+msgctxt "error:notify-all-off"
+msgid "Neither e-mail nor push is switched on."
+msgstr "电子邮件和推送均未开启。"
+
+#. Error a tool of the box reports (notify-send-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:notify-send-failed"
+msgid "Sending failed. {detail}"
+msgstr "发送失败。{detail}"

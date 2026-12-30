@@ -264,5 +264,70 @@ for f in TOOLS:
             elif got != evalues[kind]:
                 errors.append(f'{f}:{i}: {kind} gets {got}, its sentence sets in {evalues[kind]}')
 
+# A tool written in ucode reports an error as failure('<kind>', { name: value, … })
+# (usr/share/shareos/texts.uc; also through its own die() and fail()), the rpcd
+# plugin as kind_error('<kind>', 'name=' + value, …): the same rule – the kind
+# is in the catalog and gets exactly the values of its sentence.
+def object_keys(body):
+    keys, depth, quote, part = [], 0, None, ''
+    for c in body + ',':
+        if quote:
+            quote = None if c == quote else quote
+        elif c in '\'"`':
+            quote = c
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        elif c == ',' and depth == 0:
+            name = part.split(':', 1)[0].strip()
+            if name:
+                keys.append(name)
+            part = ''
+            continue
+        part += c
+    return sorted(set(keys))
+# what follows in a call up to the bracket that closes it: call_rest("f('a', g(b)) + c", 6) -> ", g(b)"
+def call_rest(line, start):
+    depth, quote = 0, None
+    for j in range(start, len(line)):
+        c = line[j]
+        if quote:
+            quote = None if c == quote else quote
+        elif c in '\'"`':
+            quote = c
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            if depth == 0:
+                return line[start:j]
+            depth -= 1
+    return line[start:]
+for f in TOOLS + sorted(glob.glob('src/shareos-core/parts/rpc/*.uc')):
+    try:
+        src = open(f, encoding='utf-8').read()
+    except (UnicodeDecodeError, IsADirectoryError):
+        continue
+    plugin = '/parts/rpc/' in f
+    if not plugin and 'texts.uc' not in src:
+        continue
+    for i, line in enumerate(src.split('\n'), 1):
+        if line.lstrip().startswith('//'):
+            continue
+        if plugin:
+            for m in re.finditer(r"kind_error\('([a-z][a-z0-9-]*)'", line):
+                kind, got = m.group(1), sorted(set(re.findall(r"'([a-z_]+)='", call_rest(line, m.end()))))
+                if kind not in evalues:
+                    errors.append(f'{f}:{i}: {kind} is not an error of the catalog')
+                elif got != evalues[kind]:
+                    errors.append(f'{f}:{i}: {kind} gets {got}, its sentence sets in {evalues[kind]}')
+            continue
+        for m in re.finditer(r"(?<![\w.])(?:failure|die|fail)\(\s*'([a-z][a-z0-9]*-[a-z0-9-]*)'\s*(?:,\s*\{(.*?)\}\s*)?\)", line):
+            kind, got = m.group(1), object_keys(m.group(2) or '')
+            if kind not in evalues:
+                errors.append(f'{f}:{i}: {kind} is not an error of the catalog')
+            elif got != evalues[kind]:
+                errors.append(f'{f}:{i}: {kind} gets {got}, its sentence sets in {evalues[kind]}')
+
 print('\n'.join(errors) if errors else f'{len(langs) - 1} languages OK (catalog: {len(cat["exact"])} texts, {len(cat["patterns"])} patterns, {len(cat["words"])} words, {len(kinds)} messages, {len(ekinds)} errors)')
 sys.exit(1 if errors else 0)

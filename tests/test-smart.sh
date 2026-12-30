@@ -67,9 +67,9 @@ check "read: kept in the cache file, whole, and nothing else is left" "python3 -
 touch $T/asleep-sdb; SM read sdb > $T/out 2>&1
 check "read: a sleeping disk says standby and gets no cache file" "js \"d=={'standby':True}\" && [ ! -e $D/smart-sdb.json ]"
 rm -f $T/asleep-sdb; : > $T/answer-sdb; SM read sdb > $T/out 2>&1
-check "read: no answer of smartctl is an error, and nothing is kept" "js \"d=={'error':'no SMART data'}\" && [ ! -e $D/smart-sdb.json ]"
-SM read 'sda;id' > $T/out 2>&1; check "read: not the name of a disk" "js \"d=={'error':'unknown disk'}\""
-SM read sdz > $T/out 2>&1; check "read: a disk that is not there" "js \"d=={'error':'unknown disk'}\""
+check "read: no answer of smartctl is an error, and nothing is kept" "js \"d.get('error_kind')=='smart-no-data'\" && [ ! -e $D/smart-sdb.json ]"
+SM read 'sda;id' > $T/out 2>&1; check "read: not the name of a disk" "js \"d.get('error_kind')=='disk-invalid' and d['error_args']=={'disk':'sda;id'}\""
+SM read sdz > $T/out 2>&1; check "read: a disk that is not there" "js \"d.get('error_kind')=='disk-invalid'\""
 
 # --- refresh: every disk in a bay whose values are missing or old -------------
 cp $F/hdd-failing.json $T/answer-sdb; : > $T/smartctl.calls
@@ -94,11 +94,11 @@ check "test: a short self-test is started and the values are read right away" "g
 SM test sda long > /dev/null 2>&1; SM test sda abort > /dev/null 2>&1
 check "test: long and abort" "grep -qx -- '-t long /dev/sda' $T/smartctl.tests && grep -qx -- '-X /dev/sda' $T/smartctl.tests"
 : > $T/smartctl.tests; SM test sda quick > $T/out 2>&1
-check "test: another kind of test is refused" "js \"d=={'error':'invalid test'}\" && [ ! -s $T/smartctl.tests ]"
+check "test: another kind of test is refused" "js \"d.get('error_kind')=='smart-test-invalid'\" && [ ! -s $T/smartctl.tests ]"
 SM test sdk short > $T/out 2>&1
-check "test: not on a USB disk" "js \"d=={'error':'unknown disk'}\" && [ ! -s $T/smartctl.tests ]"
+check "test: not on a USB disk" "js \"d.get('error_kind')=='disk-invalid'\" && [ ! -s $T/smartctl.tests ]"
 touch $T/refuse; SM test sda short > $T/out 2>&1; rm -f $T/refuse
-check "test: what smartctl says when the disk refuses" "js \"d=={'error':'Read SMART Data failed: scsi error aborted command'}\""
+check "test: what smartctl says when the disk refuses" "js \"d.get('error_kind')=='smart-test-refused' and d['error_args']=={'detail':'Read SMART Data failed: scsi error aborted command'}\""
 
 # --- the rpcd plugin: reads the file, starts the tool, never smartctl ---------
 "$TOP/src/shareos-core/build-parts.sh"   # shareos.uc is put together from its parts

@@ -325,8 +325,14 @@ sentence in its language – for the page, for a message that carries the error
 (*Storage job failed*), and for a person at the terminal:
 
 ```sh
-die disk-held "disk=$disk" "by=$h"        # shareos-storage, shareos-usb, shareos-cloud: usr/lib/shareos/err.sh
+die disk-held "disk=$disk" "by=$h"        # a shell tool: usr/lib/shareos/err.sh
 shareos-text say disk-held disk=sda by=md0
+```
+
+```js
+import { failure } from '../share/shareos/texts.uc';      // a tool written in ucode
+out(failure('snapshot-idle', { job }));
+// { "error": "The snapshot “photos” is not running.", "error_kind": "snapshot-idle", "error_args": { "job": "photos" } }
 ```
 
 - The kinds are the `errors` section of `tools/i18n/catalog.json`: `[kind,
@@ -341,20 +347,34 @@ shareos-text say disk-held disk=sda by=md0
 - The plugin answers `{ error: "<sentence in the language of the box>",
   error_kind, error_args }`. The page shows the sentence as it is
   (`boxText()`) and tells errors apart by `error_kind`, never by the sentence.
+- A tool written in ucode prints its answer as JSON, so it prints the error
+  the way the plugin answers: `failure('<kind>', { name: value })` gives
+  `{ error, error_kind, error_args }` with the sentence in the language of the
+  box, and the plugin hands it on as it is. A value can be such an error
+  itself (`{@error}` in the sentence). What a tool keeps in a file – the state
+  of a snapshot job, of the last DynDNS update – keeps kind and values, and
+  `shown()` says it in the language the box has when it is read;
+  `line_of()` is the line for `shareos-notify` (`error=<line>`).
 - The rules are in one place, `usr/share/shareos/texts.uc`, used by
-  `shareos-notify`, `shareos-text` and the plugin.
+  `shareos-notify`, `shareos-text`, the tools written in ucode and the plugin.
 - A new error: add its kind at the end of `errors`, build, translate (German;
   the other languages with `#, fuzzy`), build again, and call `die` or `fail`
-  with it. `tests/check-i18n.py` refuses a kind that is not in the catalog, a
-  call that gives other values than the sentence sets in, and an error no
-  tool reports.
+  with it (ucode: `failure`). `tests/check-i18n.py` refuses a kind that is not
+  in the catalog, a call that gives other values than the sentence sets in –
+  in a shell tool, a ucode tool and `kind_error()` of the plugin – and an
+  error no tool reports.
 - What another program said is no kind: it goes along as a value, as it is
   (`die cloud-test-failed "detail=$(… | last_line)"` – *The connection does
   not work. 401 Unauthorized*). A value never names a secret: an option of a
   cloud connection that is not valid is reported without its text.
-- Converted so far: `shareos-storage`, `shareos-usb` and `shareos-cloud` (its
-  kinds start with `cloud-`). The other tools still write English sentences,
-  which the browser translates where it knows them.
+- Converted so far: `shareos-storage`, `shareos-usb`, `shareos-cloud` (its
+  kinds start with `cloud-`), `shareos-snapshot`, `shareos-ddns`,
+  `shareos-power`, `shareos-smart` and what `shareos-notify` says when a
+  message cannot be sent. The other tools still write English sentences, which
+  the browser translates where it knows them.
+- A test that checks an error compares `error_kind` (or the line of a shell
+  tool), never the sentence: the sentence is in the language the box has at
+  that moment, and it may be reworded.
 
 ## Languages shipped
 

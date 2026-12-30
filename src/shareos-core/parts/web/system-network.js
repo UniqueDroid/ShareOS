@@ -257,7 +257,7 @@ Object.assign(SYS, {
 					<dt>Last reported</dt><dd>${fmtTime(l.sent)}</dd>
 					<dt>Last checked</dt><dd>${fmtTime(l.checked)}</dd>
 				</dl>
-				${err ? html`<p class="note" style="color:var(--red)">${l.error}</p>` : ''}`
+				${err ? html`<p class="note" style="color:var(--red)">${boxText(l)}</p>` : ''}`
 				: html`<p class="mut" style="margin:0;font-size:13px">${d.enabled ? 'Not reported yet – coming shortly.' : 'Dynamic DNS is off.'}</p>`}
 			</div>
 		</div>`;

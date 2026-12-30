@@ -61,7 +61,12 @@ SHAREOS_DDNS_NOW=$((1800000000 + 90000)) check "after a day: sent again" "run up
 rm -f $T/ip
 
 conf provider=duckdns host=mybox token=x; touch $T/duck-ko
-check "duckdns KO: error" "run update | js \"'wrong' in d.get('error','')\""
+check "duckdns KO: error" "run update | js \"d.get('error_kind')=='ddns-duck-refused'\""
+# the state keeps kind and values, so whoever reads it gets the sentence in the
+# language the box has then
+check "the failure is kept with its kind" "run status | js \"d['last']['ok']==False and d['last']['error_kind']=='ddns-duck-refused' and d['last']['error']=='DuckDNS refused it – name or token wrong.'\""
+printf "config ui 'ui'\n\toption lang 'de'\n" >> $T/etc/config/shareos
+check "box in German: status says the kept failure in German" "run status | js \"d['last']['error']=='DuckDNS hat es abgelehnt – Name oder Token falsch.' and d['last']['error_kind']=='ddns-duck-refused'\""
 rm $T/duck-ko; : > $T/curl.log
 SHAREOS_DDNS_NOW=$((1800000000 + 600)) check "failure: not asked again within 30 minutes" "run update | js \"d.get('skipped')\" && ! grep -q duckdns $T/curl.log"
 SHAREOS_DDNS_NOW=$((1800000000 + 1900)) check "failure: asked again after 30 minutes" "run update | js \"d.get('ok')\""
@@ -78,7 +83,7 @@ check "no-ip: dyndns2 answer good" "run update | js \"d.get('ok')\""
 check "no-ip: password not on the command line, through the config" "! grep '^ARGS' $T/curl.log | grep -q 'geh eim' && grep -q 'CFG user = \"jan:geh eim\"' $T/curl.log"
 
 conf provider=custom host=box.example.net user=jan token=pw url='https://dyn.example.net/nic/update?hostname={host}&myip={ip}'
-check "custom: placeholders and dyndns2 error badauth" "run update | js \"'password wrong' in d.get('error','')\" && grep -q 'URL https://dyn.example.net/nic/update?hostname=box.example.net&myip=203.0.113.7' $T/curl.log"
+check "custom: placeholders and dyndns2 error badauth" "run update | js \"d.get('error_kind')=='ddns-badauth'\" && grep -q 'URL https://dyn.example.net/nic/update?hostname=box.example.net&myip=203.0.113.7' $T/curl.log"
 
 conf provider=cloudflare host=nas.home.example.org token=cftoken
 check "cloudflare: zone found, A record created" "run update | js \"d.get('ok')\" && grep -q 'URL https://api.cloudflare.com/client/v4/zones/Z1/dns_records\$' $T/curl.log && grep -q 'ARGS.*-X POST' $T/curl.log"
@@ -97,7 +102,7 @@ conf provider=noip host=a.ddns.net user=u token=p
 check "no-ip: no TXT records (error)" "! run txt-set _acme-challenge.a.ddns.net v >/dev/null"
 
 conf provider=noip host=box token=p user=u
-check "host name without domain refused" "run update | js \"'domain' in d.get('error','')\""
+check "host name without domain refused" "run update | js \"d.get('error_kind')=='ddns-host-no-domain'\""
 printf "config ddns 'ddns'\n\toption enabled '0'\n" > $T/etc/config/shareos
 check "switched off: nothing" "run update | js \"d.get('skipped')=='off'\""
 

@@ -20,7 +20,14 @@
 //     disk-held<TAB>disk=sda<TAB>by=md0
 //
 // A value of {@name} that is no known kind is shown as it is (what mdadm or
-// rclone said). Used by shareos-notify, shareos-text and the rpcd plugin:
+// rclone said). A tool written in ucode keeps and prints an error as
+//
+//     failure('disk-held', { disk, by })
+//       -> { error: <the sentence>, error_kind: 'disk-held', error_args: { disk: 'sda', by: 'md0' } }
+//
+// – what the rpcd plugin hands the page as it is; such an error can itself be
+// the value of {@name}. Used by shareos-notify, shareos-text, the tools and
+// the rpcd plugin:
 //
 //     import { … } from '../share/shareos/texts.uc';     (a tool in /usr/sbin)
 //
@@ -99,6 +106,9 @@ function fill(tpl, args, l) {
 			let parts = map(filter(v, (x) => type(x) == 'object'), (x) => fill(template(x.msg, l)[0], x.args, l));
 			return length(parts) ? join('; ', parts) + '. ' : '';
 		}
+		// an error of a ucode tool (failure()): its sentence, in this language
+		if (type(v) == 'object')
+			return v.error_kind && known(v.error_kind) ? fill(template(v.error_kind, l)[0], v.error_args, l) : '' + (v.error ?? '');
 		v = '' + (v ?? '');
 		let p = ref ? parse(v) : null;
 		return p ? fill(template(p.msg, l)[0], p.args, l) : replace(v, /\t+/g, ' ');
@@ -110,7 +120,10 @@ function fill(tpl, args, l) {
 // no text for a kind: its name and its values, so that what is shown says something
 function plain(m) {
 	let vals = [];
-	for (let k in sort(keys(m.args ?? {}))) if (type(m.args[k]) != 'array') push(vals, k + '=' + m.args[k]);
+	for (let k in sort(keys(m.args ?? {}))) {
+		let v = m.args[k];
+		if (type(v) != 'array') push(vals, k + '=' + (type(v) == 'object' ? (v.error ?? '') : v));
+	}
 	return { title: m.msg, text: join(' ', vals) };
 }
 
@@ -130,4 +143,32 @@ function error_of(line, l) {
 	return { text: sentence(p, l ?? lang()), kind: p.msg, args: p.args };
 }
 
-export { lang, known, template, is_kind, from_words, parse, fill, plain, sentence, error_of };
+// An error as a ucode tool reports it: what it prints as JSON and keeps in its
+// files. A value is a text, a number, such an error (shown with {@name}) or
+// what another program said.
+function failure(kind, args, l) {
+	return { error: sentence({ msg: kind, args: args ?? {} }, l ?? lang()), error_kind: kind, error_args: args ?? {} };
+}
+
+// The line of such an error – kind and values apart by tabs, the values by
+// name – for shareos-notify (error=…) and whatever takes the line of a shell
+// tool. An error inside it goes as its sentence: a line has one level.
+function line_of(e) {
+	if (type(e) != 'object' || !e.error_kind) return replace('' + (e?.error ?? e ?? ''), /[\t\n]+/g, ' ');
+	let words = [ e.error_kind ];
+	for (let k in sort(keys(e.error_args ?? {}))) {
+		let v = e.error_args[k];
+		push(words, k + '=' + replace('' + (type(v) == 'object' ? (v.error ?? '') : (v ?? '')), /[\t\n]+/g, ' '));
+	}
+	return join('\t', words);
+}
+
+// What was kept in a file ({ state: 'error', error, error_kind, error_args })
+// for whoever reads it now: the sentence in the language of today. Anything
+// without a kind stays as it is.
+function shown(o, l) {
+	if (type(o) != 'object' || !o.error_kind || !known(o.error_kind)) return o;
+	return { ...o, error: sentence({ msg: o.error_kind, args: o.error_args ?? {} }, l ?? lang()) };
+}
+
+export { lang, known, template, is_kind, from_words, parse, fill, plain, sentence, error_of, failure, line_of, shown };

@@ -27,7 +27,8 @@ cat > "$T/texts.json" <<'EOF'
 		"job-failed": ["Storage job failed", "{@error}"],
 		"check-needed": ["Volume {name}: check needed", "On this drive: {@reason}. Named: {reason}"],
 		"reason-errors": ["errors are recorded in the file system"],
-		"vol-full": ["Volume “{name}” {used} % full", "Free some space."]
+		"vol-full": ["Volume “{name}” {used} % full", "Free some space."],
+		"app-needs": ["“{app}” is needed and could not be installed: {@error}"]
 	},
 	"de": {
 		"disk-held": ["{disk} wird noch von {by} benutzt – die Box neu starten und es noch einmal versuchen."],
@@ -36,7 +37,8 @@ cat > "$T/texts.json" <<'EOF'
 		"job-failed": ["Speicher-Auftrag fehlgeschlagen", "{@error}"],
 		"check-needed": ["Laufwerk {name}: Prüfung nötig", "Auf diesem Laufwerk: {@reason}. Genannt: {reason}"],
 		"reason-errors": ["im Dateisystem sind Fehler vermerkt"],
-		"vol-full": ["Laufwerk „{name}“ zu {used} % voll", "Bitte Platz schaffen."]
+		"vol-full": ["Laufwerk „{name}“ zu {used} % voll", "Bitte Platz schaffen."],
+		"app-needs": ["„{app}“ wird gebraucht und ließ sich nicht installieren: {@error}"]
 	}
 }
 EOF
@@ -110,6 +112,42 @@ N send warn storage vol-full-x vol-full name=@vol-full used=91 >/dev/null
 L=$(N list)
 check "a value of {name} that looks like a reference stays as it is" "echo '$L' | js \"d['items'][0]['title']=='Laufwerk „@vol-full“ zu 91 % voll'\"" "$L"
 
+# --- a ucode tool reports its errors that way (failure() of texts.uc) ---------
+# what it prints as JSON: the sentence in the language of the box, the kind and
+# the values; a value can be an error itself or what another program said
+cat > "$T/tool.uc" <<EOF
+import { failure, line_of, shown } from '$TOP/src/shareos-core/usr/share/shareos/texts.uc';
+const what = ARGV[0];
+let e = failure('disk-held', { disk: 'sda', by: 'md0' });
+if (what == 'one') print(sprintf('%J\\n', e));
+else if (what == 'nested') print(sprintf('%J\\n', failure('app-needs', { app: 'ffmpeg', error: e })));
+else if (what == 'foreign') print(sprintf('%J\\n', failure('app-needs', { app: 'ffmpeg', error: 'curl: (6) no host' })));
+else if (what == 'line') print(line_of(e), '\\n');
+else if (what == 'shown') print(sprintf('%J\\n', shown({ state: 'error', id: 'x', error: 'old sentence', error_kind: 'disk-held', error_args: { disk: 'sdb', by: 'md1' } })));
+else if (what == 'shown-old') print(sprintf('%J\\n', shown({ state: 'error', error: 'a sentence of an older version' })));
+else if (what == 'unknown') print(sprintf('%J\\n', failure('not-in-texts', { a: 1 })));
+EOF
+T1() { SHAREOS_ROOT=$R "$BIN/ucode" -L "$(dirname "$BIN")/lib/ucode" -S "$T/tool.uc" "$@" 2>&1; }
+$U set shareos.ui.lang=en; $U commit shareos
+o=$(T1 one)
+check "failure(): the English sentence, the kind and the values" "echo '$o' | js \"d=={'error':'sda is still in use by md0 – restart the box and try again.','error_kind':'disk-held','error_args':{'disk':'sda','by':'md0'}}\"" "$o"
+$U set shareos.ui.lang=de; $U commit shareos
+o=$(T1 one)
+check "failure(): box in German – the German sentence" "echo '$o' | js \"d['error'].startswith('sda wird noch von md0 benutzt') and d['error_kind']=='disk-held'\"" "$o"
+o=$(T1 nested)
+check "an error as the value of another: both in the language of the box" "echo '$o' | js \"d['error']=='„ffmpeg“ wird gebraucht und ließ sich nicht installieren: sda wird noch von md0 benutzt – die Box neu starten und es noch einmal versuchen.' and d['error_args']['error']['error_kind']=='disk-held'\"" "$o"
+o=$(T1 foreign)
+check "what another program said as the value: shown as it is" "echo '$o' | js \"d['error'].endswith('installieren: curl: (6) no host')\"" "$o"
+o=$(T1 line)
+check "line_of(): kind and values apart by tabs (for shareos-notify and the shell)" "[ \"\$o\" = \"disk-held${TAB}by=md0${TAB}disk=sda\" ]" "$o"
+o=$(T1 shown)
+check "shown(): an error kept in a file is said in the language of today" "echo '$o' | js \"d['error'].startswith('sdb wird noch von md1 benutzt') and d['state']=='error' and d['id']=='x'\"" "$o"
+o=$(T1 shown-old)
+check "shown(): a sentence of an older version stays as it is" "echo '$o' | js \"d=={'state':'error','error':'a sentence of an older version'}\"" "$o"
+o=$(T1 unknown)
+check "a kind there is no text for: its name and values, still a kind" "echo '$o' | js \"d['error']=='not-in-texts a=1' and d['error_kind']=='not-in-texts'\"" "$o"
+$U set shareos.ui.lang=de; $U commit shareos
+
 # --- a shell tool reports its errors that way (usr/lib/shareos/err.sh) ---------
 # with the real texts of the box from here on (built from po/)
 "$TOP/src/shareos-core/build-parts.sh"
@@ -146,7 +184,7 @@ bad = [f'{l}:{k}' for l in langs for k, e in cat['errors'] if not texts.get(l, {
 print(len(cat['errors']), len(langs), ' '.join(bad))
 PY
 )
-check "every error has its sentence in every language (73 errors, 11 languages)" "[ \"\$o\" = '73 11 ' ]" "$o"
+check "every error has its sentence in every language (127 errors, 11 languages)" "[ \"\$o\" = '127 11 ' ]" "$o"
 
 # --- the rpcd plugin hands the sentence to the page ----------------------------
 # tool_error() of the plugin with the texts of the box; the import of the
@@ -173,7 +211,7 @@ check "plugin: a text that is no kind is handed on as it is" "echo '$o' | js \"d
 check "plugin: no output at all: the fallback" "echo '$o' | js \"d['none']=={'error':'adopt failed'}\"" "$o"
 check "plugin: the error of a job (job file) – an empty value leaves no gap" "echo '$o' | js \"d['job']['error']=='Das Dateisystem (ext4) auf /dev/md0 konnte nicht angelegt werden.' and d['job']['error_kind']=='mkfs-failed'\"" "$o"
 check "plugin: an error it reports itself, the same way" "echo '$o' | js \"d['own']=={'error':'sda ist kein USB-Laufwerk.','error_kind':'not-usb','error_args':{'disk':'sda'}}\"" "$o"
-check "the plugin imports the texts relative to its own file" "grep -q \"^import { error_of } from '../../shareos/texts.uc';\" '$PLUGIN'"
+check "the plugin imports the texts relative to its own file" "grep -q \"^import { error_of, shown } from '../../shareos/texts.uc';\" '$PLUGIN'"
 
 echo "$pass passed, $failed failed"
 [ $failed = 0 ]

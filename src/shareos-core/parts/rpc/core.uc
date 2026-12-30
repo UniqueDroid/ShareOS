@@ -28,7 +28,7 @@
 import { readfile, writefile, open as fopen, popen, glob, stat, lstat, lsdir, realpath, readlink, symlink, unlink, rename } from 'fs';
 import { cursor } from 'uci';
 // the texts of the box: an error of a tool is a kind with values (texts.uc)
-import { error_of } from '../../shareos/texts.uc';
+import { error_of, shown } from '../../shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)

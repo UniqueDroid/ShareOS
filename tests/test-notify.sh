@@ -86,10 +86,10 @@ o=$(N test); check "test message: Gotify with its key" "echo \"\$o\" | grep -q '
 $U set shareos.notify.push_type=telegram; $U set shareos.notify.push_token=123456789:AAH-telegram_secret_token_abcdefgh; $U set shareos.notify.push_chat=-100123; $U commit shareos
 o=$(N test); check "test message: Telegram bot, token not on the command line" "echo \"\$o\" | grep -q 'api.telegram.org/bot<token>/sendMessage' && echo \"\$o\" | grep -q '\"chat_id\": \"-100123\"' && ! echo \"\$o\" | grep -q 'telegram_secret'" "$o"
 $U set shareos.notify.push_chat=; $U commit shareos
-o=$(N test); check "Telegram without chat ID reported" "echo '$o' | grep -q 'chat ID missing'" "$o"
+o=$(N test); check "Telegram without chat ID reported" "echo '$o' | grep -q 'notify-telegram-chat'" "$o"
 $U set shareos.notify.push_chat=-100123; $U set shareos.notify.push_token=kaputt; $U commit shareos
-o=$(N test); check "invalid Telegram token reported" "echo '$o' | grep -q 'invalid bot token'" "$o"
-o=$(N telegram-chats); check "telegram-chats answers JSON" "echo '$o' | grep -q 'invalid bot token'" "$o"
+o=$(N test); check "invalid Telegram token reported" "echo '$o' | grep -q 'notify-telegram-token'" "$o"
+o=$(N telegram-chats); check "telegram-chats answers JSON" "echo '$o' | grep -q 'notify-telegram-token'" "$o"
 $U set shareos.notify.push_type=gotify; $U set shareos.notify.push_url='ftp://x'; $U commit shareos
 o=$(N test); check "invalid push address reported" "echo '$o' | grep -q 'invalid address'" "$o"
 $U set shareos.notify.push=0; $U commit shareos
@@ -185,6 +185,12 @@ check "set aside: said only once" "N list | js \"not any(x['key'].startswith('se
 N delete all >/dev/null
 o=$(N send warn cloud cloud-akten cloud-failed job=akten "error=cloud-rclone-exit$(printf '\t')code=3")
 check "cloud-failed: the error of the tool is a kind – the message has its sentence in every language" "N list | js \"d['items'][0]['text_de']=='rclone endete mit einem Fehler (Exit-Code 3).' and d['items'][0]['text_en']=='rclone ended with an error (exit code 3).'\"" "$o $(N list)"
+N delete all >/dev/null
+o=$(N send warn network ddns-error ddns-failed "error=ddns-http$(printf '\t')code=500$(printf '\t')detail=oops")
+check "ddns-failed: the same, with what the provider said behind the sentence" "N list | js \"d['items'][0]['text_de']=='System → Netzwerk → DynDNS: Der Anbieter antwortete mit HTTP 500. oops' and d['items'][0]['text_en']=='System → Network → DynDNS: The provider answered with HTTP 500. oops'\"" "$o $(N list)"
+N delete all >/dev/null
+o=$(N send warn storage snapshot-fotos snapshot-failed job=fotos "error=snapshot-target-drive$(printf '\t')target=backup")
+check "snapshot-failed: the error of shareos-snapshot is a kind" "N list | js \"d['items'][0]['text_de']=='Das Ziellaufwerk ist nicht da (backup).' and d['items'][0]['text_en']=='The target drive is not there (backup).'\"" "$o $(N list)"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]
