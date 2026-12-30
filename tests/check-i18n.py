@@ -287,6 +287,22 @@ def object_keys(body):
             continue
         part += c
     return sorted(set(keys))
+# what follows in a call up to the bracket that closes it: call_rest("f('a', g(b)) + c", 6) -> ", g(b)"
+def call_rest(line, start):
+    depth, quote = 0, None
+    for j in range(start, len(line)):
+        c = line[j]
+        if quote:
+            quote = None if c == quote else quote
+        elif c in '\'"`':
+            quote = c
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            if depth == 0:
+                return line[start:j]
+            depth -= 1
+    return line[start:]
 for f in TOOLS + sorted(glob.glob('src/shareos-core/parts/rpc/*.uc')):
     try:
         src = open(f, encoding='utf-8').read()
@@ -299,8 +315,8 @@ for f in TOOLS + sorted(glob.glob('src/shareos-core/parts/rpc/*.uc')):
         if line.lstrip().startswith('//'):
             continue
         if plugin:
-            for m in re.finditer(r"kind_error\('([a-z][a-z0-9-]*)'((?:\s*,\s*'[a-z_]+='[^,)]*(?:\([^)]*\))?[^,)]*)*)\)", line):
-                kind, got = m.group(1), sorted(set(re.findall(r"'([a-z_]+)='", m.group(2))))
+            for m in re.finditer(r"kind_error\('([a-z][a-z0-9-]*)'", line):
+                kind, got = m.group(1), sorted(set(re.findall(r"'([a-z_]+)='", call_rest(line, m.end()))))
                 if kind not in evalues:
                     errors.append(f'{f}:{i}: {kind} is not an error of the catalog')
                 elif got != evalues[kind]:
