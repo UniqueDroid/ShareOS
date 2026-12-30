@@ -1882,7 +1882,6 @@
 		"firmware is being written – wait until it has finished",
 		"not in recovery mode",
 		"no apps to install",
-		"Cloud is not installed (system app cloud)",
 		"no sign-in for this type",
 		"no sign-in address",
 		"invalid address",
@@ -1895,7 +1894,6 @@
 		"invalid bandwidth limit (e.g. 2M)",
 		"paste an rclone.conf section starting with [name]",
 		"unknown type",
-		"no apps area – set up a volume first (Storage)",
 		"updater returned no result",
 		"no such printer",
 		"invalid driver",
@@ -2039,7 +2037,6 @@
 		"a vault needs at least one user or group",
 		"this process keeps ShareOS running",
 		"certificate and CA keys need an encrypted backup",
-		"the job is already running",
 		"invalid name (a-z, 0-9 and _)",
 		"upload needs write and create",
 		"job still running",
@@ -4473,7 +4470,7 @@
 		[
 			"cloud-failed",
 			"Cloud sync “{job}” failed",
-			"{error}"
+			"{@error}"
 		],
 		[
 			"snapshot-failed",
@@ -4733,6 +4730,146 @@
 		[
 			"label-invalid",
 			"Invalid name – letters, digits, spaces, - and _, 1 to 16 characters."
+		],
+		[
+			"cloud-off",
+			"Cloud is not installed (system app “cloud” in the store)."
+		],
+		[
+			"cloud-user-unknown",
+			"Unknown user “{user}”."
+		],
+		[
+			"cloud-no-home",
+			"“{user}” has no personal folder – cloud sync keeps its settings there."
+		],
+		[
+			"cloud-no-conf",
+			"There is no place for the cloud settings of “{owner}”."
+		],
+		[
+			"cloud-no-apps",
+			"No apps area – set up a volume first (Storage)."
+		],
+		[
+			"cloud-download-failed",
+			"Downloading rclone failed."
+		],
+		[
+			"cloud-checksum",
+			"The download of rclone is damaged (checksum mismatch) – it was not installed."
+		],
+		[
+			"cloud-unzip-failed",
+			"The download of rclone could not be unpacked."
+		],
+		[
+			"cloud-rclone-broken",
+			"rclone does not run on this box."
+		],
+		[
+			"cloud-name-invalid",
+			"Invalid name “{name}” – lower-case letters a–z, digits and _, a letter first, at most 32 characters."
+		],
+		[
+			"cloud-no-rclone",
+			"rclone is not installed."
+		],
+		[
+			"cloud-remote-exists",
+			"There is already a connection named “{name}”."
+		],
+		[
+			"cloud-type-unknown",
+			"Unknown type “{type}”."
+		],
+		[
+			"cloud-raw-invalid",
+			"The pasted text must start with [name]."
+		],
+		[
+			"cloud-option-invalid",
+			"An option of the connection is not valid."
+		],
+		[
+			"cloud-auth-missing",
+			"Sign in first – the sign-in is missing or was for another service."
+		],
+		[
+			"cloud-onedrive-drive",
+			"OneDrive: the drive of the account could not be read – sign in again."
+		],
+		[
+			"cloud-config-failed",
+			"rclone could not create the connection. {detail}"
+		],
+		[
+			"cloud-write-failed",
+			"The connection could not be written."
+		],
+		[
+			"cloud-auth-type",
+			"There is no sign-in for “{type}”."
+		],
+		[
+			"cloud-auth-not-started",
+			"rclone did not start the sign-in. {detail}"
+		],
+		[
+			"cloud-auth-restart",
+			"Start the sign-in again."
+		],
+		[
+			"cloud-auth-address",
+			"Paste the whole address from the browser (it starts with http://127.0.0.1:53682/)."
+		],
+		[
+			"cloud-auth-failed",
+			"The sign-in failed. {detail}"
+		],
+		[
+			"cloud-auth-no-answer",
+			"The sign-in failed: no answer from the service."
+		],
+		[
+			"cloud-remote-unknown",
+			"Unknown connection “{name}”."
+		],
+		[
+			"cloud-test-failed",
+			"The connection does not work. {detail}"
+		],
+		[
+			"cloud-job-unknown",
+			"Unknown job “{job}”."
+		],
+		[
+			"cloud-folder-missing",
+			"The local folder of the job is missing ({folder})."
+		],
+		[
+			"cloud-folder-invalid",
+			"The folder of the job is not valid."
+		],
+		[
+			"cloud-mode-unknown",
+			"The job has no valid direction."
+		],
+		[
+			"cloud-job-running",
+			"The job “{job}” is already running."
+		],
+		[
+			"cloud-job-idle",
+			"The job “{job}” is not running."
+		],
+		[
+			"cloud-rclone-exit",
+			"rclone ended with an error (exit code {code})."
+		],
+		[
+			"cloud-run-interrupted",
+			"The run was interrupted."
 		]
 	]
 }

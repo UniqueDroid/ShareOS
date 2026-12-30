@@ -27,7 +27,7 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 (async () => {
 	const port = 20700 + Math.floor(Math.random() * 90);
 	const url = `http://127.0.0.1:${port}/`;
-	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...process.env } });
+	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...process.env, MOCK_CLOUD_KIND: '1' } });
 	const b = await chromium.launch();
 	const ubus = (obj, method, args = {}) => fetch(url + 'ubus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: [SID, obj, method, args] }) }).then((r) => r.json());
@@ -120,6 +120,14 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		s = await shown(p);
 		check('German: a sentence of the box is shown as it is, only what the page wrote is translated', s[0]?.[0] === 'Speicher: sda wird noch von md0 benutzt – Check and Recovery', JSON.stringify(s));
 		check('German: an error without a kind is still translated by the page as before', s[1]?.[0].startsWith('Speicher: ') && !/[\u2063\u0002]/.test(s.map((x) => x[0]).join('')), JSON.stringify(s));
+		// The same on a page that shows the error of a job from a list (Cloud):
+		// the sentence of the box stays as it is, in the card and in the tooltip.
+		await p.goto(url + '#/cloud'); await sleep(900);
+		const BOX = 'rclone endete mit einem Fehler (Exit-Code 3) – Check and Recovery';
+		const job = await p.evaluate(() => { const c = [...document.querySelectorAll('.card')].find((x) => /photos_b2/.test(x.textContent)); return c ? [...c.querySelectorAll('.desc')].map((d) => d.textContent.trim()) : null; });
+		check('German: the error of a cloud job is the sentence of the box, not translated again', !!job && job.includes(BOX), JSON.stringify(job));
+		const tip = await p.evaluate(() => [...document.querySelectorAll('.tag.err[title]')].map((x) => x.getAttribute('title')));
+		check('German: … in the tooltip of the job, too', tip.some((t) => t.replace(/[\u2063]/g, '') === BOX), JSON.stringify(tip));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

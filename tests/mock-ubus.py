@@ -264,6 +264,10 @@ def cloud_jobs(owner):
         if owner is not None and j['owner'] != owner:
             continue
         out.append(dict({'name': n, 'started': now - 4000, 'ended': 0 if j['state'] == 'running' else now - 3500, 'error': ''}, **j))
+        # MOCK_CLOUD_KIND=1: a job failed with an error of the tool – the box hands
+        # out the sentence in its language (here German) and the kind
+        if os.environ.get('MOCK_CLOUD_KIND') and n == 'photos_b2':
+            out[-1].update({'state': 'error', 'error': 'rclone endete mit einem Fehler (Exit-Code 3) – Check and Recovery', 'error_kind': 'cloud-rclone-exit'})
     return out
 
 
