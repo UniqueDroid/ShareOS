@@ -195,6 +195,39 @@ Not in Weblate yet: the patterns and words of the recognition in the browser
 (next section but one). They come when the pages name their texts in the
 code.
 
+## A new language, through the website
+
+A language ShareOS does not have yet starts on the same page: *Add a
+language …* at the end of its list of languages asks for the name of the
+language as its speakers write it, its ISO 639 code and whether it is written
+from right to left. Then the page shows the English texts one by one; the
+translator writes each and presses *Save my translation*. The work is kept in
+the browser, so it can be done in many sittings, and it can be sent as often
+as they like: an issue of GitHub takes 65,536 characters, so a long work goes
+in parts – *Send as a GitHub issue* sends the first texts that fit and says
+how many wait for the next issue. *Download as a file* writes all of it.
+
+The block of such an issue names the language (`name: Nederlands`, and
+`dir: rtl`), and its lines are corrections of an empty translation.
+`apply-review.py` – by hand or through the label `apply-review`, as above –
+keeps them in **`po/draft/<code>.po`**, a *language in the making*: made from
+`po/shareos.pot`, brought up to the template with every part that arrives,
+with the name in its header (`Language-Team`). What a person translated is
+not `fuzzy`, and who did it is noted at the text.
+
+A language in the making is not a language of the box: `po/languages.json`
+does not list it, nothing builds it, no check reads it. The website does – it
+offers it as *… – in the making*, with what is translated so far, for whoever
+continues. Parts of one new language are merged one after the other: two open
+pull requests that both start the file do not merge.
+
+When it is complete enough to ship, a maintainer makes it a language of the
+box: move `po/draft/<code>.po` to `po/<code>.po`, add the `Plural-Forms` of
+the language to its header, add it to `po/languages.json`, translate what is
+left by machine and mark that `fuzzy`, write its patterns and words into
+`tools/i18n/<code>.tsv` (they are not on the page), and go on with step 4
+below.
+
 ## Add a language
 
 1. `cp po/shareos.pot po/<code>.po` with an ISO 639-1 code (`nl.po`). In its

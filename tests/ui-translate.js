@@ -113,6 +113,64 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 		await p.waitForSelector('.tr-card textarea[lang="ar"]');
 		check('Arabic: the field is written from right to left, the work of Russian is not shown', await p.locator('.tr-card textarea').first().getAttribute('dir') === 'rtl' && (await p.locator('[data-count]').innerText()) === '0 confirmed, 0 corrected');
 
+		// --- a language ShareOS does not have yet ---
+		const potTotal = fs.readFileSync(path.join(TOP, 'po/shareos.pot'), 'utf8').split('\n').filter((l) => /^msgid "/.test(l)).length - 1;
+		check('the site has the template and the list of the languages in the making', fs.existsSync(path.join(site, 'po/shareos.pot')) && fs.readFileSync(path.join(site, 'po/draft/index.json'), 'utf8').trim().startsWith('['));
+		check('the list of languages ends with "Add a language …", its form is not shown yet', (await p.locator('[data-language] option').last().innerText()) === 'Add a language …' && await p.locator('[data-new]').isHidden());
+		await p.selectOption('[data-language]', '+');
+		check('choosing it shows the form', await p.locator('[data-new]').isVisible());
+		await p.fill('[data-new-name]', 'Nederlands'); await p.fill('[data-new-code]', 'en');
+		await p.click('[data-new] button[type="submit"]');
+		check('English cannot be added: the form says why', await p.locator('[data-new-msg]').isVisible() && /English/.test(await p.locator('[data-new-msg]').innerText()));
+		await p.fill('[data-new-code]', 'NL');
+		await p.click('[data-new] button[type="submit"]');
+		await p.waitForSelector('.tr-card textarea[lang="nl"]');
+		const nlOpt = await p.locator('[data-language] option[value="nl"]').innerText();
+		check('the new language is chosen and marked as in the making', await p.inputValue('[data-language]') === 'nl' && nlOpt === 'Nederlands (nl) – in the making' && await p.locator('[data-new]').isHidden(), nlOpt);
+		const nlProg = await p.locator('[data-progress]').innerText();
+		check('every English text waits for its translation', nlProg.startsWith('0 of ' + potTotal.toLocaleString('en') + ' texts translated') && await p.locator('.tr-card[data-status="todo"]').count() === 20, nlProg);
+		const nl1 = p.locator('.tr-card').first();
+		check('an empty text has nothing to confirm: only "Save my translation"', await nl1.locator('[data-ok]').count() === 0 && (await nl1.locator('[data-fix]').innerText()) === 'Save my translation'
+			&& (await nl1.locator('.tag').innerText()).toLowerCase() === 'not translated yet' && (await nl1.locator('textarea').inputValue()) === '', [await nl1.locator('[data-ok]').count(), await nl1.locator('[data-fix]').innerText(), await nl1.locator('.tag').innerText()].join(' / '));
+		const nlEn = await nl1.locator('.tr-src p').first().innerText(), nlId = await nl1.getAttribute('data-id');
+		await nl1.locator('[data-fix]').click();
+		check('saving an empty field saves nothing', (await p.locator('[data-count]').innerText()) === '0 translated' && await p.locator('[data-sendbar]').isHidden());
+		await p.locator(`.tr-card[data-id="${nlId}"] textarea`).fill('Nederlandse vertaling');
+		await p.locator(`.tr-card[data-id="${nlId}"] [data-fix]`).click();
+		check('a translation waits to be sent', (await p.locator('[data-count]').innerText()) === '1 translated' && await p.locator('[data-send]').isEnabled());
+		await p.evaluate(() => { window.__opened = []; });
+		await p.click('[data-send]');
+		const nlUrl = new URL((await p.evaluate(() => window.__opened))[0]);
+		const nlBody = nlUrl.searchParams.get('body');
+		check('the issue says that it is a new language and names it', nlUrl.searchParams.get('title') === 'New language: Nederlands (nl) – 1 translated'
+			&& nlBody.includes('ShareOS translation review v1\nlang: nl\nname: Nederlands\n') && nlBody.includes(`fix ${nlId} `) && nlBody.includes('"Nederlandse vertaling"'), nlUrl.searchParams.get('title') + ' ' + nlBody);
+		// … which the tool keeps as a language in the making
+		fs.copyFileSync(path.join(TOP, 'po/shareos.pot'), path.join(po, 'shareos.pot'));
+		fs.writeFileSync(path.join(T, 'new.txt'), nlBody);
+		const r2 = spawnSync('python3', [path.join(TOP, 'tools/i18n/apply-review.py'), path.join(T, 'new.txt')], { encoding: 'utf8', env: { ...process.env, SHAREOS_PO: po } });
+		const made = fs.existsSync(path.join(po, 'draft/nl.po')) ? fs.readFileSync(path.join(po, 'draft/nl.po'), 'utf8') : '';
+		check('apply-review.py starts po/draft/nl.po with it', r2.status === 0 && r2.stdout.includes('new language “Nederlands”') && r2.stdout.includes('1 translated')
+			&& made.includes('msgid ' + JSON.stringify(nlEn) + '\nmsgstr "Nederlandse vertaling"') && made.includes('"Language-Team: Nederlands\\n"'), r2.stdout + r2.stderr);
+		await p.click('[data-done]');
+		check('"I sent it": the text is marked as sent', (await p.locator('[data-count]').innerText()) === '0 translated' && await p.locator(`.tr-card[data-id="${nlId}"]`).count() === 0);
+		// the maintainers merged it and the site was built again: the language comes from the site now
+		fs.copyFileSync(path.join(po, 'draft/nl.po'), path.join(site, 'po/draft/nl.po'));
+		fs.writeFileSync(path.join(site, 'po/draft/index.json'), JSON.stringify([{ code: 'nl', name: 'Nederlands' }]));
+		await p.evaluate(() => { localStorage.removeItem('sos-review-new'); });
+		await p.goto(url + 'translate.html#nl'); await p.reload();
+		await p.waitForSelector('.tr-card textarea[lang="nl"]');
+		const nlProg2 = await p.locator('[data-progress]').innerText();
+		check('a language in the making of the site: listed, with what is translated so far', (await p.locator('[data-language] option[value="nl"]').innerText()) === 'Nederlands (nl) – in the making'
+			&& nlProg2.startsWith('1 of ' + potTotal.toLocaleString('en') + ' texts translated'), nlProg2);
+		await p.click('[data-show] [data-v="done"]');
+		await p.waitForSelector('.tr-card');
+		check('… the translated text is shown as read and can still be corrected', (await p.locator('.tr-card textarea').first().inputValue()) === 'Nederlandse vertaling' && await p.locator('.tr-card [data-ok]').count() === 1);
+		await p.click('[data-show] [data-v="todo"]');
+		// a whole language is longer than one issue takes: it goes in parts
+		const parts = await p.evaluate(() => { const r = window.ShareOSReview, w = {}; for (let i = 0; i < 3000; i++) w[('000000000000' + i.toString(16)).slice(-12)] = { text: 'Een vertaalde tekst nummer ' + i + ' die wat langer is dan de meeste', seen: 'da39a3ee' };
+			const i = r.issueOf('nl', 'Nederlands', '', w, { name: 'Nederlands' }); return [i.body.length, i.ids.length, i.more]; });
+		check('3000 translations: an issue carries the first part (under 65,536 characters), the rest waits', parts[0] < 65536 && parts[1] > 300 && parts[1] + parts[2] === 3000, JSON.stringify(parts));
+
 		// phone
 		await p.setViewportSize({ width: 390, height: 800 });
 		await sleep(200);
