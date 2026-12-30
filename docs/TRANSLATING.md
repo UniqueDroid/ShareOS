@@ -126,7 +126,8 @@ fix 9a0c1d2e3f4b 77aa01bc "the corrected translation"
    `review/issue-<n>`, the checks of the translations run, and a pull request
    is opened that closes the issue. The label is taken off again; set it once
    more to make the pull request anew from the current `main` (after another
-   review of the same language was merged, say).
+   review of the same language was merged, say) – that starts over: commits
+   pushed onto the branch by hand are lost.
 3. The maintainer looks at the corrected texts under *Files changed* and
    merges. Then the texts count as read.
 

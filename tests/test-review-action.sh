@@ -136,6 +136,7 @@ check "apply: the commit is the action's, not a person's" "[ \"$who\" = 'github-
 check "apply: a pull request from that branch to main" "[ \"\$(cat $G/pr-base 2>/dev/null)\" = main ] && [ \"\$(cat $G/pr-head 2>/dev/null)\" = review/issue-7 ]" "$(cat "$G/calls")"
 check "apply: … that closes the issue and says what the checks said" "grep -q 'Closes #7' $G/pr-body.md && grep -q '1 confirmed, 1 corrected' $G/pr-body.md && grep -qi 'checks of the translations: passed' $G/pr-body.md" "$(cat "$G/pr-body.md" 2>/dev/null)"
 check "apply: the title of the pull request is made here, the one of the issue is not used" "[ \"\$(cat $G/pr-title)\" = 'Translation review: ru (issue #7)' ]" "$(cat "$G/pr-title" 2>/dev/null)"
+check "apply: the issue and the pull request say what the label does when it is set again (the branch is made anew)" "comments | grep -q 'made anew' && comments | grep -q 'by hand are lost' && grep -q 'by hand are lost' $G/pr-body.md" "$(comments)"
 check "apply: the issue learns of the pull request, the label is taken off" "comments | grep -q 'pull/41' && grep -q 'issue edit 7 --remove-label apply-review' $G/calls" "$(comments)"
 check "nothing of the text or the title of the issue was run as a command" "! ls $T | grep -q '^pwned'" "$(ls "$T")"
 check "the working copy is back on main and clean" "[ \"\$(cd $T/repo && git symbolic-ref --short HEAD)\" = main ] && [ -z \"\$(cd $T/repo && git status --porcelain)\" ]" "$(cd "$T/repo" && git status --porcelain | head -5)"
@@ -144,6 +145,7 @@ check "the working copy is back on main and clean" "[ \"\$(cd $T/repo && git sym
 rm -f "$G"/comment-*.md "$G/calls"
 out=$(cd "$T/repo" && REVIEW_SENDER=jan sh "$ACT" apply 7 2>&1); rc=$?
 check "apply again: the branch is made anew from main, no second pull request" "[ $rc = 0 ] && ! grep -q 'pr create' $G/calls && [ \"\$(git --git-dir=$T/origin.git rev-list --count main..review/issue-7)\" = 1 ]" "$out $(cat "$G/calls")"
+check "apply again: the issue says that the branch was made anew, and what that means for commits on it" "comments | grep -q 'was made anew' && comments | grep -q 'by hand are lost'" "$(comments)"
 reset_gh
 
 # --- a review of which nothing can be taken ---
