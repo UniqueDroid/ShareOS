@@ -1755,7 +1755,6 @@
 		"Install from an unsigned source?",
 		"This app comes from a store source without a valid signature of the ShareOS project.",
 		"Its checksum only shows that the download is complete – not who made it.",
-		"catalog signature missing or invalid – not used",
 		"MOVE TO A NEW DRIVE",
 		"DISK CHANGE",
 		"Copies everything from an old drive to a new one – shares, personal folders and the app area – and then switches over, so that nothing has to be set up again.",
@@ -2327,7 +2326,6 @@
 		"Changes the view at once, in this browser.",
 		"Show on the login page",
 		"The two switches apply to everyone. Switched off, every browser keeps the view it has.",
-		"the desktop view is part of ShareOS now and needs no app",
 		"* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md",
 		"Stop the fan while the drives sleep",
 		"START AGAIN FROM (°C)",
@@ -5083,6 +5081,162 @@
 		[
 			"notify-send-failed",
 			"Sending failed. {detail}"
+		],
+		[
+			"app-interrupted",
+			"The installation was interrupted."
+		],
+		[
+			"app-catalog-unreachable",
+			"The store could not be reached. {detail}"
+		],
+		[
+			"app-catalog-invalid",
+			"This is not a ShareOS app catalog."
+		],
+		[
+			"app-catalog-unsigned",
+			"The signature of the catalog is missing or invalid – it is not used."
+		],
+		[
+			"app-package-invalid",
+			"This is not a valid ShareOS app: {detail}"
+		],
+		[
+			"app-arch",
+			"The app is built for {arch}, this box is {box}."
+		],
+		[
+			"app-arch-file",
+			"{file} of the app is built for {arch}, this box is {box}."
+		],
+		[
+			"app-desktop-builtin",
+			"The desktop view is part of ShareOS now and needs no app."
+		],
+		[
+			"app-needs-shareos",
+			"The app needs ShareOS {version} or newer."
+		],
+		[
+			"app-type-unsupported",
+			"This ShareOS version does not support apps of the type “{type}” yet."
+		],
+		[
+			"app-permission-unknown",
+			"The app asks for the permission “{permission}”, which this ShareOS version does not know – update ShareOS first."
+		],
+		[
+			"app-module-unknown",
+			"This ShareOS version has no module “{module}”."
+		],
+		[
+			"app-command-builtin",
+			"The command {command} is part of ShareOS already."
+		],
+		[
+			"app-command-taken",
+			"The command {command} comes from the app “{app}” already."
+		],
+		[
+			"app-needs-drive",
+			"Apps need an apps drive on this box – its flash only holds the settings (Storage)."
+		],
+		[
+			"app-unpack-failed",
+			"Unpacking failed. {detail}"
+		],
+		[
+			"app-install-failed",
+			"Installing failed. {detail}"
+		],
+		[
+			"app-id-invalid",
+			"Invalid app ID."
+		],
+		[
+			"app-not-in-store",
+			"“{app}” is not in the store."
+		],
+		[
+			"app-unknown-refresh",
+			"Unknown app – refresh the store first."
+		],
+		[
+			"app-version-unknown",
+			"Unknown version."
+		],
+		[
+			"app-download-failed",
+			"The download failed. {detail}"
+		],
+		[
+			"app-checksum",
+			"The checksum does not match – the package was not installed."
+		],
+		[
+			"app-other-app",
+			"The package contains another app ({app})."
+		],
+		[
+			"app-requires-deep",
+			"The apps this one needs form too long a chain."
+		],
+		[
+			"app-needs",
+			"“{app}” is needed and could not be installed: {@error}"
+		],
+		[
+			"app-file-missing",
+			"File not found."
+		],
+		[
+			"app-package-too-large",
+			"The package is too large."
+		],
+		[
+			"app-notify-denied",
+			"The app has no permission “notify”."
+		],
+		[
+			"app-notify-invalid",
+			"The message was refused: {detail}"
+		],
+		[
+			"app-notify-limit",
+			"Too many messages (at most {max} an hour)."
+		],
+		[
+			"app-notify-failed",
+			"Sending the message failed."
+		],
+		[
+			"app-unknown",
+			"Unknown app."
+		],
+		[
+			"app-needed-by",
+			"Other apps need this one: {apps}"
+		],
+		[
+			"app-job-invalid",
+			"Invalid app or job."
+		],
+		[
+			"app-job-unknown",
+			"Unknown job."
+		],
+		[
+			"app-job-running",
+			"The job is running already."
+		],
+		[
+			"app-user-missing",
+			"The app user is missing – reinstall the app."
+		],
+		[
+			"app-no-drive",
+			"No drive for apps."
 		]
 	]
 }

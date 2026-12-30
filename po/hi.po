@@ -6956,10 +6956,6 @@ msgid "Its checksum only shows that the download is complete – not who made it
 msgstr "इसका चेकसम केवल यह दिखाता है कि डाउनलोड पूरा है – यह नहीं कि इसे किसने बनाया।"
 
 #, fuzzy
-msgid "catalog signature missing or invalid – not used"
-msgstr "कैटलॉग हस्ताक्षर नहीं है या अमान्य है – उपयोग नहीं किया गया"
-
-#, fuzzy
 msgid "MOVE TO A NEW DRIVE"
 msgstr "नई ड्राइव पर ले जाएँ"
 
@@ -9244,10 +9240,6 @@ msgid "The two switches apply to everyone. Switched off, every browser keeps the
 msgstr "दोनों स्विच सभी पर लागू होते हैं। बंद होने पर हर ब्राउज़र अपना मौजूदा व्यू रखता है।"
 
 #, fuzzy
-msgid "the desktop view is part of ShareOS now and needs no app"
-msgstr "डेस्कटॉप व्यू अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं"
-
-#, fuzzy
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* इसमें मशीन द्वारा अनूदित ऐसे पाठ हैं जिन्हें अभी तक किसी मूल भाषी ने नहीं पढ़ा है। सुधारों का स्वागत है: docs/TRANSLATING.md"
 
@@ -10532,3 +10524,237 @@ msgstr "न ई-मेल चालू है, न पुश।"
 msgctxt "error:notify-send-failed"
 msgid "Sending failed. {detail}"
 msgstr "भेजना विफल रहा। {detail}"
+
+#. Error a tool of the box reports (app-interrupted).
+#, fuzzy
+msgctxt "error:app-interrupted"
+msgid "The installation was interrupted."
+msgstr "इंस्टॉलेशन बीच में रुक गया।"
+
+#. Error a tool of the box reports (app-catalog-unreachable). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-catalog-unreachable"
+msgid "The store could not be reached. {detail}"
+msgstr "स्टोर तक नहीं पहुँचा जा सका। {detail}"
+
+#. Error a tool of the box reports (app-catalog-invalid).
+#, fuzzy
+msgctxt "error:app-catalog-invalid"
+msgid "This is not a ShareOS app catalog."
+msgstr "यह ShareOS ऐप कैटलॉग नहीं है।"
+
+#. Error a tool of the box reports (app-catalog-unsigned).
+#, fuzzy
+msgctxt "error:app-catalog-unsigned"
+msgid "The signature of the catalog is missing or invalid – it is not used."
+msgstr "कैटलॉग का हस्ताक्षर नहीं है या अमान्य है – इसका उपयोग नहीं किया जाता।"
+
+#. Error a tool of the box reports (app-package-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-package-invalid"
+msgid "This is not a valid ShareOS app: {detail}"
+msgstr "यह मान्य ShareOS ऐप नहीं है: {detail}"
+
+#. Error a tool of the box reports (app-arch). Keep the values: {arch}, {box}
+#, fuzzy
+msgctxt "error:app-arch"
+msgid "The app is built for {arch}, this box is {box}."
+msgstr "ऐप {arch} के लिए बना है, यह बॉक्स {box} है।"
+
+#. Error a tool of the box reports (app-arch-file). Keep the values: {arch}, {box}, {file}
+#, fuzzy
+msgctxt "error:app-arch-file"
+msgid "{file} of the app is built for {arch}, this box is {box}."
+msgstr "ऐप का {file} {arch} के लिए बना है, यह बॉक्स {box} है।"
+
+#. Error a tool of the box reports (app-desktop-builtin).
+#, fuzzy
+msgctxt "error:app-desktop-builtin"
+msgid "The desktop view is part of ShareOS now and needs no app."
+msgstr "डेस्कटॉप दृश्य अब ShareOS का हिस्सा है और इसके लिए ऐप की ज़रूरत नहीं।"
+
+#. Error a tool of the box reports (app-needs-shareos). Keep the values: {version}
+#, fuzzy
+msgctxt "error:app-needs-shareos"
+msgid "The app needs ShareOS {version} or newer."
+msgstr "ऐप को ShareOS {version} या नया चाहिए।"
+
+#. Error a tool of the box reports (app-type-unsupported). Keep the values: {type}
+#, fuzzy
+msgctxt "error:app-type-unsupported"
+msgid "This ShareOS version does not support apps of the type “{type}” yet."
+msgstr "यह ShareOS संस्करण अभी “{type}” प्रकार के ऐप का समर्थन नहीं करता।"
+
+#. Error a tool of the box reports (app-permission-unknown). Keep the values: {permission}
+#, fuzzy
+msgctxt "error:app-permission-unknown"
+msgid "The app asks for the permission “{permission}”, which this ShareOS version does not know – update ShareOS first."
+msgstr "ऐप “{permission}” अनुमति माँगता है, जिसे यह ShareOS संस्करण नहीं जानता – पहले ShareOS अपडेट करें।"
+
+#. Error a tool of the box reports (app-module-unknown). Keep the values: {module}
+#, fuzzy
+msgctxt "error:app-module-unknown"
+msgid "This ShareOS version has no module “{module}”."
+msgstr "इस ShareOS संस्करण में “{module}” मॉड्यूल नहीं है।"
+
+#. Error a tool of the box reports (app-command-builtin). Keep the values: {command}
+#, fuzzy
+msgctxt "error:app-command-builtin"
+msgid "The command {command} is part of ShareOS already."
+msgstr "कमांड {command} पहले से ShareOS का हिस्सा है।"
+
+#. Error a tool of the box reports (app-command-taken). Keep the values: {app}, {command}
+#, fuzzy
+msgctxt "error:app-command-taken"
+msgid "The command {command} comes from the app “{app}” already."
+msgstr "कमांड {command} पहले से ऐप “{app}” से आता है।"
+
+#. Error a tool of the box reports (app-needs-drive).
+#, fuzzy
+msgctxt "error:app-needs-drive"
+msgid "Apps need an apps drive on this box – its flash only holds the settings (Storage)."
+msgstr "इस बॉक्स पर ऐप के लिए ऐप ड्राइव चाहिए – इसकी फ़्लैश में केवल सेटिंग्स रहती हैं (स्टोरेज)।"
+
+#. Error a tool of the box reports (app-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-unpack-failed"
+msgid "Unpacking failed. {detail}"
+msgstr "अनपैक करना विफल रहा। {detail}"
+
+#. Error a tool of the box reports (app-install-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-install-failed"
+msgid "Installing failed. {detail}"
+msgstr "इंस्टॉल करना विफल रहा। {detail}"
+
+#. Error a tool of the box reports (app-id-invalid).
+#, fuzzy
+msgctxt "error:app-id-invalid"
+msgid "Invalid app ID."
+msgstr "ऐप ID अमान्य है।"
+
+#. Error a tool of the box reports (app-not-in-store). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-not-in-store"
+msgid "“{app}” is not in the store."
+msgstr "“{app}” स्टोर में नहीं है।"
+
+#. Error a tool of the box reports (app-unknown-refresh).
+#, fuzzy
+msgctxt "error:app-unknown-refresh"
+msgid "Unknown app – refresh the store first."
+msgstr "अज्ञात ऐप – पहले स्टोर रीफ़्रेश करें।"
+
+#. Error a tool of the box reports (app-version-unknown).
+#, fuzzy
+msgctxt "error:app-version-unknown"
+msgid "Unknown version."
+msgstr "अज्ञात संस्करण।"
+
+#. Error a tool of the box reports (app-download-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-download-failed"
+msgid "The download failed. {detail}"
+msgstr "डाउनलोड विफल रहा। {detail}"
+
+#. Error a tool of the box reports (app-checksum).
+#, fuzzy
+msgctxt "error:app-checksum"
+msgid "The checksum does not match – the package was not installed."
+msgstr "चेकसम मेल नहीं खाता – पैकेज इंस्टॉल नहीं हुआ।"
+
+#. Error a tool of the box reports (app-other-app). Keep the values: {app}
+#, fuzzy
+msgctxt "error:app-other-app"
+msgid "The package contains another app ({app})."
+msgstr "पैकेज में दूसरा ऐप है ({app})।"
+
+#. Error a tool of the box reports (app-requires-deep).
+#, fuzzy
+msgctxt "error:app-requires-deep"
+msgid "The apps this one needs form too long a chain."
+msgstr "इस ऐप को जिन ऐप की ज़रूरत है, उनकी शृंखला बहुत लंबी है।"
+
+#. Error a tool of the box reports (app-needs). Keep the values: {@error}, {app}
+#, fuzzy
+msgctxt "error:app-needs"
+msgid "“{app}” is needed and could not be installed: {@error}"
+msgstr "“{app}” ज़रूरी है और इंस्टॉल नहीं हो सका: {@error}"
+
+#. Error a tool of the box reports (app-file-missing).
+#, fuzzy
+msgctxt "error:app-file-missing"
+msgid "File not found."
+msgstr "फ़ाइल नहीं मिली।"
+
+#. Error a tool of the box reports (app-package-too-large).
+#, fuzzy
+msgctxt "error:app-package-too-large"
+msgid "The package is too large."
+msgstr "पैकेज बहुत बड़ा है।"
+
+#. Error a tool of the box reports (app-notify-denied).
+#, fuzzy
+msgctxt "error:app-notify-denied"
+msgid "The app has no permission “notify”."
+msgstr "ऐप के पास “notify” अनुमति नहीं है।"
+
+#. Error a tool of the box reports (app-notify-invalid). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:app-notify-invalid"
+msgid "The message was refused: {detail}"
+msgstr "संदेश अस्वीकार कर दिया गया: {detail}"
+
+#. Error a tool of the box reports (app-notify-limit). Keep the values: {max}
+#, fuzzy
+msgctxt "error:app-notify-limit"
+msgid "Too many messages (at most {max} an hour)."
+msgstr "बहुत अधिक संदेश (प्रति घंटे अधिकतम {max})।"
+
+#. Error a tool of the box reports (app-notify-failed).
+#, fuzzy
+msgctxt "error:app-notify-failed"
+msgid "Sending the message failed."
+msgstr "संदेश भेजा नहीं जा सका।"
+
+#. Error a tool of the box reports (app-unknown).
+#, fuzzy
+msgctxt "error:app-unknown"
+msgid "Unknown app."
+msgstr "अज्ञात ऐप।"
+
+#. Error a tool of the box reports (app-needed-by). Keep the values: {apps}
+#, fuzzy
+msgctxt "error:app-needed-by"
+msgid "Other apps need this one: {apps}"
+msgstr "दूसरे ऐप को इसकी ज़रूरत है: {apps}"
+
+#. Error a tool of the box reports (app-job-invalid).
+#, fuzzy
+msgctxt "error:app-job-invalid"
+msgid "Invalid app or job."
+msgstr "ऐप या कार्य अमान्य है।"
+
+#. Error a tool of the box reports (app-job-unknown).
+#, fuzzy
+msgctxt "error:app-job-unknown"
+msgid "Unknown job."
+msgstr "अज्ञात कार्य।"
+
+#. Error a tool of the box reports (app-job-running).
+#, fuzzy
+msgctxt "error:app-job-running"
+msgid "The job is running already."
+msgstr "कार्य पहले से चल रहा है।"
+
+#. Error a tool of the box reports (app-user-missing).
+#, fuzzy
+msgctxt "error:app-user-missing"
+msgid "The app user is missing – reinstall the app."
+msgstr "ऐप का उपयोगकर्ता नहीं है – ऐप फिर से इंस्टॉल करें।"
+
+#. Error a tool of the box reports (app-no-drive).
+#, fuzzy
+msgctxt "error:app-no-drive"
+msgid "No drive for apps."
+msgstr "ऐप के लिए कोई ड्राइव नहीं।"

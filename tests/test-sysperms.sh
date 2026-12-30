@@ -202,8 +202,8 @@ check "notify: SDK – send and clear" "cgi notify $GP '{\"op\":\"send\",\"level
 check "notify: invalid input refused" "cgi notify $GP '{\"op\":\"send\",\"level\":\"fatal\",\"key\":\"k\",\"title\":\"t\"}' | grep -q 'invalid level' && cgi notify $GP '{\"op\":\"send\",\"key\":\"a/b\",\"title\":\"t\"}' | grep -q 'invalid key' && cgi notify $GP '{\"op\":\"send\",\"key\":\"k\",\"title\":\"\"}' | grep -q 'invalid title' && cgi notify $GP '{\"op\":\"send\",\"key\":\"k\",\"title\":\"a\u0007b\"}' | grep -q 'invalid title'"
 # 8 from the job, 1 from the browser so far
 for i in 1 2 3 4 5 6 7 8 9 10 11; do cgi notify $GP "{\"op\":\"send\",\"key\":\"r$i\",\"title\":\"t\"}" >/dev/null; done
-check "notify: at most 20 messages an hour per app" "cgi notify $GP '{\"op\":\"send\",\"key\":\"over\",\"title\":\"t\"}' | grep -q 'too many messages' && ! nmsg | grep -q app-pinger-over"
-check "notify: other apps cannot use it (no permission)" "run 'shareos-apps notify homelab send info k t' | grep -q 'no permission'"
+check "notify: at most 20 messages an hour per app" "cgi notify $GP '{\"op\":\"send\",\"key\":\"over\",\"title\":\"t\"}' | grep -q 'app-notify-limit' && ! nmsg | grep -q app-pinger-over"
+check "notify: other apps cannot use it (no permission)" "run 'shareos-apps notify homelab send info k t' | grep -q 'app-notify-denied'"
 check "notify: removing the app resolves its messages" "run 'shareos-apps remove pinger' | js \"d['ok']\" && nmsg | js \"all(m['resolved'] for m in d if m['key'].startswith('app-pinger-'))\""
 
 echo

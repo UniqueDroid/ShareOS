@@ -179,7 +179,7 @@ async function refreshCatalog(quiet = false) {
 			c = await rpc('shareos.apps', 'catalog', { refresh: false });
 		}
 		S.apps.catalog = c;
-		if (!quiet) toast(S.apps.catalog.errors?.length ? 'Store: ' + S.apps.catalog.errors[0].error : 'Store refreshed.', !!S.apps.catalog.errors?.length);
+		if (!quiet) toast(S.apps.catalog.errors?.length ? 'Store: ' + boxText(S.apps.catalog.errors[0]) : 'Store refreshed.', !!S.apps.catalog.errors?.length);
 	} catch (e) { if (!quiet) toast('Store: ' + e.message, true); }
 	S.apps.busy = false;
 	if (S.route.tab === 'apps') renderMain();
@@ -202,8 +202,8 @@ async function pollAppJob() {
 		if (['downloading', 'verifying', 'installing'].includes(j.state)) { S.appTimer = setTimeout(pollAppJob, 1000); }
 		else {
 			if (j.state === 'done') toast((j.also || []).length ? `${j.id} ${j.version} installed, also: ${j.also.join(', ')}.` : `${j.id} ${j.version} installed.`);
-			if (j.state === 'done' && j.warning) toast('Note: ' + j.warning, true);
-			else if (j.state === 'error') toast('Install: ' + (j.error || 'failed'), true);
+			if (j.state === 'done' && j.warning) toast('Note: ' + (j.warning_kind ? i18nKeep(j.warning) : j.warning), true);
+			else if (j.state === 'error') toast('Install: ' + (boxText(j) || 'failed'), true);
 			S.apps.job = null;
 			if (j.state === 'done') refreshAreas();
 			await loadApps(['installed', 'catalog']);
@@ -381,7 +381,7 @@ function appStore() {
 				<div class="fields"><label class="f"><span>CHANNEL</span><select id="app-channel">
 					<option value="stable"${ch === 'stable' ? raw(' selected') : ''}>Stable (releases)</option>
 					<option value="beta"${ch === 'beta' ? raw(' selected') : ''}>Beta (also pre-releases)</option></select></label></div>
-				${(c.errors || []).map((e) => html`<p class="note" style="color:var(--amber)">${e.source}: ${e.error}</p>`)}
+				${(c.errors || []).map((e) => html`<p class="note" style="color:var(--amber)">${e.source}: ${boxText(e)}</p>`)}
 				<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="app-refresh" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Loading …' : 'Refresh now'}</button></div>
 			</div>
 			<form class="panel" id="f-appupload">

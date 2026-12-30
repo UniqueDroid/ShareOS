@@ -5218,9 +5218,6 @@ msgstr "Diese App stammt aus einer Store-Quelle ohne gültige Signatur des Share
 msgid "Its checksum only shows that the download is complete – not who made it."
 msgstr "Ihre Prüfsumme zeigt nur, dass der Download vollständig ist – nicht, wer sie gemacht hat."
 
-msgid "catalog signature missing or invalid – not used"
-msgstr "Katalog-Signatur fehlt oder ist ungültig – nicht verwendet"
-
 msgid "MOVE TO A NEW DRIVE"
 msgstr "UMZUG AUF EIN NEUES LAUFWERK"
 
@@ -6934,9 +6931,6 @@ msgstr "Auf der Anmeldeseite anzeigen"
 msgid "The two switches apply to everyone. Switched off, every browser keeps the view it has."
 msgstr "Die beiden Schalter gelten für alle. Ausgeschaltet behält jeder Browser die Ansicht, die er hat."
 
-msgid "the desktop view is part of ShareOS now and needs no app"
-msgstr "die Desktop-Ansicht gehört jetzt zu ShareOS und braucht keine App"
-
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Enthält maschinell übersetzte Texte, die noch kein Muttersprachler gelesen hat. Korrekturen sind willkommen: docs/TRANSLATING.md"
 
@@ -8006,3 +8000,198 @@ msgstr "Weder E-Mail noch Push ist eingeschaltet."
 msgctxt "error:notify-send-failed"
 msgid "Sending failed. {detail}"
 msgstr "Das Senden ist fehlgeschlagen. {detail}"
+
+#. Error a tool of the box reports (app-interrupted).
+msgctxt "error:app-interrupted"
+msgid "The installation was interrupted."
+msgstr "Die Installation wurde unterbrochen."
+
+#. Error a tool of the box reports (app-catalog-unreachable). Keep the values: {detail}
+msgctxt "error:app-catalog-unreachable"
+msgid "The store could not be reached. {detail}"
+msgstr "Der Store war nicht erreichbar. {detail}"
+
+#. Error a tool of the box reports (app-catalog-invalid).
+msgctxt "error:app-catalog-invalid"
+msgid "This is not a ShareOS app catalog."
+msgstr "Das ist kein ShareOS-App-Katalog."
+
+#. Error a tool of the box reports (app-catalog-unsigned).
+msgctxt "error:app-catalog-unsigned"
+msgid "The signature of the catalog is missing or invalid – it is not used."
+msgstr "Die Signatur des Katalogs fehlt oder ist ungültig – er wird nicht verwendet."
+
+#. Error a tool of the box reports (app-package-invalid). Keep the values: {detail}
+msgctxt "error:app-package-invalid"
+msgid "This is not a valid ShareOS app: {detail}"
+msgstr "Das ist keine gültige ShareOS-App: {detail}"
+
+#. Error a tool of the box reports (app-arch). Keep the values: {arch}, {box}
+msgctxt "error:app-arch"
+msgid "The app is built for {arch}, this box is {box}."
+msgstr "Die App ist für {arch} gebaut, diese Box ist {box}."
+
+#. Error a tool of the box reports (app-arch-file). Keep the values: {arch}, {box}, {file}
+msgctxt "error:app-arch-file"
+msgid "{file} of the app is built for {arch}, this box is {box}."
+msgstr "{file} der App ist für {arch} gebaut, diese Box ist {box}."
+
+#. Error a tool of the box reports (app-desktop-builtin).
+msgctxt "error:app-desktop-builtin"
+msgid "The desktop view is part of ShareOS now and needs no app."
+msgstr "Die Desktop-Ansicht gehört jetzt zu ShareOS und braucht keine App."
+
+#. Error a tool of the box reports (app-needs-shareos). Keep the values: {version}
+msgctxt "error:app-needs-shareos"
+msgid "The app needs ShareOS {version} or newer."
+msgstr "Die App braucht ShareOS {version} oder neuer."
+
+#. Error a tool of the box reports (app-type-unsupported). Keep the values: {type}
+msgctxt "error:app-type-unsupported"
+msgid "This ShareOS version does not support apps of the type “{type}” yet."
+msgstr "Diese ShareOS-Version unterstützt Apps vom Typ „{type}“ noch nicht."
+
+#. Error a tool of the box reports (app-permission-unknown). Keep the values: {permission}
+msgctxt "error:app-permission-unknown"
+msgid "The app asks for the permission “{permission}”, which this ShareOS version does not know – update ShareOS first."
+msgstr "Die App verlangt die Berechtigung „{permission}“, die diese ShareOS-Version nicht kennt – aktualisiere zuerst ShareOS."
+
+#. Error a tool of the box reports (app-module-unknown). Keep the values: {module}
+msgctxt "error:app-module-unknown"
+msgid "This ShareOS version has no module “{module}”."
+msgstr "Diese ShareOS-Version hat kein Modul „{module}“."
+
+#. Error a tool of the box reports (app-command-builtin). Keep the values: {command}
+msgctxt "error:app-command-builtin"
+msgid "The command {command} is part of ShareOS already."
+msgstr "Der Befehl {command} gehört schon zu ShareOS."
+
+#. Error a tool of the box reports (app-command-taken). Keep the values: {app}, {command}
+msgctxt "error:app-command-taken"
+msgid "The command {command} comes from the app “{app}” already."
+msgstr "Der Befehl {command} kommt schon von der App „{app}“."
+
+#. Error a tool of the box reports (app-needs-drive).
+msgctxt "error:app-needs-drive"
+msgid "Apps need an apps drive on this box – its flash only holds the settings (Storage)."
+msgstr "Apps brauchen auf dieser Box ein Apps-Laufwerk – ihr Flash fasst nur die Einstellungen (Speicher)."
+
+#. Error a tool of the box reports (app-unpack-failed). Keep the values: {detail}
+msgctxt "error:app-unpack-failed"
+msgid "Unpacking failed. {detail}"
+msgstr "Das Entpacken ist fehlgeschlagen. {detail}"
+
+#. Error a tool of the box reports (app-install-failed). Keep the values: {detail}
+msgctxt "error:app-install-failed"
+msgid "Installing failed. {detail}"
+msgstr "Die Installation ist fehlgeschlagen. {detail}"
+
+#. Error a tool of the box reports (app-id-invalid).
+msgctxt "error:app-id-invalid"
+msgid "Invalid app ID."
+msgstr "Ungültige App-ID."
+
+#. Error a tool of the box reports (app-not-in-store). Keep the values: {app}
+msgctxt "error:app-not-in-store"
+msgid "“{app}” is not in the store."
+msgstr "„{app}“ ist nicht im Store."
+
+#. Error a tool of the box reports (app-unknown-refresh).
+msgctxt "error:app-unknown-refresh"
+msgid "Unknown app – refresh the store first."
+msgstr "Unbekannte App – aktualisiere zuerst den Store."
+
+#. Error a tool of the box reports (app-version-unknown).
+msgctxt "error:app-version-unknown"
+msgid "Unknown version."
+msgstr "Unbekannte Version."
+
+#. Error a tool of the box reports (app-download-failed). Keep the values: {detail}
+msgctxt "error:app-download-failed"
+msgid "The download failed. {detail}"
+msgstr "Der Download ist fehlgeschlagen. {detail}"
+
+#. Error a tool of the box reports (app-checksum).
+msgctxt "error:app-checksum"
+msgid "The checksum does not match – the package was not installed."
+msgstr "Die Prüfsumme stimmt nicht – das Paket wurde nicht installiert."
+
+#. Error a tool of the box reports (app-other-app). Keep the values: {app}
+msgctxt "error:app-other-app"
+msgid "The package contains another app ({app})."
+msgstr "Das Paket enthält eine andere App ({app})."
+
+#. Error a tool of the box reports (app-requires-deep).
+msgctxt "error:app-requires-deep"
+msgid "The apps this one needs form too long a chain."
+msgstr "Die Apps, die diese braucht, bilden eine zu lange Kette."
+
+#. Error a tool of the box reports (app-needs). Keep the values: {@error}, {app}
+msgctxt "error:app-needs"
+msgid "“{app}” is needed and could not be installed: {@error}"
+msgstr "„{app}“ wird gebraucht und ließ sich nicht installieren: {@error}"
+
+#. Error a tool of the box reports (app-file-missing).
+msgctxt "error:app-file-missing"
+msgid "File not found."
+msgstr "Datei nicht gefunden."
+
+#. Error a tool of the box reports (app-package-too-large).
+msgctxt "error:app-package-too-large"
+msgid "The package is too large."
+msgstr "Das Paket ist zu groß."
+
+#. Error a tool of the box reports (app-notify-denied).
+msgctxt "error:app-notify-denied"
+msgid "The app has no permission “notify”."
+msgstr "Die App hat keine Berechtigung „notify“."
+
+#. Error a tool of the box reports (app-notify-invalid). Keep the values: {detail}
+msgctxt "error:app-notify-invalid"
+msgid "The message was refused: {detail}"
+msgstr "Die Meldung wurde abgelehnt: {detail}"
+
+#. Error a tool of the box reports (app-notify-limit). Keep the values: {max}
+msgctxt "error:app-notify-limit"
+msgid "Too many messages (at most {max} an hour)."
+msgstr "Zu viele Meldungen (höchstens {max} pro Stunde)."
+
+#. Error a tool of the box reports (app-notify-failed).
+msgctxt "error:app-notify-failed"
+msgid "Sending the message failed."
+msgstr "Die Meldung ließ sich nicht senden."
+
+#. Error a tool of the box reports (app-unknown).
+msgctxt "error:app-unknown"
+msgid "Unknown app."
+msgstr "Unbekannte App."
+
+#. Error a tool of the box reports (app-needed-by). Keep the values: {apps}
+msgctxt "error:app-needed-by"
+msgid "Other apps need this one: {apps}"
+msgstr "Andere Apps brauchen diese: {apps}"
+
+#. Error a tool of the box reports (app-job-invalid).
+msgctxt "error:app-job-invalid"
+msgid "Invalid app or job."
+msgstr "Ungültige App oder ungültiger Auftrag."
+
+#. Error a tool of the box reports (app-job-unknown).
+msgctxt "error:app-job-unknown"
+msgid "Unknown job."
+msgstr "Unbekannter Auftrag."
+
+#. Error a tool of the box reports (app-job-running).
+msgctxt "error:app-job-running"
+msgid "The job is running already."
+msgstr "Der Auftrag läuft bereits."
+
+#. Error a tool of the box reports (app-user-missing).
+msgctxt "error:app-user-missing"
+msgid "The app user is missing – reinstall the app."
+msgstr "Der Benutzer der App fehlt – installiere die App neu."
+
+#. Error a tool of the box reports (app-no-drive).
+msgctxt "error:app-no-drive"
+msgid "No drive for apps."
+msgstr "Kein Laufwerk für Apps."

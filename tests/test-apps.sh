@@ -140,20 +140,31 @@ check "install from the catalog (checksum verified)" "run 'shareos-apps install 
 check "installed list" "run 'shareos-apps list' | js \"[(a['id'],a['version'],a['verified'],a['users']) for a in d['apps']]==[('hello','1.0.0',True,['*'])]\""
 check "update offered after switching to beta" "run 'uci set apps.store.channel=beta; uci commit apps; shareos-apps cached' | js \"[a['update_available'] for a in d['apps'] if a['id']=='hello']==[True]\""
 check "update installs the new version" "run 'shareos-apps install hello 1.1.0' | js \"d['version']=='1.1.0'\" && run 'shareos-apps list' | js \"d['apps'][0]['version']=='1.1.0'\""
-check "wrong checksum: not installed" "run 'shareos-apps install broken' | grep -q 'checksum mismatch' && [ ! -d $R/www-apps/broken ]"
+check "wrong checksum: not installed" "run 'shareos-apps install broken' | grep -q '\"error_kind\": *\"app-checksum\"' && [ ! -d $R/www-apps/broken ]"
 check "job status after an install" "run 'shareos-apps status' | js \"d['state'] in ('done','error')\""
 check "package with ../ paths rejected" "run 'shareos-apps install-file /tmp/pkg/evil-dots.sapp' | grep -q 'unsafe path' && [ ! -e $R/www-apps/evil ] && [ ! -e $R/evil ]"
 check "package with a symlink rejected" "run 'shareos-apps install-file /tmp/pkg/linky.sapp' | grep -q 'links' && [ ! -e $R/www-apps/linky ]"
-check "native apps are refused (not supported yet)" "run 'shareos-apps install-file /tmp/pkg/native.sapp' | grep -q 'not supported'"
+check "native apps are refused (not supported yet)" "run 'shareos-apps install-file /tmp/pkg/native.sapp' | grep -q 'app-type-unsupported'"
 check "missing entry file rejected" "run 'shareos-apps install-file /tmp/pkg/noentry.sapp' | grep -q 'entry file' && [ ! -e $R/www-apps/noentry ]"
 check "requires: listed in the catalog" "run 'shareos-apps cached' | js \"[a['requires'] for a in d['apps'] if a['id']=='needy']==[['helper']]\""
 check "requires: the app it needs comes first from the store" "run 'shareos-apps install needy' | js \"d['ok'] and d.get('also')==['helper']\" && [ -f $R/www-apps/helper/app.json ] && [ -f $R/www-apps/needy/app.json ]"
 check "requires: shown in the installed list" "run 'shareos-apps list' | js \"[a['requires'] for a in d['apps'] if a['id']=='needy']==[['helper']]\""
-check "requires: an app another one needs is not removed" "run 'shareos-apps remove helper' | grep -q 'needed by Test needy' && [ -d $R/www-apps/helper ]"
+check "requires: an app another one needs is not removed" "run 'shareos-apps remove helper' | js \"d['error_kind']=='app-needed-by' and d['error_args']=={'apps':'Test needy'}\" && [ -d $R/www-apps/helper ]"
 check "requires: removed with --force" "run 'shareos-apps remove helper --force' | js \"d['ok']\" && [ ! -d $R/www-apps/helper ]"
 check "requires: upload installs the missing app from the store" "run 'shareos-apps remove needy >/dev/null; shareos-apps install-file /tmp/pkg/needy-1.0.0.sapp' | js \"d['ok'] and d.get('also')==['helper']\" && [ -d $R/www-apps/helper ]"
-check "requires: not in the store – app installed with a note" "run 'shareos-apps install-file /tmp/pkg/orphan-1.0.0.sapp' | js \"d['ok'] and 'needs nothere' in d.get('warning','')\""
+check "requires: not in the store – app installed with a note" "run 'shareos-apps install-file /tmp/pkg/orphan-1.0.0.sapp' | js \"d['ok'] and d.get('warning_kind')=='app-needs' and 'nothere' in d['warning']\""
 check "requires: an app cannot need itself" "run 'shareos-apps install-file /tmp/pkg/selfish-1.0.0.sapp' | grep -q 'requires: invalid'"
+# An error is a kind with values; the sentence is in the language of the box.
+# What a check of the package found is for whoever built it and stays English,
+# behind the sentence; an error can carry the error behind it.
+check "a package that is no valid app: the kind, what was found as its value" "run 'shareos-apps install-file /tmp/pkg/noentry.sapp' | js \"d['error_kind']=='app-package-invalid' and d['error_args']['detail'].startswith('entry file') and d['error']=='This is not a valid ShareOS app: '+d['error_args']['detail']\""
+run 'uci set shareos.ui.lang=de; uci commit shareos'
+check "box in German: the error of an install is a German sentence" "run 'shareos-apps install broken' | js \"d['error_kind']=='app-checksum' and d['error']=='Die Prüfsumme stimmt nicht – das Paket wurde nicht installiert.'\""
+run 'uci set shareos.ui.lang=en; uci commit shareos'
+check "the job keeps the kind: status says it in the language the box has now" "run 'shareos-apps status' | js \"d['state']=='error' and d['error_kind']=='app-checksum' and d['error']=='The checksum does not match – the package was not installed.'\""
+run 'uci set shareos.ui.lang=de; uci commit shareos'
+check "an error that carries another: both in German" "run 'shareos-apps remove orphan >/dev/null; shareos-apps install-file /tmp/pkg/orphan-1.0.0.sapp' | js \"d['warning']=='„nothere“ wird gebraucht und ließ sich nicht installieren: „nothere“ ist nicht im Store.'\""
+run 'uci set shareos.ui.lang=en; uci commit shareos'
 run 'shareos-apps remove needy; shareos-apps remove helper; shareos-apps remove orphan' >/dev/null
 check "no leftovers from failed installs" "[ -z \"\$(ls -A $R/www-apps | grep '^\.new')\" ]"
 
@@ -181,8 +192,8 @@ check "system app: starter in /opt/shareos/bin" "grep -q 'shareos-sysapp: demo-s
 check "system app: command in PATH of a login shell, with lib and terminfo" "run '. /etc/profile; demo-cmd a b' | grep -q 'run /opt/shareos/sysapps/demo-sys/bin/demo-cmd lib=/opt/shareos/sysapps/demo-sys/lib ti=/opt/shareos/sysapps/demo-sys/share/terminfo args=a b'"
 check "system app: listed with type and commands" "run 'shareos-apps list' | js \"[(a['type'],a['commands'],a['users']) for a in d['apps'] if a['id']=='demo-sys']==[('system',['demo-cmd'],[])]\""
 check "system app: not served by the apps web server" "[ ! -e $R/www-apps/demo-sys ]"
-check "system app: a command of another app is refused" "run 'shareos-apps install-file /tmp/pkg/other-sys.sapp' | grep -q 'comes from the app demo-sys' && [ ! -e $R/opt/shareos/sysapps/other-sys ]"
-check "system app: a command of the firmware is refused" "run 'shareos-apps install-file /tmp/pkg/ls-sys.sapp' | grep -q 'part of ShareOS already'"
+check "system app: a command of another app is refused" "run 'shareos-apps install-file /tmp/pkg/other-sys.sapp' | js \"d['error_kind']=='app-command-taken' and d['error_args']=={'command':'demo-cmd','app':'demo-sys'}\" && [ ! -e $R/opt/shareos/sysapps/other-sys ]"
+check "system app: a command of the firmware is refused" "run 'shareos-apps install-file /tmp/pkg/ls-sys.sapp' | grep -q 'app-command-builtin'"
 check "system app: a missing program is refused" "run 'shareos-apps install-file /tmp/pkg/nobin-sys.sapp' | grep -q 'bin/missing-cmd missing'"
 check "system app: permissions are refused" "run 'shareos-apps install-file /tmp/pkg/cron-sys.sapp' | grep -q 'only for web apps'"
 check "system app: no leftovers from failed installs" "[ -z \"\$(ls -A $R/opt/shareos/sysapps | grep '^\.new')\" ] && [ -z \"\$(ls -A $R/www-apps | grep '^\.new')\" ]"
@@ -347,7 +358,7 @@ mkjob $T/j4 hasty '{"jobs": [{"id": "x", "command": "jobs/tick.sh", "schedule": 
 mkjob $T/j5 nofile '{"jobs": [{"id": "x", "command": "jobs/missing.sh", "schedule": "0 * * * *"}]}'; pack $T/j5 $P/nofile.sapp
 mkjob $T/j6 ticker '{"version": "1.1.0", "jobs": [{"id": "tick", "name": "Tick", "command": "jobs/tick.sh", "schedule": "*/20 * * * *"}]}'; pack $T/j6 $P/ticker-1.1.sapp
 check "jobs without the permission cron rejected" "run 'shareos-apps install-file /tmp/pkg/noperm.sapp' | grep -q 'need the permission'"
-check "unknown permission rejected (newer ShareOS needed)" "run 'shareos-apps install-file /tmp/pkg/rootish.sapp' | grep -q 'not known to this ShareOS'"
+check "unknown permission rejected (newer ShareOS needed)" "run 'shareos-apps install-file /tmp/pkg/rootish.sapp' | grep -q 'app-permission-unknown'"
 check "schedule more often than every 5 minutes rejected" "run 'shareos-apps install-file /tmp/pkg/hasty.sapp' | grep -q 'every 5 minutes'"
 check "job command missing in the package rejected" "run 'shareos-apps install-file /tmp/pkg/nofile.sapp' | grep -q 'missing in the package'"
 o=$(run 'shareos-apps install-file /tmp/pkg/ticker.sapp')
