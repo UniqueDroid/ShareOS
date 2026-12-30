@@ -92,13 +92,14 @@ branch=review/issue-$issue
 back() {
 	git checkout -q -f "$base" 2>/dev/null
 	git branch -q -D "$branch" 2>/dev/null
+	git clean -q -f -d po/draft 2>/dev/null   # the file of a new language that was not committed
 	return 0
 }
 
 git checkout -q -B "$branch" || exit 2
 python3 tools/i18n/apply-review.py --report "$report" --issue "$issue" >/dev/null
 rc=$?
-changed=$(git diff --name-only)
+changed=$(git status --porcelain --untracked-files=all | cut -c4-)   # a new language is a new file
 if [ "$rc" -ge 2 ] || [ -z "$changed" ]; then
 	{
 		echo '**Nothing was taken over**'
@@ -110,9 +111,12 @@ if [ "$rc" -ge 2 ] || [ -z "$changed" ]; then
 	back
 	exit 0
 fi
-# a review is of one language: one file, and no other
+# a review is of one language: one file, and no other – of a language of the
+# box (po/), or of a language in the making (po/draft/), which nothing builds
+draft=
 case "$changed" in
 po/[a-z][a-z].po | po/[a-z][a-z][a-z].po) ;;
+po/draft/[a-z][a-z].po | po/draft/[a-z][a-z][a-z].po) draft=1 ;;
 *)
 	echo '**Not taken over:** the review changed more than the file of one language.' > "$note"
 	comment
@@ -121,8 +125,15 @@ po/[a-z][a-z].po | po/[a-z][a-z][a-z].po) ;;
 	exit 1
 	;;
 esac
-lang=${changed#po/}
+lang=${changed##*/}
 lang=${lang%.po}
+if [ -n "$draft" ]; then
+	title="New language in the making: $lang (issue #$issue)"
+	took="People translate ShareOS into a language it does not have yet on the [website]($PAGE); this is the part of issue #$issue. \`tools/i18n/review-action.sh\` took it into \`po/draft/$lang.po\`, a language in the making: the firmware does not build it, the website offers it for the next parts. A maintainer moves it to \`po/\` when it is complete (docs/TRANSLATING.md, *A new language*)."
+else
+	title="Translation review: $lang (issue #$issue)"
+	took="A native speaker read these texts on the [website]($PAGE) and sent issue #$issue. \`tools/i18n/review-action.sh\` took the review into \`po/$lang.po\`: a confirmed text loses its \`fuzzy\`, a corrected one gets the new translation."
+fi
 
 if ! checks > "$tmp/checks.log" 2>&1; then
 	{
@@ -144,8 +155,8 @@ if ! checks > "$tmp/checks.log" 2>&1; then
 fi
 
 summary=$(sed -n 2p "$report")
-git add "po/$lang.po"
-git -c user.name="$BOT_NAME" -c user.email="$BOT_MAIL" commit -q -m "Translation review: $lang (issue #$issue)" -m "$summary" || { back; exit 1; }
+git add "$changed"
+git -c user.name="$BOT_NAME" -c user.email="$BOT_MAIL" commit -q -m "$title" -m "$summary" || { back; exit 1; }
 if ! git push -q --force origin "$branch" 2> "$tmp/push.log"; then
 	{
 		echo '**Not taken over:** the branch could not be pushed.'
@@ -165,7 +176,7 @@ if [ -z "$pr" ]; then
 	{
 		echo "Closes #$issue"
 		echo
-		echo "A native speaker read these texts on the [website]($PAGE) and sent issue #$issue. \`tools/i18n/review-action.sh\` took the review into \`po/$lang.po\`: a confirmed text loses its \`fuzzy\`, a corrected one gets the new translation."
+		echo "$took"
 		echo
 		said
 		echo
@@ -175,7 +186,7 @@ if [ -z "$pr" ]; then
 		echo
 		again
 	} > "$tmp/pr.md"
-	where=$(gh pr create --base "$base" --head "$branch" --title "Translation review: $lang (issue #$issue)" --body-file "$tmp/pr.md" 2> "$tmp/pr.log")
+	where=$(gh pr create --base "$base" --head "$branch" --title "$title" --body-file "$tmp/pr.md" 2> "$tmp/pr.log")
 	if [ -z "$where" ]; then
 		{
 			echo "**The review is on the branch \`$branch\`, but the pull request could not be opened.**"
