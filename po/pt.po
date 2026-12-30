@@ -9275,17 +9275,21 @@ msgstr "a vista de ambiente de trabalho já faz parte do ShareOS e não precisa 
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Contém textos traduzidos por uma máquina que nenhum falante nativo leu ainda. Correções são bem-vindas: docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "Parar a ventoinha enquanto as unidades estão em repouso"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "VOLTAR A LIGAR A PARTIR DE (°C)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "As unidades nunca entram em repouso: escolha um tempo para REPOUSO em Armazenamento → Unidades."
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "temperatura inválida para unidades em repouso (30 a 70)"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

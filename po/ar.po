@@ -9275,17 +9275,21 @@ msgstr "عرض سطح المكتب جزء من ShareOS الآن ولا يحتا�
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* تحتوي على نصوص مترجمة آليًا لم يقرأها بعدُ متحدث أصلي. التصحيحات مرحّب بها: docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "إيقاف المروحة ما دامت الأقراص في وضع السكون"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "إعادة التشغيل من (°م)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "لا تدخل الأقراص وضع السكون أبدًا: اختر مدة لـ«السكون» ضمن التخزين ← الأقراص."
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "درجة حرارة غير صالحة للأقراص في وضع السكون (من 30 إلى 70)"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

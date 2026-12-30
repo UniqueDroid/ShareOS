@@ -6962,10 +6962,10 @@ msgid "Stop the fan while the drives sleep"
 msgstr "Lüfter anhalten, solange die Laufwerke schlafen"
 
 msgid "START AGAIN FROM (°C)"
-msgstr "WIEDER AN AB (°C)"
+msgstr "WIEDER STARTEN AB (°C)"
 
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr "Die Laufwerke schlafen nie: unter Speicher → Laufwerke eine Zeit für RUHEZUSTAND wählen."
+msgstr "Die Laufwerke schlafen nie. Eine Zeit dafür lässt sich unter Speicher → Laufwerke bei RUHEZUSTAND einstellen."
 
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "ungültige Temperatur für schlafende Laufwerke (30 bis 70)"

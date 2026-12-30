@@ -9275,17 +9275,21 @@ msgstr "la vue bureau fait désormais partie de ShareOS et n’a plus besoin d�
 msgid "* Has texts translated by a machine that no native speaker has read yet. Corrections are welcome: docs/TRANSLATING.md"
 msgstr "* Contient des textes traduits par une machine qu'aucun locuteur natif n'a encore relus. Les corrections sont les bienvenues : docs/TRANSLATING.md"
 
+#, fuzzy
 msgid "Stop the fan while the drives sleep"
-msgstr ""
+msgstr "Arrêter le ventilateur tant que les disques sont en veille"
 
+#, fuzzy
 msgid "START AGAIN FROM (°C)"
-msgstr ""
+msgstr "REDÉMARRER À PARTIR DE (°C)"
 
+#, fuzzy
 msgid "The drives never sleep: choose a time for SPINDOWN under Storage → Drives."
-msgstr ""
+msgstr "Les disques ne se mettent jamais en veille : choisissez une durée pour MISE EN VEILLE sous Stockage → Disques."
 
+#, fuzzy
 msgid "invalid temperature for sleeping drives (30 to 70)"
-msgstr ""
+msgstr "température invalide pour les disques en veille (30 à 70)"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
