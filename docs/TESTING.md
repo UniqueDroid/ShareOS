@@ -333,7 +333,7 @@ From the first version with a release key on the box (*System → Firmware* then
 ## 14. Time and languages
 
 - **System → Time:** the box's clock runs live in its time zone. Change the time zone, switch NTP off and on, enter own time servers (e.g. `fritz.box`), *Sync now*. With NTP off the clock can be set by hand or taken from the browser. Logs then show the local time.
-- **System → Appearance → Language:** 10 languages (English, German, Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian). Arabic switches the page to right to left. Translations other than German/English are machine-made – please report mistakes.
+- **System → Appearance → Language:** 11 languages (English, German, Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian, Greek). Arabic switches the page to right to left. Translations other than German/English are machine-made – please report mistakes.
 
 ## 14a. Open files in apps
 

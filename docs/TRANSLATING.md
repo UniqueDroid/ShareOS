@@ -3,7 +3,7 @@
 *Kurz auf Deutsch: Die Übersetzungen sind gettext-Dateien – `po/<code>.po` je
 Sprache, `po/shareos.pot` als Vorlage mit den englischen Texten. Eine `.po`
 lässt sich mit jedem Editor, mit Poedit oder über Weblate bearbeiten. Was die
-Box lädt, wird daraus gebaut und liegt nicht im Repository. Acht Sprachen hat
+Box lädt, wird daraus gebaut und liegt nicht im Repository. Neun Sprachen hat
 eine Maschine übersetzt: Ihre Texte tragen das Kennzeichen `fuzzy`, bis ein
 Muttersprachler sie gelesen hat. Details unten.*
 
@@ -39,10 +39,10 @@ translations and translators' comments are kept). An untranslated text
 
 ## Read by a native speaker – or not yet
 
-English and German are written and read by people. The other eight languages
-– Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian – were
-translated by an AI (Claude) from the English texts. Every one of their
-translations carries the gettext flag `fuzzy`:
+English and German are written and read by people. The other nine languages
+– Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian,
+Greek – were translated by an AI (Claude) from the English texts. Every one
+of their translations carries the gettext flag `fuzzy`:
 
 ```
 #, fuzzy
@@ -328,7 +328,7 @@ spoken languages. The translations other than German were made by an AI
 (Claude) from the English texts; corrections by native speakers are very
 welcome.
 
-How the interface marks the eight and how the mark goes: *Read by a native
+How the interface marks the nine and how the mark goes: *Read by a native
 speaker – or not yet*, above.
 
 ## Right-to-left languages

@@ -146,7 +146,7 @@ bad = [f'{l}:{k}' for l in langs for k, e in cat['errors'] if not texts.get(l, {
 print(len(cat['errors']), len(langs), ' '.join(bad))
 PY
 )
-check "every error has its sentence in every language (38 errors, 10 languages)" "[ \"\$o\" = '38 10 ' ]" "$o"
+check "every error has its sentence in every language (38 errors, 11 languages)" "[ \"\$o\" = '38 11 ' ]" "$o"
 
 # --- the rpcd plugin hands the sentence to the page ----------------------------
 # tool_error() of the plugin with the texts of the box; the import of the
