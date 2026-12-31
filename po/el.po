@@ -9188,6 +9188,10 @@ msgstr "Οι δίσκοι δεν μπαίνουν ποτέ σε αδράνεια
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "μη έγκυρη θερμοκρασία για δίσκους σε αδράνεια (30 έως 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Εμφανίζεται μόνο το τέλος του αρχείου καταγραφής – η λήψη το περιέχει ολόκληρο."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

@@ -9187,6 +9187,10 @@ msgstr "ড্রাইভ কখনো ঘুমায় না: স্টো�
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "ঘুমন্ত ড্রাইভের জন্য অবৈধ তাপমাত্রা (30 থেকে 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "এখানে লগের শুধু শেষ অংশ দেখানো হয় – ডাউনলোডে পুরোটা আছে।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

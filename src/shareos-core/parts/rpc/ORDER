@@ -3,6 +3,7 @@
 # helpers of another part comes after it (tests/check-ucode-order.py checks
 # the result). The methods of all parts are joined after all helpers.
 core.uc
+joblog.uc
 storage.uc
 web.uc
 network.uc

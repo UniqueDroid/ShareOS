@@ -9187,6 +9187,10 @@ msgstr "As unidades nunca entram em repouso: escolha um tempo para REPOUSO em Ar
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "temperatura inválida para unidades em repouso (30 a 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Só é mostrado o fim do registo – a transferência contém tudo."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

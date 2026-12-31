@@ -3,13 +3,20 @@
 const SNAP_EVERY = { hour: 'Hourly', '6h': 'Every 6 hours', day: 'Daily', week: 'Weekly (Sunday)' };
 const SNAP_KEEP = [['keep_last', 'THE LAST'], ['keep_daily', 'DAYS (ONE EACH)'], ['keep_weekly', 'WEEKS (ONE EACH)'], ['keep_monthly', 'MONTHS (ONE EACH)']];
 
+async function readSnapLog(name) {
+	const r = await rpc('shareos.snapshots', 'log', { name });
+	return { name, text: r.log, cut: r.cut };
+}
+
 async function loadSnapshots() {
 	clearTimeout(S.snapTimer);
 	S.snap = S.snap || {};
 	try { S.snap.data = await rpc('shareos.snapshots', 'status'); }
 	catch (e) { toast('Snapshots: ' + e.message, true); }
+	// after the state of the jobs: the last look at a job that has just ended has its last lines
+	await jobLogAgain(S.snap, readSnapLog);
 	if (S.route.tab === 'storage' && S.route.sub === 'snapshots') {
-		if (!document.activeElement?.matches('input,select,textarea')) renderMain();
+		if (!document.activeElement?.matches('input,select,textarea')) drawWithLog(renderMain);
 		if (S.snap.data?.jobs?.some((j) => j.running)) S.snapTimer = setTimeout(loadSnapshots, 3000);
 	}
 }
@@ -104,8 +111,7 @@ function snapshotsView() {
 			: html`<p class="mut" style="margin:0;font-size:13px">No snapshot yet – “Back up now” takes the first one.</p>`}
 		<p class="note">To restore, copy the file or folder from the snapshot back to its old place in the file browser. Do not change files inside a snapshot: unchanged files share their space with the other snapshots.</p>
 	</div></section>` : ''}
-	${sn.log ? html`<section class="sec"><div class="panel"><div class="ph"><span class="pt">LOG · ${sn.log.name}</span><button class="btn sm ghost ml" type="button" data-act="sn-logclose">Close</button></div>
-		<pre class="logbox" style="max-height:360px">${sn.log.text || '(empty)'}</pre></div></section>` : ''}`;
+	${sn.log ? jobLogPanel(sn.log, 'sn') : ''}`;
 }
 
 function snapEditor(d, ed) {
@@ -171,8 +177,9 @@ Object.assign(ACTIONS, {
 	'sn-list'(el) { S.snap.open = S.snap.open === el.dataset.name ? null : el.dataset.name; renderMain(); },
 	'sn-listclose'() { S.snap.open = null; renderMain(); },
 	async 'sn-log'(el) {
-		try { S.snap.log = { name: el.dataset.name, text: (await rpc('shareos.snapshots', 'log', { name: el.dataset.name })).log }; renderMain(); } catch (e) { toast(e.message, true); }
+		try { S.snap.log = await readSnapLog(el.dataset.name); drawWithLog(renderMain); } catch (e) { toast(e.message, true); }
 	},
+	'sn-logget'(el) { return jobLogDownload(() => rpc('shareos.snapshots', 'log_file', { name: el.dataset.name })); },
 	'sn-logclose'() { S.snap.log = null; renderMain(); },
 	async 'sn-rm'(el) {
 		const n = el.dataset.name, x = el.dataset.snap, j = S.snap.data.jobs.find((y) => y.name === n), sn = j?.snapshots.find((y) => y.name === x);

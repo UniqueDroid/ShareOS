@@ -9187,6 +9187,10 @@ msgstr "Накопители никогда не засыпают: задайт�
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "недопустимая температура для спящих накопителей (от 30 до 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Показан только конец журнала – в скачанном файле он полностью."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

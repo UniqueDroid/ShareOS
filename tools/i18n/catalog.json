@@ -2312,7 +2312,8 @@
 		"Stop the fan while the drives sleep",
 		"START AGAIN FROM (°C)",
 		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.",
-		"invalid temperature for sleeping drives (30 to 70)"
+		"invalid temperature for sleeping drives (30 to 70)",
+		"Only the end of the log is shown – the download has all of it."
 	],
 	"patterns": [
 		[

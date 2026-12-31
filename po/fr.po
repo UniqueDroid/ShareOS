@@ -9187,6 +9187,10 @@ msgstr "Les disques ne se mettent jamais en veille : choisissez une durée pour 
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "température invalide pour les disques en veille (30 à 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Seule la fin du journal est affichée – le téléchargement contient tout."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

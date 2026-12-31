@@ -9187,6 +9187,10 @@ msgstr "لا تدخل الأقراص وضع السكون أبدًا: اختر م
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "درجة حرارة غير صالحة للأقراص في وضع السكون (من 30 إلى 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "يظهر هنا آخر السجل فقط – الملف المنزَّل يحتوي عليه كاملًا."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

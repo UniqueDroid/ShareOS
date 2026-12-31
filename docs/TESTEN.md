@@ -232,7 +232,7 @@ das Modul beim ersten Start von selbst (`cat /etc/shareos/module-migrated.cloud`
 0. **Apps → Store → Cloud → Installieren.** Der Reiter *CLOUD* erscheint hinter *APPS*.
 1. **Cloud → rclone installieren** (lädt rclone von GitHub, braucht einen eingerichteten Apps-Bereich).
 2. **Konto hinzufügen**: Nextcloud/WebDAV, S3 oder SFTP direkt; Google Drive, OneDrive, Dropbox: auf dem PC `rclone config` ausführen und den fertigen Abschnitt aus `rclone.conf` einfügen. **Testen** zeigt, ob die Anmeldung klappt.
-3. **Neuer Auftrag**: Ordner auf dem NAS, Konto, Ordner in der Cloud, Richtung (Hochladen ist die sichere Wahl, Spiegeln löscht auf der Zielseite), Zeitplan. **Jetzt starten** und das **Protokoll** ansehen.
+3. **Neuer Auftrag**: Ordner auf dem NAS, Konto, Ordner in der Cloud, Richtung (Hochladen ist die sichere Wahl, Spiegeln löscht auf der Zielseite), Zeitplan. **Jetzt starten** und das **Protokoll** ansehen: Es füllt sich, während der Auftrag läuft, und *Herunterladen* liefert es ganz.
 
 Benutzer dürfen eigene Konten und Aufträge anlegen, wenn im Benutzerkonto
 „Darf eigene Cloud-Sync-Aufträge anlegen“ gesetzt ist (braucht einen
@@ -449,7 +449,7 @@ Braucht zwei Laufwerke mit ext4 oder Btrfs (z. B. die Platte und eine USB-Festpl
 4. *Snapshots (2)* → beim älteren *Im Dateibrowser öffnen*: die gelöschte Datei ist dort, mit dem alten Inhalt der geänderten. Datei zurück in die Freigabe kopieren.
 5. Im Terminal: `du -sh /mnt/<ziel>/Snapshots/fotos/*` – der zweite Snapshot belegt fast nichts (Hardlinks); `ls -ld /mnt/<ziel>/Snapshots` → `drwx------ root`.
 6. Einen großen Ordner sichern, nach ein paar Sekunden *Stopp*: „abgebrochen“; das nächste *Jetzt sichern* macht weiter.
-7. *Protokoll* am Auftrag: die rsync-Zusammenfassung. Ziel-USB-Platte abziehen, *Jetzt sichern*: „Fehler“ und eine Meldung (Glocke, E-Mail/Push falls eingerichtet).
+7. *Protokoll* am Auftrag, während er läuft: Die kopierten Dateien erscheinen Zeile für Zeile, und die Ansicht bleibt am Ende; wer hochscrollt, bleibt an seiner Stelle. Nach dem Ende: die Zusammenfassung von rsync. *Herunterladen* liefert das ganze Protokoll als `snapshots-fotos.log`. Ziel-USB-Platte abziehen, *Jetzt sichern*: „Fehler“ und eine Meldung (Glocke, E-Mail/Push falls eingerichtet).
 8. `cat /etc/crontabs/root`: eine Zeile `15 3 * * * /usr/sbin/shareos-snapshot run fotos`. Am nächsten Morgen ist der Snapshot von 3:15 da.
 9. *Entfernen* → „Snapshots auch löschen?“ → *Snapshots löschen*: Auftrag und Ordner sind weg.
 

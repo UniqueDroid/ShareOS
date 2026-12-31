@@ -9187,6 +9187,10 @@ msgstr "Las unidades nunca entran en reposo: elige un tiempo para REPOSO en Alma
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "temperatura no válida para unidades en reposo (30 a 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Solo se muestra el final del registro; la descarga lo contiene todo."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"
