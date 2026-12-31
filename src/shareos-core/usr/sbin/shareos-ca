@@ -32,12 +32,26 @@
 DIR=${SHAREOS_ROOT:-}/etc/shareos/ca
 DAYS=825
 
-die() { echo "shareos-ca: $*" >&2; exit 1; }
+# An error is its kind and its values (die cert-unknown "name=$1"), the
+# sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { fail "$@"; exit 1; }
+# a wrong call: for the terminal only
+die_usage() { echo "error: $*" >&2; exit 1; }
 prog() {
 	for p in "${SHAREOS_CA_BIN:+$SHAREOS_CA_BIN/}mbedtls_$1" "${SHAREOS_CA_BIN:+$SHAREOS_CA_BIN/}$1"; do
 		[ -x "$p" ] || command -v "$p" >/dev/null && { echo "$p"; return; }
 	done
-	die "mbedtls program $1 missing"
+	die cert-tool-missing "name=$1"
 }
 now() { echo "${SHAREOS_CA_NOW:-$(date +%s)}"; }
 stamp() { date -u -d "@$1" +%Y%m%d%H%M%S; }
@@ -77,11 +91,11 @@ init() {
 	mkdir -p "$DIR/certs"
 	n=$(now)
 	t=$(mktemp -d)
-	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || { rm -rf $t; die "key generation failed"; }
+	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || { rm -rf $t; die cert-key-failed; }
 	$(prog cert_write) selfsign=1 issuer_key=$t/key issuer_name="CN=ShareOS CA $(host),O=ShareOS" \
 		serial_hex=$(serial) not_before=$(stamp $((n - 3600))) not_after=$(stamp $((n + 3653 * 86400))) \
 		is_ca=1 max_pathlen=0 key_usage=key_cert_sign,crl_sign output_file=$t/crt >/dev/null \
-		|| { rm -rf $t; die "CA certificate failed"; }
+		|| { rm -rf $t; die ca-cert-failed; }
 	mv $t/key "$DIR/ca.key" && mv $t/crt "$DIR/ca.crt"
 	rm -rf $t
 	chmod 600 "$DIR/ca.key"; chmod 644 "$DIR/ca.crt"
@@ -104,7 +118,7 @@ san_of() {
 	for h; do
 		if echo "$h" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}$'; then s="$s;IP:$h"
 		elif echo "$h" | grep -qE '^(\*\.)?[a-zA-Z0-9]([a-zA-Z0-9.-]{0,251}[a-zA-Z0-9])?$'; then s="$s;DNS:$(echo "$h" | tr A-Z a-z)"
-		else die "not a host name or IPv4 address: $h"; fi
+		else die ca-host-invalid "host=$h"; fi
 	done
 	echo "${s#;}"
 }
@@ -112,17 +126,17 @@ san_of() {
 # issue <file base> <name> <hosts...>
 issue_to() {
 	base=$1; cn=$2; shift 2
-	[ $# -ge 1 ] || die "no host names"
+	[ $# -ge 1 ] || die ca-no-hosts
 	[ -s "$DIR/ca.key" ] || init >/dev/null
 	san=$(san_of "$@") || exit 1
 	umask 077
 	n=$(now)
 	t=$(mktemp -d)
-	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || { rm -rf $t; die "key generation failed"; }
+	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || { rm -rf $t; die cert-key-failed; }
 	$(prog cert_write) subject_key=$t/key subject_name="CN=$cn,O=ShareOS" issuer_crt="$DIR/ca.crt" issuer_key="$DIR/ca.key" \
 		serial_hex=$(serial) not_before=$(stamp $((n - 3600))) not_after=$(stamp $((n + DAYS * 86400))) \
 		san="$san" key_usage=digital_signature ext_key_usage=serverAuth output_file=$t/crt >/dev/null \
-		|| { rm -rf $t; die "certificate failed"; }
+		|| { rm -rf $t; die cert-failed; }
 	mv $t/key "$base.key" && mv $t/crt "$base.crt"
 	rm -rf $t
 	chmod 600 "$base.key"; chmod 644 "$base.crt"
@@ -130,8 +144,8 @@ issue_to() {
 
 issue() {
 	name=$1; shift
-	valid_name "$name" || die "invalid name (letters, digits, . _ -)"
-	[ "$name" = web ] && die "the name web is used for the web interface"
+	valid_name "$name" || die cert-name-invalid
+	[ "$name" = web ] && die cert-name-web
 	mkdir -p "$DIR/certs"
 	issue_to "$DIR/certs/$name" "$1" "$@"
 	echo "certificate $name issued"
@@ -153,31 +167,31 @@ list() {
 }
 
 show() {
-	valid_name "$1" || die "invalid name"
+	valid_name "$1" || die cert-name-invalid
 	f="$DIR/certs/$1"
 	[ "$1" = web ] && f="$DIR/web"
 	case "$2" in
-		crt) [ -s "$f.crt" ] || die "no certificate $1"; cat "$f.crt" "$DIR/ca.crt" ;;
-		key) [ -s "$f.key" ] || die "no certificate $1"; cat "$f.key" ;;
-		*) die "show <name> crt|key" ;;
+		crt) [ -s "$f.crt" ] || die cert-unknown "name=$1"; cat "$f.crt" "$DIR/ca.crt" ;;
+		key) [ -s "$f.key" ] || die cert-unknown "name=$1"; cat "$f.key" ;;
+		*) die_usage "show <name> crt|key" ;;
 	esac
 }
 
 delete() {
-	valid_name "$1" || die "invalid name"
-	[ -e "$DIR/certs/$1.crt" ] || die "no certificate $1"
+	valid_name "$1" || die cert-name-invalid
+	[ -e "$DIR/certs/$1.crt" ] || die cert-unknown "name=$1"
 	rm -f "$DIR/certs/$1.crt" "$DIR/certs/$1.key"
 	echo "deleted"
 }
 
 remove() {
-	[ -s "$DIR/ca.crt" ] || die "no CA yet"
+	[ -s "$DIR/ca.crt" ] || die ca-none
 	if [ "$(uget shareos.web.source)" = ca ]; then
-		if [ -z "$SHAREOS_ROOT" ]; then /usr/sbin/shareos-cert selfsigned >/dev/null || die "no new certificate for the web interface"; fi
+		if [ -z "$SHAREOS_ROOT" ]; then /usr/sbin/shareos-cert selfsigned >/dev/null || die ca-web-cert-failed; fi
 		uset source=
 	fi
 	( cd "$DIR" && rm -f ./ca.key ./ca.crt ./web.key ./web.crt ./web.chain ./certs/*.key ./certs/*.crt )
-	[ ! -e "$DIR/ca.key" ] || die "the key could not be deleted"
+	[ ! -e "$DIR/ca.key" ] || die ca-key-kept
 	echo "CA removed"
 }
 
@@ -203,7 +217,7 @@ web() {
 	issue_to "$DIR/web" "$(host)" $names
 	cat "$DIR/web.crt" "$DIR/ca.crt" > "$DIR/web.chain"
 	if [ -n "$SHAREOS_ROOT" ]; then echo "web certificate issued"; uset source=ca; return; fi
-	/usr/sbin/shareos-cert install "$DIR/web.chain" "$DIR/web.key" >/dev/null || die "the web server did not take the certificate"
+	/usr/sbin/shareos-cert install "$DIR/web.chain" "$DIR/web.key" >/dev/null || die cert-not-taken
 	rm -f "$DIR/web.chain"
 	uset source=ca
 	[ "$1" = check ] && echo renewed || echo "web certificate issued and installed"
@@ -212,8 +226,8 @@ web() {
 case "$1" in
 	init) init ;;
 	info) info ;;
-	root) [ -s "$DIR/ca.crt" ] || die "no CA yet"; cat "$DIR/ca.crt" ;;
-	issue) shift; [ $# -ge 2 ] || die "issue <name> <host|ip>..."; issue "$@" ;;
+	root) [ -s "$DIR/ca.crt" ] || die ca-none; cat "$DIR/ca.crt" ;;
+	issue) shift; [ $# -ge 2 ] || die_usage "issue <name> <host|ip>..."; issue "$@" ;;
 	list) list ;;
 	show) show "$2" "$3" ;;
 	delete) delete "$2" ;;

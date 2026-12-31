@@ -11188,3 +11188,165 @@ msgstr "ttyd इंस्टॉल नहीं है।"
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr "टर्मिनल के लिए कोई प्रमाणपत्र नहीं है।"
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr "इस फ़र्मवेयर में mbedtls प्रोग्राम {name} नहीं है।"
+
+#. Error a tool of the box reports (cert-key-failed).
+#, fuzzy
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr "कुंजी नहीं बनाई जा सकी।"
+
+#. Error a tool of the box reports (ca-cert-failed).
+#, fuzzy
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr "प्रमाणपत्र प्राधिकरण का प्रमाणपत्र नहीं बनाया जा सका।"
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+#, fuzzy
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr "“{host}” न तो होस्ट नाम है और न ही IPv4 पता।"
+
+#. Error a tool of the box reports (ca-no-hosts).
+#, fuzzy
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr "कोई होस्ट नाम नहीं दिया गया।"
+
+#. Error a tool of the box reports (cert-failed).
+#, fuzzy
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr "प्रमाणपत्र नहीं बनाया जा सका।"
+
+#. Error a tool of the box reports (cert-name-invalid).
+#, fuzzy
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr "अमान्य नाम – अक्षर, अंक, . _ और -।"
+
+#. Error a tool of the box reports (cert-name-web).
+#, fuzzy
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr "नाम “web” वेब इंटरफ़ेस के लिए उपयोग होता है।"
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr "“{name}” नाम का कोई प्रमाणपत्र नहीं है।"
+
+#. Error a tool of the box reports (ca-none).
+#, fuzzy
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr "अभी कोई प्रमाणपत्र प्राधिकरण नहीं है।"
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+#, fuzzy
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr "वेब इंटरफ़ेस के लिए नया प्रमाणपत्र नहीं बनाया जा सका।"
+
+#. Error a tool of the box reports (ca-key-kept).
+#, fuzzy
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr "प्रमाणपत्र प्राधिकरण की कुंजी हटाई नहीं जा सकी।"
+
+#. Error a tool of the box reports (cert-not-taken).
+#, fuzzy
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr "वेब सर्वर ने प्रमाणपत्र स्वीकार नहीं किया।"
+
+#. Error a tool of the box reports (cert-file-missing).
+#, fuzzy
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr "प्रमाणपत्र या कुंजी फ़ाइल नहीं है।"
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr "{file} में कोई PEM प्रमाणपत्र नहीं है।"
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr "{file} में कोई PEM निजी कुंजी नहीं है।"
+
+#. Error a tool of the box reports (cert-key-password).
+#, fuzzy
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr "निजी कुंजी पासवर्ड से सुरक्षित है – पहले पासवर्ड हटाएँ।"
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+#, fuzzy
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr "प्रमाणपत्र और कुंजी मेल नहीं खाते या उपयोग योग्य नहीं हैं।"
+
+#. Error a tool of the box reports (acme-no-uacme).
+#, fuzzy
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr "इस फ़र्मवेयर में uacme नहीं है।"
+
+#. Error a tool of the box reports (acme-needs-ddns).
+#, fuzzy
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr "पहले DynDNS चालू करें।"
+
+#. Error a tool of the box reports (acme-provider).
+#, fuzzy
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr "DNS के ज़रिए Let's Encrypt के लिए DynDNS प्रदाता के रूप में DuckDNS या Cloudflare चाहिए।"
+
+#. Error a tool of the box reports (acme-no-name).
+#, fuzzy
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr "कोई DynDNS नाम नहीं है।"
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr "Let's Encrypt खाता नहीं बनाया जा सका ({log} देखें)।"
+
+#. Error a tool of the box reports (acme-no-cert).
+#, fuzzy
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr "Let's Encrypt ने कोई प्रमाणपत्र नहीं दिया।"
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr "Let's Encrypt ने प्रमाणपत्र जारी नहीं किया ({log} देखें)।"
+
+#. Error a tool of the box reports (acme-renewal-failed).
+#, fuzzy
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr "Let's Encrypt प्रमाणपत्र का नवीनीकरण विफल रहा।"
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+#, fuzzy
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr "स्व-हस्ताक्षरित प्रमाणपत्र नहीं बनाया जा सका।"

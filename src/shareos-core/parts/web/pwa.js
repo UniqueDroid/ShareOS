@@ -66,13 +66,13 @@ async function loadWeb() {
 
 // DynDNS, own CA, Let's Encrypt (System -> Netzwerk)
 async function loadNetExtra() {
-	const [d, c, a] = await Promise.all([rpc('shareos.web', 'ddns_get').catch(() => null), rpc('shareos.web', 'ca_get').catch(() => null), rpc('shareos.web', 'acme_get').catch(() => null)]);
+	const [d, c, a] = await Promise.all([rpc('shareos.web', 'ddns_get').catch(() => null), rpc('shareos.web', 'ca_get').catch(() => null), rpcData('shareos.web', 'acme_get').catch(() => null)]);   // rpcData: its "error" is the state of the last try, not a failed call
 	if (d) S.ddns = d;
 	if (c) S.ca = c;
 	if (a) S.acme = a;
 	// Let's Encrypt runs in the background: look again until it is done
 	clearTimeout(S.acmeTimer);
-	if (S.acme?.running) S.acmeTimer = setTimeout(async () => { if (S.route.sub !== 'network') return; const was = S.acme.running; await loadNetExtra(); if (was && !S.acme.running) { toast(S.acme.active ? 'Let\'s Encrypt certificate active – the page reconnects.' : (S.acme.error ? 'Let\'s Encrypt: ' + S.acme.error : 'The Let\'s Encrypt certificate could not be fetched.'), !S.acme.active); if (S.acme.active) afterWebRestart(); } renderMain(); }, 5000);
+	if (S.acme?.running) S.acmeTimer = setTimeout(async () => { if (S.route.sub !== 'network') return; const was = S.acme.running; await loadNetExtra(); if (was && !S.acme.running) { toast(S.acme.active ? 'Let\'s Encrypt certificate active – the page reconnects.' : (S.acme.error ? 'Let\'s Encrypt: ' + boxText(S.acme) : 'The Let\'s Encrypt certificate could not be fetched.'), !S.acme.active); if (S.acme.active) afterWebRestart(); } renderMain(); }, 5000);
 }
 
 function pemDownload(pem, name) {

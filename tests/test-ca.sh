@@ -34,6 +34,10 @@ check "list" "run list | python3 -c \"import json,sys; d=json.load(sys.stdin); s
 check "show crt: certificate and CA" "[ \$(run show nas crt | grep -c 'BEGIN CERTIFICATE') = 2 ]"
 check "bad host name refused" "! run issue x 'a b' 2>/dev/null"
 check "bad certificate name refused" "! run issue '../x' a.lan 2>/dev/null"
+# an error is its kind with its values (the sentence is made by the box)
+check "error: a host that is no name and no address" "run issue x 'bad host' 2>&1 | grep -q 'error: ca-host-invalid.*host=bad host'"
+check "error: a certificate that is not there" "run show nope crt 2>&1 | grep -q 'error: cert-unknown.*name=nope'"
+check "error: the name of the web certificate is taken" "run issue web nas.home.lan 2>&1 | grep -q 'error: cert-name-web'"
 check "delete" "run delete nas >/dev/null && [ ! -e $T/etc/shareos/ca/certs/nas.crt ] && run list | grep -qx '\\[\\]'"
 check "web certificate" "run web | grep -q 'web certificate issued' && [ \"\$(uci -c $T/etc/config get shareos.web.source)\" = ca ]"
 cp $T/etc/shareos/ca/web.crt $T/w1

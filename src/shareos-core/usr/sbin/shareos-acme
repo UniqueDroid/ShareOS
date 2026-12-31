@@ -21,7 +21,20 @@ DIR=/etc/shareos/acme
 LOG=/tmp/shareos-acme.log
 HOOK=/usr/libexec/shareos-acme-hook
 
-die() { echo "shareos-acme: $*" >&2; echo "$*" > /tmp/shareos-acme.error; exit 1; }
+# An error is its kind and its values (die cert-unknown "name=$1"), the
+# sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+# the error is kept as its line (kind and values) for "status"
+die() { fail "$@"; err_line "$@" > /tmp/shareos-acme.error; exit 1; }
 host() { uci -q get shareos.ddns.host | tr A-Z a-z; }
 name() {
 	h=$(host)
@@ -35,26 +48,26 @@ uacme_run() {
 restart_web() { (sleep 1; killall uhttpd) >/dev/null 2>&1 & }
 
 check() {
-	command -v uacme >/dev/null || die "uacme missing in this firmware"
-	[ "$(uci -q get shareos.ddns.enabled)" = 1 ] || die "switch on DynDNS first"
+	command -v uacme >/dev/null || die acme-no-uacme
+	[ "$(uci -q get shareos.ddns.enabled)" = 1 ] || die acme-needs-ddns
 	case "$(uci -q get shareos.ddns.provider)" in
 		duckdns|cloudflare) ;;
-		*) die "Let's Encrypt over DNS needs DuckDNS or Cloudflare as DynDNS provider" ;;
+		*) die acme-provider ;;
 	esac
-	[ -n "$(host)" ] || die "no DynDNS name"
+	[ -n "$(host)" ] || die acme-no-name
 }
 
 account() {
 	[ -s "$DIR/private/key.pem" ] && return 0
 	mkdir -p "$DIR"; chmod 700 "$DIR"
 	m=$(uci -q get shareos.acme.email)
-	uacme_run -y new $m || die "Let's Encrypt account could not be created (see $LOG)"
+	uacme_run -y new $m || die acme-account-failed "log=$LOG"
 }
 
 install() {
 	n=$(name)
-	[ -s "$DIR/$n/cert.pem" ] && [ -s "$DIR/private/$n/key.pem" ] || die "no certificate from Let's Encrypt"
-	/usr/sbin/shareos-cert install "$DIR/$n/cert.pem" "$DIR/private/$n/key.pem" >/dev/null || die "the web server did not take the certificate"
+	[ -s "$DIR/$n/cert.pem" ] && [ -s "$DIR/private/$n/key.pem" ] || die acme-no-cert
+	/usr/sbin/shareos-cert install "$DIR/$n/cert.pem" "$DIR/private/$n/key.pem" >/dev/null || die cert-not-taken
 	uci -q get shareos.web >/dev/null || uci -q set shareos.web=web
 	uci -q get shareos.acme >/dev/null || uci -q set shareos.acme=acme
 	uci -q set shareos.web.source=acme
@@ -78,7 +91,7 @@ issue() {
 	echo "$ca" > "$DIR/ca"
 	uacme_run -f issue "$(name)"
 	rc=$?
-	[ $rc = 0 ] || die "Let's Encrypt did not issue the certificate (see $LOG)"
+	[ $rc = 0 ] || die acme-not-issued "log=$LOG"
 	install
 	logger -t shareos-acme "certificate for $(name) issued" 2>/dev/null
 	echo "certificate for $(name) issued and installed"
@@ -94,7 +107,7 @@ renew() {
 		   /usr/sbin/shareos-notify clear acme-error >/dev/null 2>&1
 		   logger -t shareos-acme "certificate for $(name) renewed" 2>/dev/null; echo renewed ;;
 		1) echo "still valid" ;;
-		*) echo "renewal failed" > /tmp/shareos-acme.error
+		*) echo acme-renewal-failed > /tmp/shareos-acme.error
 		   /usr/sbin/shareos-notify send warn network acme-error acme-failed "log=$LOG" >/dev/null 2>&1
 		   exit 1 ;;
 	esac
@@ -106,7 +119,7 @@ status() {
 	u=
 	[ -n "$n" ] && [ -s "$DIR/$n/cert.pem" ] && u=$( (mbedtls_cert_app mode=file filename="$DIR/$n/cert.pem" 2>/dev/null \
 		|| cert_app mode=file filename="$DIR/$n/cert.pem" 2>/dev/null) | sed -n 's/^ *expires on *: *//p' | head -1)
-	e=$(cat /tmp/shareos-acme.error 2>/dev/null | head -1 | sed 's/\\/\\\\/g;s/"/\\"/g')
+	e=$(head -1 /tmp/shareos-acme.error 2>/dev/null | sed 's/\\/\\\\/g;s/"/\\"/g' | sed "s/$(printf '\t')/\\\\t/g")
 	staging=false; [ "$(uci -q get shareos.acme.staging)" = 1 ] && staging=true
 	printf '{"active":%s,"name":"%s","until":"%s","staging":%s,"email":"%s","error":"%s"}\n' \
 		$on "$n" "$u" $staging "$(uci -q get shareos.acme.email)" "$e"
@@ -114,7 +127,7 @@ status() {
 
 off() {
 	[ "$(uci -q get shareos.web.source)" = acme ] || { echo "not active"; return; }
-	/usr/sbin/shareos-cert selfsigned >/dev/null || die "self-signed certificate failed"
+	/usr/sbin/shareos-cert selfsigned >/dev/null || die acme-selfsigned-failed
 	uci -q delete shareos.web.source
 	uci -q commit shareos
 	/usr/sbin/shareos-cron sync >/dev/null 2>&1

@@ -11188,3 +11188,165 @@ msgstr "未安装 ttyd。"
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr "终端没有可用的证书。"
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr "此固件缺少 mbedtls 程序 {name}。"
+
+#. Error a tool of the box reports (cert-key-failed).
+#, fuzzy
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr "无法生成密钥。"
+
+#. Error a tool of the box reports (ca-cert-failed).
+#, fuzzy
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr "无法生成证书颁发机构的证书。"
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+#, fuzzy
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr "“{host}”不是主机名，也不是 IPv4 地址。"
+
+#. Error a tool of the box reports (ca-no-hosts).
+#, fuzzy
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr "未提供主机名。"
+
+#. Error a tool of the box reports (cert-failed).
+#, fuzzy
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr "无法生成证书。"
+
+#. Error a tool of the box reports (cert-name-invalid).
+#, fuzzy
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr "名称无效 – 只能用字母、数字、. _ 和 -。"
+
+#. Error a tool of the box reports (cert-name-web).
+#, fuzzy
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr "名称“web”已用于网页界面。"
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr "没有名为“{name}”的证书。"
+
+#. Error a tool of the box reports (ca-none).
+#, fuzzy
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr "尚无证书颁发机构。"
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+#, fuzzy
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr "无法为网页界面生成新证书。"
+
+#. Error a tool of the box reports (ca-key-kept).
+#, fuzzy
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr "无法删除证书颁发机构的密钥。"
+
+#. Error a tool of the box reports (cert-not-taken).
+#, fuzzy
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr "网页服务器没有接受该证书。"
+
+#. Error a tool of the box reports (cert-file-missing).
+#, fuzzy
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr "缺少证书或密钥文件。"
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr "{file} 中没有 PEM 证书。"
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr "{file} 中没有 PEM 私钥。"
+
+#. Error a tool of the box reports (cert-key-password).
+#, fuzzy
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr "私钥受密码保护 – 请先去掉密码。"
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+#, fuzzy
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr "证书与密钥不匹配或无法使用。"
+
+#. Error a tool of the box reports (acme-no-uacme).
+#, fuzzy
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr "此固件缺少 uacme。"
+
+#. Error a tool of the box reports (acme-needs-ddns).
+#, fuzzy
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr "请先开启 DynDNS。"
+
+#. Error a tool of the box reports (acme-provider).
+#, fuzzy
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr "通过 DNS 使用 Let's Encrypt 需要以 DuckDNS 或 Cloudflare 作为 DynDNS 提供商。"
+
+#. Error a tool of the box reports (acme-no-name).
+#, fuzzy
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr "没有 DynDNS 名称。"
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr "无法创建 Let's Encrypt 账户（见 {log}）。"
+
+#. Error a tool of the box reports (acme-no-cert).
+#, fuzzy
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr "Let's Encrypt 没有给出证书。"
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr "Let's Encrypt 没有签发证书（见 {log}）。"
+
+#. Error a tool of the box reports (acme-renewal-failed).
+#, fuzzy
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr "Let's Encrypt 证书续期失败。"
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+#, fuzzy
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr "无法生成自签名证书。"

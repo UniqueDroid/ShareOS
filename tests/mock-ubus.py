@@ -1209,7 +1209,11 @@ def call(obj, method, args):
             ca['web'] = True
             return {'ok': True}
         if method == 'acme_get':
-            return STATE.setdefault('acme', {'active': False, 'name': '', 'until': '', 'staging': False, 'email': '', 'error': '', 'running': False})
+            r = dict(STATE.setdefault('acme', {'active': False, 'name': '', 'until': '', 'staging': False, 'email': '', 'error': '', 'running': False}))
+            # MOCK_CLOUD_KIND=1: the last try failed – the box says why in its language, with the kind
+            if os.environ.get('MOCK_CLOUD_KIND'):
+                r.update({'error': 'Erst DynDNS einschalten – Check and Recovery', 'error_kind': 'acme-needs-ddns', 'error_args': {}})
+            return r
         if method == 'acme_issue':
             STATE['acme'] = {'active': True, 'name': d['host'], 'until': '2027-01-30 10:00:00', 'staging': bool(args.get('staging')), 'email': args.get('email', ''), 'error': '', 'running': False}
             return {'ok': True}

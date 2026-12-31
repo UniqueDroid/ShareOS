@@ -8560,3 +8560,138 @@ msgstr ""
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr ""
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr ""
+
+#. Error a tool of the box reports (cert-key-failed).
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr ""
+
+#. Error a tool of the box reports (ca-cert-failed).
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr ""
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr ""
+
+#. Error a tool of the box reports (ca-no-hosts).
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr ""
+
+#. Error a tool of the box reports (cert-failed).
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr ""
+
+#. Error a tool of the box reports (cert-name-invalid).
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr ""
+
+#. Error a tool of the box reports (cert-name-web).
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr ""
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr ""
+
+#. Error a tool of the box reports (ca-none).
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr ""
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr ""
+
+#. Error a tool of the box reports (ca-key-kept).
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr ""
+
+#. Error a tool of the box reports (cert-not-taken).
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr ""
+
+#. Error a tool of the box reports (cert-file-missing).
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr ""
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr ""
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr ""
+
+#. Error a tool of the box reports (cert-key-password).
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr ""
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr ""
+
+#. Error a tool of the box reports (acme-no-uacme).
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr ""
+
+#. Error a tool of the box reports (acme-needs-ddns).
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr ""
+
+#. Error a tool of the box reports (acme-provider).
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr ""
+
+#. Error a tool of the box reports (acme-no-name).
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr ""
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr ""
+
+#. Error a tool of the box reports (acme-no-cert).
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr ""
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr ""
+
+#. Error a tool of the box reports (acme-renewal-failed).
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr ""
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr ""

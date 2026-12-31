@@ -11189,3 +11189,165 @@ msgstr "Το ttyd δεν είναι εγκατεστημένο."
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr "Δεν υπάρχει πιστοποιητικό για το τερματικό."
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr "Το πρόγραμμα mbedtls {name} λείπει από αυτό το υλικολογισμικό."
+
+#. Error a tool of the box reports (cert-key-failed).
+#, fuzzy
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr "Δεν ήταν δυνατή η δημιουργία του κλειδιού."
+
+#. Error a tool of the box reports (ca-cert-failed).
+#, fuzzy
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr "Δεν ήταν δυνατή η δημιουργία του πιστοποιητικού της αρχής πιστοποίησης."
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+#, fuzzy
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr "Το «{host}» δεν είναι όνομα κεντρικού υπολογιστή ούτε διεύθυνση IPv4."
+
+#. Error a tool of the box reports (ca-no-hosts).
+#, fuzzy
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr "Δεν δόθηκαν ονόματα κεντρικών υπολογιστών."
+
+#. Error a tool of the box reports (cert-failed).
+#, fuzzy
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr "Δεν ήταν δυνατή η δημιουργία του πιστοποιητικού."
+
+#. Error a tool of the box reports (cert-name-invalid).
+#, fuzzy
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr "Μη έγκυρο όνομα – γράμματα, ψηφία, . _ και -."
+
+#. Error a tool of the box reports (cert-name-web).
+#, fuzzy
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr "Το όνομα «web» χρησιμοποιείται για τη διεπαφή ιστού."
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr "Δεν υπάρχει πιστοποιητικό «{name}»."
+
+#. Error a tool of the box reports (ca-none).
+#, fuzzy
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr "Δεν υπάρχει ακόμη αρχή πιστοποίησης."
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+#, fuzzy
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr "Δεν ήταν δυνατή η δημιουργία νέου πιστοποιητικού για τη διεπαφή ιστού."
+
+#. Error a tool of the box reports (ca-key-kept).
+#, fuzzy
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr "Δεν ήταν δυνατή η διαγραφή του κλειδιού της αρχής πιστοποίησης."
+
+#. Error a tool of the box reports (cert-not-taken).
+#, fuzzy
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr "Ο διακομιστής ιστού δεν δέχτηκε το πιστοποιητικό."
+
+#. Error a tool of the box reports (cert-file-missing).
+#, fuzzy
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr "Λείπει το πιστοποιητικό ή το αρχείο κλειδιού."
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr "Δεν υπάρχει πιστοποιητικό PEM στο {file}."
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr "Δεν υπάρχει ιδιωτικό κλειδί PEM στο {file}."
+
+#. Error a tool of the box reports (cert-key-password).
+#, fuzzy
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr "Το ιδιωτικό κλειδί προστατεύεται με κωδικό πρόσβασης – αφαιρέστε πρώτα τον κωδικό."
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+#, fuzzy
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr "Το πιστοποιητικό και το κλειδί δεν ταιριάζουν ή δεν μπορούν να χρησιμοποιηθούν."
+
+#. Error a tool of the box reports (acme-no-uacme).
+#, fuzzy
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr "Το uacme λείπει από αυτό το υλικολογισμικό."
+
+#. Error a tool of the box reports (acme-needs-ddns).
+#, fuzzy
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr "Ενεργοποιήστε πρώτα το DynDNS."
+
+#. Error a tool of the box reports (acme-provider).
+#, fuzzy
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr "Το Let's Encrypt μέσω DNS χρειάζεται το DuckDNS ή το Cloudflare ως πάροχο DynDNS."
+
+#. Error a tool of the box reports (acme-no-name).
+#, fuzzy
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr "Δεν υπάρχει όνομα DynDNS."
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr "Δεν ήταν δυνατή η δημιουργία του λογαριασμού Let's Encrypt (δείτε {log})."
+
+#. Error a tool of the box reports (acme-no-cert).
+#, fuzzy
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr "Το Let's Encrypt δεν έδωσε πιστοποιητικό."
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr "Το Let's Encrypt δεν εξέδωσε το πιστοποιητικό (δείτε {log})."
+
+#. Error a tool of the box reports (acme-renewal-failed).
+#, fuzzy
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr "Η ανανέωση του πιστοποιητικού Let's Encrypt απέτυχε."
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+#, fuzzy
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr "Δεν ήταν δυνατή η δημιουργία του αυτο-υπογεγραμμένου πιστοποιητικού."

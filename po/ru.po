@@ -11188,3 +11188,165 @@ msgstr "ttyd не установлен."
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr "Для терминала нет сертификата."
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr "В этой прошивке нет программы mbedtls {name}."
+
+#. Error a tool of the box reports (cert-key-failed).
+#, fuzzy
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr "Не удалось создать ключ."
+
+#. Error a tool of the box reports (ca-cert-failed).
+#, fuzzy
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr "Не удалось создать сертификат центра сертификации."
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+#, fuzzy
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr "«{host}» – не имя хоста и не адрес IPv4."
+
+#. Error a tool of the box reports (ca-no-hosts).
+#, fuzzy
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr "Имена хостов не указаны."
+
+#. Error a tool of the box reports (cert-failed).
+#, fuzzy
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr "Не удалось создать сертификат."
+
+#. Error a tool of the box reports (cert-name-invalid).
+#, fuzzy
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr "Недопустимое имя – буквы, цифры, . _ и -."
+
+#. Error a tool of the box reports (cert-name-web).
+#, fuzzy
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr "Имя «web» используется для веб-интерфейса."
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr "Сертификата «{name}» нет."
+
+#. Error a tool of the box reports (ca-none).
+#, fuzzy
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr "Центра сертификации пока нет."
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+#, fuzzy
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr "Не удалось создать новый сертификат для веб-интерфейса."
+
+#. Error a tool of the box reports (ca-key-kept).
+#, fuzzy
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr "Не удалось удалить ключ центра сертификации."
+
+#. Error a tool of the box reports (cert-not-taken).
+#, fuzzy
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr "Веб-сервер не принял сертификат."
+
+#. Error a tool of the box reports (cert-file-missing).
+#, fuzzy
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr "Нет сертификата или файла ключа."
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr "В {file} нет сертификата PEM."
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+#, fuzzy
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr "В {file} нет закрытого ключа PEM."
+
+#. Error a tool of the box reports (cert-key-password).
+#, fuzzy
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr "Закрытый ключ защищён паролем – сначала снимите пароль."
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+#, fuzzy
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr "Сертификат и ключ не подходят друг к другу или непригодны."
+
+#. Error a tool of the box reports (acme-no-uacme).
+#, fuzzy
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr "В этой прошивке нет uacme."
+
+#. Error a tool of the box reports (acme-needs-ddns).
+#, fuzzy
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr "Сначала включите DynDNS."
+
+#. Error a tool of the box reports (acme-provider).
+#, fuzzy
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr "Для Let's Encrypt через DNS нужен DuckDNS или Cloudflare как провайдер DynDNS."
+
+#. Error a tool of the box reports (acme-no-name).
+#, fuzzy
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr "Нет имени DynDNS."
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr "Не удалось создать учётную запись Let's Encrypt (см. {log})."
+
+#. Error a tool of the box reports (acme-no-cert).
+#, fuzzy
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr "Let's Encrypt не выдал сертификат."
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+#, fuzzy
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr "Let's Encrypt не выпустил сертификат (см. {log})."
+
+#. Error a tool of the box reports (acme-renewal-failed).
+#, fuzzy
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr "Не удалось продлить сертификат Let's Encrypt."
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+#, fuzzy
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr "Не удалось создать самоподписанный сертификат."
