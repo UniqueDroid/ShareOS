@@ -6748,80 +6748,8 @@ msgid "Settings and packages are kept."
 msgstr "设置和软件包将保留。"
 
 #, fuzzy
-msgid "SHA-256 mismatch – download is corrupt or was tampered with"
-msgstr "SHA-256 不匹配 – 下载已损坏或被篡改"
-
-#, fuzzy
-msgid "SHA-256 mismatch – the file does not match its .sha256"
-msgstr "SHA-256 不匹配 – 文件与其 .sha256 不符"
-
-#, fuzzy
-msgid "cannot cancel while flashing"
-msgstr "写入期间无法取消"
-
-#, fuzzy
-msgid "cannot move the uploaded file"
-msgstr "无法移动已上传的文件"
-
-#, fuzzy
-msgid "cannot move the uploaded signature"
-msgstr "无法移动已上传的签名"
-
-#, fuzzy
-msgid "cannot read the uploaded file"
-msgstr "无法读取已上传的文件"
-
-#, fuzzy
-msgid "checksum file is invalid"
-msgstr "校验和文件无效"
-
-#, fuzzy
 msgid "signature file is invalid"
 msgstr "签名文件无效"
-
-#, fuzzy
-msgid "download of the checksum failed"
-msgstr "校验和下载失败"
-
-#, fuzzy
-msgid "download of the firmware failed"
-msgstr "固件下载失败"
-
-#, fuzzy
-msgid "download of the signature failed"
-msgstr "签名下载失败"
-
-#, fuzzy
-msgid "no uploaded file"
-msgstr "没有已上传的文件"
-
-#, fuzzy
-msgid "not running from flash (no UBIFS on /overlay) – use shareos-install-ubi"
-msgstr "设备不是从闪存运行（/overlay 上没有 UBIFS）– 请使用 shareos-install-ubi"
-
-#, fuzzy
-msgid "rootfs.squashfs is not a squashfs image"
-msgstr "rootfs.squashfs 不是 squashfs 映像"
-
-#, fuzzy
-msgid "the signature does not match this file"
-msgstr "签名与此文件不符"
-
-#, fuzzy
-msgid "the signature is not valid any more – not installed"
-msgstr "签名已不再有效 – 未安装"
-
-#, fuzzy
-msgid "the signature of this release is not valid – not installed"
-msgstr "此版本的签名无效 – 未安装"
-
-#, fuzzy
-msgid "this release is not signed – not installed"
-msgstr "此版本未签名 – 未安装"
-
-#, fuzzy
-msgid "unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)"
-msgstr "此设备的固件名称未知（/tmp/sys/board.env、/etc/shareos-release）"
 
 #, fuzzy
 msgid "not signed by the ShareOS project"
@@ -9260,6 +9188,10 @@ msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "驱动器休眠时的温度无效（30 到 70）"
 
 #, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "此处仅显示日志的末尾，下载的文件包含全部内容。"
+
+#, fuzzy
 msgid "Visible to older devices (NetBIOS)"
 msgstr "对旧设备可见（NetBIOS）"
 
@@ -10766,3 +10698,303 @@ msgstr "缺少应用用户 – 请重新安装该应用。"
 msgctxt "error:app-no-drive"
 msgid "No drive for apps."
 msgstr "没有用于应用的驱动器。"
+
+#. Error a tool of the box reports (update-interrupted). Keep the values: {where}
+#, fuzzy
+msgctxt "error:update-interrupted"
+msgid "The update was interrupted ({where})."
+msgstr "更新被中断（{where}）。"
+
+#. Error a tool of the box reports (update-no-fwname).
+#, fuzzy
+msgctxt "error:update-no-fwname"
+msgid "The firmware name of this box is not known (/tmp/sys/board.env, /etc/shareos-release)."
+msgstr "不知道本设备的固件名称（/tmp/sys/board.env、/etc/shareos-release）。"
+
+#. Error a tool of the box reports (update-check-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-check-failed"
+msgid "GitHub could not be reached. {detail}"
+msgstr "无法访问 GitHub。{detail}"
+
+#. Error a tool of the box reports (update-bad-answer).
+#, fuzzy
+msgctxt "error:update-bad-answer"
+msgid "Unexpected answer from GitHub."
+msgstr "GitHub 的应答出乎意料。"
+
+#. Error a tool of the box reports (update-fetch-failed). Keep the values: {@error}, {api}, {repo}
+#, fuzzy
+msgctxt "error:update-fetch-failed"
+msgid "The releases could not be fetched from {api} ({repo}): {@error}"
+msgstr "无法从 {api}（{repo}）获取发行版：{@error}"
+
+#. Error a tool of the box reports (update-not-uboot). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-not-uboot"
+msgid "{file} is not a U-Boot image."
+msgstr "{file} 不是 U-Boot 映像。"
+
+#. Error a tool of the box reports (update-not-shareos). Keep the values: {file}, {name}
+#, fuzzy
+msgctxt "error:update-not-shareos"
+msgid "{file}: the image name “{name}” is not ShareOS."
+msgstr "{file}：映像名称“{name}”不是 ShareOS。"
+
+#. Error a tool of the box reports (update-uboot-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-uboot-size"
+msgid "{file} is {size} bytes, the U-Boot of this box only loads {max}."
+msgstr "{file} 有 {size} 字节，本设备的 U-Boot 只能加载 {max}。"
+
+#. Error a tool of the box reports (update-checksum-invalid).
+#, fuzzy
+msgctxt "error:update-checksum-invalid"
+msgid "The checksum file is invalid."
+msgstr "校验和文件无效。"
+
+#. Error a tool of the box reports (update-checksum-mismatch).
+#, fuzzy
+msgctxt "error:update-checksum-mismatch"
+msgid "The SHA-256 does not match – the download is damaged or was tampered with."
+msgstr "SHA-256 不匹配 – 下载已损坏或被篡改。"
+
+#. Error a tool of the box reports (update-checksum-file).
+#, fuzzy
+msgctxt "error:update-checksum-file"
+msgid "The SHA-256 does not match – the file does not fit its .sha256."
+msgstr "SHA-256 不匹配 – 文件与其 .sha256 不符。"
+
+#. Error a tool of the box reports (update-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-unpack-failed"
+msgid "The bundle cannot be unpacked. {detail}"
+msgstr "无法解包该软件包。{detail}"
+
+#. Error a tool of the box reports (update-wrong-box). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:update-wrong-box"
+msgid "The firmware is for “{got}”, this box needs “{want}”."
+msgstr "该固件适用于“{got}”，本设备需要“{want}”。"
+
+#. Error a tool of the box reports (update-sums-missing). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-sums-missing"
+msgid "SHA256SUMS does not cover {file}."
+msgstr "SHA256SUMS 未包含 {file}。"
+
+#. Error a tool of the box reports (update-bundle-damaged). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-bundle-damaged"
+msgid "The bundle is damaged (SHA256SUMS). {detail}"
+msgstr "软件包已损坏（SHA256SUMS）。{detail}"
+
+#. Error a tool of the box reports (update-not-squashfs).
+#, fuzzy
+msgctxt "error:update-not-squashfs"
+msgid "rootfs.squashfs is not a squashfs image."
+msgstr "rootfs.squashfs 不是 squashfs 映像。"
+
+#. Error a tool of the box reports (update-not-jffs2).
+#, fuzzy
+msgctxt "error:update-not-jffs2"
+msgid "kernel.jffs2 is not a JFFS2 image."
+msgstr "kernel.jffs2 不是 JFFS2 映像。"
+
+#. Error a tool of the box reports (update-no-banks).
+#, fuzzy
+msgctxt "error:update-no-banks"
+msgid "The banks of this box are not in /proc/mtd."
+msgstr "/proc/mtd 中没有本设备的 bank 区。"
+
+#. Error a tool of the box reports (update-bank-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-bank-size"
+msgid "{file} is {size} bytes, a bank holds {max}."
+msgstr "{file} 有 {size} 字节，一个 bank 区可容纳 {max}。"
+
+#. Error a tool of the box reports (update-ubi-size). Keep the values: {max}, {size}
+#, fuzzy
+msgctxt "error:update-ubi-size"
+msgid "The root file system is {size} bytes, the UBI volume holds {max}."
+msgstr "根文件系统有 {size} 字节，UBI 卷可容纳 {max}。"
+
+#. Error a tool of the box reports (update-no-partitions).
+#, fuzzy
+msgctxt "error:update-no-partitions"
+msgid "The flash partitions of the kernel and the start system are not in /proc/mtd."
+msgstr "/proc/mtd 中没有内核和启动系统的闪存分区。"
+
+#. Error a tool of the box reports (update-release-unknown). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-release-unknown"
+msgid "Unknown release {tag} – run the check first."
+msgstr "未知的发行版 {tag} – 请先运行检查。"
+
+#. Error a tool of the box reports (update-unsigned).
+#, fuzzy
+msgctxt "error:update-unsigned"
+msgid "This release is not signed – it is not installed."
+msgstr "此发行版未签名 – 不予安装。"
+
+#. Error a tool of the box reports (update-download-signature).
+#, fuzzy
+msgctxt "error:update-download-signature"
+msgid "The download of the signature failed."
+msgstr "下载签名失败。"
+
+#. Error a tool of the box reports (update-download-checksum).
+#, fuzzy
+msgctxt "error:update-download-checksum"
+msgid "The download of the checksum failed."
+msgstr "下载校验和失败。"
+
+#. Error a tool of the box reports (update-download-firmware).
+#, fuzzy
+msgctxt "error:update-download-firmware"
+msgid "The download of the firmware failed."
+msgstr "下载固件失败。"
+
+#. Error a tool of the box reports (update-signature-invalid).
+#, fuzzy
+msgctxt "error:update-signature-invalid"
+msgid "The signature of this release is not valid – it is not installed."
+msgstr "此发行版的签名无效 – 不予安装。"
+
+#. Error a tool of the box reports (update-busy). Keep the values: {state}
+#, fuzzy
+msgctxt "error:update-busy"
+msgid "An update is under way ({state})."
+msgstr "正在进行更新（{state}）。"
+
+#. Error a tool of the box reports (update-no-upload).
+#, fuzzy
+msgctxt "error:update-no-upload"
+msgid "No uploaded file."
+msgstr "没有已上传的文件。"
+
+#. Error a tool of the box reports (update-move-file).
+#, fuzzy
+msgctxt "error:update-move-file"
+msgid "The uploaded file could not be moved."
+msgstr "无法移动已上传的文件。"
+
+#. Error a tool of the box reports (update-move-signature).
+#, fuzzy
+msgctxt "error:update-move-signature"
+msgid "The uploaded signature could not be moved."
+msgstr "无法移动已上传的签名。"
+
+#. Error a tool of the box reports (update-signature-mismatch).
+#, fuzzy
+msgctxt "error:update-signature-mismatch"
+msgid "The signature does not match this file."
+msgstr "签名与此文件不符。"
+
+#. Error a tool of the box reports (update-read-upload).
+#, fuzzy
+msgctxt "error:update-read-upload"
+msgid "The uploaded file cannot be read."
+msgstr "无法读取已上传的文件。"
+
+#. Error a tool of the box reports (update-erase-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-erase-failed"
+msgid "Erasing {part} failed. {detail}"
+msgstr "擦除 {part} 失败。{detail}"
+
+#. Error a tool of the box reports (update-write-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-write-failed"
+msgid "Writing {part} failed. {detail}"
+msgstr "写入 {part} 失败。{detail}"
+
+#. Error a tool of the box reports (update-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback"
+msgid "{part}: what was written reads back differently – DO NOT RESTART, write the firmware again."
+msgstr "{part}：写入的内容回读不一致 – 请勿重启，请重新写入固件。"
+
+#. Error a tool of the box reports (update-readback-safe). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback-safe"
+msgid "{part}: what was written reads back differently – the running system is untouched, try the update again."
+msgstr "{part}：写入的内容回读不一致 – 正在运行的系统未受影响，请重试更新。"
+
+#. Error a tool of the box reports (update-no-partition). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-no-partition"
+msgid "The flash partition “{part}” was not found."
+msgstr "未找到闪存分区“{part}”。"
+
+#. Error a tool of the box reports (update-image-too-large). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-image-too-large"
+msgid "{part}: the image is larger than the partition."
+msgstr "{part}：映像比分区大。"
+
+#. Error a tool of the box reports (update-bank-unknown).
+#, fuzzy
+msgctxt "error:update-bank-unknown"
+msgid "The running bank is not known (shareos-bank status)."
+msgstr "不知道正在运行的 bank 区（shareos-bank status）。"
+
+#. Error a tool of the box reports (update-start-unconfirmed).
+#, fuzzy
+msgctxt "error:update-start-unconfirmed"
+msgid "This start is not confirmed yet – wait a minute and try again."
+msgstr "本次启动尚未确认 – 请等待一分钟后重试。"
+
+#. Error a tool of the box reports (update-bank-not-set). Keep the values: {bank}, {detail}
+#, fuzzy
+msgctxt "error:update-bank-not-set"
+msgid "Bank {bank} is written, but the start from it could not be set. {detail}"
+msgstr "bank 区 {bank} 已写入，但无法设置从它启动。{detail}"
+
+#. Error a tool of the box reports (update-not-downloaded). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-not-downloaded"
+msgid "The release {tag} is not downloaded and verified."
+msgstr "发行版 {tag} 尚未下载并校验。"
+
+#. Error a tool of the box reports (update-signature-stale).
+#, fuzzy
+msgctxt "error:update-signature-stale"
+msgid "The signature is not valid any more – it is not installed."
+msgstr "签名已不再有效 – 不予安装。"
+
+#. Error a tool of the box reports (update-not-ours).
+#, fuzzy
+msgctxt "error:update-not-ours"
+msgid "Not signed by the ShareOS project."
+msgstr "未由 ShareOS 项目签名。"
+
+#. Error a tool of the box reports (update-wrong-board). Keep the values: {model}
+#, fuzzy
+msgctxt "error:update-wrong-board"
+msgid "Refusing to write the flash: unexpected board “{model}”."
+msgstr "拒绝写入闪存：意外的主板“{model}”。"
+
+#. Error a tool of the box reports (update-runs-from-ram).
+#, fuzzy
+msgctxt "error:update-runs-from-ram"
+msgid "The system runs from RAM – create a volume first (Storage), restart, then update."
+msgstr "系统正从内存运行 – 请先创建卷（存储），重启后再更新。"
+
+#. Error a tool of the box reports (update-not-from-flash).
+#, fuzzy
+msgctxt "error:update-not-from-flash"
+msgid "The system does not run from the flash (no UBIFS on /overlay) – use shareos-install-ubi."
+msgstr "系统不是从闪存运行（/overlay 上没有 UBIFS）– 请使用 shareos-install-ubi。"
+
+#. Error a tool of the box reports (update-stage-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-stage-failed"
+msgid "The system could not be staged in /overlay (full?). {detail}"
+msgstr "无法在 /overlay 中准备系统（已满？）。{detail}"
+
+#. Error a tool of the box reports (update-no-cancel).
+#, fuzzy
+msgctxt "error:update-no-cancel"
+msgid "An update cannot be cancelled while the flash is written."
+msgstr "写入闪存期间无法取消更新。"

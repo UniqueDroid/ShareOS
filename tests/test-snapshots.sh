@@ -77,7 +77,16 @@ check "unchanged file is a hard link (no space twice)" "[ \$(ino $B/$S1/2026/b.t
 check "changed file: new in the new snapshot, old in the old one" "[ \"\$(cat $R$B/$S2/a.txt)\" = neu ] && [ \"\$(cat $R$B/$S1/a.txt)\" = eins ]"
 check "deleted file: gone in the new snapshot, still in the old one" "[ ! -e $R$B/$S2/d.txt ] && [ -f $R$B/$S1/d.txt ]"
 check "status lists both snapshots, newest first, and the last result" "u status | js \"[j for j in d['jobs'] if j['name']=='fotos'][0]['snapshots'][0]['name']=='$S2' and len(d['jobs'][0]['snapshots'])==2 and d['jobs'][0]['last']['state']=='ok'\""
-check "log written" "u log '{\"name\":\"fotos\"}' | js \"'Number of files' in d['log']\""
+check "log: the files that were copied and the summary, no unchanged file" "u log '{\"name\":\"fotos\"}' | js \"'Number of files' in d['log'] and d['log'].split('===')[-2].count(' a.txt')==1 and ' 2026/b.txt' not in d['log'].split('===')[-2] and not d['cut']\""
+# a name that looks like a line of the summary, and one with an umlaut
+run "echo x > '/mnt/daten/fotos/Number of files: 999'; echo y > '/mnt/daten/fotos/Übung.txt'" >/dev/null
+sleep 1.2
+check "a file name is never taken for the summary" "run 'shareos-snapshot run fotos' | js \"d.get('ok') and 0<d['files']<50 and d['changed']==2\""
+check "log: an umlaut in a name is readable" "u log '{\"name\":\"fotos\"}' | js \"'Übung.txt' in d['log']\""
+get() { run "cd /www && QUERY_STRING='t=$1' REQUEST_METHOD=GET sh /www/cgi-bin/files"; }
+o=$(u log_file '{"name":"fotos"}'); tk=$(echo "$o" | sed -n 's/.*t=\([0-9a-f]*\).*/\1/p')
+check "log: the whole file by a one-time address" "get $tk > $T/dl; grep -q 'snapshots-fotos.log' $T/dl && grep -q 'Number of files:' $T/dl && ! get $tk | grep -q 'Number of files:'" "$o"
+check "log: unknown job refused" "u log_file '{\"name\":\"nix\"}' | js \"d.get('error')=='unknown job'\""
 
 # retention: old snapshots by day; keep_daily 3, nothing else
 for n in 2026-01-01_030000 2026-01-01_120000 2026-01-02_030000 2026-01-03_030000 2026-01-04_030000; do mkdir -p $R$B/$n; done
@@ -98,10 +107,17 @@ dd if=/dev/urandom of=$R/mnt/daten/fotos/viel/gross.bin bs=1M count=400 status=n
 u run '{"name":"fotos"}' >/dev/null
 sleep 1
 check "a running snapshot shows as running" "u status | js \"d['jobs'][0]['running']\""
+check "log: the running job shows in it what it has copied" "u log '{\"name\":\"fotos\"}' | js \"d['log'].split('===')[-1].count('viel/f')>5\""
 check "stop" "u stop '{\"name\":\"fotos\"}' | js \"d.get('ok')\""
 i=0; while u status | js "d['jobs'][0]['running']" && [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done
 check "stopped: state stopped, no new snapshot, the half one stays for the next run" "u status | js \"d['jobs'][0]['last']['state']=='stopped'\" && [ -d $R$B/.incomplete ] && ! pgrep -f '[r]sync .*/Snapshots/fotos/' >/dev/null"
 check "next run continues and finishes" "run 'shareos-snapshot run fotos' | js \"d.get('ok')\" && [ ! -e $R$B/.incomplete ] && [ -f $R$B/\$(ls $R$B | grep -E '^[0-9]{4}-' | tail -1)/viel/f399 ]"
+
+check "log: a long run – the page gets the end, from the start of a line, the file has all" "u log '{\"name\":\"fotos\"}' | js \"len(d['log'])<=65536\" && grep -q 'viel/f0$' $R$B/.log"
+head -c 200000 /dev/zero | tr '\0' 'x' | fold -w 79 > $T/long; cat $T/long $R$B/.log > $T/both; cp $T/both $R$B/.log
+check "log: longer than the page shows is marked" "u log '{\"name\":\"fotos\"}' | js \"d['cut'] and len(d['log'])<=65536\""
+run 'shareos-snapshot run fotos' >/dev/null
+check "log: the next run keeps only the end of the old ones" "[ \$(stat -c %s $R$B/.log) -lt 80000 ]"
 
 # a whole drive into a folder on the same drive: the snapshots stay out
 u job_set '{"name":"alles","new":true,"source":"volume:daten","target":"daten","every":"week","time":"04:30","keep_last":0,"keep_daily":0,"keep_weekly":2,"keep_monthly":0,"exclude":[],"enabled":true}' >/dev/null

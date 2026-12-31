@@ -362,14 +362,18 @@ cmd_run() {
 	[ -f "$lf" ] && [ "$(stat -c %s "$lf")" -gt 262144 ] && tail -c 131072 "$lf" > "$lf.old" && mv "$lf.old" "$lf"
 	bw=$(job bwlimit); [ -n "$bw" ] || bw=$(uci -q get cloud.global.bwlimit)
 	set -- "$@" --config "$c" --transfers 2 --checkers 4 --buffer-size 4M --use-mmap \
-		--low-level-retries 5 --retries 2 --stats 1m --stats-one-line -v --log-file "$lf.run"
+		--low-level-retries 5 --retries 2 --stats 1m --stats-one-line -v --log-file "$lf"
 	[ -n "$bw" ] && set -- "$@" --bwlimit "$bw"
 	printf 'state=running\nstarted=%s\n' "$(date +%s)" > $ST/$J.state
-	: > "$lf.run"; [ "$o" != - ] && chown "$o":users "$lf.run"
+	# straight into the log, so that it can be read while the job runs; what
+	# this run writes begins behind $from
+	rm -f "$lf.run"   # left over by an older version
+	printf '=== %s %s: %s\n' "$(date '+%Y/%m/%d %H:%M:%S')" "$J" "$(job mode)" >> "$lf"
+	if [ "$o" = - ]; then chown root:root "$lf"; else chown "$o":users "$lf"; fi
+	from=$(($(stat -c %s "$lf") + 1))
 	as_owner "$o" "$rc" "$@" &
 	echo $! > $ST/$J.pid
 	wait $!; rc_exit=$?
-	cat "$lf.run" >> "$lf"
 	# a system job that downloaded into a personal folder (also a share with
 	# its path in one): what came down belongs to that user, not to root –
 	# personal folders get no share ACLs, so root's files were closed to the
@@ -380,9 +384,8 @@ cmd_run() {
 			[ "$(uci -q get accounts."$u")" = user ] && [ "$(owner_home "$u")" = "${src%%/home/*}/home/$u" ] \
 				&& find "$src" -xdev -user root -exec chown -h "$u":users {} + 2>/dev/null ;;
 	esac
-	summary=$(grep -E 'Transferred:' "$lf.run" | tail -n1 | sed 's/.*Transferred: *//' | cut -c1-120)
-	err=$(grep -E ' ERROR ' "$lf.run" | tail -n1 | sed 's/.* ERROR : *//' | cut -c1-200)
-	rm -f "$lf.run"
+	summary=$(tail -c "+$from" "$lf" | grep -E 'Transferred:' | tail -n1 | sed 's/.*Transferred: *//' | cut -c1-120)
+	err=$(tail -c "+$from" "$lf" | grep -E ' ERROR ' | tail -n1 | sed 's/.* ERROR : *//' | cut -c1-200)
 	# what went wrong: rclone's own words, or its exit code as a kind
 	[ -n "$err" ] || err=$(err_line cloud-rclone-exit "code=$rc_exit")
 	if [ $rc_exit = 0 ]; then

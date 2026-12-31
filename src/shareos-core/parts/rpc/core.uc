@@ -11,7 +11,7 @@
 //   shareos.recovery status | apply | discard | apps_install | apps_dismiss   (after a restore)
 //   shareos.paperless get | set_global | test | inbox_set | inbox_del | run | tags | log
 //   shareos.cloud    status | install | remotes | remote_add | remote_del | remote_test |
-//                    jobs | job_set | job_del | job_run | job_stop | job_log
+//                    jobs | job_set | job_del | job_run | job_stop | job_log | job_log_file
 //   shareos.files    roots | list | mkdir | rename | move | delete | ticket |
 //                    openers | app_ticket   (open a file in an app)
 //                    (file browser: admins all volumes, users their personal folder)
@@ -365,6 +365,15 @@ function new_token() {
 	let t = '';
 	for (let i = 0; i < length(r); i++) t += sprintf('%02x', ord(r, i));
 	return t;
+}
+
+function pct_enc(s) {
+	let o = '';
+	for (let i = 0; i < length(s); i++) {
+		let c = ord(s, i);
+		o += (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || index('-._~', chr(c)) >= 0 ? chr(c) : sprintf('%%%02X', c);
+	}
+	return o;
 }
 
 /* ---------- the ubus objects and their methods ----------

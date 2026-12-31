@@ -31,7 +31,7 @@ vm.runInContext(fs.readFileSync(path.join(WWW, 'i18n.js'), 'utf8') + '\nthis.loa
 
 	// whole texts, texts with values, words left over
 	check('a whole text', t('Log out'), 'Abmelden');
-	check('a text with a value that is a text of its own', t('Download: the signature does not match this file'), 'Herunterladen: die Signatur passt nicht zu dieser Datei');
+	check('a text with a value that is a text of its own', t('Download: signature file is invalid'), 'Herunterladen: die Signaturdatei ist ungültig');
 	check('a state behind a name', t('crond · stopped'), 'crond · gestoppt');
 	check('a state behind a prefix', t('Storage: stopped'), 'Speicher: gestoppt');
 

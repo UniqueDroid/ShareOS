@@ -232,7 +232,7 @@ das Modul beim ersten Start von selbst (`cat /etc/shareos/module-migrated.cloud`
 0. **Apps → Store → Cloud → Installieren.** Der Reiter *CLOUD* erscheint hinter *APPS*.
 1. **Cloud → rclone installieren** (lädt rclone von GitHub, braucht einen eingerichteten Apps-Bereich).
 2. **Konto hinzufügen**: Nextcloud/WebDAV, S3 oder SFTP direkt; Google Drive, OneDrive, Dropbox: auf dem PC `rclone config` ausführen und den fertigen Abschnitt aus `rclone.conf` einfügen. **Testen** zeigt, ob die Anmeldung klappt.
-3. **Neuer Auftrag**: Ordner auf dem NAS, Konto, Ordner in der Cloud, Richtung (Hochladen ist die sichere Wahl, Spiegeln löscht auf der Zielseite), Zeitplan. **Jetzt starten** und das **Protokoll** ansehen.
+3. **Neuer Auftrag**: Ordner auf dem NAS, Konto, Ordner in der Cloud, Richtung (Hochladen ist die sichere Wahl, Spiegeln löscht auf der Zielseite), Zeitplan. **Jetzt starten** und das **Protokoll** ansehen: Es füllt sich, während der Auftrag läuft, und *Herunterladen* liefert es ganz.
 
 Benutzer dürfen eigene Konten und Aufträge anlegen, wenn im Benutzerkonto
 „Darf eigene Cloud-Sync-Aufträge anlegen“ gesetzt ist (braucht einen
@@ -315,8 +315,8 @@ Ab der ersten Version mit Release-Schlüssel auf der Box (*System → Firmware* 
 1. Update von GitHub auf ein neueres Release: Nach dem Download steht im Hinweis „… Die Signatur des ShareOS-Projekts ist gültig.“ **Installieren** geht wie bisher.
 2. *Firmware-Datei einspielen* mit der `.tar` und ihrer `.sig` aus dem Release: derselbe Hinweis.
 3. Die `.tar` ohne `.sig`: Im Hinweis steht „Nicht vom ShareOS-Projekt signiert.“; **Installieren** fragt zuerst *Unsignierte Firmware installieren?*. **Abbrechen** lässt alles, wie es ist.
-4. Die `.tar` mit der `.sig` eines anderen Releases: abgelehnt („the signature does not match this file“).
-5. Ein Release von vor der Signierung, in der Versionsliste gewählt: abgelehnt („this release is not signed – not installed“); es lässt sich nur als Datei einspielen (Schritt 3).
+4. Die `.tar` mit der `.sig` eines anderen Releases: abgelehnt („Die Signatur passt nicht zu dieser Datei.“).
+5. Ein Release von vor der Signierung, in der Versionsliste gewählt: abgelehnt („Dieses Release ist nicht signiert – es wird nicht installiert.“); es lässt sich nur als Datei einspielen (Schritt 3).
 6. Das Siegel: *Neueste* und die Versionen ab 0.3.0-beta.10 in der Liste tragen **SIGNIERT** (in der Liste ein Schild), ältere nicht. Nach einem Update von GitHub und dem Neustart trägt *Installiert* **SIGNIERT** (ab dem zweiten Update nach 0.3.0-beta.12 – die Version, die installiert, muss das Siegel kennen). Nach Schritt 3 und dem Neustart steht bei *Installiert* „Aus einer Datei ohne Signatur installiert“, ohne Siegel.
 7. Am PC: `openssl dgst -sha256 -verify release.pub -signature ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar.sig ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar` gibt `Verified OK` aus (`release.pub` aus dem Repository, `src/shareos-core/etc/shareos/`).
 
@@ -449,7 +449,7 @@ Braucht zwei Laufwerke mit ext4 oder Btrfs (z. B. die Platte und eine USB-Festpl
 4. *Snapshots (2)* → beim älteren *Im Dateibrowser öffnen*: die gelöschte Datei ist dort, mit dem alten Inhalt der geänderten. Datei zurück in die Freigabe kopieren.
 5. Im Terminal: `du -sh /mnt/<ziel>/Snapshots/fotos/*` – der zweite Snapshot belegt fast nichts (Hardlinks); `ls -ld /mnt/<ziel>/Snapshots` → `drwx------ root`.
 6. Einen großen Ordner sichern, nach ein paar Sekunden *Stopp*: „abgebrochen“; das nächste *Jetzt sichern* macht weiter.
-7. *Protokoll* am Auftrag: die rsync-Zusammenfassung. Ziel-USB-Platte abziehen, *Jetzt sichern*: „Fehler“ und eine Meldung (Glocke, E-Mail/Push falls eingerichtet).
+7. *Protokoll* am Auftrag, während er läuft: Die kopierten Dateien erscheinen Zeile für Zeile, und die Ansicht bleibt am Ende; wer hochscrollt, bleibt an seiner Stelle. Nach dem Ende: die Zusammenfassung von rsync. *Herunterladen* liefert das ganze Protokoll als `snapshots-fotos.log`. Ziel-USB-Platte abziehen, *Jetzt sichern*: „Fehler“ und eine Meldung (Glocke, E-Mail/Push falls eingerichtet).
 8. `cat /etc/crontabs/root`: eine Zeile `15 3 * * * /usr/sbin/shareos-snapshot run fotos`. Am nächsten Morgen ist der Snapshot von 3:15 da.
 9. *Entfernen* → „Snapshots auch löschen?“ → *Snapshots löschen*: Auftrag und Ordner sind weg.
 

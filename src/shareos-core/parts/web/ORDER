@@ -3,6 +3,7 @@
 # constant of another part while the page loads.
 core.js
 ui.js
+joblog.js
 session.js
 layout.js
 overview.js

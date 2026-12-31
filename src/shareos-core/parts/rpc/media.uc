@@ -115,15 +115,6 @@ function files_list(u, root, rel, hidden) {
 		free: length(df) >= 4 ? +df[3] * 1024 : null, size: length(df) >= 4 ? +df[1] * 1024 : null };
 }
 
-function pct_enc(s) {
-	let o = '';
-	for (let i = 0; i < length(s); i++) {
-		let c = ord(s, i);
-		o += (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || index('-._~', chr(c)) >= 0 ? chr(c) : sprintf('%%%02X', c);
-	}
-	return o;
-}
-
 // favourite apps of an account ("FAV APPS" bar): root keeps them in shareos.ui,
 // every other account in its accounts section
 function fav_of(c, u) {

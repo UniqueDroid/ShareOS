@@ -74,6 +74,8 @@ function snap_save(a) {
 	return { ok: true };
 }
 
+function snap_log(c, n) { return '/mnt/' + (c.get('snapshots', n, 'target') ?? '-') + '/Snapshots/' + n + '/.log'; }
+
 /* ========== methods (joined after the helpers of all parts, see build-parts.sh) ========== */
 
 add_methods({
@@ -149,8 +151,17 @@ add_methods({
 			call: function(req) {
 				let n = req.args.name, c = cursor();
 				if (!match(n ?? '', SNAP_JOB_RE) || c.get('snapshots', n) != 'job') return { error: 'unknown job' };
-				let t = readfile('/mnt/' + (c.get('snapshots', n, 'target') ?? '-') + '/Snapshots/' + n + '/.log') ?? '';
-				return { log: length(t) > 16384 ? substr(t, length(t) - 16384) : t };
+				return joblog_end(snap_log(c, n));
+			}
+		},
+
+		log_file: {   // a one-time address of the whole log
+			args: { name: '' },
+			call: function(req) {
+				let n = req.args.name, c = cursor();
+				if (!match(n ?? '', SNAP_JOB_RE) || c.get('snapshots', n) != 'job') return { error: 'unknown job' };
+				let f = snap_log(c, n);
+				return stat(f) ? files_ticket('get', 'root', f, 'snapshots-' + n + '.log') : { error: 'not found' };
 			}
 		}
 	}

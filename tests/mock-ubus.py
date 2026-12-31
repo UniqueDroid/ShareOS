@@ -266,6 +266,15 @@ def pl_global():
     return {'url': g['url'], 'enabled': g['enabled'], 'interval': g['interval'], 'after': g['after'], 'last': int(time.time()) - 70}
 
 
+JOBLOG = {}
+
+
+def job_log(kind, running, head, line, end):
+    # the log of a job: every look at a running one finds five lines more
+    n = JOBLOG[kind] = JOBLOG.get(kind, 40) + (5 if running else 0)
+    return {'log': head + ''.join(line % (i % 60, i) for i in range(n)) + ('' if running else end), 'cut': n > 60}
+
+
 def cloud_jobs(owner):
     now = int(time.time())
     out = []
@@ -808,7 +817,11 @@ def call(obj, method, args):
             j = sn[args['name']]; j['snapshots'] = [x for x in j['snapshots'] if x['name'] != args['snapshot']]
             return {'ok': True, 'jobs': jobs()}
         if method == 'log':
-            return {'log': '=== 2026-10-21_031500 share:photos, rsync 0\nNumber of files: 18,342\nNumber of regular files transferred: 27\n'}
+            return job_log('snap', sn[args['name']]['running'], '=== 2026-10-21_031500 share:photos: reading the list of files …\n',
+                           '2026/10/21 03:15:%02d 2026/IMG_%04d.jpg\n', '=== 2026-10-21_031640 rsync 0\n')
+        if method == 'log_file':
+            TICKETS['joblog'] = ('joblog', '', 'snapshots-%s.log' % args['name'], 'get')
+            return {'url': '/cgi-bin/files?t=joblog'}
     if obj == 'shareos.cloud':
         c = STATE['cloud']
         if method == 'status':
@@ -829,7 +842,11 @@ def call(obj, method, args):
                 c['jobs'].pop(args['name'], None)
             return {'ok': True, 'jobs': cloud_jobs(None)}
         if method == 'job_log':
-            return {'lines': ['2026/10/18 03:00:01 INFO  : Starting upload to b2backup:nas/photos', '2026/10/18 03:01:01 INFO  : 312 / 312 files, 1.2 GiB, 100%', '2026/10/18 03:01:05 INFO  : done']}
+            return job_log('cloud', c['jobs'][args['name']]['state'] == 'running', '=== 2026/10/18 03:00:01 %s: upload\n' % args['name'],
+                           '2026/10/18 03:00:%02d INFO  : 2026/IMG_%04d.jpg: Copied (new)\n', '2026/10/18 03:01:05 INFO  : 1.2 GiB / 1.2 GiB, 100%\n')
+        if method == 'job_log_file':
+            TICKETS['joblog'] = ('joblog', '', 'cloud-%s.log' % args['name'], 'get')
+            return {'url': '/cgi-bin/files?t=joblog'}
         return {'started': True}
     if obj == 'shareos.accounts':
         if method == 'add':
@@ -1346,9 +1363,17 @@ def call(obj, method, args):
         # MOCK_CHECK_ERROR: the updater ends with an error of its own
         if os.environ.get('MOCK_CHECK_ERROR') and STATE.get('check_auto_t'):
             r['state'] = 'error'
-            r['error'] = 'unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)'
+            r['error'] = 'The firmware name of this box is not known (/tmp/sys/board.env, /etc/shareos-release).'
+            r['error_kind'] = 'update-no-fwname'
         if fails and STATE.get('check_auto_t'):
-            r['check_failed'] = {'time': int(STATE['check_auto_t']) + 1, 'error': 'curl: (6) Could not resolve host: api.github.com'}
+            d = 'curl: (6) Could not resolve host: api.github.com'
+            r['check_failed'] = {'time': int(STATE['check_auto_t']) + 1, 'error': 'GitHub could not be reached. ' + d,
+                                 'error_kind': 'update-check-failed', 'error_args': {'detail': d}}
+        # MOCK_CLOUD_KIND=1: the last update ended with an error – the box says it in
+        # its language (here German), with the kind; the page shows it as it is
+        if os.environ.get('MOCK_CLOUD_KIND'):
+            r.update({'state': 'error', 'error': 'Die Firmware ist für „DNS-325-rev-Ax“, diese Box braucht „DNS-320L-rev-Ax“ – Check and Recovery',
+                      'error_kind': 'update-wrong-box', 'error_args': {'got': 'DNS-325-rev-Ax', 'want': 'DNS-320L-rev-Ax'}})
         if STATE.get('acked'):
             del r['last_upgrade']
         return r
