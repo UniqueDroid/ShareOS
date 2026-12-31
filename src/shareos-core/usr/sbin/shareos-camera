@@ -51,7 +51,7 @@
 //
 //   SHAREOS_ROOT=<dir>  fake root (tests); SHAREOS_CAMERA_PATH: PATH for the tools
 //
-import { readfile, writefile, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
+import { readfile, writefile, rename, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
 import { cursor } from 'uci';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
@@ -74,7 +74,7 @@ const VOL_RE = /^\/mnt\/([a-z0-9_-]+)\//;
 const FOLDER_RE = /^\/mnt\/[a-z0-9_-]+(\/[^\/.][^\/]*)+$/;
 const URL_RE = /^(rtsps?):\/\/(([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/?=&%:+,;-]*)?)$/;
 // a Xiaomi camera: xiaomi://<IPv4>?did=…&model=…&region=…[&subtype=…]
-const XIAOMI_RE = /^xiaomi:\/\/([0-9]{1,3}(\.[0-9]{1,3}){3})\?(did=[A-Za-z0-9._-]{1,64}&model=[a-z0-9._-]{1,64})&region=(cn|de|i2|ru|sg|tw|us)(&subtype=(hd|sd|auto|[0-5]))?$/;
+const XIAOMI_RE = /^xiaomi:\/\/([0-9]{1,3}(\.[0-9]{1,3}){3})\?(did=[A-Za-z0-9._-]{1,64}&model=[A-Za-z0-9._-]{1,64})&region=(cn|de|i2|ru|sg|tw|us)(&subtype=(hd|sd|auto|[0-5]))?$/;
 const REGION_RE = /^(cn|de|i2|ru|sg|tw|us)$/;
 const MAC_RE = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
 // private networks: home, Tailscale (100.64/10), VPN tunnels, the box itself
@@ -550,6 +550,7 @@ function cmd_access() {
 	let host = rd(ROOT + '/proc/sys/kernel/hostname') || 'shareos';
 	let web = tls ? 'https' : 'http', p = BACKENDS[b].ports, l = {};
 	for (let cam in cameras()) {
+		if (is_xiaomi(cam.url) && (b == 'mediamtx' || !account())) continue;
 		let s = cam.sub_url != '' ? cam.id + '_sub' : null;
 		if (b == 'mediamtx')
 			l[cam.id] = { rtsp: 'rtsp://' + host + ':' + p.rtsp + '/' + cam.id,
@@ -572,8 +573,10 @@ function cmd_access() {
 /* ---------- sign-in to Xiaomi and the list of its cameras ---------- */
 
 function xstate(o) {
-	sh('umask 077; mkdir -p ' + shq(XRUN) + ' && chmod 711 ' + shq(XRUN) + '; : >> ' + shq(XSTATE));
-	writefile(XSTATE, sprintf('%J\n', { time: time(), ...o }));
+	sh('umask 077; mkdir -p ' + shq(XRUN) + ' && chmod 711 ' + shq(XRUN) + '; : > ' + shq(XSTATE + '.new'));
+	// in one step: the web interface may be reading it
+	writefile(XSTATE + '.new', sprintf('%J\n', { time: time(), ...o }));
+	rename(XSTATE + '.new', XSTATE);
 }
 function xstate_read() {
 	let s = jparse(readfile(XSTATE) || 'null');
@@ -604,7 +607,7 @@ function helper_start(a) {
 function helper(path, body) {
 	let f = XRUN + '/body';
 	if (body != null) { sh('umask 077; : > ' + shq(f)); writefile(f, body); }
-	let r = sh('curl -s -m 60 --unix-socket ' + shq(XSOCK) + (body != null ? ' --data-binary @' + shq(f) : '') +
+	let r = sh('curl -s -m 60 --max-filesize 2097152 --unix-socket ' + shq(XSOCK) + (body != null ? ' --data-binary @' + shq(f) : '') +
 		' -w ' + shq('\n%{http_code}') + ' ' + shq('http://localhost/api/xiaomi' + path));
 	unlink(f);
 	let i = rindex(r.out, '\n');
@@ -619,9 +622,10 @@ function login(a) {
 	let body = step + '=' + pct(a[step]) + (step == 'username' ? '&password=' + pct(a.password) : '');
 	let r = helper('', body), j = r.status == 401 ? jparse(r.body) : null;
 	if (type(j) == 'object' && j.captcha) { xstate({ state: 'captcha', captcha: j.captcha }); return; }
-	if (type(j) == 'object') { xstate({ state: 'verify', verify: j.verify_email ?? j.verify_phone ?? '' }); return; }
+	let to = type(j) == 'object' ? j.verify_email ?? j.verify_phone : null;
+	if (to) { xstate({ state: 'verify', verify: to }); return; }
 	if (r.status != 200) xfail(reason(r));
-	let m = match(readfile(XCONF) ?? '', /\nxiaomi:\n[ \t]+"?([0-9]+)"?:[ \t]*"?([^"\n]+)"?/);
+	let m = match(readfile(XCONF) ?? '', /\nxiaomi:\n[ \t]+["']?([0-9]+)["']?:[ \t]*["']?([^"' \t\r\n]+)/);
 	end(XPID);
 	sh('rm -rf ' + shq(XDIR));
 	if (!m) xfail('Xiaomi gave no token');
@@ -629,8 +633,9 @@ function login(a) {
 	sh('umask 077; : > ' + shq(TOKEN));
 	writefile(TOKEN, sprintf('%J\n', { id: m[1], token: m[2] }));
 	chmod(TOKEN, 0600);
+	// a program of its own: when the service does not start, the sign-in still counts
+	if (pid()) sh(shq(SELF) + ' restart');
 	xstate({ state: 'signed-in' });
-	restart_if_running();
 }
 
 function list(region) {
@@ -644,7 +649,7 @@ function list(region) {
 	if (r.status != 200 && !(r.status == 404 && index(r.body, 'no sources') >= 0)) xfail(reason(r));
 	for (let s in (type(j) == 'object' && type(j.sources) == 'array' ? j.sources : [])) {
 		let u = match(s.url ?? '', /@([0-9.]+)\?(did=[^&]+&model=[^&]+)$/);
-		let mac = match(s.info ?? '', /mac: ([0-9A-Fa-f:]{17})/);
+		let mac = match(s.info ?? '', /mac: (([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})/);
 		let url = u ? 'xiaomi://' + u[1] + '?' + u[2] + '&region=' + region : '';
 		// without an address in the home network go2rtc cannot reach it
 		if (match(url, XIAOMI_RE)) push(l, { name: s.name ?? '', url, mac: mac ? lc(mac[1]) : '' });
@@ -672,7 +677,7 @@ function cmd_xiaomi(what, args) {
 		let f = XRUN + '/job';
 		sh('umask 077; : > ' + shq(f));
 		writefile(f, sprintf('%J', a));
-		sh(sprintf('( %s xiaomi-job %s </dev/null >/dev/null 2>&1 & )', SELF, what));
+		sh(sprintf('( %s xiaomi-job %s </dev/null >/dev/null 2>&1 & )', shq(SELF), what));
 	} else if (what == 'login') login(a);
 	else list(a.region);
 	out(xstate_read());
@@ -681,11 +686,13 @@ function cmd_xiaomi(what, args) {
 function cmd_xiaomi_job(what) {
 	let f = XRUN + '/job', a = jparse(readfile(f) || 'null');
 	unlink(f);
-	if (type(a) != 'object') exit(1);
+	if (type(a) != 'object') xfail('failed');
 	if (what == 'login') login(a); else list(a.region);
 }
 
 function cmd_xiaomi_logout() {
+	// a sign-in that is still running would bring the token back
+	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
 	end(XPID);
 	unlink(TOKEN);
 	sh('rm -rf ' + shq(XRUN));
@@ -738,7 +745,7 @@ case 'boot':
 	if (conf().enabled && backend()) { start(); out(status()); } else out({ started: false });
 	break;
 case 'restart': stop(); if (conf().enabled) start(); out(status()); break;
-case 'stop-all': stop(); out({ ok: true }); break;
+case 'stop-all': stop(); end(XPID); sh('rm -rf ' + shq(XDIR)); out({ ok: true }); break;
 case 'log': { let t = readfile(LOG) ?? ''; out({ log: length(t) > 16384 ? substr(t, length(t) - 16384) : t }); break; }
 default:
 	print('usage: shareos-camera status|set|cam-set|cam-remove|xiaomi-login|xiaomi-list|xiaomi-state|xiaomi-logout|access|viewer-reset|prune|boot|restart|stop-all|log\n');

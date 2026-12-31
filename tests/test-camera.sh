@@ -56,6 +56,7 @@ chmod 755 "$F"/*
 
 export SHAREOS_ROOT=$R FAKE=$F SHAREOS_CAMERA_PATH="$F:/usr/bin:/bin"
 run() { "$UCODE" -L "${BIN:+$BIN/../lib/ucode}" "$P" "$@"; }
+printf '#!/bin/sh\nexec "%s" -L "%s" "%s" "$@"\n' "$UCODE" "${BIN:+$BIN/../lib/ucode}" "$P" > "$F/tool"; chmod 755 "$F/tool"; export SHAREOS_CAMERA_SELF=$F/tool
 runj() { local c=$1; shift; printf '%s' "$c" | run "$@"; }
 js() { python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if ($1) else 1)"; }
 conf() { python3 -c "import json,sys; d=json.load(open('$R/tmp/shareos-camera/config.yml')); sys.exit(0 if ($1) else 1)"; }
@@ -145,6 +146,8 @@ xa 401 '{"verify_email":"m***@home.org"}'
 check "Xiaomi: then a code by e-mail" "runj '{\"captcha\":\"abcd\"}' xiaomi-login | js \"d['state']=='verify' and d['verify']=='m***@home.org'\" && [ \"\$(cat $F/body)\" = captcha=abcd ]"
 xa 200
 check "Xiaomi: signed in, the helper ends" "runj '{\"verify\":\"123456\"}' xiaomi-login | js \"d['state']=='signed-in' and d['account']=='8150001'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ]"
+xa 401 '{"error":"other"}'
+check "Xiaomi: an unknown answer is an error, not a question for a code" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"d['state']=='error' and d['account']=='8150001'\""
 check "Xiaomi: the token root only (0600), never in an answer or on a command line" "[ \"\$(stat -c %a $R/etc/shareos/camera/xiaomi.json)\" = 600 ] && ! run status | grep -qF \"\$xtok\" && ! run xiaomi-state | grep -qF \"\$xtok\" && ! grep -qF \"\$xtok\" $F/log"
 check "Xiaomi: the running service has both streams now" "conf \"d['streams']['baby']==['xiaomi://8150001:de@192.168.1.61?did=100000001&model=chuangmi.camera.026c02'] and d['streams']['baby_sub'][0].endswith('&subtype=sd') and d['xiaomi']=={'8150001':'\$xtok'} and 'xiaomi' in d['app']['modules']\" && run status | js \"d['cameras'][1]['missing'] is None and d['cameras'][0]['missing'] is None\""
 check "Xiaomi: viewers do not reach go2rtc's Xiaomi page" "conf \"not [p for p in d['api']['allow_paths'] if 'xiaomi' in p]\""
@@ -159,9 +162,12 @@ check "Xiaomi: wrong hardware address refused" "runj '{\"id\":\"baby\",\"mac\":\
 printf '#!/bin/sh\necho "$*" > "$FAKE/self"\n' > "$F/self"; chmod 755 "$F/self"
 check "Xiaomi: --bg comes back at once, the job file is root only" "SHAREOS_CAMERA_SELF=$F/self run xiaomi-list de --bg | js \"d['state']=='running'\" && [ \"\$(stat -c %a $R/run/shareos-camera-xiaomi/job)\" = 600 ]"
 check "Xiaomi: no second request meanwhile" "run xiaomi-list de | js \"'still running' in d['error']\""
+check "Xiaomi: no sign-out while a request runs" "run xiaomi-logout | js \"'still running' in d['error']\" && [ -e $R/etc/shareos/camera/xiaomi.json ]"
 xa 404 'no sources'
 check "Xiaomi: the job leaves its result, not its input" "run xiaomi-job list; run xiaomi-state | js \"d['state']=='list' and d['region']=='de'\" && [ ! -e $R/run/shareos-camera-xiaomi/job ]"
 check "MediaMTX chosen: the Xiaomi camera is left out and says why" "runj '{\"backend\":\"mediamtx\"}' set | js \"d['cameras'][1]['missing']=='program'\" && conf \"'baby' not in d['paths'] and 'front-door' in d['paths']\""
+check "Xiaomi: a job without its input ends with an error" "run xiaomi-job list; run xiaomi-state | js \"d['state']=='error'\""
+check "MediaMTX chosen: no address for the Xiaomi camera" "run access | js \"list(d['cameras'])==['front-door']\""
 check "MediaMTX chosen: a new Xiaomi camera is refused" "runj '{\"name\":\"y\",\"url\":\"'\"\$X\"'\"}' cam-set | js \"'need go2rtc' in d['error']\""
 runj '{"backend":"go2rtc"}' set >/dev/null
 check "Xiaomi: signed out, the token and the streams are gone" "run xiaomi-logout | js \"d['account'] is None and d['state']=='idle'\" && [ ! -e $R/etc/shareos/camera/xiaomi.json ] && conf \"'baby' not in d['streams'] and d['xiaomi']=={}\""
