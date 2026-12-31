@@ -14,6 +14,18 @@
 # certificate of the web interface.
 #
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+# An error is its kind and its values (fail share-not-vault), the sentence is
+# made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
 PORT=${SHAREOS_TERMINAL_PORT:-7681}
 PIDF=/var/run/shareos-terminal.pid
 
@@ -25,7 +37,7 @@ stop() {
 }
 
 start() {
-	command -v ttyd >/dev/null || { echo "error: ttyd is not installed" >&2; exit 1; }
+	command -v ttyd >/dev/null || { fail terminal-no-ttyd; exit 1; }
 	stop
 	tok=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
 	set -- -p "$PORT" -b "/$tok" -o -W -m 1 -O -t titleFixed="ShareOS Terminal" -t fontSize=14 -t disableLeaveAlert=true
@@ -33,7 +45,7 @@ start() {
 	if [ "$TLS" = tls ]; then
 		crt=$(uci -q get shareos.web.cert || echo /etc/ssl/shareos/server.crt)
 		key=$(uci -q get shareos.web.key || echo /etc/ssl/shareos/server.key)
-		[ -s "$crt" ] && [ -s "$key" ] || { echo "error: no certificate" >&2; exit 1; }
+		[ -s "$crt" ] && [ -s "$key" ] || { fail terminal-no-cert; exit 1; }
 		set -- "$@" -S -C "$crt" -K "$key"
 	fi
 	(

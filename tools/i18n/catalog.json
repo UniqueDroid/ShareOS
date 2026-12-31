@@ -1812,10 +1812,8 @@
 		"The icons go back to their default places; windows stay where they are.",
 		"not a vault",
 		"only accounts with an SMB password can unlock a vault",
-		"no access to this share",
 		"too many wrong passwords – try again in 10 minutes",
 		"wrong password",
-		"invalid time (1–480 minutes)",
 		"unknown share",
 		"a vault needs SMB",
 		"a vault needs a drive with Linux permissions (ext4 or Btrfs)",
@@ -2020,7 +2018,6 @@
 		"job still running",
 		"a storage job is already running",
 		"gateway and IP address are the same",
-		"URL and token needed",
 		"the snapshot is running – stop it first",
 		"already running",
 		"a storage job is running",
@@ -2065,9 +2062,6 @@
 		"this port cannot be used",
 		"FTP server",
 		"vsftpd, shares and personal folders",
-		"the FTP server is not installed (system app \"ftp\" in the store)",
-		"this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS",
-		"\"only encrypted\" needs the certificate of the web interface, and there is none",
 		"PORT",
 		"ShareOS is installed on the drive.",
 		"Restart the box now: after that it runs from the drive and settings are kept.",
@@ -5420,6 +5414,154 @@
 		[
 			"update-no-cancel",
 			"An update cannot be cancelled while the flash is written."
+		],
+		[
+			"user-home-taken",
+			"A folder home/{name} is already on {volume} and belongs to {owner} – move or remove it first."
+		],
+		[
+			"user-home-orphan",
+			"A folder home/{name} is already on {volume} and belongs to a deleted account – move or remove it first."
+		],
+		[
+			"user-password-short",
+			"The password needs at least 8 characters."
+		],
+		[
+			"user-password-colon",
+			"The password must not contain a colon."
+		],
+		[
+			"user-password-failed",
+			"The password could not be set."
+		],
+		[
+			"user-fullname-chars",
+			"The full name must not contain a colon, a quotation mark or a backslash."
+		],
+		[
+			"user-fullname-long",
+			"The full name is too long (at most 64 characters)."
+		],
+		[
+			"user-quota-invalid",
+			"Invalid quota."
+		],
+		[
+			"user-role-invalid",
+			"Invalid role."
+		],
+		[
+			"group-unknown",
+			"Unknown group “{name}”."
+		],
+		[
+			"account-name-invalid",
+			"Invalid name – small letters a–z, digits and _, starting with a letter, at most 32 characters."
+		],
+		[
+			"name-reserved",
+			"The name “{name}” is reserved."
+		],
+		[
+			"user-exists",
+			"The user “{name}” exists already."
+		],
+		[
+			"user-name-is-group",
+			"There is a group named “{name}”."
+		],
+		[
+			"user-name-is-share",
+			"There is a share named “{name}”, and that would be the address of the personal folder – rename the share or choose another name."
+		],
+		[
+			"user-home-is-share",
+			"There is a share named “{name}”, and that would be the address of the personal folder – rename the share first."
+		],
+		[
+			"user-create-failed",
+			"The account could not be created."
+		],
+		[
+			"user-unknown",
+			"Unknown user “{name}”."
+		],
+		[
+			"group-exists",
+			"The group “{name}” exists already."
+		],
+		[
+			"group-name-is-user",
+			"There is a user named “{name}”."
+		],
+		[
+			"altf-nothing-kept",
+			"No Alt-F settings are kept (System → General → first-run wizard)."
+		],
+		[
+			"share-not-vault",
+			"This share is not a vault."
+		],
+		[
+			"share-no-access",
+			"This account has no access to this share."
+		],
+		[
+			"vault-time-invalid",
+			"Invalid time (1–480 minutes)."
+		],
+		[
+			"share-drive-unmounted",
+			"The drive of this share is not mounted."
+		],
+		[
+			"ftp-not-installed",
+			"The FTP server is not installed (system app “ftp” in the store)."
+		],
+		[
+			"ftp-no-tcpsvd",
+			"This firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS."
+		],
+		[
+			"ftp-needs-cert",
+			"“Only encrypted” needs the certificate of the web interface, and there is none."
+		],
+		[
+			"ftp-not-started",
+			"The FTP server did not start (is port {port} in use?)."
+		],
+		[
+			"paperless-test-needs",
+			"URL and token are needed."
+		],
+		[
+			"paperless-token-rejected",
+			"Paperless rejected the token (HTTP {code})."
+		],
+		[
+			"paperless-unreachable",
+			"Paperless could not be reached. {detail}"
+		],
+		[
+			"paperless-http",
+			"HTTP {code} – is this the Paperless address?"
+		],
+		[
+			"altf-no-config",
+			"This box has no config partition."
+		],
+		[
+			"altf-not-found",
+			"No Alt-F settings were found."
+		],
+		[
+			"terminal-no-ttyd",
+			"ttyd is not installed."
+		],
+		[
+			"terminal-no-cert",
+			"There is no certificate for the terminal."
 		]
 	]
 }

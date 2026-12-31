@@ -62,11 +62,11 @@ check "user added without SSH shell" "grep -q '^anna:.*:/bin/false\$' $R/etc/pas
 o=$(run "echo tvtvtv-1 | shareos-users add tv share")
 check "share-only user added" "run 'uci get accounts.tv.role' | grep -qx share"
 o=$(run "echo short | shareos-users add bob share")
-check "short password rejected" "echo \"\$o\" | grep -q '8 characters' && ! grep -q '^bob:' $R/etc/passwd"
+check "short password rejected" "echo \"\$o\" | grep -q 'user-password-short' && ! grep -q '^bob:' $R/etc/passwd"
 o=$(run "echo geheim-1 | shareos-users add root share")
 check "reserved name rejected" "echo \"\$o\" | grep -q reserved"
 o=$(run "echo geheim-1 | shareos-users add Bad share")
-check "invalid name rejected" "echo \"\$o\" | grep -q 'invalid name'"
+check "invalid name rejected" "echo \"\$o\" | grep -q 'account-name-invalid'"
 check "group members written" "grep -qE '^familie:x:[0-9]+:(jan,anna|anna,jan)\$' $R/etc/group"
 check "home folder created, private" "[ -d $R/mnt/daten/home/jan ] && [ \"\$(stat -c %a $R/mnt/daten/home/jan)\" = 700 ]"
 check "web login for the admin" "run 'uci get rpcd.acc_jan.read' | grep -qx '\*'"
@@ -100,7 +100,7 @@ A=$(rpc shareos.accounts list '{}')
 check "accounts list" "echo '$A' | js \"[u['name'] for u in d['users']]==['anna','jan','tv'] and d['groups'][0]['members']==['anna','jan'] or d['groups'][0]['members']==['jan','anna']\""
 check "rpc: add with an invalid role rejected" "rpc shareos.accounts add '{\"name\":\"max\",\"role\":\"boss\",\"password\":\"geheim-1\"}' | grep -q 'invalid role'"
 check "rpc: add" "rpc shareos.accounts add '{\"name\":\"max\",\"role\":\"share\",\"password\":\"geheim-1\",\"groups\":[\"familie\"]}' | js \"any(u['name']=='max' for u in d['users'])\""
-check "rpc: unknown group rejected" "rpc shareos.accounts set '{\"name\":\"max\",\"groups\":[\"nope\"]}' | grep -q 'unknown group'"
+check "rpc: unknown group rejected" "rpc shareos.accounts set '{\"name\":\"max\",\"groups\":[\"nope\"]}' | grep -q '\"error_kind\": *\"group-unknown\"'"
 
 # --- shares -------------------------------------------------------------------
 S1=$(rpc shareos.shares set '{"name":"fotos","volume":"daten","path":"Fotos","comment":"Familienfotos","smb":true,"rw":["jan"],"ro":["@familie"]}')
@@ -163,11 +163,11 @@ rpc shareos.shares del '{"name":"janhome"}' >/dev/null
 # accounts and personal folders
 rpc shareos.shares set '{"name":"paul","volume":"daten","smb":true,"rw":["jan"]}' >/dev/null
 o=$(run "echo paulpaul-1 | shareos-users add paul user --home=daten")
-check "users: no personal folder for an account that has the name of a share" "echo \"\$o\" | grep -q 'there is a share named paul' && ! grep -q '^paul:' $R/etc/passwd"
+check "users: no personal folder for an account that has the name of a share" "echo \"\$o\" | grep -q 'user-name-is-share.*name=paul' && ! grep -q '^paul:' $R/etc/passwd"
 rpc shareos.shares del '{"name":"paul"}' >/dev/null
 mkdir -p $R/mnt/daten/home/eva
 o=$(run "echo evaeva-12 | shareos-users add eva user --home=daten")
-check "users: a folder of that name that belongs to someone else is not taken over" "echo \"\$o\" | grep -q 'already on daten' && ! grep -q '^eva:' $R/etc/passwd && [ \"\$(stat -c %u $R/mnt/daten/home/eva)\" = 0 ]"
+check "users: a folder of that name that belongs to someone else is not taken over" "echo \"\$o\" | grep -q 'user-home-taken.*name=eva.*volume=daten.*owner=root' && ! grep -q '^eva:' $R/etc/passwd && [ \"\$(stat -c %u $R/mnt/daten/home/eva)\" = 0 ]"
 rmdir $R/mnt/daten/home/eva
 T1=$(run "echo tomtom-12 | shareos-users add tom share >/dev/null 2>&1; id -u tom; mkdir -p /etc/shareos/desktop; echo {} > /etc/shareos/desktop/tom.json; shareos-users del tom >/dev/null 2>&1")
 T2=$(run "echo timtim-12 | shareos-users add tim share >/dev/null 2>&1; id -u tim; shareos-users del tim >/dev/null 2>&1")
@@ -191,7 +191,7 @@ check "vault: cron locks what runs out" "grep -q 'shareos-shares vault-expire' $
 check "vault: shown to anna, locked" "rpc shareos.me get '{\"ubus_rpc_session\":\"$SID\"}' | js \"[(s['vault'],s['vault_until'],s['access']) for s in d['shares'] if s['name']=='tresor']==[(True,0,'ro')]\""
 # what a user reaches over the network (for servers beside SMB: shareos-ftp)
 check "access: a locked vault is not among what anna reaches" "! run 'shareos-shares access anna' | grep -q '^tresor '"
-check "access: an unknown account is an error" "run 'shareos-shares access ghost' | grep -q 'unknown user'"
+check "access: an unknown account is an error" "run 'shareos-shares access ghost' | grep -q 'user-unknown.*name=ghost'"
 # FTP per share: on its own (without SMB), off for a share over SMB, and a
 # share saved before the switch existed follows SMB
 rpc shareos.shares set '{"name":"ftpnur","volume":"daten","smb":false,"ftp":true,"rw":["jan"]}' >/dev/null
@@ -221,7 +221,7 @@ check "Time Machine: there on the other boxes" "rpc shareos.shares list '{}' | j
 rpc shareos.shares del '{"name":"tmziel"}' >/dev/null
 rpc shareos.shares del '{"name":"ftpnur"}' >/dev/null; rpc shareos.shares del '{"name":"smbnur"}' >/dev/null
 check "vault: wrong password refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"password\":\"falsch\"}' | grep -q 'wrong password' && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf"
-check "vault: a share that is no vault cannot be unlocked" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"fotos\",\"password\":\"neu12345\"}' | grep -q 'not a vault'"
+check "vault: a share that is no vault cannot be unlocked" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"fotos\",\"password\":\"neu12345\"}' | grep -q '\"error_kind\": *\"share-not-vault\"'"
 U1=$(rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":10,\"password\":\"neu12345\"}")
 check "vault: unlocked for anna for 10 minutes" "echo '$U1' | js \"d['ok'] and 590<=d['until']-__import__('time').time()<=610 and [s['vault_until'] for s in d['shares'] if s['name']=='tresor']==[d['until']]\""
 check "vault: exported for anna only" "grep -A12 '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf | grep -q 'valid users = anna ' && grep -A12 '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf | grep -q 'guest ok = no'"
@@ -236,8 +236,8 @@ rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\"
 echo "anna $(( $(date +%s) - 5 ))" > $R/tmp/shareos-vault/tresor
 run 'shareos-shares vault-expire' >/dev/null
 check "vault: the time ran out – locked again by cron" "[ ! -e $R/tmp/shareos-vault/tresor ] && ! grep -q '^\[tresor\]' $R/etc/ksmbd/ksmbd.conf && ! vacl | grep -q '^user:anna:'"
-check "vault: invalid time refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":999,\"password\":\"neu12345\"}' | grep -q 'invalid time'"
-check "vault: tool refuses users without rights" "run 'shareos-shares vault-unlock tresor tv 5' | grep -q 'no access'"
+check "vault: invalid time refused" "rpc shareos.me vault_unlock '{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"minutes\":999,\"password\":\"neu12345\"}' | grep -q '\"error_kind\": *\"vault-time-invalid\"'"
+check "vault: tool refuses users without rights" "run 'shareos-shares vault-unlock tresor tv 5' | grep -q 'share-no-access'"
 run 'shareos-shares apply' >/dev/null; sleep 1
 check "vault: apply keeps it locked" "! vacl | grep -q '^user:[a-z]' && vacl | grep -qx 'default:user:jan:rwx'"
 for i in 1 2 3 4 5; do rpc shareos.me vault_unlock "{\"ubus_rpc_session\":\"$SID\",\"share\":\"tresor\",\"password\":\"x$i\"}" >/dev/null; done

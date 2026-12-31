@@ -405,7 +405,11 @@ out(failure('snapshot-idle', { job }));
   `shareos-power`, `shareos-smart`, what `shareos-notify` says when a
   message cannot be sent, `shareos-apps` and `shareos-update` (its kinds
   start with `update-`; the error kept in its state is said anew in the
-  language the box has when it is asked). The other tools still write English sentences, which
+  language the box has when it is asked), and of the shell tools `shareos-users`,
+  `shareos-shares`, `shareos-ftp`, `shareos-paperless` (the connection test),
+  `shareos-terminal` and `shareos-altf`. A wrong call of a tool (`usage: …`,
+  an unknown option) stays an English line: only a person at the terminal
+  sees it. The other tools still write English sentences, which
   the browser translates where it knows them.
 - What a check of an app package finds (`app.json` is not valid JSON,
   `service.delay is 0 … 60 seconds`) is for whoever built the package: it

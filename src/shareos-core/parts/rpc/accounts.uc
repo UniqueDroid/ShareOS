@@ -207,9 +207,9 @@ function vault_list(u) {
 // wrong passwords within 10 minutes block unlocking for that account
 function vault_unlock(u, share, minutes, password) {
 	let c = cursor();
-	if (!valid_name(share) || c.get('shares', share) != 'share' || c.get('shares', share, 'vault') != '1') return { error: 'not a vault' };
+	if (!valid_name(share) || c.get('shares', share) != 'share' || c.get('shares', share, 'vault') != '1') return kind_error('share-not-vault');
 	if (u == 'root' || !acc_name_ok(u)) return { error: 'only accounts with an SMB password can unlock a vault' };
-	if (!vault_access(c, share, u)) return { error: 'no access to this share' };
+	if (!vault_access(c, share, u)) return kind_error('share-no-access');
 	let f = VAULT_FAILS + '.' + u, now = time();
 	let fails = filter(map(split(readfile(f) ?? '', '\n'), (x) => +x), (t) => t > now - 600);
 	if (length(fails) >= 5) return { error: 'too many wrong passwords – try again in 10 minutes' };
@@ -220,7 +220,7 @@ function vault_unlock(u, share, minutes, password) {
 	}
 	unlink(f);
 	let m = minutes != null && minutes !== '' ? int(+minutes) : vault_ttl(c.get('shares', share, 'vault_ttl'));
-	if (!(m >= 1 && m <= 480)) return { error: 'invalid time (1–480 minutes)' };
+	if (!(m >= 1 && m <= 480)) return kind_error('vault-time-invalid');
 	let r = sh(SHARES + ' vault-unlock ' + shq(share) + ' ' + shq(u) + ' ' + m);
 	let t = match(r.out, /until=([0-9]+)/);
 	if (r.rc != 0 || !t) return tool_result(r);
@@ -229,7 +229,7 @@ function vault_unlock(u, share, minutes, password) {
 
 function vault_lock(share, u) {
 	let c = cursor();
-	if (!valid_name(share) || c.get('shares', share) != 'share' || c.get('shares', share, 'vault') != '1') return { error: 'not a vault' };
+	if (!valid_name(share) || c.get('shares', share) != 'share' || c.get('shares', share, 'vault') != '1') return kind_error('share-not-vault');
 	let r = sh(SHARES + ' vault-lock ' + shq(share) + (u ? ' ' + shq(u) : ''));
 	return r.rc == 0 ? { ok: true, share } : tool_result(r);
 }
@@ -253,7 +253,7 @@ function vault_set(share, on, ttl) {
 	}
 	if (on != null) c.set('shares', share, 'vault', on ? '1' : '0');
 	if (ttl != null) {
-		if (!(+ttl >= 1 && +ttl <= 480)) return { error: 'invalid time (1–480 minutes)' };
+		if (!(+ttl >= 1 && +ttl <= 480)) return kind_error('vault-time-invalid');
 		c.set('shares', share, 'vault_ttl', '' + int(+ttl));
 	}
 	c.commit('shares');
@@ -391,7 +391,7 @@ add_methods({
 					if (!a.smb || vault) return { error: 'a Time Machine target is shared over SMB and is no vault' };
 					if (c.get('storage', a.volume, 'fstype') in [ 'vfat', 'exfat', 'ntfs' ]) return { error: 'Time Machine needs a drive with ext4 or Btrfs' };
 				}
-				if (a.vault_ttl != null && a.vault_ttl !== 0 && !(+a.vault_ttl >= 1 && +a.vault_ttl <= 480)) return { error: 'invalid time (1–480 minutes)' };
+				if (a.vault_ttl != null && a.vault_ttl !== 0 && !(+a.vault_ttl >= 1 && +a.vault_ttl <= 480)) return kind_error('vault-time-invalid');
 				c.set('shares', 'global', 'global');
 				c.set('shares', a.name, 'share');
 				c.set('shares', a.name, 'volume', a.volume);
@@ -439,7 +439,7 @@ add_methods({
 			args: { name: '', user: '' },
 			call: function(req) {
 				let u = req.args.user;
-				if (u && !acc_name_ok(u)) return { error: 'unknown user' };
+				if (u && !acc_name_ok(u)) return kind_error('user-unknown', 'name=' + u);
 				let r = vault_lock(req.args.name, u || null);
 				return r.error ? r : { ok: true, ...share_list() };
 			}

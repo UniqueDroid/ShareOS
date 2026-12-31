@@ -16,12 +16,24 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 X=/tmp/shareos-altf
 KEEP=/etc/shareos/altf
 
-die() { echo "error=$*"; exit 1; }
+# An error is its kind and its values (fail share-not-vault), the sentence is
+# made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { echo "error=$(err_line "$@")"; exit 1; }
 
 extract() {
 	rm -rf $X; mkdir -p $X/mnt $X/etc
 	mtd=$(sed -n 's/^mtd\([0-9]*\):.*"config"$/\1/p' /proc/mtd)
-	[ -n "$mtd" ] || die "no config partition"
+	[ -n "$mtd" ] || die altf-no-config
 	# DNS-327L: UBI instead of jffs2 – not read yet, and the jffs2 driver would
 	# report every block of it in the kernel log
 	[ "$(nanddump -q -l 2048 "/dev/mtd$mtd" 2>/dev/null | head -c 4 | tr -d '\000')" = "UBI#" ] && { echo "found=0"; exit 0; }
@@ -60,7 +72,7 @@ scan() {
 
 import() {
 	( scan ) > $X.scan || true
-	grep -q '^found=1' $X.scan || die "no Alt-F settings found"
+	grep -q '^found=1' $X.scan || die altf-not-found
 	h=$(sed -n 's/^hostname=//p' $X.scan)
 	if echo "$h" | grep -qE '^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'; then
 		echo "$h" > /etc/hostname; hostname "$h"; echo "imported=hostname"

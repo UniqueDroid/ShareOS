@@ -39,6 +39,18 @@ EXPORTS=/etc/exports
 AVAHI_SMB=/etc/avahi/services/smb.service
 VAULT=/tmp/shareos-vault                 # <share>: lines "<user> <until>"
 
+# An error is its kind and its values (fail share-not-vault), the sentence is
+# made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
 log() { logger -t shareos-shares "$*"; echo "$*"; }
 
 shares() { uci -q show shares | sed -n "s/^shares\.\([^.=]*\)=share$/\1/p"; }
@@ -441,11 +453,11 @@ cmd_status() {
 valid_share() { echo "$1" | grep -qE '^[a-z0-9][a-z0-9_]{0,15}$' && [ "$(uci -q get shares."$1")" = share ]; }
 
 cmd_vault_unlock() {   # share user minutes
-	valid_share "$1" && vault "$1" || { echo "error: not a vault"; return 1; }
-	echo "$2" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$2" >/dev/null 2>&1 || { echo "error: unknown user"; return 1; }
-	[ -n "$(user_access "$1" "$2")" ] || { echo "error: no access to this share"; return 1; }
-	echo "$3" | grep -qE '^[0-9]+$' && [ "$3" -ge 1 ] && [ "$3" -le 480 ] || { echo "error: invalid time (1–480 minutes)"; return 1; }
-	p=$(share_path "$1") && volume_mounted "$(get "$1" volume)" || { echo "error: the drive is not mounted"; return 1; }
+	valid_share "$1" && vault "$1" || { fail share-not-vault; return 1; }
+	echo "$2" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$2" >/dev/null 2>&1 || { fail user-unknown "name=$2"; return 1; }
+	[ -n "$(user_access "$1" "$2")" ] || { fail share-no-access; return 1; }
+	echo "$3" | grep -qE '^[0-9]+$' && [ "$3" -ge 1 ] && [ "$3" -le 480 ] || { fail vault-time-invalid; return 1; }
+	p=$(share_path "$1") && volume_mounted "$(get "$1" volume)" || { fail share-drive-unmounted; return 1; }
 	mkdir -p "$VAULT" && chmod 700 "$VAULT"
 	until=$(( $(now) + $3 * 60 ))
 	{ grep -v "^$2 " "$VAULT/$1" 2>/dev/null; echo "$2 $until"; } > "$VAULT/$1.new" && mv "$VAULT/$1.new" "$VAULT/$1"
@@ -468,7 +480,7 @@ vault_close() {   # share [user]
 	return 0
 }
 cmd_vault_lock() {   # share [user]
-	valid_share "$1" && vault "$1" || { echo "error: not a vault"; return 1; }
+	valid_share "$1" && vault "$1" || { fail share-not-vault; return 1; }
 	vault_close "$1" "$2"
 	log "vault $1 locked${2:+ for $2}"
 	write_smb
@@ -502,7 +514,7 @@ cmd_vault_expire() {
 # switched on for FTP by their lists (guest shares to read), a vault only
 # while this user has it unlocked (shareos-ftp).
 cmd_access() {   # user
-	echo "$1" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$1" >/dev/null 2>&1 || { echo "error: unknown user"; return 1; }
+	echo "$1" | grep -qE '^[a-z][a-z0-9_]{0,31}$' && id -u "$1" >/dev/null 2>&1 || { fail user-unknown "name=$1"; return 1; }
 	v=$(uci -q get accounts."$1".home)
 	[ -n "$v" ] && volume_mounted "$v" && [ -d "/mnt/$v/home/$1" ] && echo "home rw /mnt/$v/home/$1"
 	for s in $(shares); do
