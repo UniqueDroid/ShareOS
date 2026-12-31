@@ -370,5 +370,36 @@ check "… box in German: status says the noted failure in German" "$(run status
 sed -i "s|option lang .*|option lang 'en'|" "$ROOT/etc/config/shareos"
 sed -i "s|option api .*|option api '$API'|" "$ROOT/etc/config/shareos"
 
+# an update that was cut off, and one that is under way: what the box was doing
+# is part of the kind, not an English word set into the sentence
+SD=$ROOT/tmp/shareos-update; mkdir -p $SD
+st() { printf '{"state":"%s","step":"%s","pid":%s}' "$1" "$2" "$3" > $SD/state.json; }
+st flashing 'write rootfs.squashfs' 999999
+check "cut off while a part was written: the kind names the step, the part is a value" "$(run status)" "d['state']=='error' and d['error_kind']=='update-interrupted-write' and d['error_args']=={'part':'rootfs.squashfs'}"
+st flashing 'erase uImage' 999999
+check "… while a part was erased" "$(run status)" "d['error_kind']=='update-interrupted-erase' and d['error_args']=={'part':'uImage'}"
+st flashing 'verify uImage' 999999
+check "… while a part was read back" "$(run status)" "d['error_kind']=='update-interrupted-verify'"
+st flashing 'start bank 2 once' 999999
+check "… while the bank was set" "$(run status)" "d['error_kind']=='update-interrupted-bank' and d['error_args']=={'bank':'2'}"
+st flashing 'check bundle' 999999
+check "… while the file was checked" "$(run status)" "d['error_kind']=='update-interrupted-bundle'"
+st flashing 'stage rootfs' 999999
+check "… while the new system was prepared" "$(run status)" "d['error_kind']=='update-interrupted-stage'"
+st downloading '' 999999
+check "… while it was downloaded" "$(run status)" "d['error_kind']=='update-interrupted-downloading' and 'downloading' not in d['error']"
+st verifying '' 999999
+check "… while it was checked" "$(run status)" "d['error_kind']=='update-interrupted-verifying'"
+st flashing 'something new' 999999
+check "… at a step without a text of its own: the step as a value" "$(run status)" "d['error_kind']=='update-interrupted' and d['error_args']['where']=='flashing, something new'"
+sh -c 'sleep 60' shareos-update & BP=$!
+st downloading '' $BP
+check "a file while an update is downloaded: refused, the kind says what runs" "$(run local $T/none.tar)" "d['error_kind']=='update-busy-downloading' and 'downloading' not in d['error']"
+st flashing 'write uImage' $BP
+check "… while it is written" "$(run local $T/none.tar)" "d['error_kind']=='update-busy-flashing'"
+st verifying '' $BP
+check "… while it is checked" "$(run local $T/none.tar)" "d['error_kind']=='update-busy-verifying'"
+kill $BP 2>/dev/null; rm -f $SD/state.json
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

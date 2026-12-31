@@ -1708,16 +1708,6 @@
 		"unexpected answer from GitHub",
 		"invalid channel",
 		"release not downloaded and verified",
-		"a firmware update is running",
-		"another firmware write is running",
-		"initramfs in the file is damaged",
-		"initramfs is not a U-Boot image",
-		"initramfs larger than the 3 MB the boot loader loads",
-		"kernel in the file is damaged",
-		"kernel is not a U-Boot image",
-		"kernel larger than the 3 MB the boot loader loads",
-		"not a D-Link firmware file",
-		"the file is damaged (checksum)",
 		"Personal folder on another drive?",
 		"Use the new drive",
 		"Switch the personal folder off?",
@@ -5670,6 +5660,142 @@
 		[
 			"acme-selfsigned-failed",
 			"The self-signed certificate could not be made."
+		],
+		[
+			"bin-not-found",
+			"The file was not found."
+		],
+		[
+			"bin-checksum",
+			"The file is damaged (checksum)."
+		],
+		[
+			"bin-not-dlink",
+			"This is not a D-Link firmware file."
+		],
+		[
+			"bin-kernel-damaged",
+			"The kernel in the file is damaged."
+		],
+		[
+			"bin-initramfs-damaged",
+			"The start system in the file is damaged."
+		],
+		[
+			"bin-other-device",
+			"The file is for another device ({got}, this box: {want})."
+		],
+		[
+			"bin-other-device-unknown",
+			"The file is for another device (this box: {want})."
+		],
+		[
+			"bin-kernel-not-uimage",
+			"The kernel in the file is not a U-Boot image."
+		],
+		[
+			"bin-initramfs-not-uimage",
+			"The start system in the file is not a U-Boot image."
+		],
+		[
+			"bin-no-partitions",
+			"The flash partitions were not found."
+		],
+		[
+			"bin-kernel-too-large",
+			"The kernel is larger than its flash partition."
+		],
+		[
+			"bin-initramfs-too-large",
+			"The start system is larger than its flash partition."
+		],
+		[
+			"bin-kernel-over-3mb",
+			"The kernel is larger than the 3 MB the boot loader loads."
+		],
+		[
+			"bin-initramfs-over-3mb",
+			"The start system is larger than the 3 MB the boot loader loads."
+		],
+		[
+			"bin-partition-missing",
+			"The partition {part} was not found."
+		],
+		[
+			"bin-erase-failed",
+			"Erasing {part} failed."
+		],
+		[
+			"bin-write-failed",
+			"Writing {part} failed."
+		],
+		[
+			"bin-readback-keep-on",
+			"{part} does not read back correctly – do not switch off, write the file again."
+		],
+		[
+			"bin-read-failed",
+			"Reading {part} back failed."
+		],
+		[
+			"bin-readback",
+			"{part} does not read back correctly."
+		],
+		[
+			"bin-box-unsupported",
+			"This box is not supported ({box})."
+		],
+		[
+			"bin-update-running",
+			"A firmware update is under way."
+		],
+		[
+			"bin-write-running",
+			"Another firmware file is being written."
+		],
+		[
+			"update-busy-downloading",
+			"An update is being downloaded."
+		],
+		[
+			"update-busy-verifying",
+			"A downloaded update is being checked."
+		],
+		[
+			"update-busy-flashing",
+			"An update is being written to the flash."
+		],
+		[
+			"update-interrupted-downloading",
+			"The update was interrupted while it was downloaded."
+		],
+		[
+			"update-interrupted-verifying",
+			"The update was interrupted while it was checked."
+		],
+		[
+			"update-interrupted-erase",
+			"The update was interrupted while {part} was erased."
+		],
+		[
+			"update-interrupted-write",
+			"The update was interrupted while {part} was written."
+		],
+		[
+			"update-interrupted-verify",
+			"The update was interrupted while {part} was read back."
+		],
+		[
+			"update-interrupted-bundle",
+			"The update was interrupted while the firmware file was checked."
+		],
+		[
+			"update-interrupted-stage",
+			"The update was interrupted while the new system was prepared."
+		],
+		[
+			"update-interrupted-bank",
+			"The update was interrupted while bank {bank} was set to start."
 		]
 	]
 }

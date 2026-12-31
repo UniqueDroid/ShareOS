@@ -1,3 +1,11 @@
+// "an update is under way": what it is doing is part of the kind
+function update_busy_error(state) {
+	if (state == 'downloading') return kind_error('update-busy-downloading');
+	if (state == 'verifying') return kind_error('update-busy-verifying');
+	if (state == 'flashing') return kind_error('update-busy-flashing');
+	return kind_error('update-busy', 'state=' + state);
+}
+
 /* ========== methods (joined after the helpers of all parts, see build-parts.sh) ========== */
 
 add_methods({
@@ -56,7 +64,7 @@ add_methods({
 					return { error: 'tag missing' };
 				let s = run_updater([ 'status' ]);
 				if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-					return kind_error('update-busy', 'state=' + s.state);
+					return update_busy_error(s.state);
 				return spawn_updater([ 'download', req.args.tag ]);
 			}
 		},
@@ -114,7 +122,7 @@ add_methods({
 				if (!stat('/tmp/shareos-fw/upload.tar')) return kind_error('update-no-upload');
 				let s = run_updater([ 'status' ]);
 				if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-					return kind_error('update-busy', 'state=' + s.state);
+					return update_busy_error(s.state);
 				let sigfile = '';
 				unlink('/tmp/shareos-fw/upload.sig');
 				if ((req.args.sig ?? '') != '') {
@@ -141,7 +149,7 @@ add_methods({
 			call: function() {
 				if (!stat('/tmp/shareos-fw/upload.bin')) return kind_error('update-no-upload');
 				let r = sh('/usr/sbin/shareos-flash-bin info /tmp/shareos-fw/upload.bin'), o = {};
-				if (r.rc != 0) { unlink('/tmp/shareos-fw/upload.bin'); return { error: replace(trim(r.out), /^error: /, '') }; }
+				if (r.rc != 0) { unlink('/tmp/shareos-fw/upload.bin'); return tool_error(r.out); }
 				for (let l in split(r.out, '\n')) { let m = match(l, /^([a-z_]+)=(.*)$/); if (m) o[m[1]] = m[2]; }
 				return o;
 			}
@@ -162,7 +170,7 @@ add_methods({
 				}
 				let r = sh('/usr/sbin/shareos-flash-bin write /tmp/shareos-fw/upload.bin --yes');
 				unlink('/tmp/shareos-fw/upload.bin');
-				if (r.rc != 0) return { error: replace(trim(r.out), /^error: /, '') };
+				if (r.rc != 0) return tool_error(r.out);
 				let m = match(r.out, /kind=([a-z]+)/);
 				return { ok: true, kind: m ? m[1] : 'other' };
 			}
@@ -175,8 +183,7 @@ add_methods({
 				if (out == null) return stat('/tmp/shareos-fw/bin.run') ? { running: true } : { error: 'no firmware write was started' };
 				let rc = match(out, /(^|\n)rc=([0-9]+)/);
 				if (!rc || rc[2] != '0') {
-					let e = match(out, /(^|\n)error: ([^\n]*)/);
-					return { error: e ? e[2] : 'writing the firmware failed' };
+					return tool_error(out, 'writing the firmware failed');
 				}
 				let m = match(out, /kind=([a-z]+)/);
 				return { ok: true, kind: m ? m[1] : 'other' };

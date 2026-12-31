@@ -6768,46 +6768,6 @@ msgid "release not downloaded and verified"
 msgstr "रिलीज़ डाउनलोड और जाँची नहीं गई है"
 
 #, fuzzy
-msgid "a firmware update is running"
-msgstr "फ़र्मवेयर अपडेट चल रहा है"
-
-#, fuzzy
-msgid "another firmware write is running"
-msgstr "एक और फ़र्मवेयर लिखा जा रहा है"
-
-#, fuzzy
-msgid "initramfs in the file is damaged"
-msgstr "फ़ाइल में initramfs क्षतिग्रस्त है"
-
-#, fuzzy
-msgid "initramfs is not a U-Boot image"
-msgstr "initramfs कोई U-Boot इमेज नहीं है"
-
-#, fuzzy
-msgid "initramfs larger than the 3 MB the boot loader loads"
-msgstr "initramfs उन 3 MB से बड़ा है जो बूट लोडर लोड करता है"
-
-#, fuzzy
-msgid "kernel in the file is damaged"
-msgstr "फ़ाइल में कर्नेल क्षतिग्रस्त है"
-
-#, fuzzy
-msgid "kernel is not a U-Boot image"
-msgstr "कर्नेल कोई U-Boot इमेज नहीं है"
-
-#, fuzzy
-msgid "kernel larger than the 3 MB the boot loader loads"
-msgstr "कर्नेल उन 3 MB से बड़ा है जो बूट लोडर लोड करता है"
-
-#, fuzzy
-msgid "not a D-Link firmware file"
-msgstr "यह D-Link फ़र्मवेयर फ़ाइल नहीं है"
-
-#, fuzzy
-msgid "the file is damaged (checksum)"
-msgstr "फ़ाइल क्षतिग्रस्त है (चेकसम)"
-
-#, fuzzy
 msgid "Personal folder on another drive?"
 msgstr "व्यक्तिगत फ़ोल्डर किसी दूसरी ड्राइव पर?"
 
@@ -11350,3 +11310,207 @@ msgstr "Let's Encrypt प्रमाणपत्र का नवीनीक�
 msgctxt "error:acme-selfsigned-failed"
 msgid "The self-signed certificate could not be made."
 msgstr "स्व-हस्ताक्षरित प्रमाणपत्र नहीं बनाया जा सका।"
+
+#. Error a tool of the box reports (bin-not-found).
+#, fuzzy
+msgctxt "error:bin-not-found"
+msgid "The file was not found."
+msgstr "फ़ाइल नहीं मिली।"
+
+#. Error a tool of the box reports (bin-checksum).
+#, fuzzy
+msgctxt "error:bin-checksum"
+msgid "The file is damaged (checksum)."
+msgstr "फ़ाइल क्षतिग्रस्त है (चेकसम)।"
+
+#. Error a tool of the box reports (bin-not-dlink).
+#, fuzzy
+msgctxt "error:bin-not-dlink"
+msgid "This is not a D-Link firmware file."
+msgstr "यह D-Link फ़र्मवेयर फ़ाइल नहीं है।"
+
+#. Error a tool of the box reports (bin-kernel-damaged).
+#, fuzzy
+msgctxt "error:bin-kernel-damaged"
+msgid "The kernel in the file is damaged."
+msgstr "फ़ाइल में कर्नेल क्षतिग्रस्त है।"
+
+#. Error a tool of the box reports (bin-initramfs-damaged).
+#, fuzzy
+msgctxt "error:bin-initramfs-damaged"
+msgid "The start system in the file is damaged."
+msgstr "फ़ाइल में स्टार्ट सिस्टम क्षतिग्रस्त है।"
+
+#. Error a tool of the box reports (bin-other-device). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:bin-other-device"
+msgid "The file is for another device ({got}, this box: {want})."
+msgstr "यह फ़ाइल किसी दूसरे डिवाइस के लिए है ({got}, यह डिवाइस: {want})।"
+
+#. Error a tool of the box reports (bin-other-device-unknown). Keep the values: {want}
+#, fuzzy
+msgctxt "error:bin-other-device-unknown"
+msgid "The file is for another device (this box: {want})."
+msgstr "यह फ़ाइल किसी दूसरे डिवाइस के लिए है (यह डिवाइस: {want})।"
+
+#. Error a tool of the box reports (bin-kernel-not-uimage).
+#, fuzzy
+msgctxt "error:bin-kernel-not-uimage"
+msgid "The kernel in the file is not a U-Boot image."
+msgstr "फ़ाइल में कर्नेल U-Boot इमेज नहीं है।"
+
+#. Error a tool of the box reports (bin-initramfs-not-uimage).
+#, fuzzy
+msgctxt "error:bin-initramfs-not-uimage"
+msgid "The start system in the file is not a U-Boot image."
+msgstr "फ़ाइल में स्टार्ट सिस्टम U-Boot इमेज नहीं है।"
+
+#. Error a tool of the box reports (bin-no-partitions).
+#, fuzzy
+msgctxt "error:bin-no-partitions"
+msgid "The flash partitions were not found."
+msgstr "फ़्लैश पार्टिशन नहीं मिले।"
+
+#. Error a tool of the box reports (bin-kernel-too-large).
+#, fuzzy
+msgctxt "error:bin-kernel-too-large"
+msgid "The kernel is larger than its flash partition."
+msgstr "कर्नेल अपने फ़्लैश पार्टिशन से बड़ा है।"
+
+#. Error a tool of the box reports (bin-initramfs-too-large).
+#, fuzzy
+msgctxt "error:bin-initramfs-too-large"
+msgid "The start system is larger than its flash partition."
+msgstr "स्टार्ट सिस्टम अपने फ़्लैश पार्टिशन से बड़ा है।"
+
+#. Error a tool of the box reports (bin-kernel-over-3mb).
+#, fuzzy
+msgctxt "error:bin-kernel-over-3mb"
+msgid "The kernel is larger than the 3 MB the boot loader loads."
+msgstr "कर्नेल उन 3 MB से बड़ा है जो बूट लोडर लोड करता है।"
+
+#. Error a tool of the box reports (bin-initramfs-over-3mb).
+#, fuzzy
+msgctxt "error:bin-initramfs-over-3mb"
+msgid "The start system is larger than the 3 MB the boot loader loads."
+msgstr "स्टार्ट सिस्टम उन 3 MB से बड़ा है जो बूट लोडर लोड करता है।"
+
+#. Error a tool of the box reports (bin-partition-missing). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-partition-missing"
+msgid "The partition {part} was not found."
+msgstr "पार्टिशन {part} नहीं मिला।"
+
+#. Error a tool of the box reports (bin-erase-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-erase-failed"
+msgid "Erasing {part} failed."
+msgstr "{part} को मिटाना विफल रहा।"
+
+#. Error a tool of the box reports (bin-write-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-write-failed"
+msgid "Writing {part} failed."
+msgstr "{part} को लिखना विफल रहा।"
+
+#. Error a tool of the box reports (bin-readback-keep-on). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback-keep-on"
+msgid "{part} does not read back correctly – do not switch off, write the file again."
+msgstr "{part} सही से वापस नहीं पढ़ा जा रहा – बंद न करें, फ़ाइल दोबारा लिखें।"
+
+#. Error a tool of the box reports (bin-read-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-read-failed"
+msgid "Reading {part} back failed."
+msgstr "{part} को वापस पढ़ना विफल रहा।"
+
+#. Error a tool of the box reports (bin-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback"
+msgid "{part} does not read back correctly."
+msgstr "{part} सही से वापस नहीं पढ़ा जा रहा।"
+
+#. Error a tool of the box reports (bin-box-unsupported). Keep the values: {box}
+#, fuzzy
+msgctxt "error:bin-box-unsupported"
+msgid "This box is not supported ({box})."
+msgstr "यह डिवाइस समर्थित नहीं है ({box})।"
+
+#. Error a tool of the box reports (bin-update-running).
+#, fuzzy
+msgctxt "error:bin-update-running"
+msgid "A firmware update is under way."
+msgstr "फ़र्मवेयर अपडेट चल रहा है।"
+
+#. Error a tool of the box reports (bin-write-running).
+#, fuzzy
+msgctxt "error:bin-write-running"
+msgid "Another firmware file is being written."
+msgstr "एक और फ़र्मवेयर फ़ाइल लिखी जा रही है।"
+
+#. Error a tool of the box reports (update-busy-downloading).
+#, fuzzy
+msgctxt "error:update-busy-downloading"
+msgid "An update is being downloaded."
+msgstr "एक अपडेट डाउनलोड हो रहा है।"
+
+#. Error a tool of the box reports (update-busy-verifying).
+#, fuzzy
+msgctxt "error:update-busy-verifying"
+msgid "A downloaded update is being checked."
+msgstr "डाउनलोड किया गया अपडेट जाँचा जा रहा है।"
+
+#. Error a tool of the box reports (update-busy-flashing).
+#, fuzzy
+msgctxt "error:update-busy-flashing"
+msgid "An update is being written to the flash."
+msgstr "एक अपडेट फ़्लैश में लिखा जा रहा है।"
+
+#. Error a tool of the box reports (update-interrupted-downloading).
+#, fuzzy
+msgctxt "error:update-interrupted-downloading"
+msgid "The update was interrupted while it was downloaded."
+msgstr "अपडेट डाउनलोड के दौरान रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-verifying).
+#, fuzzy
+msgctxt "error:update-interrupted-verifying"
+msgid "The update was interrupted while it was checked."
+msgstr "अपडेट जाँच के दौरान रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-erase). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-erase"
+msgid "The update was interrupted while {part} was erased."
+msgstr "{part} को मिटाते समय अपडेट रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-write). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-write"
+msgid "The update was interrupted while {part} was written."
+msgstr "{part} को लिखते समय अपडेट रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-verify). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-verify"
+msgid "The update was interrupted while {part} was read back."
+msgstr "{part} को वापस पढ़ते समय अपडेट रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-bundle).
+#, fuzzy
+msgctxt "error:update-interrupted-bundle"
+msgid "The update was interrupted while the firmware file was checked."
+msgstr "फ़र्मवेयर फ़ाइल की जाँच के दौरान अपडेट रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-stage).
+#, fuzzy
+msgctxt "error:update-interrupted-stage"
+msgid "The update was interrupted while the new system was prepared."
+msgstr "नया सिस्टम तैयार करते समय अपडेट रुक गया।"
+
+#. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
+#, fuzzy
+msgctxt "error:update-interrupted-bank"
+msgid "The update was interrupted while bank {bank} was set to start."
+msgstr "बैंक {bank} को स्टार्ट के लिए सेट करते समय अपडेट रुक गया।"

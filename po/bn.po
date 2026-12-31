@@ -6768,46 +6768,6 @@ msgid "release not downloaded and verified"
 msgstr "রিলিজটি ডাউনলোড ও যাচাই করা হয়নি"
 
 #, fuzzy
-msgid "a firmware update is running"
-msgstr "একটি ফার্মওয়্যার আপডেট চলছে"
-
-#, fuzzy
-msgid "another firmware write is running"
-msgstr "আরেকটি ফার্মওয়্যার লেখা চলছে"
-
-#, fuzzy
-msgid "initramfs in the file is damaged"
-msgstr "ফাইলের initramfs নষ্ট"
-
-#, fuzzy
-msgid "initramfs is not a U-Boot image"
-msgstr "initramfs কোনো U-Boot ইমেজ নয়"
-
-#, fuzzy
-msgid "initramfs larger than the 3 MB the boot loader loads"
-msgstr "initramfs বুট লোডার যে 3 MB লোড করে তার চেয়ে বড়"
-
-#, fuzzy
-msgid "kernel in the file is damaged"
-msgstr "ফাইলের কার্নেল নষ্ট"
-
-#, fuzzy
-msgid "kernel is not a U-Boot image"
-msgstr "কার্নেল কোনো U-Boot ইমেজ নয়"
-
-#, fuzzy
-msgid "kernel larger than the 3 MB the boot loader loads"
-msgstr "কার্নেল বুট লোডার যে 3 MB লোড করে তার চেয়ে বড়"
-
-#, fuzzy
-msgid "not a D-Link firmware file"
-msgstr "এটি D-Link ফার্মওয়্যার ফাইল নয়"
-
-#, fuzzy
-msgid "the file is damaged (checksum)"
-msgstr "ফাইলটি নষ্ট (চেকসাম)"
-
-#, fuzzy
 msgid "Personal folder on another drive?"
 msgstr "ব্যক্তিগত ফোল্ডার অন্য ড্রাইভে?"
 
@@ -11350,3 +11310,207 @@ msgstr "Let's Encrypt সার্টিফিকেটের নবায়ন
 msgctxt "error:acme-selfsigned-failed"
 msgid "The self-signed certificate could not be made."
 msgstr "স্ব-স্বাক্ষরিত সার্টিফিকেট তৈরি করা যায়নি।"
+
+#. Error a tool of the box reports (bin-not-found).
+#, fuzzy
+msgctxt "error:bin-not-found"
+msgid "The file was not found."
+msgstr "ফাইলটি পাওয়া যায়নি।"
+
+#. Error a tool of the box reports (bin-checksum).
+#, fuzzy
+msgctxt "error:bin-checksum"
+msgid "The file is damaged (checksum)."
+msgstr "ফাইলটি ক্ষতিগ্রস্ত (চেকসাম)।"
+
+#. Error a tool of the box reports (bin-not-dlink).
+#, fuzzy
+msgctxt "error:bin-not-dlink"
+msgid "This is not a D-Link firmware file."
+msgstr "এটি D-Link ফার্মওয়্যার ফাইল নয়।"
+
+#. Error a tool of the box reports (bin-kernel-damaged).
+#, fuzzy
+msgctxt "error:bin-kernel-damaged"
+msgid "The kernel in the file is damaged."
+msgstr "ফাইলের কার্নেল ক্ষতিগ্রস্ত।"
+
+#. Error a tool of the box reports (bin-initramfs-damaged).
+#, fuzzy
+msgctxt "error:bin-initramfs-damaged"
+msgid "The start system in the file is damaged."
+msgstr "ফাইলের স্টার্ট সিস্টেম ক্ষতিগ্রস্ত।"
+
+#. Error a tool of the box reports (bin-other-device). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:bin-other-device"
+msgid "The file is for another device ({got}, this box: {want})."
+msgstr "ফাইলটি অন্য ডিভাইসের জন্য ({got}, এই ডিভাইস: {want})।"
+
+#. Error a tool of the box reports (bin-other-device-unknown). Keep the values: {want}
+#, fuzzy
+msgctxt "error:bin-other-device-unknown"
+msgid "The file is for another device (this box: {want})."
+msgstr "ফাইলটি অন্য ডিভাইসের জন্য (এই ডিভাইস: {want})।"
+
+#. Error a tool of the box reports (bin-kernel-not-uimage).
+#, fuzzy
+msgctxt "error:bin-kernel-not-uimage"
+msgid "The kernel in the file is not a U-Boot image."
+msgstr "ফাইলের কার্নেল U-Boot ইমেজ নয়।"
+
+#. Error a tool of the box reports (bin-initramfs-not-uimage).
+#, fuzzy
+msgctxt "error:bin-initramfs-not-uimage"
+msgid "The start system in the file is not a U-Boot image."
+msgstr "ফাইলের স্টার্ট সিস্টেম U-Boot ইমেজ নয়।"
+
+#. Error a tool of the box reports (bin-no-partitions).
+#, fuzzy
+msgctxt "error:bin-no-partitions"
+msgid "The flash partitions were not found."
+msgstr "ফ্ল্যাশ পার্টিশনগুলো পাওয়া যায়নি।"
+
+#. Error a tool of the box reports (bin-kernel-too-large).
+#, fuzzy
+msgctxt "error:bin-kernel-too-large"
+msgid "The kernel is larger than its flash partition."
+msgstr "কার্নেল তার ফ্ল্যাশ পার্টিশনের চেয়ে বড়।"
+
+#. Error a tool of the box reports (bin-initramfs-too-large).
+#, fuzzy
+msgctxt "error:bin-initramfs-too-large"
+msgid "The start system is larger than its flash partition."
+msgstr "স্টার্ট সিস্টেম তার ফ্ল্যাশ পার্টিশনের চেয়ে বড়।"
+
+#. Error a tool of the box reports (bin-kernel-over-3mb).
+#, fuzzy
+msgctxt "error:bin-kernel-over-3mb"
+msgid "The kernel is larger than the 3 MB the boot loader loads."
+msgstr "কার্নেল বুট লোডার যে 3 MB লোড করে তার চেয়ে বড়।"
+
+#. Error a tool of the box reports (bin-initramfs-over-3mb).
+#, fuzzy
+msgctxt "error:bin-initramfs-over-3mb"
+msgid "The start system is larger than the 3 MB the boot loader loads."
+msgstr "স্টার্ট সিস্টেম বুট লোডার যে 3 MB লোড করে তার চেয়ে বড়।"
+
+#. Error a tool of the box reports (bin-partition-missing). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-partition-missing"
+msgid "The partition {part} was not found."
+msgstr "পার্টিশন {part} পাওয়া যায়নি।"
+
+#. Error a tool of the box reports (bin-erase-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-erase-failed"
+msgid "Erasing {part} failed."
+msgstr "{part} মোছা ব্যর্থ হয়েছে।"
+
+#. Error a tool of the box reports (bin-write-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-write-failed"
+msgid "Writing {part} failed."
+msgstr "{part} লেখা ব্যর্থ হয়েছে।"
+
+#. Error a tool of the box reports (bin-readback-keep-on). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback-keep-on"
+msgid "{part} does not read back correctly – do not switch off, write the file again."
+msgstr "{part} ঠিকভাবে ফিরে পড়া যাচ্ছে না – বন্ধ করবেন না, ফাইলটি আবার লিখুন।"
+
+#. Error a tool of the box reports (bin-read-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-read-failed"
+msgid "Reading {part} back failed."
+msgstr "{part} ফিরে পড়া ব্যর্থ হয়েছে।"
+
+#. Error a tool of the box reports (bin-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback"
+msgid "{part} does not read back correctly."
+msgstr "{part} ঠিকভাবে ফিরে পড়া যাচ্ছে না।"
+
+#. Error a tool of the box reports (bin-box-unsupported). Keep the values: {box}
+#, fuzzy
+msgctxt "error:bin-box-unsupported"
+msgid "This box is not supported ({box})."
+msgstr "এই ডিভাইসটি সমর্থিত নয় ({box})।"
+
+#. Error a tool of the box reports (bin-update-running).
+#, fuzzy
+msgctxt "error:bin-update-running"
+msgid "A firmware update is under way."
+msgstr "একটি ফার্মওয়্যার আপডেট চলছে।"
+
+#. Error a tool of the box reports (bin-write-running).
+#, fuzzy
+msgctxt "error:bin-write-running"
+msgid "Another firmware file is being written."
+msgstr "আরেকটি ফার্মওয়্যার ফাইল লেখা হচ্ছে।"
+
+#. Error a tool of the box reports (update-busy-downloading).
+#, fuzzy
+msgctxt "error:update-busy-downloading"
+msgid "An update is being downloaded."
+msgstr "একটি আপডেট ডাউনলোড হচ্ছে।"
+
+#. Error a tool of the box reports (update-busy-verifying).
+#, fuzzy
+msgctxt "error:update-busy-verifying"
+msgid "A downloaded update is being checked."
+msgstr "ডাউনলোড করা আপডেট যাচাই করা হচ্ছে।"
+
+#. Error a tool of the box reports (update-busy-flashing).
+#, fuzzy
+msgctxt "error:update-busy-flashing"
+msgid "An update is being written to the flash."
+msgstr "একটি আপডেট ফ্ল্যাশে লেখা হচ্ছে।"
+
+#. Error a tool of the box reports (update-interrupted-downloading).
+#, fuzzy
+msgctxt "error:update-interrupted-downloading"
+msgid "The update was interrupted while it was downloaded."
+msgstr "ডাউনলোডের সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-verifying).
+#, fuzzy
+msgctxt "error:update-interrupted-verifying"
+msgid "The update was interrupted while it was checked."
+msgstr "যাচাইয়ের সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-erase). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-erase"
+msgid "The update was interrupted while {part} was erased."
+msgstr "{part} মোছার সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-write). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-write"
+msgid "The update was interrupted while {part} was written."
+msgstr "{part} লেখার সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-verify). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-verify"
+msgid "The update was interrupted while {part} was read back."
+msgstr "{part} ফিরে পড়ার সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-bundle).
+#, fuzzy
+msgctxt "error:update-interrupted-bundle"
+msgid "The update was interrupted while the firmware file was checked."
+msgstr "ফার্মওয়্যার ফাইল যাচাইয়ের সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-stage).
+#, fuzzy
+msgctxt "error:update-interrupted-stage"
+msgid "The update was interrupted while the new system was prepared."
+msgstr "নতুন সিস্টেম প্রস্তুত করার সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
+#, fuzzy
+msgctxt "error:update-interrupted-bank"
+msgid "The update was interrupted while bank {bank} was set to start."
+msgstr "ব্যাংক {bank} স্টার্টের জন্য সেট করার সময় আপডেট থেমে গেছে।"

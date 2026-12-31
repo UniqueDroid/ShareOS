@@ -6768,46 +6768,6 @@ msgid "release not downloaded and verified"
 msgstr "该版本尚未下载并校验"
 
 #, fuzzy
-msgid "a firmware update is running"
-msgstr "固件更新正在进行"
-
-#, fuzzy
-msgid "another firmware write is running"
-msgstr "另一个固件写入正在进行"
-
-#, fuzzy
-msgid "initramfs in the file is damaged"
-msgstr "文件中的 initramfs 已损坏"
-
-#, fuzzy
-msgid "initramfs is not a U-Boot image"
-msgstr "initramfs 不是 U-Boot 映像"
-
-#, fuzzy
-msgid "initramfs larger than the 3 MB the boot loader loads"
-msgstr "initramfs 超过引导加载程序可加载的 3 MB"
-
-#, fuzzy
-msgid "kernel in the file is damaged"
-msgstr "文件中的内核已损坏"
-
-#, fuzzy
-msgid "kernel is not a U-Boot image"
-msgstr "内核不是 U-Boot 映像"
-
-#, fuzzy
-msgid "kernel larger than the 3 MB the boot loader loads"
-msgstr "内核超过引导加载程序可加载的 3 MB"
-
-#, fuzzy
-msgid "not a D-Link firmware file"
-msgstr "不是 D-Link 固件文件"
-
-#, fuzzy
-msgid "the file is damaged (checksum)"
-msgstr "文件已损坏（校验和）"
-
-#, fuzzy
 msgid "Personal folder on another drive?"
 msgstr "将个人文件夹放到另一个驱动器？"
 
@@ -11350,3 +11310,207 @@ msgstr "Let's Encrypt 证书续期失败。"
 msgctxt "error:acme-selfsigned-failed"
 msgid "The self-signed certificate could not be made."
 msgstr "无法生成自签名证书。"
+
+#. Error a tool of the box reports (bin-not-found).
+#, fuzzy
+msgctxt "error:bin-not-found"
+msgid "The file was not found."
+msgstr "未找到文件。"
+
+#. Error a tool of the box reports (bin-checksum).
+#, fuzzy
+msgctxt "error:bin-checksum"
+msgid "The file is damaged (checksum)."
+msgstr "文件已损坏（校验和）。"
+
+#. Error a tool of the box reports (bin-not-dlink).
+#, fuzzy
+msgctxt "error:bin-not-dlink"
+msgid "This is not a D-Link firmware file."
+msgstr "这不是 D-Link 固件文件。"
+
+#. Error a tool of the box reports (bin-kernel-damaged).
+#, fuzzy
+msgctxt "error:bin-kernel-damaged"
+msgid "The kernel in the file is damaged."
+msgstr "文件中的内核已损坏。"
+
+#. Error a tool of the box reports (bin-initramfs-damaged).
+#, fuzzy
+msgctxt "error:bin-initramfs-damaged"
+msgid "The start system in the file is damaged."
+msgstr "文件中的启动系统已损坏。"
+
+#. Error a tool of the box reports (bin-other-device). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:bin-other-device"
+msgid "The file is for another device ({got}, this box: {want})."
+msgstr "此文件适用于其他设备（{got}，本设备：{want}）。"
+
+#. Error a tool of the box reports (bin-other-device-unknown). Keep the values: {want}
+#, fuzzy
+msgctxt "error:bin-other-device-unknown"
+msgid "The file is for another device (this box: {want})."
+msgstr "此文件适用于其他设备（本设备：{want}）。"
+
+#. Error a tool of the box reports (bin-kernel-not-uimage).
+#, fuzzy
+msgctxt "error:bin-kernel-not-uimage"
+msgid "The kernel in the file is not a U-Boot image."
+msgstr "文件中的内核不是 U-Boot 映像。"
+
+#. Error a tool of the box reports (bin-initramfs-not-uimage).
+#, fuzzy
+msgctxt "error:bin-initramfs-not-uimage"
+msgid "The start system in the file is not a U-Boot image."
+msgstr "文件中的启动系统不是 U-Boot 映像。"
+
+#. Error a tool of the box reports (bin-no-partitions).
+#, fuzzy
+msgctxt "error:bin-no-partitions"
+msgid "The flash partitions were not found."
+msgstr "未找到闪存分区。"
+
+#. Error a tool of the box reports (bin-kernel-too-large).
+#, fuzzy
+msgctxt "error:bin-kernel-too-large"
+msgid "The kernel is larger than its flash partition."
+msgstr "内核大于其闪存分区。"
+
+#. Error a tool of the box reports (bin-initramfs-too-large).
+#, fuzzy
+msgctxt "error:bin-initramfs-too-large"
+msgid "The start system is larger than its flash partition."
+msgstr "启动系统大于其闪存分区。"
+
+#. Error a tool of the box reports (bin-kernel-over-3mb).
+#, fuzzy
+msgctxt "error:bin-kernel-over-3mb"
+msgid "The kernel is larger than the 3 MB the boot loader loads."
+msgstr "内核超过了引导加载程序可加载的 3 MB。"
+
+#. Error a tool of the box reports (bin-initramfs-over-3mb).
+#, fuzzy
+msgctxt "error:bin-initramfs-over-3mb"
+msgid "The start system is larger than the 3 MB the boot loader loads."
+msgstr "启动系统超过了引导加载程序可加载的 3 MB。"
+
+#. Error a tool of the box reports (bin-partition-missing). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-partition-missing"
+msgid "The partition {part} was not found."
+msgstr "未找到分区 {part}。"
+
+#. Error a tool of the box reports (bin-erase-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-erase-failed"
+msgid "Erasing {part} failed."
+msgstr "擦除 {part} 失败。"
+
+#. Error a tool of the box reports (bin-write-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-write-failed"
+msgid "Writing {part} failed."
+msgstr "写入 {part} 失败。"
+
+#. Error a tool of the box reports (bin-readback-keep-on). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback-keep-on"
+msgid "{part} does not read back correctly – do not switch off, write the file again."
+msgstr "{part} 回读不正确 – 请勿关机，请重新写入该文件。"
+
+#. Error a tool of the box reports (bin-read-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-read-failed"
+msgid "Reading {part} back failed."
+msgstr "回读 {part} 失败。"
+
+#. Error a tool of the box reports (bin-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback"
+msgid "{part} does not read back correctly."
+msgstr "{part} 回读不正确。"
+
+#. Error a tool of the box reports (bin-box-unsupported). Keep the values: {box}
+#, fuzzy
+msgctxt "error:bin-box-unsupported"
+msgid "This box is not supported ({box})."
+msgstr "不支持此设备（{box}）。"
+
+#. Error a tool of the box reports (bin-update-running).
+#, fuzzy
+msgctxt "error:bin-update-running"
+msgid "A firmware update is under way."
+msgstr "固件更新正在进行。"
+
+#. Error a tool of the box reports (bin-write-running).
+#, fuzzy
+msgctxt "error:bin-write-running"
+msgid "Another firmware file is being written."
+msgstr "正在写入另一个固件文件。"
+
+#. Error a tool of the box reports (update-busy-downloading).
+#, fuzzy
+msgctxt "error:update-busy-downloading"
+msgid "An update is being downloaded."
+msgstr "正在下载更新。"
+
+#. Error a tool of the box reports (update-busy-verifying).
+#, fuzzy
+msgctxt "error:update-busy-verifying"
+msgid "A downloaded update is being checked."
+msgstr "正在检查已下载的更新。"
+
+#. Error a tool of the box reports (update-busy-flashing).
+#, fuzzy
+msgctxt "error:update-busy-flashing"
+msgid "An update is being written to the flash."
+msgstr "正在把更新写入闪存。"
+
+#. Error a tool of the box reports (update-interrupted-downloading).
+#, fuzzy
+msgctxt "error:update-interrupted-downloading"
+msgid "The update was interrupted while it was downloaded."
+msgstr "更新在下载时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-verifying).
+#, fuzzy
+msgctxt "error:update-interrupted-verifying"
+msgid "The update was interrupted while it was checked."
+msgstr "更新在检查时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-erase). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-erase"
+msgid "The update was interrupted while {part} was erased."
+msgstr "更新在擦除 {part} 时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-write). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-write"
+msgid "The update was interrupted while {part} was written."
+msgstr "更新在写入 {part} 时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-verify). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-verify"
+msgid "The update was interrupted while {part} was read back."
+msgstr "更新在回读 {part} 时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-bundle).
+#, fuzzy
+msgctxt "error:update-interrupted-bundle"
+msgid "The update was interrupted while the firmware file was checked."
+msgstr "更新在检查固件文件时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-stage).
+#, fuzzy
+msgctxt "error:update-interrupted-stage"
+msgid "The update was interrupted while the new system was prepared."
+msgstr "更新在准备新系统时被中断。"
+
+#. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
+#, fuzzy
+msgctxt "error:update-interrupted-bank"
+msgid "The update was interrupted while bank {bank} was set to start."
+msgstr "更新在把存储区 {bank} 设为启动时被中断。"

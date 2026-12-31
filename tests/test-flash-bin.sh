@@ -64,13 +64,13 @@ check "info: Alt-F .bin recognised" "[ $rc = 0 ] && grep -qx kind=altf $T/out &&
 rc=$(run info $T/shareos.bin)
 check "info: ShareOS .bin recognised" "[ $rc = 0 ] && grep -qx kind=shareos $T/out"
 rc=$(run info $T/random.bin)
-check "info: no D-Link file rejected" "[ $rc = 1 ] && grep -q 'not a D-Link firmware' $T/out"
+check "info: no D-Link file rejected" "[ $rc = 1 ] && grep -q 'error: bin-not-dlink' $T/out"
 rc=$(run info $T/damaged.bin)
-check "info: damaged file rejected" "[ $rc = 1 ] && grep -q 'damaged' $T/out"
+check "info: damaged file rejected" "[ $rc = 1 ] && grep -q 'error: bin-checksum' $T/out"
 rc=$(run info $T/dns325.bin)
-check "info: file for another device rejected" "[ $rc = 1 ] && grep -q 'another device' $T/out"
+check "info: file for another device rejected" "[ $rc = 1 ] && grep -q 'error: bin-other-device.*got=.*want=' $T/out"
 rc=$(run info $T/big.bin)
-check "info: kernel larger than 3 MB rejected" "[ $rc = 1 ] && grep -q '3 MB' $T/out"
+check "info: kernel larger than 3 MB rejected" "[ $rc = 1 ] && grep -q 'error: bin-kernel-over-3mb' $T/out"
 
 fresh
 rc=$(run write $T/altf.bin)
@@ -86,31 +86,31 @@ rc=$(run write $T/damaged.bin --yes)
 check "write: damaged file, nothing written" "[ $rc = 1 ] && [ ! -s $CALLS ]"
 mkdir -p $R/tmp/shareos-update; echo '{ "state": "flashing" }' > $R/tmp/shareos-update/state.json
 rc=$(run write $T/altf.bin --yes)
-check "write refused while an update runs" "[ $rc = 1 ] && grep -q 'update is running' $T/out && [ ! -s $CALLS ]"
+check "write refused while an update runs" "[ $rc = 1 ] && grep -q 'error: bin-update-running' $T/out && [ ! -s $CALLS ]"
 rm -rf $R/tmp/shareos-update
 # one write at a time: a running one (its pid lives) blocks, a stale lock is taken over
 sleep 30 & SP=$!
 mkdir -p $R/tmp/shareos-flash-bin.lock; echo $SP > $R/tmp/shareos-flash-bin.lock/pid
 rc=$(run write $T/altf.bin --yes)
-check "write refused while another write runs" "[ $rc = 1 ] && grep -q 'another firmware write' $T/out && [ ! -s $CALLS ]"
+check "write refused while another write runs" "[ $rc = 1 ] && grep -q 'error: bin-write-running' $T/out && [ ! -s $CALLS ]"
 kill $SP 2>/dev/null; wait $SP 2>/dev/null
 rc=$(run write $T/altf.bin --yes)
 check "write: stale lock taken over, lock released afterwards" "[ $rc = 0 ] && [ ! -e $R/tmp/shareos-flash-bin.lock ]"
 fresh
 printf 'D-Link DNS-325\0' > $R/proc/device-tree/model
 rc=$(run write $T/altf.bin --yes)
-check "write: a DNS-320L file refused on a DNS-325" "[ $rc = 1 ] && grep -q 'another device' $T/out && [ ! -s $CALLS ]"
+check "write: a DNS-320L file refused on a DNS-325" "[ $rc = 1 ] && grep -q 'error: bin-other-device.*got=.*want=' $T/out && [ ! -s $CALLS ]"
 fresh; rc=$(run write $T/dns325.bin --yes)
 check "write: a DNS-325 file accepted on a DNS-325" "[ $rc = 0 ] && same $R/dev/mtd1 $T/dns325.bin.kernel"
 printf 'Some other NAS\0' > $R/proc/device-tree/model
 rc=$(run write $T/altf.bin --yes)
-check "write refused on an unknown box" "[ $rc = 1 ] && grep -q 'not supported' $T/out && [ ! -s $CALLS ]"
+check "write refused on an unknown box" "[ $rc = 1 ] && grep -q 'error: bin-box-unsupported' $T/out && [ ! -s $CALLS ]"
 printf 'D-Link DNS-320L\0' > $R/proc/device-tree/model
 # a nandwrite that writes garbage: the readback must catch it
 cp $S/nandwrite $T/nw.ok
 printf '#!/bin/sh\nhead -c 4096 /dev/urandom | dd of="$3" conv=notrunc 2>/dev/null; echo "write ${3##*/}" >> "$CALLS"\n' > $S/nandwrite
 rc=$(run write $T/altf.bin --yes)
-check "write: bad readback detected, kernel left alone" "[ $rc = 1 ] && grep -q 'ramdisk does not read back' $T/out && ! grep -q 'write mtd1' $CALLS"
+check "write: bad readback detected, kernel left alone" "[ $rc = 1 ] && grep -q 'error: bin-readback.*part=ramdisk' $T/out && ! grep -q 'write mtd1' $CALLS"
 cp $T/nw.ok $S/nandwrite
 REAL=$(ls -t "$TOP"/output/dns320l/images/ShareOS-*-DNS-320L-rev-Ax.bin 2>/dev/null | head -1)
 if [ -n "$REAL" ]; then
@@ -130,7 +130,7 @@ if [ -n "$REAL" ]; then
 		printf 'D-Link DNS-320L-rev-Ax NAS\0' > $R/proc/device-tree/model
 		[ $fw = DNS-320L-rev-Ax ] && continue
 		rc=$(run info "$f")
-		check "built $fw .bin: refused on a DNS-320L" "[ $rc = 1 ] && grep -q 'another device' $T/out"
+		check "built $fw .bin: refused on a DNS-320L" "[ $rc = 1 ] && grep -q 'error: bin-other-device.*got=.*want=' $T/out"
 	done
 	printf 'D-Link DNS-320L\0' > $R/proc/device-tree/model
 fi
@@ -162,13 +162,13 @@ check "DNS-323 info: D-Link's firmware is 'other'" "[ $rc = 0 ] && grep -qx kind
 cp $R/proc/mtd $T/mtd.323
 sed -i 's/00180000 \(.*Linux Kernel\)/00100000 \1/' $R/proc/mtd
 rc=$(run info $T/altf323.bin)
-check "DNS-323 info: kernel larger than its partition rejected" "[ $rc = 1 ] && grep -q 'kernel larger than its flash partition' $T/out"
+check "DNS-323 info: kernel larger than its partition rejected" "[ $rc = 1 ] && grep -q 'error: bin-kernel-too-large' $T/out"
 cp $T/mtd.323 $R/proc/mtd; sed -i 's/00630000 \(.*File System\)/00600000 \1/' $R/proc/mtd
 rc=$(run info $T/altf323.bin)
-check "DNS-323 info: start system larger than its partition rejected" "[ $rc = 1 ] && grep -q 'initramfs larger than its flash partition' $T/out"
+check "DNS-323 info: start system larger than its partition rejected" "[ $rc = 1 ] && grep -q 'error: bin-initramfs-too-large' $T/out"
 cp $T/mtd.323 $R/proc/mtd
 rc=$(run info $T/altf.bin)
-check "DNS-323 info: a DNS-320L file rejected" "[ $rc = 1 ] && grep -q 'another device' $T/out"
+check "DNS-323 info: a DNS-320L file rejected" "[ $rc = 1 ] && grep -q 'error: bin-other-device.*got=.*want=' $T/out"
 rc=$(run write $T/altf323.bin --yes)
 check "DNS-323 write: kernel and start system in their partitions" "[ $rc = 0 ] && same $R/dev/mtd2 $T/altf323.bin.kernel && same $R/dev/mtd3 $T/altf323.bin.initramfs && grep -q '^ok kind=altf' $T/out"
 check "DNS-323 write: start system erased before the kernel, no NAND tool" "[ \"\$(tr '\n' ' ' < $CALLS)\" = 'erase mtd3 erase mtd2 ' ]"
@@ -190,7 +190,7 @@ rm -f $S/dns323-fw; ln -s "$H/dns323-fw" $S/dns323-fw
 fresh323; rm -f $R/dev/mtd3; ln -s /dev/null $R/dev/mtd3
 printf '#!/bin/sh\necho "erase ${2##*/}" >> "$CALLS"\n' > $S/flash_erase
 rc=$(run write $T/altf323.bin --yes)
-check "DNS-323 write: bad read back detected, kernel left alone" "[ $rc = 1 ] && grep -q 'File System does not read back' $T/out && [ \"\$(cat $R/dev/mtd2)\" = 'untouched 2' ]"
+check "DNS-323 write: bad read back detected, kernel left alone" "[ $rc = 1 ] && grep -q 'error: bin-readback-keep-on.*part=File System' $T/out && [ \"\$(cat $R/dev/mtd2)\" = 'untouched 2' ]"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

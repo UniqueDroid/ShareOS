@@ -5077,36 +5077,6 @@ msgstr "ungültiger Kanal"
 msgid "release not downloaded and verified"
 msgstr "die Version ist nicht heruntergeladen und geprüft"
 
-msgid "a firmware update is running"
-msgstr "ein Firmware-Update läuft gerade"
-
-msgid "another firmware write is running"
-msgstr "es wird gerade eine andere Firmware geschrieben"
-
-msgid "initramfs in the file is damaged"
-msgstr "das Startsystem in der Datei ist beschädigt"
-
-msgid "initramfs is not a U-Boot image"
-msgstr "das Startsystem ist kein U-Boot-Image"
-
-msgid "initramfs larger than the 3 MB the boot loader loads"
-msgstr "das Startsystem ist größer als die 3 MB, die der Bootloader lädt"
-
-msgid "kernel in the file is damaged"
-msgstr "der Kernel in der Datei ist beschädigt"
-
-msgid "kernel is not a U-Boot image"
-msgstr "der Kernel ist kein U-Boot-Image"
-
-msgid "kernel larger than the 3 MB the boot loader loads"
-msgstr "der Kernel ist größer als die 3 MB, die der Bootloader lädt"
-
-msgid "not a D-Link firmware file"
-msgstr "keine Firmware-Datei im D-Link-Format"
-
-msgid "the file is damaged (checksum)"
-msgstr "die Datei ist beschädigt (Prüfsumme)"
-
 msgid "Personal folder on another drive?"
 msgstr "Persönlicher Ordner auf ein anderes Laufwerk?"
 
@@ -8696,3 +8666,173 @@ msgstr "Die Verlängerung des Let's-Encrypt-Zertifikats ist fehlgeschlagen."
 msgctxt "error:acme-selfsigned-failed"
 msgid "The self-signed certificate could not be made."
 msgstr "Das selbst signierte Zertifikat ließ sich nicht erzeugen."
+
+#. Error a tool of the box reports (bin-not-found).
+msgctxt "error:bin-not-found"
+msgid "The file was not found."
+msgstr "Die Datei wurde nicht gefunden."
+
+#. Error a tool of the box reports (bin-checksum).
+msgctxt "error:bin-checksum"
+msgid "The file is damaged (checksum)."
+msgstr "Die Datei ist beschädigt (Prüfsumme)."
+
+#. Error a tool of the box reports (bin-not-dlink).
+msgctxt "error:bin-not-dlink"
+msgid "This is not a D-Link firmware file."
+msgstr "Das ist keine D-Link-Firmwaredatei."
+
+#. Error a tool of the box reports (bin-kernel-damaged).
+msgctxt "error:bin-kernel-damaged"
+msgid "The kernel in the file is damaged."
+msgstr "Der Kernel in der Datei ist beschädigt."
+
+#. Error a tool of the box reports (bin-initramfs-damaged).
+msgctxt "error:bin-initramfs-damaged"
+msgid "The start system in the file is damaged."
+msgstr "Das Startsystem in der Datei ist beschädigt."
+
+#. Error a tool of the box reports (bin-other-device). Keep the values: {got}, {want}
+msgctxt "error:bin-other-device"
+msgid "The file is for another device ({got}, this box: {want})."
+msgstr "Die Datei ist für ein anderes Gerät ({got}, diese Box: {want})."
+
+#. Error a tool of the box reports (bin-other-device-unknown). Keep the values: {want}
+msgctxt "error:bin-other-device-unknown"
+msgid "The file is for another device (this box: {want})."
+msgstr "Die Datei ist für ein anderes Gerät (diese Box: {want})."
+
+#. Error a tool of the box reports (bin-kernel-not-uimage).
+msgctxt "error:bin-kernel-not-uimage"
+msgid "The kernel in the file is not a U-Boot image."
+msgstr "Der Kernel in der Datei ist kein U-Boot-Abbild."
+
+#. Error a tool of the box reports (bin-initramfs-not-uimage).
+msgctxt "error:bin-initramfs-not-uimage"
+msgid "The start system in the file is not a U-Boot image."
+msgstr "Das Startsystem in der Datei ist kein U-Boot-Abbild."
+
+#. Error a tool of the box reports (bin-no-partitions).
+msgctxt "error:bin-no-partitions"
+msgid "The flash partitions were not found."
+msgstr "Die Flash-Partitionen wurden nicht gefunden."
+
+#. Error a tool of the box reports (bin-kernel-too-large).
+msgctxt "error:bin-kernel-too-large"
+msgid "The kernel is larger than its flash partition."
+msgstr "Der Kernel ist größer als seine Flash-Partition."
+
+#. Error a tool of the box reports (bin-initramfs-too-large).
+msgctxt "error:bin-initramfs-too-large"
+msgid "The start system is larger than its flash partition."
+msgstr "Das Startsystem ist größer als seine Flash-Partition."
+
+#. Error a tool of the box reports (bin-kernel-over-3mb).
+msgctxt "error:bin-kernel-over-3mb"
+msgid "The kernel is larger than the 3 MB the boot loader loads."
+msgstr "Der Kernel ist größer als die 3 MB, die der Bootloader lädt."
+
+#. Error a tool of the box reports (bin-initramfs-over-3mb).
+msgctxt "error:bin-initramfs-over-3mb"
+msgid "The start system is larger than the 3 MB the boot loader loads."
+msgstr "Das Startsystem ist größer als die 3 MB, die der Bootloader lädt."
+
+#. Error a tool of the box reports (bin-partition-missing). Keep the values: {part}
+msgctxt "error:bin-partition-missing"
+msgid "The partition {part} was not found."
+msgstr "Die Partition {part} wurde nicht gefunden."
+
+#. Error a tool of the box reports (bin-erase-failed). Keep the values: {part}
+msgctxt "error:bin-erase-failed"
+msgid "Erasing {part} failed."
+msgstr "Das Löschen von {part} ist fehlgeschlagen."
+
+#. Error a tool of the box reports (bin-write-failed). Keep the values: {part}
+msgctxt "error:bin-write-failed"
+msgid "Writing {part} failed."
+msgstr "Das Schreiben von {part} ist fehlgeschlagen."
+
+#. Error a tool of the box reports (bin-readback-keep-on). Keep the values: {part}
+msgctxt "error:bin-readback-keep-on"
+msgid "{part} does not read back correctly – do not switch off, write the file again."
+msgstr "{part} lässt sich nicht richtig zurücklesen – nicht ausschalten, die Datei noch einmal schreiben."
+
+#. Error a tool of the box reports (bin-read-failed). Keep the values: {part}
+msgctxt "error:bin-read-failed"
+msgid "Reading {part} back failed."
+msgstr "Das Zurücklesen von {part} ist fehlgeschlagen."
+
+#. Error a tool of the box reports (bin-readback). Keep the values: {part}
+msgctxt "error:bin-readback"
+msgid "{part} does not read back correctly."
+msgstr "{part} lässt sich nicht richtig zurücklesen."
+
+#. Error a tool of the box reports (bin-box-unsupported). Keep the values: {box}
+msgctxt "error:bin-box-unsupported"
+msgid "This box is not supported ({box})."
+msgstr "Diese Box wird nicht unterstützt ({box})."
+
+#. Error a tool of the box reports (bin-update-running).
+msgctxt "error:bin-update-running"
+msgid "A firmware update is under way."
+msgstr "Ein Firmware-Update läuft gerade."
+
+#. Error a tool of the box reports (bin-write-running).
+msgctxt "error:bin-write-running"
+msgid "Another firmware file is being written."
+msgstr "Eine andere Firmwaredatei wird gerade geschrieben."
+
+#. Error a tool of the box reports (update-busy-downloading).
+msgctxt "error:update-busy-downloading"
+msgid "An update is being downloaded."
+msgstr "Ein Update wird gerade heruntergeladen."
+
+#. Error a tool of the box reports (update-busy-verifying).
+msgctxt "error:update-busy-verifying"
+msgid "A downloaded update is being checked."
+msgstr "Ein heruntergeladenes Update wird gerade geprüft."
+
+#. Error a tool of the box reports (update-busy-flashing).
+msgctxt "error:update-busy-flashing"
+msgid "An update is being written to the flash."
+msgstr "Ein Update wird gerade in den Flash geschrieben."
+
+#. Error a tool of the box reports (update-interrupted-downloading).
+msgctxt "error:update-interrupted-downloading"
+msgid "The update was interrupted while it was downloaded."
+msgstr "Das Update wurde beim Herunterladen unterbrochen."
+
+#. Error a tool of the box reports (update-interrupted-verifying).
+msgctxt "error:update-interrupted-verifying"
+msgid "The update was interrupted while it was checked."
+msgstr "Das Update wurde beim Prüfen unterbrochen."
+
+#. Error a tool of the box reports (update-interrupted-erase). Keep the values: {part}
+msgctxt "error:update-interrupted-erase"
+msgid "The update was interrupted while {part} was erased."
+msgstr "Das Update wurde unterbrochen, während {part} gelöscht wurde."
+
+#. Error a tool of the box reports (update-interrupted-write). Keep the values: {part}
+msgctxt "error:update-interrupted-write"
+msgid "The update was interrupted while {part} was written."
+msgstr "Das Update wurde unterbrochen, während {part} geschrieben wurde."
+
+#. Error a tool of the box reports (update-interrupted-verify). Keep the values: {part}
+msgctxt "error:update-interrupted-verify"
+msgid "The update was interrupted while {part} was read back."
+msgstr "Das Update wurde unterbrochen, während {part} zurückgelesen wurde."
+
+#. Error a tool of the box reports (update-interrupted-bundle).
+msgctxt "error:update-interrupted-bundle"
+msgid "The update was interrupted while the firmware file was checked."
+msgstr "Das Update wurde unterbrochen, während die Firmwaredatei geprüft wurde."
+
+#. Error a tool of the box reports (update-interrupted-stage).
+msgctxt "error:update-interrupted-stage"
+msgid "The update was interrupted while the new system was prepared."
+msgstr "Das Update wurde unterbrochen, während das neue System vorbereitet wurde."
+
+#. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
+msgctxt "error:update-interrupted-bank"
+msgid "The update was interrupted while bank {bank} was set to start."
+msgstr "Das Update wurde unterbrochen, während Bank {bank} zum Starten eingestellt wurde."
