@@ -297,7 +297,7 @@ Object.assign(SYS, {
 					<div class="acts" style="margin-top:12px"><button class="btn primary" type="submit">Get certificate</button></div>
 				</form>`
 				: html`<p class="mut" style="margin:0;font-size:13px">Needs dynamic DNS with DuckDNS or Cloudflare (above).</p>`}
-				${a.error && !a.running ? html`<p class="note" style="color:var(--red)">${a.error}</p>` : ''}
+				${a.error && !a.running ? html`<p class="note" style="color:var(--red)">${boxText(a)}</p>` : ''}
 			</div>
 		</div>
 		${c.exists ? html`<form class="panel" id="f-ca-issue" style="margin-top:16px">

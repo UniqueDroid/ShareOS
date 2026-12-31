@@ -23,7 +23,19 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 CRT=$(uci -q get shareos.web.cert || echo /etc/ssl/shareos/server.crt)
 KEY=$(uci -q get shareos.web.key || echo /etc/ssl/shareos/server.key)
 
-die() { echo "shareos-cert: $*" >&2; exit 1; }
+# An error is its kind and its values (die cert-unknown "name=$1"), the
+# sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { fail "$@"; exit 1; }
 # other users of the certificate: AdGuard Home (module "dnsfilter") and the
 # camera relay (a copy in /tmp/shareos-camera, taken at its start)
 others() {
@@ -33,7 +45,7 @@ others() {
 }
 
 # mbedtls programs are installed with or without a prefix depending on the version
-prog() { for p in "mbedtls_$1" "$1"; do command -v "$p" >/dev/null && { echo "$p"; return; }; done; die "mbedtls program $1 missing"; }
+prog() { for p in "mbedtls_$1" "$1"; do command -v "$p" >/dev/null && { echo "$p"; return; }; done; die cert-tool-missing "name=$1"; }
 
 ip4() { ip -4 -o addr show dev eth0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p' | head -1; }
 
@@ -43,7 +55,7 @@ selfsigned() {
 	d=$(dirname "$CRT")
 	mkdir -p "$d" "$(dirname "$KEY")"
 	t=$(mktemp -d)
-	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || die "key generation failed"
+	$(prog gen_key) type=ec ec_curve=secp256r1 format=pem filename=$t/key >/dev/null || die cert-key-failed
 	san="DNS:$host;DNS:$host.local${ip:+;IP:$ip}"
 	from=$(date -u +%Y%m%d000000)
 	to=$(( $(date -u +%Y) + 10 ))$(date -u +%m%d235959)
@@ -53,7 +65,7 @@ selfsigned() {
 		output_file=$t/crt >/dev/null 2>&1 \
 	|| $(prog cert_write) selfsign=1 issuer_key=$t/key issuer_name="CN=$host,O=ShareOS" \
 		not_before=$from not_after=$to output_file=$t/crt >/dev/null \
-	|| { rm -rf $t; die "certificate generation failed"; }
+	|| { rm -rf $t; die cert-failed; }
 	umask 077
 	cp $t/key "$KEY.new" && cp $t/crt "$CRT.new" && mv "$KEY.new" "$KEY" && mv "$CRT.new" "$CRT"
 	chmod 600 "$KEY"; chmod 644 "$CRT"
@@ -108,11 +120,11 @@ test_pair() {
 }
 
 install_pair() {
-	[ -s "$1" ] && [ -s "$2" ] || die "certificate or key file missing"
-	grep -q -- '-----BEGIN CERTIFICATE-----' "$1" || die "no PEM certificate in $1"
-	grep -qE -- '-----BEGIN (EC |RSA |ENCRYPTED )?PRIVATE KEY-----' "$2" || die "no PEM private key in $2"
-	grep -q -- 'ENCRYPTED' "$2" && die "the private key is password protected – remove the password first"
-	test_pair "$1" "$2" || die "certificate and key do not match or are not usable"
+	[ -s "$1" ] && [ -s "$2" ] || die cert-file-missing
+	grep -q -- '-----BEGIN CERTIFICATE-----' "$1" || die cert-no-pem "file=$1"
+	grep -qE -- '-----BEGIN (EC |RSA |ENCRYPTED )?PRIVATE KEY-----' "$2" || die cert-key-no-pem "file=$2"
+	grep -q -- 'ENCRYPTED' "$2" && die cert-key-password
+	test_pair "$1" "$2" || die cert-pair-mismatch
 	mkdir -p "$(dirname "$CRT")" "$(dirname "$KEY")"
 	umask 077
 	cp "$1" "$CRT.new" && cp "$2" "$KEY.new" && mv "$KEY.new" "$KEY" && mv "$CRT.new" "$CRT"

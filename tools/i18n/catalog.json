@@ -5562,6 +5562,114 @@
 		[
 			"terminal-no-cert",
 			"There is no certificate for the terminal."
+		],
+		[
+			"cert-tool-missing",
+			"The mbedtls program {name} is missing in this firmware."
+		],
+		[
+			"cert-key-failed",
+			"The key could not be made."
+		],
+		[
+			"ca-cert-failed",
+			"The certificate of the certificate authority could not be made."
+		],
+		[
+			"ca-host-invalid",
+			"“{host}” is not a host name or an IPv4 address."
+		],
+		[
+			"ca-no-hosts",
+			"No host names were given."
+		],
+		[
+			"cert-failed",
+			"The certificate could not be made."
+		],
+		[
+			"cert-name-invalid",
+			"Invalid name – letters, digits, . _ and -."
+		],
+		[
+			"cert-name-web",
+			"The name “web” is used for the web interface."
+		],
+		[
+			"cert-unknown",
+			"There is no certificate “{name}”."
+		],
+		[
+			"ca-none",
+			"There is no certificate authority yet."
+		],
+		[
+			"ca-web-cert-failed",
+			"No new certificate could be made for the web interface."
+		],
+		[
+			"ca-key-kept",
+			"The key of the certificate authority could not be deleted."
+		],
+		[
+			"cert-not-taken",
+			"The web server did not take the certificate."
+		],
+		[
+			"cert-file-missing",
+			"The certificate or the key file is missing."
+		],
+		[
+			"cert-no-pem",
+			"There is no PEM certificate in {file}."
+		],
+		[
+			"cert-key-no-pem",
+			"There is no PEM private key in {file}."
+		],
+		[
+			"cert-key-password",
+			"The private key is protected by a password – remove the password first."
+		],
+		[
+			"cert-pair-mismatch",
+			"Certificate and key do not match or cannot be used."
+		],
+		[
+			"acme-no-uacme",
+			"uacme is missing in this firmware."
+		],
+		[
+			"acme-needs-ddns",
+			"Switch on DynDNS first."
+		],
+		[
+			"acme-provider",
+			"Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+		],
+		[
+			"acme-no-name",
+			"There is no DynDNS name."
+		],
+		[
+			"acme-account-failed",
+			"The Let's Encrypt account could not be created (see {log})."
+		],
+		[
+			"acme-no-cert",
+			"Let's Encrypt gave no certificate."
+		],
+		[
+			"acme-not-issued",
+			"Let's Encrypt did not issue the certificate (see {log})."
+		],
+		[
+			"acme-renewal-failed",
+			"The renewal of the Let's Encrypt certificate failed."
+		],
+		[
+			"acme-selfsigned-failed",
+			"The self-signed certificate could not be made."
 		]
 	]
 }

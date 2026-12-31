@@ -8561,3 +8561,138 @@ msgstr "ttyd ist nicht installiert."
 msgctxt "error:terminal-no-cert"
 msgid "There is no certificate for the terminal."
 msgstr "Für das Terminal gibt es kein Zertifikat."
+
+#. Error a tool of the box reports (cert-tool-missing). Keep the values: {name}
+msgctxt "error:cert-tool-missing"
+msgid "The mbedtls program {name} is missing in this firmware."
+msgstr "Das mbedtls-Programm {name} fehlt in dieser Firmware."
+
+#. Error a tool of the box reports (cert-key-failed).
+msgctxt "error:cert-key-failed"
+msgid "The key could not be made."
+msgstr "Der Schlüssel ließ sich nicht erzeugen."
+
+#. Error a tool of the box reports (ca-cert-failed).
+msgctxt "error:ca-cert-failed"
+msgid "The certificate of the certificate authority could not be made."
+msgstr "Das Zertifikat der Zertifizierungsstelle ließ sich nicht erzeugen."
+
+#. Error a tool of the box reports (ca-host-invalid). Keep the values: {host}
+msgctxt "error:ca-host-invalid"
+msgid "“{host}” is not a host name or an IPv4 address."
+msgstr "„{host}“ ist weder ein Hostname noch eine IPv4-Adresse."
+
+#. Error a tool of the box reports (ca-no-hosts).
+msgctxt "error:ca-no-hosts"
+msgid "No host names were given."
+msgstr "Es wurden keine Hostnamen angegeben."
+
+#. Error a tool of the box reports (cert-failed).
+msgctxt "error:cert-failed"
+msgid "The certificate could not be made."
+msgstr "Das Zertifikat ließ sich nicht erzeugen."
+
+#. Error a tool of the box reports (cert-name-invalid).
+msgctxt "error:cert-name-invalid"
+msgid "Invalid name – letters, digits, . _ and -."
+msgstr "Ungültiger Name – Buchstaben, Ziffern, . _ und -."
+
+#. Error a tool of the box reports (cert-name-web).
+msgctxt "error:cert-name-web"
+msgid "The name “web” is used for the web interface."
+msgstr "Der Name „web“ wird für die Weboberfläche verwendet."
+
+#. Error a tool of the box reports (cert-unknown). Keep the values: {name}
+msgctxt "error:cert-unknown"
+msgid "There is no certificate “{name}”."
+msgstr "Es gibt kein Zertifikat „{name}“."
+
+#. Error a tool of the box reports (ca-none).
+msgctxt "error:ca-none"
+msgid "There is no certificate authority yet."
+msgstr "Es gibt noch keine Zertifizierungsstelle."
+
+#. Error a tool of the box reports (ca-web-cert-failed).
+msgctxt "error:ca-web-cert-failed"
+msgid "No new certificate could be made for the web interface."
+msgstr "Für die Weboberfläche ließ sich kein neues Zertifikat erzeugen."
+
+#. Error a tool of the box reports (ca-key-kept).
+msgctxt "error:ca-key-kept"
+msgid "The key of the certificate authority could not be deleted."
+msgstr "Der Schlüssel der Zertifizierungsstelle ließ sich nicht löschen."
+
+#. Error a tool of the box reports (cert-not-taken).
+msgctxt "error:cert-not-taken"
+msgid "The web server did not take the certificate."
+msgstr "Der Webserver hat das Zertifikat nicht angenommen."
+
+#. Error a tool of the box reports (cert-file-missing).
+msgctxt "error:cert-file-missing"
+msgid "The certificate or the key file is missing."
+msgstr "Das Zertifikat oder die Schlüsseldatei fehlt."
+
+#. Error a tool of the box reports (cert-no-pem). Keep the values: {file}
+msgctxt "error:cert-no-pem"
+msgid "There is no PEM certificate in {file}."
+msgstr "In {file} steht kein PEM-Zertifikat."
+
+#. Error a tool of the box reports (cert-key-no-pem). Keep the values: {file}
+msgctxt "error:cert-key-no-pem"
+msgid "There is no PEM private key in {file}."
+msgstr "In {file} steht kein privater PEM-Schlüssel."
+
+#. Error a tool of the box reports (cert-key-password).
+msgctxt "error:cert-key-password"
+msgid "The private key is protected by a password – remove the password first."
+msgstr "Der private Schlüssel ist mit einem Passwort geschützt – erst das Passwort entfernen."
+
+#. Error a tool of the box reports (cert-pair-mismatch).
+msgctxt "error:cert-pair-mismatch"
+msgid "Certificate and key do not match or cannot be used."
+msgstr "Zertifikat und Schlüssel passen nicht zusammen oder sind nicht verwendbar."
+
+#. Error a tool of the box reports (acme-no-uacme).
+msgctxt "error:acme-no-uacme"
+msgid "uacme is missing in this firmware."
+msgstr "uacme fehlt in dieser Firmware."
+
+#. Error a tool of the box reports (acme-needs-ddns).
+msgctxt "error:acme-needs-ddns"
+msgid "Switch on DynDNS first."
+msgstr "Erst DynDNS einschalten."
+
+#. Error a tool of the box reports (acme-provider).
+msgctxt "error:acme-provider"
+msgid "Let's Encrypt over DNS needs DuckDNS or Cloudflare as the DynDNS provider."
+msgstr "Let's Encrypt über DNS braucht DuckDNS oder Cloudflare als DynDNS-Anbieter."
+
+#. Error a tool of the box reports (acme-no-name).
+msgctxt "error:acme-no-name"
+msgid "There is no DynDNS name."
+msgstr "Es gibt keinen DynDNS-Namen."
+
+#. Error a tool of the box reports (acme-account-failed). Keep the values: {log}
+msgctxt "error:acme-account-failed"
+msgid "The Let's Encrypt account could not be created (see {log})."
+msgstr "Das Konto bei Let's Encrypt ließ sich nicht anlegen (siehe {log})."
+
+#. Error a tool of the box reports (acme-no-cert).
+msgctxt "error:acme-no-cert"
+msgid "Let's Encrypt gave no certificate."
+msgstr "Let's Encrypt hat kein Zertifikat geliefert."
+
+#. Error a tool of the box reports (acme-not-issued). Keep the values: {log}
+msgctxt "error:acme-not-issued"
+msgid "Let's Encrypt did not issue the certificate (see {log})."
+msgstr "Let's Encrypt hat das Zertifikat nicht ausgestellt (siehe {log})."
+
+#. Error a tool of the box reports (acme-renewal-failed).
+msgctxt "error:acme-renewal-failed"
+msgid "The renewal of the Let's Encrypt certificate failed."
+msgstr "Die Verlängerung des Let's-Encrypt-Zertifikats ist fehlgeschlagen."
+
+#. Error a tool of the box reports (acme-selfsigned-failed).
+msgctxt "error:acme-selfsigned-failed"
+msgid "The self-signed certificate could not be made."
+msgstr "Das selbst signierte Zertifikat ließ sich nicht erzeugen."

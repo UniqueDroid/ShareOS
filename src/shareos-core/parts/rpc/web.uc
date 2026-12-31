@@ -213,7 +213,7 @@ add_methods({
 		ca_init: {
 			call: function() {
 				let r = sh('/usr/sbin/shareos-ca init');
-				return r.rc == 0 ? { ok: true } : { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				return r.rc == 0 ? { ok: true } : tool_error(r.out);
 			}
 		},
 
@@ -225,7 +225,7 @@ add_methods({
 				if (type(h) != 'array' || !length(h) || length(h) > 20) return { error: 'no host names' };
 				for (let x in h) if (type(x) != 'string' || !match(x, /^(\*\.)?[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/)) return { error: 'invalid host name: ' + x };
 				let r = sh('/usr/sbin/shareos-ca issue ' + shq(n) + ' ' + join(' ', map(h, shq)));
-				return r.rc == 0 ? { ok: true } : { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				return r.rc == 0 ? { ok: true } : tool_error(r.out);
 			}
 		},
 
@@ -238,7 +238,7 @@ add_methods({
 					: match(n, /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/) && (k == 'crt' || k == 'key') ? sh('/usr/sbin/shareos-ca show ' + shq(n) + ' ' + k)
 					: null;
 				if (!r) return { error: 'invalid request' };
-				return r.rc == 0 ? { pem: r.out } : { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				return r.rc == 0 ? { pem: r.out } : tool_error(r.out);
 			}
 		},
 
@@ -248,7 +248,7 @@ add_methods({
 				let n = req.args.name ?? '';
 				if (!match(n, /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/)) return { error: 'invalid name' };
 				let r = sh('/usr/sbin/shareos-ca delete ' + shq(n));
-				return r.rc == 0 ? { ok: true } : { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				return r.rc == 0 ? { ok: true } : tool_error(r.out);
 			}
 		},
 
@@ -258,7 +258,7 @@ add_methods({
 			call: function() {
 				let web = cursor().get('shareos', 'web', 'source') == 'ca';
 				let r = sh('/usr/sbin/shareos-ca remove'); forget('cert');
-				if (r.rc != 0) return { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				if (r.rc != 0) return tool_error(r.out);
 				if (web) {
 					system('/usr/sbin/shareos-cron sync >/dev/null 2>&1');
 					restart_uhttpd();
@@ -271,7 +271,7 @@ add_methods({
 		ca_web: {
 			call: function() {
 				let r = sh('/usr/sbin/shareos-ca web'); forget('cert');
-				if (r.rc != 0) return { error: replace(trim(r.out), 'shareos-ca: ', '') };
+				if (r.rc != 0) return tool_error(r.out);
 				system('/usr/sbin/shareos-cron sync >/dev/null 2>&1');
 				restart_uhttpd();
 				return { ok: true };
@@ -282,6 +282,8 @@ add_methods({
 		acme_get: {
 			call: function() {
 				let j = jparse(trim(sh('/usr/sbin/shareos-acme status').out) || 'null') ?? {};
+				// the error the tool kept: its sentence in the language of the box
+				if (j.error) { let e = line_error(j.error); j.error = e.error; j.error_kind = e.error_kind; j.error_args = e.error_args; }
 				j.running = acme_running();
 				return j;
 			}
@@ -307,7 +309,7 @@ add_methods({
 		acme_off: {
 			call: function() {
 				let r = sh('/usr/sbin/shareos-acme off'); forget('cert');
-				return r.rc == 0 ? { ok: true } : { error: replace(trim(r.out), 'shareos-acme: ', '') };
+				return r.rc == 0 ? { ok: true } : tool_error(r.out);
 			}
 		},
 
@@ -323,7 +325,7 @@ add_methods({
 				writefile(d + '/key', key);
 				let r = sh(CERT + ' install ' + shq(d + '/crt') + ' ' + shq(d + '/key')); forget('cert');
 				system('rm -rf ' + shq(d));
-				if (r.rc != 0) return { error: replace(trim(r.out), 'shareos-cert: ', '') };
+				if (r.rc != 0) return tool_error(r.out);
 				web_source('');
 				restart_uhttpd();
 				return { ok: true, cert: cert_info() };

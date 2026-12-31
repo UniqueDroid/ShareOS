@@ -143,6 +143,10 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		const UPD = 'Die Firmware ist für „DNS-325-rev-Ax“, diese Box braucht „DNS-320L-rev-Ax“ – Check and Recovery';
 		const ban = await p.evaluate(() => [...document.querySelectorAll('.banner span')].map((d) => d.textContent.trim()));
 		check('German: the error of the update is the sentence of the box, not translated again', ban.some((t) => t.endsWith(UPD)), JSON.stringify(ban.slice(0, 6)));
+		// … and of Let's Encrypt (System → Network): the error the tool kept
+		await p.goto(url + '#/system/network'); await sleep(1200);
+		const le = await p.evaluate(() => [...document.querySelectorAll('p.note')].map((d) => d.textContent.trim()));
+		check('German: the error of Let\'s Encrypt is the sentence of the box, not translated again', le.includes('Erst DynDNS einschalten – Check and Recovery'), JSON.stringify(le.filter((t) => /DynDNS|Recovery|Prüfung/.test(t)).slice(0, 4)));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);
