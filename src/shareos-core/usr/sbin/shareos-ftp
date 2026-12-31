@@ -45,7 +45,19 @@ PID=$RUN/tcpsvd.pid
 STATE=$RUN/mounts          # lines "<target> <mode> <source>"
 PASV_MIN=50000 PASV_MAX=50099
 
-die() { echo "error: $*"; exit 1; }
+# An error is its kind and its values (fail share-not-vault), the sentence is
+# made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { fail "$@"; exit 1; }
 log() { logger -t shareos-ftp "$*" 2>/dev/null; }
 
 port() { p=$(uci -q get ftp.main.port); echo "$p" | grep -qE '^[0-9]{1,5}$' && [ "$p" -ge 1 ] && [ "$p" -le 65535 ] && echo "$p" || echo 21; }
@@ -215,17 +227,17 @@ cmd_gate() {
 }
 
 cmd_start() {
-	[ -x $BIN ] || die "the FTP server is not installed (system app \"ftp\" in the store)"
+	[ -x $BIN ] || die ftp-not-installed
 	TCPSVD=${SHAREOS_FTP_TCPSVD-$(command -v tcpsvd)}   # tests name their own, or none
-	[ -n "$TCPSVD" ] || die "this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS"
+	[ -n "$TCPSVD" ] || die ftp-no-tcpsvd
 	[ -n "$(pid_of)" ] && return 0
 	mkdir -p $RUN
-	secure && ! cert && die "\"only encrypted\" needs the certificate of the web interface, and there is none"
+	secure && ! cert && die ftp-needs-cert
 	write_conf
 	sync_roots
 	start-stop-daemon -S -q -b -m -p $PID -x "$TCPSVD" -- -c 30 -C 10 0 "$(port)" "$SELF" gate
 	i=0; while [ $i -lt 20 ] && [ -z "$(pid_of)" ]; do sleep 0.2; i=$((i + 1)); done
-	[ -n "$(pid_of)" ] || { drop_all; die "the FTP server did not start (is port $(port) in use?)"; }
+	[ -n "$(pid_of)" ] || { drop_all; die ftp-not-started "port=$(port)"; }
 	log "started on port $(port)$(secure && echo ', only encrypted')"
 }
 

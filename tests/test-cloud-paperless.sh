@@ -95,7 +95,7 @@ run "echo anna1234 | shareos-users add anna user --home=daten --cloud=1" >/dev/n
 
 # --- Paperless via the tool --------------------------------------------------------
 check "test: good token" "run \"echo $TOK | shareos-paperless test http://127.0.0.1:$PPORT\" | grep -q 'ok documents=42'"
-check "test: bad token" "run \"echo wrongwrongwrongwrongwrong | shareos-paperless test http://127.0.0.1:$PPORT\" | grep -q 'token rejected'"
+check "test: bad token" "run \"echo wrongwrongwrongwrongwrong | shareos-paperless test http://127.0.0.1:$PPORT\" | grep -q 'paperless-token-rejected.*code=40[13]'"
 run "uci set paperless.global.url=http://127.0.0.1:$PPORT; uci set paperless.u_anna=inbox; uci set paperless.u_anna.owner=anna; uci set paperless.u_anna.token=$TOK; uci add_list paperless.u_anna.tags=3; uci commit paperless" >/dev/null
 IN=$R/mnt/daten/home/anna/Paperless
 

@@ -7184,20 +7184,12 @@ msgid "only accounts with an SMB password can unlock a vault"
 msgstr "solo las cuentas con contraseña SMB pueden desbloquear una caja fuerte"
 
 #, fuzzy
-msgid "no access to this share"
-msgstr "sin acceso a este recurso compartido"
-
-#, fuzzy
 msgid "too many wrong passwords – try again in 10 minutes"
 msgstr "demasiadas contraseñas incorrectas: inténtalo de nuevo en 10 minutos"
 
 #, fuzzy
 msgid "wrong password"
 msgstr "contraseña incorrecta"
-
-#, fuzzy
-msgid "invalid time (1–480 minutes)"
-msgstr "tiempo no válido (1–480 minutos)"
 
 #, fuzzy
 msgid "unknown share"
@@ -8016,10 +8008,6 @@ msgid "gateway and IP address are the same"
 msgstr "la puerta de enlace y la dirección IP son iguales"
 
 #, fuzzy
-msgid "URL and token needed"
-msgstr "se necesitan URL y token"
-
-#, fuzzy
 msgid "the snapshot is running – stop it first"
 msgstr "la instantánea está en marcha: detenla primero"
 
@@ -8194,18 +8182,6 @@ msgstr "Servidor FTP"
 #, fuzzy
 msgid "vsftpd, shares and personal folders"
 msgstr "vsftpd, recursos compartidos y carpetas personales"
-
-#, fuzzy
-msgid "the FTP server is not installed (system app \"ftp\" in the store)"
-msgstr "el servidor FTP no está instalado (app del sistema «ftp» en la tienda)"
-
-#, fuzzy
-msgid "this firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS"
-msgstr "este firmware aún no puede ejecutar el servidor FTP (falta tcpsvd): actualiza ShareOS"
-
-#, fuzzy
-msgid "\"only encrypted\" needs the certificate of the web interface, and there is none"
-msgstr "«solo cifrado» necesita el certificado de la interfaz web, y no hay ninguno"
 
 #, fuzzy
 msgid "PORT"
@@ -10990,3 +10966,225 @@ msgstr "No se pudo preparar el sistema en /overlay (¿lleno?). {detail}"
 msgctxt "error:update-no-cancel"
 msgid "An update cannot be cancelled while the flash is written."
 msgstr "No se puede cancelar una actualización mientras se escribe el flash."
+
+#. Error a tool of the box reports (user-home-taken). Keep the values: {name}, {owner}, {volume}
+#, fuzzy
+msgctxt "error:user-home-taken"
+msgid "A folder home/{name} is already on {volume} and belongs to {owner} – move or remove it first."
+msgstr "Ya existe una carpeta home/{name} en {volume} y pertenece a {owner}: muévala o elimínela primero."
+
+#. Error a tool of the box reports (user-home-orphan). Keep the values: {name}, {volume}
+#, fuzzy
+msgctxt "error:user-home-orphan"
+msgid "A folder home/{name} is already on {volume} and belongs to a deleted account – move or remove it first."
+msgstr "Ya existe una carpeta home/{name} en {volume} y pertenece a una cuenta eliminada: muévala o elimínela primero."
+
+#. Error a tool of the box reports (user-password-short).
+#, fuzzy
+msgctxt "error:user-password-short"
+msgid "The password needs at least 8 characters."
+msgstr "La contraseña necesita al menos 8 caracteres."
+
+#. Error a tool of the box reports (user-password-colon).
+#, fuzzy
+msgctxt "error:user-password-colon"
+msgid "The password must not contain a colon."
+msgstr "La contraseña no puede contener dos puntos."
+
+#. Error a tool of the box reports (user-password-failed).
+#, fuzzy
+msgctxt "error:user-password-failed"
+msgid "The password could not be set."
+msgstr "No se pudo establecer la contraseña."
+
+#. Error a tool of the box reports (user-fullname-chars).
+#, fuzzy
+msgctxt "error:user-fullname-chars"
+msgid "The full name must not contain a colon, a quotation mark or a backslash."
+msgstr "El nombre completo no puede contener dos puntos, comillas ni barra invertida."
+
+#. Error a tool of the box reports (user-fullname-long).
+#, fuzzy
+msgctxt "error:user-fullname-long"
+msgid "The full name is too long (at most 64 characters)."
+msgstr "El nombre completo es demasiado largo (64 caracteres como máximo)."
+
+#. Error a tool of the box reports (user-quota-invalid).
+#, fuzzy
+msgctxt "error:user-quota-invalid"
+msgid "Invalid quota."
+msgstr "Cuota no válida."
+
+#. Error a tool of the box reports (user-role-invalid).
+#, fuzzy
+msgctxt "error:user-role-invalid"
+msgid "Invalid role."
+msgstr "Rol no válido."
+
+#. Error a tool of the box reports (group-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:group-unknown"
+msgid "Unknown group “{name}”."
+msgstr "Grupo desconocido «{name}»."
+
+#. Error a tool of the box reports (account-name-invalid).
+#, fuzzy
+msgctxt "error:account-name-invalid"
+msgid "Invalid name – small letters a–z, digits and _, starting with a letter, at most 32 characters."
+msgstr "Nombre no válido: minúsculas a–z, dígitos y _, empezando por una letra, 32 caracteres como máximo."
+
+#. Error a tool of the box reports (name-reserved). Keep the values: {name}
+#, fuzzy
+msgctxt "error:name-reserved"
+msgid "The name “{name}” is reserved."
+msgstr "El nombre «{name}» está reservado."
+
+#. Error a tool of the box reports (user-exists). Keep the values: {name}
+#, fuzzy
+msgctxt "error:user-exists"
+msgid "The user “{name}” exists already."
+msgstr "El usuario «{name}» ya existe."
+
+#. Error a tool of the box reports (user-name-is-group). Keep the values: {name}
+#, fuzzy
+msgctxt "error:user-name-is-group"
+msgid "There is a group named “{name}”."
+msgstr "Hay un grupo llamado «{name}»."
+
+#. Error a tool of the box reports (user-name-is-share). Keep the values: {name}
+#, fuzzy
+msgctxt "error:user-name-is-share"
+msgid "There is a share named “{name}”, and that would be the address of the personal folder – rename the share or choose another name."
+msgstr "Hay un recurso compartido llamado «{name}», y esa sería la dirección de la carpeta personal: cambie el nombre del recurso o elija otro nombre."
+
+#. Error a tool of the box reports (user-home-is-share). Keep the values: {name}
+#, fuzzy
+msgctxt "error:user-home-is-share"
+msgid "There is a share named “{name}”, and that would be the address of the personal folder – rename the share first."
+msgstr "Hay un recurso compartido llamado «{name}», y esa sería la dirección de la carpeta personal: cambie primero el nombre del recurso."
+
+#. Error a tool of the box reports (user-create-failed).
+#, fuzzy
+msgctxt "error:user-create-failed"
+msgid "The account could not be created."
+msgstr "No se pudo crear la cuenta."
+
+#. Error a tool of the box reports (user-unknown). Keep the values: {name}
+#, fuzzy
+msgctxt "error:user-unknown"
+msgid "Unknown user “{name}”."
+msgstr "Usuario desconocido «{name}»."
+
+#. Error a tool of the box reports (group-exists). Keep the values: {name}
+#, fuzzy
+msgctxt "error:group-exists"
+msgid "The group “{name}” exists already."
+msgstr "El grupo «{name}» ya existe."
+
+#. Error a tool of the box reports (group-name-is-user). Keep the values: {name}
+#, fuzzy
+msgctxt "error:group-name-is-user"
+msgid "There is a user named “{name}”."
+msgstr "Hay un usuario llamado «{name}»."
+
+#. Error a tool of the box reports (altf-nothing-kept).
+#, fuzzy
+msgctxt "error:altf-nothing-kept"
+msgid "No Alt-F settings are kept (System → General → first-run wizard)."
+msgstr "No se conservan ajustes de Alt-F (Sistema → General → asistente de primera configuración)."
+
+#. Error a tool of the box reports (share-not-vault).
+#, fuzzy
+msgctxt "error:share-not-vault"
+msgid "This share is not a vault."
+msgstr "Este recurso compartido no es una caja fuerte."
+
+#. Error a tool of the box reports (share-no-access).
+#, fuzzy
+msgctxt "error:share-no-access"
+msgid "This account has no access to this share."
+msgstr "Esta cuenta no tiene acceso a este recurso compartido."
+
+#. Error a tool of the box reports (vault-time-invalid).
+#, fuzzy
+msgctxt "error:vault-time-invalid"
+msgid "Invalid time (1–480 minutes)."
+msgstr "Tiempo no válido (1–480 minutos)."
+
+#. Error a tool of the box reports (share-drive-unmounted).
+#, fuzzy
+msgctxt "error:share-drive-unmounted"
+msgid "The drive of this share is not mounted."
+msgstr "La unidad de este recurso compartido no está montada."
+
+#. Error a tool of the box reports (ftp-not-installed).
+#, fuzzy
+msgctxt "error:ftp-not-installed"
+msgid "The FTP server is not installed (system app “ftp” in the store)."
+msgstr "El servidor FTP no está instalado (app del sistema «ftp» en la tienda)."
+
+#. Error a tool of the box reports (ftp-no-tcpsvd).
+#, fuzzy
+msgctxt "error:ftp-no-tcpsvd"
+msgid "This firmware cannot run the FTP server yet (tcpsvd is missing) – update ShareOS."
+msgstr "Este firmware aún no puede ejecutar el servidor FTP (falta tcpsvd): actualice ShareOS."
+
+#. Error a tool of the box reports (ftp-needs-cert).
+#, fuzzy
+msgctxt "error:ftp-needs-cert"
+msgid "“Only encrypted” needs the certificate of the web interface, and there is none."
+msgstr "«Solo cifrado» necesita el certificado de la interfaz web, y no hay ninguno."
+
+#. Error a tool of the box reports (ftp-not-started). Keep the values: {port}
+#, fuzzy
+msgctxt "error:ftp-not-started"
+msgid "The FTP server did not start (is port {port} in use?)."
+msgstr "El servidor FTP no se inició (¿está en uso el puerto {port}?)."
+
+#. Error a tool of the box reports (paperless-test-needs).
+#, fuzzy
+msgctxt "error:paperless-test-needs"
+msgid "URL and token are needed."
+msgstr "Se necesitan la URL y el token."
+
+#. Error a tool of the box reports (paperless-token-rejected). Keep the values: {code}
+#, fuzzy
+msgctxt "error:paperless-token-rejected"
+msgid "Paperless rejected the token (HTTP {code})."
+msgstr "Paperless rechazó el token (HTTP {code})."
+
+#. Error a tool of the box reports (paperless-unreachable). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:paperless-unreachable"
+msgid "Paperless could not be reached. {detail}"
+msgstr "No se pudo contactar con Paperless. {detail}"
+
+#. Error a tool of the box reports (paperless-http). Keep the values: {code}
+#, fuzzy
+msgctxt "error:paperless-http"
+msgid "HTTP {code} – is this the Paperless address?"
+msgstr "HTTP {code}: ¿es esta la dirección de Paperless?"
+
+#. Error a tool of the box reports (altf-no-config).
+#, fuzzy
+msgctxt "error:altf-no-config"
+msgid "This box has no config partition."
+msgstr "Este equipo no tiene partición de configuración."
+
+#. Error a tool of the box reports (altf-not-found).
+#, fuzzy
+msgctxt "error:altf-not-found"
+msgid "No Alt-F settings were found."
+msgstr "No se encontraron ajustes de Alt-F."
+
+#. Error a tool of the box reports (terminal-no-ttyd).
+#, fuzzy
+msgctxt "error:terminal-no-ttyd"
+msgid "ttyd is not installed."
+msgstr "ttyd no está instalado."
+
+#. Error a tool of the box reports (terminal-no-cert).
+#, fuzzy
+msgctxt "error:terminal-no-cert"
+msgid "There is no certificate for the terminal."
+msgstr "No hay certificado para el terminal."

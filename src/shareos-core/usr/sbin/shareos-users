@@ -25,7 +25,21 @@ NAME_RE='^[a-z][a-z0-9_]{0,31}$'
 FIRST_ID=1000
 ALTF=/etc/shareos/altf
 
-die() { echo "error: $*" >&2; exit 1; }
+# An error is its kind and its values (die user-unknown "name=$n"), the
+# sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { fail "$@"; exit 1; }
+# a wrong call (for the terminal and for the plugin, never seen in the interface)
+die_usage() { echo "error: $*" >&2; exit 1; }
 log() { logger -t shareos-users "$*"; echo "$*"; }
 
 valid_name() { echo "$1" | grep -qE "$NAME_RE"; }
@@ -63,7 +77,10 @@ home_free() {   # name volume uid
 	local d=/mnt/$2/home/$1 o
 	[ -d "$d" ] || return 0
 	o=$(stat -c %u "$d" 2>/dev/null)
-	[ "$o" = "$3" ] || die "a folder home/$1 is already on $2 and belongs to ${o:+$(awk -F: -v u="$o" '$3 == u {print $1; f = 1} END {if (!f) print "a deleted account"}' /etc/passwd)} – move or remove it first"
+	[ "$o" = "$3" ] && return 0
+	o=$(awk -F: -v u="$o" '$3 == u {print $1}' /etc/passwd)
+	[ -n "$o" ] || die user-home-orphan "name=$1" "volume=$2"
+	die user-home-taken "name=$1" "volume=$2" "owner=$o"
 }
 
 # \\box\<name> is the personal folder; a share of that name would be opened instead
@@ -71,13 +88,13 @@ share_named() { [ "$(uci -q get shares."$1")" = share ]; }
 
 read_password() {
 	IFS= read -r PASS || true
-	[ ${#PASS} -ge 8 ] || die "the password needs at least 8 characters"
-	case "$PASS" in *:*) die "the password must not contain ':'" ;; esac
+	[ ${#PASS} -ge 8 ] || die user-password-short
+	case "$PASS" in *:*) die user-password-colon ;; esac
 }
 
 set_linux_password() {   # name password
 	printf '%s:%s\n' "$1" "$2" | chpasswd -c sha512 >/dev/null 2>&1 \
-		|| printf '%s:%s\n' "$1" "$2" | chpasswd >/dev/null || die "cannot set the password"
+		|| printf '%s:%s\n' "$1" "$2" | chpasswd >/dev/null || die user-password-failed
 }
 
 # Put a rewritten account file in place in one step: a power cut leaves the
@@ -127,20 +144,20 @@ parse_opts() {
 			--role=*) O_ROLE=${a#*=}; S_ROLE=1 ;;
 			--desc=*) O_DESC=${a#*=} ;;
 			--remove-home) O_REMOVE_HOME=1 ;;
-			*) die "unknown option $a" ;;
+			*) die_usage "unknown option $a" ;;
 		esac
 	done
-	case "$O_FULLNAME" in *[:\'\"\\]*) die "the full name must not contain : ' \" or \\" ;; esac
-	[ ${#O_FULLNAME} -le 64 ] || die "the full name is too long"
-	[ $S_QUOTA = 0 ] || echo "$O_QUOTA" | grep -qE '^[0-9]{1,9}$' || die "invalid quota"
-	[ $S_WEB = 0 ] || case "$O_WEB" in 0|1) ;; *) die "invalid --web" ;; esac
-	[ $S_CLOUD = 0 ] || case "$O_CLOUD" in 0|1) ;; *) die "invalid --cloud" ;; esac
-	[ $S_FILES = 0 ] || case "$O_FILES" in 0|1) ;; *) die "invalid --files" ;; esac
-	[ $S_ROLE = 0 ] || case "$O_ROLE" in admin|user|share) ;; *) die "invalid role" ;; esac
+	case "$O_FULLNAME" in *[:\'\"\\]*) die user-fullname-chars ;; esac
+	[ ${#O_FULLNAME} -le 64 ] || die user-fullname-long
+	[ $S_QUOTA = 0 ] || echo "$O_QUOTA" | grep -qE '^[0-9]{1,9}$' || die user-quota-invalid
+	[ $S_WEB = 0 ] || case "$O_WEB" in 0|1) ;; *) die_usage "invalid --web" ;; esac
+	[ $S_CLOUD = 0 ] || case "$O_CLOUD" in 0|1) ;; *) die_usage "invalid --cloud" ;; esac
+	[ $S_FILES = 0 ] || case "$O_FILES" in 0|1) ;; *) die_usage "invalid --files" ;; esac
+	[ $S_ROLE = 0 ] || case "$O_ROLE" in admin|user|share) ;; *) die user-role-invalid ;; esac
 	if [ $S_HOME = 1 ] && [ -n "$O_HOME" ]; then
-		[ "$(uci -q get storage."$O_HOME")" = volume ] || die "unknown volume $O_HOME"
+		[ "$(uci -q get storage."$O_HOME")" = volume ] || die vol-unknown "name=$O_HOME"
 	fi
-	for g in $O_GROUPS; do group_exists "$g" || die "unknown group $g"; done
+	for g in $O_GROUPS; do group_exists "$g" || die group-unknown "name=$g"; done
 }
 
 apply_opts() {   # name
@@ -251,20 +268,20 @@ cmd_sync() {
 
 # --- commands ---------------------------------------------------------------------
 cmd_add() {
-	n=$1 role=$2; shift 2 || die "usage: add <name> <admin|user|share>"
-	valid_name "$n" || die "invalid name (a-z, 0-9 and _, starting with a letter, max. 32)"
-	system_name "$n" && die "the name $n is reserved"
-	user_exists "$n" && die "user $n exists"
-	group_exists "$n" && die "there is a group named $n"
-	case "$role" in admin|user|share) ;; *) die "invalid role" ;; esac
+	n=$1 role=$2; shift 2 || die_usage "usage: add <name> <admin|user|share>"
+	valid_name "$n" || die account-name-invalid
+	system_name "$n" && die name-reserved "name=$n"
+	user_exists "$n" && die user-exists "name=$n"
+	group_exists "$n" && die user-name-is-group "name=$n"
+	case "$role" in admin|user|share) ;; *) die user-role-invalid ;; esac
 	parse_opts "$@"
 	read_password
 	uid=$(next_uid)
 	if [ -n "$O_HOME" ]; then
-		share_named "$n" && die "there is a share named $n – \\\\box\\$n is the address of the personal folder; rename the share or choose another name"
+		share_named "$n" && die user-name-is-share "name=$n"
 		home_free "$n" "$O_HOME" "$uid"
 	fi
-	adduser -D -H -h / -s /bin/false -G users -u "$uid" "$n" >/dev/null || die "cannot create the account"
+	adduser -D -H -h / -s /bin/false -G users -u "$uid" "$n" >/dev/null || die user-create-failed
 	uci set accounts."$n"=user
 	uci set accounts."$n".role="$role"
 	uci set accounts."$n".uid="$uid"
@@ -277,13 +294,13 @@ cmd_add() {
 }
 
 cmd_set() {
-	n=$1; shift || die "usage: set <name> [options]"
-	user_exists "$n" || die "unknown user $n"
+	n=$1; shift || die_usage "usage: set <name> [options]"
+	user_exists "$n" || die user-unknown "name=$n"
 	parse_opts "$@"
 	# a personal folder that is new for this account, or moves to another volume
 	if [ $S_HOME = 1 ] && [ -n "$O_HOME" ] && [ "$O_HOME" != "$(uci -q get accounts."$n".home)" ]; then
 		[ -n "$(uci -q get accounts."$n".home)" ] || ! share_named "$n" \
-			|| die "there is a share named $n – \\\\box\\$n is the address of the personal folder; rename the share first"
+			|| die user-home-is-share "name=$n"
 		home_free "$n" "$O_HOME" "$(id -u "$n")"
 	fi
 	apply_opts "$n"
@@ -293,7 +310,7 @@ cmd_set() {
 
 cmd_passwd() {
 	n=$1
-	user_exists "$n" || [ "$n" = root ] || die "unknown user $n"
+	user_exists "$n" || [ "$n" = root ] || die user-unknown "name=$n"
 	read_password
 	set_linux_password "$n" "$PASS"
 	[ "$n" = root ] || set_smb_password "$n" "$PASS"
@@ -301,8 +318,8 @@ cmd_passwd() {
 }
 
 cmd_del() {
-	n=$1; shift || die "usage: del <name>"
-	user_exists "$n" || die "unknown user $n"
+	n=$1; shift || die_usage "usage: del <name>"
+	user_exists "$n" || die user-unknown "name=$n"
 	parse_opts "$@"
 	h=$(home_dir "$n")
 	del_smb_user "$n"
@@ -324,11 +341,11 @@ cmd_del() {
 }
 
 cmd_group_add() {
-	g=$1; shift || die "usage: group-add <name>"
-	valid_name "$g" || die "invalid name"
-	system_name "$g" && die "the name $g is reserved"
-	group_exists "$g" && die "group $g exists"
-	user_exists "$g" && die "there is a user named $g"
+	g=$1; shift || die_usage "usage: group-add <name>"
+	valid_name "$g" || die account-name-invalid
+	system_name "$g" && die name-reserved "name=$g"
+	group_exists "$g" && die group-exists "name=$g"
+	user_exists "$g" && die group-name-is-user "name=$g"
 	parse_opts "$@"
 	uci set accounts."$g"=group
 	[ -n "$O_DESC" ] && uci set accounts."$g".desc="$O_DESC"
@@ -339,7 +356,7 @@ cmd_group_add() {
 
 cmd_group_del() {
 	g=$1
-	group_exists "$g" || die "unknown group $g"
+	group_exists "$g" || die group-unknown "name=$g"
 	for u in $(uci -q show accounts | sed -n "s/^accounts\.\([^.=]*\)=user$/\1/p"); do
 		uci -q del_list accounts."$u".groups="$g"
 	done
@@ -352,7 +369,7 @@ cmd_group_del() {
 # Alt-F kept /etc/passwd, /etc/shadow, /etc/group and samba/smbpasswd in its
 # settings archive; shareos-altf import copied them to $ALTF.
 cmd_import_altf() {
-	[ -f $ALTF/passwd ] || die "no Alt-F settings kept (System → General → first-run wizard)"
+	[ -f $ALTF/passwd ] || die altf-nothing-kept
 	imported= skipped=
 	# groups first (gid >= 1000)
 	while IFS=: read -r g x gid members; do

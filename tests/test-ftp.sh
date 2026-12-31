@@ -70,9 +70,9 @@ echo cert > $T/etc/ssl/shareos/server.crt; echo key > $T/etc/ssl/shareos/server.
 # --- not installed, not possible
 conf enabled=1
 mv $T/opt/shareos/bin/vsftpd $T/vsftpd.away
-check "start without the system app: says so, nothing mounted" "run start | grep -q 'not installed' && [ \$(mnt) = 0 ]"
+check "start without the system app: says so, nothing mounted" "run start | grep -q 'ftp-not-installed' && [ \$(mnt) = 0 ]"
 mv $T/vsftpd.away $T/opt/shareos/bin/vsftpd
-check "start on a firmware without tcpsvd: says so" "SHAREOS_FTP_TCPSVD= sh '$P' start | grep -q 'tcpsvd is missing' && [ \$(mnt) = 0 ]"
+check "start on a firmware without tcpsvd: says so" "SHAREOS_FTP_TCPSVD= sh '$P' start 2>&1 | grep -q 'ftp-no-tcpsvd' && [ \$(mnt) = 0 ]"
 
 # --- the folders of the users
 o=$(run start)
@@ -119,7 +119,7 @@ conf enabled=1 port=2121 secure=1
 check "secure: logins and data only over TLS, the port from the settings" "grep -qx force_local_logins_ssl=YES $C && grep -qx force_local_data_ssl=YES $C && grep -q '^tcpsvd .* 0 2121 ' $T/calls && run status | grep -qx secure=1"
 run stop
 mv $T/etc/ssl/shareos/server.key $T/key.away
-check "secure without a certificate: refused, nothing started" "run start | grep -q 'needs the certificate' && run status | grep -qx running=0 && [ \$(mnt) = 0 ]"
+check "secure without a certificate: refused, nothing started" "run start | grep -q 'ftp-needs-cert' && run status | grep -qx running=0 && [ \$(mnt) = 0 ]"
 conf enabled=1
 run start
 check "without a certificate plain FTP works, TLS is not offered" "run status | grep -qx tls=0 && ! grep -q ssl_enable $C && run status | grep -qx running=1"

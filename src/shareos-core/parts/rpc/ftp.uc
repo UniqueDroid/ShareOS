@@ -36,8 +36,7 @@ add_methods({
 				c.set('ftp', 'main', 'secure', a.secure === true ? '1' : '0');
 				c.commit('ftp');
 				let r = sh(FTP + (a.enabled === true ? ' restart' : ' stop'));
-				let m = match(r.out, /error: ([^\n]*)/);
-				if (m || r.rc != 0) return { error: m ? m[1] : (trim(r.out) || 'failed') };
+				if (r.rc != 0 || match(r.out, /error: /)) return tool_error(r.out);
 				return ftp_status();
 			}
 		}

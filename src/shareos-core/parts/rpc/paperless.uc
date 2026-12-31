@@ -108,7 +108,7 @@ add_methods({
 				if (!module_on('paperless')) return { error: 'Paperless is not installed (system app paperless)' };
 				let c = cursor(), tok = req.args.token || (req.args.inbox ? c.get('paperless', req.args.inbox, 'token') : null);
 				let url = req.args.url || c.get('paperless', 'global', 'url');
-				if (!url || !tok) return { error: 'URL and token needed' };
+				if (!url || !tok) return kind_error('paperless-test-needs');
 				let r = sh_in(sprintf('%s test %s', PAPERLESS, shq(url)), tok + '\n');
 				let m = match(r.out, /ok documents=([0-9?]+)/);
 				return m ? { ok: true, documents: m[1] } : tool_result(r);

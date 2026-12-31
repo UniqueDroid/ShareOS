@@ -99,7 +99,7 @@ add_methods({
 						if (match(th[k] ?? '', /^#[0-9a-fA-F]{3,8}$/)) t[k] = th[k];
 				let r = sh(sprintf('/usr/sbin/shareos-terminal start %s %s', req.args.tls ? 'tls' : 'plain', shq(length(t) ? sprintf('%J', t) : '')));
 				let m = match(r.out, /port=([0-9]+) path=([0-9a-f]{32})/);
-				if (!m) return { error: trim(replace(r.out, /^error: /, '')) || 'terminal did not start' };
+				if (!m) return tool_error(r.out, 'terminal did not start');
 				return { port: +m[1], path: m[2] };
 			}
 		},

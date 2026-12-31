@@ -31,6 +31,18 @@ EXT='pdf|png|jpg|jpeg|tif|tiff|webp|gif|txt|eml|docx|doc|odt|xlsx|xls|ods|pptx|o
 MIN_AGE=20          # s since the last change: files still being copied are skipped
 MAX_SIZE=104857600  # 100 MB
 
+# An error is its kind and its values (fail share-not-vault), the sentence is
+# made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
 log() { logger -t shareos-paperless "$*"; }
 g() { uci -q get paperless."$1"."$2"; }
 inboxes() { uci -q show paperless | sed -n "s/^paperless\.\([^.=]*\)=inbox$/\1/p"; }
@@ -186,14 +198,14 @@ cmd_run() {
 cmd_test() {   # url, token on stdin
 	IFS= read -r tok || true
 	u=${1%/}
-	[ -n "$u" ] && [ -n "$tok" ] || { echo "error: URL and token needed"; exit 1; }
+	[ -n "$u" ] && [ -n "$tok" ] || { fail paperless-test-needs; exit 1; }
 	out=$(pcurl "$tok" -w '\n%{http_code}' "$u/api/documents/?page_size=1" 2>&1)
 	code=$(echo "$out" | tail -n1)
 	case "$code" in
 		200) n=$(echo "$out" | sed -n 's/.*"count" *: *\([0-9]*\).*/\1/p' | head -1); echo "ok documents=${n:-?}" ;;
-		401|403) echo "error: token rejected (HTTP $code)"; exit 1 ;;
-		000) echo "error: not reachable – $(echo "$out" | head -1)"; exit 1 ;;
-		*) echo "error: HTTP $code – is this the Paperless address?"; exit 1 ;;
+		401|403) fail paperless-token-rejected "code=$code"; exit 1 ;;
+		000) fail paperless-unreachable "detail=$(echo "$out" | head -1)"; exit 1 ;;
+		*) fail paperless-http "code=$code"; exit 1 ;;
 	esac
 }
 
