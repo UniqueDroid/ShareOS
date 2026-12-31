@@ -12,6 +12,10 @@ set -u
 UCODE=$(realpath "${1:?ucode binary}")
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT="$TOP/src/shareos-core/usr/sbin/shareos-update"
+# the sentences of the errors in every language: built from po/ (not kept in
+# the repository)
+"$TOP/src/shareos-core/build-parts.sh"
+export SHAREOS_TEXTS=$TOP/src/shareos-core/usr/share/shareos/texts.json
 
 T=$(mktemp -d)
 [ -d "$T" ] || exit 1
@@ -148,29 +152,34 @@ PY
 check "check: of a long list only the newest ten for the box are fetched (4 requests instead of 14)" "$o" \
 	"open('$T/pages').read()=='3 1\n3 2\n3 3\n3 4\n' and len(d['releases'])==12 and d['latest']=='v0.1.40'"
 cp "$T/releases.keep" "$WEB/repos/UniqueDroid/ShareOS/releases"; run check beta >/dev/null
-o=$(run download v9.9);  check "download unknown tag is rejected" "$o" "d['state']=='error' and 'unknown release' in d['error']"
-o=$(run download v0.1.1);check "bundle for another box is rejected" "$o" "d['state']=='error' and 'DNS-325' in d['error']"
-o=$(run download v0.0.9);check "corrupted bundle is rejected (SHA-256)" "$o" "d['state']=='error' and 'SHA-256' in d['error']"
-o=$(run download v0.0.8);check "damaged part is rejected (SHA256SUMS)" "$o" "d['state']=='error' and 'SHA256SUMS' in d['error']"
-o=$(run download v0.0.7);check "non-ShareOS kernel is rejected" "$o" "d['state']=='error' and 'not ShareOS' in d['error']"
-o=$(run download v0.0.6);check "kernel over 3 MB is rejected" "$o" "d['state']=='error' and 'only loads' in d['error']"
+o=$(run download v9.9);  check "download unknown tag is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-release-unknown'"
+o=$(run download v0.1.1);check "bundle for another box is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-wrong-box'"
+# an error is a kind with values: the state keeps both, the sentence is in the language of the box
+check "… the error names both boxes, as values and in the sentence" "$o" "d['error_args']['got']=='DNS-325-rev-Ax' and d['error']=='The firmware is for “DNS-325-rev-Ax”, this box needs “'+d['error_args']['want']+'”.'"
+sed -i "s|option lang .*|option lang 'de'|" "$ROOT/etc/config/shareos"
+check "… box in German: status says the kept error in German" "$(run status)" "d['state']=='error' and d['error_kind']=='update-wrong-box' and d['error'].startswith('Die Firmware ist für „DNS-325-rev-Ax“, diese Box braucht „')"
+sed -i "s|option lang .*|option lang 'en'|" "$ROOT/etc/config/shareos"
+o=$(run download v0.0.9);check "corrupted bundle is rejected (SHA-256)" "$o" "d['state']=='error' and d.get('error_kind')=='update-checksum-mismatch'"
+o=$(run download v0.0.8);check "damaged part is rejected (SHA256SUMS)" "$o" "d['state']=='error' and d.get('error_kind')=='update-bundle-damaged'"
+o=$(run download v0.0.7);check "non-ShareOS kernel is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-not-shareos'"
+o=$(run download v0.0.6);check "kernel over 3 MB is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-uboot-size'"
 o=$(run download v0.2.0-beta.1); check "download + verify beta" "$o" "d['state']=='ready' and d['release']['tag']=='v0.2.0-beta.1'"
 o=$(run status);         check "status reports ready" "$o" "d['state']=='ready' and d['current']=='0.0-20261016-test'"
 sed -i "s|option api .*|option api 'http://127.0.0.1:1'|" "$ROOT/etc/config/shareos"
 run auto >/dev/null
-o=$(run status);         check "background check offline: no error, download stays ready" "$o" "d['state']=='ready' and 'error' not in d"
+o=$(run status);         check "background check offline: no error, download stays ready" "$o" "d['state']=='ready' and 'error' not in d and 'error_kind' not in d"
 sed -i "s|option api .*|option api '$API'|" "$ROOT/etc/config/shareos"
 run auto >/dev/null
 o=$(run status);         check "background check (cron) stores the result" "$o" "d['state']=='ready' and d['check']['update_available'] and d['check']['latest']"
 sed -i 's/^SHAREOS_VERSION=.*/SHAREOS_VERSION="9.9.9"/' "$ROOT/etc/shareos-release"
 o=$(run status);         check "old check result does not offer an older version" "$o" "d['check']['update_available']==False"
 sed -i 's/^SHAREOS_VERSION=.*/SHAREOS_VERSION="0.0-20261016-test"/' "$ROOT/etc/shareos-release"
-o=$(run apply v0.1.0);   check "apply of a different tag is refused" "$o" "d['state']=='error' and 'not downloaded' in d['error']"
+o=$(run apply v0.1.0);   check "apply of a different tag is refused" "$o" "d['state']=='error' and d.get('error_kind')=='update-not-downloaded'"
 run download v0.1.0 >/dev/null
-o=$(run apply v0.1.0);   check "apply refuses on a non-DNS-320L board" "$o" "d['state']=='error' and 'unexpected board' in d['error']"
+o=$(run apply v0.1.0);   check "apply refuses on a non-DNS-320L board" "$o" "d['state']=='error' and d.get('error_kind')=='update-wrong-board'"
 printf 'D-Link DNS-320L-rev-Ax NAS\0' > "$ROOT/proc/device-tree/model"
 run download v0.1.0 >/dev/null
-o=$(run apply v0.1.0);   check "apply refuses without UBIFS overlay (netroot)" "$o" "d['state']=='error' and 'not running from flash' in d['error']"
+o=$(run apply v0.1.0);   check "apply refuses without UBIFS overlay (netroot)" "$o" "d['state']=='error' and d.get('error_kind')=='update-not-from-flash'"
 echo "ubi0:rootfs_data /overlay ubifs rw 0 0" >> "$ROOT/proc/mounts"
 run download v0.1.0 >/dev/null
 o=$(run apply v0.1.0);   check "apply flashes and stages the system" "$o" "d['state']=='flashed' and d['flashed']['tag']=='v0.1.0'"
@@ -190,21 +199,21 @@ o=$(run cancel);         check "cancel resets the state" "$o" "d['state']=='idle
 # --- update from an uploaded file (no internet) -----------------------------------
 sed -i "s|option api .*|option api 'http://127.0.0.1:1'|" "$ROOT/etc/config/shareos"   # GitHub unreachable
 TB=ShareOS-0.2.0-beta.1-$FWN.sysupgrade.tar
-o=$(run local "$ROOT/tmp/none.tar"); check "local: missing file reported" "$o" "d['state']=='error' and 'no uploaded file' in d['error']"
+o=$(run local "$ROOT/tmp/none.tar"); check "local: missing file reported" "$o" "d['state']=='error' and d.get('error_kind')=='update-no-upload'"
 cp "$WEB/dl/$TB" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar" 0000000000000000000000000000000000000000000000000000000000000000)
-check "local: wrong .sha256 rejected" "$o" "d['state']=='error' and 'does not match' in d['error']"
+check "local: wrong .sha256 rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-checksum-file'"
 cp "$WEB/dl/ShareOS-0.1.1-$FWN.sysupgrade.tar" "$ROOT/tmp/up.tar"
-o=$(run local "$ROOT/tmp/up.tar"); check "local: bundle for another box rejected" "$o" "d['state']=='error' and 'DNS-325' in d['error']"
+o=$(run local "$ROOT/tmp/up.tar"); check "local: bundle for another box rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-wrong-box'"
 cp "$WEB/dl/ShareOS-0.0.8-$FWN.sysupgrade.tar" "$ROOT/tmp/up.tar"
-o=$(run local "$ROOT/tmp/up.tar"); check "local: damaged part rejected without .sha256 too" "$o" "d['state']=='error' and 'SHA256SUMS' in d['error']"
+o=$(run local "$ROOT/tmp/up.tar"); check "local: damaged part rejected without .sha256 too" "$o" "d['state']=='error' and d.get('error_kind')=='update-bundle-damaged'"
 cp "$WEB/dl/$TB" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar" "$(cat "$WEB/dl/$TB.sha256")")
 check "local: verified with its .sha256, ready to install" "$o" "d['state']=='ready' and d['release']['tag']=='local' and d['release']['version']=='0.2.0-beta.1' and d['release']['sha_checked'] and not __import__('os').path.exists('$ROOT/tmp/up.tar')"
 cp "$WEB/dl/$TB" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar"); check "local: works without .sha256" "$o" "d['state']=='ready' and 'sha_checked' not in d['release']"
-o=$(run local "$ROOT/tmp/up.tar"); check "local: run again without a file keeps the verified package" "$o" "d['state']=='ready' and 'no uploaded file' in d['error']"
-check "local: still ready afterwards" "$(run status)" "d['state']=='ready' and 'error' not in d"
+o=$(run local "$ROOT/tmp/up.tar"); check "local: run again without a file keeps the verified package" "$o" "d['state']=='ready' and d.get('error_kind')=='update-no-upload'"
+check "local: still ready afterwards" "$(run status)" "d['state']=='ready' and 'error' not in d and 'error_kind' not in d"
 o=$(run apply local);    check "local: apply flashes the uploaded version" "$o" "d['state']=='flashed' and d['flashed']['tag']=='local'"
 check "local: staged version is the uploaded one" "{\"v\":\"$(cat "$ROOT/overlay/upgrade/version")\"}" "d['v']=='0.2.0-beta.1'"
 run cancel >/dev/null
@@ -243,13 +252,13 @@ srel() { # tag version: a release with bundle, checksum and signature
 { echo '['; srel v0.4.2 0.4.2; echo ','; srel v0.4.1 0.4.1; echo ','; srel v0.4.0 0.4.0; echo ','; rel v0.1.0 false "first release" 0.1.0; echo ']'; } > "$WEB/repos/UniqueDroid/ShareOS/releases"
 check "with the key file the signature check is on" "$(run status)" "d['signing'] is True"
 o=$(run check);          check "signed: the list says which releases carry a signature" "$o" "[bool(r['sig_url']) for r in d['releases']]==[True,True,True,False]"
-o=$(run download v0.1.0);check "signed: a release without signature is not installed" "$o" "d['state']=='error' and 'not signed' in d['error']"
-o=$(run download v0.4.1);check "signed: a signature of another key is rejected" "$o" "d['state']=='error' and 'not valid' in d['error']"
+o=$(run download v0.1.0);check "signed: a release without signature is not installed" "$o" "d['state']=='error' and d.get('error_kind')=='update-unsigned'"
+o=$(run download v0.4.1);check "signed: a signature of another key is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-invalid'"
 check "signed: the rejected download is gone" "{\"there\": $([ -e "$ROOT/tmp/shareos-update/dl/fw.tar" ] && echo true || echo false)}" "d['there'] is False"
-o=$(run download v0.4.2);check "signed: a bundle changed after signing is rejected (although its .sha256 fits)" "$o" "d['state']=='error' and 'not valid' in d['error']"
+o=$(run download v0.4.2);check "signed: a bundle changed after signing is rejected (although its .sha256 fits)" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-invalid'"
 o=$(run download v0.4.0);check "signed: valid signature, ready" "$o" "d['state']=='ready' and d['release']['signature']=='valid'"
 echo x >> "$ROOT/tmp/shareos-update/dl/fw.tar"          # touched in /tmp after the check
-o=$(run apply v0.4.0);   check "signed: checked again right before writing" "$o" "d['state']=='error' and 'not valid any more' in d['error']"
+o=$(run apply v0.4.0);   check "signed: checked again right before writing" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-stale'"
 run download v0.4.0 >/dev/null
 o=$(run apply v0.4.0);   check "signed: installed" "$o" "d['state']=='flashed' and d['flashed']['tag']=='v0.4.0'"
 # the seal of the firmware page: how the running version was installed
@@ -263,10 +272,10 @@ S1=ShareOS-0.4.0-$FWN.sysupgrade.tar
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"; cp "$WEB/dl/$S1.sig" "$ROOT/tmp/up.sig"
 o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: with its .sig the signature is valid" "$o" "d['state']=='ready' and d['release']['signature']=='valid'"
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"; cp "$WEB/dl/ShareOS-0.4.1-$FWN.sysupgrade.tar.sig" "$ROOT/tmp/up.sig"
-o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: a .sig that does not fit is rejected" "$o" "d['state']=='error' and 'does not match' in d['error']"
+o=$(run local "$ROOT/tmp/up.tar" "" "$ROOT/tmp/up.sig"); check "signed, local: a .sig that does not fit is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-mismatch'"
 cp "$WEB/dl/$S1" "$ROOT/tmp/up.tar"
 o=$(run local "$ROOT/tmp/up.tar"); check "signed, local: without .sig the file counts as unsigned" "$o" "d['state']=='ready' and d['release']['signature']=='none'"
-o=$(run apply local);    check "signed, local: an unsigned file is not installed just so" "$o" "'not signed' in d['error']"
+o=$(run apply local);    check "signed, local: an unsigned file is not installed just so" "$o" "d.get('error_kind')=='update-not-ours'"
 check "signed, local: it stays ready for the decision" "$(run status)" "d['state']=='ready' and 'error' not in d"
 o=$(run apply local unsigned); check "signed, local: installed when asked for (own build)" "$o" "d['state']=='flashed' and d['flashed']['tag']=='local'"
 V=$(python3 -c "import json;print(json.load(open('$ROOT/etc/shareos/installed.json'))['version'])")
@@ -280,10 +289,10 @@ openssl ec -in "$T/other.key" -pubout -out "$ROOT/etc/shareos/release-reserve.pu
 o=$(run download v0.4.1);check "reserve key: a release signed with it is accepted" "$o" "d['state']=='ready' and d['release']['signature']=='valid'"
 o=$(run apply v0.4.1);   check "reserve key: installed" "$o" "d['state']=='flashed' and d['flashed']['tag']=='v0.4.1'"
 run cancel >/dev/null
-o=$(run download v0.4.2);check "reserve key: a changed bundle is still rejected" "$o" "d['state']=='error' and 'not valid' in d['error']"
+o=$(run download v0.4.2);check "reserve key: a changed bundle is still rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-invalid'"
 rm -f "$ROOT/etc/shareos/release.pub"
 check "only the reserve key on the box: the check stays on" "$(run status)" "d['signing'] is True"
-o=$(run download v0.4.0);check "only the reserve key: a release of the other key is rejected" "$o" "d['state']=='error' and 'not valid' in d['error']"
+o=$(run download v0.4.0);check "only the reserve key: a release of the other key is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-signature-invalid'"
 rm -f "$ROOT/etc/shareos/release-reserve.pub"
 
 # --- ShareOS Lite (DNS-323): the system on a volume, NOR flash ---------------------
@@ -302,7 +311,7 @@ lite_bundle() { # name version [kernel size]
 lite_bundle lite1 0.5.0
 mkdir -p "$ROOT/overlay/live"
 run local "$ROOT/tmp/up.tar" >/dev/null
-o=$(run apply local);    check "lite: no update while the system runs from RAM" "$o" "d['state']=='error' and 'runs from RAM' in d['error']"
+o=$(run apply local);    check "lite: no update while the system runs from RAM" "$o" "d['state']=='error' and d.get('error_kind')=='update-runs-from-ram'"
 rmdir "$ROOT/overlay/live"; echo a > "$ROOT/overlay/current"
 lite_bundle lite1 0.5.0; rm -rf "$ROOT/tmp/shareos-update/dl"; run local "$ROOT/tmp/up.tar" >/dev/null
 check "lite: the package is kept on the volume, not in RAM" "{\"d\":$([ -s "$ROOT/overlay/upgrade-dl/fw.tar" ] && [ ! -e "$ROOT/tmp/shareos-update/dl/fw.tar" ] && echo 1 || echo 0)}" "d['d']==1"
@@ -347,7 +356,19 @@ rm -f "$ROOT/overlay/start-rev"; run cancel >/dev/null; lite_rev rev4b 0.6.2 4; 
 check "lite: a box whose start system names no revision gets the flash written" "$o" "d['bundle']['flash'] is True"
 run cancel >/dev/null
 lite_bundle litebig 0.5.2 1600000; o=$(run local "$ROOT/tmp/up.tar")
-check "lite: a kernel larger than its partition is rejected" "$o" "d['state']=='error' and 'only loads' in d['error']"
+check "lite: a kernel larger than its partition is rejected" "$o" "d['state']=='error' and d.get('error_kind')=='update-uboot-size'"
+
+sed -i "s|option api .*|option api 'http://127.0.0.1:1'|" "$ROOT/etc/config/shareos"
+# asked for by hand while GitHub cannot be reached: the error carries the error behind it
+o=$(run check beta); check "check offline, by hand: the error says where it asked and carries what curl said" "$o" "d['state']=='error' and d['error_kind']=='update-fetch-failed' and d['error_args']['error']['error_kind']=='update-check-failed' and d['error_args']['error']['error'] in d['error']"
+# the check the box makes by itself notes its failure in the state: a kind, and
+# said in the language the box has when it is asked
+run cancel >/dev/null; run auto beta >/dev/null 2>&1
+o=$(run status); check "check offline, by itself: the failure is noted as a kind" "$o" "d['state']!='error' and d['check_failed']['error_kind']=='update-check-failed' and d['check_failed']['error'].startswith('GitHub could not be reached.')"
+sed -i "s|option lang .*|option lang 'de'|" "$ROOT/etc/config/shareos"
+check "… box in German: status says the noted failure in German" "$(run status)" "d['check_failed']['error_kind']=='update-check-failed' and d['check_failed']['error'].startswith('GitHub war nicht erreichbar.')"
+sed -i "s|option lang .*|option lang 'en'|" "$ROOT/etc/config/shareos"
+sed -i "s|option api .*|option api '$API'|" "$ROOT/etc/config/shareos"
 
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

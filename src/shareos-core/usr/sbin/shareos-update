@@ -62,6 +62,7 @@
 
 import { readfile, writefile, mkdir, stat, unlink, rename, popen, glob } from 'fs';
 import { cursor } from 'uci';
+import { failure, shown } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -190,17 +191,25 @@ const BUSY = { downloading: 1, verifying: 1, flashing: 1 };
 function self_pid() { return +(split(readfile('/proc/self/stat') ?? '', ' ')[0]) || null; }
 function updater_alive(p) { return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'shareos-update') >= 0; }
 
+// An error is a kind with values (texts.uc). The state keeps the sentence, the
+// kind and the values; errf() takes them out of an answer that holds more.
+function errf(e) { return { error: e.error, error_kind: e.error_kind, error_args: e.error_args }; }
+function set_error(s, e) { s.error = e.error; s.error_kind = e.error_kind; s.error_args = e.error_args; }
+function clear_error(s) { delete s.error; delete s.error_kind; delete s.error_args; }
+
 function load_state() {
 	let s = null;
 	try { s = json(readfile(STATE) ?? 'null'); } catch (e) { }
 	if (type(s) != 'object') return { state: 'idle' };
 	if (BUSY[s.state] && s.pid != null && !updater_alive(s.pid)) {
-		s.error = 'the update was interrupted (' + s.state + (s.step ? ', ' + s.step : '') + ')';
+		set_error(s, failure('update-interrupted', { where: s.state + (s.step ? ', ' + s.step : '') }));
 		s.state = 'error';
 		delete s.pid;
 		delete s.step;
 	}
-	return s;
+	// errors kept in the state: their sentences in the language of the box now
+	if (type(s.check_failed) == 'object') s.check_failed = shown(s.check_failed);
+	return shown(s);
 }
 
 function save_state(s) {
@@ -258,10 +267,10 @@ function writes(on) {
 	writes_on = on;
 }
 
-function fail(s, msg) {
+function fail(s, kind, args) {
 	writes(false);
 	s.state = 'error';
-	s.error = msg;
+	set_error(s, failure(kind, args));
 	save_state(s);
 	out(s);
 	exit(1);
@@ -307,10 +316,10 @@ function fetch_page(cfg, page) {
 	if (r.rc != 0) {
 		// first curl message line, e.g. "curl: (6) Could not resolve host: api.github.com"
 		let m = match(r.out, /curl: \([0-9]+\)[^\n]*/);
-		return { error: m ? m[0] : 'curl exit ' + r.rc };
+		return failure('update-check-failed', { detail: m ? m[0] : 'curl exit ' + r.rc });
 	}
 	let list = jparse(r.out);
-	return type(list) == 'array' ? list : { error: 'unexpected answer from GitHub' };
+	return type(list) == 'array' ? list : failure('update-bad-answer');
 }
 
 function releases_for_box(list, fwname, channel) {
@@ -381,19 +390,19 @@ function cmd_check(channel, auto) {
 		exit(0);
 	let fwname = box_fwname();
 	if (!fwname)
-		fail(s, 'unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)');
+		fail(s, 'update-no-fwname');
 
 	let list = fetch_releases(cfg, fwname, channel);
 	if (type(list) != 'array') {
 		if (auto) {
 			// noted, so the web interface does not ask again at every page load
 			s = load_state();
-			s.check_failed = { time: time(), error: list.error };
+			s.check_failed = { time: time(), ...errf(list) };
 			save_state(s);
-			warn('shareos-update: check failed: ' + list.error + '\n');
+			warn('shareos-update: check failed: ' + shown(list, 'en').error + '\n');
 			exit(1);
 		}
-		fail(s, 'cannot fetch releases from ' + cfg.api + ' (' + cfg.repo + '): ' + list.error);
+		fail(s, 'update-fetch-failed', { api: cfg.api, repo: cfg.repo, error: errf(list) });
 	}
 	// the state may have changed while asking GitHub (a download started)
 	s = load_state();
@@ -412,7 +421,7 @@ function cmd_check(channel, auto) {
 	delete s.check_failed;
 	if (s.state == 'error') {
 		s.state = 'idle';
-		delete s.error;
+		clear_error(s);
 	}
 	save_state(s);
 	return out({
@@ -462,12 +471,12 @@ function check_uimage(s, file, label, max) {
 	let st = stat(file);
 	let head = readfile(file, 64) ?? '';
 	if (!st || length(head) < 64 || substr(head, 0, 4) != '\x27\x05\x19\x56')
-		fail(s, label + ' is not a U-Boot image');
+		fail(s, 'update-not-uboot', { file: label });
 	let name = trim(replace(substr(head, 32, 32), '\0', ''));
 	if (substr(name, 0, 8) != 'ShareOS-')
-		fail(s, label + ': image name "' + name + '" is not ShareOS');
+		fail(s, 'update-not-shareos', { file: label, name });
 	if (st.size > max)
-		fail(s, sprintf('%s is %d bytes, the stock U-Boot only loads %d', label, st.size, max));
+		fail(s, 'update-uboot-size', { file: label, size: st.size, max });
 }
 
 function mtd_by_name(name) {
@@ -485,10 +494,10 @@ function verify_image(s, dir, rel) {
 	// SHA-256 of the bundle from the release
 	let want = match(readfile(dir + '/fw.sha256') ?? '', /^([0-9a-f]{64})/);
 	if (!want)
-		fail(s, 'checksum file is invalid');
+		fail(s, 'update-checksum-invalid');
 	let have = match(capture([ 'sha256sum', dir + '/fw.tar' ]).out, /^([0-9a-f]{64})/);
 	if (!have || have[1] != want[1])
-		fail(s, 'SHA-256 mismatch – download is corrupt or was tampered with');
+		fail(s, 'update-checksum-mismatch');
 
 	// unpack
 	let x = dir + '/x';
@@ -496,44 +505,44 @@ function verify_image(s, dir, rel) {
 	mkdir(x);
 	let r = capture([ 'tar', '-xf', dir + '/fw.tar', '-C', x ]);
 	if (r.rc != 0)
-		fail(s, 'bundle cannot be unpacked: ' + trim(r.out));
+		fail(s, 'update-unpack-failed', { detail: trim(r.out) });
 
 	// made for this box?
 	let info = parse_release(readfile(x + '/shareos-release'));
 	if (info.SHAREOS_FWNAME != fwname)
-		fail(s, sprintf('firmware is for "%s", this box needs "%s"', info.SHAREOS_FWNAME ?? '?', fwname));
+		fail(s, 'update-wrong-box', { got: info.SHAREOS_FWNAME ?? '?', want: fwname });
 
 	// checksums of the parts
 	let sums = readfile(x + '/SHA256SUMS') ?? '';
 	let bank = banked();
 	for (let p in (bank ? BANK_PARTS : PARTS))
 		if (!match(sums, regexp('[0-9a-f]{64}  ' + replace(p, '.', '\\.') + '(\n|$)')))
-			fail(s, 'SHA256SUMS does not cover ' + p);
+			fail(s, 'update-sums-missing', { file: p });
 	r = capture([ 'sh', '-c', 'cd ' + shq(x) + ' && sha256sum -c SHA256SUMS' ]);
 	if (r.rc != 0)
-		fail(s, 'bundle is damaged (SHA256SUMS): ' + trim(r.out));
+		fail(s, 'update-bundle-damaged', { detail: trim(r.out) });
 
 	let sq = stat(x + '/rootfs.squashfs');
 	if (!sq || readfile(x + '/rootfs.squashfs', 4) != 'hsqs')
-		fail(s, 'rootfs.squashfs is not a squashfs image');
+		fail(s, 'update-not-squashfs');
 	if (bank) {
 		// JFFS2, big endian: magic 0x1985 at the start; both fit the bank
 		let k = stat(x + '/kernel.jffs2');
 		if (!k || readfile(x + '/kernel.jffs2', 2) != '\x19\x85')
-			fail(s, 'kernel.jffs2 is not a JFFS2 image');
+			fail(s, 'update-not-jffs2');
 		let kp = mtd_by_name('kernel1-initrd1'), ap = mtd_by_name('app1');
 		if (!kp || !ap)
-			fail(s, 'the banks of this box are not in /proc/mtd');
+			fail(s, 'update-no-banks');
 		if (k.size > kp.size)
-			fail(s, sprintf('kernel.jffs2 is %d bytes, a bank holds %d', k.size, kp.size));
+			fail(s, 'update-bank-size', { file: 'kernel.jffs2', size: k.size, max: kp.size });
 		if (sq.size > ap.size)
-			fail(s, sprintf('rootfs is %d bytes, a bank holds %d', sq.size, ap.size));
+			fail(s, 'update-bank-size', { file: 'rootfs.squashfs', size: sq.size, max: ap.size });
 	} else if (disk_root()) {
 		// the stock U-Boot copies exactly these partitions
 		let n = part_names();
 		let kp = mtd_by_name(n.kernel), ip = mtd_by_name(n.initrd);
 		if (!kp || !ip)
-			fail(s, 'the flash partitions of kernel and start system are not in /proc/mtd');
+			fail(s, 'update-no-partitions');
 		check_uimage(s, x + '/uImage', 'kernel', kp.size);
 		check_uimage(s, x + '/urootfs', 'initramfs', ip.size);
 	} else {
@@ -542,7 +551,7 @@ function verify_image(s, dir, rel) {
 		let vol = rootfs_volume();
 		let max = vol?.size || ROOTFS_MAX;
 		if (sq.size > max)
-			fail(s, sprintf('rootfs is %d bytes, the UBI volume holds %d', sq.size, max));
+			fail(s, 'update-ubi-size', { size: sq.size, max });
 	}
 
 	s.bundle = { version: info.SHAREOS_VERSION, rootfs: sq.size };
@@ -556,7 +565,7 @@ function cmd_download(tag) {
 	let s = load_state();
 	let rel = find_release(s, tag);
 	if (!rel)
-		fail(s, 'unknown release ' + (tag ?? '(none)') + ' – run check first');
+		fail(s, 'update-release-unknown', { tag: tag ?? '(none)' });
 
 	let dir = dl_dir();
 	mkdir(STATE_DIR);
@@ -568,19 +577,19 @@ function cmd_download(tag) {
 	s.state = 'downloading';
 	s.release = rel;
 	delete s.release.signature;
-	delete s.error;
+	clear_error(s);
 	save_state(s);
 
 	if (signing()) {
 		if (!rel.sig_url)
-			fail(s, 'this release is not signed – not installed');
+			fail(s, 'update-unsigned');
 		if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.tar.sig', rel.sig_url ]).rc != 0)
-			fail(s, 'download of the signature failed');
+			fail(s, 'update-download-signature');
 	}
 	if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.sha256', rel.sha_url ]).rc != 0)
-		fail(s, 'download of the checksum failed');
+		fail(s, 'update-download-checksum');
 	if (capture([ ...CURL, '--max-time', '600', '-o', dir + '/fw.tar.part', rel.bin_url ]).rc != 0)
-		fail(s, 'download of the firmware failed');
+		fail(s, 'update-download-firmware');
 	rename(dir + '/fw.tar.part', dir + '/fw.tar');
 
 	s.state = 'verifying';
@@ -588,7 +597,7 @@ function cmd_download(tag) {
 	if (signing()) {
 		if (!signature_ok(dir)) {
 			unlink(dir + '/fw.tar');
-			fail(s, 'the signature of this release is not valid – not installed');
+			fail(s, 'update-signature-invalid');
 		}
 		s.release.signature = 'valid';
 	}
@@ -608,17 +617,17 @@ function cmd_download(tag) {
 function cmd_local(file, sha, sig) {
 	let s = load_state();
 	if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-		return out({ ...s, error: 'busy: ' + s.state });
+		return out({ ...s, ...failure('update-busy', { state: s.state }) });
 	let dir = dl_dir();
 	let st = file ? stat(file) : null;
 	if (!st || st.type != 'file') {
 		// e.g. the same command run twice: keep a package verified before
 		if (s.state == 'ready') {
-			out({ ...s, error: 'no uploaded file' });
+			out({ ...s, ...failure('update-no-upload') });
 			exit(1);
 		}
 		s.release = { tag: 'local', version: '?', local: true, size: 0 };
-		fail(s, 'no uploaded file');
+		fail(s, 'update-no-upload');
 	}
 	mkdir(STATE_DIR);
 	mkdir(dir);
@@ -626,31 +635,31 @@ function cmd_local(file, sha, sig) {
 	unlink(dir + '/fw.tar.part');
 	unlink(dir + '/fw.tar.sig');
 	s.release = { tag: 'local', version: '?', local: true, size: st.size };
-	delete s.error;
+	clear_error(s);
 	if (!rename(file, dir + '/fw.tar') && capture([ 'mv', file, dir + '/fw.tar' ]).rc != 0)
-		fail(s, 'cannot move the uploaded file');
+		fail(s, 'update-move-file');
 
 	s.state = 'verifying';
 	save_state(s);
 	if (signing()) {
 		if (sig && stat(sig)) {
 			if (!rename(sig, dir + '/fw.tar.sig') && capture([ 'mv', sig, dir + '/fw.tar.sig' ]).rc != 0)
-				fail(s, 'cannot move the uploaded signature');
+				fail(s, 'update-move-signature');
 			if (!signature_ok(dir))
-				fail(s, 'the signature does not match this file');
+				fail(s, 'update-signature-mismatch');
 			s.release.signature = 'valid';
 		} else
 			s.release.signature = 'none';
 	}
 	let have = match(capture([ 'sha256sum', dir + '/fw.tar' ]).out, /^([0-9a-f]{64})/);
 	if (!have)
-		fail(s, 'cannot read the uploaded file');
+		fail(s, 'update-read-upload');
 	if (sha) {
 		let want = match(sha, /([0-9a-f]{64})/);
 		if (!want)
-			fail(s, 'checksum file is invalid');
+			fail(s, 'update-checksum-invalid');
 		if (want[1] != have[1])
-			fail(s, 'SHA-256 mismatch – the file does not match its .sha256');
+			fail(s, 'update-checksum-file');
 		s.release.sha_checked = true;
 	}
 	writefile(dir + '/fw.sha256', have[1] + '  fw.tar\n');
@@ -681,23 +690,23 @@ function flash_part_nor(s, file, name, mtd, st) {
 	at_step(s, 'erase ' + name);
 	let r = capture([ 'flash_erase', '-q', mtd.dev, '0', '0' ]);
 	if (r.rc != 0)
-		fail(s, 'flash_erase ' + name + ': ' + trim(r.out));
+		fail(s, 'update-erase-failed', { part: name, detail: trim(r.out) });
 	at_step(s, 'write ' + name);
 	r = capture([ 'sh', '-c', 'cat ' + shq(file) + ' > ' + shq(mtd.dev) ]);
 	if (r.rc != 0)
-		fail(s, 'writing ' + name + ': ' + trim(r.out));
+		fail(s, 'update-write-failed', { part: name, detail: trim(r.out) });
 	at_step(s, 'verify ' + name);
 	if (capture(same).rc != 0)
-		fail(s, name + ': read-back differs after writing – DO NOT REBOOT, flash again');
+		fail(s, 'update-readback', { part: name });
 }
 
 function flash_part(s, file, name) {
 	let mtd = mtd_by_name(name);
 	let st = stat(file);
 	if (!mtd)
-		fail(s, 'flash partition "' + name + '" not found');
+		fail(s, 'update-no-partition', { part: name });
 	if (st.size > mtd.size)
-		fail(s, name + ': image larger than the partition');
+		fail(s, 'update-image-too-large', { part: name });
 	if (disk_root())
 		return flash_part_nor(s, file, name, mtd, st);
 
@@ -705,22 +714,20 @@ function flash_part(s, file, name) {
 	save_state(s);
 	let r = capture([ 'flash_erase', '-q', mtd.dev, '0', '0' ]);
 	if (r.rc != 0)
-		fail(s, 'flash_erase ' + name + ': ' + trim(r.out));
+		fail(s, 'update-erase-failed', { part: name, detail: trim(r.out) });
 
 	s.step = 'write ' + name;
 	save_state(s);
 	r = capture([ 'nandwrite', '-q', '-p', mtd.dev, file ]);
 	if (r.rc != 0)
-		fail(s, 'nandwrite ' + name + ': ' + trim(r.out));
+		fail(s, 'update-write-failed', { part: name, detail: trim(r.out) });
 
 	s.step = 'verify ' + name;
 	save_state(s);
 	let back = file + '.readback';
 	r = capture([ 'nanddump', '-q', '-l', '' + st.size, '-f', back, mtd.dev ]);
 	if (r.rc != 0 || capture([ 'cmp', '-n', '' + st.size, file, back ]).rc != 0)
-		fail(s, name + ': read-back differs after writing – ' + (banked()
-			? 'the running system is untouched, try the update again'
-			: 'DO NOT REBOOT, flash again'));
+		fail(s, banked() ? 'update-readback-safe' : 'update-readback', { part: name });
 	unlink(back);
 }
 
@@ -737,11 +744,11 @@ function mounted_on(dir) {
 function apply_bank(s, dir) {
 	let st = jparse(capture([ BANK, 'status' ]).out);
 	if (type(st) != 'object' || !(st.running_image in [ 0, 1 ]))
-		fail(s, 'the running bank is not known (shareos-bank status)');
+		fail(s, 'update-bank-unknown');
 	// the other bank holds the system that ran before: keep it while this
 	// one has not shown that it starts
 	if (st.trial)
-		fail(s, 'this start is not confirmed yet – wait a minute and try again');
+		fail(s, 'update-start-unconfirmed');
 	let n = 2 - st.running_image;           // the other bank: 1 or 2
 
 	s.state = 'flashing';
@@ -760,7 +767,7 @@ function apply_bank(s, dir) {
 	save_state(s);
 	let r = capture([ BANK, 'trial' ]);
 	if (r.rc != 0)
-		fail(s, 'bank ' + n + ' is written, but the start of it could not be set: ' + trim(r.out));
+		fail(s, 'update-bank-not-set', { bank: n, detail: trim(r.out) });
 	// shareos-bank reports the outcome after the next start (confirmed or back)
 	writefile(ROOT + '/overlay/upgrade-pending', (s.bundle?.version ?? s.release.tag) + ' app' + n + '\n');
 	unlink(ROOT + '/overlay/upgrade-result');
@@ -783,16 +790,16 @@ function cmd_apply(tag, unsigned) {
 	let dir = dl_dir();
 
 	if (s.state != 'ready' || s.release?.tag != tag)
-		fail(s, 'release ' + (tag ?? '(none)') + ' is not downloaded and verified');
+		fail(s, 'update-not-downloaded', { tag: tag ?? '(none)' });
 
 	// the signature once more right before writing; /tmp could have been
 	// touched. Unsigned only for a file uploaded by hand, and only when asked.
 	if (signing()) {
 		if (s.release.signature == 'valid') {
 			if (!signature_ok(dir))
-				fail(s, 'the signature is not valid any more – not installed');
+				fail(s, 'update-signature-stale');
 		} else if (!(s.release.local && unsigned == 'unsigned')) {
-			out({ ...s, error: 'not signed by the ShareOS project' });
+			out({ ...s, ...failure('update-not-ours') });
 			exit(1);
 		}
 	}
@@ -800,7 +807,7 @@ function cmd_apply(tag, unsigned) {
 	let model = board_text();
 	let board_model = box_model();
 	if (!board_model || index(model, board_model) < 0)
-		fail(s, 'refusing to flash: unexpected board "' + model + '"');
+		fail(s, 'update-wrong-board', { model });
 
 	if (banked())
 		return apply_bank(s, dir);
@@ -808,9 +815,9 @@ function cmd_apply(tag, unsigned) {
 	// the system is replaced on the next boot from /overlay/upgrade
 	if (disk_root()) {
 		if (stat(ROOT + '/overlay/live'))
-			fail(s, 'the system runs from RAM – create a volume first (Storage), restart, then update');
+			fail(s, 'update-runs-from-ram');
 	} else if (mounted_on('/overlay') != 'ubifs')
-		fail(s, 'not running from flash (no UBIFS on /overlay) – use shareos-install-ubi');
+		fail(s, 'update-not-from-flash');
 
 	// re-check right before writing; /tmp could have been touched. This takes
 	// a while on the box, so report it as the first step of flashing.
@@ -829,7 +836,7 @@ function cmd_apply(tag, unsigned) {
 	let want = match(readfile(x + '/SHA256SUMS'), /([0-9a-f]{64})  rootfs\.squashfs/);
 	if (r.rc != 0 || !sum || sum[1] != want[1]) {
 		capture([ 'rm', '-rf', up ]);
-		fail(s, 'cannot stage the system in /overlay (full?): ' + trim(r.out));
+		fail(s, 'update-stage-failed', { detail: trim(r.out) });
 	}
 	writefile(up + '/rootfs.squashfs.sha256', sum[1] + '  rootfs.squashfs\n');
 	writefile(up + '/version', (s.bundle?.version ?? tag) + '\n');
@@ -893,11 +900,11 @@ function cmd_status() {
 function cmd_cancel() {
 	let s = load_state();
 	if (s.state == 'flashing')
-		fail(s, 'cannot cancel while flashing');
+		fail(s, 'update-no-cancel');
 	capture([ 'rm', '-rf', dl_dir() ]);
 	s.state = 'idle';
 	delete s.release;
-	delete s.error;
+	clear_error(s);
 	save_state(s);
 	return out(s);
 }

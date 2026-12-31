@@ -6748,80 +6748,8 @@ msgid "Settings and packages are kept."
 msgstr "Los ajustes y paquetes se conservan."
 
 #, fuzzy
-msgid "SHA-256 mismatch – download is corrupt or was tampered with"
-msgstr "SHA-256 no coincide – la descarga está dañada o fue alterada"
-
-#, fuzzy
-msgid "SHA-256 mismatch – the file does not match its .sha256"
-msgstr "SHA-256 no coincide – el archivo no corresponde a su .sha256"
-
-#, fuzzy
-msgid "cannot cancel while flashing"
-msgstr "no se puede cancelar durante la escritura"
-
-#, fuzzy
-msgid "cannot move the uploaded file"
-msgstr "no se puede mover el archivo subido"
-
-#, fuzzy
-msgid "cannot move the uploaded signature"
-msgstr "no se puede mover la firma subida"
-
-#, fuzzy
-msgid "cannot read the uploaded file"
-msgstr "no se puede leer el archivo subido"
-
-#, fuzzy
-msgid "checksum file is invalid"
-msgstr "el archivo de suma de comprobación no es válido"
-
-#, fuzzy
 msgid "signature file is invalid"
 msgstr "el archivo de firma no es válido"
-
-#, fuzzy
-msgid "download of the checksum failed"
-msgstr "falló la descarga de la suma de comprobación"
-
-#, fuzzy
-msgid "download of the firmware failed"
-msgstr "falló la descarga del firmware"
-
-#, fuzzy
-msgid "download of the signature failed"
-msgstr "falló la descarga de la firma"
-
-#, fuzzy
-msgid "no uploaded file"
-msgstr "no hay ningún archivo subido"
-
-#, fuzzy
-msgid "not running from flash (no UBIFS on /overlay) – use shareos-install-ubi"
-msgstr "el equipo no funciona desde la flash (sin UBIFS en /overlay) – usa shareos-install-ubi"
-
-#, fuzzy
-msgid "rootfs.squashfs is not a squashfs image"
-msgstr "rootfs.squashfs no es una imagen squashfs"
-
-#, fuzzy
-msgid "the signature does not match this file"
-msgstr "la firma no corresponde a este archivo"
-
-#, fuzzy
-msgid "the signature is not valid any more – not installed"
-msgstr "la firma ya no es válida – no instalado"
-
-#, fuzzy
-msgid "the signature of this release is not valid – not installed"
-msgstr "la firma de esta versión no es válida – no instalado"
-
-#, fuzzy
-msgid "this release is not signed – not installed"
-msgstr "esta versión no está firmada – no instalado"
-
-#, fuzzy
-msgid "unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)"
-msgstr "nombre de firmware desconocido para este equipo (/tmp/sys/board.env, /etc/shareos-release)"
 
 #, fuzzy
 msgid "not signed by the ShareOS project"
@@ -10758,3 +10686,303 @@ msgstr "Falta el usuario de la app – reinstala la app."
 msgctxt "error:app-no-drive"
 msgid "No drive for apps."
 msgstr "No hay unidad para apps."
+
+#. Error a tool of the box reports (update-interrupted). Keep the values: {where}
+#, fuzzy
+msgctxt "error:update-interrupted"
+msgid "The update was interrupted ({where})."
+msgstr "La actualización se interrumpió ({where})."
+
+#. Error a tool of the box reports (update-no-fwname).
+#, fuzzy
+msgctxt "error:update-no-fwname"
+msgid "The firmware name of this box is not known (/tmp/sys/board.env, /etc/shareos-release)."
+msgstr "No se conoce el nombre del firmware de este equipo (/tmp/sys/board.env, /etc/shareos-release)."
+
+#. Error a tool of the box reports (update-check-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-check-failed"
+msgid "GitHub could not be reached. {detail}"
+msgstr "No se pudo acceder a GitHub. {detail}"
+
+#. Error a tool of the box reports (update-bad-answer).
+#, fuzzy
+msgctxt "error:update-bad-answer"
+msgid "Unexpected answer from GitHub."
+msgstr "Respuesta inesperada de GitHub."
+
+#. Error a tool of the box reports (update-fetch-failed). Keep the values: {@error}, {api}, {repo}
+#, fuzzy
+msgctxt "error:update-fetch-failed"
+msgid "The releases could not be fetched from {api} ({repo}): {@error}"
+msgstr "No se pudieron obtener las versiones de {api} ({repo}): {@error}"
+
+#. Error a tool of the box reports (update-not-uboot). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-not-uboot"
+msgid "{file} is not a U-Boot image."
+msgstr "{file} no es una imagen de U-Boot."
+
+#. Error a tool of the box reports (update-not-shareos). Keep the values: {file}, {name}
+#, fuzzy
+msgctxt "error:update-not-shareos"
+msgid "{file}: the image name “{name}” is not ShareOS."
+msgstr "{file}: el nombre de imagen «{name}» no es ShareOS."
+
+#. Error a tool of the box reports (update-uboot-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-uboot-size"
+msgid "{file} is {size} bytes, the U-Boot of this box only loads {max}."
+msgstr "{file} ocupa {size} bytes, el U-Boot de este equipo solo carga {max}."
+
+#. Error a tool of the box reports (update-checksum-invalid).
+#, fuzzy
+msgctxt "error:update-checksum-invalid"
+msgid "The checksum file is invalid."
+msgstr "El archivo de suma de comprobación no es válido."
+
+#. Error a tool of the box reports (update-checksum-mismatch).
+#, fuzzy
+msgctxt "error:update-checksum-mismatch"
+msgid "The SHA-256 does not match – the download is damaged or was tampered with."
+msgstr "El SHA-256 no coincide – la descarga está dañada o fue manipulada."
+
+#. Error a tool of the box reports (update-checksum-file).
+#, fuzzy
+msgctxt "error:update-checksum-file"
+msgid "The SHA-256 does not match – the file does not fit its .sha256."
+msgstr "El SHA-256 no coincide – el archivo no corresponde a su .sha256."
+
+#. Error a tool of the box reports (update-unpack-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-unpack-failed"
+msgid "The bundle cannot be unpacked. {detail}"
+msgstr "No se puede descomprimir el paquete. {detail}"
+
+#. Error a tool of the box reports (update-wrong-box). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:update-wrong-box"
+msgid "The firmware is for “{got}”, this box needs “{want}”."
+msgstr "El firmware es para «{got}», este equipo necesita «{want}»."
+
+#. Error a tool of the box reports (update-sums-missing). Keep the values: {file}
+#, fuzzy
+msgctxt "error:update-sums-missing"
+msgid "SHA256SUMS does not cover {file}."
+msgstr "SHA256SUMS no incluye {file}."
+
+#. Error a tool of the box reports (update-bundle-damaged). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-bundle-damaged"
+msgid "The bundle is damaged (SHA256SUMS). {detail}"
+msgstr "El paquete está dañado (SHA256SUMS). {detail}"
+
+#. Error a tool of the box reports (update-not-squashfs).
+#, fuzzy
+msgctxt "error:update-not-squashfs"
+msgid "rootfs.squashfs is not a squashfs image."
+msgstr "rootfs.squashfs no es una imagen squashfs."
+
+#. Error a tool of the box reports (update-not-jffs2).
+#, fuzzy
+msgctxt "error:update-not-jffs2"
+msgid "kernel.jffs2 is not a JFFS2 image."
+msgstr "kernel.jffs2 no es una imagen JFFS2."
+
+#. Error a tool of the box reports (update-no-banks).
+#, fuzzy
+msgctxt "error:update-no-banks"
+msgid "The banks of this box are not in /proc/mtd."
+msgstr "Los bancos de este equipo no están en /proc/mtd."
+
+#. Error a tool of the box reports (update-bank-size). Keep the values: {file}, {max}, {size}
+#, fuzzy
+msgctxt "error:update-bank-size"
+msgid "{file} is {size} bytes, a bank holds {max}."
+msgstr "{file} ocupa {size} bytes, en un banco caben {max}."
+
+#. Error a tool of the box reports (update-ubi-size). Keep the values: {max}, {size}
+#, fuzzy
+msgctxt "error:update-ubi-size"
+msgid "The root file system is {size} bytes, the UBI volume holds {max}."
+msgstr "El sistema de archivos raíz ocupa {size} bytes, en el volumen UBI caben {max}."
+
+#. Error a tool of the box reports (update-no-partitions).
+#, fuzzy
+msgctxt "error:update-no-partitions"
+msgid "The flash partitions of the kernel and the start system are not in /proc/mtd."
+msgstr "Las particiones flash del núcleo y del sistema de arranque no están en /proc/mtd."
+
+#. Error a tool of the box reports (update-release-unknown). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-release-unknown"
+msgid "Unknown release {tag} – run the check first."
+msgstr "Versión {tag} desconocida – ejecuta primero la comprobación."
+
+#. Error a tool of the box reports (update-unsigned).
+#, fuzzy
+msgctxt "error:update-unsigned"
+msgid "This release is not signed – it is not installed."
+msgstr "Esta versión no está firmada – no se instala."
+
+#. Error a tool of the box reports (update-download-signature).
+#, fuzzy
+msgctxt "error:update-download-signature"
+msgid "The download of the signature failed."
+msgstr "La descarga de la firma ha fallado."
+
+#. Error a tool of the box reports (update-download-checksum).
+#, fuzzy
+msgctxt "error:update-download-checksum"
+msgid "The download of the checksum failed."
+msgstr "La descarga de la suma de comprobación ha fallado."
+
+#. Error a tool of the box reports (update-download-firmware).
+#, fuzzy
+msgctxt "error:update-download-firmware"
+msgid "The download of the firmware failed."
+msgstr "La descarga del firmware ha fallado."
+
+#. Error a tool of the box reports (update-signature-invalid).
+#, fuzzy
+msgctxt "error:update-signature-invalid"
+msgid "The signature of this release is not valid – it is not installed."
+msgstr "La firma de esta versión no es válida – no se instala."
+
+#. Error a tool of the box reports (update-busy). Keep the values: {state}
+#, fuzzy
+msgctxt "error:update-busy"
+msgid "An update is under way ({state})."
+msgstr "Hay una actualización en curso ({state})."
+
+#. Error a tool of the box reports (update-no-upload).
+#, fuzzy
+msgctxt "error:update-no-upload"
+msgid "No uploaded file."
+msgstr "No hay ningún archivo subido."
+
+#. Error a tool of the box reports (update-move-file).
+#, fuzzy
+msgctxt "error:update-move-file"
+msgid "The uploaded file could not be moved."
+msgstr "No se pudo mover el archivo subido."
+
+#. Error a tool of the box reports (update-move-signature).
+#, fuzzy
+msgctxt "error:update-move-signature"
+msgid "The uploaded signature could not be moved."
+msgstr "No se pudo mover la firma subida."
+
+#. Error a tool of the box reports (update-signature-mismatch).
+#, fuzzy
+msgctxt "error:update-signature-mismatch"
+msgid "The signature does not match this file."
+msgstr "La firma no corresponde a este archivo."
+
+#. Error a tool of the box reports (update-read-upload).
+#, fuzzy
+msgctxt "error:update-read-upload"
+msgid "The uploaded file cannot be read."
+msgstr "No se puede leer el archivo subido."
+
+#. Error a tool of the box reports (update-erase-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-erase-failed"
+msgid "Erasing {part} failed. {detail}"
+msgstr "El borrado de {part} ha fallado. {detail}"
+
+#. Error a tool of the box reports (update-write-failed). Keep the values: {detail}, {part}
+#, fuzzy
+msgctxt "error:update-write-failed"
+msgid "Writing {part} failed. {detail}"
+msgstr "La escritura de {part} ha fallado. {detail}"
+
+#. Error a tool of the box reports (update-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback"
+msgid "{part}: what was written reads back differently – DO NOT RESTART, write the firmware again."
+msgstr "{part}: lo escrito se lee distinto – NO REINICIES, escribe el firmware de nuevo."
+
+#. Error a tool of the box reports (update-readback-safe). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-readback-safe"
+msgid "{part}: what was written reads back differently – the running system is untouched, try the update again."
+msgstr "{part}: lo escrito se lee distinto – el sistema en ejecución está intacto, intenta la actualización de nuevo."
+
+#. Error a tool of the box reports (update-no-partition). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-no-partition"
+msgid "The flash partition “{part}” was not found."
+msgstr "No se encontró la partición flash «{part}»."
+
+#. Error a tool of the box reports (update-image-too-large). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-image-too-large"
+msgid "{part}: the image is larger than the partition."
+msgstr "{part}: la imagen es mayor que la partición."
+
+#. Error a tool of the box reports (update-bank-unknown).
+#, fuzzy
+msgctxt "error:update-bank-unknown"
+msgid "The running bank is not known (shareos-bank status)."
+msgstr "No se conoce el banco en ejecución (shareos-bank status)."
+
+#. Error a tool of the box reports (update-start-unconfirmed).
+#, fuzzy
+msgctxt "error:update-start-unconfirmed"
+msgid "This start is not confirmed yet – wait a minute and try again."
+msgstr "Este arranque aún no está confirmado – espera un minuto e inténtalo de nuevo."
+
+#. Error a tool of the box reports (update-bank-not-set). Keep the values: {bank}, {detail}
+#, fuzzy
+msgctxt "error:update-bank-not-set"
+msgid "Bank {bank} is written, but the start from it could not be set. {detail}"
+msgstr "El banco {bank} está escrito, pero no se pudo fijar el arranque desde él. {detail}"
+
+#. Error a tool of the box reports (update-not-downloaded). Keep the values: {tag}
+#, fuzzy
+msgctxt "error:update-not-downloaded"
+msgid "The release {tag} is not downloaded and verified."
+msgstr "La versión {tag} no está descargada y verificada."
+
+#. Error a tool of the box reports (update-signature-stale).
+#, fuzzy
+msgctxt "error:update-signature-stale"
+msgid "The signature is not valid any more – it is not installed."
+msgstr "La firma ya no es válida – no se instala."
+
+#. Error a tool of the box reports (update-not-ours).
+#, fuzzy
+msgctxt "error:update-not-ours"
+msgid "Not signed by the ShareOS project."
+msgstr "No está firmado por el proyecto ShareOS."
+
+#. Error a tool of the box reports (update-wrong-board). Keep the values: {model}
+#, fuzzy
+msgctxt "error:update-wrong-board"
+msgid "Refusing to write the flash: unexpected board “{model}”."
+msgstr "Se rechaza escribir el flash: placa inesperada «{model}»."
+
+#. Error a tool of the box reports (update-runs-from-ram).
+#, fuzzy
+msgctxt "error:update-runs-from-ram"
+msgid "The system runs from RAM – create a volume first (Storage), restart, then update."
+msgstr "El sistema funciona desde la RAM – crea primero un volumen (Almacenamiento), reinicia y luego actualiza."
+
+#. Error a tool of the box reports (update-not-from-flash).
+#, fuzzy
+msgctxt "error:update-not-from-flash"
+msgid "The system does not run from the flash (no UBIFS on /overlay) – use shareos-install-ubi."
+msgstr "El sistema no funciona desde el flash (sin UBIFS en /overlay) – usa shareos-install-ubi."
+
+#. Error a tool of the box reports (update-stage-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:update-stage-failed"
+msgid "The system could not be staged in /overlay (full?). {detail}"
+msgstr "No se pudo preparar el sistema en /overlay (¿lleno?). {detail}"
+
+#. Error a tool of the box reports (update-no-cancel).
+#, fuzzy
+msgctxt "error:update-no-cancel"
+msgid "An update cannot be cancelled while the flash is written."
+msgstr "No se puede cancelar una actualización mientras se escribe el flash."

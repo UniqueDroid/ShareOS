@@ -315,8 +315,8 @@ Ab der ersten Version mit Release-Schlüssel auf der Box (*System → Firmware* 
 1. Update von GitHub auf ein neueres Release: Nach dem Download steht im Hinweis „… Die Signatur des ShareOS-Projekts ist gültig.“ **Installieren** geht wie bisher.
 2. *Firmware-Datei einspielen* mit der `.tar` und ihrer `.sig` aus dem Release: derselbe Hinweis.
 3. Die `.tar` ohne `.sig`: Im Hinweis steht „Nicht vom ShareOS-Projekt signiert.“; **Installieren** fragt zuerst *Unsignierte Firmware installieren?*. **Abbrechen** lässt alles, wie es ist.
-4. Die `.tar` mit der `.sig` eines anderen Releases: abgelehnt („the signature does not match this file“).
-5. Ein Release von vor der Signierung, in der Versionsliste gewählt: abgelehnt („this release is not signed – not installed“); es lässt sich nur als Datei einspielen (Schritt 3).
+4. Die `.tar` mit der `.sig` eines anderen Releases: abgelehnt („Die Signatur passt nicht zu dieser Datei.“).
+5. Ein Release von vor der Signierung, in der Versionsliste gewählt: abgelehnt („Dieses Release ist nicht signiert – es wird nicht installiert.“); es lässt sich nur als Datei einspielen (Schritt 3).
 6. Das Siegel: *Neueste* und die Versionen ab 0.3.0-beta.10 in der Liste tragen **SIGNIERT** (in der Liste ein Schild), ältere nicht. Nach einem Update von GitHub und dem Neustart trägt *Installiert* **SIGNIERT** (ab dem zweiten Update nach 0.3.0-beta.12 – die Version, die installiert, muss das Siegel kennen). Nach Schritt 3 und dem Neustart steht bei *Installiert* „Aus einer Datei ohne Signatur installiert“, ohne Siegel.
 7. Am PC: `openssl dgst -sha256 -verify release.pub -signature ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar.sig ShareOS-<version>-DNS-320L-rev-Ax.sysupgrade.tar` gibt `Verified OK` aus (`release.pub` aus dem Repository, `src/shareos-core/etc/shareos/`).
 

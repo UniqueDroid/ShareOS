@@ -179,13 +179,13 @@ if [ "$CHECK" = "--check" ]; then
 	t "network rollback message can be closed" "$(rpc $SID shareos.net dismiss >/dev/null; rpc $SID shareos.net get)" "d['result'][1]['result'] is None"
 	# firmware file in D-Link format (.bin): upload over HTTP, info, write refused off the box
 	BIN=$(ls -t "$OUT"/images/ShareOS-*.bin | head -1)
-	t "bin: info without upload" "$(rpc $SID shareos.update bin_info)" "'no uploaded' in d['result'][1]['error']"
+	t "bin: info without upload" "$(rpc $SID shareos.update bin_info)" "d['result'][1].get('error_kind')=='update-no-upload'"
 	U=$(rpc $SID shareos.update bin_ticket | python3 -c "import json,sys;print(json.load(sys.stdin)['result'][1]['url'])")
 	t "bin: upload through the ticket" "$(curl -s -o /dev/null -w '{"c":%{http_code}}' --data-binary @"$BIN" -H 'Content-Type: application/octet-stream' "http://127.0.0.1:$PORT$U")" "d['c']==200"
 	t "bin: ShareOS .bin recognised" "$(rpc $SID shareos.update bin_info)" "d['result'][1]['kind']=='shareos' and d['result'][1]['kernel'].startswith('ShareOS-')"
 	t "bin: write needs confirm" "$(rpc $SID shareos.update bin_write)" "'confirm' in d['result'][1]['error']"
 	t "bin: write refused on a box of unknown model" "$(rpc $SID shareos.update bin_write '{"confirm":true}')" "'not supported' in d['result'][1]['error']"
-	t "bin: upload removed after the attempt" "$(rpc $SID shareos.update bin_info)" "'no uploaded' in d['result'][1]['error']"
+	t "bin: upload removed after the attempt" "$(rpc $SID shareos.update bin_info)" "d['result'][1].get('error_kind')=='update-no-upload'"
 	# update package (.sysupgrade.tar, ~16 MB) without internet: upload over
 	# HTTPS (uhttpd answered 413 when the body ended on a full read buffer,
 	# which TLS records make likely – patches/uhttpd/0004)

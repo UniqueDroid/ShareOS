@@ -1344,9 +1344,17 @@ def call(obj, method, args):
         # MOCK_CHECK_ERROR: the updater ends with an error of its own
         if os.environ.get('MOCK_CHECK_ERROR') and STATE.get('check_auto_t'):
             r['state'] = 'error'
-            r['error'] = 'unknown firmware name for this box (/tmp/sys/board.env, /etc/shareos-release)'
+            r['error'] = 'The firmware name of this box is not known (/tmp/sys/board.env, /etc/shareos-release).'
+            r['error_kind'] = 'update-no-fwname'
         if fails and STATE.get('check_auto_t'):
-            r['check_failed'] = {'time': int(STATE['check_auto_t']) + 1, 'error': 'curl: (6) Could not resolve host: api.github.com'}
+            d = 'curl: (6) Could not resolve host: api.github.com'
+            r['check_failed'] = {'time': int(STATE['check_auto_t']) + 1, 'error': 'GitHub could not be reached. ' + d,
+                                 'error_kind': 'update-check-failed', 'error_args': {'detail': d}}
+        # MOCK_CLOUD_KIND=1: the last update ended with an error – the box says it in
+        # its language (here German), with the kind; the page shows it as it is
+        if os.environ.get('MOCK_CLOUD_KIND'):
+            r.update({'state': 'error', 'error': 'Die Firmware ist für „DNS-325-rev-Ax“, diese Box braucht „DNS-320L-rev-Ax“ – Check and Recovery',
+                      'error_kind': 'update-wrong-box', 'error_args': {'got': 'DNS-325-rev-Ax', 'want': 'DNS-320L-rev-Ax'}})
         if STATE.get('acked'):
             del r['last_upgrade']
         return r
