@@ -1212,7 +1212,7 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
     einhängen lässt – nur mit einer Platte probieren, die absichtlich
     beschädigt werden darf.
 
-## 14zz. Lüfter, schlafende Platten und NetBIOS (0.4.0-beta.7)
+## 14zzi. Lüfter, schlafende Platten und NetBIOS (0.4.0-beta.7)
 
 1. *System → Energie & Reset → Lüfter*: *Lüfter anhalten, solange die Laufwerke schlafen* einschalten. Schlafen alle Festplatten und ist die Box kühler als die dort eingestellte Temperatur, bleibt der Lüfter stehen; wacht eine Platte auf, läuft er wieder. SSDs und USB-Laufwerke zählen nicht.
 2. Ein Laufwerk, das seine Schlafzeit nicht beachtet (*Speicher → Laufwerke*): Rund zwei Minuten nach dieser Zeit hält ShareOS es selbst an, und es wird als schlafend angezeigt.
