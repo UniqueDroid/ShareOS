@@ -215,7 +215,7 @@ def vault_open(n):
 def shares():
     return {'shares': [{'name': n, 'vault': False, 'vault_ttl': 15, **x, 'vault_open': vault_open(n) if x.get('vault') else [],
                         'fullpath': f"/mnt/{x['volume']}/{x['path']}", 'mounted': True} for n, x in sorted(STATE['shares'].items())],
-            'workgroup': 'WORKGROUP', 'smb_enabled': True, 'smb_compat': False, 'tm_supported': True, 'nfs_enabled': True, 'smb_running': True, 'nfs_running': True}
+            'workgroup': 'WORKGROUP', 'smb_enabled': True, 'smb_compat': False, 'netbios': False, 'tm_supported': True, 'nfs_enabled': True, 'smb_running': True, 'nfs_running': True, **STATE.get('smb', {})}
 
 
 def me(user):
@@ -917,6 +917,8 @@ def call(obj, method, args):
             STATE['shares'].pop(args['name'], None)
         if method == 'vault_lock':
             VAULT.pop(args['name'], None)
+        if method == 'global':
+            STATE.setdefault('smb', {}).update({k: bool(v) for k, v in args.items() if k in ('smb_compat', 'netbios')})
         return shares()
     if obj == 'session':
         return {}

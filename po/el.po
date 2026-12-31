@@ -9128,6 +9128,14 @@ msgstr "μη έγκυρη θερμοκρασία για δίσκους σε αδ
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "Εμφανίζεται μόνο το τέλος του αρχείου καταγραφής – η λήψη το περιέχει ολόκληρο."
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Ορατό σε παλαιότερες συσκευές (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Για κάμερες, τηλεοράσεις και σαρωτές που δεν βρίσκουν τη συσκευή στο δίκτυο. Το SMB1 μένει απενεργοποιημένο."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

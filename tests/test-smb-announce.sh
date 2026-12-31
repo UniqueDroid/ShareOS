@@ -3,7 +3,8 @@
 # Tests smb_announce of shareos-shares: the service file avahi announces the
 # SMB server with must be readable by avahi (it runs as its own user). The
 # file was written with the umask of whoever called first and never touched
-# again - with 077 the box was not announced any more.
+# again - with 077 the box was not announced any more. Then netbios: when
+# shareos-nbns is started and stopped.
 #
 #   tests/test-smb-announce.sh
 #
@@ -44,6 +45,25 @@ check "already off: avahi left alone" "[ \"\$(calls)\" -eq 5 ]"
 rmdir "$T/avahi/services"
 A 022 1
 check "no avahi on the box: nothing written" "[ ! -e $T/avahi/services ]"
+
+# NetBIOS: the service runs only with the option on and SMB running
+sed -n '/^netbios() {/,/^}/p' "$TOP/src/shareos-core/usr/sbin/shareos-shares" > "$T/nb.sh"
+printf '#!/bin/sh\n[ -e %s/nb.runs ]\n' "$T" > "$T/bin/pidof"
+printf '#!/bin/sh\necho start >> %s/nb.calls; : > %s/nb.runs\n' "$T" "$T" > "$T/bin/start-stop-daemon"
+printf '#!/bin/sh\n[ -e %s/nb.runs ] || exit 1\necho stop >> %s/nb.calls; rm %s/nb.runs\n' "$T" "$T" "$T" > "$T/bin/killall"
+chmod 755 "$T/bin/"*
+NB() { ( PATH=$T/bin:$PATH; opt=$1; global() { echo "$opt"; }; . "$T/nb.sh"; netbios "$2" ); }
+nb_calls() { tr '\n' ' ' < "$T/nb.calls"; }
+: > "$T/nb.calls"
+NB '' 1
+check "NetBIOS: off by default" "[ -z \"\$(nb_calls)\" ]"
+NB 1 1; NB 1 1
+check "NetBIOS on: started once" "[ \"\$(nb_calls)\" = 'start ' ]"
+NB 0 1
+check "NetBIOS switched off: stopped" "[ \"\$(nb_calls)\" = 'start stop ' ]"
+NB 1 1; NB 1 0
+check "SMB off: NetBIOS stopped too" "[ \"\$(nb_calls)\" = 'start stop start stop ' ]"
+check "NetBIOS follows wherever SMB is announced (also when a vault is unlocked)" "! grep 'smb_announce [01]' $TOP/src/shareos-core/usr/sbin/shareos-shares | grep -qv 'netbios [01]'"
 
 echo "test-smb-announce: $pass passed, $failed failed"
 [ "$failed" = 0 ]

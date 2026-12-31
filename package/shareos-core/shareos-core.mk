@@ -144,6 +144,7 @@ define SHAREOS_CORE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/usr/libexec/shareos-acme-hook $(TARGET_DIR)/usr/libexec/shareos-acme-hook
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-users $(TARGET_DIR)/usr/sbin/shareos-users
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-shares $(TARGET_DIR)/usr/sbin/shareos-shares
+	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-nbns $(TARGET_DIR)/usr/sbin/shareos-nbns
 	$(INSTALL) -D -m 0755 $(@D)/usr/sbin/shareos-quota $(TARGET_DIR)/usr/sbin/shareos-quota
 	$(INSTALL) -D -m 0755 $(@D)/etc/init.d/S70shares $(TARGET_DIR)/etc/init.d/S70shares
 	$(INSTALL) -D -m 0644 $(@D)/etc/config/accounts $(TARGET_DIR)/etc/config/accounts

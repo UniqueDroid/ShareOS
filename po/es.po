@@ -9127,6 +9127,14 @@ msgstr "temperatura no válida para unidades en reposo (30 a 70)"
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "Solo se muestra el final del registro; la descarga lo contiene todo."
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Visible para dispositivos antiguos (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Para cámaras, televisores y escáneres que no encuentran la caja en la red. SMB1 sigue desactivado."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

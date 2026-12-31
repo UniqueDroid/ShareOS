@@ -9127,6 +9127,14 @@ msgstr "驱动器休眠时的温度无效（30 到 70）"
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "此处仅显示日志的末尾，下载的文件包含全部内容。"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "对旧设备可见（NetBIOS）"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "适用于在网络中找不到本设备的摄像头、电视和扫描仪。SMB1 保持关闭。"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

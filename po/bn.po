@@ -9127,6 +9127,14 @@ msgstr "ঘুমন্ত ড্রাইভের জন্য অবৈধ �
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "এখানে লগের শুধু শেষ অংশ দেখানো হয় – ডাউনলোডে পুরোটা আছে।"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "পুরোনো ডিভাইসে দৃশ্যমান (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "যেসব ক্যামেরা, টিভি ও স্ক্যানার নেটওয়ার্কে বক্সটি খুঁজে পায় না, সেগুলোর জন্য। SMB1 বন্ধ থাকে।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

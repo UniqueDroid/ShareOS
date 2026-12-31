@@ -6847,6 +6847,12 @@ msgstr "ungültige Temperatur für schlafende Laufwerke (30 bis 70)"
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "Hier steht nur das Ende des Protokolls – der Download enthält alles."
 
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Für ältere Geräte sichtbar (NetBIOS)"
+
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Für Kameras, Fernseher und Scanner, die die Box im Netzwerk nicht finden. SMB1 bleibt aus."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

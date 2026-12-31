@@ -9127,6 +9127,14 @@ msgstr "température invalide pour les disques en veille (30 à 70)"
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "Seule la fin du journal est affichée – le téléchargement contient tout."
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Visible pour les appareils anciens (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Pour les caméras, téléviseurs et scanners qui ne trouvent pas la box sur le réseau. SMB1 reste désactivé."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

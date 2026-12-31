@@ -9127,6 +9127,14 @@ msgstr "недопустимая температура для спящих на
 msgid "Only the end of the log is shown – the download has all of it."
 msgstr "Показан только конец журнала – в скачанном файле он полностью."
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Видно старым устройствам (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Для камер, телевизоров и сканеров, которые не находят устройство в сети. SMB1 остаётся выключенным."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

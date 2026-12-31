@@ -1,7 +1,8 @@
 // "Access via FTP" in the share editor, in Chromium with Playwright against
 // the mock box (tests/mock-ubus.py): a share can be shared over FTP only, the
 // list tags it FTP, and the switch is sent with the share. Likewise the switch
-// for Time Machine (#291), which needs SMB.
+// for Time Machine (#291), which needs SMB, and the one for NetBIOS below the
+// list (Services → SMB).
 //
 //   node tests/ui-share-ftp.js        (needs playwright and python3)
 'use strict';
@@ -68,6 +69,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 		const m = (await call('shareos.shares', 'list', {})).result[1].shares.find((x) => x.name === 'macs');
 		check('a Time Machine share is saved with the switch on', m && m.timemachine === true && m.smb === true, JSON.stringify(m));
 		check('it is tagged TIME MACHINE', /TIME MACHINE/.test(await p.locator('.card', { hasText: 'macs' }).first().innerText()));
+		check('NetBIOS is off at first', !await p.isChecked('#opt-netbios'));
+		await p.check('#opt-netbios');
+		await sleep(900);
+		const n = (await call('shareos.shares', 'list', {})).result[1];
+		check('NetBIOS is saved and leaves the compatibility mode alone', n.netbios === true && n.smb_compat === false, JSON.stringify([n.netbios, n.smb_compat]));
+		check('the switch shows it', await p.isChecked('#opt-netbios'));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);
