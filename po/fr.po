@@ -6768,46 +6768,6 @@ msgid "release not downloaded and verified"
 msgstr "la version n'est pas téléchargée et vérifiée"
 
 #, fuzzy
-msgid "a firmware update is running"
-msgstr "une mise à jour du firmware est en cours"
-
-#, fuzzy
-msgid "another firmware write is running"
-msgstr "une autre écriture de firmware est en cours"
-
-#, fuzzy
-msgid "initramfs in the file is damaged"
-msgstr "l'initramfs du fichier est endommagé"
-
-#, fuzzy
-msgid "initramfs is not a U-Boot image"
-msgstr "l'initramfs n'est pas une image U-Boot"
-
-#, fuzzy
-msgid "initramfs larger than the 3 MB the boot loader loads"
-msgstr "l'initramfs dépasse les 3 Mo que charge le chargeur d'amorçage"
-
-#, fuzzy
-msgid "kernel in the file is damaged"
-msgstr "le noyau du fichier est endommagé"
-
-#, fuzzy
-msgid "kernel is not a U-Boot image"
-msgstr "le noyau n'est pas une image U-Boot"
-
-#, fuzzy
-msgid "kernel larger than the 3 MB the boot loader loads"
-msgstr "le noyau dépasse les 3 Mo que charge le chargeur d'amorçage"
-
-#, fuzzy
-msgid "not a D-Link firmware file"
-msgstr "ce n'est pas un fichier firmware D-Link"
-
-#, fuzzy
-msgid "the file is damaged (checksum)"
-msgstr "le fichier est endommagé (somme de contrôle)"
-
-#, fuzzy
 msgid "Personal folder on another drive?"
 msgstr "Dossier personnel sur un autre disque ?"
 
@@ -11350,3 +11310,207 @@ msgstr "Le renouvellement du certificat Let's Encrypt a échoué."
 msgctxt "error:acme-selfsigned-failed"
 msgid "The self-signed certificate could not be made."
 msgstr "Le certificat auto-signé n’a pas pu être créé."
+
+#. Error a tool of the box reports (bin-not-found).
+#, fuzzy
+msgctxt "error:bin-not-found"
+msgid "The file was not found."
+msgstr "Le fichier est introuvable."
+
+#. Error a tool of the box reports (bin-checksum).
+#, fuzzy
+msgctxt "error:bin-checksum"
+msgid "The file is damaged (checksum)."
+msgstr "Le fichier est endommagé (somme de contrôle)."
+
+#. Error a tool of the box reports (bin-not-dlink).
+#, fuzzy
+msgctxt "error:bin-not-dlink"
+msgid "This is not a D-Link firmware file."
+msgstr "Ce n’est pas un fichier de firmware D-Link."
+
+#. Error a tool of the box reports (bin-kernel-damaged).
+#, fuzzy
+msgctxt "error:bin-kernel-damaged"
+msgid "The kernel in the file is damaged."
+msgstr "Le noyau du fichier est endommagé."
+
+#. Error a tool of the box reports (bin-initramfs-damaged).
+#, fuzzy
+msgctxt "error:bin-initramfs-damaged"
+msgid "The start system in the file is damaged."
+msgstr "Le système de démarrage du fichier est endommagé."
+
+#. Error a tool of the box reports (bin-other-device). Keep the values: {got}, {want}
+#, fuzzy
+msgctxt "error:bin-other-device"
+msgid "The file is for another device ({got}, this box: {want})."
+msgstr "Le fichier est destiné à un autre appareil ({got}, ce boîtier : {want})."
+
+#. Error a tool of the box reports (bin-other-device-unknown). Keep the values: {want}
+#, fuzzy
+msgctxt "error:bin-other-device-unknown"
+msgid "The file is for another device (this box: {want})."
+msgstr "Le fichier est destiné à un autre appareil (ce boîtier : {want})."
+
+#. Error a tool of the box reports (bin-kernel-not-uimage).
+#, fuzzy
+msgctxt "error:bin-kernel-not-uimage"
+msgid "The kernel in the file is not a U-Boot image."
+msgstr "Le noyau du fichier n’est pas une image U-Boot."
+
+#. Error a tool of the box reports (bin-initramfs-not-uimage).
+#, fuzzy
+msgctxt "error:bin-initramfs-not-uimage"
+msgid "The start system in the file is not a U-Boot image."
+msgstr "Le système de démarrage du fichier n’est pas une image U-Boot."
+
+#. Error a tool of the box reports (bin-no-partitions).
+#, fuzzy
+msgctxt "error:bin-no-partitions"
+msgid "The flash partitions were not found."
+msgstr "Les partitions flash sont introuvables."
+
+#. Error a tool of the box reports (bin-kernel-too-large).
+#, fuzzy
+msgctxt "error:bin-kernel-too-large"
+msgid "The kernel is larger than its flash partition."
+msgstr "Le noyau est plus grand que sa partition flash."
+
+#. Error a tool of the box reports (bin-initramfs-too-large).
+#, fuzzy
+msgctxt "error:bin-initramfs-too-large"
+msgid "The start system is larger than its flash partition."
+msgstr "Le système de démarrage est plus grand que sa partition flash."
+
+#. Error a tool of the box reports (bin-kernel-over-3mb).
+#, fuzzy
+msgctxt "error:bin-kernel-over-3mb"
+msgid "The kernel is larger than the 3 MB the boot loader loads."
+msgstr "Le noyau dépasse les 3 MB que charge le chargeur d’amorçage."
+
+#. Error a tool of the box reports (bin-initramfs-over-3mb).
+#, fuzzy
+msgctxt "error:bin-initramfs-over-3mb"
+msgid "The start system is larger than the 3 MB the boot loader loads."
+msgstr "Le système de démarrage dépasse les 3 MB que charge le chargeur d’amorçage."
+
+#. Error a tool of the box reports (bin-partition-missing). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-partition-missing"
+msgid "The partition {part} was not found."
+msgstr "La partition {part} est introuvable."
+
+#. Error a tool of the box reports (bin-erase-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-erase-failed"
+msgid "Erasing {part} failed."
+msgstr "L’effacement de {part} a échoué."
+
+#. Error a tool of the box reports (bin-write-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-write-failed"
+msgid "Writing {part} failed."
+msgstr "L’écriture de {part} a échoué."
+
+#. Error a tool of the box reports (bin-readback-keep-on). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback-keep-on"
+msgid "{part} does not read back correctly – do not switch off, write the file again."
+msgstr "{part} ne se relit pas correctement – n’éteignez pas, écrivez de nouveau le fichier."
+
+#. Error a tool of the box reports (bin-read-failed). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-read-failed"
+msgid "Reading {part} back failed."
+msgstr "La relecture de {part} a échoué."
+
+#. Error a tool of the box reports (bin-readback). Keep the values: {part}
+#, fuzzy
+msgctxt "error:bin-readback"
+msgid "{part} does not read back correctly."
+msgstr "{part} ne se relit pas correctement."
+
+#. Error a tool of the box reports (bin-box-unsupported). Keep the values: {box}
+#, fuzzy
+msgctxt "error:bin-box-unsupported"
+msgid "This box is not supported ({box})."
+msgstr "Ce boîtier n’est pas pris en charge ({box})."
+
+#. Error a tool of the box reports (bin-update-running).
+#, fuzzy
+msgctxt "error:bin-update-running"
+msgid "A firmware update is under way."
+msgstr "Une mise à jour du firmware est en cours."
+
+#. Error a tool of the box reports (bin-write-running).
+#, fuzzy
+msgctxt "error:bin-write-running"
+msgid "Another firmware file is being written."
+msgstr "Un autre fichier de firmware est en cours d’écriture."
+
+#. Error a tool of the box reports (update-busy-downloading).
+#, fuzzy
+msgctxt "error:update-busy-downloading"
+msgid "An update is being downloaded."
+msgstr "Une mise à jour est en cours de téléchargement."
+
+#. Error a tool of the box reports (update-busy-verifying).
+#, fuzzy
+msgctxt "error:update-busy-verifying"
+msgid "A downloaded update is being checked."
+msgstr "Une mise à jour téléchargée est en cours de vérification."
+
+#. Error a tool of the box reports (update-busy-flashing).
+#, fuzzy
+msgctxt "error:update-busy-flashing"
+msgid "An update is being written to the flash."
+msgstr "Une mise à jour est en cours d’écriture dans la flash."
+
+#. Error a tool of the box reports (update-interrupted-downloading).
+#, fuzzy
+msgctxt "error:update-interrupted-downloading"
+msgid "The update was interrupted while it was downloaded."
+msgstr "La mise à jour a été interrompue pendant le téléchargement."
+
+#. Error a tool of the box reports (update-interrupted-verifying).
+#, fuzzy
+msgctxt "error:update-interrupted-verifying"
+msgid "The update was interrupted while it was checked."
+msgstr "La mise à jour a été interrompue pendant la vérification."
+
+#. Error a tool of the box reports (update-interrupted-erase). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-erase"
+msgid "The update was interrupted while {part} was erased."
+msgstr "La mise à jour a été interrompue pendant l’effacement de {part}."
+
+#. Error a tool of the box reports (update-interrupted-write). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-write"
+msgid "The update was interrupted while {part} was written."
+msgstr "La mise à jour a été interrompue pendant l’écriture de {part}."
+
+#. Error a tool of the box reports (update-interrupted-verify). Keep the values: {part}
+#, fuzzy
+msgctxt "error:update-interrupted-verify"
+msgid "The update was interrupted while {part} was read back."
+msgstr "La mise à jour a été interrompue pendant la relecture de {part}."
+
+#. Error a tool of the box reports (update-interrupted-bundle).
+#, fuzzy
+msgctxt "error:update-interrupted-bundle"
+msgid "The update was interrupted while the firmware file was checked."
+msgstr "La mise à jour a été interrompue pendant la vérification du fichier de firmware."
+
+#. Error a tool of the box reports (update-interrupted-stage).
+#, fuzzy
+msgctxt "error:update-interrupted-stage"
+msgid "The update was interrupted while the new system was prepared."
+msgstr "La mise à jour a été interrompue pendant la préparation du nouveau système."
+
+#. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
+#, fuzzy
+msgctxt "error:update-interrupted-bank"
+msgid "The update was interrupted while bank {bank} was set to start."
+msgstr "La mise à jour a été interrompue pendant le réglage de la banque {bank} pour le démarrage."

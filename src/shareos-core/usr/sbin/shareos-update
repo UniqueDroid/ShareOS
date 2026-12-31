@@ -193,6 +193,28 @@ function updater_alive(p) { return p > 1 && index(readfile('/proc/' + p + '/cmdl
 
 // An error is a kind with values (texts.uc). The state keeps the sentence, the
 // kind and the values; errf() takes them out of an answer that holds more.
+// What the box was doing when an update was cut off or is under way is part
+// of the kind – a state or a step is not a word to set into a sentence.
+function interrupted(s) {
+	let m;
+	if (s.state == 'downloading') return failure('update-interrupted-downloading', {});
+	if (s.state == 'verifying') return failure('update-interrupted-verifying', {});
+	if ((m = match(s.step ?? '', /^(erase|write|verify) (.+)$/))) {
+		if (m[1] == 'erase') return failure('update-interrupted-erase', { part: m[2] });
+		if (m[1] == 'write') return failure('update-interrupted-write', { part: m[2] });
+		return failure('update-interrupted-verify', { part: m[2] });
+	}
+	if ((m = match(s.step ?? '', /^start bank ([0-9]+) once$/))) return failure('update-interrupted-bank', { bank: m[1] });
+	if (s.step == 'check bundle') return failure('update-interrupted-bundle', {});
+	if (s.step == 'stage rootfs') return failure('update-interrupted-stage', {});
+	return failure('update-interrupted', { where: s.state + (s.step ? ', ' + s.step : '') });
+}
+function busy(s) {
+	if (s.state == 'downloading') return failure('update-busy-downloading', {});
+	if (s.state == 'verifying') return failure('update-busy-verifying', {});
+	if (s.state == 'flashing') return failure('update-busy-flashing', {});
+	return failure('update-busy', { state: s.state });
+}
 function errf(e) { return { error: e.error, error_kind: e.error_kind, error_args: e.error_args }; }
 function set_error(s, e) { s.error = e.error; s.error_kind = e.error_kind; s.error_args = e.error_args; }
 function clear_error(s) { delete s.error; delete s.error_kind; delete s.error_args; }
@@ -202,7 +224,7 @@ function load_state() {
 	try { s = json(readfile(STATE) ?? 'null'); } catch (e) { }
 	if (type(s) != 'object') return { state: 'idle' };
 	if (BUSY[s.state] && s.pid != null && !updater_alive(s.pid)) {
-		set_error(s, failure('update-interrupted', { where: s.state + (s.step ? ', ' + s.step : '') }));
+		set_error(s, interrupted(s));
 		s.state = 'error';
 		delete s.pid;
 		delete s.step;
@@ -617,7 +639,7 @@ function cmd_download(tag) {
 function cmd_local(file, sha, sig) {
 	let s = load_state();
 	if (s.state == 'downloading' || s.state == 'verifying' || s.state == 'flashing')
-		return out({ ...s, ...failure('update-busy', { state: s.state }) });
+		return out({ ...s, ...busy(s) });
 	let dir = dl_dir();
 	let st = file ? stat(file) : null;
 	if (!st || st.type != 'file') {

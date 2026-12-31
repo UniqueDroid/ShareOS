@@ -24,7 +24,19 @@ PATH=${SHAREOS_TEST_PATH:+$SHAREOS_TEST_PATH:}/usr/sbin:/usr/bin:/sbin:/bin
 ROOT=${SHAREOS_ROOT:-}
 UBOOT_MAX=3145728
 
-die() { echo "error: $*"; rm -rf "${T:-/nonexistent}"; exit 1; }
+# An error is its kind and its values (die bin-readback "part=$1"), the
+# sentence is made by the box in its language – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+	err_plain() { echo "$1"; }
+	err_say() { echo "error: $1" >&2; }
+	fail() { err_say "$*"; }
+fi
+die() { fail "$@"; rm -rf "${T:-/nonexistent}"; exit 1; }
 # which box this is: BOARD_SIG is the signature its .bin files carry
 . "${SHAREOS_BOARD_LIB:-/usr/lib/shareos/board.sh}"
 board_detect
@@ -48,27 +60,30 @@ workdir() {
 uimage_name() { [ "$(dd if="$1" bs=4 count=1 2>/dev/null)" = "$(printf '\047\005\031\126')" ] && dd if="$1" bs=1 skip=32 count=32 2>/dev/null | tr -d '\000'; }
 
 split_bin() {
-	[ -f "$1" ] || die "file not found"
+	[ -f "$1" ] || die bin-not-found
 	workdir
 	if ! out=$(cd "$T" && dns323-fw -s -k kernel -i initramfs -a sqimage -d defaults "$1" 2>&1); then
-		echo "$out" | grep -q 'chksum is' && die "the file is damaged (checksum)"
-		die "not a D-Link firmware file"
+		echo "$out" | grep -q 'chksum is' && die bin-checksum
+		die bin-not-dlink
 	fi
-	echo "$out" | grep -q 'kernel saved, checksum is OK' || die "kernel in the file is damaged"
-	echo "$out" | grep -q 'initramfs saved, checksum is OK' || die "initramfs in the file is damaged"
+	echo "$out" | grep -q 'kernel saved, checksum is OK' || die bin-kernel-damaged
+	echo "$out" | grep -q 'initramfs saved, checksum is OK' || die bin-initramfs-damaged
 	SIG=$(echo "$out" | sed -n 's/^signature is "\(.*\)"/\1/p' | head -1)
 	# on a known box the file must be for this model (writing needs a known box)
-	[ -z "$BOARD_SIG" ] || [ "$SIG" = "$BOARD_SIG" ] || die "the file is for another device (${SIG:-unknown}, this box: $BOARD_SIG)"
-	KN=$(uimage_name "$T/kernel") || die "kernel is not a U-Boot image"
-	IN=$(uimage_name "$T/initramfs") || die "initramfs is not a U-Boot image"
+	if [ -n "$BOARD_SIG" ] && [ "$SIG" != "$BOARD_SIG" ]; then
+		[ -n "$SIG" ] || die bin-other-device-unknown "want=$BOARD_SIG"
+		die bin-other-device "got=$SIG" "want=$BOARD_SIG"
+	fi
+	KN=$(uimage_name "$T/kernel") || die bin-kernel-not-uimage
+	IN=$(uimage_name "$T/initramfs") || die bin-initramfs-not-uimage
 	KS=$(stat -c %s "$T/kernel"); IS=$(stat -c %s "$T/initramfs")
 	if [ -n "$NOR" ]; then
-		[ -n "$(mtd_by_name "$P_KERNEL")" ] && [ -n "$(mtd_by_name "$P_INITRD")" ] || die "flash partitions not found"
-		[ "$KS" -le "$(mtd_size "$P_KERNEL")" ] || die "kernel larger than its flash partition"
-		[ "$IS" -le "$(mtd_size "$P_INITRD")" ] || die "initramfs larger than its flash partition"
+		[ -n "$(mtd_by_name "$P_KERNEL")" ] && [ -n "$(mtd_by_name "$P_INITRD")" ] || die bin-no-partitions
+		[ "$KS" -le "$(mtd_size "$P_KERNEL")" ] || die bin-kernel-too-large
+		[ "$IS" -le "$(mtd_size "$P_INITRD")" ] || die bin-initramfs-too-large
 	else
-		[ "$KS" -le $UBOOT_MAX ] || die "kernel larger than the 3 MB the boot loader loads"
-		[ "$IS" -le $UBOOT_MAX ] || die "initramfs larger than the 3 MB the boot loader loads"
+		[ "$KS" -le $UBOOT_MAX ] || die bin-kernel-over-3mb
+		[ "$IS" -le $UBOOT_MAX ] || die bin-initramfs-over-3mb
 	fi
 	case "$KN" in
 		ShareOS-*) KIND=shareos ;;
@@ -91,36 +106,36 @@ cmd_info() {
 }
 
 flash() {   # partition file
-	m=$(mtd_by_name "$1"); [ -n "$m" ] || die "partition $1 not found"
+	m=$(mtd_by_name "$1"); [ -n "$m" ] || die bin-partition-missing "part=$1"
 	n=$(stat -c %s "$2")
-	flash_erase -q $ROOT/dev/$m 0 0 || die "erasing $1 failed"
+	flash_erase -q $ROOT/dev/$m 0 0 || die bin-erase-failed "part=$1"
 	if [ -n "$NOR" ]; then
-		cat "$2" > $ROOT/dev/$m || die "writing $1 failed"
-		head -c "$n" $ROOT/dev/$m 2>/dev/null | cmp -s - "$2" || die "$1 does not read back correctly – do not switch off, write the file again"
+		cat "$2" > $ROOT/dev/$m || die bin-write-failed "part=$1"
+		head -c "$n" $ROOT/dev/$m 2>/dev/null | cmp -s - "$2" || die bin-readback-keep-on "part=$1"
 		return 0
 	fi
-	nandwrite -q -p $ROOT/dev/$m "$2" || die "writing $1 failed"
-	nanddump -q -l "$n" -f "$T/check" $ROOT/dev/$m || die "reading $1 back failed"
-	cmp -s "$T/check" "$2" || die "$1 does not read back correctly"
+	nandwrite -q -p $ROOT/dev/$m "$2" || die bin-write-failed "part=$1"
+	nanddump -q -l "$n" -f "$T/check" $ROOT/dev/$m || die bin-read-failed "part=$1"
+	cmp -s "$T/check" "$2" || die bin-readback "part=$1"
 }
 
 cmd_write() {
-	[ "$2" = --yes ] || die "add --yes: this replaces kernel and initramfs in flash"
-	[ -n "$BOARD_SIG" ] || die "this box is not supported ($BOARD_NAME)"
+	[ "$2" = --yes ] || { echo "error: add --yes: this replaces kernel and initramfs in flash" >&2; exit 1; }
+	[ -n "$BOARD_SIG" ] || die bin-box-unsupported "box=$BOARD_NAME"
 	# the updater at work (its state names its PID; a state left by a killed
 	# updater does not block)
 	st=$ROOT/tmp/shareos-update/state.json
 	if [ -f "$st" ] && grep -qE '"state": *"(downloading|verifying|flashing)"' "$st"; then
 		p=$(sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' "$st")
-		{ [ -z "$p" ] || kill -0 "$p" 2>/dev/null; } && die "a firmware update is running"
+		{ [ -z "$p" ] || kill -0 "$p" 2>/dev/null; } && die bin-update-running
 	fi
 	# one write at a time (the lock is released on exit, also after an error;
 	# one left by a killed run is taken over)
 	LOCK=$ROOT/tmp/shareos-flash-bin.lock
 	if ! mkdir "$LOCK" 2>/dev/null; then
 		p=$(cat "$LOCK/pid" 2>/dev/null)
-		[ -n "$p" ] && kill -0 "$p" 2>/dev/null && die "another firmware write is running"
-		rm -rf "$LOCK"; mkdir "$LOCK" 2>/dev/null || die "another firmware write is running"
+		[ -n "$p" ] && kill -0 "$p" 2>/dev/null && die bin-write-running
+		rm -rf "$LOCK"; mkdir "$LOCK" 2>/dev/null || die bin-write-running
 	fi
 	echo $$ > "$LOCK/pid"
 	trap 'rm -rf "$LOCK"' EXIT
