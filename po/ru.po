@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "Общие папки, приложения, загрузки и медиасервер остановятся для последнего копирования и снова запустятся на новом диске. Открытые по сети файлы будут закрыты."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "источник и цель – один и тот же диск"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "новому диску нужен ext4 или btrfs (владельцы, личные папки, область приложений)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "новый диск не пуст – выберите пустой диск"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "недостаточно свободного места на новом диске"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "копирование не удалось – см. журнал; повторный запуск скопирует только недостающее"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "последнее копирование перед переключением не удалось – ничего не переключено"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "сначала скопируйте всё"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "перенос уже выполняется"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "ещё выполняется копирование в Files, облачное задание, снимок или Paperless – дождитесь завершения"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "переключение прервалось до завершения – запустите его снова или перезагрузите устройство"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: фильтры с действием Watch dir всё ещё указывают папку передачи на старом диске – измените её в autobrr на папку на новом диске."
 
@@ -7078,18 +7038,6 @@ msgstr "Снова показывает первоначальную настр�
 #, fuzzy
 msgid "invalid drive"
 msgstr "недопустимый диск"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "перенос не выполняется"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "копирование ещё выполняется"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "выполняется перенос"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11522,3 +11470,87 @@ msgstr "Обновление было прервано во время подг�
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "Обновление было прервано во время настройки банка {bank} для запуска."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Недопустимый диск."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "Источник и цель – один и тот же диск."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "Диск {name} не подключён."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "Новому диску нужна ext4 или btrfs (владельцы, личные папки, область приложений)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "На новом диске недостаточно свободного места."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "Новый диск не пуст – выберите пустой диск."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Ещё выполняется копирование в «Файлах», облачное задание, снимок или Paperless – дождитесь окончания."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Перенос уже выполняется."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "Перенос не выполняется."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "Копирование ещё выполняется."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Сначала скопируйте всё."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "Копирование не удалось – см. журнал. При новом запуске копируется только недостающее."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "Переключение остановилось до завершения – запустите его снова или перезагрузите устройство."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "Последнее копирование перед переключением не удалось – ничего не переключено."

@@ -23,7 +23,7 @@ function migChooser(m) {
 				<dt>Snapshot jobs</dt><dd>${p.snapshot_jobs.length ? p.snapshot_jobs.join(', ') : '–'}</dd>
 				<dt>Data</dt><dd>${fmtBytes(p.used)} · free on the new drive: ${fmtBytes(p.free)}</dd>
 			</dl>
-			${p.ok ? '' : html`<div class="banner" style="margin-top:12px">${svg(I.warn)}<span>${p.problem}</span></div>`}
+			${p.ok ? '' : html`<div class="banner" style="margin-top:12px">${svg(I.warn)}<span>${p.problem_kind ? i18nKeep(p.problem) : p.problem}</span></div>`}
 			<p class="note">Everything on the old drive is copied – also folders that are not shared – except the snapshots. Owners, permissions and ACLs stay. The old drive is not changed.</p>
 		</div>` : ''}
 		<div class="acts" style="margin-top:12px">
@@ -56,7 +56,7 @@ function migrateView() {
 		<div class="ph"><span class="pt">3 · SWITCH</span><span class="mut">${st.from} → ${st.to}</span></div>
 		<p style="margin:0 0 8px">Everything is copied.</p>
 		<p class="note">Switching stops shares, apps, downloads, the media server and scheduled jobs for a short time, copies what changed since and then points shares, personal folders, the app area, the USB copy, snapshot jobs and the folders of Transmission and Syncthing to the new drive.</p>
-		${st.error ? html`<div class="banner" style="margin-top:10px">${svg(I.warn)}<span>${st.error}</span></div>` : ''}
+		${st.error ? html`<div class="banner" style="margin-top:10px">${svg(I.warn)}<span>${boxText(st)}</span></div>` : ''}
 		<div class="acts" style="margin-top:12px"><button class="btn primary" type="button" data-act="mig-switch">Switch now</button>
 		<button class="btn ghost" type="button" data-act="mig-clear">Discard</button></div></div>`;
 	else if (st.state === 'done') body = html`<div class="panel">
@@ -67,7 +67,7 @@ function migrateView() {
 		<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="mig-clear">Close</button></div></div>`;
 	else if (st.state === 'cancelled' || st.state === 'error') body = html`<div class="panel">
 		<div class="ph"><span class="pt">2 · COPYING</span><span class="mut">${st.from} → ${st.to}</span></div>
-		<div class="banner">${svg(I.warn)}<span>${st.state === 'error' ? st.error : 'The copy was stopped. Going on copies only what is missing.'}</span></div>
+		<div class="banner">${svg(I.warn)}<span>${st.state === 'error' ? boxText(st) : 'The copy was stopped. Going on copies only what is missing.'}</span></div>
 		<div class="acts" style="margin-top:12px"><button class="btn primary" type="button" data-act="mig-resume">Go on copying</button>
 		<button class="btn ghost" type="button" data-act="mig-clear">Discard</button></div></div>`;
 	else body = migChooser(m);
@@ -82,7 +82,7 @@ async function loadMigrate() {
 	clearTimeout(S.migTimer);
 	const m = S.mig || (S.mig = {});
 	try {
-		m.st = await rpc('shareos.migrate', 'state');
+		m.st = await rpcData('shareos.migrate', 'state');   // rpcData: its "error" belongs to the state, it is not a failed call
 		m.err = null;
 		if (!m.vols) m.vols = (await rpc('shareos.storage', 'volumes')).volumes || [];
 		if (!document.activeElement?.matches('select')) renderMain();

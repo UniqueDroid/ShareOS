@@ -147,6 +147,11 @@ const say = (p, msg, bad) => p.evaluate(([m, b]) => toast(m, b), [msg, bad]);
 		await p.goto(url + '#/system/network'); await sleep(1200);
 		const le = await p.evaluate(() => [...document.querySelectorAll('p.note')].map((d) => d.textContent.trim()));
 		check('German: the error of Let\'s Encrypt is the sentence of the box, not translated again', le.includes('Erst DynDNS einschalten – Check and Recovery'), JSON.stringify(le.filter((t) => /DynDNS|Recovery|Prüfung/.test(t)).slice(0, 4)));
+		// … and of the move to another drive (Storage → Move): the error kept in its state
+		// is shown with the step it belongs to, not instead of the page
+		await p.goto(url + '#/storage/move'); await sleep(1200);
+		const mv = await p.evaluate(() => ({ ban: [...document.querySelectorAll('.banner span')].map((d) => d.textContent.trim()), sw: !!document.querySelector('[data-act="mig-switch"]') }));
+		check('German: the error of the move is the sentence of the box, and the step stays on the page', mv.sw && mv.ban.includes('Ein Cloud-Auftrag läuft noch – Check and Recovery'), JSON.stringify(mv));
 		check('no script errors', !errors.length, errors.join(' | '));
 	} finally { await b.close(); srv.kill(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

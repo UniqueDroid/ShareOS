@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "تتوقف المشاركات والتطبيقات والتنزيلات وخادم الوسائط للنسخة الأخيرة ثم تعمل من جديد على المحرك الجديد. تُغلق الملفات المفتوحة عبر الشبكة."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "المصدر والهدف هما المحرك نفسه"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "يحتاج المحرك الجديد إلى ext4 أو btrfs (المالكون، المجلدات الشخصية، منطقة التطبيقات)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "المحرك الجديد ليس فارغًا – اختر محركًا فارغًا"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "لا توجد مساحة حرة كافية على المحرك الجديد"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "فشل النسخ – راجع السجل؛ البدء من جديد ينسخ ما ينقص فقط"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "فشلت النسخة الأخيرة قبل التبديل – لم يُبدَّل شيء"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "انسخ كل شيء أولاً"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "هناك نقل قيد التشغيل بالفعل"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "لا يزال نسخ في Files أو مهمة سحابية أو لقطة أو Paperless قيد التشغيل – انتظر حتى ينتهي"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "توقف التبديل قبل اكتماله – ابدأه مرة أخرى أو أعد تشغيل الجهاز"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: لا تزال المرشحات ذات الإجراء Watch dir تشير إلى مجلد التسليم على المحرك القديم – غيّره في autobrr إلى المجلد على المحرك الجديد."
 
@@ -7078,18 +7038,6 @@ msgstr "يعرض الإعداد الأولي مرة أخرى عند تحميل �
 #, fuzzy
 msgid "invalid drive"
 msgstr "محرك غير صالح"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "لا يوجد نقل قيد التشغيل"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "النسخ ما زال قيد التشغيل"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "هناك نقل قيد التشغيل"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11522,3 +11470,87 @@ msgstr "انقطع التحديث أثناء تجهيز النظام الجدي�
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "انقطع التحديث أثناء ضبط البنك {bank} للإقلاع."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "قرص غير صالح."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "المصدر والهدف هما القرص نفسه."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "القرص {name} غير موصول."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "يحتاج القرص الجديد إلى ext4 أو btrfs (المالكون، المجلدات الشخصية، منطقة التطبيقات)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "لا توجد مساحة حرة كافية على القرص الجديد."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "القرص الجديد ليس فارغاً – اختر قرصاً فارغاً."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "ما زالت عملية نسخ في «الملفات» أو مهمة سحابية أو لقطة أو Paperless قيد التشغيل – انتظر حتى تنتهي."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "عملية نقل جارية بالفعل."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "لا توجد عملية نقل جارية."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "النسخ ما زال جارياً."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "انسخ كل شيء أولاً."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "فشل النسخ – انظر السجل. عند البدء من جديد يُنسخ فقط ما ينقص."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "توقف التبديل قبل اكتماله – ابدأه من جديد أو أعد تشغيل الجهاز."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "فشل النسخ الأخير قبل التبديل – لم يُبدَّل شيء."

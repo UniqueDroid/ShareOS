@@ -5232,36 +5232,6 @@ msgstr ""
 msgid "Shares, apps, downloads and the media server stop for the last copy and start again on the new drive. Open files on the network are closed."
 msgstr ""
 
-msgid "source and target are the same drive"
-msgstr ""
-
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr ""
-
-msgid "the new drive is not empty – choose an empty drive"
-msgstr ""
-
-msgid "not enough free space on the new drive"
-msgstr ""
-
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr ""
-
-msgid "the last copy before switching failed – nothing was switched"
-msgstr ""
-
-msgid "copy everything first"
-msgstr ""
-
-msgid "a move is already running"
-msgstr ""
-
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr ""
-
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr ""
-
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr ""
 
@@ -5308,15 +5278,6 @@ msgid "Shows the first-time setup again on the next page load – nothing is del
 msgstr ""
 
 msgid "invalid drive"
-msgstr ""
-
-msgid "no move is running"
-msgstr ""
-
-msgid "the copy is still running"
-msgstr ""
-
-msgid "a move is running"
 msgstr ""
 
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -8840,4 +8801,74 @@ msgstr ""
 #. Error a tool of the box reports (update-interrupted-bank). Keep the values: {bank}
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-same-drive).
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-needs-ext).
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-no-space).
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-not-empty).
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-writers-busy).
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-running).
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-not-running).
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-copy-running).
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-copy-first).
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-copy-failed).
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr ""
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
 msgstr ""

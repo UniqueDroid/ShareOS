@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "শেষ কপির জন্য শেয়ার, অ্যাপ, ডাউনলোড ও মিডিয়া সার্ভার থামে এবং নতুন ড্রাইভে আবার চালু হয়। নেটওয়ার্কে খোলা ফাইল বন্ধ হয়ে যায়।"
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "উৎস ও লক্ষ্য একই ড্রাইভ"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "নতুন ড্রাইভে ext4 বা btrfs লাগবে (মালিক, ব্যক্তিগত ফোল্ডার, অ্যাপ এলাকা)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "নতুন ড্রাইভ খালি নয় – একটি খালি ড্রাইভ বেছে নিন"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "নতুন ড্রাইভে যথেষ্ট খালি জায়গা নেই"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "কপি ব্যর্থ – লগ দেখুন; আবার শুরু করলে শুধু বাকিটা কপি হবে"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "বদলের আগের শেষ কপি ব্যর্থ – কিছুই বদলানো হয়নি"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "প্রথমে সবকিছু কপি করুন"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "একটি সরানো ইতিমধ্যে চলছে"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "Files-এ কপি, ক্লাউড কাজ, স্ন্যাপশট বা Paperless এখনও চলছে – শেষ হওয়া পর্যন্ত অপেক্ষা করুন"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "বদল শেষ হওয়ার আগেই থেমে গেছে – আবার শুরু করুন বা বক্স আবার চালু করুন"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: Watch dir কাজের ফিল্টার এখনও পুরনো ড্রাইভের হস্তান্তর ফোল্ডার দেখায় – autobrr-এ এটিকে নতুন ড্রাইভের ফোল্ডারে বদলান।"
 
@@ -7078,18 +7038,6 @@ msgstr "পরের বার পেজ লোড হলে প্রথম স
 #, fuzzy
 msgid "invalid drive"
 msgstr "অবৈধ ড্রাইভ"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "কোনো স্থানান্তর চলছে না"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "কপি এখনও চলছে"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "একটি স্থানান্তর চলছে"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11522,3 +11470,87 @@ msgstr "নতুন সিস্টেম প্রস্তুত করার
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "ব্যাংক {bank} স্টার্টের জন্য সেট করার সময় আপডেট থেমে গেছে।"
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "অবৈধ ড্রাইভ।"
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "উৎস ও গন্তব্য একই ড্রাইভ।"
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "ড্রাইভ {name} মাউন্ট করা নেই।"
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "নতুন ড্রাইভে ext4 বা btrfs দরকার (মালিক, ব্যক্তিগত ফোল্ডার, অ্যাপ এলাকা)।"
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "নতুন ড্রাইভে যথেষ্ট খালি জায়গা নেই।"
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "নতুন ড্রাইভ খালি নয় – একটি খালি ড্রাইভ বেছে নিন।"
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "ফাইলে কপি, ক্লাউড জব, স্ন্যাপশট বা Paperless এখনও চলছে – শেষ হওয়া পর্যন্ত অপেক্ষা করুন।"
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "স্থানান্তর ইতিমধ্যে চলছে।"
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "কোনো স্থানান্তর চলছে না।"
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "কপি এখনও চলছে।"
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "আগে সবকিছু কপি করুন।"
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "কপি ব্যর্থ হয়েছে – লগ দেখুন। আবার শুরু করলে শুধু যা বাকি আছে তা কপি হয়।"
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "সুইচ শেষ হওয়ার আগেই থেমে গেছে – আবার শুরু করুন বা ডিভাইস রিস্টার্ট করুন।"
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "সুইচের আগের শেষ কপি ব্যর্থ হয়েছে – কিছুই সুইচ হয়নি।"

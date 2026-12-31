@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "Partages, applications, téléchargements et serveur multimédia s’arrêtent pour la dernière copie et redémarrent sur le nouveau disque. Les fichiers ouverts sur le réseau sont fermés."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "la source et la cible sont le même disque"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "le nouveau disque doit être en ext4 ou btrfs (propriétaires, dossiers personnels, zone des applications)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "le nouveau disque n’est pas vide – choisissez un disque vide"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "pas assez d’espace libre sur le nouveau disque"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "échec de la copie – voir le journal ; relancer ne copie que ce qui manque"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "la dernière copie avant le basculement a échoué – rien n’a été basculé"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "copiez d’abord tout"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "un déménagement est déjà en cours"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "une copie dans Files, une tâche cloud, un instantané ou Paperless est encore en cours – attendez qu’elle se termine"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "le basculement s’est arrêté avant la fin – relancez-le ou redémarrez le boîtier"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr : les filtres avec l’action Watch dir indiquent encore le dossier de dépôt sur l’ancien disque – remplacez-le dans autobrr par le dossier du nouveau disque."
 
@@ -7078,18 +7038,6 @@ msgstr "Affiche à nouveau la première configuration au prochain chargement de 
 #, fuzzy
 msgid "invalid drive"
 msgstr "disque non valide"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "aucun déplacement en cours"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "la copie est encore en cours"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "un déplacement est en cours"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11522,3 +11470,87 @@ msgstr "La mise à jour a été interrompue pendant la préparation du nouveau s
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "La mise à jour a été interrompue pendant le réglage de la banque {bank} pour le démarrage."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Disque non valide."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "La source et la cible sont le même disque."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "Le disque {name} n’est pas monté."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "Le nouveau disque doit être en ext4 ou btrfs (propriétaires, dossiers personnels, zone des apps)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "Il n’y a pas assez d’espace libre sur le nouveau disque."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "Le nouveau disque n’est pas vide – choisissez un disque vide."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Une copie dans Fichiers, une tâche cloud, un instantané ou Paperless est encore en cours – attendez la fin."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Un déplacement est déjà en cours."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "Aucun déplacement n’est en cours."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "La copie est encore en cours."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Copiez d’abord tout."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "La copie a échoué – voir le journal. Un nouveau démarrage ne copie que ce qui manque."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "La bascule s’est arrêtée avant la fin – relancez-la ou redémarrez le boîtier."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "La dernière copie avant la bascule a échoué – rien n’a été basculé."

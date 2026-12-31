@@ -408,7 +408,8 @@ out(failure('snapshot-idle', { job }));
   language the box has when it is asked), and of the shell tools `shareos-users`,
   `shareos-shares`, `shareos-ftp`, `shareos-paperless` (the connection test),
   `shareos-terminal`, `shareos-altf`, `shareos-ca`, `shareos-cert`,
-  `shareos-flash-bin` and `shareos-acme` (it keeps the line of its last error in
+  `shareos-flash-bin`, `shareos-migrate` (the line of an error is in
+  `error` and `problem` of its JSON and in its state) and `shareos-acme` (it keeps the line of its last error in
   `/tmp/shareos-acme.error`, and the plugin says it in the language of the
   box). A wrong call of a tool (`usage: …`,
   an unknown option) stays an English line: only a person at the terminal
