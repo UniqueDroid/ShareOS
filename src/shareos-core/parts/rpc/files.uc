@@ -152,6 +152,15 @@ function files_err(r) {
 	return o || 'failed';
 }
 
+// one-time address for /cgi-bin/files; mode get | put, with the rights of user
+function files_ticket(mode, user, path, name) {
+	system('mkdir -p ' + FILES_TICKETS + ' && chmod 700 ' + FILES_TICKETS);
+	system('find ' + FILES_TICKETS + ' -type f -mmin +5 -delete 2>/dev/null');
+	let t = new_token();
+	writefile(FILES_TICKETS + '/' + t, sprintf('%s\n%s\n%s\n%d\n%s\n', mode, user, path, time() + 120, pct_enc(name)));
+	return { url: '/cgi-bin/files?t=' + t };
+}
+
 /* ========== methods (joined after the helpers of all parts, see build-parts.sh) ========== */
 
 add_methods({
@@ -348,11 +357,7 @@ add_methods({
 				if (a.mode == 'get') { if (st?.type != 'file') return { error: 'not a file' }; }
 				else if (a.mode == 'put') { if (st && (!a.overwrite || st.type != 'file')) return { error: 'already exists' }; }
 				else return { error: 'invalid mode' };
-				system('mkdir -p ' + FILES_TICKETS + ' && chmod 700 ' + FILES_TICKETS);
-				system('find ' + FILES_TICKETS + ' -type f -mmin +5 -delete 2>/dev/null');
-				let t = new_token();
-				writefile(FILES_TICKETS + '/' + t, sprintf('%s\n%s\n%s\n%d\n%s\n', a.mode, acc_role(u) == 'admin' ? 'root' : u, target, time() + 120, pct_enc(a.name)));
-				return { url: '/cgi-bin/files?t=' + t };
+				return files_ticket(a.mode, acc_role(u) == 'admin' ? 'root' : u, target, a.name);
 			}
 		},
 

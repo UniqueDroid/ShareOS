@@ -9187,6 +9187,10 @@ msgstr "ड्राइव कभी स्लीप में नहीं ज�
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "स्लीप में गई ड्राइव के लिए अमान्य तापमान (30 से 70)"
 
+#, fuzzy
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "यहाँ लॉग का केवल अंतिम भाग दिखता है – डाउनलोड में पूरा लॉग है।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

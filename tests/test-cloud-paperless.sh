@@ -237,6 +237,17 @@ if [ -n "$RDL" ] && [ -d "$RDL" ]; then
 	check "job: upload copies the share" "[ \"\$(cat $R/mnt/daten/cloud/fotos/2026/a.jpg)\" = bild1 ] && [ -f $R/mnt/daten/cloud/fotos/b.jpg ]"
 	check "job: state ok with summary" "grep -q '^state=ok' $R/tmp/shareos-cloud/fotos.state"
 	check "job: log written" "grep -q 'Copied' $R/mnt/daten/.shareos/cloud/logs/fotos.log"
+	o=$(run "ubus call shareos.cloud job_log '{\"name\":\"fotos\"}'")
+	check "job: the page reads the log" "echo '$(echo "$o" | tr -d "'")' | js \"'Copied' in d['log'] and d['log'].startswith('=== ') and not d['cut']\"" "$o"
+	# while it runs: 1 file of 3 MB at 512 KB/s, 5 small ones at once
+	mkdir -p $R/mnt/daten/Fotos/live; for n in 1 2 3 4 5; do echo $n > $R/mnt/daten/Fotos/live/$n.txt; done
+	dd if=/dev/urandom of=$R/mnt/daten/Fotos/live/z.bin bs=1M count=3 status=none
+	run "uci set cloud.fotos.bwlimit=256k; uci commit cloud; (shareos-cloud run fotos >/dev/null 2>&1 &)" >/dev/null
+	i=0; until run "ubus call shareos.cloud job_log '{\"name\":\"fotos\"}'" | grep -q 'live/[1-5].txt' || [ $i -ge 30 ]; do sleep 0.5; i=$((i + 1)); done
+	check "job: the log fills while the job runs" "[ $i -lt 30 ] && grep -q '^state=running' $R/tmp/shareos-cloud/fotos.state"
+	i=0; while grep -q '^state=running' $R/tmp/shareos-cloud/fotos.state && [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done
+	check "job: the log has both runs, no second file is left" "[ \$(grep -c '^=== ' $R/mnt/daten/.shareos/cloud/logs/fotos.log) = 2 ] && [ ! -e $R/mnt/daten/.shareos/cloud/logs/fotos.log.run ]"
+	run "uci delete cloud.fotos.bwlimit; uci commit cloud" >/dev/null; rm -r $R/mnt/daten/Fotos/live
 	rm $R/mnt/daten/Fotos/b.jpg
 	run "uci set cloud.fotos.mode=mirror_up; uci commit cloud; shareos-cloud run fotos" >/dev/null
 	check "job: mirror deletes in the cloud what is gone here" "[ ! -e $R/mnt/daten/cloud/fotos/b.jpg ] && [ -f $R/mnt/daten/cloud/fotos/2026/a.jpg ]"

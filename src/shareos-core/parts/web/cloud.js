@@ -33,7 +33,8 @@ const CLOUD_API = {
 		addRemote: (a) => rpc('shareos.cloud', 'remote_add', a), delRemote: (n) => rpc('shareos.cloud', 'remote_del', { name: n }),
 		testRemote: (n) => rpc('shareos.cloud', 'remote_test', { name: n }), saveJob: (a) => rpc('shareos.cloud', 'job_set', a),
 		delJob: (n) => rpc('shareos.cloud', 'job_del', { name: n }), runJob: (n) => rpc('shareos.cloud', 'job_run', { name: n }),
-		stopJob: (n) => rpc('shareos.cloud', 'job_stop', { name: n }), log: (n) => rpc('shareos.cloud', 'job_log', { name: n })
+		stopJob: (n) => rpc('shareos.cloud', 'job_stop', { name: n }), log: (n) => rpc('shareos.cloud', 'job_log', { name: n }),
+		logFile: (n) => rpc('shareos.cloud', 'job_log_file', { name: n })
 	},
 	me: {
 		async load() {
@@ -48,13 +49,20 @@ const CLOUD_API = {
 	}
 };
 
+async function readCloudLog(scope, name) {
+	const r = await CLOUD_API[scope].log(name);
+	return { name, text: r.log, cut: r.cut };
+}
+
 async function loadCloud(scope) {
 	clearTimeout(S.cloudTimer);
 	try { S.cloud = { ...(S.cloud?.scope === scope ? S.cloud : {}), scope, data: await CLOUD_API[scope].load() }; }
 	catch (e) { if (e.code !== 'auth') toast('Cloud: ' + e.message, true); return; }
 	const busy = S.cloud.data.status.installing || S.cloud.data.jobs.some((j) => j.state === 'running');
+	// after the state of the jobs: the last look at a job that has just ended has its last lines
+	await jobLogAgain(S.cloud, (n) => readCloudLog(scope, n));
 	const here = scope === 'admin' ? S.route.tab === 'cloud' : S.me && S.me.role !== 'admin';
-	if (here && !document.activeElement?.matches('input,select,textarea')) { if (scope === 'admin') renderMain(); else renderUserMain(); }
+	if (here && !document.activeElement?.matches('input,select,textarea')) drawWithLog(scope === 'admin' ? renderMain : renderUserMain);
 	if (busy && here) S.cloudTimer = setTimeout(() => loadCloud(scope), 4000);
 }
 
@@ -124,8 +132,7 @@ function cloudSection(scope) {
 					<div class="acts" style="margin-top:12px">${jobActions(scope, j)}</div></div></div>`)}</div>`}
 		${!je && d.remotes.length ? html`<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-act="cl-jnew" data-scope="${scope}">New job</button></div>` : ''}
 	</section>
-	${c.log ? html`<section class="sec"><div class="panel"><div class="ph"><span class="pt">LOG · ${c.log.name}</span><button class="btn sm ghost ml" type="button" data-act="cl-logclose" data-scope="${scope}">Close</button></div>
-		<pre class="logbox">${c.log.lines.join('\n') || '(empty)'}</pre></div></section>` : ''}`;
+	${c.log ? jobLogPanel(c.log, 'cl', scope) : ''}`;
 }
 
 function jobRoute(d, j) {
@@ -290,8 +297,9 @@ Object.assign(ACTIONS, {
 	},
 	async 'cl-jstop'(el) { try { await CLOUD_API[el.dataset.scope].stopJob(el.dataset.name); toast('Stopped.'); setTimeout(() => loadCloud(el.dataset.scope), 1500); } catch (e) { toast(e.message, true); } },
 	async 'cl-jlog'(el) {
-		try { S.cloud.log = { name: el.dataset.name, lines: (await CLOUD_API[el.dataset.scope].log(el.dataset.name)).lines }; renderMain(); } catch (e) { toast(e.message, true); }
+		try { S.cloud.log = await readCloudLog(el.dataset.scope, el.dataset.name); drawWithLog(renderMain); } catch (e) { toast(e.message, true); }
 	},
+	'cl-logget'(el) { return jobLogDownload(() => CLOUD_API[el.dataset.scope].logFile(el.dataset.name)); },
 	'cl-logclose'(el) { S.cloud.log = null; el.dataset.scope === 'admin' ? renderMain() : renderUserMain(); },
 	async 'cl-jdel'(el) {
 		const n = el.dataset.name;

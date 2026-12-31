@@ -6892,6 +6892,9 @@ msgstr "Die Laufwerke schlafen nie. Eine Zeit dafür lässt sich unter Speicher 
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "ungültige Temperatur für schlafende Laufwerke (30 bis 70)"
 
+msgid "Only the end of the log is shown – the download has all of it."
+msgstr "Hier steht nur das Ende des Protokolls – der Download enthält alles."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

@@ -227,7 +227,7 @@ first start (`cat /etc/shareos/module-migrated.cloud`).
 0. **Apps → Store → Cloud → Install.** The *CLOUD* tab appears behind *APPS*.
 1. **Cloud → install rclone** (downloads rclone from GitHub, needs an apps area).
 2. **Add account**: Nextcloud/WebDAV, S3 or SFTP directly; Google Drive, OneDrive, Dropbox: run `rclone config` on a PC and paste the finished section from `rclone.conf`. **Test** shows whether the login works.
-3. **New job**: folder on the NAS, account, folder in the cloud, direction (upload is the safe choice, mirroring deletes on the target side), schedule. **Start now** and look at the **log**.
+3. **New job**: folder on the NAS, account, folder in the cloud, direction (upload is the safe choice, mirroring deletes on the target side), schedule. **Start now** and look at the **log**: it fills while the job runs, and *Download* gives all of it.
 
 Users may create their own accounts and jobs when "May create own cloud sync
 jobs" is set in their account (needs a personal folder). Their jobs run with
@@ -444,7 +444,7 @@ Needs two drives with ext4 or Btrfs (e.g. the disk and a USB disk) and a share w
 4. *Snapshots (2)* → on the older one *Open in the file browser*: the deleted file is there, with the old content of the changed one. Copy the file back into the share.
 5. In the terminal: `du -sh /mnt/<target>/Snapshots/photos/*` – the second snapshot takes almost nothing (hard links); `ls -ld /mnt/<target>/Snapshots` → `drwx------ root`.
 6. Save a big folder, after a few seconds *Stop*: "cancelled"; the next *Back up now* continues.
-7. *Log* on the job: the rsync summary. Unplug the target USB disk, *Back up now*: "Error" and a message (bell, e-mail/push if set up).
+7. *Log* on the job while it runs: the copied files appear line by line and the view stays at the end; scroll up and it stays where you are. When it has ended: the summary of rsync. *Download* gives the whole log as `snapshots-photos.log`. Unplug the target USB disk, *Back up now*: "Error" and a message (bell, e-mail/push if set up).
 8. `cat /etc/crontabs/root`: a line `15 3 * * * /usr/sbin/shareos-snapshot run photos`. The next morning the snapshot of 3:15 is there.
 9. *Remove* → "Delete the snapshots too?" → *Delete snapshots*: job and folder are gone.
 

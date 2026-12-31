@@ -196,12 +196,7 @@ function cloud_remote_add(owner, a) {
 	return tool_result(sh_in(sprintf('%s remote-add %s %s %s %s', CLOUD, shq(o), shq(a.name), a.type, join(' ', args)), join('\n', secrets) + '\n'));
 }
 
-function cloud_log(c, name, n) {
-	let a = c.get('storage', 'global', 'apps');
-	if (!a) return [];
-	let lines = filter(split(readfile('/mnt/' + a + '/.shareos/cloud/logs/' + name + '.log') ?? '', '\n'), (l) => l != '');
-	return slice(lines, -(n ?? 60));
-}
+function cloud_log(c, name) { return '/mnt/' + (c.get('storage', 'global', 'apps') ?? '-') + '/.shareos/cloud/logs/' + name + '.log'; }
 
 function me_cloud_allowed(u) { return u != 'root' && cursor().get('accounts', u, 'cloud') == '1' && !!cursor().get('accounts', u, 'home'); }
 
@@ -302,7 +297,17 @@ add_methods({
 			call: function(req) { if (!module_on('cloud')) return cloud_off();
 				let c = cursor();
 				if (c.get('cloud', req.args.name) != 'job') return { error: 'unknown job' };
-				return { lines: cloud_log(c, req.args.name, 80) };
+				return joblog_end(cloud_log(c, req.args.name));
+			}
+		},
+
+		job_log_file: {   // a one-time address of the whole log
+			args: { name: '' },
+			call: function(req) { if (!module_on('cloud')) return cloud_off();
+				let c = cursor(), n = req.args.name;
+				if (c.get('cloud', n) != 'job') return { error: 'unknown job' };
+				let f = cloud_log(c, n);
+				return stat(f) ? files_ticket('get', 'root', f, 'cloud-' + n + '.log') : { error: 'not found' };
 			}
 		}
 	}

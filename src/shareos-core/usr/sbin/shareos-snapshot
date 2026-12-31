@@ -28,7 +28,7 @@
 // is root only (0700): users cannot reach it, admins restore with the file
 // browser. The drive needs hard links (not FAT32/exFAT).
 //
-import { readfile, writefile, rename, lsdir, stat, unlink, popen, mkdir } from 'fs';
+import { readfile, writefile, open, rename, lsdir, stat, unlink, popen, mkdir } from 'fs';
 import { cursor } from 'uci';
 import { failure, line_of } from '../share/shareos/texts.uc';
 
@@ -132,10 +132,20 @@ function running_pid(job) {
 	return index(readfile('/proc/' + p + '/cmdline') ?? '', 'shareos-snapshot') >= 0 ? p : null;
 }
 
-function log_append(dest, text) {
-	let f = dest + '/.log', old = readfile(f) ?? '';
-	if (length(old) > 131072) old = substr(old, length(old) - 65536);
-	writefile(f, old + text);
+function log_add(f, text) {
+	let h = open(f, 'a');
+	if (!h) return;
+	h.write(text + '\n');
+	h.close();
+}
+
+// The log of a job: rsync writes into it while it runs, so that it can be read
+// meanwhile. The run before stays in full until the next one begins; then the
+// end of it is kept.
+function log_begin(f, text) {
+	let q = shq(f);
+	if ((stat(f)?.size ?? 0) > 131072) sh(sprintf('tail -c 65536 %s > %s.new && mv -f %s.new %s', q, q, q, q));
+	log_add(f, text);
 }
 
 function cmd_run(job) {
@@ -165,7 +175,10 @@ function cmd_run(job) {
 	save_state(job, x, { state: 'running', started });
 	let have = snapshots(dest), latest = length(have) ? have[length(have) - 1] : null;
 	let work = dest + '/.incomplete';
-	let args = [ 'rsync', '-aH', '--numeric-ids', '--delete', '--delete-excluded', '--stats', '--no-inc-recursive' ];
+	// a line per file, with the time in front: no name can look like a line of
+	// the summary below
+	let args = [ 'rsync', '-aH', '--numeric-ids', '--delete', '--delete-excluded', '--stats', '--no-inc-recursive',
+		'--out-format=%t %n%L', '--8-bit-output', '--outbuf=L' ];
 	if (latest) push(args, '--link-dest=' + dest + '/' + latest);
 	// never into itself: the snapshots of a drive saved as a whole stay out
 	if (src.volume == x.target) push(args, '--exclude=/Snapshots/');
@@ -174,12 +187,18 @@ function cmd_run(job) {
 		if (length(e) && length(e) < 200) push(args, '--exclude=' + e);
 	push(args, src.path + '/', work + '/');
 	let ion = stat('/usr/bin/ionice') || stat('/bin/ionice') ? 'ionice -c3 ' : '';
-	let r = sh(ion + 'nice -n 19 ' + join(' ', map(args, shq)));
+	let logf = dest + '/.log';
+	log_begin(logf, sprintf('=== %s %s: reading the list of files …', stamp(started), x.source));
+	let from = stat(logf)?.size ?? 0;
+	let r = sh(ion + 'nice -n 19 ' + join(' ', map(args, shq)) + ' >> ' + shq(logf));
 	let ended = now();
-	let o = r.out, num = (re) => +replace(match(o, re)?.[1] ?? '0', ',', '');
+	log_add(logf, sprintf('=== %s rsync %d', stamp(ended), r.rc));
+	// the summary is the end of what this run wrote, behind the lines of the files
+	let end = sh(sprintf('tail -c +%d %s | tail -c 8192', from + 1, shq(logf))).out;
+	let o = join('\n', filter(split(end, '\n'), (l) => !match(l, /^[0-9]{4}\/|^===/)));
+	let num = (re) => +replace(match(o, re)?.[1] ?? '0', ',', '');
 	let total = num(/Number of files: ([0-9,]+)/), files = num(/Number of regular files transferred: ([0-9,]+)/);
 	let bytes = num(/Total transferred file size: ([0-9,]+)/);
-	log_append(dest, sprintf('=== %s %s, rsync %d\n%s\n', stamp(started), x.source, r.rc, trim(o)));
 	if (stat(ST + '/' + job + '.stop')) {
 		unlink(ST + '/' + job + '.stop');
 		save_state(job, x, { state: 'stopped', started, ended });

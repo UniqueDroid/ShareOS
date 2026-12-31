@@ -21,6 +21,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 |---|---|---|
 | `core.js` | language, helpers, icons, RPC, state, the tables the parts fill | 289 |
 | `ui.js` | dialogs, toasts, tiles or table | 169 |
+| `joblog.js` | the log of a cloud or snapshot job | 36 |
 | `session.js` | sign-in, share target, polling | 229 |
 | `layout.js` | header, menu, status chips | 481 |
 | `overview.js` | Overview | 166 |
@@ -28,11 +29,11 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `shares.js` | Shares, users, groups, vaults | 336 |
 | `dnsfilter.js` | DNS filter | 152 |
 | `paperless.js` | Paperless | 160 |
-| `cloud.js` | Cloud (admin and users) | 307 |
+| `cloud.js` | Cloud (admin and users) | 315 |
 | `media.js` | Media server, remote access for Transmission programs | 162 |
 | `ftp.js` | FTP server | 59 |
 | `mqtt.js` | MQTT broker, values of the sensors | 140 |
-| `snapshots.js` | Snapshots | 194 |
+| `snapshots.js` | Snapshots | 201 |
 | `devices.js` | Printers, UPS | 154 |
 | `scanner.js` | Scanners | 170 |
 | `pdfprinter.js` | PDF printers | 125 |
@@ -62,7 +63,8 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 
 | Part | ubus objects / content | Lines |
 |---|---|---|
-| `core.uc` | imports, shell helpers, cached results, writing files, the method table | 345 |
+| `core.uc` | imports, shell helpers, cached results, writing files, the method table | 385 |
+| `joblog.uc` | the end of the log of a cloud or snapshot job | 19 |
 | `storage.uc` | shareos.storage; the SMART values `shareos-smart` keeps | 475 |
 | `web.uc` | shareos.ui, shareos.web (language, logo, HTTPS) | 286 |
 | `network.uc` | shareos.net | 162 |
@@ -71,17 +73,17 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `accounts.uc` | shareos.accounts, shares, vault shares | 432 |
 | `me.uc` | shareos.me | 290 |
 | `paperless.uc` | shareos.paperless | 178 |
-| `cloud.uc` | shareos.cloud | 298 |
+| `cloud.uc` | shareos.cloud | 314 |
 | `devices.uc` | shareos.printer, ups | 106 |
 | `scanner.uc` | shareos.scanner | 128 |
 | `pdfprinter.uc` | shareos.pdfprinter | 80 |
-| `snapshots.uc` | shareos.snapshots | 156 |
+| `snapshots.uc` | shareos.snapshots | 168 |
 | `deviceinfo.uc` | shareos.deviceinfo (hardware facts of a new model) | 23 |
 | `apps.uc` | shareos.apps, appstatus | 278 |
-| `files.uc` | shareos.files, appfs | 541 |
+| `files.uc` | shareos.files, appfs | 559 |
 | `files-jobs.uc` | copy, move and delete in the background: result, progress, stop | 78 |
 | `trash.uc` | trash of the file browser | 133 |
-| `media.uc` | shareos.dlna, appmedia, media jobs | 356 |
+| `media.uc` | shareos.dlna, appmedia, media jobs | 349 |
 | `ftp.uc` | shareos.ftp | 47 |
 | `mqtt.uc` | shareos.mqtt, shareos.appsensors | 62 |
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |

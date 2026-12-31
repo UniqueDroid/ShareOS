@@ -86,13 +86,15 @@
 				],
 				"shareos.snapshots": [
 					"status",
-					"log"
+					"log",
+					"log_file"
 				],
 				"shareos.cloud": [
 					"status",
 					"remotes",
 					"jobs",
-					"job_log"
+					"job_log",
+					"job_log_file"
 				],
 				"shareos.files": [
 					"roots",
