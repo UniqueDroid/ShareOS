@@ -1760,16 +1760,6 @@
 		"What is copied stays on the new drive; going on later copies only the rest.",
 		"Switch to the new drive now?",
 		"Shares, apps, downloads and the media server stop for the last copy and start again on the new drive. Open files on the network are closed.",
-		"source and target are the same drive",
-		"the new drive needs ext4 or btrfs (owners, personal folders, app area)",
-		"the new drive is not empty – choose an empty drive",
-		"not enough free space on the new drive",
-		"copy failed – see the log; starting again copies only what is missing",
-		"the last copy before switching failed – nothing was switched",
-		"copy everything first",
-		"a move is already running",
-		"a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done",
-		"switching stopped before it was done – start it again, or restart the box",
 		"autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive.",
 		"Test image for a new model.",
 		"root keeps the password shareos – use the box only in your own network. Please send the device info:",
@@ -1786,9 +1776,6 @@
 		"SETUP WIZARD",
 		"Shows the first-time setup again on the next page load – nothing is deleted. Useful after restoring settings on another box or after a disk change.",
 		"invalid drive",
-		"no move is running",
-		"the copy is still running",
-		"a move is running",
 		"This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root.",
 		"Waiting for a USB stick or the reset button …",
 		"USB stick or reset button detected – choose a password now (you have 2 minutes).",
@@ -5796,6 +5783,62 @@
 		[
 			"update-interrupted-bank",
 			"The update was interrupted while bank {bank} was set to start."
+		],
+		[
+			"migrate-drive-invalid",
+			"Invalid drive."
+		],
+		[
+			"migrate-same-drive",
+			"Source and target are the same drive."
+		],
+		[
+			"migrate-drive-unmounted",
+			"The drive {name} is not mounted."
+		],
+		[
+			"migrate-needs-ext",
+			"The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+		],
+		[
+			"migrate-no-space",
+			"There is not enough free space on the new drive."
+		],
+		[
+			"migrate-not-empty",
+			"The new drive is not empty – choose an empty drive."
+		],
+		[
+			"migrate-writers-busy",
+			"A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+		],
+		[
+			"migrate-running",
+			"A move is already running."
+		],
+		[
+			"migrate-not-running",
+			"No move is running."
+		],
+		[
+			"migrate-copy-running",
+			"The copy is still running."
+		],
+		[
+			"migrate-copy-first",
+			"Copy everything first."
+		],
+		[
+			"migrate-copy-failed",
+			"The copy failed – see the log. Starting again copies only what is missing."
+		],
+		[
+			"migrate-switch-stopped",
+			"Switching stopped before it was done – start it again, or restart the box."
+		],
+		[
+			"migrate-last-copy-failed",
+			"The last copy before switching failed – nothing was switched."
 		]
 	]
 }

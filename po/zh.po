@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "共享、应用、下载和媒体服务器会为最后一次复制而停止，并在新驱动器上重新启动。网络上打开的文件会被关闭。"
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "源和目标是同一个驱动器"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "新驱动器需要 ext4 或 btrfs（所有者、个人文件夹、应用区域）"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "新驱动器不是空的——请选择一个空驱动器"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "新驱动器上的可用空间不足"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "复制失败——请查看日志；重新开始只会复制缺少的部分"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "切换前的最后一次复制失败——未进行任何切换"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "请先复制全部内容"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "迁移已在进行中"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "Files 中的复制、云任务、快照或 Paperless 仍在运行 – 请等待其完成"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "切换在完成前中断 – 请重新开始，或重启设备"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr：使用 Watch dir 操作的过滤器仍指向旧驱动器上的交接文件夹 – 请在 autobrr 中将其改为新驱动器上的文件夹。"
 
@@ -7078,18 +7038,6 @@ msgstr "在下次加载页面时再次显示首次设置 – 不会删除任何�
 #, fuzzy
 msgid "invalid drive"
 msgstr "无效的驱动器"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "没有正在进行的迁移"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "复制仍在进行"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "迁移正在进行"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11514,3 +11462,87 @@ msgstr "更新在准备新系统时被中断。"
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "更新在把存储区 {bank} 设为启动时被中断。"
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "驱动器无效。"
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "源和目标是同一个驱动器。"
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "驱动器 {name} 未挂载。"
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "新驱动器需要 ext4 或 btrfs（所有者、个人文件夹、应用区域）。"
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "新驱动器上的可用空间不足。"
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "新驱动器不是空的 – 请选择一个空驱动器。"
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "“文件”中的复制、云任务、快照或 Paperless 仍在运行 – 请等待其完成。"
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "迁移已在进行。"
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "没有正在进行的迁移。"
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "复制仍在进行。"
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "请先复制全部内容。"
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "复制失败 – 请查看日志。重新开始只会复制缺少的内容。"
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "切换在完成前停止 – 请重新开始，或重启设备。"
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "切换前的最后一次复制失败 – 未做任何切换。"

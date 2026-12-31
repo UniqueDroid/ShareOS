@@ -758,12 +758,16 @@ def call(obj, method, args):
         if method == 'plan':
             if args.get('from') == args.get('to'):
                 return {'from': args['from'], 'to': args['to'], 'shares': [], 'homes': [], 'apps': False, 'snapshot_jobs': [],
-                        'used': 0, 'free': 0, 'ok': False, 'problem': 'source and target are the same drive'}
+                        'used': 0, 'free': 0, 'ok': False, 'problem': 'Source and target are the same drive.', 'problem_kind': 'migrate-same-drive'}
             return {'from': args['from'], 'to': args['to'], 'shares': ['photos', 'media'], 'homes': ['jan', 'anna'], 'apps': True,
                     'snapshot_jobs': [], 'used': 1210 << 30, 'free': 3600 << 30, 'ok': True, 'problem': ''}
         if method == 'copy':
             STATE['mig'] = {'state': 'copying', 'from': args['from'], 'to': args['to'], 'total': 1210 << 30, 'done': 0, 'percent': 0, 'started': int(time.time()), 'error': ''}
             return {'ok': True}
+        if method == 'state' and os.environ.get('MOCK_CLOUD_KIND'):
+            # everything is copied, the switch was refused: the box says why in its language, with the kind
+            return {'state': 'copied', 'from': 'data', 'to': 'neu', 'total': 1, 'done': 1, 'percent': 100, 'started': 0, 'notes': [],
+                    'error': 'Ein Cloud-Auftrag läuft noch – Check and Recovery', 'error_kind': 'migrate-writers-busy', 'error_args': {}}
         if method == 'state':
             if mg['state'] == 'copying':
                 mg['percent'] = min(100, mg['percent'] + 35)

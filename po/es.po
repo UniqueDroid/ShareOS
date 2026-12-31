@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "Recursos compartidos, apps, descargas y el servidor multimedia se detienen para la última copia y vuelven a arrancar en la unidad nueva. Los archivos abiertos en la red se cierran."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "el origen y el destino son la misma unidad"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "la unidad nueva necesita ext4 o btrfs (propietarios, carpetas personales, área de apps)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "la unidad nueva no está vacía: elige una unidad vacía"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "no hay suficiente espacio libre en la unidad nueva"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "la copia falló: mira el registro; volver a empezar copia solo lo que falta"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "la última copia antes del cambio falló: no se cambió nada"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "copia todo primero"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "ya hay un traslado en curso"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "todavía se está ejecutando una copia en Files, una tarea en la nube, una instantánea o Paperless – espera a que termine"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "el cambio se detuvo antes de terminar – inícialo de nuevo o reinicia el equipo"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: los filtros con la acción Watch dir aún indican la carpeta de entrega en la unidad antigua – cámbiala en autobrr por la carpeta de la unidad nueva."
 
@@ -7078,18 +7038,6 @@ msgstr "Muestra de nuevo la configuración inicial en la próxima carga de la p�
 #, fuzzy
 msgid "invalid drive"
 msgstr "unidad no válida"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "no hay ningún traslado en curso"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "la copia sigue en curso"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "hay un traslado en curso"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11514,3 +11462,87 @@ msgstr "La actualización se interrumpió mientras se preparaba el sistema nuevo
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "La actualización se interrumpió mientras se ajustaba el banco {bank} para el arranque."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Unidad no válida."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "El origen y el destino son la misma unidad."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "La unidad {name} no está montada."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "La unidad nueva necesita ext4 o btrfs (propietarios, carpetas personales, área de apps)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "No hay suficiente espacio libre en la unidad nueva."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "La unidad nueva no está vacía: elija una unidad vacía."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Aún se está ejecutando una copia en Archivos, una tarea de nube, una instantánea o Paperless: espere a que termine."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Ya hay un traslado en curso."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "No hay ningún traslado en curso."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "La copia sigue en curso."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Copie todo primero."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "La copia falló: véase el registro. Al iniciarla de nuevo solo se copia lo que falta."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "El cambio se detuvo antes de terminar: inícielo de nuevo o reinicie el equipo."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "La última copia antes del cambio falló: no se cambió nada."

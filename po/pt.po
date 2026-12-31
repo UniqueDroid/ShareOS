@@ -6976,46 +6976,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "Partilhas, apps, transferências e o servidor multimédia param para a última cópia e arrancam de novo na nova unidade. Os ficheiros abertos na rede são fechados."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "a origem e o destino são a mesma unidade"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "a nova unidade precisa de ext4 ou btrfs (donos, pastas pessoais, área de apps)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "a nova unidade não está vazia – escolha uma unidade vazia"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "não há espaço livre suficiente na nova unidade"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "a cópia falhou – veja o registo; recomeçar copia só o que falta"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "a última cópia antes da mudança falhou – nada foi mudado"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "copie tudo primeiro"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "já está a decorrer uma mudança"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "ainda está a decorrer uma cópia em Files, uma tarefa na nuvem, um instantâneo ou o Paperless – aguarde até terminar"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "a mudança parou antes de terminar – inicie-a novamente ou reinicie a caixa"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: os filtros com a ação Watch dir ainda indicam a pasta de entrega na unidade antiga – altere-a no autobrr para a pasta na nova unidade."
 
@@ -7078,18 +7038,6 @@ msgstr "Mostra de novo a configuração inicial no próximo carregamento da pág
 #, fuzzy
 msgid "invalid drive"
 msgstr "unidade inválida"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "nenhuma mudança em curso"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "a cópia ainda está em curso"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "há uma mudança em curso"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11514,3 +11462,87 @@ msgstr "A atualização foi interrompida enquanto o novo sistema era preparado."
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "A atualização foi interrompida enquanto o banco {bank} era definido para a inicialização."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Unidade inválida."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "A origem e o destino são a mesma unidade."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "A unidade {name} não está montada."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "A nova unidade precisa de ext4 ou btrfs (donos, pastas pessoais, área de apps)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "Não há espaço livre suficiente na nova unidade."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "A nova unidade não está vazia – escolha uma unidade vazia."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Uma cópia em Arquivos, uma tarefa de nuvem, um instantâneo ou o Paperless ainda está em execução – aguarde até terminar."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Já há uma mudança em andamento."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "Não há nenhuma mudança em andamento."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "A cópia ainda está em andamento."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Copie tudo primeiro."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "A cópia falhou – veja o registro. Iniciar de novo copia apenas o que falta."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "A troca parou antes de terminar – inicie-a de novo ou reinicie a caixa."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "A última cópia antes da troca falhou – nada foi trocado."

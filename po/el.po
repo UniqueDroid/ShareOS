@@ -6977,46 +6977,6 @@ msgid "Shares, apps, downloads and the media server stop for the last copy and s
 msgstr "Τα κοινόχρηστα, οι εφαρμογές, οι λήψεις και ο διακομιστής πολυμέσων σταματούν για την τελευταία αντιγραφή και ξεκινούν ξανά στον νέο δίσκο. Τα ανοιχτά αρχεία στο δίκτυο κλείνουν."
 
 #, fuzzy
-msgid "source and target are the same drive"
-msgstr "η πηγή και ο προορισμός είναι ο ίδιος δίσκος"
-
-#, fuzzy
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "ο νέος δίσκος χρειάζεται ext4 ή btrfs (κάτοχοι, προσωπικοί φάκελοι, περιοχή εφαρμογών)"
-
-#, fuzzy
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "ο νέος δίσκος δεν είναι κενός – επιλέξτε έναν κενό δίσκο"
-
-#, fuzzy
-msgid "not enough free space on the new drive"
-msgstr "δεν υπάρχει αρκετός ελεύθερος χώρος στον νέο δίσκο"
-
-#, fuzzy
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "η αντιγραφή απέτυχε – δείτε την καταγραφή· η νέα εκκίνηση αντιγράφει μόνο ό,τι λείπει"
-
-#, fuzzy
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "η τελευταία αντιγραφή πριν από τη μετάβαση απέτυχε – δεν έγινε καμία μετάβαση"
-
-#, fuzzy
-msgid "copy everything first"
-msgstr "αντιγράψτε πρώτα τα πάντα"
-
-#, fuzzy
-msgid "a move is already running"
-msgstr "εκτελείται ήδη μια μεταφορά"
-
-#, fuzzy
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "εκτελείται ακόμη μια αντιγραφή στα Αρχεία, μια εργασία cloud, ένα στιγμιότυπο ή το Paperless – περιμένετε μέχρι να ολοκληρωθεί"
-
-#, fuzzy
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "η μετάβαση σταμάτησε πριν ολοκληρωθεί – ξεκινήστε την ξανά ή επανεκκινήστε τη συσκευή"
-
-#, fuzzy
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: φίλτρα με την ενέργεια Watch dir αναφέρουν ακόμη τον φάκελο παράδοσης στον παλιό δίσκο – αλλάξτε τον στο autobrr στον φάκελο του νέου δίσκου."
 
@@ -7079,18 +7039,6 @@ msgstr "Εμφανίζει ξανά την αρχική ρύθμιση στην 
 #, fuzzy
 msgid "invalid drive"
 msgstr "μη έγκυρος δίσκος"
-
-#, fuzzy
-msgid "no move is running"
-msgstr "δεν εκτελείται μεταφορά"
-
-#, fuzzy
-msgid "the copy is still running"
-msgstr "η αντιγραφή εκτελείται ακόμη"
-
-#, fuzzy
-msgid "a move is running"
-msgstr "εκτελείται μια μεταφορά"
 
 #, fuzzy
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
@@ -11515,3 +11463,87 @@ msgstr "Η ενημέρωση διακόπηκε κατά την προετοι�
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "Η ενημέρωση διακόπηκε κατά τη ρύθμιση της τράπεζας {bank} για εκκίνηση."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+#, fuzzy
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Μη έγκυρος δίσκος."
+
+#. Error a tool of the box reports (migrate-same-drive).
+#, fuzzy
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "Η πηγή και ο προορισμός είναι ο ίδιος δίσκος."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+#, fuzzy
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "Ο δίσκος {name} δεν είναι προσαρτημένος."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+#, fuzzy
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "Ο νέος δίσκος χρειάζεται ext4 ή btrfs (κάτοχοι, προσωπικοί φάκελοι, περιοχή εφαρμογών)."
+
+#. Error a tool of the box reports (migrate-no-space).
+#, fuzzy
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος στον νέο δίσκο."
+
+#. Error a tool of the box reports (migrate-not-empty).
+#, fuzzy
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "Ο νέος δίσκος δεν είναι κενός – επιλέξτε έναν κενό δίσκο."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+#, fuzzy
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Εκτελείται ακόμη αντιγραφή στα Αρχεία, εργασία cloud, στιγμιότυπο ή το Paperless – περιμένετε να ολοκληρωθεί."
+
+#. Error a tool of the box reports (migrate-running).
+#, fuzzy
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Εκτελείται ήδη μεταφορά."
+
+#. Error a tool of the box reports (migrate-not-running).
+#, fuzzy
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "Δεν εκτελείται μεταφορά."
+
+#. Error a tool of the box reports (migrate-copy-running).
+#, fuzzy
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "Η αντιγραφή εκτελείται ακόμη."
+
+#. Error a tool of the box reports (migrate-copy-first).
+#, fuzzy
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Αντιγράψτε πρώτα τα πάντα."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "Η αντιγραφή απέτυχε – δείτε το αρχείο καταγραφής. Με νέα εκκίνηση αντιγράφεται μόνο ό,τι λείπει."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+#, fuzzy
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "Η εναλλαγή σταμάτησε πριν ολοκληρωθεί – ξεκινήστε την ξανά ή επανεκκινήστε τη συσκευή."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+#, fuzzy
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "Η τελευταία αντιγραφή πριν από την εναλλαγή απέτυχε – δεν άλλαξε τίποτα."

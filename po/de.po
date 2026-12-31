@@ -5233,36 +5233,6 @@ msgstr "Jetzt auf das neue Laufwerk umschalten?"
 msgid "Shares, apps, downloads and the media server stop for the last copy and start again on the new drive. Open files on the network are closed."
 msgstr "Freigaben, Apps, Downloads und der Medienserver halten für den letzten Abgleich an und starten auf dem neuen Laufwerk neu. Im Netzwerk geöffnete Dateien werden geschlossen."
 
-msgid "source and target are the same drive"
-msgstr "Quelle und Ziel sind dasselbe Laufwerk"
-
-msgid "the new drive needs ext4 or btrfs (owners, personal folders, app area)"
-msgstr "das neue Laufwerk braucht ext4 oder Btrfs (Besitzer, persönliche Ordner, App-Bereich)"
-
-msgid "the new drive is not empty – choose an empty drive"
-msgstr "das neue Laufwerk ist nicht leer – wähle ein leeres Laufwerk"
-
-msgid "not enough free space on the new drive"
-msgstr "nicht genug freier Platz auf dem neuen Laufwerk"
-
-msgid "copy failed – see the log; starting again copies only what is missing"
-msgstr "Kopieren fehlgeschlagen – siehe Protokoll; ein neuer Start kopiert nur, was fehlt"
-
-msgid "the last copy before switching failed – nothing was switched"
-msgstr "der letzte Abgleich vor dem Umschalten ist fehlgeschlagen – nichts wurde umgestellt"
-
-msgid "copy everything first"
-msgstr "zuerst alles kopieren"
-
-msgid "a move is already running"
-msgstr "ein Umzug läuft bereits"
-
-msgid "a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
-msgstr "eine Kopie in Files, ein Cloud-Auftrag, ein Snapshot oder Paperless läuft noch – warte, bis er fertig ist"
-
-msgid "switching stopped before it was done – start it again, or restart the box"
-msgstr "das Umschalten hat vor dem Ende aufgehört – starte es noch einmal oder starte die Box neu"
-
 msgid "autobrr: filters with the action Watch dir still name the hand-over folder on the old drive – change it in autobrr to the folder on the new drive."
 msgstr "autobrr: Filter mit der Aktion Watch dir nennen noch den Übergabeordner auf dem alten Laufwerk – ändere ihn in autobrr auf den Ordner auf dem neuen Laufwerk."
 
@@ -5310,15 +5280,6 @@ msgstr "Zeigt die Ersteinrichtung beim nächsten Seitenaufruf noch einmal – es
 
 msgid "invalid drive"
 msgstr "ungültiges Laufwerk"
-
-msgid "no move is running"
-msgstr "es läuft kein Umzug"
-
-msgid "the copy is still running"
-msgstr "das Kopieren läuft noch"
-
-msgid "a move is running"
-msgstr "ein Umzug läuft"
 
 msgid "This box is not set up yet. Plug in or remove a USB stick, or hold the reset button until the display shows “Reboot System”, then choose a password for root."
 msgstr "Diese Box ist noch nicht eingerichtet. Stecke einen USB-Stick ein oder ziehe ihn ab, oder halte die Reset-Taste, bis das Display „Reboot System“ zeigt; wähle dann ein Passwort für root."
@@ -8836,3 +8797,73 @@ msgstr "Das Update wurde unterbrochen, während das neue System vorbereitet wurd
 msgctxt "error:update-interrupted-bank"
 msgid "The update was interrupted while bank {bank} was set to start."
 msgstr "Das Update wurde unterbrochen, während Bank {bank} zum Starten eingestellt wurde."
+
+#. Error a tool of the box reports (migrate-drive-invalid).
+msgctxt "error:migrate-drive-invalid"
+msgid "Invalid drive."
+msgstr "Ungültiges Laufwerk."
+
+#. Error a tool of the box reports (migrate-same-drive).
+msgctxt "error:migrate-same-drive"
+msgid "Source and target are the same drive."
+msgstr "Quelle und Ziel sind dasselbe Laufwerk."
+
+#. Error a tool of the box reports (migrate-drive-unmounted). Keep the values: {name}
+msgctxt "error:migrate-drive-unmounted"
+msgid "The drive {name} is not mounted."
+msgstr "Das Laufwerk {name} ist nicht eingehängt."
+
+#. Error a tool of the box reports (migrate-needs-ext).
+msgctxt "error:migrate-needs-ext"
+msgid "The new drive needs ext4 or btrfs (owners, personal folders, app area)."
+msgstr "Das neue Laufwerk braucht ext4 oder btrfs (Besitzer, persönliche Ordner, App-Bereich)."
+
+#. Error a tool of the box reports (migrate-no-space).
+msgctxt "error:migrate-no-space"
+msgid "There is not enough free space on the new drive."
+msgstr "Auf dem neuen Laufwerk ist nicht genug Platz frei."
+
+#. Error a tool of the box reports (migrate-not-empty).
+msgctxt "error:migrate-not-empty"
+msgid "The new drive is not empty – choose an empty drive."
+msgstr "Das neue Laufwerk ist nicht leer – ein leeres Laufwerk wählen."
+
+#. Error a tool of the box reports (migrate-writers-busy).
+msgctxt "error:migrate-writers-busy"
+msgid "A copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done."
+msgstr "Ein Kopiervorgang in Dateien, ein Cloud-Auftrag, ein Snapshot oder Paperless läuft noch – warten, bis er fertig ist."
+
+#. Error a tool of the box reports (migrate-running).
+msgctxt "error:migrate-running"
+msgid "A move is already running."
+msgstr "Ein Umzug läuft bereits."
+
+#. Error a tool of the box reports (migrate-not-running).
+msgctxt "error:migrate-not-running"
+msgid "No move is running."
+msgstr "Es läuft kein Umzug."
+
+#. Error a tool of the box reports (migrate-copy-running).
+msgctxt "error:migrate-copy-running"
+msgid "The copy is still running."
+msgstr "Der Kopiervorgang läuft noch."
+
+#. Error a tool of the box reports (migrate-copy-first).
+msgctxt "error:migrate-copy-first"
+msgid "Copy everything first."
+msgstr "Erst alles kopieren."
+
+#. Error a tool of the box reports (migrate-copy-failed).
+msgctxt "error:migrate-copy-failed"
+msgid "The copy failed – see the log. Starting again copies only what is missing."
+msgstr "Das Kopieren ist fehlgeschlagen – siehe Protokoll. Ein neuer Start kopiert nur, was fehlt."
+
+#. Error a tool of the box reports (migrate-switch-stopped).
+msgctxt "error:migrate-switch-stopped"
+msgid "Switching stopped before it was done – start it again, or restart the box."
+msgstr "Das Umschalten wurde abgebrochen, bevor es fertig war – noch einmal starten oder die Box neu starten."
+
+#. Error a tool of the box reports (migrate-last-copy-failed).
+msgctxt "error:migrate-last-copy-failed"
+msgid "The last copy before switching failed – nothing was switched."
+msgstr "Das letzte Kopieren vor dem Umschalten ist fehlgeschlagen – es wurde nichts umgeschaltet."

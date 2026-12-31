@@ -35,9 +35,19 @@ SBIN=${SHAREOS_MIGRATE_SBIN:-$ROOT/usr/sbin}
 
 u() { uci -q ${ROOT:+-c "$ROOT/etc/config"} "$@"; }
 log() { logger -t shareos-migrate "$*" 2>/dev/null; }
-die() { printf '{"error":"%s"}\n' "$*"; exit 1; }
-# JSON string (names and paths here have no quotes or backslashes)
-js() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
+# An error is its kind and its values (die migrate-drive-unmounted "name=$v"):
+# the tool hands on the line, in "error" and "problem" of its JSON and in its
+# state; the plugin says it in the language of the box – see err.sh.
+ERR_SH=${SHAREOS_ERR_SH:-$(dirname "$0")/../lib/shareos/err.sh}
+if [ -r "$ERR_SH" ]; then
+	# shellcheck source=src/shareos-core/usr/lib/shareos/err.sh
+	. "$ERR_SH"
+else
+	err_line() { echo "$*"; }
+fi
+# JSON string (a tab, as between the kind of an error and its values, is \t)
+js() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | sed "s/$(printf '\t')/\\\\t/g")"; }
+die() { printf '{"error":%s}\n' "$(js "$(err_line "$@")")"; exit 1; }
 
 mounted() {
 	[ -n "$SHAREOS_MIGRATE_TEST" ] && { [ -d "$1" ]; return; }
@@ -74,23 +84,23 @@ content() {
 }
 
 check() {   # <from> <to> [resume]: prints the first problem, or nothing
-	case "$1" in *[!a-z0-9_-]*|'') echo "invalid drive"; return ;; esac
-	case "$2" in *[!a-z0-9_-]*|'') echo "invalid drive"; return ;; esac
-	[ "$1" != "$2" ] || { echo "source and target are the same drive"; return; }
+	case "$1" in *[!a-z0-9_-]*|'') err_line migrate-drive-invalid; return ;; esac
+	case "$2" in *[!a-z0-9_-]*|'') err_line migrate-drive-invalid; return ;; esac
+	[ "$1" != "$2" ] || { err_line migrate-same-drive; return; }
 	for v in "$1" "$2"; do
-		[ "$(u get storage."$v")" = volume ] || { echo "unknown drive $v"; return; }
-		mounted "$MNT/$v" || { echo "drive $v is not mounted"; return; }
+		[ "$(u get storage."$v")" = volume ] || { err_line vol-unknown "name=$v"; return; }
+		mounted "$MNT/$v" || { err_line migrate-drive-unmounted "name=$v"; return; }
 	done
 	case "$(fstype "$MNT/$2")" in
 		ext4|ext3|btrfs) ;;
-		*) echo "the new drive needs ext4 or btrfs (owners, personal folders, app area)"; return ;;
+		*) err_line migrate-needs-ext; return ;;
 	esac
 	# a copy that was stopped goes on into the same drive: what is there counts
 	if [ "$3" = resume ]; then
-		[ "$(( $(avail "$MNT/$2") + $(used "$MNT/$2") ))" -ge "$(used "$MNT/$1")" ] || { echo "not enough free space on the new drive"; return; }
+		[ "$(( $(avail "$MNT/$2") + $(used "$MNT/$2") ))" -ge "$(used "$MNT/$1")" ] || { err_line migrate-no-space; return; }
 	else
-		[ -z "$(content "$MNT/$2")" ] || { echo "the new drive is not empty – choose an empty drive"; return; }
-		[ "$(avail "$MNT/$2")" -ge "$(used "$MNT/$1")" ] || { echo "not enough free space on the new drive"; return; }
+		[ -z "$(content "$MNT/$2")" ] || { err_line migrate-not-empty; return; }
+		[ "$(avail "$MNT/$2")" -ge "$(used "$MNT/$1")" ] || { err_line migrate-no-space; return; }
 	fi
 }
 
@@ -151,18 +161,19 @@ writers() {
 	for f in "$ROOT"/tmp/shareos-snapshots/*.pid; do alive "$f" && { echo "a snapshot job"; break; }; done
 	[ -d "$ROOT/tmp/shareos-paperless.lock" ] && echo "the Paperless upload"
 }
-BUSY="a copy in Files, a cloud job, a snapshot or Paperless is still running – wait until it is done"
+BUSY=migrate-writers-busy
 cmd_busy() {
 	w=$(writers)
 	printf '{"busy":%s,"problem":%s}\n' "$([ -n "$w" ] && echo true || echo false)" "$(js "${w:+$BUSY}")"
 }
 
 cmd_copy() {
-	running && die "a move is already running"
+	running && die migrate-running
 	# a copy that was stopped – also by a restart, which empties /tmp – goes on
 	# into the same drive: the new drive notes where its data comes from
 	p=$(check "$1" "$2" "$(resume_of "$1" "$2")")
-	[ -z "$p" ] || die "$p"
+	# shellcheck disable=SC2086
+	[ -z "$p" ] || { printf '{"error":%s}\n' "$(js "$p")"; exit 1; }
 	mkdir -p "$ST"
 	echo "$1" > "$MNT/$2/.shareos-migrate-from"
 	state_set state=copying from="$1" to="$2" total="$(used "$MNT/$1")" done="$(used "$MNT/$2")" percent=0 started="$(date +%s)" error=
@@ -188,14 +199,14 @@ cmd__copy() {
 		state_set state=copied percent=100 finished="$(date +%s)"
 		log "copy $1 -> $2 done"
 	elif [ "$(sget state)" = copying ]; then
-		state_set state=error error="copy failed – see the log; starting again copies only what is missing"
+		state_set state=error error=migrate-copy-failed
 		log "copy $1 -> $2 failed"
 	fi
 	rm -f "$ST/pid"
 }
 
 cmd_cancel() {
-	running || die "no move is running"
+	running || die migrate-not-running
 	kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid"
 	rm -f "$ST/pid"
 	state_set state=cancelled
@@ -213,7 +224,7 @@ cmd_state() {
 	fi
 	# a switch whose process is gone before it ended (killed, out of memory)
 	if [ "$s" = switching ] && [ -f "$ST/switch.pid" ] && ! switch_running; then
-		s=copied; state_set state=copied error="switching stopped before it was done – start it again, or restart the box"
+		s=copied; state_set state=copied error=migrate-switch-stopped
 		rm -f "$ST/switch.pid"
 	fi
 	printf '{"state":%s,"from":%s,"to":%s,"total":%s,"done":%s,"percent":%s,"started":%s,"error":%s,"notes":%s}\n' \
@@ -240,10 +251,10 @@ fix_paths() {   # <from> <to>
 }
 
 cmd_switch() {
-	running && die "the copy is still running"
-	[ "$(sget state)" = copied ] || die "copy everything first"
+	running && die migrate-copy-running
+	[ "$(sget state)" = copied ] || die migrate-copy-first
 	from=$(sget from) to=$(sget to)
-	for v in "$from" "$to"; do mounted "$MNT/$v" || die "drive $v is not mounted"; done
+	for v in "$from" "$to"; do mounted "$MNT/$v" || die migrate-drive-unmounted "name=$v"; done
 	w=$(writers)
 	if [ -n "$w" ]; then
 		log "switch waits for: $(echo "$w" | tr '\n' ' ')"
@@ -258,8 +269,8 @@ cmd_switch() {
 	if ! sync_all "$from" "$to" --delete >"$ST/rsync.log" 2>&1; then
 		services start
 		rm -f "$ST/switch.pid"
-		state_set state=copied error="the last copy before switching failed – nothing was switched"
-		die "the last copy before switching failed – nothing was switched"
+		state_set state=copied error=migrate-last-copy-failed
+		die migrate-last-copy-failed
 	fi
 	for s in $(shares_on "$from"); do u set shares."$s".volume="$to"; done
 	for a in $(homes_on "$from"); do u set accounts."$a".home="$to"; done
@@ -286,7 +297,7 @@ cmd_switch() {
 }
 
 cmd_clear() {
-	running && die "a move is running"
+	running && die migrate-running
 	rm -rf "$ST"
 	printf '{"ok":true}\n'
 }
