@@ -6945,6 +6945,12 @@ msgstr ""
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr ""
 
+msgid "Visible to older devices (NetBIOS)"
+msgstr ""
+
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

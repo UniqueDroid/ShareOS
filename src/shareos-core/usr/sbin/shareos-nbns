@@ -1,0 +1,82 @@
+#!/usr/bin/ucode -S
+//
+// shareos-nbns – answers NetBIOS name searches (RFC 1002, UDP port 137)
+//
+//   shareos-nbns     in the foreground; started and stopped by shareos-shares
+//                       (option netbios in /etc/config/shares)
+//
+// Some cameras, TVs and scanners find an SMB server by NetBIOS only, which
+// ksmbd does not have. This answers "who is there?" and "which names do you
+// have?"; the files go over ksmbd as before, and SMB1 stays off. An answer is
+// larger than its question, so only private addresses get one.
+//
+//   SHAREOS_ROOT=<dir>  SHAREOS_NETBIOS_PORT=<port>  for tests
+//
+import { readfile } from 'fs';
+import { cursor } from 'uci';
+import * as socket from 'socket';
+
+const ROOT = getenv('SHAREOS_ROOT') ?? '';
+const PORT = int(getenv('SHAREOS_NETBIOS_PORT') ?? 137);
+const TYPE_NAME = 0x20, TYPE_STATUS = 0x21;
+const PRIVATE = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/;
+
+const pad = (s) => substr(sprintf('%-15s', uc(s)), 0, 15);
+const word = (n) => chr(n >> 8, n & 255);
+
+// the 16 bytes of a name are sent as 32 letters, "A" plus four bits each
+function decode(b) {
+	let name = '';
+	for (let i = 0; i < 32; i += 2) {
+		let hi = ord(b, i) - 65, lo = ord(b, i + 1) - 65;
+		if (hi < 0 || hi > 15 || lo < 0 || lo > 15) return null;
+		name += chr(hi << 4 | lo);
+	}
+	return name;
+}
+
+// the address of the box on the way to that device (nothing is sent)
+function own_address(to) {
+	let sk = socket.create(socket.AF_INET, socket.SOCK_DGRAM, 0);
+	let a = sk?.connect({ family: socket.AF_INET, address: to, port: 9 }) ? sk.sockname()?.address : null;
+	sk?.close();
+	return a;
+}
+
+function answer(q, from) {
+	// one question, no answer of somebody else, a name without a scope
+	if (length(q) < 50 || (ord(q, 2) & 0xf8) || ord(q, 4) || ord(q, 5) != 1 || ord(q, 12) != 32 || ord(q, 45)) return null;
+	let name = decode(substr(q, 13, 32)), type = ord(q, 46) << 8 | ord(q, 47);
+	if (!name || (type != TYPE_NAME && type != TYPE_STATUS)) return null;
+
+	let host = pad(trim(readfile(ROOT + '/proc/sys/kernel/hostname') ?? ''));
+	let mine = substr(name, 0, 15) == host && ord(name, 15) in [ 0x00, 0x20 ];
+	if (ord(name, 0) != 42 && !mine) return null;   // 42: "*", everybody
+
+	let data;
+	if (type == TYPE_NAME) {
+		let a = own_address(from);
+		if (!a) return null;
+		data = word(0) + chr(...map(split(a, '.'), (x) => +x));
+	} else {
+		let group = pad(cursor(ROOT + '/etc/config').get('shares', 'global', 'workgroup') ?? 'WORKGROUP');
+		// 0x0400: active, 0x8000: a group; then 46 bytes of statistics (none)
+		data = chr(3) + host + chr(0x00) + word(0x0400) + host + chr(0x20) + word(0x0400) + group + chr(0x00) + word(0x8400);
+		for (let i = 0; i < 46; i++) data += chr(0);
+	}
+	return substr(q, 0, 2) + word(type == TYPE_NAME ? 0x8500 : 0x8400) + word(0) + word(1) + word(0) + word(0) +
+		substr(q, 12, 34) + word(type) + word(1) + word(0) + word(type == TYPE_NAME ? 300 : 0) + word(length(data)) + data;
+}
+
+let s = socket.create(socket.AF_INET, socket.SOCK_DGRAM, 0);
+if (!s?.bind({ family: socket.AF_INET, address: '0.0.0.0', port: PORT })) {
+	warn(`shareos-nbns: UDP port ${PORT}: ${socket.error()}\n`);
+	exit(1);
+}
+while (true) {
+	let from = {}, q = s.recv(576, 0, from);
+	if (q == null) exit(1);
+	if (!match(from.address ?? '', PRIVATE)) continue;
+	let r = answer(q, from.address);
+	if (r) s.send(r, 0, from);
+}

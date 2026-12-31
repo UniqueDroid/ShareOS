@@ -9259,6 +9259,14 @@ msgstr "Накопители никогда не засыпают: задайт�
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "недопустимая температура для спящих накопителей (от 30 до 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Видно старым устройствам (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Для камер, телевизоров и сканеров, которые не находят устройство в сети. SMB1 остаётся выключенным."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

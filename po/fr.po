@@ -9259,6 +9259,14 @@ msgstr "Les disques ne se mettent jamais en veille : choisissez une durée pour 
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "température invalide pour les disques en veille (30 à 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Visible pour les appareils anciens (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Pour les caméras, téléviseurs et scanners qui ne trouvent pas la box sur le réseau. SMB1 reste désactivé."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

@@ -9259,6 +9259,14 @@ msgstr "ड्राइव कभी स्लीप में नहीं ज�
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "स्लीप में गई ड्राइव के लिए अमान्य तापमान (30 से 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "पुराने उपकरणों को दिखाई दे (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "उन कैमरों, टीवी और स्कैनरों के लिए जो नेटवर्क में बॉक्स को नहीं ढूँढ पाते। SMB1 बंद रहता है।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

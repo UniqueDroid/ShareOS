@@ -9259,6 +9259,14 @@ msgstr "لا تدخل الأقراص وضع السكون أبدًا: اختر م
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "درجة حرارة غير صالحة للأقراص في وضع السكون (من 30 إلى 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "مرئي للأجهزة القديمة (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "للكاميرات وأجهزة التلفاز والماسحات الضوئية التي لا تجد الجهاز في الشبكة. يبقى SMB1 متوقفًا."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

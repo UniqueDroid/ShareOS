@@ -121,6 +121,7 @@ function share_list() {
 		workgroup: c.get('shares', 'global', 'workgroup') ?? 'WORKGROUP',
 		smb_enabled: (c.get('shares', 'global', 'smb') ?? '1') != '0',
 		smb_compat: c.get('shares', 'global', 'smb_compat') == '1',
+		netbios: c.get('shares', 'global', 'netbios') == '1',
 		tm_supported: tm_supported(),
 		nfs_enabled: (c.get('shares', 'global', 'nfs') ?? '1') != '0',
 		smb_running: running('ksmbd.mountd', names), nfs_running: running('rpc.mountd', names)
@@ -446,7 +447,7 @@ add_methods({
 		},
 
 		global: {
-			args: { workgroup: '', smb: true, nfs: true, smb_compat: true },
+			args: { workgroup: '', smb: true, nfs: true, smb_compat: true, netbios: true },
 			call: function(req) {
 				let a = req.args, c = cursor();
 				c.set('shares', 'global', 'global');
@@ -457,6 +458,7 @@ add_methods({
 				if (a.smb != null) c.set('shares', 'global', 'smb', a.smb ? '1' : '0');
 				if (a.nfs != null) c.set('shares', 'global', 'nfs', a.nfs ? '1' : '0');
 				if (a.smb_compat != null) c.set('shares', 'global', 'smb_compat', a.smb_compat ? '1' : '0');
+				if (a.netbios != null) c.set('shares', 'global', 'netbios', a.netbios ? '1' : '0');
 				c.commit('shares');
 				sh(SHARES + ' apply');
 				return { ok: true, ...share_list() };

@@ -9260,6 +9260,14 @@ msgstr "Οι δίσκοι δεν μπαίνουν ποτέ σε αδράνεια
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "μη έγκυρη θερμοκρασία για δίσκους σε αδράνεια (30 έως 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Ορατό σε παλαιότερες συσκευές (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Για κάμερες, τηλεοράσεις και σαρωτές που δεν βρίσκουν τη συσκευή στο δίκτυο. Το SMB1 μένει απενεργοποιημένο."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

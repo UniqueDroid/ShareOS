@@ -9259,6 +9259,14 @@ msgstr "As unidades nunca entram em repouso: escolha um tempo para REPOUSO em Ar
 msgid "invalid temperature for sleeping drives (30 to 70)"
 msgstr "temperatura inválida para unidades em repouso (30 a 70)"
 
+#, fuzzy
+msgid "Visible to older devices (NetBIOS)"
+msgstr "Visível para dispositivos antigos (NetBIOS)"
+
+#, fuzzy
+msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
+msgstr "Para câmaras, televisores e scanners que não encontram a caixa na rede. O SMB1 continua desligado."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

@@ -134,6 +134,10 @@ G=$(rpc shareos.shares global '{"smb_compat":true}')
 check "compatibility mode: at most SMB 2.1" "echo '$G' | js \"d['smb_compat']\" && grep -q 'server max protocol = SMB2_10' $R/etc/ksmbd/ksmbd.conf"
 G=$(rpc shareos.shares global '{"smb_compat":false}')
 check "compatibility mode off again" "echo '$G' | js \"not d['smb_compat']\" && ! grep -q 'server max protocol' $R/etc/ksmbd/ksmbd.conf"
+G=$(rpc shareos.shares global '{"smb":false,"netbios":true}')
+check "NetBIOS option is kept" "echo '$G' | js \"d['netbios'] and not d['smb_enabled']\" && grep -q \"option netbios '1'\" $R/etc/config/shares"
+G=$(rpc shareos.shares global '{"smb":true,"netbios":false}')
+check "NetBIOS option off again" "echo '$G' | js \"not d['netbios']\""
 check "unknown user in a share rejected" "rpc shareos.shares set '{\"name\":\"x\",\"volume\":\"daten\",\"rw\":[\"ghost\"]}' | grep -q 'unknown user'"
 check "path escaping the volume rejected" "rpc shareos.shares set '{\"name\":\"x\",\"volume\":\"daten\",\"path\":\"../etc\"}' | grep -q 'invalid folder'"
 S2=$(rpc shareos.shares set '{"name":"medien","volume":"daten","smb":true,"guest":true,"nfs":true,"nfs_rw":false,"nfs_hosts":["10.0.0.0/24"]}')

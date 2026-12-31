@@ -2330,7 +2330,9 @@
 		"Stop the fan while the drives sleep",
 		"START AGAIN FROM (°C)",
 		"The drives never sleep: choose a time for SPINDOWN under Storage → Drives.",
-		"invalid temperature for sleeping drives (30 to 70)"
+		"invalid temperature for sleeping drives (30 to 70)",
+		"Visible to older devices (NetBIOS)",
+		"For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 	],
 	"patterns": [
 		[

@@ -60,6 +60,8 @@ function sharesView() {
 				<div class="fields" style="grid-template-columns:1fr;margin-top:12px"><label class="f"><span>WORKGROUP</span><input id="opt-wg" value="${d.workgroup}" maxlength="15"></label></div>
 				<label class="chk" style="margin-top:12px"><input type="checkbox" id="opt-smbcompat"${d.smb_compat ? raw(' checked') : ''}>Compatibility mode (SMB 2.1 at most)</label>
 				<p class="note">Only for devices that have trouble with SMB 3. The signature Windows 11 requires on every connection is computed by the crypto engine of the box with SMB 3 (measured about 19–23 MB/s when writing, about 35 without signing); SMB 2.1 computes it on the processor (about 9–14 MB/s) and has no encryption and no multichannel. Open connections are dropped when this is changed.</p>
+				<label class="chk" style="margin-top:12px"><input type="checkbox" id="opt-netbios"${d.netbios ? raw(' checked') : ''}>Visible to older devices (NetBIOS)</label>
+				<p class="note">For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off.</p>
 				<dl class="kv" style="margin-top:12px">
 					<dt>Windows</dt><dd><code>\\\\${host}\\&lt;share&gt;</code></dd>
 					<dt>macOS / Linux</dt><dd><code>smb://${ip}/&lt;share&gt;</code></dd>
@@ -242,6 +244,7 @@ Object.assign(VIEWS_AFTER, {
 		$('#opt-nfs')?.addEventListener('change', (e) => shareGlobal({ nfs: e.target.checked }));
 		$('#opt-wg')?.addEventListener('change', (e) => shareGlobal({ workgroup: e.target.value.trim() }));
 		$('#opt-smbcompat')?.addEventListener('change', (e) => shareGlobal({ smb_compat: e.target.checked }));
+		$('#opt-netbios')?.addEventListener('change', (e) => shareGlobal({ netbios: e.target.checked }));
 		$('#f-user select[name=role]')?.addEventListener('change', (e) => { $('#u-web-row').hidden = e.target.value !== 'user'; });
 		// a vault: SMB only, no guests, no NFS
 		const vaultSync = () => {

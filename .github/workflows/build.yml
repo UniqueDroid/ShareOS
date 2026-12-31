@@ -111,6 +111,8 @@ jobs:
         run: tests/test-octeon-sysupgrade.sh
       - name: SMB announcement (avahi service file readable)
         run: tests/test-smb-announce.sh
+      - name: NetBIOS name searches (shareos-nbns)
+        run: LD_LIBRARY_PATH="$HOME/hostroot/lib" tests/test-netbios.sh "$HOME/hostroot/bin"
       - name: Uploads never write through links planted in a folder
         run: tests/test-upload-links.sh
       - name: System apps only for the box's processor (catalog, upload)
@@ -136,6 +138,7 @@ jobs:
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-text
           tests/check-ucode-order.py src/shareos-core/usr/share/shareos/texts.uc
           tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-ddns
+          tests/check-ucode-order.py src/shareos-core/usr/sbin/shareos-nbns
           tests/check-ucode-regex.py
           tests/check-acl.py
           tests/check-i18n.py
