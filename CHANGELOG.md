@@ -17,6 +17,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Sensors: the graph of a day with many values no longer signs everybody out.** About a dozen sensors with a value every 30 seconds were enough; such a day is now shown in means of five minutes, and the web interface does not wait for it. (#374)
 - **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
 - **DNS filter and Zabbix agent: errors in the language of the box.** Why the DNS filter did not start, an entry or a list was not taken, or a setting of the Zabbix agent was refused is a sentence in each of the eleven languages. (#377)
+- **MQTT broker and sensor values: errors in the language of the box.** Why the MQTT broker did not start, a port was refused or a device was not saved is a sentence in each of the eleven languages. (#380)
 
 ## 0.4.0-beta.7
 

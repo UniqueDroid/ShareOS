@@ -2199,13 +2199,10 @@
 		"Wrong name or password:",
 		"at most 64 devices",
 		"empty: the box makes one",
-		"name: up to 32 of a-z 0-9 - _, a letter first",
 		"no password",
 		"not connected",
 		"only its own values:",
-		"password: 8 to 64 characters without umlauts, spaces and colons",
 		"read and send everything",
-		"unknown device",
 		"DEVICE",
 		"VALUES",
 		"Keep the values of the sensors",
@@ -2216,7 +2213,6 @@
 		"All kept values of it are deleted. If the device goes on sending it, it starts anew.",
 		"Sensor values",
 		"May read the values of the sensors at the box's MQTT broker and their history – reading only.",
-		"unknown series",
 		"Sidebar",
 		"Sidebar view",
 		"STORAGE & FILES",
@@ -6256,6 +6252,86 @@
 		[
 			"zbx-key-without-identity",
 			"A key (PSK) needs a PSK identity."
+		],
+		[
+			"dir-not-writable",
+			"The folder {dir} cannot be written to."
+		],
+		[
+			"mqtt-password-unsaved",
+			"The password cannot be saved."
+		],
+		[
+			"mqtt-no-random",
+			"No random numbers could be read."
+		],
+		[
+			"mqtt-no-tempdir",
+			"No temporary folder could be made."
+		],
+		[
+			"mqtt-hash-failed",
+			"The password could not be hashed: {detail}"
+		],
+		[
+			"mqtt-not-installed",
+			"Mosquitto is not installed (system app “mosquitto” in the store)."
+		],
+		[
+			"mqtt-not-started",
+			"The MQTT broker did not start: {detail}"
+		],
+		[
+			"mqtt-flags-invalid",
+			"“enabled” and “history” must be true or false."
+		],
+		[
+			"mqtt-port-invalid",
+			"This port cannot be used."
+		],
+		[
+			"mqtt-name-invalid",
+			"The name has up to 32 characters of a–z, 0–9, - and _, with a letter first."
+		],
+		[
+			"mqtt-password-invalid",
+			"The password has 8 to 64 characters, without umlauts, spaces and colons."
+		],
+		[
+			"mqtt-name-taken",
+			"This name is taken."
+		],
+		[
+			"mqtt-devices-max",
+			"There can be at most {max} devices."
+		],
+		[
+			"mqtt-unsaved",
+			"The settings cannot be saved."
+		],
+		[
+			"mqtt-device-unknown",
+			"Unknown device."
+		],
+		[
+			"sens-ids-count",
+			"Between 1 and {max} series can be asked for."
+		],
+		[
+			"sens-ids-numbers",
+			"The series are named by numbers."
+		],
+		[
+			"sens-range-invalid",
+			"“from” and “to” are times in seconds, “to” after “from”."
+		],
+		[
+			"sens-step-invalid",
+			"The step is 0 or {step}."
+		],
+		[
+			"sens-series-unknown",
+			"Unknown series."
 		]
 	]
 }
