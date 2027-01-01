@@ -582,7 +582,7 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 2. **Messages in the header:** *System → Messages*, switch *Show in the header* off. The red or yellow chip is gone, also for errors; the list, e-mail and push stay.
 3. **Certificate authority:** *System → Network*, *Remove certificate authority*. The box asks first. When it uses a certificate of this CA itself, it comes back with a new self-signed one – reload the page and accept it. Delete the root certificate on PCs and phones yourself.
 
-## 14zzi. Kernel 6.18.71, buildroot 2026.08.3, state folders (0.4.0-beta.7)
+## 14zzj. Kernel 6.18.71, buildroot 2026.08.3, state folders (0.4.0-beta.8)
 
 1. **Kernel:** after the update *Overview* (or `uname -r`) shows Linux 6.18.71. On the DNS-323 this update also writes kernel and start system to the flash (up to ten minutes, do not cut the power); afterwards `cat /overlay/start-rev` says 5.
 2. **Shares after the update:** SMB from Windows and macOS (also a *read only* share and the personal folder) and NFS work as before; Bonjour/Avahi still announces the box (expat 2.11.0).
@@ -1206,6 +1206,12 @@ in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of 
     package), right slow in rescue mode. Left and right in turn belongs to a
     drive whose file system cannot be mounted – only try it with a disk that
     may be damaged on purpose.
+
+## 14zzi. Fan, sleeping drives and NetBIOS (0.4.0-beta.7)
+
+1. *System → Power & reset → Fan*: switch on *Stop the fan while the drives sleep*. When all hard disks sleep and the box is cooler than the temperature set there, the fan stops; when a disk wakes up, it runs again. SSDs and USB drives do not count.
+2. A drive that ignores its spin-down time (*Storage → Drives*): about two minutes after that time ShareOS stops it itself, and it shows as asleep.
+3. *Shares → Services → SMB*: switch on *Visible to older devices (NetBIOS)*. In the terminal `pidof shareos-nbns` shows a number; from a Linux PC with Samba's tools `nmblookup -A <address of the box>` lists the name of the box and the workgroup. Switched off, there is no number and no answer.
 
 ## 15. Buttons
 

@@ -587,7 +587,7 @@ Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-32
 2. **Meldungen im Header:** Unter *System → Messages* *Show in the header* ausschalten. Der rote oder gelbe Chip ist weg, auch bei Fehlern; Liste, E-Mail und Push bleiben.
 3. **Zertifizierungsstelle:** Unter *System → Network* *Remove certificate authority*. Die Box fragt nach. Nutzt sie selbst ein Zertifikat dieser CA, kommt sie mit einem neuen selbst signierten zurück – die Seite neu laden und es bestätigen. Das Stammzertifikat auf PC und Handy selbst löschen.
 
-## 14zzi. Kernel 6.18.71, Buildroot 2026.08.3, Status-Ordner (0.4.0-beta.7)
+## 14zzj. Kernel 6.18.71, Buildroot 2026.08.3, Status-Ordner (0.4.0-beta.8)
 
 1. **Kernel:** Nach dem Update zeigt *Overview* (oder `uname -r`) Linux 6.18.71. Auf der DNS-323 schreibt dieses Update auch Kernel und Startsystem in den Flash (bis zu zehn Minuten, nicht vom Strom trennen); danach zeigt `cat /overlay/start-rev` eine 5.
 2. **Freigaben nach dem Update:** SMB von Windows und macOS (auch eine Freigabe *read only* und der persönliche Ordner) und NFS gehen wie vorher; Bonjour/Avahi meldet die Box weiter (expat 2.11.0).
@@ -1220,6 +1220,12 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
     rechts abwechselnd gehört zu einem Laufwerk, dessen Dateisystem sich nicht
     einhängen lässt – nur mit einer Platte probieren, die absichtlich
     beschädigt werden darf.
+
+## 14zzi. Lüfter, schlafende Platten und NetBIOS (0.4.0-beta.7)
+
+1. *System → Energie & Reset → Lüfter*: *Lüfter anhalten, solange die Laufwerke schlafen* einschalten. Schlafen alle Festplatten und ist die Box kühler als die dort eingestellte Temperatur, bleibt der Lüfter stehen; wacht eine Platte auf, läuft er wieder. SSDs und USB-Laufwerke zählen nicht.
+2. Ein Laufwerk, das seine Schlafzeit nicht beachtet (*Speicher → Laufwerke*): Rund zwei Minuten nach dieser Zeit hält ShareOS es selbst an, und es wird als schlafend angezeigt.
+3. *Freigaben → Dienste → SMB*: *Für ältere Geräte sichtbar (NetBIOS)* einschalten. Im Terminal zeigt `pidof shareos-nbns` eine Zahl; von einem Linux-PC mit den Samba-Werkzeugen listet `nmblookup -A <Adresse der Box>` den Namen der Box und die Arbeitsgruppe. Ausgeschaltet gibt es keine Zahl und keine Antwort.
 
 ## 15. Tasten
 
