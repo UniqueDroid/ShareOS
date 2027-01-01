@@ -135,6 +135,12 @@ xa() { printf '%s\n%s' "$1" "${2:-}" > "$F/xiaomi.answer"; }
 xtok="V1:tok+en/x=="
 check "Xiaomi: camera before the sign-in is kept, but has no stream" "runj '{\"name\":\"Baby\",\"url\":\"'\"\$X\"'\",\"sub_url\":\"'\"\$X\"'&subtype=sd\",\"mac\":\"02:00:00:AA:BB:0C\"}' cam-set | js \"d['id']=='baby' and d['cameras'][1]['missing']=='account' and d['xiaomi'] is None\" && conf \"'baby' not in d['streams'] and 'xiaomi' not in d['app']['modules']\""
 check "Xiaomi: list without an account refused" "run xiaomi-list de | js \"'sign in' in d['error']\""
+check "web apps: the CGI passes every field the box takes" "python3 - $TOP/src/shareos-core <<'PY'
+import re,sys
+rpc=open(sys.argv[1]+'/parts/rpc/camera.uc').read(); cgi=open(sys.argv[1]+'/www-apps/_shareos/cgi/camera').read()
+def l(t,r): return re.findall(r'\w+', re.search(r+r'\[(.*?)\]', t).group(1))
+sys.exit(any(l(rpc,'const '+c+' = ')!=l(cgi,r'\b'+o+': ') for c,o in (('CAM_SET','set'),('CAM_FIELDS','cam_set'),('CAM_XIAOMI','xiaomi_login'))))
+PY"
 check "Xiaomi: says before the sign-in that it needs the internet and an account" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"'need the internet and a Xiaomi account' in d['error']\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ]"
 check "Xiaomi: password without a user name refused" "runj '{\"password\":\"x\"}' xiaomi-login | js \"'username and password' in d['error']\""
 xa 500 'wrong password'
@@ -153,6 +159,8 @@ check "Xiaomi: the token root only (0600), never in an answer or on a command li
 check "Xiaomi: the running service has both streams now" "conf \"d['streams']['baby']==['xiaomi://8150001:de@192.168.1.61?did=100000001&model=chuangmi.camera.026c02'] and d['streams']['baby_sub'][0].endswith('&subtype=sd') and d['xiaomi']=={'8150001':'\$xtok'} and 'xiaomi' in d['app']['modules']\" && run status | js \"d['cameras'][1]['missing'] is None and d['cameras'][0]['missing'] is None\""
 check "Xiaomi: viewers do not reach go2rtc's Xiaomi page" "conf \"not [p for p in d['api']['allow_paths'] if 'xiaomi' in p]\""
 check "Xiaomi: the camera's hardware address is set while the service runs" "grep -qx 'arp -s 192.168.1.61 02:00:00:aa:bb:0c' $F/log && run stop-all >/dev/null && grep -qx 'arp -d 192.168.1.61' $F/log && run boot >/dev/null"
+rm -rf "$R/proc/99994242"; : > "$F/log"
+check "Xiaomi: the program ended by itself, a start first takes the old hardware address away" "run boot >/dev/null && [ \"\$(grep '^arp' $F/log | tr '\n' ';')\" = 'arp -d 192.168.1.61;arp -s 192.168.1.61 02:00:00:aa:bb:0c;' ]"
 xa 200 '{"sources":[{"name":"Baby","info":"ip: 192.168.1.61, mac: 02:00:00:AA:BB:0C","url":"xiaomi://8150001:de@192.168.1.61?did=100000001&model=chuangmi.camera.026c02"},{"name":"Away","info":"ip: , mac: 02:00:00:00:00:01","url":"xiaomi://8150001:de@?did=1&model=chuangmi.camera.026c02"}]}'
 check "Xiaomi: list with addresses that can be saved, without the account" "run xiaomi-list de | js \"d['state']=='list' and d['cameras']==[{'name':'Baby','url':'\$X','mac':'02:00:00:aa:bb:0c'}]\""
 xa 404 'no sources'

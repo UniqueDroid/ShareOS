@@ -384,6 +384,8 @@ function start() {
 	service_user();
 	own_dir(RUN, 0755);
 	apps_passable();
+	// left behind when the program ended by itself
+	arp_clear();
 	if (b == 'go2rtc') arp_set(cams);
 	let tls = tls_files();
 	if (tls) {
