@@ -13,7 +13,7 @@
 //   shareos-camera xiaomi-list <region>   the cameras of the Xiaomi account
 //   shareos-camera xiaomi-state        what the last of these two found
 //   shareos-camera xiaomi-logout
-//                                      (--bg after login and list: come back at
+//                                      (bg after login and list: come back at
 //                                      once, the result is in xiaomi-state)
 //   shareos-camera access              address, account and stream addresses for
 //                                      viewers (JSON)
@@ -664,7 +664,7 @@ function list(region) {
 function cmd_xiaomi(what, args) {
 	if (!installed('go2rtc')) die('go2rtc is not installed (system app in the store)');
 	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
-	let bg = index(args, '--bg') >= 0, a;
+	let bg = index(args, 'bg') >= 0, a;
 	if (what == 'login') {
 		a = stdin_json();
 		for (let k in [ 'username', 'password', 'captcha', 'verify' ])

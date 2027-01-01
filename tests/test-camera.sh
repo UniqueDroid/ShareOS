@@ -169,7 +169,7 @@ check "Xiaomi: unknown region refused" "run xiaomi-list 'de&x=1' | js \"'region'
 check "Xiaomi: addresses outside the pattern refused" "for u in 'xiaomi://192.168.1.61?did=1' 'xiaomi://cam.lan?did=1&model=a.b.c&region=de' \"\$X&x=1\" 'xiaomi://1:de@192.168.1.61?did=1&model=a.b.c&region=de'; do runj '{\"name\":\"x\",\"url\":\"'\"\$u\"'\"}' cam-set | js \"'address' in d.get('error','')\" || exit 1; done"
 check "Xiaomi: wrong hardware address refused" "runj '{\"id\":\"baby\",\"mac\":\"x; reboot\"}' cam-set | js \"'hardware address' in d['error']\""
 printf '#!/bin/sh\necho "$*" > "$FAKE/self"\n' > "$F/self"; chmod 755 "$F/self"
-check "Xiaomi: --bg comes back at once, the job file is root only" "SHAREOS_CAMERA_SELF=$F/self run xiaomi-list de --bg | js \"d['state']=='running'\" && [ \"\$(stat -c %a $R/run/shareos-camera-xiaomi/job)\" = 600 ]"
+check "Xiaomi: bg comes back at once, the job file is root only" "SHAREOS_CAMERA_SELF=$F/self run xiaomi-list de bg | js \"d['state']=='running'\" && [ \"\$(stat -c %a $R/run/shareos-camera-xiaomi/job)\" = 600 ]"
 check "Xiaomi: no second request meanwhile" "run xiaomi-list de | js \"'still running' in d['error']\""
 check "Xiaomi: no sign-out while a request runs" "run xiaomi-logout | js \"'still running' in d['error']\" && [ -e $R/etc/shareos/camera/xiaomi.json ]"
 xa 404 'no sources'

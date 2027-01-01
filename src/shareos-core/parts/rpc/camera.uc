@@ -63,12 +63,12 @@ add_methods({
 			call: function(req) {
 				let a = req.args, i = {};
 				for (let k in CAM_XIAOMI) if (a[k] != null) i[k] = a[k];
-				return cam_call(a.grant, [ 'xiaomi-login', '--bg' ], i);
+				return cam_call(a.grant, [ 'xiaomi-login', 'bg' ], i);
 			}
 		},
 		xiaomi_list: {
 			args: { grant: '', region: '' },
-			call: function(req) { return cam_call(req.args.grant, [ 'xiaomi-list', req.args.region ?? '', '--bg' ]); }
+			call: function(req) { return cam_call(req.args.grant, [ 'xiaomi-list', req.args.region ?? '', 'bg' ]); }
 		},
 		xiaomi_state: { args: { grant: '' }, call: function(req) { return cam_call(req.args.grant, [ 'xiaomi-state' ]); } },
 		xiaomi_logout: { args: { grant: '' }, call: function(req) { return cam_call(req.args.grant, [ 'xiaomi-logout' ]); } }
