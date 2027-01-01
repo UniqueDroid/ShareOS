@@ -582,6 +582,15 @@ Steps 1–4, 7 and 8 passed on a DNS-320L with test images before the release (w
 2. **Messages in the header:** *System → Messages*, switch *Show in the header* off. The red or yellow chip is gone, also for errors; the list, e-mail and push stay.
 3. **Certificate authority:** *System → Network*, *Remove certificate authority*. The box asks first. When it uses a certificate of this CA itself, it comes back with a new self-signed one – reload the page and accept it. Delete the root certificate on PCs and phones yourself.
 
+## 14zzi. Kernel 6.18.71, buildroot 2026.11, state folders (0.4.0-beta.7)
+
+1. **Kernel:** after the update *Overview* (or `uname -r`) shows Linux 6.18.71. On the DNS-323 this update also writes kernel and start system to the flash (up to ten minutes, do not cut the power); afterwards `cat /overlay/start-rev` says 5.
+2. **Shares after the update:** SMB from Windows and macOS (also a *read only* share and the personal folder) works as before. NFS (nfs-utils 3.1.1, rpcbind 1.3.1): mount an export from a Linux PC (`mount -t nfs <box>:/mnt/<drive>/<share> /mnt/x`), copy a file there and back.
+3. **System apps** rebuilt with buildroot 2026.11 – update them under *Apps*: Transmission adds and finishes a torrent; OpenVPN connects; MiniDLNA (FFmpeg 9) shows films and music on a TV, with pictures for the films; *Media* converts a video; the MQTT broker takes a value (step 7 of 14zzf).
+4. **FTP:** log in as a user: the shares are there as before. Over SSH `ls -ld /tmp/shareos-ftp` belongs to `root`.
+5. **Cameras (MediaMTX):** the cameras are live and record as before. Over SSH `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9997/v3/paths/list` answers `401` (the API needs its account now); `ls -l /etc/shareos/camera/api.pw` is `-rw-------`.
+6. **WireGuard (outgoing VPN), PDF printers, scanner, sensors:** connect, print a page, scan a page, send a value – as before. `ls -ld /tmp/shareos-wireguard /tmp/shareos-pdfprinter /tmp/shareos-scanner /tmp/shareos-sensors /tmp/shareos-mqtt`: all belong to `root`, the WireGuard folder is `drwx------`.
+
 ## 14zze. FTP per share, system files set aside (0.4.0-beta.4)
 
 Step 1 **before** the update to 0.4.0-beta.4 (still on 0.4.0-beta.3), best on a box of the DNS-320L family. The DNS-323 sets files aside only with the next revision of its start system.
