@@ -11554,3 +11554,339 @@ msgstr "切换在完成前停止 – 请重新开始，或重启设备。"
 msgctxt "error:migrate-last-copy-failed"
 msgid "The last copy before switching failed – nothing was switched."
 msgstr "切换前的最后一次复制失败 – 未做任何切换。"
+
+#. Error a tool of the box reports (wg-cannot-write). Keep the values: {dir}
+#, fuzzy
+msgctxt "error:wg-cannot-write"
+msgid "cannot write {dir}"
+msgstr "无法写入 {dir}。"
+
+#. Error a tool of the box reports (wg-not-installed).
+#, fuzzy
+msgctxt "error:wg-not-installed"
+msgid "WireGuard is not installed (system app \"wireguard\" in the store)"
+msgstr "未安装 WireGuard（商店中的系统应用“wireguard”）。"
+
+#. Error a tool of the box reports (wg-key-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-key-failed"
+msgid "key could not be made: {detail}"
+msgstr "无法生成密钥：{detail}"
+
+#. Error a tool of the box reports (wg-pubkey-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-pubkey-failed"
+msgid "public key could not be made: {detail}"
+msgstr "无法生成公钥：{detail}"
+
+#. Error a tool of the box reports (wg-no-module).
+#, fuzzy
+msgctxt "error:wg-no-module"
+msgid "this firmware has no WireGuard in the kernel – update ShareOS"
+msgstr "此固件的内核中没有 WireGuard – 请更新 ShareOS。"
+
+#. Error a tool of the box reports (wg-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-started"
+msgid "WireGuard did not start: {detail}"
+msgstr "WireGuard 未启动：{detail}"
+
+#. Error a tool of the box reports (vpn-port-invalid).
+#, fuzzy
+msgctxt "error:vpn-port-invalid"
+msgid "invalid port"
+msgstr "端口无效。"
+
+#. Error a tool of the box reports (wg-net-invalid).
+#, fuzzy
+msgctxt "error:wg-net-invalid"
+msgid "invalid VPN network (e.g. 10.9.0.0)"
+msgstr "VPN 网络无效（例如 10.9.0.0）。"
+
+#. Error a tool of the box reports (vpn-net-is-lan).
+#, fuzzy
+msgctxt "error:vpn-net-is-lan"
+msgid "the VPN network is the home network – choose another"
+msgstr "VPN 网络与家庭网络相同 – 请选择其他网络。"
+
+#. Error a tool of the box reports (wg-net-has-devices).
+#, fuzzy
+msgctxt "error:wg-net-has-devices"
+msgid "remove the devices before changing the VPN network"
+msgstr "更改 VPN 网络前请先移除设备。"
+
+#. Error a tool of the box reports (vpn-host-invalid).
+#, fuzzy
+msgctxt "error:vpn-host-invalid"
+msgid "invalid address"
+msgstr "地址无效。"
+
+#. Error a tool of the box reports (vpn-device-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-device-name-invalid"
+msgid "invalid device name (letters, digits, - _ .)"
+msgstr "设备名称无效（字母、数字、- _ .）。"
+
+#. Error a tool of the box reports (vpn-device-exists).
+#, fuzzy
+msgctxt "error:vpn-device-exists"
+msgid "a device with this name exists"
+msgstr "已有同名设备。"
+
+#. Error a tool of the box reports (wg-no-address-left).
+#, fuzzy
+msgctxt "error:wg-no-address-left"
+msgid "no address left in the VPN network"
+msgstr "VPN 网络中没有可用地址了。"
+
+#. Error a tool of the box reports (vpn-device-unknown).
+#, fuzzy
+msgctxt "error:vpn-device-unknown"
+msgid "unknown device"
+msgstr "未知的设备。"
+
+#. Error a tool of the box reports (wg-conf-empty).
+#, fuzzy
+msgctxt "error:wg-conf-empty"
+msgid "empty configuration"
+msgstr "配置为空。"
+
+#. Error a tool of the box reports (wg-conf-too-big).
+#, fuzzy
+msgctxt "error:wg-conf-too-big"
+msgid "configuration too big"
+msgstr "配置过大。"
+
+#. Error a tool of the box reports (wg-section-unknown). Keep the values: {section}
+#, fuzzy
+msgctxt "error:wg-section-unknown"
+msgid "unknown section [{section}]"
+msgstr "未知的段 [{section}]。"
+
+#. Error a tool of the box reports (wg-line-unreadable). Keep the values: {line}
+#, fuzzy
+msgctxt "error:wg-line-unreadable"
+msgid "cannot read the line \"{line}\""
+msgstr "无法读取行“{line}”。"
+
+#. Error a tool of the box reports (wg-no-privatekey).
+#, fuzzy
+msgctxt "error:wg-no-privatekey"
+msgid "no valid PrivateKey in [Interface]"
+msgstr "[Interface] 中没有有效的 PrivateKey。"
+
+#. Error a tool of the box reports (wg-no-address).
+#, fuzzy
+msgctxt "error:wg-no-address"
+msgid "no Address in [Interface]"
+msgstr "[Interface] 中没有 Address。"
+
+#. Error a tool of the box reports (wg-value-invalid). Keep the values: {key}, {value}
+#, fuzzy
+msgctxt "error:wg-value-invalid"
+msgid "invalid {key} {value}"
+msgstr "{key} 的值无效：{value}"
+
+#. Error a tool of the box reports (wg-key-invalid). Keep the values: {key}
+#, fuzzy
+msgctxt "error:wg-key-invalid"
+msgid "invalid {key}"
+msgstr "{key} 的值无效。"
+
+#. Error a tool of the box reports (wg-no-peer).
+#, fuzzy
+msgctxt "error:wg-no-peer"
+msgid "no [Peer] in the configuration"
+msgstr "配置中没有 [Peer]。"
+
+#. Error a tool of the box reports (wg-peer-no-publickey).
+#, fuzzy
+msgctxt "error:wg-peer-no-publickey"
+msgid "a [Peer] without a valid PublicKey"
+msgstr "有一个 [Peer] 缺少有效的 PublicKey。"
+
+#. Error a tool of the box reports (wg-peer-no-allowedips).
+#, fuzzy
+msgctxt "error:wg-peer-no-allowedips"
+msgid "a [Peer] without AllowedIPs"
+msgstr "有一个 [Peer] 缺少 AllowedIPs。"
+
+#. Error a tool of the box reports (wg-no-endpoint).
+#, fuzzy
+msgctxt "error:wg-no-endpoint"
+msgid "no Endpoint: the box needs an address to connect to"
+msgstr "没有 Endpoint：设备需要一个可连接的地址。"
+
+#. Error a tool of the box reports (vpn-profile-unknown).
+#, fuzzy
+msgctxt "error:vpn-profile-unknown"
+msgid "unknown profile"
+msgstr "未知的配置文件。"
+
+#. Error a tool of the box reports (wg-profile-damaged).
+#, fuzzy
+msgctxt "error:wg-profile-damaged"
+msgid "the stored profile is damaged"
+msgstr "已保存的配置文件已损坏。"
+
+#. Error a tool of the box reports (wg-not-connected). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-connected"
+msgid "WireGuard did not connect: {detail}"
+msgstr "WireGuard 未连接：{detail}"
+
+#. Error a tool of the box reports (vpn-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-name-invalid"
+msgid "invalid name"
+msgstr "名称无效。"
+
+#. Error a tool of the box reports (vpn-profile-exists).
+#, fuzzy
+msgctxt "error:vpn-profile-exists"
+msgid "a profile with this name exists"
+msgstr "已有同名配置文件。"
+
+#. Error a tool of the box reports (ovpn-profile-empty).
+#, fuzzy
+msgctxt "error:ovpn-profile-empty"
+msgid "empty profile"
+msgstr "配置文件为空。"
+
+#. Error a tool of the box reports (ovpn-profile-too-big).
+#, fuzzy
+msgctxt "error:ovpn-profile-too-big"
+msgid "profile too big"
+msgstr "配置文件过大。"
+
+#. Error a tool of the box reports (ovpn-server-profile). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-server-profile"
+msgid "server profiles are not supported ({option})"
+msgstr "不支持服务器配置文件（{option}）。"
+
+#. Error a tool of the box reports (ovpn-file-outside). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-file-outside"
+msgid "the file of \"{option}\" must be inside the profile (<{option}>…</{option}>)"
+msgstr "“{option}”的文件必须写在配置文件内（<{option}>…</{option}>）。"
+
+#. Error a tool of the box reports (ovpn-block-open). Keep the values: {block}
+#, fuzzy
+msgctxt "error:ovpn-block-open"
+msgid "block <{block}> is not closed"
+msgstr "块 <{block}> 没有闭合。"
+
+#. Error a tool of the box reports (ovpn-no-remote).
+#, fuzzy
+msgctxt "error:ovpn-no-remote"
+msgid "no \"remote\" in the profile"
+msgstr "配置文件中没有“remote”。"
+
+#. Error a tool of the box reports (ovpn-auth-invalid).
+#, fuzzy
+msgctxt "error:ovpn-auth-invalid"
+msgid "invalid user name or password"
+msgstr "用户名或密码无效。"
+
+#. Error a tool of the box reports (ovpn-not-installed).
+#, fuzzy
+msgctxt "error:ovpn-not-installed"
+msgid "OpenVPN is not installed (system app \"openvpn\" in the store)"
+msgstr "未安装 OpenVPN（商店中的系统应用“openvpn”）。"
+
+#. Error a tool of the box reports (vpn-no-tun).
+#, fuzzy
+msgctxt "error:vpn-no-tun"
+msgid "this firmware has no tunnel support (TUN) – update ShareOS"
+msgstr "此固件不支持隧道（TUN）– 请更新 ShareOS。"
+
+#. Error a tool of the box reports (ovpn-needs-auth).
+#, fuzzy
+msgctxt "error:ovpn-needs-auth"
+msgid "the profile needs a user name and password"
+msgstr "此配置文件需要用户名和密码。"
+
+#. Error a tool of the box reports (ovpn-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-not-started"
+msgid "OpenVPN did not start: {detail}"
+msgstr "OpenVPN 未启动：{detail}"
+
+#. Error a tool of the box reports (ovpn-certs-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-certs-failed"
+msgid "certificates could not be made: {detail}"
+msgstr "无法生成证书：{detail}"
+
+#. Error a tool of the box reports (ovpn-tlscrypt-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-tlscrypt-failed"
+msgid "tls-crypt key could not be made: {detail}"
+msgstr "无法生成 tls-crypt 密钥：{detail}"
+
+#. Error a tool of the box reports (ovpn-server-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-server-not-started"
+msgid "the VPN server did not start: {detail}"
+msgstr "VPN 服务器未启动：{detail}"
+
+#. Error a tool of the box reports (ovpn-proto-invalid).
+#, fuzzy
+msgctxt "error:ovpn-proto-invalid"
+msgid "invalid protocol"
+msgstr "协议无效。"
+
+#. Error a tool of the box reports (ovpn-net-invalid).
+#, fuzzy
+msgctxt "error:ovpn-net-invalid"
+msgid "invalid VPN network (e.g. 10.8.0.0)"
+msgstr "VPN 网络无效（例如 10.8.0.0）。"
+
+#. Error a tool of the box reports (ovpn-cert-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-cert-failed"
+msgid "certificate could not be made: {detail}"
+msgstr "无法生成该证书：{detail}"
+
+#. Error a tool of the box reports (ts-not-installed).
+#, fuzzy
+msgctxt "error:ts-not-installed"
+msgid "Tailscale is not installed (system app \"tailscaled\" in the store)"
+msgstr "未安装 Tailscale（商店中的系统应用“tailscaled”）。"
+
+#. Error a tool of the box reports (ts-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-not-started"
+msgid "Tailscale did not start: {detail}"
+msgstr "Tailscale 未启动：{detail}"
+
+#. Error a tool of the box reports (ts-authkey-invalid).
+#, fuzzy
+msgctxt "error:ts-authkey-invalid"
+msgid "invalid auth key (tskey-…)"
+msgstr "认证密钥无效（tskey-…）。"
+
+#. Error a tool of the box reports (ts-not-running).
+#, fuzzy
+msgctxt "error:ts-not-running"
+msgid "Tailscale is not running"
+msgstr "Tailscale 未运行。"
+
+#. Error a tool of the box reports (ts-no-answer).
+#, fuzzy
+msgctxt "error:ts-no-answer"
+msgid "no answer"
+msgstr "没有应答。"
+
+#. Error a tool of the box reports (ts-no-answer-detail). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-no-answer-detail"
+msgid "no answer: {detail}"
+msgstr "没有应答：{detail}"
+
+#. Error a tool of the box reports (ts-failed).
+#, fuzzy
+msgctxt "error:ts-failed"
+msgid "failed"
+msgstr "失败。"

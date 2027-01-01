@@ -97,12 +97,12 @@ o=$(v import "$(imp Test $T/test.ovpn)")
 check "import: scripts, plugins, management and unknown blocks removed" "echo '$o' | js \"d.get('ok') and set(d['removed'])>={'up','script-security','plugin','management','<script-thing>'} and d['remote']=='127.0.0.1:11194'\""
 check "stored profile has none of them, root only" "! grep -qE '^(up|plugin|script-security|management)|rm -rf' $R/etc/shareos/vpn/Test.ovpn && [ \$(stat -c %a $R/etc/shareos/vpn) = 700 ] && [ \$(stat -c %a $R/etc/shareos/vpn/Test.ovpn) = 600 ]"
 profile 'mode server' > $T/srv.ovpn
-check "server profile refused" "v import \"\$(imp S $T/srv.ovpn)\" | js \"'server profiles' in d.get('error','')\""
+check "server profile refused" "v import \"\$(imp S $T/srv.ovpn)\" | js \"d.get('error_kind')=='ovpn-server-profile'\""
 printf 'client\nremote 1.2.3.4\nca /etc/ssl/ca.crt\n' > $T/file.ovpn
-check "file references refused (inline only)" "v import \"\$(imp F $T/file.ovpn)\" | js \"'must be inside' in d.get('error','')\""
+check "file references refused (inline only)" "v import \"\$(imp F $T/file.ovpn)\" | js \"d.get('error_kind')=='ovpn-file-outside'\""
 printf 'client\nremote 1.2.3.4\nauth-user-pass\n<ca>\nx\n</ca>\n' > $T/auth.ovpn
-check "auth-user-pass: profile needs credentials" "v import \"\$(imp Auth $T/auth.ovpn)\" | js \"d['needs_auth']\" && v connect '{\"name\":\"Auth\"}' | js \"'user name and password' in d.get('error','') or 'not installed' in d.get('error','')\""
-check "connect without the system app: clear error" "v connect '{\"name\":\"Test\"}' | js \"'not installed' in d.get('error','')\""
+check "auth-user-pass: profile needs credentials" "v import \"\$(imp Auth $T/auth.ovpn)\" | js \"d['needs_auth']\" && v connect '{\"name\":\"Auth\"}' | js \"d.get('error_kind') in ('ovpn-needs-auth','ovpn-not-installed')\""
+check "connect without the system app: clear error" "v connect '{\"name\":\"Test\"}' | js \"d.get('error_kind')=='ovpn-not-installed'\""
 cp "$SAPP" $R/tmp/ovpn.sapp
 check "system app openvpn installs" "run 'shareos-apps install-file /tmp/ovpn.sapp' | js \"d.get('id')=='openvpn'\" && [ -x $R/opt/shareos/bin/openvpn ]"
 # the test server (same OpenVPN, in the chroot, own network name space)
@@ -134,7 +134,7 @@ i=0; while ! v status | js "d['state']=='CONNECTED'" && [ $i -lt 40 ]; do sleep 
 check "boot: the autostart profile connects; full tunnel takes the pushed default route" "v status | js \"d['state']=='CONNECTED'\" && run 'ip route' | grep -q '^0.0.0.0/1'"
 # --- server: a device connects to the box ---
 sv() { v "$1" "${2:-{\}}"; }
-check "server: wrong VPN network refused" "sv server_set '{\"net\":\"8.8.8.0\"}' | js \"'invalid VPN network' in d.get('error','')\""
+check "server: wrong VPN network refused" "sv server_set '{\"net\":\"8.8.8.0\"}' | js \"d.get('error_kind')=='ovpn-net-invalid'\""
 o=$(sv server_set '{"enabled":true,"port":11195,"proto":"udp","net":"10.77.0.0","host":"127.0.0.1","lan":false}')
 check "server: switched on, own certificates made" "echo '$o' | js \"d['running'] and d['ready'] and d['port']==11195\" && [ -f $R/etc/shareos/vpn/server/ca.crt ] && [ \$(stat -c %a $R/etc/shareos/vpn/server/ca.key) = 600 ]"
 # forwarding belongs to everyone on the box: the server only takes back what it
@@ -155,8 +155,8 @@ echo "$fw0" > $FW; ip link del eth0 2>/dev/null
 o=$(sv device_add '{"name":"handy"}')
 check "server: device added, profile with everything inline" "echo '$o' | js \"d.get('ok') and 'remote 127.0.0.1 11195' in d['profile'] and '<tls-crypt>' in d['profile'] and '<key>' in d['profile'] and 'verify-x509-name' in d['profile']\""
 echo "$o" | python3 -c "import json,sys; open(sys.argv[1],'w').write(json.load(sys.stdin)['profile'])" $R/tmp/handy.ovpn
-check "server: same device name refused" "sv device_add '{\"name\":\"handy\"}' | js \"'exists' in d.get('error','')\""
-check "server: invalid device name refused" "sv device_add '{\"name\":\"../x\"}' | js \"'invalid device name' in d.get('error','')\""
+check "server: same device name refused" "sv device_add '{\"name\":\"handy\"}' | js \"d.get('error_kind')=='vpn-device-exists'\""
+check "server: invalid device name refused" "sv device_add '{\"name\":\"../x\"}' | js \"d.get('error_kind')=='vpn-device-name-invalid'\""
 run "/opt/shareos/bin/openvpn --config /tmp/handy.ovpn --daemon --log /tmp/handy.log --writepid /tmp/handy.pid" >/dev/null
 i=0; while ! grep -q 'Initialization Sequence Completed' $R/tmp/handy.log 2>/dev/null && [ $i -lt 40 ]; do sleep 1; i=$((i + 1)); done
 check "the device connects with the generated profile" "grep -q 'Initialization Sequence Completed' $R/tmp/handy.log"

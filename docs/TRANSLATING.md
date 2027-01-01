@@ -413,7 +413,10 @@ out(failure('snapshot-idle', { job }));
   `/tmp/shareos-acme.error`, and the plugin says it in the language of the
   box). A wrong call of a tool (`usage: …`,
   an unknown option) stays an English line: only a person at the terminal
-  sees it. The other tools still write English sentences, which
+  sees it. The tools of the VPN – `shareos-wireguard`, `shareos-vpn`,
+  `shareos-tailscale` – are converted, too; their English sentences are word
+  for word the ones they were, because the app NetTunnel recognizes them to
+  say them in German (an app is updated apart from the firmware). The other tools still write English sentences, which
   the browser translates where it knows them.
 - What a check of an app package finds (`app.json` is not valid JSON,
   `service.delay is 0 … 60 seconds`) is for whoever built the package: it

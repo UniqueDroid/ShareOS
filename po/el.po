@@ -11555,3 +11555,339 @@ msgstr "Η εναλλαγή σταμάτησε πριν ολοκληρωθεί �
 msgctxt "error:migrate-last-copy-failed"
 msgid "The last copy before switching failed – nothing was switched."
 msgstr "Η τελευταία αντιγραφή πριν από την εναλλαγή απέτυχε – δεν άλλαξε τίποτα."
+
+#. Error a tool of the box reports (wg-cannot-write). Keep the values: {dir}
+#, fuzzy
+msgctxt "error:wg-cannot-write"
+msgid "cannot write {dir}"
+msgstr "Δεν είναι δυνατή η εγγραφή στο {dir}."
+
+#. Error a tool of the box reports (wg-not-installed).
+#, fuzzy
+msgctxt "error:wg-not-installed"
+msgid "WireGuard is not installed (system app \"wireguard\" in the store)"
+msgstr "Το WireGuard δεν είναι εγκατεστημένο (εφαρμογή συστήματος «wireguard» στο κατάστημα)."
+
+#. Error a tool of the box reports (wg-key-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-key-failed"
+msgid "key could not be made: {detail}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του κλειδιού: {detail}"
+
+#. Error a tool of the box reports (wg-pubkey-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-pubkey-failed"
+msgid "public key could not be made: {detail}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του δημόσιου κλειδιού: {detail}"
+
+#. Error a tool of the box reports (wg-no-module).
+#, fuzzy
+msgctxt "error:wg-no-module"
+msgid "this firmware has no WireGuard in the kernel – update ShareOS"
+msgstr "Αυτό το υλικολογισμικό δεν έχει το WireGuard στον πυρήνα – ενημερώστε το ShareOS."
+
+#. Error a tool of the box reports (wg-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-started"
+msgid "WireGuard did not start: {detail}"
+msgstr "Το WireGuard δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (vpn-port-invalid).
+#, fuzzy
+msgctxt "error:vpn-port-invalid"
+msgid "invalid port"
+msgstr "Μη έγκυρη θύρα."
+
+#. Error a tool of the box reports (wg-net-invalid).
+#, fuzzy
+msgctxt "error:wg-net-invalid"
+msgid "invalid VPN network (e.g. 10.9.0.0)"
+msgstr "Μη έγκυρο δίκτυο VPN (π.χ. 10.9.0.0)."
+
+#. Error a tool of the box reports (vpn-net-is-lan).
+#, fuzzy
+msgctxt "error:vpn-net-is-lan"
+msgid "the VPN network is the home network – choose another"
+msgstr "Το δίκτυο VPN είναι το οικιακό δίκτυο – επιλέξτε άλλο."
+
+#. Error a tool of the box reports (wg-net-has-devices).
+#, fuzzy
+msgctxt "error:wg-net-has-devices"
+msgid "remove the devices before changing the VPN network"
+msgstr "Αφαιρέστε τις συσκευές πριν αλλάξετε το δίκτυο VPN."
+
+#. Error a tool of the box reports (vpn-host-invalid).
+#, fuzzy
+msgctxt "error:vpn-host-invalid"
+msgid "invalid address"
+msgstr "Μη έγκυρη διεύθυνση."
+
+#. Error a tool of the box reports (vpn-device-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-device-name-invalid"
+msgid "invalid device name (letters, digits, - _ .)"
+msgstr "Μη έγκυρο όνομα συσκευής (γράμματα, ψηφία, - _ .)."
+
+#. Error a tool of the box reports (vpn-device-exists).
+#, fuzzy
+msgctxt "error:vpn-device-exists"
+msgid "a device with this name exists"
+msgstr "Υπάρχει ήδη συσκευή με αυτό το όνομα."
+
+#. Error a tool of the box reports (wg-no-address-left).
+#, fuzzy
+msgctxt "error:wg-no-address-left"
+msgid "no address left in the VPN network"
+msgstr "Δεν απομένει διεύθυνση στο δίκτυο VPN."
+
+#. Error a tool of the box reports (vpn-device-unknown).
+#, fuzzy
+msgctxt "error:vpn-device-unknown"
+msgid "unknown device"
+msgstr "Άγνωστη συσκευή."
+
+#. Error a tool of the box reports (wg-conf-empty).
+#, fuzzy
+msgctxt "error:wg-conf-empty"
+msgid "empty configuration"
+msgstr "Η διαμόρφωση είναι κενή."
+
+#. Error a tool of the box reports (wg-conf-too-big).
+#, fuzzy
+msgctxt "error:wg-conf-too-big"
+msgid "configuration too big"
+msgstr "Η διαμόρφωση είναι πολύ μεγάλη."
+
+#. Error a tool of the box reports (wg-section-unknown). Keep the values: {section}
+#, fuzzy
+msgctxt "error:wg-section-unknown"
+msgid "unknown section [{section}]"
+msgstr "Άγνωστη ενότητα [{section}]."
+
+#. Error a tool of the box reports (wg-line-unreadable). Keep the values: {line}
+#, fuzzy
+msgctxt "error:wg-line-unreadable"
+msgid "cannot read the line \"{line}\""
+msgstr "Δεν είναι δυνατή η ανάγνωση της γραμμής «{line}»."
+
+#. Error a tool of the box reports (wg-no-privatekey).
+#, fuzzy
+msgctxt "error:wg-no-privatekey"
+msgid "no valid PrivateKey in [Interface]"
+msgstr "Δεν υπάρχει έγκυρο PrivateKey στο [Interface]."
+
+#. Error a tool of the box reports (wg-no-address).
+#, fuzzy
+msgctxt "error:wg-no-address"
+msgid "no Address in [Interface]"
+msgstr "Δεν υπάρχει Address στο [Interface]."
+
+#. Error a tool of the box reports (wg-value-invalid). Keep the values: {key}, {value}
+#, fuzzy
+msgctxt "error:wg-value-invalid"
+msgid "invalid {key} {value}"
+msgstr "Μη έγκυρη τιμή για {key}: {value}"
+
+#. Error a tool of the box reports (wg-key-invalid). Keep the values: {key}
+#, fuzzy
+msgctxt "error:wg-key-invalid"
+msgid "invalid {key}"
+msgstr "Μη έγκυρη τιμή για {key}."
+
+#. Error a tool of the box reports (wg-no-peer).
+#, fuzzy
+msgctxt "error:wg-no-peer"
+msgid "no [Peer] in the configuration"
+msgstr "Δεν υπάρχει [Peer] στη διαμόρφωση."
+
+#. Error a tool of the box reports (wg-peer-no-publickey).
+#, fuzzy
+msgctxt "error:wg-peer-no-publickey"
+msgid "a [Peer] without a valid PublicKey"
+msgstr "Ένα [Peer] χωρίς έγκυρο PublicKey."
+
+#. Error a tool of the box reports (wg-peer-no-allowedips).
+#, fuzzy
+msgctxt "error:wg-peer-no-allowedips"
+msgid "a [Peer] without AllowedIPs"
+msgstr "Ένα [Peer] χωρίς AllowedIPs."
+
+#. Error a tool of the box reports (wg-no-endpoint).
+#, fuzzy
+msgctxt "error:wg-no-endpoint"
+msgid "no Endpoint: the box needs an address to connect to"
+msgstr "Δεν υπάρχει Endpoint: η συσκευή χρειάζεται μια διεύθυνση για να συνδεθεί."
+
+#. Error a tool of the box reports (vpn-profile-unknown).
+#, fuzzy
+msgctxt "error:vpn-profile-unknown"
+msgid "unknown profile"
+msgstr "Άγνωστο προφίλ."
+
+#. Error a tool of the box reports (wg-profile-damaged).
+#, fuzzy
+msgctxt "error:wg-profile-damaged"
+msgid "the stored profile is damaged"
+msgstr "Το αποθηκευμένο προφίλ είναι κατεστραμμένο."
+
+#. Error a tool of the box reports (wg-not-connected). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-connected"
+msgid "WireGuard did not connect: {detail}"
+msgstr "Το WireGuard δεν συνδέθηκε: {detail}"
+
+#. Error a tool of the box reports (vpn-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-name-invalid"
+msgid "invalid name"
+msgstr "Μη έγκυρο όνομα."
+
+#. Error a tool of the box reports (vpn-profile-exists).
+#, fuzzy
+msgctxt "error:vpn-profile-exists"
+msgid "a profile with this name exists"
+msgstr "Υπάρχει ήδη προφίλ με αυτό το όνομα."
+
+#. Error a tool of the box reports (ovpn-profile-empty).
+#, fuzzy
+msgctxt "error:ovpn-profile-empty"
+msgid "empty profile"
+msgstr "Το προφίλ είναι κενό."
+
+#. Error a tool of the box reports (ovpn-profile-too-big).
+#, fuzzy
+msgctxt "error:ovpn-profile-too-big"
+msgid "profile too big"
+msgstr "Το προφίλ είναι πολύ μεγάλο."
+
+#. Error a tool of the box reports (ovpn-server-profile). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-server-profile"
+msgid "server profiles are not supported ({option})"
+msgstr "Τα προφίλ διακομιστή δεν υποστηρίζονται ({option})."
+
+#. Error a tool of the box reports (ovpn-file-outside). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-file-outside"
+msgid "the file of \"{option}\" must be inside the profile (<{option}>…</{option}>)"
+msgstr "Το αρχείο του «{option}» πρέπει να βρίσκεται μέσα στο προφίλ (<{option}>…</{option}>)."
+
+#. Error a tool of the box reports (ovpn-block-open). Keep the values: {block}
+#, fuzzy
+msgctxt "error:ovpn-block-open"
+msgid "block <{block}> is not closed"
+msgstr "Το μπλοκ <{block}> δεν έχει κλείσει."
+
+#. Error a tool of the box reports (ovpn-no-remote).
+#, fuzzy
+msgctxt "error:ovpn-no-remote"
+msgid "no \"remote\" in the profile"
+msgstr "Δεν υπάρχει «remote» στο προφίλ."
+
+#. Error a tool of the box reports (ovpn-auth-invalid).
+#, fuzzy
+msgctxt "error:ovpn-auth-invalid"
+msgid "invalid user name or password"
+msgstr "Μη έγκυρο όνομα χρήστη ή κωδικός πρόσβασης."
+
+#. Error a tool of the box reports (ovpn-not-installed).
+#, fuzzy
+msgctxt "error:ovpn-not-installed"
+msgid "OpenVPN is not installed (system app \"openvpn\" in the store)"
+msgstr "Το OpenVPN δεν είναι εγκατεστημένο (εφαρμογή συστήματος «openvpn» στο κατάστημα)."
+
+#. Error a tool of the box reports (vpn-no-tun).
+#, fuzzy
+msgctxt "error:vpn-no-tun"
+msgid "this firmware has no tunnel support (TUN) – update ShareOS"
+msgstr "Αυτό το υλικολογισμικό δεν υποστηρίζει σήραγγες (TUN) – ενημερώστε το ShareOS."
+
+#. Error a tool of the box reports (ovpn-needs-auth).
+#, fuzzy
+msgctxt "error:ovpn-needs-auth"
+msgid "the profile needs a user name and password"
+msgstr "Το προφίλ χρειάζεται όνομα χρήστη και κωδικό πρόσβασης."
+
+#. Error a tool of the box reports (ovpn-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-not-started"
+msgid "OpenVPN did not start: {detail}"
+msgstr "Το OpenVPN δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (ovpn-certs-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-certs-failed"
+msgid "certificates could not be made: {detail}"
+msgstr "Δεν ήταν δυνατή η δημιουργία των πιστοποιητικών: {detail}"
+
+#. Error a tool of the box reports (ovpn-tlscrypt-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-tlscrypt-failed"
+msgid "tls-crypt key could not be made: {detail}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του κλειδιού tls-crypt: {detail}"
+
+#. Error a tool of the box reports (ovpn-server-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-server-not-started"
+msgid "the VPN server did not start: {detail}"
+msgstr "Ο διακομιστής VPN δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (ovpn-proto-invalid).
+#, fuzzy
+msgctxt "error:ovpn-proto-invalid"
+msgid "invalid protocol"
+msgstr "Μη έγκυρο πρωτόκολλο."
+
+#. Error a tool of the box reports (ovpn-net-invalid).
+#, fuzzy
+msgctxt "error:ovpn-net-invalid"
+msgid "invalid VPN network (e.g. 10.8.0.0)"
+msgstr "Μη έγκυρο δίκτυο VPN (π.χ. 10.8.0.0)."
+
+#. Error a tool of the box reports (ovpn-cert-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-cert-failed"
+msgid "certificate could not be made: {detail}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του πιστοποιητικού: {detail}"
+
+#. Error a tool of the box reports (ts-not-installed).
+#, fuzzy
+msgctxt "error:ts-not-installed"
+msgid "Tailscale is not installed (system app \"tailscaled\" in the store)"
+msgstr "Το Tailscale δεν είναι εγκατεστημένο (εφαρμογή συστήματος «tailscaled» στο κατάστημα)."
+
+#. Error a tool of the box reports (ts-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-not-started"
+msgid "Tailscale did not start: {detail}"
+msgstr "Το Tailscale δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (ts-authkey-invalid).
+#, fuzzy
+msgctxt "error:ts-authkey-invalid"
+msgid "invalid auth key (tskey-…)"
+msgstr "Μη έγκυρο κλειδί ελέγχου ταυτότητας (tskey-…)."
+
+#. Error a tool of the box reports (ts-not-running).
+#, fuzzy
+msgctxt "error:ts-not-running"
+msgid "Tailscale is not running"
+msgstr "Το Tailscale δεν εκτελείται."
+
+#. Error a tool of the box reports (ts-no-answer).
+#, fuzzy
+msgctxt "error:ts-no-answer"
+msgid "no answer"
+msgstr "Καμία απάντηση."
+
+#. Error a tool of the box reports (ts-no-answer-detail). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-no-answer-detail"
+msgid "no answer: {detail}"
+msgstr "Καμία απάντηση: {detail}"
+
+#. Error a tool of the box reports (ts-failed).
+#, fuzzy
+msgctxt "error:ts-failed"
+msgid "failed"
+msgstr "Απέτυχε."
