@@ -57,7 +57,7 @@ const PRIVATE = [ '127.0.0.1/32', '::1/128', '10.0.0.0/8', '172.16.0.0/12', '192
 
 const BACKENDS = {
 	mediamtx: { bin: ROOT + '/opt/shareos/bin/mediamtx', mem: '40MiB', record: true,
-		probe: 'http://127.0.0.1:9997/v3/paths/list',
+		probe: 'http://127.0.0.1:9997/v3/paths/list', api_auth: true,
 		ports: { rtsp: 8554, hls: 8888, webrtc: 8889, webrtc_udp: 8189, playback: 9996 } },
 	go2rtc: { bin: ROOT + '/opt/shareos/bin/go2rtc', mem: '32MiB', record: false,
 		probe: 'http://127.0.0.1:1984/api',
@@ -74,6 +74,17 @@ function sh(cmd) {
 }
 function out(o) { print(sprintf('%J\n', o)); }
 function die(msg) { out({ error: msg }); exit(1); }
+// a folder of this account (root) below /tmp: whatever another account put
+// there first – a link, a file, a folder of its own – goes, so root never
+// writes into a folder someone else controls
+function own_dir(d, mode) {
+	let me = stat('/proc/self')?.uid, s = lstat(d);
+	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
+	sh('mkdir -p ' + shq(d));
+	s = lstat(d);
+	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	chmod(d, mode);
+}
 function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
 function cfg() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
 function rd(f) { return trim(readfile(f) ?? ''); }
@@ -154,6 +165,23 @@ function viewer_pw() {
 	chmod(DIR + '/viewer.pw', 0600);
 	return p;
 }
+// the account of the MediaMTX API (only on the box itself): without one every
+// program on the box could add a path with runOnInit and run commands as
+// "camera", which reads the TLS key of the web interface. Root keeps it, curl
+// reads it from a file (not the command line, which everyone sees)
+const API_USER = 'shareos', NETRC = DIR + '/api.netrc';
+function api_pw() {
+	let p = rd(DIR + '/api.pw');
+	if (!match(p, /^[0-9a-f]{32}$/)) {
+		private_dir();
+		p = token(16);
+		writefile(DIR + '/api.pw', p + '\n');
+		chmod(DIR + '/api.pw', 0600);
+	}
+	writefile(NETRC, sprintf('machine 127.0.0.1 login %s password %s\n', API_USER, p));
+	chmod(NETRC, 0600);
+	return p;
+}
 
 // HTTPS of the web interface: the endpoints use the same certificate
 function tls_files() {
@@ -180,14 +208,14 @@ function source(cam, url) {
 	return m[1] + '://' + cred + m[2];
 }
 
-function mediamtx_conf(c, cams, pw, tls) {
+function mediamtx_conf(c, cams, pw, tls, api) {
 	let rec = folder_ok(c.folder);
 	let o = {
 		logLevel: 'warn', logDestinations: [ 'stdout' ],
 		readTimeout: '10s', writeTimeout: '10s',
 		authMethod: 'internal',
 		authInternalUsers: [
-			{ user: 'any', pass: '', ips: [ '127.0.0.1', '::1' ], permissions: [ { action: 'api' } ] },
+			{ user: API_USER, pass: api, ips: [ '127.0.0.1', '::1' ], permissions: [ { action: 'api' } ] },
 			{ user: 'viewer', pass: pw, ips: PRIVATE, permissions: [ { action: 'read' }, { action: 'playback' } ] }
 		],
 		api: true, apiAddress: '127.0.0.1:9997',
@@ -257,8 +285,8 @@ function go2rtc_conf(c, cams, pw, tls) {
 	};
 }
 
-function curl(url) {
-	let r = sh('curl -s -m 5 -o - -w ' + shq('\n%{http_code}') + ' ' + shq(url));
+function curl(url, auth) {
+	let r = sh('curl -s -m 5 ' + (auth ? '--netrc-file ' + shq(NETRC) + ' ' : '') + '-o - -w ' + shq('\n%{http_code}') + ' ' + shq(url));
 	let i = rindex(r.out, '\n');
 	return { status: i >= 0 ? +substr(r.out, i + 1) : 0, body: i >= 0 ? substr(r.out, 0, i) : '' };
 }
@@ -281,8 +309,7 @@ function start() {
 	let cams = cameras();
 	sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
 		USER, USER, USER, USER, shq(RUN), USER));
-	sh('mkdir -p ' + shq(RUN));
-	chmod(RUN, 0755);
+	own_dir(RUN, 0755);
 	// the program lives below .shareos on the apps drive (passable, not listable)
 	let apps = cfg().get('storage', 'global', 'apps');
 	if (apps && match(apps, /^[a-z0-9_-]+$/) && stat(ROOT + '/mnt/' + apps + '/.shareos')?.type == 'directory')
@@ -297,7 +324,7 @@ function start() {
 		sh(sprintf('mkdir -p %s && : > %s/%s && chown -h %s:%s %s && chmod 755 %s', f, f, MARK, USER, USER, f, f));
 	}
 	let pw = viewer_pw();
-	let o = b == 'mediamtx' ? mediamtx_conf(c, cams, pw, !!tls) : go2rtc_conf(c, cams, pw, !!tls);
+	let o = b == 'mediamtx' ? mediamtx_conf(c, cams, pw, !!tls, api_pw()) : go2rtc_conf(c, cams, pw, !!tls);
 	// JSON is YAML: both programs read it as their configuration
 	sh('umask 077; : > ' + shq(CONF) + ' && chown ' + USER + ' ' + shq(CONF));
 	writefile(CONF, sprintf('%J\n', o));
@@ -305,11 +332,11 @@ function start() {
 	let be = BACKENDS[b];
 	let cmd = sprintf('exec env GOMEMLIMIT=%s GOGC=30 %s %s%s >>%s 2>&1', be.mem, shq(be.bin), b == 'go2rtc' ? '-config ' : '', shq(CONF), shq(LOG));
 	let r = sh(sprintf('start-stop-daemon -S -b -m -p %s -c %s -x /bin/sh -- -c %s', shq(PID), USER, shq(cmd)));
-	for (let i = 0; i < 75 && curl(be.probe).status != 200; i++) {
+	for (let i = 0; i < 75 && curl(be.probe, be.api_auth).status != 200; i++) {
 		if (i > 10 && !pid()) break;
 		sh('sleep 0.2');
 	}
-	if (!pid() || curl(be.probe).status != 200) {
+	if (!pid() || curl(be.probe, be.api_auth).status != 200) {
 		let tail = trim(sh('tail -n 3 ' + shq(LOG)).out || r.out);
 		stop();
 		die(b + ' did not start: ' + tail);
@@ -322,7 +349,7 @@ function start() {
 function live() {
 	let b = backend(), r = {};
 	if (b != 'mediamtx' || !pid()) return r;
-	let a = curl(BACKENDS[b].probe), j = jparse(a.body);
+	let a = curl(BACKENDS[b].probe, BACKENDS[b].api_auth), j = jparse(a.body);
 	if (a.status != 200 || type(j) != 'object') return r;
 	for (let p in (type(j.items) == 'array' ? j.items : []))
 		if (type(p) == 'object') r[p.name] = { ready: !!(p.available ?? p.ready), readers: p.readerCount ?? length(p.readers ?? []) };

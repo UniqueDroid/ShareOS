@@ -75,8 +75,11 @@ check "folder that is a link: refused" "runj '{\"folder\":\"/mnt/data/link\"}' s
 check "keep_days out of range: refused" "runj '{\"keep_days\":0}' set | js \"'keep_days' in d.get('error','')\""
 
 touch "$R/opt/shareos/bin/mediamtx" "$R/opt/shareos/bin/go2rtc"
+# a state folder another account made first (here a link) is not used
+rm -rf "$R/tmp/shareos-camera"; mkdir -p "$R/planted"; ln -s "$R/planted" "$R/tmp/shareos-camera"
 : > "$F/log"
 check "both installed, none chosen: MediaMTX starts" "runj '{\"enabled\":true,\"folder\":\"/mnt/data/Cameras\",\"keep_days\":14,\"keep_gb\":1}' set | js \"d['backend']=='mediamtx' and d['running'] and d['record_supported'] and d['folder_ok']\""
+check "state folder put there first as a link: replaced by one of its own" "[ ! -L $R/tmp/shareos-camera ] && [ -f $R/tmp/shareos-camera/config.yml ] && [ -z \"\$(ls -A $R/planted)\" ]"
 check "recordings folder: created and marked by the box, then handed to camera" "[ -f $R/mnt/data/Cameras/.shareos-camera ] && grep -q 'chown -h camera:camera $R/mnt/data/Cameras' $F/log"
 check "recordings folder: its own folder can be chosen again" "runj '{\"folder\":\"/mnt/data/Cameras\"}' set | js \"d['folder_ok'] and not d.get('error')\""
 check "started as the user camera with a memory limit" "log | grep -q 'start-stop-daemon -S -b -m -p .* -c camera ' && grep -q 'GOMEMLIMIT=40MiB' $R/proc/4242/cmdline"
@@ -88,6 +91,8 @@ check "MediaMTX: recorded camera always connected" "conf \"d['paths']['front-doo
 check "MediaMTX: recordings into the share, deleted after 14 days" "conf \"d['pathDefaults']['recordPath'].startswith('/mnt/data/Cameras/%path/') and d['pathDefaults']['recordDeleteAfter']=='336h' and d['pathDefaults']['recordFormat']=='fmp4'\""
 check "MediaMTX: viewer only from private networks, read and playback" "conf \"[u for u in d['authInternalUsers'] if u['user']=='viewer'][0]['ips']==['127.0.0.1/32','::1/128','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','100.64.0.0/10','fc00::/7','fe80::/10'] and [p['action'] for p in [u for u in d['authInternalUsers'] if u['user']=='viewer'][0]['permissions']]==['read','playback']\""
 check "MediaMTX: API only on the box itself, no publishing for anyone" "conf \"d['apiAddress']=='127.0.0.1:9997' and all(p['action']!='publish' for u in d['authInternalUsers'] for p in u['permissions'])\""
+check "MediaMTX: the API needs an account, also on the box itself (no user without a password)" "conf \"all(u['pass'] for u in d['authInternalUsers']) and [u['pass'] for u in d['authInternalUsers'] if u['user']=='shareos']==['\$(cat $R/etc/shareos/camera/api.pw)'] and len('\$(cat $R/etc/shareos/camera/api.pw)')==32\""
+check "API account: root only (0600), curl reads it from a file" "[ \"\$(stat -c %a $R/etc/shareos/camera/api.pw)\" = 600 ] && [ \"\$(stat -c %a $R/etc/shareos/camera/api.netrc)\" = 600 ] && grep -qx \"machine 127.0.0.1 login shareos password \$(cat $R/etc/shareos/camera/api.pw)\" $R/etc/shareos/camera/api.netrc"
 check "MediaMTX: RTMP, SRT, MoQ, metrics and pprof off" "conf \"not d['rtmp'] and not d['srt'] and not d['moq'] and not d['metrics'] and not d['pprof']\""
 check "MediaMTX: without HTTPS no encryption" "conf \"'webrtcEncryption' not in d\""
 for f in "$R"/etc/shareos/camera/*.pw; do
