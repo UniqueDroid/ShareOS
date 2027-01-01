@@ -54,12 +54,21 @@ MAXDPI=600
 JPEGPDF=${SHAREOS_SCANNER_JPEGPDF:-/usr/share/shareos/jpeg-pdf.uc}
 
 die() { echo "error: $*"; exit 1; }
+# $1 as a folder of this account (root) below /tmp: whatever another account
+# put there first – a link, a file, a folder of its own – goes, so root never
+# writes into a folder someone else controls; fails when that does not hold
+own_dir() {
+	if [ -L "$1" ] || { [ -e "$1" ] && { [ ! -d "$1" ] || [ "$(stat -c %u "$1")" != "$(id -u)" ]; }; }; then
+		rm -rf "$1"
+	fi
+	mkdir -p "$1" && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "$(id -u)" ]
+}
 uget() { if [ -n "$SHAREOS_ROOT" ]; then uci -q -c "$R/etc/config" get "$1"; else uci -q get "$1"; fi; }
 enabled() { [ "$(uget scanner.main.enabled)" = 1 ]; }
 installed() { [ -x "$APP/bin/airsaned" ] && [ -x "$APP/bin/scanimage" ]; }
 
 prepare() {
-	mkdir -p $RUN/home $RUN/services || die "cannot write $RUN"
+	own_dir $RUN && mkdir -p $RUN/home $RUN/services || die "cannot write $RUN"
 	[ -n "$SHAREOS_SCANNER_AS_ROOT" ] && return 0
 	grep -q "^$RUSER:" /etc/group || addgroup -S $RUSER
 	grep -q "^$RUSER:" /etc/passwd || adduser -S -D -H -G $RUSER -h $RUN/home -s /bin/false $RUSER 2>/dev/null
@@ -207,7 +216,7 @@ air_stop() {
 
 # one at a time: mdev, the web interface and the boot call this
 lock() {
-	mkdir -p $RUN
+	own_dir $RUN || die "cannot write $RUN"
 	i=0
 	until mkdir $RUN/lock 2>/dev/null; do
 		o=$(cat $RUN/lock/pid 2>/dev/null)

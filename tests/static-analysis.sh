@@ -34,9 +34,12 @@ if command -v shellcheck >/dev/null; then
 	# shellcheck disable=SC2086
 	shellcheck -s sh -e SC3043 -S error -f gcc $SH || fail=1
 	# warnings of a kind the scripts no longer have fail as well, so they do
-	# not come back: loops over ls output (SC2045)
+	# not come back: loops over ls output (SC2045); rm -rf of "$var/…" or of /
+	# when a variable is empty (SC2115, SC2114); a trap that expands its
+	# variables when it is set (SC2064); a file read and written in one
+	# pipeline (SC2094)
 	# shellcheck disable=SC2086
-	shellcheck -s sh -e SC3043 -i SC2045 -S warning -f gcc $SH || fail=1
+	shellcheck -s sh -e SC3043 -i SC2045,SC2115,SC2114,SC2064,SC2094 -S warning -f gcc $SH || fail=1
 	if [ $REPORT = 1 ]; then
 		echo "-- warnings (not failing):"
 		# shellcheck disable=SC2086

@@ -587,6 +587,15 @@ Die Schritte 1–4, 7 und 8 sind vor dem Release mit Testimages auf einer DNS-32
 2. **Meldungen im Header:** Unter *System → Messages* *Show in the header* ausschalten. Der rote oder gelbe Chip ist weg, auch bei Fehlern; Liste, E-Mail und Push bleiben.
 3. **Zertifizierungsstelle:** Unter *System → Network* *Remove certificate authority*. Die Box fragt nach. Nutzt sie selbst ein Zertifikat dieser CA, kommt sie mit einem neuen selbst signierten zurück – die Seite neu laden und es bestätigen. Das Stammzertifikat auf PC und Handy selbst löschen.
 
+## 14zzj. Kernel 6.18.71, Buildroot 2026.08.3, Status-Ordner (0.4.0-beta.8)
+
+1. **Kernel:** Nach dem Update zeigt *Overview* (oder `uname -r`) Linux 6.18.71. Auf der DNS-323 schreibt dieses Update auch Kernel und Startsystem in den Flash (bis zu zehn Minuten, nicht vom Strom trennen); danach zeigt `cat /overlay/start-rev` eine 5.
+2. **Freigaben nach dem Update:** SMB von Windows und macOS (auch eine Freigabe *read only* und der persönliche Ordner) und NFS gehen wie vorher; Bonjour/Avahi meldet die Box weiter (expat 2.11.0).
+3. **System-Apps**, mit Buildroot 2026.08.3 neu gebaut – unter *Apps* aktualisieren: Der MQTT-Broker (Mosquitto 2.1.4) nimmt einen Wert an (Schritt 7 von 14zzf); OpenVPN (OpenSSL 3.5.10) und Tailscale (Go 1.27.4) verbinden; FTP über TLS geht.
+4. **FTP:** Als Benutzer anmelden: Die Freigaben sind da wie vorher. Per SSH gehört `ls -ld /tmp/shareos-ftp` dem Benutzer `root`.
+5. **Kameras (MediaMTX):** Die Kameras sind live und nehmen auf wie vorher. Per SSH antwortet `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9997/v3/paths/list` mit `401` (die API braucht jetzt ihr Konto); `ls -l /etc/shareos/camera/api.pw` zeigt `-rw-------`.
+6. **WireGuard (ausgehendes VPN), PDF-Drucker, Scanner, Sensoren:** verbinden, eine Seite drucken, eine Seite scannen, einen Wert senden – wie vorher. `ls -ld /tmp/shareos-wireguard /tmp/shareos-pdfprinter /tmp/shareos-scanner /tmp/shareos-sensors /tmp/shareos-mqtt`: alle gehören `root`, der WireGuard-Ordner ist `drwx------`.
+
 ## 14zze. FTP pro Freigabe, beiseitegelegte Systemdateien (0.4.0-beta.4)
 
 Schritt 1 **vor** dem Update auf 0.4.0-beta.4 (noch auf 0.4.0-beta.3), am besten auf einer Box der DNS-320L-Familie. Die DNS-323 legt Dateien erst mit der nächsten Revision ihres Startsystems beiseite.

@@ -35,7 +35,7 @@
 //
 //   SHAREOS_ROOT=<dir>   fake root (tests); SHAREOS_WG_PATH: PATH for ip/wg/modprobe
 //
-import { readfile, writefile, unlink, stat, popen, chmod, mkdir } from 'fs';
+import { readfile, writefile, unlink, stat, lstat, popen, chmod, mkdir } from 'fs';
 import { cursor } from 'uci';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
@@ -59,12 +59,23 @@ function sh(cmd) {
 }
 function out(o) { print(sprintf('%J\n', o)); }
 function die(msg) { out({ error: msg }); exit(1); }
+// a folder of this account (root) below /tmp: whatever another account put
+// there first – a link, a file, a folder of its own – goes, so root never
+// writes into a folder someone else controls
+function own_dir(d, mode) {
+	let me = stat('/proc/self')?.uid, s = lstat(d);
+	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
+	sh('mkdir -p ' + shq(d));
+	s = lstat(d);
+	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	chmod(d, mode);
+}
 function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
 function cfg() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
 function installed() { return stat(WG)?.type == 'file'; }
 function need_wg() { if (!installed()) die('WireGuard is not installed (system app "wireguard" in the store)'); }
 function wg(args) { return sh(shq(WG) + ' ' + args); }
-function private_dir_run() { sh('umask 077; mkdir -p ' + shq(RUN)); chmod(RUN, 0700); }
+function private_dir_run() { own_dir(RUN, 0700); }
 function private_dir(d) { sh('umask 077; mkdir -p ' + shq(d ?? DIR)); chmod(DIR, 0700); if (d) chmod(d, 0700); }
 function write_secret(f, s) { writefile(f, s); chmod(f, 0600); }
 function sec(prefix, n) { return prefix + replace(lc(n), /[^a-z0-9]/g, '_'); }

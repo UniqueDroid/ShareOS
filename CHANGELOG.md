@@ -11,6 +11,10 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 
 ## Unreleased
 
+- **Kernel 6.18.71** (from 6.18.70): fixes of the SMB server, overlayfs, TCP and the watchdog of the DNS-327L. On the DNS-323 this update writes kernel and start system to the flash once (revision 5). (#372)
+- **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
+- **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
+
 ## 0.4.0-beta.7
 
 A new box, the DNS-327L; messages and errors in the language of the box; the fan can stop while the drives sleep.

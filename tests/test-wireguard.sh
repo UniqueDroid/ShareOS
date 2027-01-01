@@ -118,8 +118,11 @@ check "import: unknown section refused" "imp \"\$(printf '[Foo]\nx = 1\n')\" | r
 
 : > "$F/log"
 printf 'PUB\t203.0.113.20:51820\n' > "$F/wg-out.endpoints"
+# a state folder another account made first (here a link) is not used
+rm -rf "$R/tmp/shareos-wireguard"; mkdir -p "$R/planted"; ln -s "$R/planted" "$R/tmp/shareos-wireguard"
 check "connect (all traffic): interface up" "run connect office | js \"d['running'] and d['profile']=='office'\""
 check "connect: keys from files, peer with endpoint and keepalive, address, MTU" "log | grep -q \"wg set wg-out private-key $R/tmp/shareos-wireguard/key\" && log | grep -q \"peer $K2 preshared-key $R/tmp/shareos-wireguard/psk0 endpoint vpn.example.net:51820 persistent-keepalive 25 allowed-ips 0.0.0.0/0,::/0\" && log | grep -qx \"ip addr add 10.66.0.2/32 dev wg-out\" && log | grep -qx 'ip link set wg-out mtu 1420 up'"
+check "connect: the key went into a folder of its own (0700), not into one put there first" "[ ! -L $R/tmp/shareos-wireguard ] && [ \"\$(stat -c %a $R/tmp/shareos-wireguard)\" = 700 ] && [ -z \"\$(ls -A $R/planted)\" ]"
 check "connect: key files removed again" "[ ! -e $R/tmp/shareos-wireguard/key ] && [ ! -e $R/tmp/shareos-wireguard/psk0 ]"
 check "all traffic: endpoint past the tunnel, then 0/1 and 128/1 through it" "log | grep -qx 'ip route add 203.0.113.20/32 via 192.168.1.1 dev eth0' && log | grep -qx 'ip route add 0.0.0.0/1 dev wg-out' && log | grep -qx 'ip route add 128.0.0.0/1 dev wg-out'"
 check "no IPv6 address without IPv6" "! log | grep -q 'fd00::2'"
