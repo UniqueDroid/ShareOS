@@ -189,7 +189,11 @@
  *                                  ports, max, cameras [{id, name, url, sub_url,
  *                                  user, password (true/false – never sent
  *                                  back), record, ready, viewers}]} – ready and
- *                                  viewers null with go2rtc (it does not tell)
+ *                                  viewers null with go2rtc (it does not tell);
+ *                                  a Xiaomi camera also has mac and missing:
+ *                                  null, "program" (go2rtc must be chosen) or
+ *                                  "account" (sign in); xiaomi: the id of the
+ *                                  Xiaomi account or null
  *   .set({enabled, backend, folder, keep_days, keep_gb})   backend "auto",
  *                                  "mediamtx" or "go2rtc"; folder: recordings,
  *                                  /mnt/<volume>/… inside a share (MediaMTX
@@ -200,8 +204,25 @@
  *                                  change; url/sub_url rtsp://host[:port]/path
  *                                  (the account in user/password, not in the
  *                                  address); password "" removes it; resolves
- *                                  to the status with the camera's id
+ *                                  to the status with the camera's id. A
+ *                                  Xiaomi camera: url and mac from the list
+ *                                  below (url + "&subtype=sd" as sub_url for
+ *                                  the small picture), no user and password
  *   .removeCamera(id)
+ *   .xiaomi (ShareOS 0.4.0+)       cameras of Mi Home, with go2rtc only:
+ *     .login({username, password, cloud: true})   then, if asked, {captcha}
+ *                                  or {verify}. cloud: the user has read that
+ *                                  these cameras need the internet and a
+ *                                  Xiaomi account; without it login refuses
+ *     .list(region)                  cn, de (Europe), i2, ru, sg, tw or us
+ *     .state()                       both come back at once with state
+ *                                  "running"; ask here until it is another:
+ *                                  {account, state "idle", "captcha" {captcha:
+ *                                  picture, base64}, "verify" {verify: where
+ *                                  the code went}, "signed-in", "list" {region,
+ *                                  cameras [{name, url, mac}]}}; rejects with
+ *                                  the reason when Xiaomi refused
+ *     .logout()                      the box forgets the account
  *   .access()                      {backend, running, host, tls, user
  *                                  ("viewer"), password, cameras {<id>: MediaMTX
  *                                  {rtsp, whep, hls, sub, recorded} | go2rtc
@@ -754,10 +775,20 @@
 		},
 		saveCamera: function (o) {
 			var a = {}; o = o || {};
-			['id', 'name', 'url', 'sub_url', 'user', 'password', 'record'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+			['id', 'name', 'url', 'sub_url', 'user', 'password', 'record', 'mac'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
 			return cgiCall('camera', 'cam_set', a);
 		},
-		removeCamera: function (id) { return cgiCall('camera', 'cam_remove', { id: id }); }
+		removeCamera: function (id) { return cgiCall('camera', 'cam_remove', { id: id }); },
+		xiaomi: {
+			login: function (o) {
+				var a = {}; o = o || {};
+				['username', 'password', 'captcha', 'verify', 'cloud'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+				return cgiCall('camera', 'xiaomi_login', a);
+			},
+			list: function (region) { return cgiCall('camera', 'xiaomi_list', { region: region }); },
+			state: function () { return cgiCall('camera', 'xiaomi_state'); },
+			logout: function () { return cgiCall('camera', 'xiaomi_logout'); }
+		}
 	} : null;
 	/* checks from the box (permissions "files" + "netcheck", admins) */
 	var netcheck = fs ? {

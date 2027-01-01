@@ -5,9 +5,16 @@
 //
 //   shareos-camera status              cameras, settings, state (JSON)
 //   shareos-camera set                 stdin JSON {enabled, backend, folder, keep_days, keep_gb}
-//   shareos-camera cam-set             stdin JSON {id, name, url, sub_url, user, password, record}
-//                                      a camera: new (without id) or changed
+//   shareos-camera cam-set             stdin JSON {id, name, url, sub_url, user, password, record,
+//                                      mac} a camera: new (without id) or changed
 //   shareos-camera cam-remove <id>
+//   shareos-camera xiaomi-login        stdin JSON {username, password, cloud: true}, then, when
+//                                      asked, {captcha} or {verify}
+//   shareos-camera xiaomi-list <region>   the cameras of the Xiaomi account
+//   shareos-camera xiaomi-state        what the last of these two found
+//   shareos-camera xiaomi-logout
+//                                      (bg after login and list: come back at
+//                                      once, the result is in xiaomi-state)
 //   shareos-camera access              address, account and stream addresses for
 //                                      viewers (JSON)
 //   shareos-camera viewer-reset        a new password for the viewer account
@@ -25,6 +32,13 @@
 // recording). Only one runs ("backend"; empty: MediaMTX when installed).
 // Motion detection stays on the camera.
 //
+// Xiaomi cameras (Mi Home) have no RTSP. go2rtc reads them in the home network
+// and gets the keys for each connection from Xiaomi with the account's token
+// (needs the internet); MediaMTX cannot. For the sign-in and the list a second
+// go2rtc runs for a moment, reachable only for root on a socket in a private
+// folder: the running service never offers go2rtc's Xiaomi page, because every
+// viewer could use it. The password is not kept, only the token (root only).
+//
 // Access: one account "viewer" with its own random password, allowed only
 // from private networks (home network, Tailscale, VPN) – with MediaMTX
 // enforced by the program, with go2rtc by the password alone. Remote access
@@ -37,7 +51,7 @@
 //
 //   SHAREOS_ROOT=<dir>  fake root (tests); SHAREOS_CAMERA_PATH: PATH for the tools
 //
-import { readfile, writefile, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
+import { readfile, writefile, rename, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
 import { cursor } from 'uci';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
@@ -46,12 +60,24 @@ const DIR = ROOT + '/etc/shareos/camera';
 const RUN = ROOT + '/tmp/shareos-camera';
 const PID = RUN + '/pid', LOG = RUN + '/log', CONF = RUN + '/config.yml';
 const USER = 'camera';
+const ARP = RUN + '/arp';
+// the sign-in to Xiaomi: token kept in DIR, the rest only while it lasts
+const TOKEN = DIR + '/xiaomi.json';
+const CLOUD = 'Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection';
+// (XRUN is root's; the helper owns only XDIR)
+const XRUN = ROOT + '/run/shareos-camera-xiaomi', XDIR = XRUN + '/go2rtc';
+const XPID = XRUN + '/pid', XCONF = XDIR + '/go2rtc.yaml', XSOCK = XDIR + '/socket', XSTATE = XRUN + '/state.json';
+const SELF = getenv('SHAREOS_CAMERA_SELF') ?? '/usr/sbin/shareos-camera';
 const MAX_CAMS = 8;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,23}$/;
 const VOL_RE = /^\/mnt\/([a-z0-9_-]+)\//;
 // below a volume, no hidden parts (not .shareos, not ..)
 const FOLDER_RE = /^\/mnt\/[a-z0-9_-]+(\/[^\/.][^\/]*)+$/;
 const URL_RE = /^(rtsps?):\/\/(([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/?=&%:+,;-]*)?)$/;
+// a Xiaomi camera: xiaomi://<IPv4>?did=…&model=…&region=…[&subtype=…]
+const XIAOMI_RE = /^xiaomi:\/\/([0-9]{1,3}(\.[0-9]{1,3}){3})\?(did=[A-Za-z0-9._-]{1,64}&model=[A-Za-z0-9._-]{1,64})&region=(cn|de|i2|ru|sg|tw|us)(&subtype=(hd|sd|auto|[0-5]))?$/;
+const REGION_RE = /^(cn|de|i2|ru|sg|tw|us)$/;
+const MAC_RE = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
 // private networks: home, Tailscale (100.64/10), VPN tunnels, the box itself
 const PRIVATE = [ '127.0.0.1/32', '::1/128', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', 'fc00::/7', 'fe80::/10' ];
 
@@ -107,6 +133,12 @@ function pct(s) {
 
 // UCI section of a camera (section names have no "-")
 function sec(id) { return 'cam_' + replace(id, /-/g, '_'); }
+function is_xiaomi(url) { return index(url ?? '', 'xiaomi:') == 0; }
+// the Xiaomi account that is signed in: {id, token}
+function account() {
+	let a = jparse(readfile(TOKEN) || 'null');
+	return type(a) == 'object' && match(a.id ?? '', /^[0-9]+$/) && a.token ? a : null;
+}
 function installed(b) { return stat(BACKENDS[b].bin)?.type == 'file'; }
 function conf() {
 	let c = cfg();
@@ -127,7 +159,7 @@ function cameras() {
 	cfg().foreach('camera', 'cam', (x) => {
 		let id = x.id ?? '';
 		if (!match(id, ID_RE) || x['.name'] != sec(id)) return;
-		push(l, { id, name: x.name ?? id, url: x.url ?? '', sub_url: x.sub_url ?? '', user: x.user ?? '',
+		push(l, { id, name: x.name ?? id, url: x.url ?? '', sub_url: x.sub_url ?? '', user: x.user ?? '', mac: x.mac ?? '',
 			record: x.record == '1', password: !!stat(DIR + '/' + id + '.pw') });
 	});
 	return l;
@@ -192,8 +224,8 @@ function tls_files() {
 	return (stat(crt)?.size > 0 && stat(key)?.size > 0) ? { crt, key } : null;
 }
 
-function pid() {
-	let p = +rd(PID);
+function pid(f) {
+	let p = +rd(f ?? PID);
 	if (!(p > 1)) return null;
 	let cl = readfile(ROOT + '/proc/' + p + '/cmdline') ?? '';
 	return index(cl, 'mediamtx') >= 0 || index(cl, 'go2rtc') >= 0 ? p : null;
@@ -201,6 +233,10 @@ function pid() {
 
 // the camera's address with its account (password from the root-only file)
 function source(cam, url) {
+	if (is_xiaomi(url)) {
+		let x = match(url, XIAOMI_RE), a = account();
+		return x && a ? 'xiaomi://' + a.id + ':' + x[4] + '@' + x[1] + '?' + x[3] + (x[5] ?? '') : null;
+	}
 	let m = match(url, URL_RE);
 	if (!m) return null;
 	let pw = rd(DIR + '/' + cam.id + '.pw');
@@ -242,6 +278,7 @@ function mediamtx_conf(c, cams, pw, tls, api) {
 		}
 	}
 	for (let cam in cams) {
+		if (is_xiaomi(cam.url)) continue;
 		let main = source(cam, cam.url);
 		if (!main) continue;
 		let record = rec && cam.record;
@@ -254,7 +291,8 @@ function mediamtx_conf(c, cams, pw, tls, api) {
 }
 
 function go2rtc_conf(c, cams, pw, tls) {
-	let streams = {};
+	let streams = {}, a = account(), xiaomi = {};
+	if (a && length(filter(cams, (cam) => is_xiaomi(cam.url)))) xiaomi[a.id] = a.token;
 	for (let cam in cams) {
 		let main = source(cam, cam.url);
 		if (!main) continue;
@@ -264,7 +302,8 @@ function go2rtc_conf(c, cams, pw, tls) {
 	}
 	return {
 		// no exec, ffmpeg, echo or expr: nothing in it runs programs
-		app: { modules: [ 'api', 'ws', 'http', 'rtsp', 'webrtc', 'mp4', 'hls', 'mjpeg' ] },
+		app: { modules: [ 'api', 'ws', 'http', 'rtsp', 'webrtc', 'mp4', 'hls', 'mjpeg',
+			...(length(xiaomi) ? [ 'xiaomi' ] : []) ] },
 		api: {
 			// with HTTPS only the TLS port is open to the network
 			listen: tls ? '127.0.0.1:1984' : ':1984',
@@ -273,7 +312,8 @@ function go2rtc_conf(c, cams, pw, tls) {
 			// no web interface, no config editor, no restart or exit – and no
 			// /api/streams: besides the list it adds, changes and deletes streams
 			// and pushes one to any address (PUT, PATCH, DELETE, POST ?dst=) for
-			// everyone with the viewer password
+			// everyone with the viewer password. No /api/xiaomi either: it lists the
+			// devices of the Xiaomi account and signs others in
 			allow_paths: [ '/api', '/api/ws', '/api/webrtc', '/api/frame.jpeg', '/api/frame.mp4',
 				'/api/stream.mp4', '/api/stream.m3u8', '/api/hls/playlist.m3u8', '/api/hls/init.mp4',
 				'/api/hls/segment.m4s', '/api/hls/segment.ts' ]
@@ -281,6 +321,7 @@ function go2rtc_conf(c, cams, pw, tls) {
 		rtsp: { listen: ':8554', username: 'viewer', password: pw },
 		webrtc: { listen: ':8555' },
 		log: { level: 'warn' },
+		xiaomi,
 		streams
 	};
 }
@@ -291,15 +332,48 @@ function curl(url, auth) {
 	return { status: i >= 0 ? +substr(r.out, i + 1) : 0, body: i >= 0 ? substr(r.out, 0, i) : '' };
 }
 
-function stop() {
-	let p = pid();
+function end(f) {
+	let p = pid(f);
 	if (p) {
 		sh('kill ' + p);
-		for (let i = 0; i < 50 && pid(); i++) sh('sleep 0.2');
-		if (pid()) sh('kill -9 ' + p);
+		for (let i = 0; i < 50 && pid(f); i++) sh('sleep 0.2');
+		if (pid(f)) sh('kill -9 ' + p);
 	}
-	unlink(PID);
+	unlink(f);
+}
+
+// Many Xiaomi cameras do not answer when the box asks the network for their
+// address (ARP): it reaches them only while they talk to it themselves. Their
+// hardware address is known from the account, so it is set while the service runs.
+function arp_clear() {
+	for (let ip in split(rd(ARP), '\n')) if (ip != '') sh('arp -d ' + shq(ip));
+	unlink(ARP);
+}
+function arp_set(cams) {
+	let l = [];
+	for (let cam in cams) {
+		let x = match(cam.url, XIAOMI_RE);
+		if (!x || !match(cam.mac, MAC_RE)) continue;
+		if (sh('arp -s ' + shq(x[1]) + ' ' + shq(cam.mac)).rc == 0) push(l, x[1]);
+	}
+	if (length(l)) writefile(ARP, join('\n', l) + '\n');
+}
+
+function stop() {
+	end(PID);
 	unlink(CONF);
+	arp_clear();
+}
+
+function service_user() {
+	sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
+		USER, USER, USER, USER, shq(RUN), USER));
+}
+// the program lives below .shareos on the apps drive (passable, not listable)
+function apps_passable() {
+	let apps = cfg().get('storage', 'global', 'apps');
+	if (apps && match(apps, /^[a-z0-9_-]+$/) && stat(ROOT + '/mnt/' + apps + '/.shareos')?.type == 'directory')
+		chmod(ROOT + '/mnt/' + apps + '/.shareos', 0711);
 }
 
 function start() {
@@ -307,13 +381,12 @@ function start() {
 	if (!b) die('no camera program installed (system app "mediamtx" or "go2rtc" in the store)');
 	if (pid()) return b;
 	let cams = cameras();
-	sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
-		USER, USER, USER, USER, shq(RUN), USER));
+	service_user();
 	own_dir(RUN, 0755);
-	// the program lives below .shareos on the apps drive (passable, not listable)
-	let apps = cfg().get('storage', 'global', 'apps');
-	if (apps && match(apps, /^[a-z0-9_-]+$/) && stat(ROOT + '/mnt/' + apps + '/.shareos')?.type == 'directory')
-		chmod(ROOT + '/mnt/' + apps + '/.shareos', 0711);
+	apps_passable();
+	// left behind when the program ended by itself
+	arp_clear();
+	if (b == 'go2rtc') arp_set(cams);
 	let tls = tls_files();
 	if (tls) {
 		sh(sprintf('umask 077; cp %s %s/tls.key && cp %s %s/tls.crt && chown %s %s/tls.key %s/tls.crt',
@@ -361,12 +434,15 @@ function status() {
 	for (let cam in cams) {
 		cam.ready = b == 'go2rtc' ? null : lv[cam.id]?.ready ?? false;
 		cam.viewers = b == 'go2rtc' ? null : lv[cam.id]?.readers ?? 0;
+		// why a Xiaomi camera has no picture: "program" (go2rtc must run), "account" (sign in)
+		cam.missing = !is_xiaomi(cam.url) ? null : b != 'go2rtc' ? 'program' : !account() ? 'account' : null;
 	}
 	return { installed: { mediamtx: installed('mediamtx'), go2rtc: installed('go2rtc') },
 		backend: b, chosen: c.backend || null, enabled: c.enabled, running: !!pid(),
 		record_supported: b ? BACKENDS[b].record : false,
 		folder: c.folder || null, folder_ok: folder_ok(c.folder), keep_days: c.keep_days, keep_gb: c.keep_gb,
-		tls: !!tls_files(), ports: b ? BACKENDS[b].ports : null, max: MAX_CAMS, cameras: cams };
+		tls: !!tls_files(), ports: b ? BACKENDS[b].ports : null, max: MAX_CAMS,
+		xiaomi: account()?.id, cameras: cams };
 }
 
 function restart_if_running() { if (pid()) { stop(); start(); } }
@@ -426,8 +502,15 @@ function cmd_cam_set() {
 	let url = a.url ?? cur?.url, sub = a.sub_url ?? cur?.sub_url ?? '';
 	// the account goes in its own fields, not into the address
 	for (let u in [ url, sub ]) if (index(u ?? '', '@') >= 0) die('put the account into user and password, not into the address');
-	if (!text_ok(url, 300) || !match(url, URL_RE)) die('invalid address (rtsp://<camera>[:port]/<path>)');
-	if (sub != '' && (!text_ok(sub, 300) || !match(sub, URL_RE))) die('invalid second address (rtsp://<camera>[:port]/<path>)');
+	let xm = is_xiaomi(url), form = xm ? 'xiaomi://<IPv4>?did=…&model=…&region=…' : 'rtsp://<camera>[:port]/<path>';
+	if (!text_ok(url, 300) || !match(url, xm ? XIAOMI_RE : URL_RE)) die('invalid address (' + form + ')');
+	if (sub != '' && (!text_ok(sub, 300) || !match(sub, xm ? XIAOMI_RE : URL_RE))) die('invalid second address (' + form + ')');
+	if (xm && backend() == 'mediamtx') die('Xiaomi cameras need go2rtc: choose it as the program');
+	if (xm && (a.user || a.password)) die('a Xiaomi camera uses the Xiaomi account, not user and password');
+	let mac = xm ? a.mac ?? cur?.mac ?? '' : '';
+	if (mac != '' && !(type(mac) == 'string' && match(mac, MAC_RE))) die('invalid hardware address (xx:xx:xx:xx:xx:xx)');
+	// what belonged to the RTSP address goes when a camera becomes a Xiaomi one
+	if (xm) { a.user = ''; a.password = ''; }
 	let user = a.user ?? cur?.user ?? '';
 	if (!text_ok(user, 64)) die('the account has at most 64 characters');
 	if (a.password != null && !text_ok(a.password, 128)) die('the password has at most 128 characters');
@@ -439,6 +522,7 @@ function cmd_cam_set() {
 	c.set('camera', s, 'url', url);
 	if (sub != '') c.set('camera', s, 'sub_url', sub); else c.delete('camera', s, 'sub_url');
 	if (user != '') c.set('camera', s, 'user', user); else c.delete('camera', s, 'user');
+	if (mac != '') c.set('camera', s, 'mac', lc(mac)); else c.delete('camera', s, 'mac');
 	c.set('camera', s, 'record', (a.record ?? cur?.record) ? '1' : '0');
 	c.commit('camera');
 	if (a.password != null) {
@@ -469,6 +553,7 @@ function cmd_access() {
 	let host = rd(ROOT + '/proc/sys/kernel/hostname') || 'shareos';
 	let web = tls ? 'https' : 'http', p = BACKENDS[b].ports, l = {};
 	for (let cam in cameras()) {
+		if (is_xiaomi(cam.url) && (b == 'mediamtx' || !account())) continue;
 		let s = cam.sub_url != '' ? cam.id + '_sub' : null;
 		if (b == 'mediamtx')
 			l[cam.id] = { rtsp: 'rtsp://' + host + ':' + p.rtsp + '/' + cam.id,
@@ -486,6 +571,139 @@ function cmd_access() {
 	let o = { backend: b, running: !!pid(), host, tls, user: 'viewer', password: viewer_pw(), cameras: l };
 	if (b == 'mediamtx' && folder_ok(conf().folder)) o.playback = web + '://' + host + ':' + p.playback;
 	out(o);
+}
+
+/* ---------- sign-in to Xiaomi and the list of its cameras ---------- */
+
+function xstate(o) {
+	own_dir(XRUN, 0711);
+	sh('umask 077; : > ' + shq(XSTATE + '.new'));
+	// in one step: the web interface may be reading it
+	writefile(XSTATE + '.new', sprintf('%J\n', { time: time(), ...o }));
+	rename(XSTATE + '.new', XSTATE);
+}
+function xstate_read() {
+	let s = jparse(readfile(XSTATE) || 'null');
+	if (type(s) != 'object') s = { state: 'idle' };
+	// a job that died leaves "running" behind
+	if (s.state == 'running' && time() - (s.time ?? 0) > 120) s = { state: 'error', error: 'no answer from Xiaomi' };
+	delete s.time;
+	return { account: account()?.id, ...s };
+}
+function xfail(msg) { end(XPID); sh('rm -rf ' + shq(XDIR)); xstate({ state: 'error', error: msg }); out(xstate_read()); exit(1); }
+
+// go2rtc with nothing but its Xiaomi page, on a socket below a folder only the
+// service user and root can enter; it ends by itself after ten minutes
+function helper_start(a) {
+	end(XPID);
+	service_user();
+	apps_passable();
+	sh(sprintf('umask 077; rm -rf %s; mkdir %s && : > %s', shq(XDIR), shq(XDIR), shq(XCONF)));
+	// block style: go2rtc adds the token to this file itself
+	writefile(XCONF, 'app:\n  modules: [ api, xiaomi ]\napi:\n  listen: ""\n  unix_listen: ' + XSOCK + '\n  allow_paths: [ /api/xiaomi ]\nlog:\n  level: error\n' +
+		(a ? sprintf('xiaomi:\n  "%s": %J\n', a.id, a.token) : ''));
+	sh(sprintf('chown -R %s %s', USER, shq(XDIR)));
+	let cmd = sprintf('exec timeout 600 env GOMEMLIMIT=32MiB GOGC=30 %s -config %s >/dev/null 2>&1', shq(BACKENDS.go2rtc.bin), shq(XCONF));
+	sh(sprintf('start-stop-daemon -S -b -m -p %s -c %s -x /bin/sh -- -c %s', shq(XPID), USER, shq(cmd)));
+	for (let i = 0; i < 50 && !stat(XSOCK); i++) sh('sleep 0.2');
+	if (!stat(XSOCK)) xfail('go2rtc did not start');
+}
+function helper(path, body) {
+	let f = XRUN + '/body';
+	if (body != null) { sh('umask 077; : > ' + shq(f)); writefile(f, body); }
+	let r = sh('curl -s -m 60 --max-filesize 2097152 --unix-socket ' + shq(XSOCK) + (body != null ? ' --data-binary @' + shq(f) : '') +
+		' -w ' + shq('\n%{http_code}') + ' ' + shq('http://localhost/api/xiaomi' + path));
+	unlink(f);
+	let i = rindex(r.out, '\n');
+	return { status: i >= 0 ? +substr(r.out, i + 1) : 0, body: i >= 0 ? substr(r.out, 0, i) : '' };
+}
+function reason(r) { return r.status ? substr(replace(trim(r.body), /[[:cntrl:]]+/g, ' '), 0, 200) || 'failed' : 'no answer from Xiaomi'; }
+
+function login(a) {
+	let step = a.username != null ? 'username' : a.captcha != null ? 'captcha' : 'verify';
+	if (step == 'username') helper_start(null);
+	else if (!pid(XPID)) xfail('the sign-in took too long, start again');
+	let body = step + '=' + pct(a[step]) + (step == 'username' ? '&password=' + pct(a.password) : '');
+	let r = helper('', body), j = r.status == 401 ? jparse(r.body) : null;
+	if (type(j) == 'object' && j.captcha) { xstate({ state: 'captcha', captcha: j.captcha }); return; }
+	let to = type(j) == 'object' ? j.verify_email ?? j.verify_phone : null;
+	if (to) { xstate({ state: 'verify', verify: to }); return; }
+	if (r.status != 200) xfail(reason(r));
+	let m = match(readfile(XCONF) ?? '', /\nxiaomi:\n[ \t]+["']?([0-9]+)["']?:[ \t]*["']?([^"' \t\r\n]+)/);
+	end(XPID);
+	sh('rm -rf ' + shq(XDIR));
+	if (!m) xfail('Xiaomi gave no token');
+	private_dir();
+	sh('umask 077; : > ' + shq(TOKEN));
+	writefile(TOKEN, sprintf('%J\n', { id: m[1], token: m[2] }));
+	chmod(TOKEN, 0600);
+	// a program of its own: when the service does not start, the sign-in still counts
+	if (pid()) sh(shq(SELF) + ' restart');
+	xstate({ state: 'signed-in' });
+}
+
+function list(region) {
+	let a = account();
+	if (!a) xfail('sign in to Xiaomi first');
+	helper_start(a);
+	let r = helper('?id=' + a.id + '&region=' + region), j = jparse(r.body), l = [];
+	end(XPID);
+	sh('rm -rf ' + shq(XDIR));
+	// 404 "no sources": the account has no cameras in this region
+	if (r.status != 200 && !(r.status == 404 && index(r.body, 'no sources') >= 0)) xfail(reason(r));
+	for (let s in (type(j) == 'object' && type(j.sources) == 'array' ? j.sources : [])) {
+		let u = match(s.url ?? '', /@([0-9.]+)\?(did=[^&]+&model=[^&]+)$/);
+		let mac = match(s.info ?? '', /mac: (([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})/);
+		let url = u ? 'xiaomi://' + u[1] + '?' + u[2] + '&region=' + region : '';
+		// without an address in the home network go2rtc cannot reach it
+		if (match(url, XIAOMI_RE)) push(l, { name: s.name ?? '', url, mac: mac ? lc(mac[1]) : '' });
+	}
+	xstate({ state: 'list', region, cameras: l });
+}
+
+function cmd_xiaomi(what, args) {
+	if (!installed('go2rtc')) die('go2rtc is not installed (system app in the store)');
+	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
+	let bg = index(args, 'bg') >= 0, a;
+	if (what == 'login') {
+		a = stdin_json();
+		for (let k in [ 'username', 'password', 'captcha', 'verify' ])
+			if (a[k] != null && !(text_ok(a[k], 256) && a[k] != '')) die('invalid ' + k);
+		if (a.username != null ? a.password == null : (a.captcha == null) == (a.verify == null))
+			die('username and password, or the answer to captcha or verify');
+		// said before the password goes anywhere: the other cameras need no cloud
+		if (a.username != null && a.cloud !== true) die(CLOUD + ' ("cloud": true to go on)');
+	} else {
+		a = { region: args[0] ?? '' };
+		if (!match(a.region, REGION_RE)) die('region: cn, de, i2, ru, sg, tw or us');
+	}
+	xstate({ state: 'running' });
+	if (bg) {
+		// the web interface waits for every call: it reads the result later
+		let f = XRUN + '/job';
+		sh('umask 077; : > ' + shq(f));
+		writefile(f, sprintf('%J', a));
+		sh(sprintf('( %s xiaomi-job %s </dev/null >/dev/null 2>&1 & )', shq(SELF), what));
+	} else if (what == 'login') login(a);
+	else list(a.region);
+	out(xstate_read());
+}
+
+function cmd_xiaomi_job(what) {
+	let f = XRUN + '/job', a = jparse(readfile(f) || 'null');
+	unlink(f);
+	if (type(a) != 'object') xfail('failed');
+	if (what == 'login') login(a); else list(a.region);
+}
+
+function cmd_xiaomi_logout() {
+	// a sign-in that is still running would bring the token back
+	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
+	end(XPID);
+	unlink(TOKEN);
+	sh('rm -rf ' + shq(XRUN));
+	restart_if_running();
+	out(xstate_read());
 }
 
 // recordings over keep_gb: the oldest segments go, never the newest of a camera
@@ -522,15 +740,20 @@ case 'set': cmd_set(); break;
 case 'cam-set': cmd_cam_set(); break;
 case 'cam-remove': cmd_cam_remove(ARGV[1]); break;
 case 'access': cmd_access(); break;
+case 'xiaomi-login': cmd_xiaomi('login', slice(ARGV, 1)); break;
+case 'xiaomi-list': cmd_xiaomi('list', slice(ARGV, 1)); break;
+case 'xiaomi-job': cmd_xiaomi_job(ARGV[1]); break;
+case 'xiaomi-state': out(xstate_read()); break;
+case 'xiaomi-logout': cmd_xiaomi_logout(); break;
 case 'viewer-reset': unlink(DIR + '/viewer.pw'); viewer_pw(); restart_if_running(); out({ ok: true }); break;
 case 'prune': cmd_prune(); break;
 case 'boot':
 	if (conf().enabled && backend()) { start(); out(status()); } else out({ started: false });
 	break;
 case 'restart': stop(); if (conf().enabled) start(); out(status()); break;
-case 'stop-all': stop(); out({ ok: true }); break;
+case 'stop-all': stop(); end(XPID); sh('rm -rf ' + shq(XDIR)); out({ ok: true }); break;
 case 'log': { let t = readfile(LOG) ?? ''; out({ log: length(t) > 16384 ? substr(t, length(t) - 16384) : t }); break; }
 default:
-	print('usage: shareos-camera status|set|cam-set|cam-remove|access|viewer-reset|prune|boot|restart|stop-all|log\n');
+	print('usage: shareos-camera status|set|cam-set|cam-remove|xiaomi-login|xiaomi-list|xiaomi-state|xiaomi-logout|access|viewer-reset|prune|boot|restart|stop-all|log\n');
 	exit(2);
 }
