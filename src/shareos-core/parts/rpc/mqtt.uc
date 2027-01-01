@@ -45,18 +45,13 @@ add_methods({
 		}
 	},
 
-	// the same for apps with the permission "sensors" (/_shareos/cgi/sensors): reading only
+	// apps with the permission "sensors" (/_shareos/cgi/sensors) read the same.
+	// Only the right is checked here: the history of a day can be more than rpcd
+	// can hand over (#374)
 	'shareos.appsensors': {
-		list: {
+		allowed: {
 			args: { grant: '' },
-			call: function(req) { return app_grant_perm(req.args.grant, 'sensors') ? mqtt_call('list', null, SENSORS) : { error: 'no access' }; }
-		},
-		data: {
-			args: { grant: '', ids: [], from: 0, to: 0 },
-			call: function(req) {
-				if (!app_grant_perm(req.args.grant, 'sensors')) return { error: 'no access' };
-				return mqtt_call('data', { ids: req.args.ids, from: req.args.from, to: req.args.to }, SENSORS);
-			}
+			call: function(req) { return { ok: !!app_grant_perm(req.args.grant, 'sensors') }; }
 		}
 	}
 });

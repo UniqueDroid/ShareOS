@@ -85,7 +85,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `trash.uc` | trash of the file browser | 133 |
 | `media.uc` | shareos.dlna, appmedia, media jobs | 349 |
 | `ftp.uc` | shareos.ftp | 47 |
-| `mqtt.uc` | shareos.mqtt, shareos.appsensors | 62 |
+| `mqtt.uc` | shareos.mqtt, shareos.appsensors | 57 |
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |
 | `app-perms.uc` | permissions of apps: appsys, appnet, appvault, appnotify, appdocker, apptuya | 214 |
 | `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 418 |
