@@ -13,6 +13,9 @@ TOP=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${1:-}
 UCODE=${BIN:+$BIN/}ucode
 P="$TOP/src/shareos-core/usr/sbin/shareos-wireguard"
+# the sentences of the errors: built from po/ (not kept in the repository)
+"$TOP/src/shareos-core/build-parts.sh"
+export SHAREOS_TEXTS=$TOP/src/shareos-core/usr/share/shareos/texts.json
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 R=$T/root F=$T/fake
 mkdir -p "$R/etc/config" "$R/proc/sys/kernel" "$R/proc/sys/net/ipv4" "$R/sys/class/net" "$R/tmp" "$R/opt/shareos/bin" "$F"
@@ -58,7 +61,7 @@ pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; failed=$((failed+1)); fi; }
 
 check "without the system app: not installed" "run status | js \"not d['installed'] and not d['server']['running']\""
-check "without the system app: server refuses to start" "runj '{\"enabled\":true}' server-set | js \"'not installed' in d.get('error','')\""
+check "without the system app: server refuses to start" "runj '{\"enabled\":true}' server-set | js \"d.get('error_kind')=='wg-not-installed'\""
 
 cp "$F/wg" "$R/opt/shareos/bin/wg"
 : > "$F/log"
@@ -75,8 +78,8 @@ pub=$(python3 -c "import hashlib,base64;print(base64.b64encode(hashlib.sha256(op
 check "device configuration: PublicKey is the box's" "echo '$out' | js \"'PublicKey = $pub' in d['config']\""
 check "running server takes the device: its /32 with the pre-shared key from a file" "log | grep -q \"peer .* preshared-key $R/etc/shareos/vpn/wg/peers/phone.psk allowed-ips 10.9.0.2/32\""
 check "second device: .3" "run peer-add laptop | js \"d['ip']=='10.9.0.3'\""
-check "same name again: refused" "run peer-add Phone | js \"'exists' in d.get('error','')\""
-check "invalid name: refused" "run peer-add 'a b;rm' | js \"'invalid' in d.get('error','')\""
+check "same name again: refused" "run peer-add Phone | js \"d.get('error_kind')=='vpn-device-exists'\""
+check "invalid name: refused" "run peer-add 'a b;rm' | js \"d.get('error_kind')=='vpn-device-name-invalid'\""
 check "configuration again: the same device key" "run peer-config phone | js \"d['config'].split('PrivateKey = ')[1].split(chr(10))[0]=='\$(cat $R/etc/shareos/vpn/wg/peers/phone.key)'\""
 
 for k in "$R"/etc/shareos/vpn/wg/box.key "$R"/etc/shareos/vpn/wg/peers/*.key "$R"/etc/shareos/vpn/wg/peers/*.psk; do
@@ -84,8 +87,8 @@ for k in "$R"/etc/shareos/vpn/wg/box.key "$R"/etc/shareos/vpn/wg/peers/*.key "$R
 done
 check "no private or pre-shared key on a command line" "true"
 
-check "VPN network = home network: refused" "runj '{\"net\":\"192.168.1.0\"}' server-set | js \"'home network' in d.get('error','')\""
-check "new VPN network while devices exist: refused" "runj '{\"net\":\"10.20.0.0\"}' server-set | js \"'remove the devices' in d.get('error','')\""
+check "VPN network = home network: refused" "runj '{\"net\":\"192.168.1.0\"}' server-set | js \"d.get('error_kind')=='vpn-net-is-lan'\""
+check "new VPN network while devices exist: refused" "runj '{\"net\":\"10.20.0.0\"}' server-set | js \"d.get('error_kind')=='wg-net-has-devices'\""
 check "home network on: forwarding on, devices get its route" "runj '{\"lan\":true}' server-set >/dev/null && [ \"\$(cat $R/proc/sys/net/ipv4/ip_forward)\" = 1 ] && run peer-config phone | js \"'AllowedIPs = 10.9.0.0/24, 192.168.1.0/24' in d['config']\""
 check "home network off: forwarding off again (was off before)" "runj '{\"lan\":false}' server-set >/dev/null && [ \"\$(cat $R/proc/sys/net/ipv4/ip_forward)\" = 0 ]"
 echo 1 > "$R/proc/sys/net/ipv4/ip_forward"
@@ -111,10 +114,10 @@ conf=$(printf '[Interface]\nPrivateKey = %s\nAddress = 10.66.0.2/32, fd00::2/128
 imp() { python3 -c "import json,sys; print(json.dumps({'text': sys.argv[1], 'full': sys.argv[2]=='1'}))" "$1" "${2:-1}"; }
 check "import: scripts and DNS left out, endpoint, all traffic possible" "imp \"\$conf\" | run import office | js \"d['ok'] and d['removed']==['DNS','PostUp'] and d['endpoint']=='vpn.example.net:51820' and d['full_possible']\""
 check "import: the stored profile is root only" "[ \"\$(stat -c %a $R/etc/shareos/vpn/wg/client/office.json)\" = 600 ]"
-check "import: same name again refused" "imp \"\$conf\" | run import office | js \"'exists' in d.get('error','')\""
-check "import: invalid private key refused" "imp \"\$(echo \"\$conf\" | sed 's/^PrivateKey = .*/PrivateKey = abc/')\" | run import bad | js \"'PrivateKey' in d.get('error','')\""
-check "import: no endpoint refused" "imp \"\$(echo \"\$conf\" | grep -v Endpoint)\" | run import bad | js \"'Endpoint' in d.get('error','')\""
-check "import: unknown section refused" "imp \"\$(printf '[Foo]\nx = 1\n')\" | run import bad | js \"'unknown section' in d.get('error','')\""
+check "import: same name again refused" "imp \"\$conf\" | run import office | js \"d.get('error_kind')=='vpn-profile-exists'\""
+check "import: invalid private key refused" "imp \"\$(echo \"\$conf\" | sed 's/^PrivateKey = .*/PrivateKey = abc/')\" | run import bad | js \"d.get('error_kind')=='wg-no-privatekey'\""
+check "import: no endpoint refused" "imp \"\$(echo \"\$conf\" | grep -v Endpoint)\" | run import bad | js \"d.get('error_kind')=='wg-no-endpoint'\""
+check "import: unknown section refused" "imp \"\$(printf '[Foo]\nx = 1\n')\" | run import bad | js \"d.get('error_kind')=='wg-section-unknown' and d['error_args']=={'section':'Foo'}\""
 
 : > "$F/log"
 printf 'PUB\t203.0.113.20:51820\n' > "$F/wg-out.endpoints"
@@ -147,6 +150,11 @@ runj '{"enabled":true}' server-set >/dev/null; run disconnect >/dev/null; rmdir 
 check "boot: server and the autostart profile come up" "run boot | js \"d['running'] and d['profile']=='office'\" && [ -d $R/sys/class/net/wg-box ]"
 check "stop-all: both down" "run stop-all >/dev/null; [ ! -d $R/sys/class/net/wg-box ] && [ ! -d $R/sys/class/net/wg-out ]"
 check "remove profile" "run remove lab | js \"[p['name'] for p in d['profiles']]==['office']\" && [ ! -e $R/etc/shareos/vpn/wg/client/lab.json ]"
+
+# an English box says the sentences as before (the app NetTunnel of older
+# versions recognizes them); a box in another language says them in its own
+check "English box: the sentence is the one the VPN app knows" "run peer-add 'a b;rm' | js \"d['error']=='invalid device name (letters, digits, - _ .)'\""
+check "German box: the sentence is German, the kind the same" "SHAREOS_LANG=de run peer-add 'a b;rm' | js \"d['error_kind']=='vpn-device-name-invalid' and d['error'].startswith('Ungültiger Gerätename')\""
 
 echo "$pass passed, $failed failed"
 [ "$failed" = 0 ]

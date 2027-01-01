@@ -11554,3 +11554,339 @@ msgstr "El cambio se detuvo antes de terminar: inícielo de nuevo o reinicie el 
 msgctxt "error:migrate-last-copy-failed"
 msgid "The last copy before switching failed – nothing was switched."
 msgstr "La última copia antes del cambio falló: no se cambió nada."
+
+#. Error a tool of the box reports (wg-cannot-write). Keep the values: {dir}
+#, fuzzy
+msgctxt "error:wg-cannot-write"
+msgid "cannot write {dir}"
+msgstr "No se puede escribir en {dir}."
+
+#. Error a tool of the box reports (wg-not-installed).
+#, fuzzy
+msgctxt "error:wg-not-installed"
+msgid "WireGuard is not installed (system app \"wireguard\" in the store)"
+msgstr "WireGuard no está instalado (app del sistema «wireguard» en la tienda)."
+
+#. Error a tool of the box reports (wg-key-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-key-failed"
+msgid "key could not be made: {detail}"
+msgstr "No se pudo crear la clave: {detail}"
+
+#. Error a tool of the box reports (wg-pubkey-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-pubkey-failed"
+msgid "public key could not be made: {detail}"
+msgstr "No se pudo crear la clave pública: {detail}"
+
+#. Error a tool of the box reports (wg-no-module).
+#, fuzzy
+msgctxt "error:wg-no-module"
+msgid "this firmware has no WireGuard in the kernel – update ShareOS"
+msgstr "Este firmware no tiene WireGuard en el kernel: actualice ShareOS."
+
+#. Error a tool of the box reports (wg-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-started"
+msgid "WireGuard did not start: {detail}"
+msgstr "WireGuard no se inició: {detail}"
+
+#. Error a tool of the box reports (vpn-port-invalid).
+#, fuzzy
+msgctxt "error:vpn-port-invalid"
+msgid "invalid port"
+msgstr "Puerto no válido."
+
+#. Error a tool of the box reports (wg-net-invalid).
+#, fuzzy
+msgctxt "error:wg-net-invalid"
+msgid "invalid VPN network (e.g. 10.9.0.0)"
+msgstr "Red VPN no válida (p. ej. 10.9.0.0)."
+
+#. Error a tool of the box reports (vpn-net-is-lan).
+#, fuzzy
+msgctxt "error:vpn-net-is-lan"
+msgid "the VPN network is the home network – choose another"
+msgstr "La red VPN es la red doméstica: elija otra."
+
+#. Error a tool of the box reports (wg-net-has-devices).
+#, fuzzy
+msgctxt "error:wg-net-has-devices"
+msgid "remove the devices before changing the VPN network"
+msgstr "Quite los dispositivos antes de cambiar la red VPN."
+
+#. Error a tool of the box reports (vpn-host-invalid).
+#, fuzzy
+msgctxt "error:vpn-host-invalid"
+msgid "invalid address"
+msgstr "Dirección no válida."
+
+#. Error a tool of the box reports (vpn-device-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-device-name-invalid"
+msgid "invalid device name (letters, digits, - _ .)"
+msgstr "Nombre de dispositivo no válido (letras, dígitos, - _ .)."
+
+#. Error a tool of the box reports (vpn-device-exists).
+#, fuzzy
+msgctxt "error:vpn-device-exists"
+msgid "a device with this name exists"
+msgstr "Ya existe un dispositivo con este nombre."
+
+#. Error a tool of the box reports (wg-no-address-left).
+#, fuzzy
+msgctxt "error:wg-no-address-left"
+msgid "no address left in the VPN network"
+msgstr "No queda ninguna dirección en la red VPN."
+
+#. Error a tool of the box reports (vpn-device-unknown).
+#, fuzzy
+msgctxt "error:vpn-device-unknown"
+msgid "unknown device"
+msgstr "Dispositivo desconocido."
+
+#. Error a tool of the box reports (wg-conf-empty).
+#, fuzzy
+msgctxt "error:wg-conf-empty"
+msgid "empty configuration"
+msgstr "La configuración está vacía."
+
+#. Error a tool of the box reports (wg-conf-too-big).
+#, fuzzy
+msgctxt "error:wg-conf-too-big"
+msgid "configuration too big"
+msgstr "La configuración es demasiado grande."
+
+#. Error a tool of the box reports (wg-section-unknown). Keep the values: {section}
+#, fuzzy
+msgctxt "error:wg-section-unknown"
+msgid "unknown section [{section}]"
+msgstr "Sección desconocida [{section}]."
+
+#. Error a tool of the box reports (wg-line-unreadable). Keep the values: {line}
+#, fuzzy
+msgctxt "error:wg-line-unreadable"
+msgid "cannot read the line \"{line}\""
+msgstr "No se puede leer la línea «{line}»."
+
+#. Error a tool of the box reports (wg-no-privatekey).
+#, fuzzy
+msgctxt "error:wg-no-privatekey"
+msgid "no valid PrivateKey in [Interface]"
+msgstr "No hay PrivateKey válida en [Interface]."
+
+#. Error a tool of the box reports (wg-no-address).
+#, fuzzy
+msgctxt "error:wg-no-address"
+msgid "no Address in [Interface]"
+msgstr "No hay Address en [Interface]."
+
+#. Error a tool of the box reports (wg-value-invalid). Keep the values: {key}, {value}
+#, fuzzy
+msgctxt "error:wg-value-invalid"
+msgid "invalid {key} {value}"
+msgstr "Valor no válido para {key}: {value}"
+
+#. Error a tool of the box reports (wg-key-invalid). Keep the values: {key}
+#, fuzzy
+msgctxt "error:wg-key-invalid"
+msgid "invalid {key}"
+msgstr "Valor no válido para {key}."
+
+#. Error a tool of the box reports (wg-no-peer).
+#, fuzzy
+msgctxt "error:wg-no-peer"
+msgid "no [Peer] in the configuration"
+msgstr "No hay [Peer] en la configuración."
+
+#. Error a tool of the box reports (wg-peer-no-publickey).
+#, fuzzy
+msgctxt "error:wg-peer-no-publickey"
+msgid "a [Peer] without a valid PublicKey"
+msgstr "Un [Peer] sin PublicKey válida."
+
+#. Error a tool of the box reports (wg-peer-no-allowedips).
+#, fuzzy
+msgctxt "error:wg-peer-no-allowedips"
+msgid "a [Peer] without AllowedIPs"
+msgstr "Un [Peer] sin AllowedIPs."
+
+#. Error a tool of the box reports (wg-no-endpoint).
+#, fuzzy
+msgctxt "error:wg-no-endpoint"
+msgid "no Endpoint: the box needs an address to connect to"
+msgstr "No hay Endpoint: el equipo necesita una dirección a la que conectarse."
+
+#. Error a tool of the box reports (vpn-profile-unknown).
+#, fuzzy
+msgctxt "error:vpn-profile-unknown"
+msgid "unknown profile"
+msgstr "Perfil desconocido."
+
+#. Error a tool of the box reports (wg-profile-damaged).
+#, fuzzy
+msgctxt "error:wg-profile-damaged"
+msgid "the stored profile is damaged"
+msgstr "El perfil guardado está dañado."
+
+#. Error a tool of the box reports (wg-not-connected). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-connected"
+msgid "WireGuard did not connect: {detail}"
+msgstr "WireGuard no se conectó: {detail}"
+
+#. Error a tool of the box reports (vpn-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-name-invalid"
+msgid "invalid name"
+msgstr "Nombre no válido."
+
+#. Error a tool of the box reports (vpn-profile-exists).
+#, fuzzy
+msgctxt "error:vpn-profile-exists"
+msgid "a profile with this name exists"
+msgstr "Ya existe un perfil con este nombre."
+
+#. Error a tool of the box reports (ovpn-profile-empty).
+#, fuzzy
+msgctxt "error:ovpn-profile-empty"
+msgid "empty profile"
+msgstr "El perfil está vacío."
+
+#. Error a tool of the box reports (ovpn-profile-too-big).
+#, fuzzy
+msgctxt "error:ovpn-profile-too-big"
+msgid "profile too big"
+msgstr "El perfil es demasiado grande."
+
+#. Error a tool of the box reports (ovpn-server-profile). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-server-profile"
+msgid "server profiles are not supported ({option})"
+msgstr "Los perfiles de servidor no son compatibles ({option})."
+
+#. Error a tool of the box reports (ovpn-file-outside). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-file-outside"
+msgid "the file of \"{option}\" must be inside the profile (<{option}>…</{option}>)"
+msgstr "El archivo de «{option}» debe estar dentro del perfil (<{option}>…</{option}>)."
+
+#. Error a tool of the box reports (ovpn-block-open). Keep the values: {block}
+#, fuzzy
+msgctxt "error:ovpn-block-open"
+msgid "block <{block}> is not closed"
+msgstr "El bloque <{block}> no está cerrado."
+
+#. Error a tool of the box reports (ovpn-no-remote).
+#, fuzzy
+msgctxt "error:ovpn-no-remote"
+msgid "no \"remote\" in the profile"
+msgstr "No hay «remote» en el perfil."
+
+#. Error a tool of the box reports (ovpn-auth-invalid).
+#, fuzzy
+msgctxt "error:ovpn-auth-invalid"
+msgid "invalid user name or password"
+msgstr "Nombre de usuario o contraseña no válidos."
+
+#. Error a tool of the box reports (ovpn-not-installed).
+#, fuzzy
+msgctxt "error:ovpn-not-installed"
+msgid "OpenVPN is not installed (system app \"openvpn\" in the store)"
+msgstr "OpenVPN no está instalado (app del sistema «openvpn» en la tienda)."
+
+#. Error a tool of the box reports (vpn-no-tun).
+#, fuzzy
+msgctxt "error:vpn-no-tun"
+msgid "this firmware has no tunnel support (TUN) – update ShareOS"
+msgstr "Este firmware no admite túneles (TUN): actualice ShareOS."
+
+#. Error a tool of the box reports (ovpn-needs-auth).
+#, fuzzy
+msgctxt "error:ovpn-needs-auth"
+msgid "the profile needs a user name and password"
+msgstr "El perfil necesita nombre de usuario y contraseña."
+
+#. Error a tool of the box reports (ovpn-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-not-started"
+msgid "OpenVPN did not start: {detail}"
+msgstr "OpenVPN no se inició: {detail}"
+
+#. Error a tool of the box reports (ovpn-certs-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-certs-failed"
+msgid "certificates could not be made: {detail}"
+msgstr "No se pudieron crear los certificados: {detail}"
+
+#. Error a tool of the box reports (ovpn-tlscrypt-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-tlscrypt-failed"
+msgid "tls-crypt key could not be made: {detail}"
+msgstr "No se pudo crear la clave tls-crypt: {detail}"
+
+#. Error a tool of the box reports (ovpn-server-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-server-not-started"
+msgid "the VPN server did not start: {detail}"
+msgstr "El servidor VPN no se inició: {detail}"
+
+#. Error a tool of the box reports (ovpn-proto-invalid).
+#, fuzzy
+msgctxt "error:ovpn-proto-invalid"
+msgid "invalid protocol"
+msgstr "Protocolo no válido."
+
+#. Error a tool of the box reports (ovpn-net-invalid).
+#, fuzzy
+msgctxt "error:ovpn-net-invalid"
+msgid "invalid VPN network (e.g. 10.8.0.0)"
+msgstr "Red VPN no válida (p. ej. 10.8.0.0)."
+
+#. Error a tool of the box reports (ovpn-cert-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-cert-failed"
+msgid "certificate could not be made: {detail}"
+msgstr "No se pudo crear el certificado: {detail}"
+
+#. Error a tool of the box reports (ts-not-installed).
+#, fuzzy
+msgctxt "error:ts-not-installed"
+msgid "Tailscale is not installed (system app \"tailscaled\" in the store)"
+msgstr "Tailscale no está instalado (app del sistema «tailscaled» en la tienda)."
+
+#. Error a tool of the box reports (ts-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-not-started"
+msgid "Tailscale did not start: {detail}"
+msgstr "Tailscale no se inició: {detail}"
+
+#. Error a tool of the box reports (ts-authkey-invalid).
+#, fuzzy
+msgctxt "error:ts-authkey-invalid"
+msgid "invalid auth key (tskey-…)"
+msgstr "Clave de autenticación no válida (tskey-…)."
+
+#. Error a tool of the box reports (ts-not-running).
+#, fuzzy
+msgctxt "error:ts-not-running"
+msgid "Tailscale is not running"
+msgstr "Tailscale no está en ejecución."
+
+#. Error a tool of the box reports (ts-no-answer).
+#, fuzzy
+msgctxt "error:ts-no-answer"
+msgid "no answer"
+msgstr "Sin respuesta."
+
+#. Error a tool of the box reports (ts-no-answer-detail). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-no-answer-detail"
+msgid "no answer: {detail}"
+msgstr "Sin respuesta: {detail}"
+
+#. Error a tool of the box reports (ts-failed).
+#, fuzzy
+msgctxt "error:ts-failed"
+msgid "failed"
+msgstr "Falló."

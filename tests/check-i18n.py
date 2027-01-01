@@ -243,7 +243,8 @@ for k in ekinds:
 # usr/lib/shareos/err.sh): the kind is in the catalog and gets exactly the
 # values its sentence sets in – a forgotten one would leave a gap in the
 # sentence, a misspelt one too.
-evalues = {k: sorted(v.strip('{@}') for v in named.findall(e)) for k, e in cat.get('errors', [])}
+# (a sentence may set a value in more than once: <{option}>…</{option}>)
+evalues = {k: sorted({v.strip('{@}') for v in named.findall(e)}) for k, e in cat.get('errors', [])}
 for f in TOOLS:
     try:
         lines = open(f, encoding='utf-8').read().split('\n')

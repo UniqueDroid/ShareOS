@@ -31,6 +31,7 @@
 //
 import { readfile, writefile, unlink, stat, popen, chmod } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 import * as socket from 'socket';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
@@ -68,7 +69,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc) – in English it is the one the apps know
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
 function file_of(n) { return DIR + '/' + n + '.ovpn'; }
 function auth_of(n) { return DIR + '/' + n + '.auth'; }
@@ -86,8 +89,8 @@ function uniq(a) { let s = {}, o = []; for (let x in a) if (!s[x]) { s[x] = 1; p
 
 // --- the profile is read line by line; inline blocks stay as they are -------------
 function clean(text) {
-	if (type(text) != 'string' || length(text) == 0) return { error: 'empty profile' };
-	if (length(text) > MAX) return { error: 'profile too big' };
+	if (type(text) != 'string' || length(text) == 0) return failure('ovpn-profile-empty', {});
+	if (length(text) > MAX) return failure('ovpn-profile-too-big', {});
 	let lines = split(replace(text, /\r/g, ''), '\n'), keep = [], removed = [], block = null, skip = false;
 	let needs_auth = false, remote = null, full = false;
 	for (let l in lines) {
@@ -106,16 +109,16 @@ function clean(text) {
 		}
 		if (t == '' || substr(t, 0, 1) == '#' || substr(t, 0, 1) == ';') { push(keep, l); continue; }
 		let w = split(t, /[ \t]+/), opt = lc(replace(w[0], /^--/, ''));
-		if (opt in SERVER) return { error: 'server profiles are not supported (' + opt + ')' };
+		if (opt in SERVER) return failure('ovpn-server-profile', { option: opt });
 		if (opt == 'auth-user-pass') { needs_auth = true; push(removed, 'auth-user-pass'); continue; }
 		if (DENY[opt] || match(opt, /^management/)) { push(removed, opt); continue; }
-		if (FILES[opt] && length(w) > 1 && w[1] != '[inline]') return { error: 'the file of "' + opt + '" must be inside the profile (<' + opt + '>…</' + opt + '>)' };
+		if (FILES[opt] && length(w) > 1 && w[1] != '[inline]') return failure('ovpn-file-outside', { option: opt });
 		if (opt == 'remote' && !remote) remote = w[1] + (w[2] ? ':' + w[2] : '');
 		if (opt == 'redirect-gateway') full = true;
 		push(keep, l);
 	}
-	if (block) return { error: 'block <' + block + '> is not closed' };
-	if (!remote) return { error: 'no "remote" in the profile' };
+	if (block) return failure('ovpn-block-open', { block });
+	if (!remote) return failure('ovpn-no-remote', {});
 	return { text: join('\n', keep) + '\n', removed: uniq(removed), needs_auth, remote, full };
 }
 
@@ -123,7 +126,7 @@ function clean(text) {
 function save_auth(n, user, pass) {
 	if (user == null && pass == null) return;
 	if ((user ?? '') == '' && (pass ?? '') == '') { unlink(auth_of(n)); return; }
-	if (match(user ?? '', /[\n\r]/) || match(pass ?? '', /[\n\r]/) || length(user ?? '') > 256 || length(pass ?? '') > 256) die('invalid user name or password');
+	if (match(user ?? '', /[\n\r]/) || match(pass ?? '', /[\n\r]/) || length(user ?? '') > 256 || length(pass ?? '') > 256) die('ovpn-auth-invalid');
 	writefile(auth_of(n), (user ?? '') + '\n' + (pass ?? '') + '\n');
 	chmod(auth_of(n), 0600);
 }
@@ -192,11 +195,11 @@ function cmd_disconnect(quiet) {
 }
 
 function cmd_connect(n) {
-	if (stat(BIN)?.type != 'file') die('OpenVPN is not installed (system app "openvpn" in the store)');
+	if (stat(BIN)?.type != 'file') die('ovpn-not-installed');
 	let c = cfg(), x = prof(c, n);
-	if (!x || !stat(file_of(n))) die('unknown profile');
-	if (stat('/dev/net/tun') == null) die('this firmware has no tunnel support (TUN) – update ShareOS');
-	if (x.needs_auth == '1' && !stat(auth_of(n))) die('the profile needs a user name and password');
+	if (!x || !stat(file_of(n))) die('vpn-profile-unknown');
+	if (stat('/dev/net/tun') == null) die('vpn-no-tun');
+	if (x.needs_auth == '1' && !stat(auth_of(n))) die('ovpn-needs-auth');
 	cmd_disconnect(true);
 	sh('mkdir -p ' + RUN + ' && chmod 700 ' + RUN);
 	// the profile as it runs: without redirect-gateway when not everything goes through
@@ -211,17 +214,17 @@ function cmd_connect(n) {
 	if (x.full == '0') push(args, '--pull-filter', 'ignore', 'redirect-gateway');
 	let r = sh(join(' ', map(args, shq)));
 	for (let i = 0; i < 30 && !pid(); i++) sh('sleep 0.2');
-	if (!pid()) die('OpenVPN did not start: ' + trim(sh('tail -n 3 ' + RUN + '/log').out || r.out));
+	if (!pid()) die('ovpn-not-started', { detail: trim(sh('tail -n 3 ' + RUN + '/log').out || r.out) });
 	c.set('vpn', 'global', 'vpn'); c.set('vpn', 'global', 'active', n); c.commit('vpn');
 	out(status());
 }
 
 function cmd_import(n) {
-	if (!name_ok(n)) die('invalid name');
+	if (!name_ok(n)) die('vpn-name-invalid');
 	let a = stdin_json(), r = clean(a.text);
-	if (r.error) die(r.error);
+	if (r.error) { out({ error: r.error, error_kind: r.error_kind, error_args: r.error_args }); exit(1); }
 	let c = cfg();
-	if (prof(c, n)) die('a profile with this name exists');
+	if (prof(c, n)) die('vpn-profile-exists');
 	sh('mkdir -p ' + DIR + ' && chmod 700 ' + DIR);
 	writefile(file_of(n), r.text);
 	chmod(file_of(n), 0600);
@@ -240,7 +243,7 @@ function cmd_import(n) {
 
 function cmd_set(n) {
 	let c = cfg(), x = prof(c, n), a = stdin_json();
-	if (!x) die('unknown profile');
+	if (!x) die('vpn-profile-unknown');
 	let s = x['.name'];
 	if (a.full != null) c.set('vpn', s, 'full', a.full ? '1' : '0');
 	if (a.autostart != null) {
@@ -255,7 +258,7 @@ function cmd_set(n) {
 
 function cmd_remove(n) {
 	let c = cfg(), x = prof(c, n);
-	if (!x) die('unknown profile');
+	if (!x) die('vpn-profile-unknown');
 	if ((c.get('vpn', 'global', 'active') ?? '') == n && pid()) cmd_disconnect(true);
 	unlink(file_of(n)); unlink(auth_of(n));
 	c.delete('vpn', x['.name']); c.commit('vpn');
@@ -309,15 +312,15 @@ function cert_dates() {
 }
 function srv_pki() {
 	if (srv_ready()) return;
-	if (stat(BIN)?.type != 'file') die('OpenVPN is not installed (system app "openvpn" in the store)');
+	if (stat(BIN)?.type != 'file') die('ovpn-not-installed');
 	sh('mkdir -p ' + SRV + '/clients ' + SRV + '/ccd && chmod -R 700 ' + SRV);
 	let host = trim(readfile('/proc/sys/kernel/hostname') ?? 'shareos'), d = cert_dates();
 	let r = sh(sprintf('cd %s && %s type=ec ec_curve=secp256r1 format=pem filename=ca.key >/dev/null && %s selfsign=1 issuer_key=ca.key issuer_name=%s is_ca=1 max_pathlen=0 not_before=%s not_after=%s key_usage=key_cert_sign,crl_sign output_file=ca.crt >/dev/null && %s type=ec ec_curve=secp256r1 format=pem filename=server.key >/dev/null && %s subject_key=server.key subject_name=%s issuer_crt=ca.crt issuer_key=ca.key not_before=%s not_after=%s key_usage=digital_signature,key_agreement ns_cert_type=ssl_server output_file=server.crt >/dev/null',
 		SRV, mbed('gen_key'), mbed('cert_write'), shq('CN=ShareOS VPN CA ' + host + ',O=ShareOS'), d.from, d.to,
 		mbed('gen_key'), mbed('cert_write'), shq('CN=ShareOS VPN ' + host + ',O=ShareOS'), d.from, d.to));
-	if (r.rc != 0) die('certificates could not be made: ' + trim(r.out));
+	if (r.rc != 0) die('ovpn-certs-failed', { detail: trim(r.out) });
 	r = sh(sprintf('%s --genkey tls-crypt %s', shq(BIN), shq(SRV + '/tc.key')));
-	if (r.rc != 0) die('tls-crypt key could not be made: ' + trim(r.out));
+	if (r.rc != 0) die('ovpn-tlscrypt-failed', { detail: trim(r.out) });
 	sh('chmod 600 ' + SRV + '/*.key');
 }
 
@@ -373,8 +376,8 @@ function forward_release() {
 }
 
 function srv_start() {
-	if (stat(BIN)?.type != 'file') die('OpenVPN is not installed (system app "openvpn" in the store)');
-	if (stat('/dev/net/tun') == null) die('this firmware has no tunnel support (TUN) – update ShareOS');
+	if (stat(BIN)?.type != 'file') die('ovpn-not-installed');
+	if (stat('/dev/net/tun') == null) die('vpn-no-tun');
 	srv_pki();
 	srv_stop();
 	let st = srv_get();
@@ -394,23 +397,23 @@ function srv_start() {
 	}
 	let r = sh(join(' ', map(args, shq)));
 	for (let i = 0; i < 30 && !srv_pid(); i++) sh('sleep 0.2');
-	if (!srv_pid()) die('the VPN server did not start: ' + trim(sh('tail -n 3 ' + SRUN + '/log').out || r.out));
+	if (!srv_pid()) die('ovpn-server-not-started', { detail: trim(sh('tail -n 3 ' + SRUN + '/log').out || r.out) });
 }
 
 function cmd_server_set() {
 	let a = stdin_json(), c = cfg();
 	c.set('vpn', 'server', 'server');
-	if (a.port != null) { let p = int(+a.port); if (!(p >= 1 && p <= 65535)) die('invalid port'); c.set('vpn', 'server', 'port', '' + p); }
-	if (a.proto != null) { if (!(a.proto in { udp: 1, tcp: 1 })) die('invalid protocol'); c.set('vpn', 'server', 'proto', a.proto); }
+	if (a.port != null) { let p = int(+a.port); if (!(p >= 1 && p <= 65535)) die('vpn-port-invalid'); c.set('vpn', 'server', 'port', '' + p); }
+	if (a.proto != null) { if (!(a.proto in { udp: 1, tcp: 1 })) die('ovpn-proto-invalid'); c.set('vpn', 'server', 'proto', a.proto); }
 	if (a.net != null) {
 		let m = match(a.net, /^(10|172|192)\.([0-9]{1,3})\.([0-9]{1,3})\.0$/);
-		if (!m || +m[2] > 255 || +m[3] > 255) die('invalid VPN network (e.g. 10.8.0.0)');
+		if (!m || +m[2] > 255 || +m[3] > 255) die('ovpn-net-invalid');
 		let lan = lan_of();
-		if (lan && substr(lan.net, 0, rindex(lan.net, '.')) == substr(a.net, 0, rindex(a.net, '.'))) die('the VPN network is the home network – choose another');
+		if (lan && substr(lan.net, 0, rindex(lan.net, '.')) == substr(a.net, 0, rindex(a.net, '.'))) die('vpn-net-is-lan');
 		c.set('vpn', 'server', 'net', a.net);
 	}
 	if (a.host != null) {
-		if (a.host != '' && !match(a.host, /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/)) die('invalid address');
+		if (a.host != '' && !match(a.host, /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/)) die('vpn-host-invalid');
 		c.set('vpn', 'server', 'host', a.host);
 	}
 	if (a.lan != null) c.set('vpn', 'server', 'lan', a.lan ? '1' : '0');
@@ -436,15 +439,15 @@ function device_profile(cn) {
 }
 
 function cmd_device_add(cn) {
-	if (!match(cn ?? '', CN_RE)) die('invalid device name (letters, digits, - _ .)');
+	if (!match(cn ?? '', CN_RE)) die('vpn-device-name-invalid');
 	let c = cfg(), dup = false;
 	c.foreach('vpn', 'device', (x) => { if (lc(x.cn ?? '') == lc(cn)) dup = true; });
-	if (dup) die('a device with this name exists');
+	if (dup) die('vpn-device-exists');
 	srv_pki();
 	let d = cert_dates();
 	let r = sh(sprintf('cd %s && %s type=ec ec_curve=secp256r1 format=pem filename=%s >/dev/null && %s subject_key=%s subject_name=%s issuer_crt=../ca.crt issuer_key=../ca.key not_before=%s not_after=%s key_usage=digital_signature,key_agreement ns_cert_type=ssl_client output_file=%s >/dev/null',
 		SRV + '/clients', mbed('gen_key'), shq(cn + '.key'), mbed('cert_write'), shq(cn + '.key'), shq('CN=' + cn + ',O=ShareOS'), d.from, d.to, shq(cn + '.crt')));
-	if (r.rc != 0) die('certificate could not be made: ' + trim(r.out));
+	if (r.rc != 0) die('ovpn-cert-failed', { detail: trim(r.out) });
 	sh('chmod 600 ' + shq(SRV + '/clients/' + cn + '.key'));
 	writefile(SRV + '/ccd/' + cn, '# allowed by ShareOS\n');
 	let s = 'd_' + replace(lc(cn), /[^a-z0-9]/g, '_');
@@ -453,14 +456,14 @@ function cmd_device_add(cn) {
 }
 
 function cmd_device_profile(cn) {
-	if (!match(cn ?? '', CN_RE) || !stat(SRV + '/clients/' + cn + '.crt')) die('unknown device');
+	if (!match(cn ?? '', CN_RE) || !stat(SRV + '/clients/' + cn + '.crt')) die('vpn-device-unknown');
 	out({ name: cn, profile: device_profile(cn) });
 }
 
 function cmd_device_remove(cn) {
 	let c = cfg(), sec_ = null;
 	c.foreach('vpn', 'device', (x) => { if (x.cn == cn) sec_ = x['.name']; });
-	if (!sec_ || !match(cn, CN_RE)) die('unknown device');
+	if (!sec_ || !match(cn, CN_RE)) die('vpn-device-unknown');
 	unlink(SRV + '/ccd/' + cn);
 	if (srv_pid()) mgmt('kill ' + cn, SMGMT);
 	unlink(SRV + '/clients/' + cn + '.key'); unlink(SRV + '/clients/' + cn + '.crt');
