@@ -5,7 +5,7 @@
 #
 ################################################################################
 
-# needs Go 1.27 (buildroot 2026.11 has 1.27.4). A new version needs a new
+# needs Go 1.27 (buildroot 2026.08.3 has 1.27.4). A new version needs a new
 # hash of the vendored tarball: make shareos-mediamtx-source (it fails with
 # "No hash found" and leaves the tarball in dl/shareos-mediamtx/)
 SHAREOS_MEDIAMTX_VERSION = v1.22.1

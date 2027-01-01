@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# needs Go 1.27 (buildroot 2026.11 has 1.27.4)
+# needs Go 1.27 (buildroot 2026.08.3 has 1.27.4)
 SHAREOS_AUTOBRR_VERSION = v1.89.0
 SHAREOS_AUTOBRR_SITE = https://github.com/autobrr/autobrr.git
 SHAREOS_AUTOBRR_SITE_METHOD = git
