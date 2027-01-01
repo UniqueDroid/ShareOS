@@ -5,7 +5,7 @@
 const CAMERA = '/usr/sbin/shareos-camera';
 const CAM_SET = [ 'enabled', 'backend', 'folder', 'keep_days', 'keep_gb' ];
 const CAM_FIELDS = [ 'id', 'name', 'url', 'sub_url', 'user', 'password', 'record', 'mac' ];
-const CAM_XIAOMI = [ 'username', 'password', 'captcha', 'verify' ];
+const CAM_XIAOMI = [ 'username', 'password', 'captcha', 'verify', 'cloud' ];
 function cam_tool(args, input) {
 	let cmd = CAMERA + ' ' + join(' ', map(args, shq));
 	let f = null;
@@ -59,7 +59,7 @@ add_methods({
 		// Xiaomi answers slowly: login and list come back at once, the result
 		// is in xiaomi_state
 		xiaomi_login: {
-			args: { grant: '', username: '', password: '', captcha: '', verify: '' },
+			args: { grant: '', username: '', password: '', captcha: '', verify: '', cloud: false },
 			call: function(req) {
 				let a = req.args, i = {};
 				for (let k in CAM_XIAOMI) if (a[k] != null) i[k] = a[k];

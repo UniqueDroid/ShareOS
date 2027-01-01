@@ -135,19 +135,20 @@ xa() { printf '%s\n%s' "$1" "${2:-}" > "$F/xiaomi.answer"; }
 xtok="V1:tok+en/x=="
 check "Xiaomi: camera before the sign-in is kept, but has no stream" "runj '{\"name\":\"Baby\",\"url\":\"'\"\$X\"'\",\"sub_url\":\"'\"\$X\"'&subtype=sd\",\"mac\":\"02:00:00:AA:BB:0C\"}' cam-set | js \"d['id']=='baby' and d['cameras'][1]['missing']=='account' and d['xiaomi'] is None\" && conf \"'baby' not in d['streams'] and 'xiaomi' not in d['app']['modules']\""
 check "Xiaomi: list without an account refused" "run xiaomi-list de | js \"'sign in' in d['error']\""
+check "Xiaomi: says before the sign-in that it needs the internet and an account" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"'need the internet and a Xiaomi account' in d['error']\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ]"
 check "Xiaomi: password without a user name refused" "runj '{\"password\":\"x\"}' xiaomi-login | js \"'username and password' in d['error']\""
 xa 500 'wrong password'
-check "Xiaomi: refused sign-in tells the reason, nothing runs or stays" "runj '{\"username\":\"me@home.org\",\"password\":\"p&w=1\"}' xiaomi-login | js \"d['state']=='error' and d['error']=='wrong password'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ] && [ ! -e $R/etc/shareos/camera/xiaomi.json ]"
+check "Xiaomi: refused sign-in tells the reason, nothing runs or stays" "runj '{\"username\":\"me@home.org\",\"password\":\"p&w=1\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d['error']=='wrong password'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ] && [ ! -e $R/etc/shareos/camera/xiaomi.json ]"
 check "Xiaomi: user name and password encoded in a file, not on a command line" "[ \"\$(cat $F/body)\" = 'username=me%40home.org&password=p%26w%3D1' ] && ! grep -q 'p%26w\|p&w' $F/log && [ ! -e $R/run/shareos-camera-xiaomi/body ]"
 check "Xiaomi: the helper opens no port, only its Xiaomi page on a socket" "grep -q 'listen: \"\"' $F/helper.yaml && grep -q 'modules: \[ api, xiaomi \]' $F/helper.yaml && grep -q 'allow_paths: \[ /api/xiaomi \]' $F/helper.yaml"
 xa 401 '{"captcha":"iVBORw0K"}'
-check "Xiaomi: a picture code is asked for, the helper waits" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"d['state']=='captcha' and d['captcha']=='iVBORw0K'\" && [ -e $R/run/shareos-camera-xiaomi/pid ]"
+check "Xiaomi: a picture code is asked for, the helper waits" "runj '{\"username\":\"me\",\"password\":\"pw\",\"cloud\":true}' xiaomi-login | js \"d['state']=='captcha' and d['captcha']=='iVBORw0K'\" && [ -e $R/run/shareos-camera-xiaomi/pid ]"
 xa 401 '{"verify_email":"m***@home.org"}'
 check "Xiaomi: then a code by e-mail" "runj '{\"captcha\":\"abcd\"}' xiaomi-login | js \"d['state']=='verify' and d['verify']=='m***@home.org'\" && [ \"\$(cat $F/body)\" = captcha=abcd ]"
 xa 200
 check "Xiaomi: signed in, the helper ends" "runj '{\"verify\":\"123456\"}' xiaomi-login | js \"d['state']=='signed-in' and d['account']=='8150001'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ]"
 xa 401 '{"error":"other"}'
-check "Xiaomi: an unknown answer is an error, not a question for a code" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"d['state']=='error' and d['account']=='8150001'\""
+check "Xiaomi: an unknown answer is an error, not a question for a code" "runj '{\"username\":\"me\",\"password\":\"pw\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d['account']=='8150001'\""
 check "Xiaomi: the token root only (0600), never in an answer or on a command line" "[ \"\$(stat -c %a $R/etc/shareos/camera/xiaomi.json)\" = 600 ] && ! run status | grep -qF \"\$xtok\" && ! run xiaomi-state | grep -qF \"\$xtok\" && ! grep -qF \"\$xtok\" $F/log"
 check "Xiaomi: the running service has both streams now" "conf \"d['streams']['baby']==['xiaomi://8150001:de@192.168.1.61?did=100000001&model=chuangmi.camera.026c02'] and d['streams']['baby_sub'][0].endswith('&subtype=sd') and d['xiaomi']=={'8150001':'\$xtok'} and 'xiaomi' in d['app']['modules']\" && run status | js \"d['cameras'][1]['missing'] is None and d['cameras'][0]['missing'] is None\""
 check "Xiaomi: viewers do not reach go2rtc's Xiaomi page" "conf \"not [p for p in d['api']['allow_paths'] if 'xiaomi' in p]\""

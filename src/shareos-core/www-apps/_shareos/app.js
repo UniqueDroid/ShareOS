@@ -210,7 +210,10 @@
  *                                  the small picture), no user and password
  *   .removeCamera(id)
  *   .xiaomi (ShareOS 0.4.0+)       cameras of Mi Home, with go2rtc only:
- *     .login({username, password})   then, if asked, {captcha} or {verify}
+ *     .login({username, password, cloud: true})   then, if asked, {captcha}
+ *                                  or {verify}. cloud: the user has read that
+ *                                  these cameras need the internet and a
+ *                                  Xiaomi account; without it login refuses
  *     .list(region)                  cn, de (Europe), i2, ru, sg, tw or us
  *     .state()                       both come back at once with state
  *                                  "running"; ask here until it is another:
@@ -770,7 +773,7 @@
 		xiaomi: {
 			login: function (o) {
 				var a = {}; o = o || {};
-				['username', 'password', 'captcha', 'verify'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
+				['username', 'password', 'captcha', 'verify', 'cloud'].forEach(function (k) { if (o[k] != null) a[k] = o[k]; });
 				return cgiCall('camera', 'xiaomi_login', a);
 			},
 			list: function (region) { return cgiCall('camera', 'xiaomi_list', { region: region }); },

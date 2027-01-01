@@ -8,7 +8,7 @@
 //   shareos-camera cam-set             stdin JSON {id, name, url, sub_url, user, password, record,
 //                                      mac} a camera: new (without id) or changed
 //   shareos-camera cam-remove <id>
-//   shareos-camera xiaomi-login        stdin JSON {username, password}, then, when
+//   shareos-camera xiaomi-login        stdin JSON {username, password, cloud: true}, then, when
 //                                      asked, {captcha} or {verify}
 //   shareos-camera xiaomi-list <region>   the cameras of the Xiaomi account
 //   shareos-camera xiaomi-state        what the last of these two found
@@ -63,6 +63,7 @@ const USER = 'camera';
 const ARP = RUN + '/arp';
 // the sign-in to Xiaomi: token kept in DIR, the rest only while it lasts
 const TOKEN = DIR + '/xiaomi.json';
+const CLOUD = 'Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection';
 // (XRUN is root's; the helper owns only XDIR)
 const XRUN = ROOT + '/run/shareos-camera-xiaomi', XDIR = XRUN + '/go2rtc';
 const XPID = XRUN + '/pid', XCONF = XDIR + '/go2rtc.yaml', XSOCK = XDIR + '/socket', XSTATE = XRUN + '/state.json';
@@ -573,7 +574,8 @@ function cmd_access() {
 /* ---------- sign-in to Xiaomi and the list of its cameras ---------- */
 
 function xstate(o) {
-	sh('umask 077; mkdir -p ' + shq(XRUN) + ' && chmod 711 ' + shq(XRUN) + '; : > ' + shq(XSTATE + '.new'));
+	own_dir(XRUN, 0711);
+	sh('umask 077; : > ' + shq(XSTATE + '.new'));
 	// in one step: the web interface may be reading it
 	writefile(XSTATE + '.new', sprintf('%J\n', { time: time(), ...o }));
 	rename(XSTATE + '.new', XSTATE);
@@ -667,6 +669,8 @@ function cmd_xiaomi(what, args) {
 			if (a[k] != null && !(text_ok(a[k], 256) && a[k] != '')) die('invalid ' + k);
 		if (a.username != null ? a.password == null : (a.captcha == null) == (a.verify == null))
 			die('username and password, or the answer to captcha or verify');
+		// said before the password goes anywhere: the other cameras need no cloud
+		if (a.username != null && a.cloud !== true) die(CLOUD + ' ("cloud": true to go on)');
 	} else {
 		a = { region: args[0] ?? '' };
 		if (!match(a.region, REGION_RE)) die('region: cn, de, i2, ru, sg, tw or us');
