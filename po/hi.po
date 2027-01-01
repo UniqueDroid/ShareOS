@@ -7192,10 +7192,6 @@ msgid "unknown host"
 msgstr "अज्ञात होस्ट"
 
 #, fuzzy
-msgid "the DNS filter is not installed (system app dnsfilter)"
-msgstr "DNS फ़िल्टर इंस्टॉल नहीं है (सिस्टम ऐप dnsfilter)"
-
-#, fuzzy
 msgid "cannot start"
 msgstr "शुरू नहीं हो सकता"
 
@@ -11890,3 +11886,291 @@ msgstr "कोई उत्तर नहीं: {detail}"
 msgctxt "error:ts-failed"
 msgid "failed"
 msgstr "विफल।"
+
+#. Error a tool of the box reports (input-not-json).
+#, fuzzy
+msgctxt "error:input-not-json"
+msgid "A JSON object was expected on the standard input."
+msgstr "मानक इनपुट पर एक JSON ऑब्जेक्ट अपेक्षित था।"
+
+#. Error a tool of the box reports (dns-no-password).
+#, fuzzy
+msgctxt "error:dns-no-password"
+msgid "No random password could be made."
+msgstr "रैंडम पासवर्ड नहीं बनाया जा सका।"
+
+#. Error a tool of the box reports (dns-setting-missing). Keep the values: {setting}
+#, fuzzy
+msgctxt "error:dns-setting-missing"
+msgid "A setting of AdGuard Home was not found: {setting}."
+msgstr "AdGuard Home की एक सेटिंग नहीं मिली: {setting}।"
+
+#. Error a tool of the box reports (dns-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-not-started"
+msgid "AdGuard Home did not start: {detail}"
+msgstr "AdGuard Home शुरू नहीं हुआ: {detail}"
+
+#. Error a tool of the box reports (dns-setup-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-setup-failed"
+msgid "The setup of AdGuard Home failed: {detail}"
+msgstr "AdGuard Home का सेटअप विफल रहा: {detail}"
+
+#. Error a tool of the box reports (dns-not-installed).
+#, fuzzy
+msgctxt "error:dns-not-installed"
+msgid "The system app “dnsfilter” is not installed."
+msgstr "सिस्टम ऐप “dnsfilter” इंस्टॉल नहीं है।"
+
+#. Error a tool of the box reports (dns-needs-apps-drive).
+#, fuzzy
+msgctxt "error:dns-needs-apps-drive"
+msgid "The DNS filter needs the apps drive (Storage → apps area)."
+msgstr "DNS फ़िल्टर को ऐप ड्राइव चाहिए (स्टोरेज → ऐप क्षेत्र)।"
+
+#. Error a tool of the box reports (dns-no-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-answer"
+msgid "AdGuard Home does not answer: {detail}"
+msgstr "AdGuard Home उत्तर नहीं दे रहा: {detail}"
+
+#. Error a tool of the box reports (dns-stopped). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-stopped"
+msgid "AdGuard Home stopped: {detail}"
+msgstr "AdGuard Home रुक गया: {detail}"
+
+#. Error a tool of the box reports (dns-no-dns-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-dns-answer"
+msgid "AdGuard Home does not answer DNS questions: {detail}"
+msgstr "AdGuard Home DNS प्रश्नों का उत्तर नहीं दे रहा: {detail}"
+
+#. Error a tool of the box reports (dns-not-running).
+#, fuzzy
+msgctxt "error:dns-not-running"
+msgid "The DNS filter is not running."
+msgstr "DNS फ़िल्टर चल नहीं रहा है।"
+
+#. Error a tool of the box reports (dns-http). Keep the values: {code}
+#, fuzzy
+msgctxt "error:dns-http"
+msgid "AdGuard Home answered with HTTP {code}."
+msgstr "AdGuard Home ने HTTP {code} से उत्तर दिया।"
+
+#. Error a tool of the box reports (dns-name-invalid).
+#, fuzzy
+msgctxt "error:dns-name-invalid"
+msgid "The name must be a host name such as printer.home.lan (*.name for all below it)."
+msgstr "नाम printer.home.lan जैसा होस्ट नाम होना चाहिए (उसके नीचे सबके लिए *.name)।"
+
+#. Error a tool of the box reports (dns-address-invalid).
+#, fuzzy
+msgctxt "error:dns-address-invalid"
+msgid "The address must be an IPv4 or IPv6 address (or a host name)."
+msgstr "पता IPv4 या IPv6 पता (या होस्ट नाम) होना चाहिए।"
+
+#. Error a tool of the box reports (dns-name-managed).
+#, fuzzy
+msgctxt "error:dns-name-managed"
+msgid "This name belongs to the box and is set by it."
+msgstr "यह नाम डिवाइस का है और वही इसे सेट करता है।"
+
+#. Error a tool of the box reports (dns-entry-exists).
+#, fuzzy
+msgctxt "error:dns-entry-exists"
+msgid "This entry exists already."
+msgstr "यह प्रविष्टि पहले से मौजूद है।"
+
+#. Error a tool of the box reports (dns-entries-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-entries-max"
+msgid "There can be at most {max} entries."
+msgstr "अधिकतम {max} प्रविष्टियाँ हो सकती हैं।"
+
+#. Error a tool of the box reports (dns-entry-unknown).
+#, fuzzy
+msgctxt "error:dns-entry-unknown"
+msgid "There is no such entry."
+msgstr "ऐसी कोई प्रविष्टि नहीं है।"
+
+#. Error a tool of the box reports (dns-ports-same).
+#, fuzzy
+msgctxt "error:dns-ports-same"
+msgid "The HTTP and the HTTPS port must differ."
+msgstr "HTTP और HTTPS पोर्ट अलग होने चाहिए।"
+
+#. Error a tool of the box reports (dns-webport-invalid).
+#, fuzzy
+msgctxt "error:dns-webport-invalid"
+msgid "The HTTP port must be between 1024 and 65535 and not a port of the box."
+msgstr "HTTP पोर्ट 1024 से 65535 के बीच होना चाहिए और डिवाइस का पोर्ट नहीं होना चाहिए।"
+
+#. Error a tool of the box reports (dns-httpsport-invalid).
+#, fuzzy
+msgctxt "error:dns-httpsport-invalid"
+msgid "The HTTPS port must be between 1024 and 65535 and not a port of the box."
+msgstr "HTTPS पोर्ट 1024 से 65535 के बीच होना चाहिए और डिवाइस का पोर्ट नहीं होना चाहिए।"
+
+#. Error a tool of the box reports (dns-upstream-count).
+#, fuzzy
+msgctxt "error:dns-upstream-count"
+msgid "Between 1 and 8 upstream servers are needed."
+msgstr "1 से 8 अपस्ट्रीम सर्वर चाहिए।"
+
+#. Error a tool of the box reports (dns-upstream-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:dns-upstream-invalid"
+msgid "Invalid upstream server: {server}"
+msgstr "अमान्य अपस्ट्रीम सर्वर: {server}"
+
+#. Error a tool of the box reports (dns-upstream-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-upstream-refused"
+msgid "AdGuard Home did not take the upstream servers: {detail}"
+msgstr "AdGuard Home ने अपस्ट्रीम सर्वर स्वीकार नहीं किए: {detail}"
+
+#. Error a tool of the box reports (dns-protection-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-protection-failed"
+msgid "The protection could not be switched: {detail}"
+msgstr "सुरक्षा बदली नहीं जा सकी: {detail}"
+
+#. Error a tool of the box reports (dns-pause-range).
+#, fuzzy
+msgctxt "error:dns-pause-range"
+msgid "A pause is between 1 second and 24 hours."
+msgstr "विराम 1 सेकंड से 24 घंटे के बीच होता है।"
+
+#. Error a tool of the box reports (dns-pause-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-pause-failed"
+msgid "The pause could not be set: {detail}"
+msgstr "विराम सेट नहीं किया जा सका: {detail}"
+
+#. Error a tool of the box reports (dns-list-url-invalid).
+#, fuzzy
+msgctxt "error:dns-list-url-invalid"
+msgid "The address of a block list must start with http:// or https://."
+msgstr "ब्लॉक सूची का पता http:// या https:// से शुरू होना चाहिए।"
+
+#. Error a tool of the box reports (dns-list-name-invalid).
+#, fuzzy
+msgctxt "error:dns-list-name-invalid"
+msgid "The name of a list has at most 64 characters."
+msgstr "सूची के नाम में अधिकतम 64 वर्ण होते हैं।"
+
+#. Error a tool of the box reports (dns-lists-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-lists-max"
+msgid "There can be at most {max} lists."
+msgstr "अधिकतम {max} सूचियाँ हो सकती हैं।"
+
+#. Error a tool of the box reports (dns-list-unknown).
+#, fuzzy
+msgctxt "error:dns-list-unknown"
+msgid "There is no such list."
+msgstr "ऐसी कोई सूची नहीं है।"
+
+#. Error a tool of the box reports (zbx-not-installed).
+#, fuzzy
+msgctxt "error:zbx-not-installed"
+msgid "The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+msgstr "Zabbix एजेंट इंस्टॉल नहीं है (स्टोर में सिस्टम ऐप “zabbix-agent”)।"
+
+#. Error a tool of the box reports (zbx-no-server).
+#, fuzzy
+msgctxt "error:zbx-no-server"
+msgid "No Zabbix server is set."
+msgstr "कोई Zabbix सर्वर सेट नहीं है।"
+
+#. Error a tool of the box reports (zbx-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:zbx-not-started"
+msgid "The Zabbix agent did not start: {detail}"
+msgstr "Zabbix एजेंट शुरू नहीं हुआ: {detail}"
+
+#. Error a tool of the box reports (zbx-servers-max).
+#, fuzzy
+msgctxt "error:zbx-servers-max"
+msgid "There can be at most 8 server addresses."
+msgstr "अधिकतम 8 सर्वर पते हो सकते हैं।"
+
+#. Error a tool of the box reports (zbx-server-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-invalid"
+msgid "Invalid server: {server}"
+msgstr "अमान्य सर्वर: {server}"
+
+#. Error a tool of the box reports (zbx-server-port-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-port-invalid"
+msgid "Invalid port: {server}"
+msgstr "अमान्य पोर्ट: {server}"
+
+#. Error a tool of the box reports (zbx-hostname-invalid).
+#, fuzzy
+msgctxt "error:zbx-hostname-invalid"
+msgid "The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+msgstr "होस्ट नाम में A–Z, a–z, 0–9, . _ - और रिक्त स्थान के 1 से 128 वर्ण होते हैं।"
+
+#. Error a tool of the box reports (zbx-metadata-invalid).
+#, fuzzy
+msgctxt "error:zbx-metadata-invalid"
+msgid "The metadata has at most 255 characters on one line."
+msgstr "मेटाडेटा में एक पंक्ति में अधिकतम 255 वर्ण होते हैं।"
+
+#. Error a tool of the box reports (zbx-psk-identity-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-identity-invalid"
+msgid "The PSK identity has at most 128 characters on one line."
+msgstr "PSK पहचान में एक पंक्ति में अधिकतम 128 वर्ण होते हैं।"
+
+#. Error a tool of the box reports (zbx-psk-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-invalid"
+msgid "The key (PSK) has 32 to 512 hex digits."
+msgstr "कुंजी (PSK) में 32 से 512 हेक्स अंक होते हैं।"
+
+#. Error a tool of the box reports (zbx-allow-max).
+#, fuzzy
+msgctxt "error:zbx-allow-max"
+msgid "There can be at most 16 allowed addresses."
+msgstr "अधिकतम 16 अनुमत पते हो सकते हैं।"
+
+#. Error a tool of the box reports (zbx-allow-invalid). Keep the values: {address}
+#, fuzzy
+msgctxt "error:zbx-allow-invalid"
+msgid "Invalid allowed address: {address}"
+msgstr "अमान्य अनुमत पता: {address}"
+
+#. Error a tool of the box reports (zbx-port-invalid).
+#, fuzzy
+msgctxt "error:zbx-port-invalid"
+msgid "The port must be between 1024 and 65535."
+msgstr "पोर्ट 1024 से 65535 के बीच होना चाहिए।"
+
+#. Error a tool of the box reports (zbx-interval-invalid).
+#, fuzzy
+msgctxt "error:zbx-interval-invalid"
+msgid "The interval for drives is 10, 15, 20, 30 or 60 minutes."
+msgstr "ड्राइव के लिए अंतराल 10, 15, 20, 30 या 60 मिनट है।"
+
+#. Error a tool of the box reports (zbx-passive-needs-allow).
+#, fuzzy
+msgctxt "error:zbx-passive-needs-allow"
+msgid "Passive checks need the addresses of the servers that may ask."
+msgstr "निष्क्रिय जाँचों के लिए उन सर्वरों के पते चाहिए जो पूछ सकते हैं।"
+
+#. Error a tool of the box reports (zbx-identity-without-key).
+#, fuzzy
+msgctxt "error:zbx-identity-without-key"
+msgid "A PSK identity is set, but no key (PSK)."
+msgstr "PSK पहचान सेट है, पर कोई कुंजी (PSK) नहीं है।"
+
+#. Error a tool of the box reports (zbx-key-without-identity).
+#, fuzzy
+msgctxt "error:zbx-key-without-identity"
+msgid "A key (PSK) needs a PSK identity."
+msgstr "कुंजी (PSK) को PSK पहचान चाहिए।"

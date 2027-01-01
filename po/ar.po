@@ -7192,10 +7192,6 @@ msgid "unknown host"
 msgstr "مضيف غير معروف"
 
 #, fuzzy
-msgid "the DNS filter is not installed (system app dnsfilter)"
-msgstr "مرشّح DNS غير مثبّت (تطبيق النظام dnsfilter)"
-
-#, fuzzy
 msgid "cannot start"
 msgstr "تعذّر البدء"
 
@@ -11890,3 +11886,291 @@ msgstr "لا يوجد رد: {detail}"
 msgctxt "error:ts-failed"
 msgid "failed"
 msgstr "فشل."
+
+#. Error a tool of the box reports (input-not-json).
+#, fuzzy
+msgctxt "error:input-not-json"
+msgid "A JSON object was expected on the standard input."
+msgstr "كان متوقعاً كائن JSON على الإدخال القياسي."
+
+#. Error a tool of the box reports (dns-no-password).
+#, fuzzy
+msgctxt "error:dns-no-password"
+msgid "No random password could be made."
+msgstr "تعذّر إنشاء كلمة مرور عشوائية."
+
+#. Error a tool of the box reports (dns-setting-missing). Keep the values: {setting}
+#, fuzzy
+msgctxt "error:dns-setting-missing"
+msgid "A setting of AdGuard Home was not found: {setting}."
+msgstr "لم يُعثر على إعداد من إعدادات AdGuard Home: {setting}."
+
+#. Error a tool of the box reports (dns-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-not-started"
+msgid "AdGuard Home did not start: {detail}"
+msgstr "لم يبدأ AdGuard Home: {detail}"
+
+#. Error a tool of the box reports (dns-setup-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-setup-failed"
+msgid "The setup of AdGuard Home failed: {detail}"
+msgstr "فشل إعداد AdGuard Home: {detail}"
+
+#. Error a tool of the box reports (dns-not-installed).
+#, fuzzy
+msgctxt "error:dns-not-installed"
+msgid "The system app “dnsfilter” is not installed."
+msgstr "تطبيق النظام «dnsfilter» غير مثبّت."
+
+#. Error a tool of the box reports (dns-needs-apps-drive).
+#, fuzzy
+msgctxt "error:dns-needs-apps-drive"
+msgid "The DNS filter needs the apps drive (Storage → apps area)."
+msgstr "يحتاج مرشّح DNS إلى قرص التطبيقات (التخزين ← منطقة التطبيقات)."
+
+#. Error a tool of the box reports (dns-no-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-answer"
+msgid "AdGuard Home does not answer: {detail}"
+msgstr "AdGuard Home لا يستجيب: {detail}"
+
+#. Error a tool of the box reports (dns-stopped). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-stopped"
+msgid "AdGuard Home stopped: {detail}"
+msgstr "توقف AdGuard Home: {detail}"
+
+#. Error a tool of the box reports (dns-no-dns-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-dns-answer"
+msgid "AdGuard Home does not answer DNS questions: {detail}"
+msgstr "AdGuard Home لا يجيب عن استعلامات DNS: {detail}"
+
+#. Error a tool of the box reports (dns-not-running).
+#, fuzzy
+msgctxt "error:dns-not-running"
+msgid "The DNS filter is not running."
+msgstr "مرشّح DNS لا يعمل."
+
+#. Error a tool of the box reports (dns-http). Keep the values: {code}
+#, fuzzy
+msgctxt "error:dns-http"
+msgid "AdGuard Home answered with HTTP {code}."
+msgstr "أجاب AdGuard Home بـ HTTP {code}."
+
+#. Error a tool of the box reports (dns-name-invalid).
+#, fuzzy
+msgctxt "error:dns-name-invalid"
+msgid "The name must be a host name such as printer.home.lan (*.name for all below it)."
+msgstr "يجب أن يكون الاسم اسم مضيف مثل printer.home.lan (و *.name لكل ما تحته)."
+
+#. Error a tool of the box reports (dns-address-invalid).
+#, fuzzy
+msgctxt "error:dns-address-invalid"
+msgid "The address must be an IPv4 or IPv6 address (or a host name)."
+msgstr "يجب أن يكون العنوان عنوان IPv4 أو IPv6 (أو اسم مضيف)."
+
+#. Error a tool of the box reports (dns-name-managed).
+#, fuzzy
+msgctxt "error:dns-name-managed"
+msgid "This name belongs to the box and is set by it."
+msgstr "هذا الاسم يخص الجهاز وهو من يضبطه."
+
+#. Error a tool of the box reports (dns-entry-exists).
+#, fuzzy
+msgctxt "error:dns-entry-exists"
+msgid "This entry exists already."
+msgstr "هذا الإدخال موجود بالفعل."
+
+#. Error a tool of the box reports (dns-entries-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-entries-max"
+msgid "There can be at most {max} entries."
+msgstr "يمكن أن يكون هناك {max} إدخالاً على الأكثر."
+
+#. Error a tool of the box reports (dns-entry-unknown).
+#, fuzzy
+msgctxt "error:dns-entry-unknown"
+msgid "There is no such entry."
+msgstr "لا يوجد إدخال كهذا."
+
+#. Error a tool of the box reports (dns-ports-same).
+#, fuzzy
+msgctxt "error:dns-ports-same"
+msgid "The HTTP and the HTTPS port must differ."
+msgstr "يجب أن يختلف منفذ HTTP عن منفذ HTTPS."
+
+#. Error a tool of the box reports (dns-webport-invalid).
+#, fuzzy
+msgctxt "error:dns-webport-invalid"
+msgid "The HTTP port must be between 1024 and 65535 and not a port of the box."
+msgstr "يجب أن يكون منفذ HTTP بين 1024 و 65535 وألا يكون من منافذ الجهاز."
+
+#. Error a tool of the box reports (dns-httpsport-invalid).
+#, fuzzy
+msgctxt "error:dns-httpsport-invalid"
+msgid "The HTTPS port must be between 1024 and 65535 and not a port of the box."
+msgstr "يجب أن يكون منفذ HTTPS بين 1024 و 65535 وألا يكون من منافذ الجهاز."
+
+#. Error a tool of the box reports (dns-upstream-count).
+#, fuzzy
+msgctxt "error:dns-upstream-count"
+msgid "Between 1 and 8 upstream servers are needed."
+msgstr "يلزم من 1 إلى 8 خوادم عليا."
+
+#. Error a tool of the box reports (dns-upstream-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:dns-upstream-invalid"
+msgid "Invalid upstream server: {server}"
+msgstr "خادم علوي غير صالح: {server}"
+
+#. Error a tool of the box reports (dns-upstream-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-upstream-refused"
+msgid "AdGuard Home did not take the upstream servers: {detail}"
+msgstr "لم يقبل AdGuard Home الخوادم العليا: {detail}"
+
+#. Error a tool of the box reports (dns-protection-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-protection-failed"
+msgid "The protection could not be switched: {detail}"
+msgstr "تعذّر تبديل الحماية: {detail}"
+
+#. Error a tool of the box reports (dns-pause-range).
+#, fuzzy
+msgctxt "error:dns-pause-range"
+msgid "A pause is between 1 second and 24 hours."
+msgstr "مدة الإيقاف المؤقت بين ثانية واحدة (1) و 24 ساعة."
+
+#. Error a tool of the box reports (dns-pause-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-pause-failed"
+msgid "The pause could not be set: {detail}"
+msgstr "تعذّر ضبط الإيقاف المؤقت: {detail}"
+
+#. Error a tool of the box reports (dns-list-url-invalid).
+#, fuzzy
+msgctxt "error:dns-list-url-invalid"
+msgid "The address of a block list must start with http:// or https://."
+msgstr "يجب أن يبدأ عنوان قائمة الحظر بـ http:// أو https://."
+
+#. Error a tool of the box reports (dns-list-name-invalid).
+#, fuzzy
+msgctxt "error:dns-list-name-invalid"
+msgid "The name of a list has at most 64 characters."
+msgstr "اسم القائمة 64 حرفاً على الأكثر."
+
+#. Error a tool of the box reports (dns-lists-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-lists-max"
+msgid "There can be at most {max} lists."
+msgstr "يمكن أن يكون هناك {max} قائمة على الأكثر."
+
+#. Error a tool of the box reports (dns-list-unknown).
+#, fuzzy
+msgctxt "error:dns-list-unknown"
+msgid "There is no such list."
+msgstr "لا توجد قائمة كهذه."
+
+#. Error a tool of the box reports (zbx-not-installed).
+#, fuzzy
+msgctxt "error:zbx-not-installed"
+msgid "The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+msgstr "وكيل Zabbix غير مثبّت (تطبيق النظام «zabbix-agent» في المتجر)."
+
+#. Error a tool of the box reports (zbx-no-server).
+#, fuzzy
+msgctxt "error:zbx-no-server"
+msgid "No Zabbix server is set."
+msgstr "لم يُضبط خادم Zabbix."
+
+#. Error a tool of the box reports (zbx-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:zbx-not-started"
+msgid "The Zabbix agent did not start: {detail}"
+msgstr "لم يبدأ وكيل Zabbix: {detail}"
+
+#. Error a tool of the box reports (zbx-servers-max).
+#, fuzzy
+msgctxt "error:zbx-servers-max"
+msgid "There can be at most 8 server addresses."
+msgstr "يمكن أن يكون هناك 8 عناوين خوادم على الأكثر."
+
+#. Error a tool of the box reports (zbx-server-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-invalid"
+msgid "Invalid server: {server}"
+msgstr "خادم غير صالح: {server}"
+
+#. Error a tool of the box reports (zbx-server-port-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-port-invalid"
+msgid "Invalid port: {server}"
+msgstr "منفذ غير صالح: {server}"
+
+#. Error a tool of the box reports (zbx-hostname-invalid).
+#, fuzzy
+msgctxt "error:zbx-hostname-invalid"
+msgid "The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+msgstr "اسم المضيف من 1 إلى 128 حرفاً من A–Z و a–z و 0–9 و . _ - والمسافة."
+
+#. Error a tool of the box reports (zbx-metadata-invalid).
+#, fuzzy
+msgctxt "error:zbx-metadata-invalid"
+msgid "The metadata has at most 255 characters on one line."
+msgstr "البيانات الوصفية 255 حرفاً على الأكثر في سطر واحد."
+
+#. Error a tool of the box reports (zbx-psk-identity-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-identity-invalid"
+msgid "The PSK identity has at most 128 characters on one line."
+msgstr "هوية PSK من 128 حرفاً على الأكثر في سطر واحد."
+
+#. Error a tool of the box reports (zbx-psk-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-invalid"
+msgid "The key (PSK) has 32 to 512 hex digits."
+msgstr "المفتاح (PSK) من 32 إلى 512 رقماً ست عشرياً."
+
+#. Error a tool of the box reports (zbx-allow-max).
+#, fuzzy
+msgctxt "error:zbx-allow-max"
+msgid "There can be at most 16 allowed addresses."
+msgstr "يمكن أن يكون هناك 16 عنواناً مسموحاً على الأكثر."
+
+#. Error a tool of the box reports (zbx-allow-invalid). Keep the values: {address}
+#, fuzzy
+msgctxt "error:zbx-allow-invalid"
+msgid "Invalid allowed address: {address}"
+msgstr "عنوان مسموح غير صالح: {address}"
+
+#. Error a tool of the box reports (zbx-port-invalid).
+#, fuzzy
+msgctxt "error:zbx-port-invalid"
+msgid "The port must be between 1024 and 65535."
+msgstr "يجب أن يكون المنفذ بين 1024 و 65535."
+
+#. Error a tool of the box reports (zbx-interval-invalid).
+#, fuzzy
+msgctxt "error:zbx-interval-invalid"
+msgid "The interval for drives is 10, 15, 20, 30 or 60 minutes."
+msgstr "الفاصل الزمني للأقراص هو 10 أو 15 أو 20 أو 30 أو 60 دقيقة."
+
+#. Error a tool of the box reports (zbx-passive-needs-allow).
+#, fuzzy
+msgctxt "error:zbx-passive-needs-allow"
+msgid "Passive checks need the addresses of the servers that may ask."
+msgstr "تحتاج الفحوص السلبية إلى عناوين الخوادم المسموح لها بالاستعلام."
+
+#. Error a tool of the box reports (zbx-identity-without-key).
+#, fuzzy
+msgctxt "error:zbx-identity-without-key"
+msgid "A PSK identity is set, but no key (PSK)."
+msgstr "هوية PSK مضبوطة، لكن لا يوجد مفتاح (PSK)."
+
+#. Error a tool of the box reports (zbx-key-without-identity).
+#, fuzzy
+msgctxt "error:zbx-key-without-identity"
+msgid "A key (PSK) needs a PSK identity."
+msgstr "المفتاح (PSK) يحتاج إلى هوية PSK."

@@ -51,6 +51,7 @@
 //
 import { readfile, writefile, unlink, stat, popen, lsdir, realpath } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 
 // tests: SHAREOS_ROOT=<dir> (a fake root), SHAREOS_TEST_SYSBLOCK (fake disks),
 // SHAREOS_TEST_SMART (a stand-in for shareos-smart)
@@ -87,7 +88,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc)
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 function stdin_json() { let j = null; try { j = json(readfile('/dev/stdin') ?? 'null'); } catch (e) { } return type(j) == 'object' ? j : null; }
 function installed() { return stat(BIN)?.type == 'file'; }
 function read_trim(p) { let t = readfile(p); return t == null ? null : trim(t); }
@@ -320,9 +323,9 @@ function write_conf(c) {
 }
 
 function start() {
-	if (!installed()) die('the Zabbix agent is not installed (system app "zabbix-agent" in the store)');
+	if (!installed()) die('zbx-not-installed');
 	let c = conf();
-	if (!length(c.server) && !c.passive) die('no Zabbix server set (shareos-zabbix set {"server": "…"})');
+	if (!length(c.server) && !c.passive) die('zbx-no-server');
 	if (pid()) return;
 	sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
 		USER, USER, USER, USER, RUN, USER));
@@ -341,7 +344,7 @@ function start() {
 	for (let i = 0; i < 25 && !pid(); i++) sh('sleep 0.2');
 	// a wrong setting ends the agent at once: wait a moment and look again
 	sh('sleep 1');
-	if (!pid()) die('the Zabbix agent did not start: ' + trim(sh('tail -n 3 ' + shq(LOG)).out || r.out));
+	if (!pid()) die('zbx-not-started', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out || r.out) });
 	cron_sync();
 }
 
@@ -390,49 +393,49 @@ function status() {
 
 function cmd_set() {
 	let a = stdin_json();
-	if (!a) die('expected a JSON object on stdin');
+	if (!a) die('input-not-json');
 	// everything is checked first; nothing is saved when one value is wrong
 	let chg = {}, key = null;
 	if (a.server != null) {
 		let l = list_of(a.server);
-		if (type(l) != 'array' || length(l) > 8) die('server: at most 8 addresses');
+		if (type(l) != 'array' || length(l) > 8) die('zbx-servers-max');
 		for (let s in l) {
-			if (type(s) != 'string' || !match(s, SERVER_RE)) die('invalid server: ' + s);
+			if (type(s) != 'string' || !match(s, SERVER_RE)) die('zbx-server-invalid', { server: s });
 			let p = match(s, /\]?:([0-9]+)$/);
-			if (p && (+p[1] < 1 || +p[1] > 65535)) die('invalid port: ' + s);
+			if (p && (+p[1] < 1 || +p[1] > 65535)) die('zbx-server-port-invalid', { server: s });
 		}
 		chg.server = length(l) ? join(',', l) : null;
 	}
 	if (a.hostname != null) {
-		if (type(a.hostname) != 'string' || (a.hostname != '' && !match(a.hostname, HOST_RE))) die('hostname: 1 to 128 of A-Z a-z 0-9 . _ - and space');
+		if (type(a.hostname) != 'string' || (a.hostname != '' && !match(a.hostname, HOST_RE))) die('zbx-hostname-invalid');
 		chg.hostname = a.hostname != '' ? a.hostname : null;
 	}
 	if (a.metadata != null) {
-		if (type(a.metadata) != 'string' || length(a.metadata) > 255 || match(a.metadata, /[[:cntrl:]]/)) die('metadata: at most 255 characters, one line');
+		if (type(a.metadata) != 'string' || length(a.metadata) > 255 || match(a.metadata, /[[:cntrl:]]/)) die('zbx-metadata-invalid');
 		chg.metadata = a.metadata;
 	}
 	if (a.psk_identity != null) {
-		if (type(a.psk_identity) != 'string' || length(a.psk_identity) > 128 || match(a.psk_identity, /[[:cntrl:]]/)) die('psk_identity: at most 128 characters, one line');
+		if (type(a.psk_identity) != 'string' || length(a.psk_identity) > 128 || match(a.psk_identity, /[[:cntrl:]]/)) die('zbx-psk-identity-invalid');
 		chg.psk_identity = a.psk_identity != '' ? a.psk_identity : null;
 	}
 	if (a.psk != null) {
 		if (type(a.psk) != 'string' || (a.psk != '' && !valid_psk(a.psk)))
-			die('psk: 32 to 512 hex digits (e.g. openssl rand -hex 32)');
+			die('zbx-psk-invalid');
 		key = lc(a.psk);
 	}
 	if (a.allow != null) {
 		let l = list_of(a.allow);
-		if (type(l) != 'array' || length(l) > 16) die('allow: at most 16 addresses');
-		for (let s in l) if (type(s) != 'string' || !match(s, ALLOW_RE)) die('invalid address in allow: ' + s);
+		if (type(l) != 'array' || length(l) > 16) die('zbx-allow-max');
+		for (let s in l) if (type(s) != 'string' || !match(s, ALLOW_RE)) die('zbx-allow-invalid', { address: s });
 		chg.allow = length(l) ? join(',', l) : null;
 	}
 	if (a.port != null) {
-		if (type(a.port) != 'int' || a.port < 1024 || a.port > 65535) die('port: 1024 … 65535');
+		if (type(a.port) != 'int' || a.port < 1024 || a.port > 65535) die('zbx-port-invalid');
 		chg.port = '' + a.port;
 	}
 	if (a.passive != null) chg.passive = a.passive ? '1' : '0';
 	if (a.disk_interval != null) {
-		if (!INTERVALS['' + a.disk_interval]) die('disk_interval: 10, 15, 20, 30 or 60 (minutes)');
+		if (!INTERVALS['' + a.disk_interval]) die('zbx-interval-invalid');
 		chg.disk_interval = '' + a.disk_interval;
 	}
 	if (a.enabled != null) chg.enabled = a.enabled ? '1' : '0';
@@ -442,9 +445,9 @@ function cmd_set() {
 	let allow = exists(chg, 'allow') ? list_of(chg.allow) : c.allow;
 	let ident = exists(chg, 'psk_identity') ? chg.psk_identity ?? '' : c.psk_identity;
 	let has_key = key != null ? key != '' : !!psk();
-	if (passive && !length(allow)) die('passive checks need the server addresses in "allow"');
-	if (ident != '' && !has_key) die('psk_identity is set, but no key (psk)');
-	if (has_key && ident == '') die('a key (psk) needs a psk_identity');
+	if (passive && !length(allow)) die('zbx-passive-needs-allow');
+	if (ident != '' && !has_key) die('zbx-identity-without-key');
+	if (has_key && ident == '') die('zbx-key-without-identity');
 	for (let k, v in chg) set_conf(k, v);
 	if (key === '') unlink(PSK);
 	else if (key != null) {

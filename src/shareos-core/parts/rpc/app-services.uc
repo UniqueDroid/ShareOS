@@ -65,7 +65,8 @@ function df_tool(args, input) {
 	try { j = json(trim(r.out) || 'null'); } catch (e) { }
 	return type(j) == 'object' ? j : { error: trim(r.out) || 'failed' };
 }
-const DF_OFF = { error: 'the DNS filter is not installed (system app dnsfilter)' };
+// the sentence in the language the box has when it is asked
+function df_off() { return kind_error('dns-not-installed'); }
 
 /* ---------- permission "zabbix": the box's Zabbix agent for apps (admins) ---------- */
 
@@ -418,16 +419,16 @@ add_methods({
 
 	// DNS filter (module): AdGuard Home on port 53, admins
 	'shareos.dnsfilter': {
-		status: { call: function() { return module_on('dnsfilter') ? df_tool([ 'status' ]) : DF_OFF; } },
-		filters: { call: function() { return module_on('dnsfilter') ? df_tool([ 'filters' ]) : DF_OFF; } },
-		password: { call: function() { return module_on('dnsfilter') ? df_tool([ 'password' ]) : DF_OFF; } },
-		log: { call: function() { return module_on('dnsfilter') ? df_tool([ 'log' ]) : DF_OFF; } },
+		status: { call: function() { return module_on('dnsfilter') ? df_tool([ 'status' ]) : df_off(); } },
+		filters: { call: function() { return module_on('dnsfilter') ? df_tool([ 'filters' ]) : df_off(); } },
+		password: { call: function() { return module_on('dnsfilter') ? df_tool([ 'password' ]) : df_off(); } },
+		log: { call: function() { return module_on('dnsfilter') ? df_tool([ 'log' ]) : df_off(); } },
 		// switching on starts in the background (the first start sets AdGuard up)
 		set: {
 			// pause: seconds the filtering is off (-1 = until tomorrow)
 			args: { enabled: false, web_port: 0, https_port: 0, upstream: [], protection: false, pause: 0 },
 			call: function(req) {
-				if (!module_on('dnsfilter')) return DF_OFF;
+				if (!module_on('dnsfilter')) return df_off();
 				let a = req.args, inp = {};
 				if (a.enabled === true) {
 					let st = df_tool([ 'status' ]);
@@ -437,12 +438,12 @@ add_methods({
 				return df_tool([ 'set' ], inp);
 			}
 		},
-		filter_add: { args: { name: '', url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-add' ], { name: req.args.name ?? '', url: req.args.url ?? '' }) : DF_OFF; } },
-		filter_remove: { args: { url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-remove' ], { url: req.args.url ?? '' }) : DF_OFF; } },
-		filter_enable: { args: { url: '', enabled: false }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-enable' ], { url: req.args.url ?? '', enabled: req.args.enabled === true }) : DF_OFF; } },
-		refresh: { call: function() { return module_on('dnsfilter') ? df_tool([ 'refresh' ]) : DF_OFF; } },
-		rewrites: { call: function() { return module_on('dnsfilter') ? df_tool([ 'rewrites' ]) : DF_OFF; } },
-		rewrite_add: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-add' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : DF_OFF; } },
-		rewrite_remove: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-remove' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : DF_OFF; } }
+		filter_add: { args: { name: '', url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-add' ], { name: req.args.name ?? '', url: req.args.url ?? '' }) : df_off(); } },
+		filter_remove: { args: { url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-remove' ], { url: req.args.url ?? '' }) : df_off(); } },
+		filter_enable: { args: { url: '', enabled: false }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-enable' ], { url: req.args.url ?? '', enabled: req.args.enabled === true }) : df_off(); } },
+		refresh: { call: function() { return module_on('dnsfilter') ? df_tool([ 'refresh' ]) : df_off(); } },
+		rewrites: { call: function() { return module_on('dnsfilter') ? df_tool([ 'rewrites' ]) : df_off(); } },
+		rewrite_add: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-add' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : df_off(); } },
+		rewrite_remove: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-remove' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : df_off(); } }
 	}
 });

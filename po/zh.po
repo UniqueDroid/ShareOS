@@ -7192,10 +7192,6 @@ msgid "unknown host"
 msgstr "未知主机"
 
 #, fuzzy
-msgid "the DNS filter is not installed (system app dnsfilter)"
-msgstr "未安装 DNS 过滤器（系统应用 dnsfilter）"
-
-#, fuzzy
 msgid "cannot start"
 msgstr "无法启动"
 
@@ -11890,3 +11886,291 @@ msgstr "没有应答：{detail}"
 msgctxt "error:ts-failed"
 msgid "failed"
 msgstr "失败。"
+
+#. Error a tool of the box reports (input-not-json).
+#, fuzzy
+msgctxt "error:input-not-json"
+msgid "A JSON object was expected on the standard input."
+msgstr "标准输入上应为一个 JSON 对象。"
+
+#. Error a tool of the box reports (dns-no-password).
+#, fuzzy
+msgctxt "error:dns-no-password"
+msgid "No random password could be made."
+msgstr "无法生成随机密码。"
+
+#. Error a tool of the box reports (dns-setting-missing). Keep the values: {setting}
+#, fuzzy
+msgctxt "error:dns-setting-missing"
+msgid "A setting of AdGuard Home was not found: {setting}."
+msgstr "未找到 AdGuard Home 的一项设置：{setting}。"
+
+#. Error a tool of the box reports (dns-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-not-started"
+msgid "AdGuard Home did not start: {detail}"
+msgstr "AdGuard Home 未启动：{detail}"
+
+#. Error a tool of the box reports (dns-setup-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-setup-failed"
+msgid "The setup of AdGuard Home failed: {detail}"
+msgstr "AdGuard Home 的设置失败：{detail}"
+
+#. Error a tool of the box reports (dns-not-installed).
+#, fuzzy
+msgctxt "error:dns-not-installed"
+msgid "The system app “dnsfilter” is not installed."
+msgstr "未安装系统应用“dnsfilter”。"
+
+#. Error a tool of the box reports (dns-needs-apps-drive).
+#, fuzzy
+msgctxt "error:dns-needs-apps-drive"
+msgid "The DNS filter needs the apps drive (Storage → apps area)."
+msgstr "DNS 过滤器需要应用驱动器（存储 → 应用区域）。"
+
+#. Error a tool of the box reports (dns-no-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-answer"
+msgid "AdGuard Home does not answer: {detail}"
+msgstr "AdGuard Home 没有应答：{detail}"
+
+#. Error a tool of the box reports (dns-stopped). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-stopped"
+msgid "AdGuard Home stopped: {detail}"
+msgstr "AdGuard Home 已停止：{detail}"
+
+#. Error a tool of the box reports (dns-no-dns-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-dns-answer"
+msgid "AdGuard Home does not answer DNS questions: {detail}"
+msgstr "AdGuard Home 没有应答 DNS 查询：{detail}"
+
+#. Error a tool of the box reports (dns-not-running).
+#, fuzzy
+msgctxt "error:dns-not-running"
+msgid "The DNS filter is not running."
+msgstr "DNS 过滤器未运行。"
+
+#. Error a tool of the box reports (dns-http). Keep the values: {code}
+#, fuzzy
+msgctxt "error:dns-http"
+msgid "AdGuard Home answered with HTTP {code}."
+msgstr "AdGuard Home 返回了 HTTP {code}。"
+
+#. Error a tool of the box reports (dns-name-invalid).
+#, fuzzy
+msgctxt "error:dns-name-invalid"
+msgid "The name must be a host name such as printer.home.lan (*.name for all below it)."
+msgstr "名称必须是主机名，例如 printer.home.lan（*.name 表示其下的全部）。"
+
+#. Error a tool of the box reports (dns-address-invalid).
+#, fuzzy
+msgctxt "error:dns-address-invalid"
+msgid "The address must be an IPv4 or IPv6 address (or a host name)."
+msgstr "地址必须是 IPv4 或 IPv6 地址（或主机名）。"
+
+#. Error a tool of the box reports (dns-name-managed).
+#, fuzzy
+msgctxt "error:dns-name-managed"
+msgid "This name belongs to the box and is set by it."
+msgstr "此名称属于设备并由设备设置。"
+
+#. Error a tool of the box reports (dns-entry-exists).
+#, fuzzy
+msgctxt "error:dns-entry-exists"
+msgid "This entry exists already."
+msgstr "此条目已存在。"
+
+#. Error a tool of the box reports (dns-entries-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-entries-max"
+msgid "There can be at most {max} entries."
+msgstr "最多可有 {max} 个条目。"
+
+#. Error a tool of the box reports (dns-entry-unknown).
+#, fuzzy
+msgctxt "error:dns-entry-unknown"
+msgid "There is no such entry."
+msgstr "没有这个条目。"
+
+#. Error a tool of the box reports (dns-ports-same).
+#, fuzzy
+msgctxt "error:dns-ports-same"
+msgid "The HTTP and the HTTPS port must differ."
+msgstr "HTTP 端口与 HTTPS 端口必须不同。"
+
+#. Error a tool of the box reports (dns-webport-invalid).
+#, fuzzy
+msgctxt "error:dns-webport-invalid"
+msgid "The HTTP port must be between 1024 and 65535 and not a port of the box."
+msgstr "HTTP 端口必须在 1024 到 65535 之间，且不能是设备自身的端口。"
+
+#. Error a tool of the box reports (dns-httpsport-invalid).
+#, fuzzy
+msgctxt "error:dns-httpsport-invalid"
+msgid "The HTTPS port must be between 1024 and 65535 and not a port of the box."
+msgstr "HTTPS 端口必须在 1024 到 65535 之间，且不能是设备自身的端口。"
+
+#. Error a tool of the box reports (dns-upstream-count).
+#, fuzzy
+msgctxt "error:dns-upstream-count"
+msgid "Between 1 and 8 upstream servers are needed."
+msgstr "需要 1 到 8 个上游服务器。"
+
+#. Error a tool of the box reports (dns-upstream-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:dns-upstream-invalid"
+msgid "Invalid upstream server: {server}"
+msgstr "上游服务器无效：{server}"
+
+#. Error a tool of the box reports (dns-upstream-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-upstream-refused"
+msgid "AdGuard Home did not take the upstream servers: {detail}"
+msgstr "AdGuard Home 没有接受上游服务器：{detail}"
+
+#. Error a tool of the box reports (dns-protection-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-protection-failed"
+msgid "The protection could not be switched: {detail}"
+msgstr "无法切换保护：{detail}"
+
+#. Error a tool of the box reports (dns-pause-range).
+#, fuzzy
+msgctxt "error:dns-pause-range"
+msgid "A pause is between 1 second and 24 hours."
+msgstr "暂停时间为 1 秒到 24 小时。"
+
+#. Error a tool of the box reports (dns-pause-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-pause-failed"
+msgid "The pause could not be set: {detail}"
+msgstr "无法设置暂停：{detail}"
+
+#. Error a tool of the box reports (dns-list-url-invalid).
+#, fuzzy
+msgctxt "error:dns-list-url-invalid"
+msgid "The address of a block list must start with http:// or https://."
+msgstr "拦截列表的地址必须以 http:// 或 https:// 开头。"
+
+#. Error a tool of the box reports (dns-list-name-invalid).
+#, fuzzy
+msgctxt "error:dns-list-name-invalid"
+msgid "The name of a list has at most 64 characters."
+msgstr "列表名称最多 64 个字符。"
+
+#. Error a tool of the box reports (dns-lists-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-lists-max"
+msgid "There can be at most {max} lists."
+msgstr "最多可有 {max} 个列表。"
+
+#. Error a tool of the box reports (dns-list-unknown).
+#, fuzzy
+msgctxt "error:dns-list-unknown"
+msgid "There is no such list."
+msgstr "没有这个列表。"
+
+#. Error a tool of the box reports (zbx-not-installed).
+#, fuzzy
+msgctxt "error:zbx-not-installed"
+msgid "The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+msgstr "未安装 Zabbix 代理（商店中的系统应用“zabbix-agent”）。"
+
+#. Error a tool of the box reports (zbx-no-server).
+#, fuzzy
+msgctxt "error:zbx-no-server"
+msgid "No Zabbix server is set."
+msgstr "未设置 Zabbix 服务器。"
+
+#. Error a tool of the box reports (zbx-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:zbx-not-started"
+msgid "The Zabbix agent did not start: {detail}"
+msgstr "Zabbix 代理未启动：{detail}"
+
+#. Error a tool of the box reports (zbx-servers-max).
+#, fuzzy
+msgctxt "error:zbx-servers-max"
+msgid "There can be at most 8 server addresses."
+msgstr "最多可有 8 个服务器地址。"
+
+#. Error a tool of the box reports (zbx-server-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-invalid"
+msgid "Invalid server: {server}"
+msgstr "服务器无效：{server}"
+
+#. Error a tool of the box reports (zbx-server-port-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-port-invalid"
+msgid "Invalid port: {server}"
+msgstr "端口无效：{server}"
+
+#. Error a tool of the box reports (zbx-hostname-invalid).
+#, fuzzy
+msgctxt "error:zbx-hostname-invalid"
+msgid "The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+msgstr "主机名为 1 到 128 个字符，可用 A–Z、a–z、0–9、. _ - 和空格。"
+
+#. Error a tool of the box reports (zbx-metadata-invalid).
+#, fuzzy
+msgctxt "error:zbx-metadata-invalid"
+msgid "The metadata has at most 255 characters on one line."
+msgstr "元数据最多 255 个字符，且只能一行。"
+
+#. Error a tool of the box reports (zbx-psk-identity-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-identity-invalid"
+msgid "The PSK identity has at most 128 characters on one line."
+msgstr "PSK 标识最多 128 个字符，且只能一行。"
+
+#. Error a tool of the box reports (zbx-psk-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-invalid"
+msgid "The key (PSK) has 32 to 512 hex digits."
+msgstr "密钥（PSK）为 32 到 512 位十六进制数字。"
+
+#. Error a tool of the box reports (zbx-allow-max).
+#, fuzzy
+msgctxt "error:zbx-allow-max"
+msgid "There can be at most 16 allowed addresses."
+msgstr "最多可有 16 个允许的地址。"
+
+#. Error a tool of the box reports (zbx-allow-invalid). Keep the values: {address}
+#, fuzzy
+msgctxt "error:zbx-allow-invalid"
+msgid "Invalid allowed address: {address}"
+msgstr "允许的地址无效：{address}"
+
+#. Error a tool of the box reports (zbx-port-invalid).
+#, fuzzy
+msgctxt "error:zbx-port-invalid"
+msgid "The port must be between 1024 and 65535."
+msgstr "端口必须在 1024 到 65535 之间。"
+
+#. Error a tool of the box reports (zbx-interval-invalid).
+#, fuzzy
+msgctxt "error:zbx-interval-invalid"
+msgid "The interval for drives is 10, 15, 20, 30 or 60 minutes."
+msgstr "驱动器的间隔为 10、15、20、30 或 60 分钟。"
+
+#. Error a tool of the box reports (zbx-passive-needs-allow).
+#, fuzzy
+msgctxt "error:zbx-passive-needs-allow"
+msgid "Passive checks need the addresses of the servers that may ask."
+msgstr "被动检查需要允许查询的服务器地址。"
+
+#. Error a tool of the box reports (zbx-identity-without-key).
+#, fuzzy
+msgctxt "error:zbx-identity-without-key"
+msgid "A PSK identity is set, but no key (PSK)."
+msgstr "已设置 PSK 标识，但没有密钥（PSK）。"
+
+#. Error a tool of the box reports (zbx-key-without-identity).
+#, fuzzy
+msgctxt "error:zbx-key-without-identity"
+msgid "A key (PSK) needs a PSK identity."
+msgstr "密钥（PSK）需要 PSK 标识。"

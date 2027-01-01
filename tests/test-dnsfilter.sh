@@ -87,7 +87,7 @@ run '/etc/init.d/S12ubus start && /etc/init.d/S13rpcd start' >/dev/null
 i=0; until run 'ubus list shareos.dnsfilter' | grep -q dnsfilter || [ $i -ge 40 ]; do sleep 0.5; i=$((i + 1)); done
 
 # --- module ------------------------------------------------------------------------
-check "not installed: rpc refused" "ub status | grep -q 'not installed'"
+check "not installed: rpc refused" "ub status | grep -q '\"error_kind\": *\"dns-not-installed\"'"
 check "not installed: no tab" "run 'ubus call shareos.ui get' | js \"d['areas']['dnsfilter']==False\""
 cp "$SAPP" "$R/tmp/dnsfilter.sapp"
 check "installed from its package (module)" "run 'shareos-apps install-file /tmp/dnsfilter.sapp' | js \"d['ok'] and d['module']\""
@@ -153,7 +153,7 @@ i=0; until curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8053/login.ht
 check "https: trusted certificate → HTTP redirects to HTTPS (same host name)" "echo \"\$o\" | grep -q installed && ub status | js \"d['ready'] and d['https_forced']\" && curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: shareos.lan:8053' http://127.0.0.1:8053/login.html | grep -qx 'https://shareos.lan:8054/login.html'"
 check "https: AdGuard serves the new certificate" "echo | openssl s_client -connect 127.0.0.1:8054 2>/dev/null | grep -q 'issuer=CN.*Test CA'"
 check "https: the controller still talks to AdGuard (over HTTPS)" "ub filters | js \"len(d['filters'])>=1\""
-check "https: the same port as HTTP refused" "ub set '{\"https_port\":8053}' | grep -q 'must differ'"
+check "https: the same port as HTTP refused" "ub set '{\"https_port\":8053}' | grep -q '\"error_kind\": *\"dns-ports-same\"'"
 
 # --- block lists ----------------------------------------------------------------------
 check "list added" "ub filter_add '{\"name\":\"Test\",\"url\":\"http://127.0.0.1:$LPORT/list.txt\"}' | js \"[f for f in d['filters'] if f['name']=='Test' and f['rules']==3]\""
@@ -164,7 +164,7 @@ check "blocked name answered with 0.0.0.0" "[ \"\$(dnsq ads.shareos-test.example
 check "status: rules, queries, blocked, estimate" "ub status | js \"d['rules']>=3 and d['blocked']>=2 and d['queries']>=2 and d['estimate_mb']>=25 and not d['warn']\""
 check "list switched off: name no longer blocked" "ub filter_enable '{\"url\":\"http://127.0.0.1:$LPORT/list.txt\",\"enabled\":false}' | js \"[f for f in d['filters'] if f['name']=='Test' and not f['enabled']]\" && { i=0; until [ \"\$(dnsq tracker.shareos-test.example)\" != 0.0.0.0 ] || [ \$i -ge 60 ]; do sleep 1; i=\$((i + 1)); done; [ \"\$(dnsq tracker.shareos-test.example)\" != 0.0.0.0 ]; }"
 check "list removed" "ub filter_remove '{\"url\":\"http://127.0.0.1:$LPORT/list.txt\"}' | js \"not [f for f in d['filters'] if f['name']=='Test']\""
-check "invalid list address refused" "ub filter_add '{\"name\":\"x\",\"url\":\"file:///etc/shadow\"}' | grep -q 'http(s) address'"
+check "invalid list address refused" "ub filter_add '{\"name\":\"x\",\"url\":\"file:///etc/shadow\"}' | grep -q '\"error_kind\": *\"dns-list-url-invalid\"'"
 check "lists refreshed" "ub refresh | js \"'filters' in d\""
 
 # --- settings -------------------------------------------------------------------------
@@ -174,20 +174,20 @@ hostname shareos-u
 check "host name changed: rewrites follow (old name gone)" "df local-names | js \"d['names']==['shareos-u','shareos-u.test.lan']\" && [ \"\$(dnsq shareos-u.test.lan)\" = $BOXIP ] && [ \"\$(dnsq shareos-t.test.lan)\" != $BOXIP ]"
 check "local entry added: answered, listed without the box's names" "ub rewrite_add '{\"domain\":\"Drucker.test.lan\",\"answer\":\"10.9.8.50\"}' | js \"d['rewrites']==[{'domain':'drucker.test.lan','answer':'10.9.8.50'}]\" && [ \"\$(dnsq drucker.test.lan)\" = 10.9.8.50 ]"
 check "local entry: wildcard" "ub rewrite_add '{\"domain\":\"*.web.test.lan\",\"answer\":\"10.9.8.60\"}' | js \"len(d['rewrites'])==2\" && [ \"\$(dnsq a.web.test.lan)\" = 10.9.8.60 ]"
-check "local entry: twice refused" "ub rewrite_add '{\"domain\":\"drucker.test.lan\",\"answer\":\"10.9.8.50\"}' | grep -q 'exists already'"
-check "local entry: name of the box refused" "ub rewrite_add '{\"domain\":\"shareos-u.test.lan\",\"answer\":\"10.9.8.51\"}' | grep -q 'belongs to the box'"
-check "local entry: invalid name and address refused" "ub rewrite_add '{\"domain\":\"a b\",\"answer\":\"10.9.8.50\"}' | grep -q 'host name' && ub rewrite_add '{\"domain\":\"x.test.lan\",\"answer\":\"999.1.1.1\"}' | grep -q 'IPv4'"
+check "local entry: twice refused" "ub rewrite_add '{\"domain\":\"drucker.test.lan\",\"answer\":\"10.9.8.50\"}' | grep -q '\"error_kind\": *\"dns-entry-exists\"'"
+check "local entry: name of the box refused" "ub rewrite_add '{\"domain\":\"shareos-u.test.lan\",\"answer\":\"10.9.8.51\"}' | grep -q '\"error_kind\": *\"dns-name-managed\"'"
+check "local entry: invalid name and address refused" "ub rewrite_add '{\"domain\":\"a b\",\"answer\":\"10.9.8.50\"}' | grep -q '\"error_kind\": *\"dns-name-invalid\"' && ub rewrite_add '{\"domain\":\"x.test.lan\",\"answer\":\"999.1.1.1\"}' | grep -q '\"error_kind\": *\"dns-address-invalid\"'"
 check "local entry: kept when the box names are set again" "df local-names >/dev/null; ub rewrites | js \"len(d['rewrites'])==2\""
 check "local entry removed" "ub rewrite_remove '{\"domain\":\"*.web.test.lan\",\"answer\":\"10.9.8.60\"}' | js \"d['rewrites']==[{'domain':'drucker.test.lan','answer':'10.9.8.50'}]\" && [ \"\$(dnsq a.web.test.lan)\" != 10.9.8.60 ]"
-check "invalid upstream refused" "ub set '{\"upstream\":[\"rm -rf /\"]}' | grep -q 'invalid upstream'"
-check "port of the box refused" "ub set '{\"web_port\":443}' | grep -q 'not a port of the box'"
+check "invalid upstream refused" "ub set '{\"upstream\":[\"rm -rf /\"]}' | grep -q '\"error_kind\": *\"dns-upstream-invalid\"'"
+check "port of the box refused" "ub set '{\"web_port\":443}' | grep -q '\"error_kind\": *\"dns-webport-invalid\"'"
 check "filtering paused and on again" "ub set '{\"protection\":false}' | js \"d['protection']==False\" && ub set '{\"protection\":true}' | js \"d['protection']==True\""
 # a pause with an end, as AdGuard Home offers it on its overview
 check "pause for 30 seconds: filtering off, the time left is reported" "ub set '{\"pause\":30}' | js \"d['protection']==False and 1<=d['pause_left']<=30\""
 check "pause: switched on again before the time is over" "ub set '{\"protection\":true}' | js \"d['protection']==True and d['pause_left']==0\""
 check "pause until tomorrow: at most a day" "ub set '{\"pause\":-1}' | js \"d['protection']==False and 1<=d['pause_left']<=86400\" && ub set '{\"protection\":true}' | js \"d['protection']==True\""
 check "pause for 2 seconds: the filtering comes back by itself" "ub set '{\"pause\":2}' | js \"d['protection']==False\" && sleep 4 && ub status | js \"d['protection']==True and d['pause_left']==0\""
-check "pause: 0 seconds and more than a day refused" "ub set '{\"pause\":100000}' | grep -q 'between 1 second' && ub status | js \"d['protection']==True\""
+check "pause: 0 seconds and more than a day refused" "ub set '{\"pause\":100000}' | grep -q '\"error_kind\": *\"dns-pause-range\"' && ub status | js \"d['protection']==True\""
 check "web port changed: restarted on the new ports (HTTPS one above)" "ub set '{\"web_port\":8063}' | js \"d['ready'] and d['web_port']==8063 and d['https_port']==8064\" && curl -s -o /dev/null -w '%{http_code}' -u admin:$PW http://127.0.0.1:8063/control/status | grep -q 307 && curl -sk -o /dev/null -w '%{http_code}' -u admin:$PW https://127.0.0.1:8064/control/status | grep -q 200"
 o=$(df restart); echo "$o" | js "d['ready']" 2>/dev/null || echo "      restart: $(echo "$o" | tr '\n' ' ' | cut -c1-500)"
 check "settings kept over a restart" "echo '$o' | js \"d.get('ready') and d['upstream'][0]=='https://dns.quad9.net/dns-query'\""

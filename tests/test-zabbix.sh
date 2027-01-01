@@ -77,16 +77,16 @@ python3 "$TOP/tests/zabbix-fake-server.py" $PORT "$T/server.json" agent.ping age
 SRV=$!
 sleep 1
 
-check "not installed: status says so, start refused" "run 'shareos-zabbix status' | js \"not d['installed'] and not d['running'] and not d['enabled']\" && run 'shareos-zabbix start' | js \"'not installed' in d.get('error','')\""
+check "not installed: status says so, start refused" "run 'shareos-zabbix status' | js \"not d['installed'] and not d['running'] and not d['enabled']\" && run 'shareos-zabbix start' | js \"d.get('error_kind')=='zbx-not-installed'\""
 cp "$SAPP" "$R/tmp/z.sapp"
 check "system app zabbix-agent installs (on the flash, small)" "run 'shareos-apps install-file /tmp/z.sapp' | js \"d.get('id')=='zabbix-agent'\" && [ -x $R/opt/shareos/bin/zabbix-agentd ] && [ ! -L $R/opt/shareos/sysapps/zabbix-agent ]"
 check "not started by the install (no server yet)" "run 'shareos-zabbix status' | js \"d['installed'] and not d['running']\""
 check "service list shows the agent" "run 'ubus call shareos.service list' | grep -q 'zabbix'"
 check "the agent's own version, with TLS (OpenSSL)" "run '/opt/shareos/bin/zabbix-agentd -V' | grep -q '(Zabbix) 7\.0\.' && run '/opt/shareos/bin/zabbix-agentd -V' | grep -q 'Compiled with OpenSSL'"
-check "switching on without a server: clear error" "z '{\"enabled\":true}' | js \"'no Zabbix server' in d.get('error','')\""
-check "invalid server refused" "z '{\"server\":\"a b;rm -rf /\"}' | js \"'invalid server' in d.get('error','')\""
-check "invalid hostname refused" "z '{\"hostname\":\"a\\\\nb\"}' | js \"'hostname' in d.get('error','')\""
-check "invalid disk interval refused" "z '{\"disk_interval\":7}' | js \"'disk_interval' in d.get('error','')\""
+check "switching on without a server: clear error" "z '{\"enabled\":true}' | js \"d.get('error_kind')=='zbx-no-server'\""
+check "invalid server refused" "z '{\"server\":\"a b;rm -rf /\"}' | js \"d.get('error_kind')=='zbx-server-invalid'\""
+check "invalid hostname refused" "z '{\"hostname\":\"a\\\\nb\"}' | js \"d.get('error_kind')=='zbx-hostname-invalid'\""
+check "invalid disk interval refused" "z '{\"disk_interval\":7}' | js \"d.get('error_kind')=='zbx-interval-invalid'\""
 o=$(z "{\"enabled\":true,\"server\":\"127.0.0.1:$PORT\",\"hostname\":\"nas-test\",\"metadata\":\"ShareOS NAS\"}")
 check "switched on: running with the settings" "echo '$o' | js \"d['running'] and d['server']==['127.0.0.1:$PORT'] and d['hostname_used']=='nas-test'\""
 C=$R/tmp/shareos-zabbix/zabbix_agentd.conf
@@ -107,8 +107,8 @@ check "no value: empty; unknown disk or key: error text" "srv \"d['values'].get(
 check "system.run is refused" "srv \"'system.run[id]' in d['errors'] and 'system.run[id]' not in d['values']\""
 check "get/discovery work as the user zabbix" "run 'su -s /bin/sh zabbix -c \"/usr/sbin/shareos-zabbix get disk sda temperature\"' | grep -qx 38"
 check "a sleeping disk keeps its values (standby 1)" "rm -f $R/tmp/shareos-storage/smart-sda.json; run 'mkdir -p /tmp/bin; printf \"#!/bin/sh\necho {\\\\\\\"standby\\\\\\\":true}\n\" > /tmp/bin/ubus; chmod +x /tmp/bin/ubus; PATH=/tmp/bin:\$PATH shareos-zabbix collect' >/dev/null; run 'shareos-zabbix get disk sda standby; shareos-zabbix get disk sda temperature' | tr '\n' ' ' | grep -q '^1 38 \$'"
-check "PSK without identity refused" "z '{\"psk\":\"00112233445566778899aabbccddeeff\"}' | js \"'psk_identity' in d.get('error','')\""
-check "PSK too short refused" "z '{\"psk\":\"abcd\",\"psk_identity\":\"x\"}' | js \"'psk:' in d.get('error','')\""
+check "PSK without identity refused" "z '{\"psk\":\"00112233445566778899aabbccddeeff\"}' | js \"d.get('error_kind')=='zbx-key-without-identity'\""
+check "PSK too short refused" "z '{\"psk\":\"abcd\",\"psk_identity\":\"x\"}' | js \"d.get('error_kind')=='zbx-psk-invalid'\""
 z '{"psk":"00112233445566778899AABBCCDDEEFF00112233445566778899aabbccddeeff","psk_identity":"nas-test PSK"}' >/dev/null
 check "PSK: encrypted connections, key root-only, for the agent group-readable" "grep -q '^TLSConnect=psk$' $C && grep -q '^TLSPSKIdentity=nas-test PSK$' $C && [ \$(stat -c %a $R/etc/shareos/zabbix.psk) = 600 ] && [ \$(stat -c %a $R/tmp/shareos-zabbix/psk) = 640 ] && [ \$(stat -c %g $R/tmp/shareos-zabbix/psk) = \$(run 'id -g zabbix') ] && grep -qx '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff' $R/etc/shareos/zabbix.psk"
 # a second fake server that takes only TLS with this key
@@ -129,7 +129,7 @@ fi
 z "{\"server\":\"127.0.0.1:$PORT\"}" >/dev/null
 check "PSK in the settings backup" "run 'ubus call shareos.backup export \"{}\"' | grep -q zabbix.psk"
 check "PSK removed: unencrypted again" "z '{\"psk\":\"\",\"psk_identity\":\"\"}' | js \"not d['psk'] and d['running']\" && grep -q '^TLSConnect=unencrypted$' $C && [ ! -e $R/tmp/shareos-zabbix/psk ]"
-check "passive checks need allowed addresses" "z '{\"passive\":true}' | js \"'allow' in d.get('error','')\""
+check "passive checks need allowed addresses" "z '{\"passive\":true}' | js \"d.get('error_kind')=='zbx-passive-needs-allow'\""
 o=$(z '{"passive":true,"allow":"127.0.0.1","port":10052}')
 check "passive checks: listens on the port for the allowed addresses" "echo '$o' | js \"d['running'] and d['passive']\" && grep -q '^Server=127.0.0.1$' $C && grep -q '^ListenPort=10052$' $C"
 z '{"passive":false}' >/dev/null
@@ -151,7 +151,7 @@ ac() { curl -s -m 60 -X POST -d "$2" "http://127.0.0.1:$AP/_shareos/cgi/zabbix?g
 acode() { curl -s -m 60 -o /dev/null -w '%{http_code}' -X POST -d "$2" "http://127.0.0.1:$AP/_shareos/cgi/zabbix?g=$1"; }
 check "app: status for an admin, the key never sent back" "ac $GZ '{\"op\":\"status\"}' | js \"d['running'] and d['psk'] is False and 'nas-test'==d['hostname_used']\""
 check "app: not for users, not without the permission" "[ \$(acode $GU '{\"op\":\"status\"}') = 403 ] && [ \$(acode $GP '{\"op\":\"status\"}') = 403 ]"
-check "app: set checks the values like the command line" "ac $GZ '{\"op\":\"set\",\"disk_interval\":7}' | js \"'disk_interval' in d.get('error','')\""
+check "app: set checks the values like the command line" "ac $GZ '{\"op\":\"set\",\"disk_interval\":7}' | js \"d.get('error_kind')=='zbx-interval-invalid'\""
 check "app: set PSK – status only says it is there" "ac $GZ '{\"op\":\"set\",\"psk_identity\":\"app\",\"psk\":\"00112233445566778899aabbccddeeff\"}' | js \"d['psk'] is True and '0011' not in json.dumps(d)\" && run 'shareos-zabbix status' | js \"d['psk_identity']=='app'\""
 check "app: unknown ops refused" "[ \$(acode $GZ '{\"op\":\"collect\"}') = 400 ]"
 check "app: log and restart" "ac $GZ '{\"op\":\"log\"}' | js \"'log' in d\" && ac $GZ '{\"op\":\"restart\"}' | js \"d['running']\""
