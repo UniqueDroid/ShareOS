@@ -1198,6 +1198,12 @@ in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of 
     drive whose file system cannot be mounted – only try it with a disk that
     may be damaged on purpose.
 
+## 14zzi. Fan, sleeping drives and NetBIOS (0.4.0-beta.7)
+
+1. *System → Power & reset → Fan*: switch on *Stop the fan while the drives sleep*. When all hard disks sleep and the box is cooler than the temperature set there, the fan stops; when a disk wakes up, it runs again. SSDs and USB drives do not count.
+2. A drive that ignores its spin-down time (*Storage → Drives*): about two minutes after that time ShareOS stops it itself, and it shows as asleep.
+3. *Shares → Services → SMB*: switch on *Visible to older devices (NetBIOS)*. In the terminal `pidof shareos-nbns` shows a number; from a Linux PC with Samba's tools `nmblookup -A <address of the box>` lists the name of the box and the workgroup. Switched off, there is no number and no answer.
+
 ## 15. Buttons
 
 - **Reset button** (pin hole at the back or underneath, depending on the model), hold and let go:
