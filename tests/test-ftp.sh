@@ -148,5 +148,19 @@ check "gate: an address given as TCPREMOTEIP is read too" "gate_ip 10.241.1.23 |
 check "gate: without any address nobody is let in" "sh '$P' gate 2>&1 | grep -q '^421 '"
 run stop
 
+# --- links: a share folder swapped for a link to / (someone who may write to
+# the folder above it) is not shown; a state folder another account made
+# first (here a link) is not used
+printf 'home rw %s/mnt/data/home/anna\nfotos rw %s/mnt/data/fotos\nmusik ro %s/mnt/data/musik\n' $T $T $T > $T/access-anna
+mv $T/mnt/data/fotos $T/mnt/data/fotos.real; ln -s / $T/mnt/data/fotos
+run start >/dev/null
+check "a share folder that is a link is not mounted, the others are" "! grep -q 'roots/anna/fotos ' $T/proc/mounts && is anna/musik /mnt/data/musik ro && is anna/home /mnt/data/home/anna rw"
+run stop
+rm $T/mnt/data/fotos; mv $T/mnt/data/fotos.real $T/mnt/data/fotos
+rm -rf $T/tmp/shareos-ftp; mkdir $T/planted; ln -s $T/planted $T/tmp/shareos-ftp
+run start >/dev/null
+check "a state folder put there first as a link is replaced by a folder of its own" "[ ! -L $T/tmp/shareos-ftp ] && [ -d $T/tmp/shareos-ftp ] && [ -f $C ] && [ -z \"\$(ls -A $T/planted)\" ] && is anna/fotos /mnt/data/fotos rw"
+run stop
+
 echo; echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]

@@ -59,6 +59,15 @@ else
 fi
 die() { fail "$@"; exit 1; }
 log() { logger -t shareos-ftp "$*" 2>/dev/null; }
+# $1 as a folder of this account (root) below /tmp: whatever another account
+# put there first – a link, a file, a folder of its own – goes, so root never
+# writes into a folder someone else controls; fails when that does not hold
+own_dir() {
+	if [ -L "$1" ] || { [ -e "$1" ] && { [ ! -d "$1" ] || [ "$(stat -c %u "$1")" != "$(id -u)" ]; }; }; then
+		rm -rf "$1"
+	fi
+	mkdir -p "$1" && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "$(id -u)" ]
+}
 
 port() { p=$(uci -q get ftp.main.port); echo "$p" | grep -qE '^[0-9]{1,5}$' && [ "$p" -ge 1 ] && [ "$p" -le 65535 ] && echo "$p" || echo 21; }
 secure() { [ "$(uci -q get ftp.main.secure)" = 1 ]; }
@@ -123,6 +132,9 @@ sync_roots() {
 		d=${t%/*}
 		[ -d "$d" ] || { mkdir -p "$d" && chown root:root "$d" && chmod 755 "$d"; }
 		mounted "$t" && continue
+		# the folder itself, not where a link put in its place leads (a user who
+		# may write to the share above could swap it for a link to /)
+		[ -d "$src" ] && [ "$(cd "$src" && pwd -P)" = "$src" ] || { log "$src is a link – not shown as ${t#$ROOTS/}"; continue; }
 		mkdir -p "$t" && mount --bind "$src" "$t" || { log "cannot show $src as ${t#$ROOTS/}"; continue; }
 		[ "$mode" = ro ] && { mount -o remount,ro,bind "$t" || { drop "$t"; log "cannot protect ${t#$ROOTS/} against writing – left out"; }; }
 	done < $STATE.new
@@ -231,7 +243,7 @@ cmd_start() {
 	TCPSVD=${SHAREOS_FTP_TCPSVD-$(command -v tcpsvd)}   # tests name their own, or none
 	[ -n "$TCPSVD" ] || die ftp-no-tcpsvd
 	[ -n "$(pid_of)" ] && return 0
-	mkdir -p $RUN
+	own_dir $RUN || die ftp-not-started "port=$(port)"
 	secure && ! cert && die ftp-needs-cert
 	write_conf
 	sync_roots
