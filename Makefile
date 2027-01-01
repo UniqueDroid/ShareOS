@@ -13,8 +13,8 @@
 #   O           build directory   (default: output/<board>)
 #   DL          download cache    (default: dl/, or $BR2_DL_DIR)
 
-BR_VERSION ?= 2026.08.2
-BR_SHA256  ?= 8256118146429958ebb9695e7649233875efb5a9568cf7b192017200f7c5e9d2
+BR_VERSION ?= 2026.11
+BR_SHA256  ?= 8e8004747786d7462516c84b710aec7190a0ca2a91d41253cb13413b4a08aaef
 BR_URL     := https://buildroot.org/downloads/buildroot-$(BR_VERSION).tar.gz
 
 TOP   := $(CURDIR)

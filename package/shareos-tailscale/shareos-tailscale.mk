@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# newest release that builds with the Go of buildroot 2026.08.2 (1.27.3);
-# 1.106 needs Go 1.27.4. A new version needs a new hash of the vendored
+# built with the Go of buildroot 2026.11 (1.27.4), which 1.106 needs as well
+# (not taken yet). A new version needs a new hash of the vendored
 # tarball: make shareos-tailscale-source (it fails with "No hash found" and
 # leaves the tarball in dl/shareos-tailscale/ – check its sha256)
 SHAREOS_TAILSCALE_VERSION = v1.104.2
