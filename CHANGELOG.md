@@ -15,6 +15,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
 - **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
 - **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
+- **DNS filter and Zabbix agent: errors in the language of the box.** Why the DNS filter did not start, an entry or a list was not taken, or a setting of the Zabbix agent was refused is a sentence in each of the eleven languages. (#377)
 
 ## 0.4.0-beta.7
 

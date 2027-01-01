@@ -7193,10 +7193,6 @@ msgid "unknown host"
 msgstr "άγνωστος κεντρικός υπολογιστής"
 
 #, fuzzy
-msgid "the DNS filter is not installed (system app dnsfilter)"
-msgstr "το φίλτρο DNS δεν είναι εγκατεστημένο (εφαρμογή συστήματος dnsfilter)"
-
-#, fuzzy
 msgid "cannot start"
 msgstr "δεν είναι δυνατή η εκκίνηση"
 
@@ -11891,3 +11887,291 @@ msgstr "Καμία απάντηση: {detail}"
 msgctxt "error:ts-failed"
 msgid "failed"
 msgstr "Απέτυχε."
+
+#. Error a tool of the box reports (input-not-json).
+#, fuzzy
+msgctxt "error:input-not-json"
+msgid "A JSON object was expected on the standard input."
+msgstr "Αναμενόταν αντικείμενο JSON στην τυπική είσοδο."
+
+#. Error a tool of the box reports (dns-no-password).
+#, fuzzy
+msgctxt "error:dns-no-password"
+msgid "No random password could be made."
+msgstr "Δεν ήταν δυνατή η δημιουργία τυχαίου κωδικού πρόσβασης."
+
+#. Error a tool of the box reports (dns-setting-missing). Keep the values: {setting}
+#, fuzzy
+msgctxt "error:dns-setting-missing"
+msgid "A setting of AdGuard Home was not found: {setting}."
+msgstr "Δεν βρέθηκε μια ρύθμιση του AdGuard Home: {setting}."
+
+#. Error a tool of the box reports (dns-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-not-started"
+msgid "AdGuard Home did not start: {detail}"
+msgstr "Το AdGuard Home δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (dns-setup-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-setup-failed"
+msgid "The setup of AdGuard Home failed: {detail}"
+msgstr "Η ρύθμιση του AdGuard Home απέτυχε: {detail}"
+
+#. Error a tool of the box reports (dns-not-installed).
+#, fuzzy
+msgctxt "error:dns-not-installed"
+msgid "The system app “dnsfilter” is not installed."
+msgstr "Η εφαρμογή συστήματος «dnsfilter» δεν είναι εγκατεστημένη."
+
+#. Error a tool of the box reports (dns-needs-apps-drive).
+#, fuzzy
+msgctxt "error:dns-needs-apps-drive"
+msgid "The DNS filter needs the apps drive (Storage → apps area)."
+msgstr "Το φίλτρο DNS χρειάζεται τον δίσκο εφαρμογών (Αποθήκευση → περιοχή εφαρμογών)."
+
+#. Error a tool of the box reports (dns-no-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-answer"
+msgid "AdGuard Home does not answer: {detail}"
+msgstr "Το AdGuard Home δεν απαντά: {detail}"
+
+#. Error a tool of the box reports (dns-stopped). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-stopped"
+msgid "AdGuard Home stopped: {detail}"
+msgstr "Το AdGuard Home σταμάτησε: {detail}"
+
+#. Error a tool of the box reports (dns-no-dns-answer). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-no-dns-answer"
+msgid "AdGuard Home does not answer DNS questions: {detail}"
+msgstr "Το AdGuard Home δεν απαντά σε ερωτήματα DNS: {detail}"
+
+#. Error a tool of the box reports (dns-not-running).
+#, fuzzy
+msgctxt "error:dns-not-running"
+msgid "The DNS filter is not running."
+msgstr "Το φίλτρο DNS δεν εκτελείται."
+
+#. Error a tool of the box reports (dns-http). Keep the values: {code}
+#, fuzzy
+msgctxt "error:dns-http"
+msgid "AdGuard Home answered with HTTP {code}."
+msgstr "Το AdGuard Home απάντησε με HTTP {code}."
+
+#. Error a tool of the box reports (dns-name-invalid).
+#, fuzzy
+msgctxt "error:dns-name-invalid"
+msgid "The name must be a host name such as printer.home.lan (*.name for all below it)."
+msgstr "Το όνομα πρέπει να είναι όνομα κεντρικού υπολογιστή όπως printer.home.lan (*.name για όλα όσα βρίσκονται κάτω από αυτό)."
+
+#. Error a tool of the box reports (dns-address-invalid).
+#, fuzzy
+msgctxt "error:dns-address-invalid"
+msgid "The address must be an IPv4 or IPv6 address (or a host name)."
+msgstr "Η διεύθυνση πρέπει να είναι διεύθυνση IPv4 ή IPv6 (ή όνομα κεντρικού υπολογιστή)."
+
+#. Error a tool of the box reports (dns-name-managed).
+#, fuzzy
+msgctxt "error:dns-name-managed"
+msgid "This name belongs to the box and is set by it."
+msgstr "Αυτό το όνομα ανήκει στη συσκευή και ορίζεται από αυτήν."
+
+#. Error a tool of the box reports (dns-entry-exists).
+#, fuzzy
+msgctxt "error:dns-entry-exists"
+msgid "This entry exists already."
+msgstr "Αυτή η καταχώριση υπάρχει ήδη."
+
+#. Error a tool of the box reports (dns-entries-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-entries-max"
+msgid "There can be at most {max} entries."
+msgstr "Επιτρέπονται το πολύ {max} καταχωρίσεις."
+
+#. Error a tool of the box reports (dns-entry-unknown).
+#, fuzzy
+msgctxt "error:dns-entry-unknown"
+msgid "There is no such entry."
+msgstr "Δεν υπάρχει τέτοια καταχώριση."
+
+#. Error a tool of the box reports (dns-ports-same).
+#, fuzzy
+msgctxt "error:dns-ports-same"
+msgid "The HTTP and the HTTPS port must differ."
+msgstr "Οι θύρες HTTP και HTTPS πρέπει να διαφέρουν."
+
+#. Error a tool of the box reports (dns-webport-invalid).
+#, fuzzy
+msgctxt "error:dns-webport-invalid"
+msgid "The HTTP port must be between 1024 and 65535 and not a port of the box."
+msgstr "Η θύρα HTTP πρέπει να είναι από 1024 έως 65535 και να μην είναι θύρα της συσκευής."
+
+#. Error a tool of the box reports (dns-httpsport-invalid).
+#, fuzzy
+msgctxt "error:dns-httpsport-invalid"
+msgid "The HTTPS port must be between 1024 and 65535 and not a port of the box."
+msgstr "Η θύρα HTTPS πρέπει να είναι από 1024 έως 65535 και να μην είναι θύρα της συσκευής."
+
+#. Error a tool of the box reports (dns-upstream-count).
+#, fuzzy
+msgctxt "error:dns-upstream-count"
+msgid "Between 1 and 8 upstream servers are needed."
+msgstr "Χρειάζονται από 1 έως 8 διακομιστές upstream."
+
+#. Error a tool of the box reports (dns-upstream-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:dns-upstream-invalid"
+msgid "Invalid upstream server: {server}"
+msgstr "Μη έγκυρος διακομιστής upstream: {server}"
+
+#. Error a tool of the box reports (dns-upstream-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-upstream-refused"
+msgid "AdGuard Home did not take the upstream servers: {detail}"
+msgstr "Το AdGuard Home δεν δέχτηκε τους διακομιστές upstream: {detail}"
+
+#. Error a tool of the box reports (dns-protection-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-protection-failed"
+msgid "The protection could not be switched: {detail}"
+msgstr "Δεν ήταν δυνατή η εναλλαγή της προστασίας: {detail}"
+
+#. Error a tool of the box reports (dns-pause-range).
+#, fuzzy
+msgctxt "error:dns-pause-range"
+msgid "A pause is between 1 second and 24 hours."
+msgstr "Μια παύση διαρκεί από 1 δευτερόλεπτο έως 24 ώρες."
+
+#. Error a tool of the box reports (dns-pause-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:dns-pause-failed"
+msgid "The pause could not be set: {detail}"
+msgstr "Δεν ήταν δυνατός ο ορισμός της παύσης: {detail}"
+
+#. Error a tool of the box reports (dns-list-url-invalid).
+#, fuzzy
+msgctxt "error:dns-list-url-invalid"
+msgid "The address of a block list must start with http:// or https://."
+msgstr "Η διεύθυνση μιας λίστας αποκλεισμού πρέπει να αρχίζει με http:// ή https://."
+
+#. Error a tool of the box reports (dns-list-name-invalid).
+#, fuzzy
+msgctxt "error:dns-list-name-invalid"
+msgid "The name of a list has at most 64 characters."
+msgstr "Το όνομα μιας λίστας έχει το πολύ 64 χαρακτήρες."
+
+#. Error a tool of the box reports (dns-lists-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:dns-lists-max"
+msgid "There can be at most {max} lists."
+msgstr "Επιτρέπονται το πολύ {max} λίστες."
+
+#. Error a tool of the box reports (dns-list-unknown).
+#, fuzzy
+msgctxt "error:dns-list-unknown"
+msgid "There is no such list."
+msgstr "Δεν υπάρχει τέτοια λίστα."
+
+#. Error a tool of the box reports (zbx-not-installed).
+#, fuzzy
+msgctxt "error:zbx-not-installed"
+msgid "The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+msgstr "Ο πράκτορας Zabbix δεν είναι εγκατεστημένος (εφαρμογή συστήματος «zabbix-agent» στο κατάστημα)."
+
+#. Error a tool of the box reports (zbx-no-server).
+#, fuzzy
+msgctxt "error:zbx-no-server"
+msgid "No Zabbix server is set."
+msgstr "Δεν έχει οριστεί διακομιστής Zabbix."
+
+#. Error a tool of the box reports (zbx-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:zbx-not-started"
+msgid "The Zabbix agent did not start: {detail}"
+msgstr "Ο πράκτορας Zabbix δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (zbx-servers-max).
+#, fuzzy
+msgctxt "error:zbx-servers-max"
+msgid "There can be at most 8 server addresses."
+msgstr "Επιτρέπονται το πολύ 8 διευθύνσεις διακομιστών."
+
+#. Error a tool of the box reports (zbx-server-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-invalid"
+msgid "Invalid server: {server}"
+msgstr "Μη έγκυρος διακομιστής: {server}"
+
+#. Error a tool of the box reports (zbx-server-port-invalid). Keep the values: {server}
+#, fuzzy
+msgctxt "error:zbx-server-port-invalid"
+msgid "Invalid port: {server}"
+msgstr "Μη έγκυρη θύρα: {server}"
+
+#. Error a tool of the box reports (zbx-hostname-invalid).
+#, fuzzy
+msgctxt "error:zbx-hostname-invalid"
+msgid "The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+msgstr "Το όνομα κεντρικού υπολογιστή έχει 1 έως 128 χαρακτήρες από A–Z, a–z, 0–9, . _ - και κενό."
+
+#. Error a tool of the box reports (zbx-metadata-invalid).
+#, fuzzy
+msgctxt "error:zbx-metadata-invalid"
+msgid "The metadata has at most 255 characters on one line."
+msgstr "Τα μεταδεδομένα έχουν το πολύ 255 χαρακτήρες σε μία γραμμή."
+
+#. Error a tool of the box reports (zbx-psk-identity-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-identity-invalid"
+msgid "The PSK identity has at most 128 characters on one line."
+msgstr "Η ταυτότητα PSK έχει το πολύ 128 χαρακτήρες σε μία γραμμή."
+
+#. Error a tool of the box reports (zbx-psk-invalid).
+#, fuzzy
+msgctxt "error:zbx-psk-invalid"
+msgid "The key (PSK) has 32 to 512 hex digits."
+msgstr "Το κλειδί (PSK) έχει 32 έως 512 δεκαεξαδικά ψηφία."
+
+#. Error a tool of the box reports (zbx-allow-max).
+#, fuzzy
+msgctxt "error:zbx-allow-max"
+msgid "There can be at most 16 allowed addresses."
+msgstr "Επιτρέπονται το πολύ 16 επιτρεπόμενες διευθύνσεις."
+
+#. Error a tool of the box reports (zbx-allow-invalid). Keep the values: {address}
+#, fuzzy
+msgctxt "error:zbx-allow-invalid"
+msgid "Invalid allowed address: {address}"
+msgstr "Μη έγκυρη επιτρεπόμενη διεύθυνση: {address}"
+
+#. Error a tool of the box reports (zbx-port-invalid).
+#, fuzzy
+msgctxt "error:zbx-port-invalid"
+msgid "The port must be between 1024 and 65535."
+msgstr "Η θύρα πρέπει να είναι από 1024 έως 65535."
+
+#. Error a tool of the box reports (zbx-interval-invalid).
+#, fuzzy
+msgctxt "error:zbx-interval-invalid"
+msgid "The interval for drives is 10, 15, 20, 30 or 60 minutes."
+msgstr "Το διάστημα για τους δίσκους είναι 10, 15, 20, 30 ή 60 λεπτά."
+
+#. Error a tool of the box reports (zbx-passive-needs-allow).
+#, fuzzy
+msgctxt "error:zbx-passive-needs-allow"
+msgid "Passive checks need the addresses of the servers that may ask."
+msgstr "Οι παθητικοί έλεγχοι χρειάζονται τις διευθύνσεις των διακομιστών που επιτρέπεται να ρωτούν."
+
+#. Error a tool of the box reports (zbx-identity-without-key).
+#, fuzzy
+msgctxt "error:zbx-identity-without-key"
+msgid "A PSK identity is set, but no key (PSK)."
+msgstr "Έχει οριστεί ταυτότητα PSK, αλλά όχι κλειδί (PSK)."
+
+#. Error a tool of the box reports (zbx-key-without-identity).
+#, fuzzy
+msgctxt "error:zbx-key-without-identity"
+msgid "A key (PSK) needs a PSK identity."
+msgstr "Ένα κλειδί (PSK) χρειάζεται ταυτότητα PSK."

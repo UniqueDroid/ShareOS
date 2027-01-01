@@ -5395,9 +5395,6 @@ msgstr "höchstens 16 Hosts"
 msgid "unknown host"
 msgstr "unbekannter Host"
 
-msgid "the DNS filter is not installed (system app dnsfilter)"
-msgstr "der DNS-Filter ist nicht installiert (System-App dnsfilter)"
-
 msgid "cannot start"
 msgstr "Start nicht möglich"
 
@@ -9153,3 +9150,243 @@ msgstr "Keine Antwort: {detail}"
 msgctxt "error:ts-failed"
 msgid "failed"
 msgstr "Fehlgeschlagen."
+
+#. Error a tool of the box reports (input-not-json).
+msgctxt "error:input-not-json"
+msgid "A JSON object was expected on the standard input."
+msgstr "Auf der Standardeingabe wurde ein JSON-Objekt erwartet."
+
+#. Error a tool of the box reports (dns-no-password).
+msgctxt "error:dns-no-password"
+msgid "No random password could be made."
+msgstr "Es ließ sich kein Zufallspasswort erzeugen."
+
+#. Error a tool of the box reports (dns-setting-missing). Keep the values: {setting}
+msgctxt "error:dns-setting-missing"
+msgid "A setting of AdGuard Home was not found: {setting}."
+msgstr "Eine Einstellung von AdGuard Home wurde nicht gefunden: {setting}."
+
+#. Error a tool of the box reports (dns-not-started). Keep the values: {detail}
+msgctxt "error:dns-not-started"
+msgid "AdGuard Home did not start: {detail}"
+msgstr "AdGuard Home ist nicht gestartet: {detail}"
+
+#. Error a tool of the box reports (dns-setup-failed). Keep the values: {detail}
+msgctxt "error:dns-setup-failed"
+msgid "The setup of AdGuard Home failed: {detail}"
+msgstr "Die Einrichtung von AdGuard Home ist fehlgeschlagen: {detail}"
+
+#. Error a tool of the box reports (dns-not-installed).
+msgctxt "error:dns-not-installed"
+msgid "The system app “dnsfilter” is not installed."
+msgstr "Die System-App „dnsfilter“ ist nicht installiert."
+
+#. Error a tool of the box reports (dns-needs-apps-drive).
+msgctxt "error:dns-needs-apps-drive"
+msgid "The DNS filter needs the apps drive (Storage → apps area)."
+msgstr "Der DNS-Filter braucht das App-Laufwerk (Speicher → App-Bereich)."
+
+#. Error a tool of the box reports (dns-no-answer). Keep the values: {detail}
+msgctxt "error:dns-no-answer"
+msgid "AdGuard Home does not answer: {detail}"
+msgstr "AdGuard Home antwortet nicht: {detail}"
+
+#. Error a tool of the box reports (dns-stopped). Keep the values: {detail}
+msgctxt "error:dns-stopped"
+msgid "AdGuard Home stopped: {detail}"
+msgstr "AdGuard Home wurde beendet: {detail}"
+
+#. Error a tool of the box reports (dns-no-dns-answer). Keep the values: {detail}
+msgctxt "error:dns-no-dns-answer"
+msgid "AdGuard Home does not answer DNS questions: {detail}"
+msgstr "AdGuard Home beantwortet keine DNS-Anfragen: {detail}"
+
+#. Error a tool of the box reports (dns-not-running).
+msgctxt "error:dns-not-running"
+msgid "The DNS filter is not running."
+msgstr "Der DNS-Filter läuft nicht."
+
+#. Error a tool of the box reports (dns-http). Keep the values: {code}
+msgctxt "error:dns-http"
+msgid "AdGuard Home answered with HTTP {code}."
+msgstr "AdGuard Home hat mit HTTP {code} geantwortet."
+
+#. Error a tool of the box reports (dns-name-invalid).
+msgctxt "error:dns-name-invalid"
+msgid "The name must be a host name such as printer.home.lan (*.name for all below it)."
+msgstr "Der Name muss ein Hostname wie printer.home.lan sein (*.name für alles darunter)."
+
+#. Error a tool of the box reports (dns-address-invalid).
+msgctxt "error:dns-address-invalid"
+msgid "The address must be an IPv4 or IPv6 address (or a host name)."
+msgstr "Die Adresse muss eine IPv4- oder IPv6-Adresse sein (oder ein Hostname)."
+
+#. Error a tool of the box reports (dns-name-managed).
+msgctxt "error:dns-name-managed"
+msgid "This name belongs to the box and is set by it."
+msgstr "Dieser Name gehört der Box und wird von ihr gesetzt."
+
+#. Error a tool of the box reports (dns-entry-exists).
+msgctxt "error:dns-entry-exists"
+msgid "This entry exists already."
+msgstr "Diesen Eintrag gibt es schon."
+
+#. Error a tool of the box reports (dns-entries-max). Keep the values: {max}
+msgctxt "error:dns-entries-max"
+msgid "There can be at most {max} entries."
+msgstr "Es sind höchstens {max} Einträge möglich."
+
+#. Error a tool of the box reports (dns-entry-unknown).
+msgctxt "error:dns-entry-unknown"
+msgid "There is no such entry."
+msgstr "Diesen Eintrag gibt es nicht."
+
+#. Error a tool of the box reports (dns-ports-same).
+msgctxt "error:dns-ports-same"
+msgid "The HTTP and the HTTPS port must differ."
+msgstr "HTTP- und HTTPS-Port müssen verschieden sein."
+
+#. Error a tool of the box reports (dns-webport-invalid).
+msgctxt "error:dns-webport-invalid"
+msgid "The HTTP port must be between 1024 and 65535 and not a port of the box."
+msgstr "Der HTTP-Port muss zwischen 1024 und 65535 liegen und darf kein Port der Box sein."
+
+#. Error a tool of the box reports (dns-httpsport-invalid).
+msgctxt "error:dns-httpsport-invalid"
+msgid "The HTTPS port must be between 1024 and 65535 and not a port of the box."
+msgstr "Der HTTPS-Port muss zwischen 1024 und 65535 liegen und darf kein Port der Box sein."
+
+#. Error a tool of the box reports (dns-upstream-count).
+msgctxt "error:dns-upstream-count"
+msgid "Between 1 and 8 upstream servers are needed."
+msgstr "Es werden 1 bis 8 Upstream-Server gebraucht."
+
+#. Error a tool of the box reports (dns-upstream-invalid). Keep the values: {server}
+msgctxt "error:dns-upstream-invalid"
+msgid "Invalid upstream server: {server}"
+msgstr "Ungültiger Upstream-Server: {server}"
+
+#. Error a tool of the box reports (dns-upstream-refused). Keep the values: {detail}
+msgctxt "error:dns-upstream-refused"
+msgid "AdGuard Home did not take the upstream servers: {detail}"
+msgstr "AdGuard Home hat die Upstream-Server nicht angenommen: {detail}"
+
+#. Error a tool of the box reports (dns-protection-failed). Keep the values: {detail}
+msgctxt "error:dns-protection-failed"
+msgid "The protection could not be switched: {detail}"
+msgstr "Der Schutz ließ sich nicht umschalten: {detail}"
+
+#. Error a tool of the box reports (dns-pause-range).
+msgctxt "error:dns-pause-range"
+msgid "A pause is between 1 second and 24 hours."
+msgstr "Eine Pause dauert zwischen 1 Sekunde und 24 Stunden."
+
+#. Error a tool of the box reports (dns-pause-failed). Keep the values: {detail}
+msgctxt "error:dns-pause-failed"
+msgid "The pause could not be set: {detail}"
+msgstr "Die Pause ließ sich nicht setzen: {detail}"
+
+#. Error a tool of the box reports (dns-list-url-invalid).
+msgctxt "error:dns-list-url-invalid"
+msgid "The address of a block list must start with http:// or https://."
+msgstr "Die Adresse einer Sperrliste muss mit http:// oder https:// beginnen."
+
+#. Error a tool of the box reports (dns-list-name-invalid).
+msgctxt "error:dns-list-name-invalid"
+msgid "The name of a list has at most 64 characters."
+msgstr "Der Name einer Liste hat höchstens 64 Zeichen."
+
+#. Error a tool of the box reports (dns-lists-max). Keep the values: {max}
+msgctxt "error:dns-lists-max"
+msgid "There can be at most {max} lists."
+msgstr "Es sind höchstens {max} Listen möglich."
+
+#. Error a tool of the box reports (dns-list-unknown).
+msgctxt "error:dns-list-unknown"
+msgid "There is no such list."
+msgstr "Diese Liste gibt es nicht."
+
+#. Error a tool of the box reports (zbx-not-installed).
+msgctxt "error:zbx-not-installed"
+msgid "The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+msgstr "Der Zabbix-Agent ist nicht installiert (System-App „zabbix-agent“ im Store)."
+
+#. Error a tool of the box reports (zbx-no-server).
+msgctxt "error:zbx-no-server"
+msgid "No Zabbix server is set."
+msgstr "Es ist kein Zabbix-Server eingetragen."
+
+#. Error a tool of the box reports (zbx-not-started). Keep the values: {detail}
+msgctxt "error:zbx-not-started"
+msgid "The Zabbix agent did not start: {detail}"
+msgstr "Der Zabbix-Agent ist nicht gestartet: {detail}"
+
+#. Error a tool of the box reports (zbx-servers-max).
+msgctxt "error:zbx-servers-max"
+msgid "There can be at most 8 server addresses."
+msgstr "Es sind höchstens 8 Serveradressen möglich."
+
+#. Error a tool of the box reports (zbx-server-invalid). Keep the values: {server}
+msgctxt "error:zbx-server-invalid"
+msgid "Invalid server: {server}"
+msgstr "Ungültiger Server: {server}"
+
+#. Error a tool of the box reports (zbx-server-port-invalid). Keep the values: {server}
+msgctxt "error:zbx-server-port-invalid"
+msgid "Invalid port: {server}"
+msgstr "Ungültiger Port: {server}"
+
+#. Error a tool of the box reports (zbx-hostname-invalid).
+msgctxt "error:zbx-hostname-invalid"
+msgid "The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+msgstr "Der Hostname hat 1 bis 128 Zeichen aus A–Z, a–z, 0–9, . _ - und Leerzeichen."
+
+#. Error a tool of the box reports (zbx-metadata-invalid).
+msgctxt "error:zbx-metadata-invalid"
+msgid "The metadata has at most 255 characters on one line."
+msgstr "Die Metadaten haben höchstens 255 Zeichen in einer Zeile."
+
+#. Error a tool of the box reports (zbx-psk-identity-invalid).
+msgctxt "error:zbx-psk-identity-invalid"
+msgid "The PSK identity has at most 128 characters on one line."
+msgstr "Die PSK-Identität hat höchstens 128 Zeichen in einer Zeile."
+
+#. Error a tool of the box reports (zbx-psk-invalid).
+msgctxt "error:zbx-psk-invalid"
+msgid "The key (PSK) has 32 to 512 hex digits."
+msgstr "Der Schlüssel (PSK) hat 32 bis 512 Hex-Ziffern."
+
+#. Error a tool of the box reports (zbx-allow-max).
+msgctxt "error:zbx-allow-max"
+msgid "There can be at most 16 allowed addresses."
+msgstr "Es sind höchstens 16 erlaubte Adressen möglich."
+
+#. Error a tool of the box reports (zbx-allow-invalid). Keep the values: {address}
+msgctxt "error:zbx-allow-invalid"
+msgid "Invalid allowed address: {address}"
+msgstr "Ungültige erlaubte Adresse: {address}"
+
+#. Error a tool of the box reports (zbx-port-invalid).
+msgctxt "error:zbx-port-invalid"
+msgid "The port must be between 1024 and 65535."
+msgstr "Der Port muss zwischen 1024 und 65535 liegen."
+
+#. Error a tool of the box reports (zbx-interval-invalid).
+msgctxt "error:zbx-interval-invalid"
+msgid "The interval for drives is 10, 15, 20, 30 or 60 minutes."
+msgstr "Das Intervall für Laufwerke ist 10, 15, 20, 30 oder 60 Minuten."
+
+#. Error a tool of the box reports (zbx-passive-needs-allow).
+msgctxt "error:zbx-passive-needs-allow"
+msgid "Passive checks need the addresses of the servers that may ask."
+msgstr "Passive Prüfungen brauchen die Adressen der Server, die abfragen dürfen."
+
+#. Error a tool of the box reports (zbx-identity-without-key).
+msgctxt "error:zbx-identity-without-key"
+msgid "A PSK identity is set, but no key (PSK)."
+msgstr "Eine PSK-Identität ist gesetzt, aber kein Schlüssel (PSK)."
+
+#. Error a tool of the box reports (zbx-key-without-identity).
+msgctxt "error:zbx-key-without-identity"
+msgid "A key (PSK) needs a PSK identity."
+msgstr "Ein Schlüssel (PSK) braucht eine PSK-Identität."

@@ -71,6 +71,7 @@
 //
 import { readfile, writefile, unlink, stat, popen, mkdir } from 'fs';
 import { cursor } from 'uci';
+import { failure, shown } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -108,7 +109,11 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc)
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
+// what a foreign program (AdGuard Home) says stays as it is
+function die_text(msg) { out({ error: msg }); exit(1); }
 function stdin_json() { let j = null; try { j = json(readfile('/dev/stdin') ?? 'null'); } catch (e) { } return type(j) == 'object' ? j : null; }
 function installed() { return stat(BIN)?.type == 'file'; }
 function uci() { return ROOT ? cursor(ROOT + '/etc/config') : cursor(); }
@@ -136,7 +141,7 @@ function password() {
 	let p = trim(readfile(PASS) ?? '');
 	if (match(p, /^[A-Za-z0-9]{16,64}$/)) return p;
 	p = trim(sh('head -c 600 /dev/urandom | tr -dc A-Za-z0-9 | head -c 20').out);
-	if (length(p) < 16) die('no random password');
+	if (length(p) < 16) die('dns-no-password');
 	sh(sprintf('mkdir -p %s && umask 077 && : > %s', shq(ROOT + '/etc/shareos'), shq(PASS)));
 	writefile(PASS, p + '\n');
 	sh('chmod 600 ' + shq(PASS));
@@ -215,7 +220,7 @@ function yaml_set(text, section, key, value) {
 		if (match(lines[i], /^[a-z_]+:/)) { cur = null; continue; }
 		if (cur == section && index(lines[i], '  ' + key + ':') == 0) { lines[i] = '  ' + key + ': ' + value; done = true; break; }
 	}
-	if (!done) die('settings of AdGuard Home: ' + section + '.' + key + ' not found');
+	if (!done) die('dns-setting-missing', { setting: section + '.' + key });
 	return join('\n', lines);
 }
 
@@ -277,7 +282,7 @@ function first_setup(work) {
 		shq(BIN), shq(CONF), shq(work), SETUP_PORT, shq(LOG));
 	sh(sprintf('start-stop-daemon -S -b -m -p %s -x /bin/sh -- -c %s', shq(PID), shq(cmd)));
 	let ready = () => match(sh(sprintf('curl -s -m 5 http://127.0.0.1:%d/control/install/get_addresses', SETUP_PORT)).out, /"interfaces"/);
-	if (!wait_for(ready, 60)) { stop_proc(); die('AdGuard Home did not start: ' + trim(sh('tail -n 3 ' + shq(LOG)).out)); }
+	if (!wait_for(ready, 60)) { stop_proc(); die('dns-not-started', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) }); }
 	let f = RUN + '/.in';
 	sh('umask 077 && : > ' + shq(f));
 	writefile(f, sprintf('%J', { web: { ip: '0.0.0.0', port: c.web_port }, dns: { ip: '0.0.0.0', port: 53 }, username: 'admin', password: pw }));
@@ -285,7 +290,7 @@ function first_setup(work) {
 	unlink(f);
 	wait_for(() => stat(CONF) != null, 20);
 	stop_proc();
-	if (!stat(CONF)) die('setup of AdGuard Home failed: ' + trim(r.out));
+	if (!stat(CONF)) die('dns-setup-failed', { detail: trim(r.out) });
 	let y = readfile(CONF);
 	y = yaml_set(y, 'querylog', 'file_enabled', 'false');
 	y = yaml_set(y, 'querylog', 'interval', '24h');
@@ -371,10 +376,10 @@ function local_changed() {
 }
 
 function start() {
-	if (!installed()) die('the system app "dnsfilter" is not installed');
+	if (!installed()) die('dns-not-installed');
 	if (pid()) return;
 	let work = work_dir();
-	if (!work) die('the DNS filter needs the apps drive (Storage → apps area)');
+	if (!work) die('dns-needs-apps-drive');
 	sh(sprintf('mkdir -p %s %s %s', shq(RUN), shq(CONFDIR), shq(work)));
 	if (!stat(CONF)) first_setup(work);
 	// the web port may have changed in the settings
@@ -390,12 +395,12 @@ function start() {
 	// without this wait "no PID yet" was taken for "stopped" now and then
 	// (a restart then failed with the last lines of the old process)
 	wait_for(() => pid(), 10);
-	if (!wait_for(() => !pid() || api_up(), 90)) die('AdGuard Home does not answer: ' + trim(sh('tail -n 3 ' + shq(LOG)).out));
-	if (!pid()) die('AdGuard Home stopped: ' + trim(sh('tail -n 3 ' + shq(LOG)).out));
+	if (!wait_for(() => !pid() || api_up(), 90)) die('dns-no-answer', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
+	if (!pid()) die('dns-stopped', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
 	// the API waits while the lists load (and times out): the local names
 	// are set once DNS answers
-	if (!wait_for(() => !pid() || dns_up(), 300)) die('AdGuard Home does not answer DNS: ' + trim(sh('tail -n 3 ' + shq(LOG)).out));
-	if (!pid()) die('AdGuard Home stopped: ' + trim(sh('tail -n 3 ' + shq(LOG)).out));
+	if (!wait_for(() => !pid() || dns_up(), 300)) die('dns-no-dns-answer', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
+	if (!pid()) die('dns-stopped', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
 	// the names point to the box's address: wait for it (a cold start can be
 	// on the fallback address, or between it and the one from DHCP)
 	wait_for(() => !pid() || box_ip(), 60);
@@ -428,7 +433,7 @@ function status() {
 	// a start in the background (switched on in the web interface) that failed
 	if (!p && c.enabled) {
 		let e = jparse(readfile(RUN + '/start.log') || 'null');
-		if (type(e) == 'object' && type(e.error) == 'string') st.start_error = e.error;
+		if (type(e) == 'object' && type(e.error) == 'string') st.start_error = shown(e).error;   // in the language the box has now
 	}
 	st.web_port = c.web_port;
 	st.https_port = c.https_port;
@@ -461,7 +466,7 @@ function status() {
 	return st;
 }
 
-function need_up() { if (!pid() || !api_up()) die('the DNS filter is not running'); }
+function need_up() { if (!pid() || !api_up()) die('dns-not-running'); }
 
 /* ---------- own local entries (rewrites without the box's names) ---------- */
 
@@ -471,7 +476,7 @@ function managed_names() {
 }
 function rewrites() {
 	let r = api('GET', 'rewrite/list');
-	if (!r.ok) die('AdGuard Home: HTTP ' + r.code);
+	if (!r.ok) die('dns-http', { code: r.code });
 	let m = managed_names();
 	let l = filter(r.data ?? [], (e) => !(index(m.names, e.domain) >= 0 && e.answer == m.ip));
 	return { rewrites: map(l, (e) => ({ domain: e.domain, answer: e.answer })) };
@@ -480,44 +485,44 @@ function cmd_rewrite(verb) {
 	need_up();
 	let a = stdin_json();
 	let d = lc(trim(a?.domain ?? '')), v = lc(trim(a?.answer ?? ''));
-	if (length(d) > 253 || !match(d, NAME_RE)) die('name: a host name such as printer.home.lan (*.name for all below it)');
+	if (length(d) > 253 || !match(d, NAME_RE)) die('dns-name-invalid');
 	if (!match(v, IPV4_RE) && !(index(v, ':') >= 0 && match(v, IPV6_RE)) && !(length(v) <= 253 && match(v, NAME_RE) && substr(v, 0, 2) != '*.' && !match(v, /^[0-9.]+$/)))
-		die('address: an IPv4 or IPv6 address (or a host name)');
-	if (index(managed_names().names, d) >= 0) die('this name belongs to the box and is set by it');
+		die('dns-address-invalid');
+	if (index(managed_names().names, d) >= 0) die('dns-name-managed');
 	let have = rewrites().rewrites;
 	let same = filter(have, (e) => e.domain == d && e.answer == v);
 	let r;
 	if (verb == 'add') {
-		if (length(same)) die('this entry exists already');
-		if (length(have) >= MAX_REWRITES) die('at most ' + MAX_REWRITES + ' entries');
+		if (length(same)) die('dns-entry-exists');
+		if (length(have) >= MAX_REWRITES) die('dns-entries-max', { max: MAX_REWRITES });
 		r = api('POST', 'rewrite/add', { domain: d, answer: v });
 	}
 	else {
-		if (!length(same)) die('no such entry');
+		if (!length(same)) die('dns-entry-unknown');
 		r = api('POST', 'rewrite/delete', { domain: d, answer: v });
 	}
-	if (!r.ok) die(trim(r.text) || 'AdGuard Home: HTTP ' + r.code);
+	if (!r.ok) { if (trim(r.text)) die_text(trim(r.text)); die('dns-http', { code: r.code }); }
 	out(rewrites());
 }
 
 function cmd_set() {
 	let a = stdin_json();
-	if (!a) die('expected a JSON object on stdin');
+	if (!a) die('input-not-json');
 	let restart = false;
-	if ((a.web_port ?? conf().web_port) == (a.https_port ?? conf().https_port)) die('the HTTP and the HTTPS port must differ');
+	if ((a.web_port ?? conf().web_port) == (a.https_port ?? conf().https_port)) die('dns-ports-same');
 	if (a.web_port != null) {
-		if (type(a.web_port) != 'int' || a.web_port < 1024 || a.web_port > 65535 || RESERVED['' + a.web_port]) die('web_port: 1024 … 65535, not a port of the box');
+		if (type(a.web_port) != 'int' || a.web_port < 1024 || a.web_port > 65535 || RESERVED['' + a.web_port]) die('dns-webport-invalid');
 		if (a.web_port != conf().web_port) { set_conf('web_port', '' + a.web_port); restart = true; }
 	}
 	if (a.https_port != null) {
-		if (type(a.https_port) != 'int' || a.https_port < 1024 || a.https_port > 65535 || RESERVED['' + a.https_port]) die('https_port: 1024 … 65535, not a port of the box');
+		if (type(a.https_port) != 'int' || a.https_port < 1024 || a.https_port > 65535 || RESERVED['' + a.https_port]) die('dns-httpsport-invalid');
 		if (a.https_port != conf().https_port) { set_conf('https_port', '' + a.https_port); restart = true; }
 	}
 	if (a.upstream != null) {
-		if (type(a.upstream) != 'array' || !length(a.upstream) || length(a.upstream) > 8) die('upstream: 1 … 8 servers');
+		if (type(a.upstream) != 'array' || !length(a.upstream) || length(a.upstream) > 8) die('dns-upstream-count');
 		a.upstream = filter(a.upstream, (u) => type(u) != 'string' || !managed_line(u));
-		if (!length(a.upstream)) die('upstream: 1 … 8 servers');
-		for (let u in a.upstream) if (type(u) != 'string' || !match(u, UPSTREAM_RE)) die('invalid upstream server: ' + u);
+		if (!length(a.upstream)) die('dns-upstream-count');
+		for (let u in a.upstream) if (type(u) != 'string' || !match(u, UPSTREAM_RE)) die('dns-upstream-invalid', { server: u });
 	}
 	if (a.enabled != null) set_conf('enabled', a.enabled ? '1' : '0');
 	if (a.enabled === false) { stop_proc(); out(status()); return; }
@@ -526,13 +531,13 @@ function cmd_set() {
 	if (a.upstream != null) {
 		need_up();
 		let r = api('POST', 'dns_config', { upstream_dns: a.upstream });
-		if (!r.ok) die('upstream: ' + trim(r.text));
+		if (!r.ok) die('dns-upstream-refused', { detail: trim(r.text) });
 		local_dns();   // the local domains go to the router again
 	}
 	if (a.protection != null) {
 		need_up();
 		let r = api('POST', 'protection', { enabled: !!a.protection });
-		if (!r.ok) die('protection: ' + trim(r.text));
+		if (!r.ok) die('dns-protection-failed', { detail: trim(r.text) });
 	}
 	// pause: the filtering is off for that many seconds and comes back by
 	// itself (AdGuard's "Disable protection for …"); -1 = until midnight
@@ -540,9 +545,9 @@ function cmd_set() {
 		need_up();
 		let s = +a.pause;
 		if (s == -1) { let t = localtime(); s = 86400 - (t.hour * 3600 + t.min * 60 + t.sec); }
-		if (!(s >= 1 && s <= 86400)) die('pause: between 1 second and 24 hours');
+		if (!(s >= 1 && s <= 86400)) die('dns-pause-range');
 		let r = api('POST', 'protection', { enabled: false, duration: int(s) * 1000 });
-		if (!r.ok) die('pause: ' + trim(r.text));
+		if (!r.ok) die('dns-pause-failed', { detail: trim(r.text) });
 	}
 	out(status());
 }
@@ -550,22 +555,22 @@ function cmd_set() {
 function cmd_filter(verb) {
 	need_up();
 	let a = stdin_json();
-	if (verb != 'refresh' && (!a || type(a.url) != 'string' || !match(a.url, LIST_URL_RE) || length(a.url) > 512)) die('url: an http(s) address of a block list');
+	if (verb != 'refresh' && (!a || type(a.url) != 'string' || !match(a.url, LIST_URL_RE) || length(a.url) > 512)) die('dns-list-url-invalid');
 	let r;
 	if (verb == 'add') {
 		let n = a.name ?? '';
-		if (type(n) != 'string' || length(n) > 64 || match(n, /[[:cntrl:]]/)) die('name: at most 64 characters');
-		if (length(filters()?.filters ?? []) >= MAX_LISTS) die('at most ' + MAX_LISTS + ' lists');
+		if (type(n) != 'string' || length(n) > 64 || match(n, /[[:cntrl:]]/)) die('dns-list-name-invalid');
+		if (length(filters()?.filters ?? []) >= MAX_LISTS) die('dns-lists-max', { max: MAX_LISTS });
 		r = api('POST', 'filtering/add_url', { name: n != '' ? n : a.url, url: a.url, whitelist: false });
 	}
 	else if (verb == 'remove') r = api('POST', 'filtering/remove_url', { url: a.url, whitelist: false });
 	else if (verb == 'enable') {
 		let f = filter(filters()?.filters ?? [], (x) => x.url == a.url)[0];
-		if (!f) die('no such list');
+		if (!f) die('dns-list-unknown');
 		r = api('POST', 'filtering/set_url', { url: a.url, whitelist: false, data: { name: f.name, url: a.url, enabled: !!a.enabled } });
 	}
 	else r = api('POST', 'filtering/refresh', { whitelist: false });
-	if (!r.ok) die(trim(r.text) || 'AdGuard Home: HTTP ' + r.code);
+	if (!r.ok) { if (trim(r.text)) die_text(trim(r.text)); die('dns-http', { code: r.code }); }
 	out(filters());
 }
 

@@ -1814,7 +1814,6 @@
 		"invalid address (http://host:2375 or https://host:2376)",
 		"at most 16 hosts",
 		"unknown host",
-		"the DNS filter is not installed (system app dnsfilter)",
 		"cannot start",
 		"invalid app id",
 		"invalid version",
@@ -6065,6 +6064,198 @@
 		[
 			"ts-failed",
 			"failed"
+		],
+		[
+			"input-not-json",
+			"A JSON object was expected on the standard input."
+		],
+		[
+			"dns-no-password",
+			"No random password could be made."
+		],
+		[
+			"dns-setting-missing",
+			"A setting of AdGuard Home was not found: {setting}."
+		],
+		[
+			"dns-not-started",
+			"AdGuard Home did not start: {detail}"
+		],
+		[
+			"dns-setup-failed",
+			"The setup of AdGuard Home failed: {detail}"
+		],
+		[
+			"dns-not-installed",
+			"The system app “dnsfilter” is not installed."
+		],
+		[
+			"dns-needs-apps-drive",
+			"The DNS filter needs the apps drive (Storage → apps area)."
+		],
+		[
+			"dns-no-answer",
+			"AdGuard Home does not answer: {detail}"
+		],
+		[
+			"dns-stopped",
+			"AdGuard Home stopped: {detail}"
+		],
+		[
+			"dns-no-dns-answer",
+			"AdGuard Home does not answer DNS questions: {detail}"
+		],
+		[
+			"dns-not-running",
+			"The DNS filter is not running."
+		],
+		[
+			"dns-http",
+			"AdGuard Home answered with HTTP {code}."
+		],
+		[
+			"dns-name-invalid",
+			"The name must be a host name such as printer.home.lan (*.name for all below it)."
+		],
+		[
+			"dns-address-invalid",
+			"The address must be an IPv4 or IPv6 address (or a host name)."
+		],
+		[
+			"dns-name-managed",
+			"This name belongs to the box and is set by it."
+		],
+		[
+			"dns-entry-exists",
+			"This entry exists already."
+		],
+		[
+			"dns-entries-max",
+			"There can be at most {max} entries."
+		],
+		[
+			"dns-entry-unknown",
+			"There is no such entry."
+		],
+		[
+			"dns-ports-same",
+			"The HTTP and the HTTPS port must differ."
+		],
+		[
+			"dns-webport-invalid",
+			"The HTTP port must be between 1024 and 65535 and not a port of the box."
+		],
+		[
+			"dns-httpsport-invalid",
+			"The HTTPS port must be between 1024 and 65535 and not a port of the box."
+		],
+		[
+			"dns-upstream-count",
+			"Between 1 and 8 upstream servers are needed."
+		],
+		[
+			"dns-upstream-invalid",
+			"Invalid upstream server: {server}"
+		],
+		[
+			"dns-upstream-refused",
+			"AdGuard Home did not take the upstream servers: {detail}"
+		],
+		[
+			"dns-protection-failed",
+			"The protection could not be switched: {detail}"
+		],
+		[
+			"dns-pause-range",
+			"A pause is between 1 second and 24 hours."
+		],
+		[
+			"dns-pause-failed",
+			"The pause could not be set: {detail}"
+		],
+		[
+			"dns-list-url-invalid",
+			"The address of a block list must start with http:// or https://."
+		],
+		[
+			"dns-list-name-invalid",
+			"The name of a list has at most 64 characters."
+		],
+		[
+			"dns-lists-max",
+			"There can be at most {max} lists."
+		],
+		[
+			"dns-list-unknown",
+			"There is no such list."
+		],
+		[
+			"zbx-not-installed",
+			"The Zabbix agent is not installed (system app “zabbix-agent” in the store)."
+		],
+		[
+			"zbx-no-server",
+			"No Zabbix server is set."
+		],
+		[
+			"zbx-not-started",
+			"The Zabbix agent did not start: {detail}"
+		],
+		[
+			"zbx-servers-max",
+			"There can be at most 8 server addresses."
+		],
+		[
+			"zbx-server-invalid",
+			"Invalid server: {server}"
+		],
+		[
+			"zbx-server-port-invalid",
+			"Invalid port: {server}"
+		],
+		[
+			"zbx-hostname-invalid",
+			"The host name has 1 to 128 characters of A–Z, a–z, 0–9, . _ - and space."
+		],
+		[
+			"zbx-metadata-invalid",
+			"The metadata has at most 255 characters on one line."
+		],
+		[
+			"zbx-psk-identity-invalid",
+			"The PSK identity has at most 128 characters on one line."
+		],
+		[
+			"zbx-psk-invalid",
+			"The key (PSK) has 32 to 512 hex digits."
+		],
+		[
+			"zbx-allow-max",
+			"There can be at most 16 allowed addresses."
+		],
+		[
+			"zbx-allow-invalid",
+			"Invalid allowed address: {address}"
+		],
+		[
+			"zbx-port-invalid",
+			"The port must be between 1024 and 65535."
+		],
+		[
+			"zbx-interval-invalid",
+			"The interval for drives is 10, 15, 20, 30 or 60 minutes."
+		],
+		[
+			"zbx-passive-needs-allow",
+			"Passive checks need the addresses of the servers that may ask."
+		],
+		[
+			"zbx-identity-without-key",
+			"A PSK identity is set, but no key (PSK)."
+		],
+		[
+			"zbx-key-without-identity",
+			"A key (PSK) needs a PSK identity."
 		]
 	]
 }
