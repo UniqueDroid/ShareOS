@@ -1230,10 +1230,11 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
 2. Ein Laufwerk, das seine Schlafzeit nicht beachtet (*Speicher → Laufwerke*): Rund zwei Minuten nach dieser Zeit hält ShareOS es selbst an, und es wird als schlafend angezeigt.
 3. *Freigaben → Dienste → SMB*: *Für ältere Geräte sichtbar (NetBIOS)* einschalten. Im Terminal zeigt `pidof shareos-nbns` eine Zahl; von einem Linux-PC mit den Samba-Werkzeugen listet `nmblookup -A <Adresse der Box>` den Namen der Box und die Arbeitsgruppe. Ausgeschaltet gibt es keine Zahl und keine Antwort.
 
-## 14zzj. Viele Sensoren (0.4.0-beta.8)
+## 14zzk. Viele Sensoren, die Seite nach einem Update (0.4.0-beta.8)
 
 1. Mit einem Dutzend Sensoren, die alle 30 Sekunden einen Wert senden, *SensorBoard* ein paar Minuten auf *Tag* offen lassen: Die Kurven sind da, und niemand wird abgemeldet. Im Terminal zeigt `pidof rpcd` vorher und nachher dieselbe Zahl.
 2. Ohne so viele Sensoren: `echo '{"ids":[1],"from":'$(($(date +%s) - 86400))',"to":'$(date +%s)',"step":300}' | shareos-sensors data` antwortet mit `"step": 300` und je fünf Minuten einem Mittelwert, dem kleinsten und dem größten Wert des ersten Sensors.
+3. DNS-1200-05: Nach dem Neustart eines Updates sofort *System → Firmware* öffnen. Dort steht *Das neue System läuft*, und es wird kein Neustart verlangt; nach etwa einer Minute erscheint das Ergebnis des Updates, ohne die Seite neu zu laden. (Schon das erste Update auf 0.4.0-beta.8 zeigt das: Das neue System zeichnet die Seite.)
 
 ## 15. Tasten
 

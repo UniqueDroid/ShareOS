@@ -319,6 +319,12 @@ o=$(run apply local);    check "lite: apply writes the NOR flash and stages the 
 o=$(run status);         check "lite: the steps and when they began are in the state" "$o" "[x[0] for x in d.get('steps',[])][:3]==['check bundle','stage rootfs','erase File System'] and d['steps'][-1][0]=='done' and all(isinstance(x[1],int) for x in d['steps'])"
 check "lite: kernel and start system are in their partitions" "{\"k\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/uImage")" "$T/b/lite1/uImage" "$ROOT/dev/mtd1" && echo 1 || echo 0),\"i\":$(cmp -s -n "$(stat -c %s "$T/b/lite1/urootfs")" "$T/b/lite1/urootfs" "$ROOT/dev/mtd2" && echo 1 || echo 0)}" "d['k']==1 and d['i']==1"
 check "lite: the system waits for the start system (other slot)" "{\"v\":\"$(cat "$ROOT/overlay/upgrade/version")\"}" "d['v']=='0.5.0'"
+check "lite: status: restart pending" "$(run status)" "d.get('pending_reboot') and 'trial' not in d"
+mv "$ROOT/overlay/upgrade" "$T/upgrade.keep"; echo '0.5.0 slot-b' > "$ROOT/overlay/upgrade-pending"; echo b > "$ROOT/overlay/trying"
+check "lite: the new system runs but is not confirmed: no restart asked for" "$(run status)" "d.get('trial') is True and 'pending_reboot' not in d"
+rm "$ROOT/overlay/trying"
+check "lite: it did not start and the previous one runs: no restart asked for" "$(run status)" "'trial' not in d and 'pending_reboot' not in d"
+rm "$ROOT/overlay/upgrade-pending"; mv "$T/upgrade.keep" "$ROOT/overlay/upgrade"
 # the same kernel again: the flash is not touched (flash_erase would fail)
 printf '#!/bin/sh\necho flash_erase must not run >&2; exit 1\n' > "$T/bin/flash_erase"
 cp "$T/b/lite1/uImage" "$T/keep.uImage"; cp "$T/b/lite1/urootfs" "$T/keep.urootfs"

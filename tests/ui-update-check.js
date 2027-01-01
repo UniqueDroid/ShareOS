@@ -4,6 +4,9 @@
 // the ubus call blocked rpcd, and on the DNS-323 the page went Offline and
 // back to the login meanwhile. Second run with MOCK_CHECK_FAIL: no internet.
 //
+// Third: a system that runs for the first time after an update (DNS-1200-05,
+// DNS-323) is not confirmed yet – the page must not ask for a restart.
+//
 //   node tests/ui-update-check.js        (needs playwright and python3)
 'use strict';
 const { chromium } = require('playwright');
@@ -16,7 +19,7 @@ let pass = 0, fail = 0;
 function check(name, ok, info = '') { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || !info ? '' : '  (' + info + ')')); ok ? pass++ : fail++; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function run(b, env) {
+async function run(b, env, page = null) {
 	const port = 19700 + Math.floor(Math.random() * 90);
 	const url = `http://127.0.0.1:${port}/`;
 	const srv = spawn('python3', [path.join(TOP, 'tests/mock-ubus.py'), String(port)], { stdio: 'ignore', env: { ...process.env, ...env } });
@@ -39,6 +42,7 @@ async function run(b, env) {
 		await p.goto(url + '#/system/firmware');
 		await p.waitForSelector('[data-act="check"]');
 		await sleep(500);
+		if (page) return await page(p);
 		calls.length = 0;
 		await p.click('[data-act="check"]');
 		const toast = await p.waitForFunction(() => [...document.querySelectorAll('.toast, #toasts *')].map((e) => e.textContent).join(' | ').match(/available|up to date|Check failed[^|]*/)?.[0], null, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => '');
@@ -60,6 +64,15 @@ async function run(b, env) {
 		const t = Date.now();
 		r = await run(b, { MOCK_CHECK_ERROR: '1' });
 		check('an error of the updater itself is shown at once, not after the timeout', /Check failed: \u2063?The firmware name of this box is not known/.test(r.toast) && Date.now() - t < 15000, r.toast);
+		await run(b, { MOCK_TRIAL: '9' }, async (p) => {
+			const text = () => p.locator('#main, main').first().innerText();
+			let s = await text();
+			check('a system on trial: the page says that it runs and is being checked', /The new system is running/.test(s) && /Do not restart it yet/.test(s), s.slice(0, 200));
+			check('and has no message or button that asks for a restart', !/Reboot needed|Reboot now/.test(s) && !await p.locator('main .banner [data-act="reboot"]').count());
+			const done = await p.waitForFunction(() => /installed successfully/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
+			s = await text();
+			check('the result of the update appears without loading the page again', done && !/The new system is running/.test(s), s.slice(0, 200));
+		});
 	} finally { await b.close(); }
 	console.log(`\n${pass} passed, ${fail} failed`);
 	process.exit(fail ? 1 : 0);

@@ -311,7 +311,9 @@ and read back, with the driver's `writes` set only for that. Then
 `shareos-bank trial` lets that bank start once (its state 3, the running one
 1, as D-Link's own update does). The new system confirms itself when it is
 up; otherwise the start after that goes back to the bank that ran before. The
-firmware page shows the outcome after the restart (`/overlay/upgrade-result`).
+firmware page shows the outcome after the restart (`/overlay/upgrade-result`),
+and until the start is confirmed that the new system runs and must not be
+restarted yet.
 The updater refuses while the running start is not confirmed yet – the other
 bank is the way back then (`tests/test-update-bank.sh`,
 `tests/test-octeon-sysupgrade.sh`).

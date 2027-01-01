@@ -9079,6 +9079,14 @@ msgstr "Видно старым устройствам (NetBIOS)"
 msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 msgstr "Для камер, телевизоров и сканеров, которые не находят устройство в сети. SMB1 остаётся выключенным."
 
+#, fuzzy
+msgid "The new system is running"
+msgstr "Новая система работает"
+
+#, fuzzy
+msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+msgstr "– устройство проверяет её около минуты. Пока не перезагружайте его, иначе оно вернётся к предыдущей версии."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

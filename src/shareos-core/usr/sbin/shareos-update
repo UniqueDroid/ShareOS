@@ -891,6 +891,19 @@ function cmd_apply(tag, unsigned) {
 	return out(s);
 }
 
+// The new system runs already, but for the first time: shareos-bank or
+// shareos-lite confirms it once the box is up (on the DNS-1200-05 after a
+// minute). Until then upgrade-pending is still there, and another restart would
+// go back to the previous system – the page must not ask for one.
+function on_trial() {
+	// "<version> app2" or "<version> slot-b"
+	let to = match(trim(readfile(ROOT + '/overlay/upgrade-pending') ?? ''), / (app[12]|slot-[ab])$/)?.[1];
+	if (!to) return false;
+	return disk_root()
+		? to == 'slot-' + trim(readfile(ROOT + '/overlay/trying') ?? '')
+		: to == trim(readfile(ROOT + '/overlay/shareos-bank') ?? '');
+}
+
 function cmd_status() {
 	let s = load_state();
 	if (s.state == 'downloading') {
@@ -914,7 +927,9 @@ function cmd_status() {
 	let res = trim(readfile(ROOT + '/overlay/upgrade-result') ?? '');
 	if (res != '')
 		s.last_upgrade = res;
-	if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs') || stat(ROOT + '/overlay/upgrade-pending'))
+	if (on_trial())
+		s.trial = true;
+	else if (stat(ROOT + '/overlay/upgrade/rootfs.squashfs') || (!disk_root() && stat(ROOT + '/overlay/upgrade-pending')))
 		s.pending_reboot = true;
 	return out(s);
 }

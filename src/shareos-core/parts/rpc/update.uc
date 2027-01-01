@@ -51,7 +51,7 @@ add_methods({
 			call: function() {
 				let d = '/tmp/shareos-update';
 				return memo('update', fstamp(d + '/state.json', d + '/dl/fw.tar.part', d + '/dl/fw.tar',
-					'/overlay/upgrade-result', '/overlay/upgrade/rootfs.squashfs', '/etc/shareos-release',
+					'/overlay/upgrade-result', '/overlay/upgrade-pending', '/overlay/upgrade/rootfs.squashfs', '/etc/shareos-release',
 					'/etc/config/shareos'), 60,
 					() => run_updater([ 'status' ]));
 			}

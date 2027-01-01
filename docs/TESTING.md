@@ -1216,10 +1216,11 @@ in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of 
 2. A drive that ignores its spin-down time (*Storage → Drives*): about two minutes after that time ShareOS stops it itself, and it shows as asleep.
 3. *Shares → Services → SMB*: switch on *Visible to older devices (NetBIOS)*. In the terminal `pidof shareos-nbns` shows a number; from a Linux PC with Samba's tools `nmblookup -A <address of the box>` lists the name of the box and the workgroup. Switched off, there is no number and no answer.
 
-## 14zzj. Many sensors (0.4.0-beta.8)
+## 14zzk. Many sensors, the page after an update (0.4.0-beta.8)
 
 1. With a dozen sensors that send a value every 30 seconds, leave *SensorBoard* open on *Day* for a few minutes: the graphs are there and nobody is signed out. In the terminal `pidof rpcd` shows the same number before and after.
 2. Without that many sensors: `echo '{"ids":[1],"from":'$(($(date +%s) - 86400))',"to":'$(date +%s)',"step":300}' | shareos-sensors data` answers with `"step": 300` and a mean, a minimum and a maximum for every five minutes of the first sensor.
+3. DNS-1200-05: after the restart of an update open *System → Firmware* at once. It says *The new system is running* and asks for no restart; within about a minute the result of the update appears without loading the page again. (The first update to 0.4.0-beta.8 shows this already: the new system draws the page.)
 
 ## 15. Buttons
 

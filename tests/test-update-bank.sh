@@ -103,7 +103,13 @@ ok "kernel2-initrd2 and app2 written, bank 1 untouched" "cmp -s -n \$(stat -c %s
 ok "each partition erased completely before it is written (no old JFFS2 nodes)" "grep -q \"^flash_erase $ROOT/dev/mtd5 \" $T/log && grep -q \"^flash_erase $ROOT/dev/mtd7 \" $T/log && [ \$(grep -n \"flash_erase $ROOT/dev/mtd5\" $T/log | cut -d: -f1) -lt \$(grep -n \"nandwrite $ROOT/dev/mtd5\" $T/log | cut -d: -f1) ]"
 ok "\"writes\" set for erase and write, cleared before the trial start" "! grep -E '^(flash_erase|nandwrite).*writes=N' $T/log && grep -q '^trial writes=N' $T/log && [ \"\$(cat $W)\" = N ]"
 ok "the outcome is reported after the next start (upgrade-pending)" "[ \"\$(cat $ROOT/overlay/upgrade-pending)\" = '0.3.0-beta.21 app2' ]"
-check "status: restart pending" "$(run status)" "d.get('pending_reboot')"
+echo app1 > "$ROOT/overlay/shareos-bank"
+check "status: restart pending" "$(run status)" "d.get('pending_reboot') and 'trial' not in d"
+echo app2 > "$ROOT/overlay/shareos-bank"; mv "$ROOT/tmp/shareos-update" "$T/state.keep"
+check "status: restarted, the new system runs but is not confirmed: no restart asked for" "$(run status)" "d.get('trial') is True and 'pending_reboot' not in d and 'last_upgrade' not in d"
+mv "$ROOT/overlay/upgrade-pending" "$T/pending.keep"; echo 'ok 0.3.0-beta.21' > "$ROOT/overlay/upgrade-result"
+check "status: confirmed: only the result" "$(run status)" "d['last_upgrade']=='ok 0.3.0-beta.21' and 'trial' not in d and 'pending_reboot' not in d"
+rm "$ROOT/overlay/upgrade-result" "$ROOT/overlay/shareos-bank"; mv "$T/pending.keep" "$ROOT/overlay/upgrade-pending"; rm -rf "$ROOT/tmp/shareos-update"; mv "$T/state.keep" "$ROOT/tmp/shareos-update"
 
 fresh; bank 1 false; rm -f "$ROOT/overlay/upgrade-pending"; upload good
 o=$(run apply local)

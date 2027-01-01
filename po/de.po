@@ -6811,6 +6811,12 @@ msgstr "Für ältere Geräte sichtbar (NetBIOS)"
 msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 msgstr "Für Kameras, Fernseher und Scanner, die die Box im Netzwerk nicht finden. SMB1 bleibt aus."
 
+msgid "The new system is running"
+msgstr "Das neue System läuft"
+
+msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+msgstr "– die Box prüft es noch etwa eine Minute. Bitte noch nicht neu starten, sonst kehrt sie zur vorherigen Version zurück."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

@@ -9079,6 +9079,14 @@ msgstr "পুরোনো ডিভাইসে দৃশ্যমান (NetBI
 msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 msgstr "যেসব ক্যামেরা, টিভি ও স্ক্যানার নেটওয়ার্কে বক্সটি খুঁজে পায় না, সেগুলোর জন্য। SMB1 বন্ধ থাকে।"
 
+#, fuzzy
+msgid "The new system is running"
+msgstr "নতুন সিস্টেম চলছে"
+
+#, fuzzy
+msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+msgstr "– ডিভাইসটি প্রায় এক মিনিট ধরে এটি পরীক্ষা করে। এখনই পুনরায় চালু করবেন না, নইলে এটি আগের সংস্করণে ফিরে যাবে।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"
