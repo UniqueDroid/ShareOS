@@ -9083,6 +9083,14 @@ msgstr "पुराने उपकरणों को दिखाई दे (
 msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 msgstr "उन कैमरों, टीवी और स्कैनरों के लिए जो नेटवर्क में बॉक्स को नहीं ढूँढ पाते। SMB1 बंद रहता है।"
 
+#, fuzzy
+msgid "The new system is running"
+msgstr "नया सिस्टम चल रहा है"
+
+#, fuzzy
+msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+msgstr "– डिवाइस लगभग एक मिनट तक इसकी जाँच करता है। इसे अभी पुनः आरंभ न करें, नहीं तो यह पिछले संस्करण पर लौट जाएगा।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

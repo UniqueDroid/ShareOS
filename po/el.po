@@ -9084,6 +9084,14 @@ msgstr "Ορατό σε παλαιότερες συσκευές (NetBIOS)"
 msgid "For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off."
 msgstr "Για κάμερες, τηλεοράσεις και σαρωτές που δεν βρίσκουν τη συσκευή στο δίκτυο. Το SMB1 μένει απενεργοποιημένο."
 
+#, fuzzy
+msgid "The new system is running"
+msgstr "Το νέο σύστημα εκτελείται"
+
+#, fuzzy
+msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+msgstr "– η συσκευή το ελέγχει για περίπου ένα λεπτό. Μην την επανεκκινήσετε ακόμη, αλλιώς θα επιστρέψει στην προηγούμενη έκδοση."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

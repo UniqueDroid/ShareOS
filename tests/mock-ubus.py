@@ -1361,6 +1361,11 @@ def call(obj, method, args):
         if method == 'check':
             return {'current': VERSION, 'fwname': 'DNS-320L-rev-Ax', **check}
         # MOCK_INSTALLED_SIG: valid (default), none or '' – how the running version was installed
+        # MOCK_TRIAL: an update was started a moment ago and is confirmed after that many seconds
+        if method == 'status' and os.environ.get('MOCK_TRIAL'):
+            STATE.setdefault('trial_t', time.time())
+            if time.time() - STATE['trial_t'] < float(os.environ['MOCK_TRIAL']):
+                return {'state': 'idle', 'current': VERSION, 'check': check, 'trial': True, 'channel': STATE['channel']}
         r = {'state': 'idle', 'current': VERSION, 'check': check, 'last_upgrade': 'ok ' + VERSION, 'signing': True,
              'channel': STATE['channel']}
         # MOCK_NO_CHECK: no check yet since the box started (as after an update)

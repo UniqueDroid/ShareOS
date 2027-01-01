@@ -326,7 +326,8 @@ zurückgelesen, mit `writes` des Treibers nur dafür. Dann lässt
 laufenden 1, wie bei D-Links eigenem Update). Das neue System bestätigt sich
 selbst, wenn es läuft; sonst geht der Start danach zur Bank zurück, die vorher
 lief. Die Firmware-Seite zeigt das Ergebnis nach dem Neustart
-(`/overlay/upgrade-result`). Solange der laufende Start noch nicht bestätigt
+(`/overlay/upgrade-result`), und bis der Start bestätigt ist, dass das neue
+System läuft und noch nicht neu gestartet werden darf. Solange der laufende Start noch nicht bestätigt
 ist, lehnt der Updater ab – dann ist die andere Bank der Weg zurück
 (`tests/test-update-bank.sh`, `tests/test-octeon-sysupgrade.sh`).
 

@@ -110,7 +110,8 @@ async function refreshUpdateStatus() {
 		if (prev && prev !== S.upd.state && S.upd.state === 'ready') toast('Update downloaded and verified.');
 		if (prev && prev !== S.upd.state && S.upd.state === 'flashed') toast('Update written – please reboot.');
 		const busy = ['downloading', 'verifying', 'flashing'].includes(S.upd.state);
-		S.updTimer = setTimeout(refreshUpdateStatus, busy || S.updPending ? 1000 : 30000);
+		// on trial: the result of the update comes within a minute
+		S.updTimer = setTimeout(refreshUpdateStatus, busy || S.updPending ? 1000 : S.upd.trial ? 4000 : 30000);
 	} catch (e) {
 		if (e.code !== 'auth') S.updTimer = setTimeout(refreshUpdateStatus, 10000);
 	}
@@ -139,6 +140,7 @@ Object.assign(SYS, {
 		const bootOk = i.boot === 'flash' || i.boot === 'disk';
 		return html`
 		${(u.pending_reboot || u.state === 'flashed') && !busy ? html`<div class="banner">${svg(I.reboot)}<span style="flex:1;min-width:240px"><b>Reboot needed</b> – the new system is installed on the next start (about 1 minute, do not switch off the box).</span><button class="btn primary" type="button" data-act="reboot">Reboot now</button></div>` : ''}
+		${u.trial && !busy ? html`<div class="banner">${svg(I.reboot)}<span style="flex:1;min-width:240px"><b>The new system is running</b> – the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version.</span></div>` : ''}
 		${u.last_upgrade ? html`<div class="banner" style="${u.last_upgrade.startsWith('ok') ? 'border-color:var(--dim)' : ''}">${svg(u.last_upgrade.startsWith('ok') ? I.ok : I.warn)}<span style="flex:1">Last update: <b>${u.last_upgrade.startsWith('ok') ? 'installed successfully (' + u.last_upgrade.slice(3) + ')' : u.last_upgrade}</b></span>${closeX('upd-ack')}</div>` : ''}
 		${!bootOk && i.boot ? html`<div class="banner">${svg(I.warn)}<span>The box is not running from the flash right now (<b>${i.boot}</b>). Updates on this page only work after a normal start from the flash.</span></div>` : ''}
 		<div class="split fill">
