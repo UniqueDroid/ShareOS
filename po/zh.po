@@ -9087,6 +9087,22 @@ msgstr "新系统正在运行"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– 设备会用大约一分钟检查新系统。请先不要重启，否则会退回到之前的版本。"
 
+#, fuzzy
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "设备仍在检查新系统。如果现在重启，会退回到之前的版本。请等待大约一分钟。"
+
+#, fuzzy
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "设备仍在检查新系统。如果现在关机，下次启动时会使用之前的版本。请等待大约一分钟。"
+
+#, fuzzy
+msgid "Reboot anyway"
+msgstr "仍然重启"
+
+#, fuzzy
+msgid "Power off anyway"
+msgstr "仍然关机"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

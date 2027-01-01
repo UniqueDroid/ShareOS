@@ -189,6 +189,12 @@ function cover(title, text) {
 }
 function uncover() { coverEl?.remove(); coverEl = null; }
 
+// does a system that was just installed run for the first time, not confirmed
+// yet? A restart would go back to the previous one (DNS-1200-05, DNS-323)
+async function onTrial() {
+	try { return !!(await rpc('shareos.update', 'status')).trial; } catch (e) { return false; }
+}
+
 // after reboot / restart: wait until the box answers again, then reload
 // Restart the box and wait for it. The box can refuse (while an update writes
 // kernel or system): then its reason is shown and nothing else happens.

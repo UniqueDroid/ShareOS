@@ -2287,7 +2287,11 @@
 		"Visible to older devices (NetBIOS)",
 		"For cameras, TVs and scanners that do not find the box in the network. SMB1 stays off.",
 		"The new system is running",
-		"– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
+		"– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version.",
+		"The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute.",
+		"The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute.",
+		"Reboot anyway",
+		"Power off anyway"
 	],
 	"patterns": [
 		[

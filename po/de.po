@@ -6817,6 +6817,18 @@ msgstr "Das neue System läuft"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– die Box prüft es noch etwa eine Minute. Bitte noch nicht neu starten, sonst kehrt sie zur vorherigen Version zurück."
 
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "Die Box prüft das neue System noch. Startet sie jetzt neu, kehrt sie zur vorherigen Version zurück. Bitte etwa eine Minute warten."
+
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "Die Box prüft das neue System noch. Wird sie jetzt ausgeschaltet, startet sie danach mit der vorherigen Version. Bitte etwa eine Minute warten."
+
+msgid "Reboot anyway"
+msgstr "Trotzdem neu starten"
+
+msgid "Power off anyway"
+msgstr "Trotzdem ausschalten"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"
