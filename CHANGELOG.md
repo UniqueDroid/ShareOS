@@ -14,6 +14,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Kernel 6.18.71** (from 6.18.70): fixes of the SMB server, overlayfs, TCP and the watchdog of the DNS-327L. On the DNS-323 this update writes kernel and start system to the flash once (revision 5). (#372)
 - **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
 - **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
+- **Sensors: the graph of a day with many values no longer signs everybody out.** About a dozen sensors with a value every 30 seconds were enough; such a day is now shown in means of five minutes, and the web interface does not wait for it. (#374)
 - **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
 
 ## 0.4.0-beta.7
@@ -22,7 +23,7 @@ A new box, the DNS-327L; messages and errors in the language of the box; the fan
 
 **DNS-323:** coming from 0.4.0-beta.5 or beta.6, this update does not write the flash. Coming from an older version it does, once, for up to ten minutes – the box must not lose power meanwhile.
 
-- **New box: D-Link DNS-327L** (Marvell Armada 370, 512 MB of memory). It has a kernel of its own and otherwise the same system as the DNS-320L. One user's box runs it from its flash with a RAID 1. It was installed there over the serial console: **the `.bin` through the web interface of D-Link or Alt-F has not been tried yet.** (#61, #324)
+- **New box: D-Link DNS-327L** (Marvell Armada 370, 512 MB of memory). One user's box runs it from its flash, installed over the serial console; **the `.bin` through the web interface of D-Link or Alt-F has not been tried yet.** (#61, #324)
 - **Messages in every language of the interface.** What the box reports – RAID, drives, temperature, SMART, updates, cloud sync, snapshots, the USB copy, the UPS and more – is shown and sent (e-mail, push) in the language of the box. Only German and English had texts; the other languages got half-translated English. Messages of apps are shown as the app wrote them. (#334)
 - **The fan can stop while the drives sleep:** *System → Power & reset → Fan* has a switch for it, off at first, and the temperature from which the fan starts again. USB drives, SSDs and CompactFlash cards do not count. (#342)
 - **Drives that ignore their spin-down time go to sleep.** Some drives take the time set under *Storage → Drives* and keep running all the same; ShareOS now stops such a drive itself two minutes after that time, but not during a SMART self-test. (#354)
@@ -52,7 +53,7 @@ A new box, the DNS-327L; messages and errors in the language of the box; the fan
 - **Power button:** hold it for 5 to 6 seconds to switch the box off; a shorter press may not reach the system. The documentation said 2 to 3. (#331)
 - **Scanner app 1.0.1: scanning from the network no longer ends the scanner server.** It stopped at the first scan of a PC or phone with some drivers (a Canon LiDE 70, probably some HP scanners); update the app under *Apps*. (#335, #337)
 - **For scripts:** `shareos-notify send <level> <source> <key> <kind> [name=value …]`. The old form with a German and an English text still works, and `shareos-notify list` keeps `title_en`/`title_de` beside the new `title` and `text`. (#334, #336)
-- **For scripts and apps:** the tools report an error as its kind with values – in JSON as `error_kind` and `error_args` next to `error`, `shareos-storage`, `shareos-usb` and `shareos-cloud` as `error: not-usb<TAB>disk=sda` when their output is not a terminal; `shareos-text line "<that>"` gives the sentence. The texts are in `/usr/share/shareos/texts.json` (was `notify.json`). (#348, #360, #361, #362, #364)
+- **For scripts and apps:** the tools report an error as its kind with values (`error_kind` and `error_args` in JSON); `shareos-text line` gives the sentence, and the texts are in `/usr/share/shareos/texts.json` (was `notify.json`). (#348, #360, #361, #362, #364)
 - **Repository:** the Alt-F tree (4853 files) moved from `legacy/alt-f` to the branch `alt-f-reference`; the changelogs of 0.1.0 to 0.3.0 moved to `docs/changelog/`. (#338)
 
 ## 0.4.0-beta.6

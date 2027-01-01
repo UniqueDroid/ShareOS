@@ -464,6 +464,31 @@ check "vault (app): root has no SMB account to unlock it" "vt '{\"op\":\"unlock\
 check "vault (app): lock, unknown op and wrong grant" "vt '{\"op\":\"lock\",\"share\":\"tresor\"}' | js \"d['ok']\" && vt '{\"op\":\"exec\"}' | grep -q 'invalid request' && vt '{\"op\":\"status\"}' ffffffffffffffffffffffffffffffff | grep -q 'no access'"
 check "vault (app): an app without the permission gets no access" "GF=\$(rpc shareos.files app_grant '$(s ',"app":"filer"')' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"grant\",\"\"))') && vt '{\"op\":\"status\"}' \$GF | grep -q 'no access'"
 run 'shareos-apps remove vaulter' >/dev/null; rpc shareos.shares del '{"name":"tresor"}' >/dev/null; run 'shareos-users del max' >/dev/null
+# permission "sensors": a day of 12 sensors with a value every 30 seconds. That
+# answer was too long for rpcd: it ended, and everybody was signed out (#374)
+mkapp $T/se sensory 1.0.0 && python3 -c "import json; f='$T/se/app.json'; d=json.load(open(f)); d['permissions']=['files','sensors']; json.dump(d,open(f,'w'))" && pack $T/se $P/sensory.sapp
+run 'shareos-apps install-file /tmp/pkg/sensory.sapp' >/dev/null
+mkdir -p $R/tmp/shareos-sensors
+python3 - "$R/tmp/shareos-sensors" <<'P'
+import json, sys, time
+d, now = sys.argv[1], int(time.time())
+json.dump({'next': 13, 'written': 0, 'series': {'room%d/temperature' % i: {'id': i, 'first': now - 90000, 'time': now, 'value': 21, 'point': now} for i in range(1, 13)}}, open(d + '/state.json', 'w'))
+with open(d + '/recent', 'w') as f:
+    for t in range(now - 90000, now, 30):
+        for i in range(1, 13): f.write('%d %d %.2f\n' % (t, i, 20 + i / 4))
+P
+GS=$(rpc shareos.files app_grant "$(s ',"app":"sensory"')" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("grant",""))')
+se() { curl -s -m 120 -X POST --data-binary "$1" "http://127.0.0.1:$PORT/_shareos/cgi/sensors?g=${2:-$GS}"; }
+RP=$(run 'pidof rpcd'); NOW=$(date +%s)
+check "sensors (app): the list" "se '{\"op\":\"list\"}' | js \"len(d['series'])==12\""
+check "sensors (app): a day of 12 sensors is answered, in means of 5 minutes" "se '{\"op\":\"data\",\"ids\":[1,2,3,4,5,6,7,8,9,10,11,12],\"from\":$((NOW - 86400)),\"to\":$NOW}' | js \"d['step']==300 and len(d['series'])==12 and all(len(v)>280 for v in d['series'].values()) and d['series']['4'][9][1:]==[21,21,21]\""
+check "sensors (app): rpcd still runs, the sign-ins with it" "[ -n '$RP' ] && [ \"\$(run 'pidof rpcd')\" = '$RP' ]"
+check "sensors (app): wrong values: the reason; unknown op, wrong grant, no permission" "se '{\"op\":\"data\",\"ids\":[],\"from\":1,\"to\":2}' | grep -q '1 to 16 series' && se '{\"op\":\"forget\"}' | grep -q 'invalid request' && se '{\"op\":\"list\"}' ffffffffffffffffffffffffffffffff | grep -q 'no access' && se '{\"op\":\"list\"}' $G | grep -q 'no access'"
+check "sensors (app): a quotation mark in the values stays text" "se '{\"op\":\"data\",\"ids\":\"'\\''; touch /tmp/evil; '\\''\",\"from\":1,\"to\":2}' | grep -q '1 to 16 series' && [ ! -e $R/tmp/evil ]"
+mv $R/usr/sbin/shareos-sensors $T/sensors-tool; printf '#!/bin/sh\nexit 1\n' > $R/usr/sbin/shareos-sensors; chmod 755 $R/usr/sbin/shareos-sensors
+check "sensors (app): no answer of the tool has a reason of its own" "se '{\"op\":\"list\"}' | grep -q 'the history could not be read'"
+mv $T/sensors-tool $R/usr/sbin/shareos-sensors
+run 'shareos-apps remove sensory; rm -rf /tmp/shareos-sensors' >/dev/null
 # an account without "Dateien": the app gets only its private folder on the apps drive
 run "uci set storage.global=global; uci set storage.global.apps=daten; uci commit storage; mkdir -p /mnt/daten/.shareos" >/dev/null
 run "echo lisa1234 | shareos-users add lisa user --web=1 --files=0; shareos-users set lisa --home=daten --files=0" >/dev/null

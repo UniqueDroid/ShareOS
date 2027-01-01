@@ -223,7 +223,12 @@
  *                                  series {<id>: […]}}. Up to 2 days step 0 and
  *                                  every value [time, value], up to 100 days
  *                                  3600 and [time, mean, min, max] per hour,
- *                                  else 86400 and the same per day
+ *                                  else 86400 and the same per day. More than
+ *                                  12,000 values in up to 2 days: step 300 and
+ *                                  the same per 5 minutes (0.4.0-beta.8+)
+ *   .data(ids, from, to, 300)      always per 5 minutes, to fetch only what is
+ *                                  new of such an answer (0.4.0-beta.8+; an
+ *                                  older box ignores it: look at step)
  * ShareOS.sysinfo             the box's values, for apps with the permissions
  *                             "files" and "sysinfo" – admin accounts only
  *                             (ShareOS 0.2.0-beta.11+):
@@ -728,7 +733,11 @@
 	/* sensor values at the MQTT broker (permissions "files" + "sensors") */
 	var sensors = fs ? {
 		list: function () { return cgiCall('sensors', 'list'); },
-		data: function (ids, from, to) { return cgiCall('sensors', 'data', { ids: ids, from: Math.floor(from), to: Math.floor(to) }); }
+		data: function (ids, from, to, step) {
+			var q = { ids: ids, from: Math.floor(from), to: Math.floor(to) };
+			if (step) q.step = step;
+			return cgiCall('sensors', 'data', q);
+		}
 	} : null;
 
 	/* the box's IP cameras (permissions "files" + "camera", admins) */

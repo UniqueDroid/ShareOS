@@ -22,9 +22,11 @@ cp "$TOP/src/shareos-core/etc/config/mqtt" "$T/etc/config/"
 printf "config global 'global'\n\toption apps 'data'\n" > "$T/etc/config/storage"
 export SHAREOS_ROOT=$T SHAREOS_MQTT_AS_ROOT=1 TZ=CET-1CEST,M3.5.0,M10.5.0/3
 for p in sensors mqtt; do
-	printf '#!/bin/sh\nexec %s -L %s -E LD_LIBRARY_PATH=%s "%s" -L "%s" -S %s "$@"\n' "$QEMU" "$FW" "$FW/lib:$FW/usr/lib" "$FW/usr/bin/ucode" "$FW/usr/lib/ucode/*.so" "$TOP/src/shareos-core/usr/sbin/shareos-$p" > "$T/$p"
+	printf '#!/bin/sh\nPATH='"$T"'/bin:$PATH exec %s -L %s -E LD_LIBRARY_PATH=%s "%s" -L "%s" -S %s "$@"\n' "$QEMU" "$FW" "$FW/lib:$FW/usr/lib" "$FW/usr/bin/ucode" "$FW/usr/lib/ucode/*.so" "$TOP/src/shareos-core/usr/sbin/shareos-$p" > "$T/$p"
 	chmod 755 "$T/$p"
 done
+# awk of the firmware (BusyBox), not the one of this computer
+mkdir -p "$T/bin"; printf '#!/bin/sh\nexec %s -L %s %s awk "$@"\n' "$QEMU" "$FW" "$FW/bin/busybox" > "$T/bin/awk"; chmod 755 "$T/bin/awk"
 S=$T/sensors D=$T/mnt/data/.shareos/sensors
 export SHAREOS_IO=1
 js() { python3 -c "import json,sys; d=json.load(sys.stdin); s={x['device']+'/'+x['name']: x for x in d.get('series', []) if isinstance(x, dict)}; sys.exit(0 if ($1) else (print(json.dumps(d)[:900], file=sys.stderr), 1)[1])"; }
@@ -151,6 +153,39 @@ check "the graph of the day still works" "data 1,2,3,4,5,6,7,8 $((SHAREOS_NOW - 
 lap graph
 SHAREOS_NOW=$((SHAREOS_NOW + 90000)); $S tick 2>/dev/null; lap writing
 check "it goes to the drive, then there is room again" "[ \$(cat $D/hours/*.csv | wc -l) -gt 2000 ] && [ \$(stat -c %s $T/tmp/shareos-sensors/recent) -lt 200000 ]"
+
+# a day of 12 series with a value every 30 seconds: 34,560 points (#374)
+rm -rf "$T/tmp/shareos-sensors" "$D"; mkdir -p "$T/tmp/shareos-sensors"; $S tick
+python3 - "$T/tmp/shareos-sensors" "$SHAREOS_NOW" <<'P'
+import json, sys
+d, now = sys.argv[1], int(sys.argv[2])
+s = json.load(open(d + '/state.json'))
+s['series'] = {'room%d/temperature' % i: {'id': i, 'first': now - 93600, 'time': now, 'value': 1, 'point': now} for i in range(1, 13)}; s['next'] = 13
+json.dump(s, open(d + '/state.json', 'w'))
+with open(d + '/recent', 'w') as f:
+    for t in range(now - 93600, now, 30):
+        for i in range(1, 13): f.write('%d %d %s\n' % (t, i, -i if t % 300 < 30 else i + 0.5))
+    f.write('%d 3\n' % (now - 5))        # cut off
+P
+ALL=1,2,3,4,5,6,7,8,9,10,11,12
+START=$(date +%s)
+data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW > "$T/day.json"; lap "a day of 12 series"
+check "a day of 12 series: means of 5 minutes, all of them, in order, with minimum and maximum" "js \"d['step']==300 and len(d['series'])==12 and all(287<=len(v)<=289 and v==sorted(v) and v[9]==[v[9][0],round((int(i)+0.5)*0.9-int(i)*0.1,3),-int(i),int(i)+0.5] and v[9][0]%300==0 for i,v in d['series'].items())\" < $T/day.json"
+check "it is far below what one answer may have" "[ \$(stat -c %s $T/day.json) -lt 400000 ]"
+check "one series of it: every value, the line that was cut off is left out" "data 3 $((SHAREOS_NOW - 86400)) $SHAREOS_NOW | js \"d['step']==0 and len(d['series']['3'])==2880 and set(p[1] for p in d['series']['3'])=={-3,3.5}\""
+check "the last minutes of all: every value" "data $ALL $((SHAREOS_NOW - 300)) $SHAREOS_NOW | js \"d['step']==0 and all(len(v)==10 for v in d['series'].values())\""
+check "the same in steps, as asked" "echo '{\"ids\":[1],\"from\":$((SHAREOS_NOW / 300 * 300 - 300)),\"to\":$SHAREOS_NOW,\"step\":300}' | $S data | js \"d['step']==300 and len(d['series']['1'])<=2 and d['series']['1'][0][1]==1.25\""
+cp $T/tmp/shareos-sensors/recent $T/keep; echo "$((SHAREOS_NOW - 3600)) 2 -7.12345" >> $T/tmp/shareos-sensors/recent
+check "the clock was put back: no step twice, the value is in it, unchanged" "data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW | js \"len({p[0] for p in d['series']['2']})==len(d['series']['2']) and [p[2] for p in d['series']['2']].count(-7.12345)==1\""
+mv $T/keep $T/tmp/shareos-sensors/recent
+check "another step is refused" "echo '{\"ids\":[1],\"from\":1,\"to\":2,\"step\":7}' | $S data | js \"'step' in d['error']\""
+check "a week: hours, from what is in RAM" "data $ALL $((SHAREOS_NOW - 604800)) $SHAREOS_NOW | js \"d['step']==3600 and all(26<=len(v)<=27 and v[5][1:]==[round((int(i)+0.5)*0.9-int(i)*0.1,3),-int(i),int(i)+0.5] for i,v in d['series'].items())\""
+# (a question that is being answered does not hold up the next one)
+data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW > /dev/null &
+check "two questions at a time" "data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW | js \"d['step']==300\""
+wait
+# India is 5:30 ahead: its hours do not begin at a multiple of 3600
+check "hours in a time zone with half an hour" "TZ=IST-5:30 data 1 $((SHAREOS_NOW - 604800)) $SHAREOS_NOW | js \"all(p[0]%3600==1800 for p in d['series']['1'])\""
 
 # the whole way: sensor -> broker -> reader -> list
 unset SHAREOS_NOW; rm -rf "$T/tmp/shareos-sensors" "$D"

@@ -9,6 +9,7 @@
 //                                    (cron, every 10 minutes)
 //   shareos-sensors list             all series with their last value (JSON)
 //   shareos-sensors data             stdin JSON: {"ids": [n, …], "from": t, "to": t}
+//                                    (and "step": 300 for means of 5 minutes)
 //   shareos-sensors forget           stdin JSON: {"id": n}: remove a series
 //
 // What counts as a value: a message below sensors/<device>/ that is a number, or
@@ -57,6 +58,8 @@ const MAX_SERIES = 200;
 const MAX_RAW = 8 * 1048576;       // more than that between two ticks is no sensor
 const MAX_RECENT = 4 * 1048576;    // RUN/recent: about 170,000 points
 const MAX_IDS = 16;
+const MAX_POINTS = 12000;          // single values in one answer; more: means of
+const THIN = 300;                  // so many seconds
 const YEAR_2026 = 1767225600;      // before that the clock of the box is not set yet
 
 function shq(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
@@ -268,18 +271,50 @@ function collect(s) {
 	return length(add) > 0;
 }
 
-// calls fn([time, id, value]) for every point in RUN/recent, only for these
-// series and from this time on if given; line by line, for boxes with 128 MB
-function each_recent(fn, ids, from) {
+// calls fn([time, id, value]) for every point in RUN/recent, from this time on
+// if given; line by line, for boxes with 128 MB
+function each_recent(fn, from) {
 	let f = open(RECENT, 'r');
 	if (!f) return;
 	for (let l = f.read('line'); length(l); l = f.read('line')) {
 		let x = split(trim(l), ' ');
-		if (length(x) == 3 && (!ids || ids[x[1]]) && (from == null || +x[0] >= from)) fn([ +x[0], +x[1], +x[2] ]);
+		if (length(x) == 3 && (from == null || +x[0] >= from)) fn([ +x[0], +x[1], +x[2] ]);
 	}
 	f.close();
 }
 
+// For questions awk goes through the points: a day of a dozen sensors is some
+// ten thousand lines. Calls fn with the fields of every line that prog prints.
+// ids: {"3": true, …}; parts: [[from, to, file, …], …], the points of these
+// files from "from" to before "to". Nothing else in the pattern: a regular
+// expression per line takes five times as long; a line cut off by a power cut
+// does not have three fields once the next one follows it.
+function ask_awk(prog, ids, parts, vars, fn) {
+	let cmd = 'awk -v ids=' + shq(join(' ', keys(ids)));
+	for (let k, v in vars) cmd += sprintf(' -v %s=%d', k, v);
+	cmd += ' ' + shq('BEGIN { split(ids, w); for (i in w) want[w[i]] } $2 in want && NF == 3 && $1 >= lo && $1 < hi ' + prog);
+	let any = false;
+	for (let p in parts) {
+		let files = filter(slice(p, 2), (f) => stat(f)?.type == 'file');
+		if (!length(files)) continue;
+		cmd += sprintf(' lo=%d hi=%d ', p[0], p[1]) + join(' ', map(files, shq));
+		any = true;
+	}
+	if (!any) return;
+	let h = popen(cmd, 'r');
+	if (!h) return;
+	for (let l = h.read('line'); length(l); l = h.read('line')) fn(split(trim(l), ' '));
+	h.close();
+}
+// are there more than MAX_POINTS? A line has 14 characters or more: small files
+// need no counting
+function too_many(ids, parts) {
+	let n = 0;
+	for (let p in parts) for (let f in slice(p, 2)) n += stat(f)?.size ?? 0;
+	if (n <= MAX_POINTS * 14) return false;
+	ask_awk('{ if (++n > max) exit } END { print n + 0 }', ids, parts, { max: MAX_POINTS }, (x) => { n = +x[0]; });
+	return n > MAX_POINTS;
+}
 /* ---------- points -> hours -> days ---------- */
 
 // adds [min, avg, max, count] to what the table has for this time and series
@@ -290,6 +325,18 @@ function merge(tab, t, id, min, avg, max, n) {
 	if (max > x[2]) x[2] = max;
 	x[1] = (x[1] * x[3] + avg * n) / (x[3] + n);
 	x[3] += n;
+}
+// means of "step" seconds into the table; off: where the steps begin (an hour
+// of a time zone with half an hour does not begin at a multiple of 3600), at:
+// another time for what begins at t. The points come in the order of time, so
+// awk keeps one step; if the clock was put back, merge() brings it together.
+function means(tab, ids, parts, step, off, at) {
+	ask_awk('{ if ($1 < b || $1 >= e) { put(); b = int(($1 - off) / step) * step + off; e = b + step }'
+		+ ' v = $3; if (!($2 in n)) { n[$2] = 1; s[$2] = lw[$2] = hg[$2] = v; next }'
+		+ ' n[$2]++; s[$2] += v; if (v + 0 < lw[$2] + 0) lw[$2] = v; if (v + 0 > hg[$2] + 0) hg[$2] = v }'
+		+ ' END { put() }'
+		+ ' function put(i) { for (i in n) printf "%d %s %s %.3f %s %d\\n", b, i, lw[i], s[i] / n[i], hg[i], n[i]; split("", n) }',
+		ids, parts, { step, off }, (x) => merge(tab, at ? at(+x[0]) : +x[0], x[1], +x[2], +x[3], +x[4], +x[5]));
 }
 function table_text(tab) {
 	let t = '';
@@ -377,7 +424,7 @@ function flush(s, cut) {
 		push(text, join(' ', p));
 		if (length(text) >= 5000) put();
 		merge(tab, h, p[1], p[2], p[2], p[2], 1);
-	}, null, s.written);
+	}, s.written);
 	put();
 	if (!ok) return false;
 	for (let m, tab in hours) if (!append(dir + '/hours/' + m + '.csv', table_text(tab))) return false;
@@ -423,8 +470,13 @@ function lock() {
 	own_dir(RUN, 0755);
 	let f = open(RUN + '/lock', 'w');
 	f?.lock('x');
-	return f;      // held until the end of the program
+	return f;
 }
+let LOCK = null;
+// A question holds the lock only while it takes in the new values; what it
+// then reads is replaced in one step or only grows. So questions do not wait
+// for each other, nor a new value for a question.
+function unlock() { LOCK?.lock('u'); LOCK = null; }
 
 function read_along() {
 	if (pid() || !broker_pid() || stat(BROKER + '/reader')?.type != 'file') return;
@@ -468,6 +520,7 @@ function cmd_list() {
 	let s = load_state();
 	collect(s);
 	save_state(s);
+	unlock();
 	let l = [];
 	for (let k, x in s.series) {
 		let i = index(k, '/');
@@ -477,16 +530,18 @@ function cmd_list() {
 	out({ enabled: wanted(), running: !!pid(), drive: !!volume(), now: now(), max: MAX_SERIES, series: l });
 }
 
-// up to 2 days: every point [t, value]; up to 100 days: hours, else days
-// [t, avg, min, max]
+// up to 2 days: every point [t, value], or means of 5 minutes if there are too
+// many; up to 100 days: hours, else days – a mean is [t, avg, min, max]
 function cmd_data() {
 	let a = stdin_json(), ids = {}, from = a.from, to = a.to;
 	if (type(a.ids) != 'array' || !length(a.ids) || length(a.ids) > MAX_IDS) die('ids: 1 to ' + MAX_IDS + ' series');
 	for (let i in a.ids) { if (type(i) != 'int') die('ids: numbers'); ids['' + i] = true; }
 	if (type(from) != 'int' || type(to) != 'int' || from < 0 || to <= from) die('from, to: times in seconds');
+	if (a.step != null && a.step !== 0 && a.step !== THIN) die('step: 0 or ' + THIN);
 	let s = load_state();
 	collect(s);
 	save_state(s);
+	unlock();
 	if (to > now() + 1) to = now() + 1;
 	let ram = now() - KEEP_RAM, span = a.to - from, o = {};
 	// what RAM can answer alone never looks at the drive, it may be asleep
@@ -494,13 +549,19 @@ function cmd_data() {
 	for (let i in keys(ids)) o[i] = [];
 
 	if (span <= 2 * 86400) {
-		if (dir && from < ram)
-			for (let t = day_start(from); t < to && t <= ram; t = next_day(t))
-				for (let l in split(readfile(dir + '/points/' + day_name(t) + '.csv') ?? '', '\n')) {
-					let f = split(l, ' ');
-					if (length(f) == 3 && o[f[1]] && +f[0] >= from && +f[0] < to && +f[0] < ram) push(o[f[1]], [ +f[0], +f[2] ]);
-				}
-		each_recent((p) => { if (p[0] < to) push(o[p[1]], [ p[0], p[2] ]); }, ids, max(from, ram));
+		let parts = [], days = [];
+		if (dir && from < ram) for (let t = day_start(from); t < to && t <= ram; t = next_day(t)) push(days, dir + '/points/' + day_name(t) + '.csv');
+		if (length(days)) push(parts, [ from, min(to, ram), ...days ]);
+		push(parts, [ max(from, ram), to, RECENT ]);
+		if (a.step === THIN || too_many(ids, parts)) {
+			let tab = {};
+			means(tab, ids, parts, THIN, 0);
+			for (let k, x in tab) { let p = split(k, ' '); push(o[p[1]], [ +p[0], +sprintf('%.3f', x[1]), x[0], x[2] ]); }
+			for (let i, l in o) sort(l, (x, y) => x[0] - y[0]);
+			out({ from, to: a.to, step: THIN, series: o });
+			return;
+		}
+		ask_awk('{ print }', ids, parts, {}, (x) => push(o[x[1]], [ +x[0], +x[2] ]));
 		out({ from, to: a.to, step: 0, series: o });
 		return;
 	}
@@ -514,9 +575,8 @@ function cmd_data() {
 		if (next > begin) begin = next;
 	}
 	if (dir && begin < to) for (let m in months(begin, to)) read_table(tab, dir + '/hours/' + m + '.csv', begin, to, ids, stamp);
-	each_recent((p) => {
-		if (p[0] < to) merge(tab, hourly ? hour_start(p[0]) : day_start(p[0]), p[1], p[2], p[2], p[2], 1);
-	}, ids, max(s.written, begin));
+	let late = max(s.written, begin);
+	means(tab, ids, [ [ late, to, RECENT ] ], 3600, hour_start(now()) % 3600, hourly ? null : day_start);
 	for (let k, x in tab) {
 		let f = split(k, ' ');
 		push(o[f[1]], [ +f[0], +sprintf('%.3f', x[1]), x[0], x[2] ]);
@@ -543,7 +603,7 @@ function cmd_forget() {
 	out({ ok: true });
 }
 
-const LOCK = index([ 'start', 'stop', 'tick', 'list', 'data', 'forget' ], ARGV[0]) >= 0 ? lock() : null;
+LOCK = index([ 'start', 'stop', 'tick', 'list', 'data', 'forget' ], ARGV[0]) >= 0 ? lock() : null;
 
 switch (ARGV[0]) {
 case 'start': save_state(load_state()); read_along(); break;
