@@ -23,6 +23,7 @@
 //
 import { readfile, writefile, unlink, stat, popen, mkdir } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 
 // JSON text -> value; null when the text is not JSON (never an exception:
 // a damaged file or a tool that printed an error must not end the call)
@@ -45,7 +46,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc) – in English it is the one the apps know
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
 function installed() { return stat(BIN)?.type == 'file'; }
 function hostname() { return trim(readfile('/proc/sys/kernel/hostname') ?? 'shareos'); }
@@ -66,8 +69,8 @@ function set_enabled(on) {
 function enabled() { return cursor().get('tailscale', 'main', 'enabled') == '1'; }
 
 function start() {
-	if (!installed()) die('Tailscale is not installed (system app "tailscaled" in the store)');
-	if (stat('/dev/net/tun') == null) die('this firmware has no tunnel support (TUN) – update ShareOS');
+	if (!installed()) die('ts-not-installed');
+	if (stat('/dev/net/tun') == null) die('vpn-no-tun');
 	if (pid()) return;
 	sh('mkdir -p ' + RUN + ' ' + STATE + ' && chmod 700 ' + RUN + ' ' + STATE);
 	unlink(SOCK);
@@ -76,7 +79,7 @@ function start() {
 		shq(BIN), shq(STATE), shq(SOCK), shq(LOG));
 	let r = sh(sprintf('start-stop-daemon -S -b -m -p %s -x /bin/sh -- -c %s', shq(PID), shq(cmd)));
 	for (let i = 0; i < 50 && !stat(SOCK); i++) sh('sleep 0.2');
-	if (!pid() || !stat(SOCK)) die('Tailscale did not start: ' + trim(sh('tail -n 3 ' + shq(LOG)).out || r.out));
+	if (!pid() || !stat(SOCK)) die('ts-not-started', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out || r.out) });
 }
 
 function stop() {
@@ -121,7 +124,7 @@ function status() {
 // the sign-in in the browser); the answer comes once there is a link or a connection
 function up(reauth) {
 	let a = reauth ? {} : stdin_json();
-	if (a.authkey != null && a.authkey != '' && !match(a.authkey, KEY_RE)) die('invalid auth key (tskey-…)');
+	if (a.authkey != null && a.authkey != '' && !match(a.authkey, KEY_RE)) die('ts-authkey-invalid');
 	start();
 	set_enabled(true);
 	let args = [ 'up', '--reset', '--netfilter-mode=off', '--accept-dns=false', '--hostname=' + hostname() ];
@@ -150,11 +153,11 @@ function up(reauth) {
 }
 
 function cmd_ping(p) {
-	if (!match(p ?? '', PEER_RE)) die('invalid address');
-	if (!pid()) die('Tailscale is not running');
+	if (!match(p ?? '', PEER_RE)) die('vpn-host-invalid');
+	if (!pid()) die('ts-not-running');
 	let r = cli([ 'ping', '--c', '1', '--timeout', '5s', p ]);
 	let m = match(r.out, /pong from (\S+) \(([^)]*)\) via (.+?) in ([0-9.]+)ms/);
-	if (!m) die('no answer' + (length(trim(r.out)) ? ': ' + trim(split(trim(r.out), '\n')[-1]) : ''));
+	if (!m) { if (length(trim(r.out))) die('ts-no-answer-detail', { detail: trim(split(trim(r.out), '\n')[-1]) }); die('ts-no-answer'); }
 	out({ ok: true, name: m[1], ip: m[2], via: m[3], ms: +m[4], direct: !match(m[3], /^DERP/) });
 }
 
@@ -164,16 +167,16 @@ case 'status': out(status()); break;
 case 'up': up(false); break;
 case 'login': up(true); break;
 case 'down': {
-	if (!pid()) die('Tailscale is not running');
+	if (!pid()) die('ts-not-running');
 	let r = cli([ 'down' ]);
-	if (r.rc != 0) die(trim(r.out) || 'failed');
+	if (r.rc != 0) { if (trim(r.out)) { out({ error: trim(r.out) }); exit(1); } die('ts-failed'); }   // what tailscale itself says stays as it is
 	out(status());
 	break;
 }
 case 'logout': {
-	if (!pid()) die('Tailscale is not running');
+	if (!pid()) die('ts-not-running');
 	let r = cli([ 'logout' ]);
-	if (r.rc != 0) die(trim(r.out) || 'failed');
+	if (r.rc != 0) { if (trim(r.out)) { out({ error: trim(r.out) }); exit(1); } die('ts-failed'); }   // what tailscale itself says stays as it is
 	set_enabled(false);
 	out(status());
 	break;

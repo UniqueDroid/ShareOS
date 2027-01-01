@@ -11554,3 +11554,339 @@ msgstr "সুইচ শেষ হওয়ার আগেই থেমে গ�
 msgctxt "error:migrate-last-copy-failed"
 msgid "The last copy before switching failed – nothing was switched."
 msgstr "সুইচের আগের শেষ কপি ব্যর্থ হয়েছে – কিছুই সুইচ হয়নি।"
+
+#. Error a tool of the box reports (wg-cannot-write). Keep the values: {dir}
+#, fuzzy
+msgctxt "error:wg-cannot-write"
+msgid "cannot write {dir}"
+msgstr "{dir}-এ লেখা যাচ্ছে না।"
+
+#. Error a tool of the box reports (wg-not-installed).
+#, fuzzy
+msgctxt "error:wg-not-installed"
+msgid "WireGuard is not installed (system app \"wireguard\" in the store)"
+msgstr "WireGuard ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ “wireguard”)।"
+
+#. Error a tool of the box reports (wg-key-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-key-failed"
+msgid "key could not be made: {detail}"
+msgstr "কী তৈরি করা যায়নি: {detail}"
+
+#. Error a tool of the box reports (wg-pubkey-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-pubkey-failed"
+msgid "public key could not be made: {detail}"
+msgstr "পাবলিক কী তৈরি করা যায়নি: {detail}"
+
+#. Error a tool of the box reports (wg-no-module).
+#, fuzzy
+msgctxt "error:wg-no-module"
+msgid "this firmware has no WireGuard in the kernel – update ShareOS"
+msgstr "এই ফার্মওয়্যারের কার্নেলে WireGuard নেই – ShareOS আপডেট করুন।"
+
+#. Error a tool of the box reports (wg-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-started"
+msgid "WireGuard did not start: {detail}"
+msgstr "WireGuard চালু হয়নি: {detail}"
+
+#. Error a tool of the box reports (vpn-port-invalid).
+#, fuzzy
+msgctxt "error:vpn-port-invalid"
+msgid "invalid port"
+msgstr "অবৈধ পোর্ট।"
+
+#. Error a tool of the box reports (wg-net-invalid).
+#, fuzzy
+msgctxt "error:wg-net-invalid"
+msgid "invalid VPN network (e.g. 10.9.0.0)"
+msgstr "অবৈধ VPN নেটওয়ার্ক (যেমন 10.9.0.0)।"
+
+#. Error a tool of the box reports (vpn-net-is-lan).
+#, fuzzy
+msgctxt "error:vpn-net-is-lan"
+msgid "the VPN network is the home network – choose another"
+msgstr "VPN নেটওয়ার্কটি হোম নেটওয়ার্ক – অন্য একটি বেছে নিন।"
+
+#. Error a tool of the box reports (wg-net-has-devices).
+#, fuzzy
+msgctxt "error:wg-net-has-devices"
+msgid "remove the devices before changing the VPN network"
+msgstr "VPN নেটওয়ার্ক বদলানোর আগে ডিভাইসগুলো সরান।"
+
+#. Error a tool of the box reports (vpn-host-invalid).
+#, fuzzy
+msgctxt "error:vpn-host-invalid"
+msgid "invalid address"
+msgstr "অবৈধ ঠিকানা।"
+
+#. Error a tool of the box reports (vpn-device-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-device-name-invalid"
+msgid "invalid device name (letters, digits, - _ .)"
+msgstr "অবৈধ ডিভাইসের নাম (অক্ষর, সংখ্যা, - _ .)।"
+
+#. Error a tool of the box reports (vpn-device-exists).
+#, fuzzy
+msgctxt "error:vpn-device-exists"
+msgid "a device with this name exists"
+msgstr "এই নামে একটি ডিভাইস আগে থেকেই আছে।"
+
+#. Error a tool of the box reports (wg-no-address-left).
+#, fuzzy
+msgctxt "error:wg-no-address-left"
+msgid "no address left in the VPN network"
+msgstr "VPN নেটওয়ার্কে আর কোনো ঠিকানা খালি নেই।"
+
+#. Error a tool of the box reports (vpn-device-unknown).
+#, fuzzy
+msgctxt "error:vpn-device-unknown"
+msgid "unknown device"
+msgstr "অজানা ডিভাইস।"
+
+#. Error a tool of the box reports (wg-conf-empty).
+#, fuzzy
+msgctxt "error:wg-conf-empty"
+msgid "empty configuration"
+msgstr "কনফিগারেশন খালি।"
+
+#. Error a tool of the box reports (wg-conf-too-big).
+#, fuzzy
+msgctxt "error:wg-conf-too-big"
+msgid "configuration too big"
+msgstr "কনফিগারেশন খুব বড়।"
+
+#. Error a tool of the box reports (wg-section-unknown). Keep the values: {section}
+#, fuzzy
+msgctxt "error:wg-section-unknown"
+msgid "unknown section [{section}]"
+msgstr "অজানা সেকশন [{section}]।"
+
+#. Error a tool of the box reports (wg-line-unreadable). Keep the values: {line}
+#, fuzzy
+msgctxt "error:wg-line-unreadable"
+msgid "cannot read the line \"{line}\""
+msgstr "“{line}” লাইনটি পড়া যাচ্ছে না।"
+
+#. Error a tool of the box reports (wg-no-privatekey).
+#, fuzzy
+msgctxt "error:wg-no-privatekey"
+msgid "no valid PrivateKey in [Interface]"
+msgstr "[Interface]-এ কোনো বৈধ PrivateKey নেই।"
+
+#. Error a tool of the box reports (wg-no-address).
+#, fuzzy
+msgctxt "error:wg-no-address"
+msgid "no Address in [Interface]"
+msgstr "[Interface]-এ কোনো Address নেই।"
+
+#. Error a tool of the box reports (wg-value-invalid). Keep the values: {key}, {value}
+#, fuzzy
+msgctxt "error:wg-value-invalid"
+msgid "invalid {key} {value}"
+msgstr "{key}-এর মান অবৈধ: {value}"
+
+#. Error a tool of the box reports (wg-key-invalid). Keep the values: {key}
+#, fuzzy
+msgctxt "error:wg-key-invalid"
+msgid "invalid {key}"
+msgstr "{key}-এর মান অবৈধ।"
+
+#. Error a tool of the box reports (wg-no-peer).
+#, fuzzy
+msgctxt "error:wg-no-peer"
+msgid "no [Peer] in the configuration"
+msgstr "কনফিগারেশনে কোনো [Peer] নেই।"
+
+#. Error a tool of the box reports (wg-peer-no-publickey).
+#, fuzzy
+msgctxt "error:wg-peer-no-publickey"
+msgid "a [Peer] without a valid PublicKey"
+msgstr "একটি [Peer]-এ বৈধ PublicKey নেই।"
+
+#. Error a tool of the box reports (wg-peer-no-allowedips).
+#, fuzzy
+msgctxt "error:wg-peer-no-allowedips"
+msgid "a [Peer] without AllowedIPs"
+msgstr "একটি [Peer]-এ AllowedIPs নেই।"
+
+#. Error a tool of the box reports (wg-no-endpoint).
+#, fuzzy
+msgctxt "error:wg-no-endpoint"
+msgid "no Endpoint: the box needs an address to connect to"
+msgstr "কোনো Endpoint নেই: ডিভাইসের সংযোগের জন্য একটি ঠিকানা দরকার।"
+
+#. Error a tool of the box reports (vpn-profile-unknown).
+#, fuzzy
+msgctxt "error:vpn-profile-unknown"
+msgid "unknown profile"
+msgstr "অজানা প্রোফাইল।"
+
+#. Error a tool of the box reports (wg-profile-damaged).
+#, fuzzy
+msgctxt "error:wg-profile-damaged"
+msgid "the stored profile is damaged"
+msgstr "সংরক্ষিত প্রোফাইলটি ক্ষতিগ্রস্ত।"
+
+#. Error a tool of the box reports (wg-not-connected). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:wg-not-connected"
+msgid "WireGuard did not connect: {detail}"
+msgstr "WireGuard সংযুক্ত হয়নি: {detail}"
+
+#. Error a tool of the box reports (vpn-name-invalid).
+#, fuzzy
+msgctxt "error:vpn-name-invalid"
+msgid "invalid name"
+msgstr "অবৈধ নাম।"
+
+#. Error a tool of the box reports (vpn-profile-exists).
+#, fuzzy
+msgctxt "error:vpn-profile-exists"
+msgid "a profile with this name exists"
+msgstr "এই নামে একটি প্রোফাইল আগে থেকেই আছে।"
+
+#. Error a tool of the box reports (ovpn-profile-empty).
+#, fuzzy
+msgctxt "error:ovpn-profile-empty"
+msgid "empty profile"
+msgstr "প্রোফাইল খালি।"
+
+#. Error a tool of the box reports (ovpn-profile-too-big).
+#, fuzzy
+msgctxt "error:ovpn-profile-too-big"
+msgid "profile too big"
+msgstr "প্রোফাইল খুব বড়।"
+
+#. Error a tool of the box reports (ovpn-server-profile). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-server-profile"
+msgid "server profiles are not supported ({option})"
+msgstr "সার্ভার প্রোফাইল সমর্থিত নয় ({option})।"
+
+#. Error a tool of the box reports (ovpn-file-outside). Keep the values: {option}
+#, fuzzy
+msgctxt "error:ovpn-file-outside"
+msgid "the file of \"{option}\" must be inside the profile (<{option}>…</{option}>)"
+msgstr "“{option}”-এর ফাইলটি প্রোফাইলের ভেতরে থাকতে হবে (<{option}>…</{option}>)।"
+
+#. Error a tool of the box reports (ovpn-block-open). Keep the values: {block}
+#, fuzzy
+msgctxt "error:ovpn-block-open"
+msgid "block <{block}> is not closed"
+msgstr "ব্লক <{block}> বন্ধ করা হয়নি।"
+
+#. Error a tool of the box reports (ovpn-no-remote).
+#, fuzzy
+msgctxt "error:ovpn-no-remote"
+msgid "no \"remote\" in the profile"
+msgstr "প্রোফাইলে কোনো “remote” নেই।"
+
+#. Error a tool of the box reports (ovpn-auth-invalid).
+#, fuzzy
+msgctxt "error:ovpn-auth-invalid"
+msgid "invalid user name or password"
+msgstr "অবৈধ ব্যবহারকারীর নাম বা পাসওয়ার্ড।"
+
+#. Error a tool of the box reports (ovpn-not-installed).
+#, fuzzy
+msgctxt "error:ovpn-not-installed"
+msgid "OpenVPN is not installed (system app \"openvpn\" in the store)"
+msgstr "OpenVPN ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ “openvpn”)।"
+
+#. Error a tool of the box reports (vpn-no-tun).
+#, fuzzy
+msgctxt "error:vpn-no-tun"
+msgid "this firmware has no tunnel support (TUN) – update ShareOS"
+msgstr "এই ফার্মওয়্যারে টানেল (TUN) সমর্থন নেই – ShareOS আপডেট করুন।"
+
+#. Error a tool of the box reports (ovpn-needs-auth).
+#, fuzzy
+msgctxt "error:ovpn-needs-auth"
+msgid "the profile needs a user name and password"
+msgstr "প্রোফাইলটির ব্যবহারকারীর নাম ও পাসওয়ার্ড দরকার।"
+
+#. Error a tool of the box reports (ovpn-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-not-started"
+msgid "OpenVPN did not start: {detail}"
+msgstr "OpenVPN চালু হয়নি: {detail}"
+
+#. Error a tool of the box reports (ovpn-certs-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-certs-failed"
+msgid "certificates could not be made: {detail}"
+msgstr "সার্টিফিকেটগুলো তৈরি করা যায়নি: {detail}"
+
+#. Error a tool of the box reports (ovpn-tlscrypt-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-tlscrypt-failed"
+msgid "tls-crypt key could not be made: {detail}"
+msgstr "tls-crypt কী তৈরি করা যায়নি: {detail}"
+
+#. Error a tool of the box reports (ovpn-server-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-server-not-started"
+msgid "the VPN server did not start: {detail}"
+msgstr "VPN সার্ভার চালু হয়নি: {detail}"
+
+#. Error a tool of the box reports (ovpn-proto-invalid).
+#, fuzzy
+msgctxt "error:ovpn-proto-invalid"
+msgid "invalid protocol"
+msgstr "অবৈধ প্রোটোকল।"
+
+#. Error a tool of the box reports (ovpn-net-invalid).
+#, fuzzy
+msgctxt "error:ovpn-net-invalid"
+msgid "invalid VPN network (e.g. 10.8.0.0)"
+msgstr "অবৈধ VPN নেটওয়ার্ক (যেমন 10.8.0.0)।"
+
+#. Error a tool of the box reports (ovpn-cert-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ovpn-cert-failed"
+msgid "certificate could not be made: {detail}"
+msgstr "সার্টিফিকেটটি তৈরি করা যায়নি: {detail}"
+
+#. Error a tool of the box reports (ts-not-installed).
+#, fuzzy
+msgctxt "error:ts-not-installed"
+msgid "Tailscale is not installed (system app \"tailscaled\" in the store)"
+msgstr "Tailscale ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ “tailscaled”)।"
+
+#. Error a tool of the box reports (ts-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-not-started"
+msgid "Tailscale did not start: {detail}"
+msgstr "Tailscale চালু হয়নি: {detail}"
+
+#. Error a tool of the box reports (ts-authkey-invalid).
+#, fuzzy
+msgctxt "error:ts-authkey-invalid"
+msgid "invalid auth key (tskey-…)"
+msgstr "অবৈধ অথ কী (tskey-…)।"
+
+#. Error a tool of the box reports (ts-not-running).
+#, fuzzy
+msgctxt "error:ts-not-running"
+msgid "Tailscale is not running"
+msgstr "Tailscale চলছে না।"
+
+#. Error a tool of the box reports (ts-no-answer).
+#, fuzzy
+msgctxt "error:ts-no-answer"
+msgid "no answer"
+msgstr "কোনো উত্তর নেই।"
+
+#. Error a tool of the box reports (ts-no-answer-detail). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:ts-no-answer-detail"
+msgid "no answer: {detail}"
+msgstr "কোনো উত্তর নেই: {detail}"
+
+#. Error a tool of the box reports (ts-failed).
+#, fuzzy
+msgctxt "error:ts-failed"
+msgid "failed"
+msgstr "ব্যর্থ হয়েছে।"

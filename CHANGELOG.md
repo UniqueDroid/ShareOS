@@ -15,6 +15,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
 - **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
 - **Sensors: the graph of a day with many values no longer signs everybody out.** About a dozen sensors with a value every 30 seconds were enough; such a day is now shown in means of five minutes, and the web interface does not wait for it. (#374)
+- **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
 
 ## 0.4.0-beta.7
 

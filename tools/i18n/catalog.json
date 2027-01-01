@@ -5841,6 +5841,230 @@
 		[
 			"migrate-last-copy-failed",
 			"The last copy before switching failed – nothing was switched."
+		],
+		[
+			"wg-cannot-write",
+			"cannot write {dir}"
+		],
+		[
+			"wg-not-installed",
+			"WireGuard is not installed (system app \"wireguard\" in the store)"
+		],
+		[
+			"wg-key-failed",
+			"key could not be made: {detail}"
+		],
+		[
+			"wg-pubkey-failed",
+			"public key could not be made: {detail}"
+		],
+		[
+			"wg-no-module",
+			"this firmware has no WireGuard in the kernel – update ShareOS"
+		],
+		[
+			"wg-not-started",
+			"WireGuard did not start: {detail}"
+		],
+		[
+			"vpn-port-invalid",
+			"invalid port"
+		],
+		[
+			"wg-net-invalid",
+			"invalid VPN network (e.g. 10.9.0.0)"
+		],
+		[
+			"vpn-net-is-lan",
+			"the VPN network is the home network – choose another"
+		],
+		[
+			"wg-net-has-devices",
+			"remove the devices before changing the VPN network"
+		],
+		[
+			"vpn-host-invalid",
+			"invalid address"
+		],
+		[
+			"vpn-device-name-invalid",
+			"invalid device name (letters, digits, - _ .)"
+		],
+		[
+			"vpn-device-exists",
+			"a device with this name exists"
+		],
+		[
+			"wg-no-address-left",
+			"no address left in the VPN network"
+		],
+		[
+			"vpn-device-unknown",
+			"unknown device"
+		],
+		[
+			"wg-conf-empty",
+			"empty configuration"
+		],
+		[
+			"wg-conf-too-big",
+			"configuration too big"
+		],
+		[
+			"wg-section-unknown",
+			"unknown section [{section}]"
+		],
+		[
+			"wg-line-unreadable",
+			"cannot read the line \"{line}\""
+		],
+		[
+			"wg-no-privatekey",
+			"no valid PrivateKey in [Interface]"
+		],
+		[
+			"wg-no-address",
+			"no Address in [Interface]"
+		],
+		[
+			"wg-value-invalid",
+			"invalid {key} {value}"
+		],
+		[
+			"wg-key-invalid",
+			"invalid {key}"
+		],
+		[
+			"wg-no-peer",
+			"no [Peer] in the configuration"
+		],
+		[
+			"wg-peer-no-publickey",
+			"a [Peer] without a valid PublicKey"
+		],
+		[
+			"wg-peer-no-allowedips",
+			"a [Peer] without AllowedIPs"
+		],
+		[
+			"wg-no-endpoint",
+			"no Endpoint: the box needs an address to connect to"
+		],
+		[
+			"vpn-profile-unknown",
+			"unknown profile"
+		],
+		[
+			"wg-profile-damaged",
+			"the stored profile is damaged"
+		],
+		[
+			"wg-not-connected",
+			"WireGuard did not connect: {detail}"
+		],
+		[
+			"vpn-name-invalid",
+			"invalid name"
+		],
+		[
+			"vpn-profile-exists",
+			"a profile with this name exists"
+		],
+		[
+			"ovpn-profile-empty",
+			"empty profile"
+		],
+		[
+			"ovpn-profile-too-big",
+			"profile too big"
+		],
+		[
+			"ovpn-server-profile",
+			"server profiles are not supported ({option})"
+		],
+		[
+			"ovpn-file-outside",
+			"the file of \"{option}\" must be inside the profile (<{option}>…</{option}>)"
+		],
+		[
+			"ovpn-block-open",
+			"block <{block}> is not closed"
+		],
+		[
+			"ovpn-no-remote",
+			"no \"remote\" in the profile"
+		],
+		[
+			"ovpn-auth-invalid",
+			"invalid user name or password"
+		],
+		[
+			"ovpn-not-installed",
+			"OpenVPN is not installed (system app \"openvpn\" in the store)"
+		],
+		[
+			"vpn-no-tun",
+			"this firmware has no tunnel support (TUN) – update ShareOS"
+		],
+		[
+			"ovpn-needs-auth",
+			"the profile needs a user name and password"
+		],
+		[
+			"ovpn-not-started",
+			"OpenVPN did not start: {detail}"
+		],
+		[
+			"ovpn-certs-failed",
+			"certificates could not be made: {detail}"
+		],
+		[
+			"ovpn-tlscrypt-failed",
+			"tls-crypt key could not be made: {detail}"
+		],
+		[
+			"ovpn-server-not-started",
+			"the VPN server did not start: {detail}"
+		],
+		[
+			"ovpn-proto-invalid",
+			"invalid protocol"
+		],
+		[
+			"ovpn-net-invalid",
+			"invalid VPN network (e.g. 10.8.0.0)"
+		],
+		[
+			"ovpn-cert-failed",
+			"certificate could not be made: {detail}"
+		],
+		[
+			"ts-not-installed",
+			"Tailscale is not installed (system app \"tailscaled\" in the store)"
+		],
+		[
+			"ts-not-started",
+			"Tailscale did not start: {detail}"
+		],
+		[
+			"ts-authkey-invalid",
+			"invalid auth key (tskey-…)"
+		],
+		[
+			"ts-not-running",
+			"Tailscale is not running"
+		],
+		[
+			"ts-no-answer",
+			"no answer"
+		],
+		[
+			"ts-no-answer-detail",
+			"no answer: {detail}"
+		],
+		[
+			"ts-failed",
+			"failed"
 		]
 	]
 }
