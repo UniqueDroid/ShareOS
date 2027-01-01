@@ -46,6 +46,15 @@ MAX=8
 SELF=$(readlink -f "$0")
 
 die() { echo "error: $*"; exit 1; }
+# $1 as a folder of this account (root) below /tmp: whatever another account
+# put there first – a link, a file, a folder of its own – goes, so root never
+# writes into a folder someone else controls; fails when that does not hold
+own_dir() {
+	if [ -L "$1" ] || { [ -e "$1" ] && { [ ! -d "$1" ] || [ "$(stat -c %u "$1")" != "$(id -u)" ]; }; }; then
+		rm -rf "$1"
+	fi
+	mkdir -p "$1" && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = "$(id -u)" ]
+}
 if [ -n "$SHAREOS_ROOT" ]; then u() { uci -q -c "$R/etc/config" "$@"; }; else u() { uci -q "$@"; }; fi
 uget() { u get "$1"; }
 enabled() { [ "$(uget pdfprinter.main.enabled)" = 1 ]; }
@@ -146,7 +155,7 @@ spool() {   # <id>
 	echo "$R/mnt/$v/.shareos/pdfprinter/$1"
 }
 prepare() {
-	mkdir -p "$RUN" || die "cannot write $RUN"
+	own_dir "$RUN" || die "cannot write $RUN"
 	[ -p "$RUN/queue" ] || mkfifo "$RUN/queue"
 	[ -n "$SHAREOS_PDFPRINTER_AS_ROOT" ] && return 0
 	grep -q "^$PUSER:" /etc/group || addgroup -S $PUSER
@@ -228,7 +237,7 @@ announce() { [ -z "$CHANGED" ] || [ -n "$SHAREOS_ROOT" ] || avahi-daemon -r >/de
 
 # one at a time; the folder is the lock, lock.pid tells whose it is
 lock() {
-	mkdir -p "$RUN"
+	own_dir "$RUN" || die "cannot write $RUN"
 	i=0
 	until mkdir "$RUN/lock" 2>/dev/null; do
 		o=$(cat "$RUN/lock.pid" 2>/dev/null)

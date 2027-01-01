@@ -34,7 +34,7 @@
 // IPv4 only: a box behind a router has no address there that the internet
 // could reach. MQTT itself is not encrypted.
 //
-import { readfile, writefile, unlink, stat, popen, open } from 'fs';
+import { readfile, writefile, unlink, stat, lstat, chmod, popen, open } from 'fs';
 import { cursor } from 'uci';
 
 // tests: SHAREOS_ROOT=<dir> (a fake root), SHAREOS_MQTT_AS_ROOT=1 (no user of its own)
@@ -66,6 +66,17 @@ function sh(cmd) {
 }
 function out(o) { print(sprintf('%J\n', o)); }
 function die(msg) { out({ error: msg }); exit(1); }
+// a folder of this account (root) below /tmp: whatever another account put
+// there first – a link, a file, a folder of its own – goes, so root never
+// writes into a folder someone else controls
+function own_dir(d, mode) {
+	let me = stat('/proc/self')?.uid, s = lstat(d);
+	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
+	sh('mkdir -p ' + shq(d));
+	s = lstat(d);
+	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	chmod(d, mode);
+}
 function stdin_json() {
 	let j = null;
 	try { j = json(readfile('/dev/stdin') ?? 'null'); } catch (e) { }
@@ -214,7 +225,9 @@ function start() {
 		USER, USER, USER, USER, RUN, USER));
 	// made anew and root's: the broker reads here, but cannot put anything in
 	// the way of what root writes
-	sh(sprintf('rm -rf %s; mkdir -m 750 %s && : > %s', shq(RUN), shq(RUN), shq(LOG)));
+	sh('rm -rf ' + shq(RUN));
+	own_dir(RUN, 0750);
+	sh(': > ' + shq(LOG));
 	if (!AS_ROOT) sh(sprintf('chown root:%s %s', USER, shq(RUN)));
 	if (c.history) {
 		// a new password at every start; mosquitto_sub reads it from a file

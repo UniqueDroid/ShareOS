@@ -33,7 +33,7 @@
 // After 24 hours without such a moment it is written anyway, and at every stop.
 // Without an apps drive there are only the last 26 hours.
 //
-import { readfile, writefile, unlink, stat, popen, open, lsdir } from 'fs';
+import { readfile, writefile, unlink, stat, lstat, chmod, popen, open, lsdir } from 'fs';
 import { cursor } from 'uci';
 
 // tests: SHAREOS_ROOT=<dir>, SHAREOS_MQTT_AS_ROOT=1, SHAREOS_NOW=<time>,
@@ -68,6 +68,17 @@ function sh(cmd) {
 }
 function out(o) { print(sprintf('%J\n', o)); }
 function die(msg) { out({ error: msg }); exit(1); }
+// a folder of this account (root) below /tmp: whatever another account put
+// there first – a link, a file, a folder of its own – goes, so root never
+// writes into a folder someone else controls
+function own_dir(d, mode) {
+	let me = stat('/proc/self')?.uid, s = lstat(d);
+	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
+	sh('mkdir -p ' + shq(d));
+	s = lstat(d);
+	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	chmod(d, mode);
+}
 function jparse(s) { try { return json(s); } catch (e) { return null; } }
 function stdin_json() {
 	let j = jparse(readfile('/dev/stdin') ?? 'null');
@@ -409,7 +420,7 @@ function shorten() {
 /* ---------- commands ---------- */
 
 function lock() {
-	sh(sprintf('mkdir -p %s && chown root:root %s; chmod 755 %s', shq(RUN), shq(RUN), shq(RUN)));
+	own_dir(RUN, 0755);
 	let f = open(RUN + '/lock', 'w');
 	f?.lock('x');
 	return f;      // held until the end of the program
