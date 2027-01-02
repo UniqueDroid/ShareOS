@@ -11,6 +11,8 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 
 ## Unreleased
 
+- **A slow web interface can be measured.** `ubus call shareos.system rpc_times` on the box lists which calls of the interface kept it busy and for how long; nothing else changes. (#386)
+
 ## 0.4.0-beta.8
 
 The web interface stays quick and signed in with many sensors and with the DNS filter; Xiaomi cameras in the live view; a newer kernel.

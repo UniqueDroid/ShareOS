@@ -21,7 +21,8 @@
 					"info",
 					"log",
 					"bootlogs",
-					"power_schedule"
+					"power_schedule",
+					"rpc_times"
 				],
 				"shareos.service": [
 					"list"

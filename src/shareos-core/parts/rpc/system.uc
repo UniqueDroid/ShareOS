@@ -152,6 +152,13 @@ add_methods({
 			}
 		},
 
+		// how long rpcd was busy with each method (rpcd answers one call at a
+		// time); reset: start counting anew after this answer
+		rpc_times: {
+			args: { reset: false },
+			call: function(req) { return rpc_times(req.args.reset === true); }
+		},
+
 		log: {
 			args: { lines: 200, source: 'system' },
 			call: function(req) {

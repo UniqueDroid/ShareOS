@@ -1263,6 +1263,10 @@ def call(obj, method, args):
             return p
         if method == 'terminal':
             return {'port': 7681, 'path': '0123456789abcdef0123456789abcdef'}
+        if method == 'rpc_times':
+            return {'since': int(time.time()) - 600, 'methods': [
+                {'name': 'shareos.system.info', 'n': 120, 'ms': 2040, 'max': 41},
+                {'name': 'shareos.apps.installed', 'n': 4, 'ms': 1310, 'max': 870}]}
         if method == 'info':
             return info()
         if method == 'bootlogs':
