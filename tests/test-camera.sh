@@ -65,25 +65,25 @@ pass=0; failed=0
 check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1"; failed=$((failed+1)); fi; }
 
 check "without a program: nothing installed" "run status | js \"not d['installed']['mediamtx'] and not d['installed']['go2rtc'] and d['backend'] is None\""
-check "without a program: switching on is refused" "runj '{\"enabled\":true}' set | js \"'no camera program' in d.get('error','')\""
+check "without a program: switching on is refused" "runj '{\"enabled\":true}' set | js \"d.get('error_kind')=='cam-no-program'\""
 
 check "camera: added with an id from its name" "runj '{\"name\":\"Front door\",\"url\":\"rtsp://192.168.1.60:554/stream1\",\"sub_url\":\"rtsp://192.168.1.60:554/stream2\",\"user\":\"cam@home\",\"password\":\"p:w/1\",\"record\":true}' cam-set | js \"d['id']=='front-door' and d['cameras'][0]['password'] and d['cameras'][0]['record']\""
 check "camera password: root only (0600), folder 0700" "[ \"\$(stat -c %a $R/etc/shareos/camera/front-door.pw)\" = 600 ] && [ \"\$(stat -c %a $R/etc/shareos/camera)\" = 700 ]"
 check "same name again: its own id" "runj '{\"name\":\"Front door\",\"url\":\"rtsp://192.168.1.61/live\"}' cam-set | js \"d['id']=='front-door-2'\""
-check "account inside the address: refused" "runj '{\"name\":\"x\",\"url\":\"rtsp://a:b@192.168.1.62/live\"}' cam-set | js \"'user and password' in d.get('error','')\""
-check "other scheme: refused" "runj '{\"name\":\"x\",\"url\":\"exec:rm -rf /\"}' cam-set | js \"'invalid address' in d.get('error','')\""
-check "address with a line break: refused" "runj '{\"name\":\"x\",\"url\":\"rtsp://192.168.1.62/a\\nb\"}' cam-set | js \"'invalid address' in d.get('error','')\""
-check "unknown camera: refused" "runj '{\"id\":\"nope\",\"name\":\"x\"}' cam-set | js \"'unknown camera' in d.get('error','')\""
+check "account inside the address: refused" "runj '{\"name\":\"x\",\"url\":\"rtsp://a:b@192.168.1.62/live\"}' cam-set | js \"d.get('error_kind')=='cam-account-in-url'\""
+check "other scheme: refused" "runj '{\"name\":\"x\",\"url\":\"exec:rm -rf /\"}' cam-set | js \"d.get('error_kind')=='cam-url-invalid'\""
+check "address with a line break: refused" "runj '{\"name\":\"x\",\"url\":\"rtsp://192.168.1.62/a\\nb\"}' cam-set | js \"d.get('error_kind')=='cam-url-invalid'\""
+check "unknown camera: refused" "runj '{\"id\":\"nope\",\"name\":\"x\"}' cam-set | js \"d.get('error_kind')=='cam-unknown'\""
 check "camera removed" "run cam-remove front-door-2 | js \"len(d['cameras'])==1\""
 
-check "folder outside a share: refused" "runj '{\"folder\":\"/etc\"}' set | js \"'inside a share' in d.get('error','')\""
-check "folder in .shareos: refused" "runj '{\"folder\":\"/mnt/data/.shareos/x\"}' set | js \"'inside a share' in d.get('error','')\""
-check "folder on a volume that is not mounted: refused" "runj '{\"folder\":\"/mnt/usb1/Cameras\"}' set | js \"'not mounted' in d.get('error','')\""
-check "an existing folder of a share: refused, never taken over" "runj '{\"folder\":\"/mnt/data/Videos\"}' set | js \"'new folder' in d.get('error','')\" && ! grep -qs 'chown.*Videos' $F/log"
+check "folder outside a share: refused" "runj '{\"folder\":\"/etc\"}' set | js \"d.get('error_kind')=='cam-folder-outside'\""
+check "folder in .shareos: refused" "runj '{\"folder\":\"/mnt/data/.shareos/x\"}' set | js \"d.get('error_kind')=='cam-folder-outside'\""
+check "folder on a volume that is not mounted: refused" "runj '{\"folder\":\"/mnt/usb1/Cameras\"}' set | js \"d.get('error_kind')=='cam-folder-unmounted'\""
+check "an existing folder of a share: refused, never taken over" "runj '{\"folder\":\"/mnt/data/Videos\"}' set | js \"d.get('error_kind')=='cam-folder-taken'\" && ! grep -qs 'chown.*Videos' $F/log"
 ln -s /etc "$R/mnt/data/link"
-check "folder behind a link: refused" "runj '{\"folder\":\"/mnt/data/link/cams\"}' set | js \"'link' in d.get('error','')\""
-check "folder that is a link: refused" "runj '{\"folder\":\"/mnt/data/link\"}' set | js \"'link' in d.get('error','')\""
-check "keep_days out of range: refused" "runj '{\"keep_days\":0}' set | js \"'keep_days' in d.get('error','')\""
+check "folder behind a link: refused" "runj '{\"folder\":\"/mnt/data/link/cams\"}' set | js \"d.get('error_kind')=='cam-folder-link'\""
+check "folder that is a link: refused" "runj '{\"folder\":\"/mnt/data/link\"}' set | js \"d.get('error_kind')=='cam-folder-link'\""
+check "keep_days out of range: refused" "runj '{\"keep_days\":0}' set | js \"d.get('error_kind')=='cam-keep-days'\""
 
 touch "$R/opt/shareos/bin/mediamtx" "$R/opt/shareos/bin/go2rtc"
 # a state folder another account made first (here a link) is not used
@@ -134,17 +134,17 @@ X='xiaomi://192.168.1.61?did=100000001&model=chuangmi.camera.026c02&region=de'
 xa() { printf '%s\n%s' "$1" "${2:-}" > "$F/xiaomi.answer"; }
 xtok="V1:tok+en/x=="
 check "Xiaomi: camera before the sign-in is kept, but has no stream" "runj '{\"name\":\"Baby\",\"url\":\"'\"\$X\"'\",\"sub_url\":\"'\"\$X\"'&subtype=sd\",\"mac\":\"02:00:00:AA:BB:0C\"}' cam-set | js \"d['id']=='baby' and d['cameras'][1]['missing']=='account' and d['xiaomi'] is None\" && conf \"'baby' not in d['streams'] and 'xiaomi' not in d['app']['modules']\""
-check "Xiaomi: list without an account refused" "run xiaomi-list de | js \"'sign in' in d['error']\""
+check "Xiaomi: list without an account refused" "run xiaomi-list de | js \"d.get('error_kind')=='cam-xiaomi-sign-in-first'\""
 check "web apps: the CGI passes every field the box takes" "python3 - $TOP/src/shareos-core <<'PY'
 import re,sys
 rpc=open(sys.argv[1]+'/parts/rpc/camera.uc').read(); cgi=open(sys.argv[1]+'/www-apps/_shareos/cgi/camera').read()
 def l(t,r): return re.findall(r'\w+', re.search(r+r'\[(.*?)\]', t).group(1))
 sys.exit(any(l(rpc,'const '+c+' = ')!=l(cgi,r'\b'+o+': ') for c,o in (('CAM_SET','set'),('CAM_FIELDS','cam_set'),('CAM_XIAOMI','xiaomi_login'))))
 PY"
-check "Xiaomi: says before the sign-in that it needs the internet and an account" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"'need the internet and a Xiaomi account' in d['error']\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ]"
-check "Xiaomi: password without a user name refused" "runj '{\"password\":\"x\"}' xiaomi-login | js \"'username and password' in d['error']\""
+check "Xiaomi: says before the sign-in that it needs the internet and an account" "runj '{\"username\":\"me\",\"password\":\"pw\"}' xiaomi-login | js \"d.get('error_kind')=='cam-xiaomi-cloud'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ]"
+check "Xiaomi: password without a user name refused" "runj '{\"password\":\"x\"}' xiaomi-login | js \"d.get('error_kind')=='cam-xiaomi-login-input'\""
 xa 500 'wrong password'
-check "Xiaomi: refused sign-in tells the reason, nothing runs or stays" "runj '{\"username\":\"me@home.org\",\"password\":\"p&w=1\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d['error']=='wrong password'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ] && [ ! -e $R/etc/shareos/camera/xiaomi.json ]"
+check "Xiaomi: refused sign-in tells the reason, nothing runs or stays" "runj '{\"username\":\"me@home.org\",\"password\":\"p&w=1\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d.get('error_kind')=='cam-xiaomi-refused' and d['error_args']['detail']=='wrong password'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ] && [ ! -e $R/etc/shareos/camera/xiaomi.json ]"
 check "Xiaomi: user name and password encoded in a file, not on a command line" "[ \"\$(cat $F/body)\" = 'username=me%40home.org&password=p%26w%3D1' ] && ! grep -q 'p%26w\|p&w' $F/log && [ ! -e $R/run/shareos-camera-xiaomi/body ]"
 check "Xiaomi: the helper opens no port, only its Xiaomi page on a socket" "grep -q 'listen: \"\"' $F/helper.yaml && grep -q 'modules: \[ api, xiaomi \]' $F/helper.yaml && grep -q 'allow_paths: \[ /api/xiaomi \]' $F/helper.yaml"
 xa 401 '{"captcha":"iVBORw0K"}'
@@ -155,6 +155,9 @@ xa 200
 check "Xiaomi: signed in, the helper ends" "runj '{\"verify\":\"123456\"}' xiaomi-login | js \"d['state']=='signed-in' and d['account']=='8150001'\" && [ ! -e $R/run/shareos-camera-xiaomi/pid ] && [ ! -e $R/run/shareos-camera-xiaomi/go2rtc ]"
 xa 401 '{"error":"other"}'
 check "Xiaomi: an unknown answer is an error, not a question for a code" "runj '{\"username\":\"me\",\"password\":\"pw\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d['account']=='8150001'\""
+xa 500
+check "Xiaomi: a refusal without words is an error of its own, no sentence ends in a colon" "runj '{\"username\":\"me\",\"password\":\"pw\",\"cloud\":true}' xiaomi-login | js \"d['state']=='error' and d.get('error_kind')=='cam-xiaomi-failed'\""
+check "Xiaomi: the error is kept as a kind, so it is said in the language of the day it is read" "run xiaomi-state | js \"d['state']=='error' and d.get('error_kind')=='cam-xiaomi-failed'\" && grep -q '\"error_kind\": *\"cam-xiaomi-failed\"' $R/run/shareos-camera-xiaomi/state.json"
 check "Xiaomi: the token root only (0600), never in an answer or on a command line" "[ \"\$(stat -c %a $R/etc/shareos/camera/xiaomi.json)\" = 600 ] && ! run status | grep -qF \"\$xtok\" && ! run xiaomi-state | grep -qF \"\$xtok\" && ! grep -qF \"\$xtok\" $F/log"
 check "Xiaomi: the running service has both streams now" "conf \"d['streams']['baby']==['xiaomi://8150001:de@192.168.1.61?did=100000001&model=chuangmi.camera.026c02'] and d['streams']['baby_sub'][0].endswith('&subtype=sd') and d['xiaomi']=={'8150001':'\$xtok'} and 'xiaomi' in d['app']['modules']\" && run status | js \"d['cameras'][1]['missing'] is None and d['cameras'][0]['missing'] is None\""
 check "Xiaomi: viewers do not reach go2rtc's Xiaomi page" "conf \"not [p for p in d['api']['allow_paths'] if 'xiaomi' in p]\""
@@ -165,19 +168,19 @@ xa 200 '{"sources":[{"name":"Baby","info":"ip: 192.168.1.61, mac: 02:00:00:AA:BB
 check "Xiaomi: list with addresses that can be saved, without the account" "run xiaomi-list de | js \"d['state']=='list' and d['cameras']==[{'name':'Baby','url':'\$X','mac':'02:00:00:aa:bb:0c'}]\""
 xa 404 'no sources'
 check "Xiaomi: a region without cameras is an empty list" "run xiaomi-list us | js \"d['state']=='list' and d['cameras']==[]\""
-check "Xiaomi: unknown region refused" "run xiaomi-list 'de&x=1' | js \"'region' in d['error']\""
-check "Xiaomi: addresses outside the pattern refused" "for u in 'xiaomi://192.168.1.61?did=1' 'xiaomi://cam.lan?did=1&model=a.b.c&region=de' \"\$X&x=1\" 'xiaomi://1:de@192.168.1.61?did=1&model=a.b.c&region=de'; do runj '{\"name\":\"x\",\"url\":\"'\"\$u\"'\"}' cam-set | js \"'address' in d.get('error','')\" || exit 1; done"
-check "Xiaomi: wrong hardware address refused" "runj '{\"id\":\"baby\",\"mac\":\"x; reboot\"}' cam-set | js \"'hardware address' in d['error']\""
+check "Xiaomi: unknown region refused" "run xiaomi-list 'de&x=1' | js \"d.get('error_kind')=='cam-xiaomi-region'\""
+check "Xiaomi: addresses outside the pattern refused" "for u in 'xiaomi://192.168.1.61?did=1' 'xiaomi://cam.lan?did=1&model=a.b.c&region=de' \"\$X&x=1\" 'xiaomi://1:de@192.168.1.61?did=1&model=a.b.c&region=de'; do runj '{\"name\":\"x\",\"url\":\"'\"\$u\"'\"}' cam-set | js \"d.get('error_kind') in ('cam-url-invalid','cam-account-in-url')\" || exit 1; done"
+check "Xiaomi: wrong hardware address refused" "runj '{\"id\":\"baby\",\"mac\":\"x; reboot\"}' cam-set | js \"d.get('error_kind')=='cam-mac-invalid'\""
 printf '#!/bin/sh\necho "$*" > "$FAKE/self"\n' > "$F/self"; chmod 755 "$F/self"
 check "Xiaomi: bg comes back at once, the job file is root only" "SHAREOS_CAMERA_SELF=$F/self run xiaomi-list de bg | js \"d['state']=='running'\" && [ \"\$(stat -c %a $R/run/shareos-camera-xiaomi/job)\" = 600 ]"
-check "Xiaomi: no second request meanwhile" "run xiaomi-list de | js \"'still running' in d['error']\""
-check "Xiaomi: no sign-out while a request runs" "run xiaomi-logout | js \"'still running' in d['error']\" && [ -e $R/etc/shareos/camera/xiaomi.json ]"
+check "Xiaomi: no second request meanwhile" "run xiaomi-list de | js \"d.get('error_kind')=='cam-xiaomi-busy'\""
+check "Xiaomi: no sign-out while a request runs" "run xiaomi-logout | js \"d.get('error_kind')=='cam-xiaomi-busy'\" && [ -e $R/etc/shareos/camera/xiaomi.json ]"
 xa 404 'no sources'
 check "Xiaomi: the job leaves its result, not its input" "run xiaomi-job list; run xiaomi-state | js \"d['state']=='list' and d['region']=='de'\" && [ ! -e $R/run/shareos-camera-xiaomi/job ]"
 check "MediaMTX chosen: the Xiaomi camera is left out and says why" "runj '{\"backend\":\"mediamtx\"}' set | js \"d['cameras'][1]['missing']=='program'\" && conf \"'baby' not in d['paths'] and 'front-door' in d['paths']\""
-check "Xiaomi: a job without its input ends with an error" "run xiaomi-job list; run xiaomi-state | js \"d['state']=='error'\""
+check "Xiaomi: a job without its input ends with an error" "run xiaomi-job list; run xiaomi-state | js \"d['state']=='error' and d.get('error_kind')=='cam-xiaomi-failed'\""
 check "MediaMTX chosen: no address for the Xiaomi camera" "run access | js \"list(d['cameras'])==['front-door']\""
-check "MediaMTX chosen: a new Xiaomi camera is refused" "runj '{\"name\":\"y\",\"url\":\"'\"\$X\"'\"}' cam-set | js \"'need go2rtc' in d['error']\""
+check "MediaMTX chosen: a new Xiaomi camera is refused" "runj '{\"name\":\"y\",\"url\":\"'\"\$X\"'\"}' cam-set | js \"d.get('error_kind')=='cam-xiaomi-needs-go2rtc'\""
 runj '{"backend":"go2rtc"}' set >/dev/null
 check "Xiaomi: signed out, the token and the streams are gone" "run xiaomi-logout | js \"d['account'] is None and d['state']=='idle'\" && [ ! -e $R/etc/shareos/camera/xiaomi.json ] && conf \"'baby' not in d['streams'] and d['xiaomi']=={}\""
 run cam-remove baby >/dev/null

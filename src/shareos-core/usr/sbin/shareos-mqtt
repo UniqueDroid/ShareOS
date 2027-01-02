@@ -144,7 +144,11 @@ function hash_line(name, password) {
 	let r = sh(sprintf('chmod 600 %s/p; %s -U %s/p', dir, shq(HASH), dir));
 	let l = trim(readfile(dir + '/p') ?? '');
 	sh('rm -rf ' + dir);
-	if (index(l, name + ':$') != 0) die('mqtt-hash-failed', { detail: trim(r.out) });
+	if (index(l, name + ':$') != 0) {
+		// a sentence never ends in a colon: without a reason it is another kind
+		if (trim(r.out) == '') die('mqtt-hash-failed-silent');
+		die('mqtt-hash-failed', { detail: trim(r.out) });
+	}
 	return l;
 }
 
@@ -251,7 +255,9 @@ function start() {
 	sh('sleep 1');
 	if (!pid()) {
 		let e = trim(sh('grep Error ' + shq(LOG) + ' | tail -n 1').out || r.out);
-		die('mqtt-not-started', { detail: replace(e, /^[0-9]+: /, '') });
+		e = replace(e, /^[0-9]+: /, '');
+		if (e == '') die('mqtt-not-started-silent');
+		die('mqtt-not-started', { detail: e });
 	}
 	if (c.history) history('start');
 	cron_sync();

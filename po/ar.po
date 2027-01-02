@@ -12322,3 +12322,213 @@ msgstr "الخطوة 0 أو {step}."
 msgctxt "error:sens-series-unknown"
 msgid "Unknown series."
 msgstr "سلسلة غير معروفة."
+
+#. Error a tool of the box reports (cam-no-program).
+#, fuzzy
+msgctxt "error:cam-no-program"
+msgid "No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+msgstr "لا يوجد برنامج كاميرات مثبّت (تطبيق النظام «mediamtx» أو «go2rtc» في المتجر)."
+
+#. Error a tool of the box reports (cam-not-started). Keep the values: {detail}, {program}
+#, fuzzy
+msgctxt "error:cam-not-started"
+msgid "{program} did not start: {detail}"
+msgstr "لم يبدأ {program}: {detail}"
+
+#. Error a tool of the box reports (cam-not-started-silent). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-not-started-silent"
+msgid "{program} did not start."
+msgstr "لم يبدأ {program}."
+
+#. Error a tool of the box reports (cam-program-unknown).
+#, fuzzy
+msgctxt "error:cam-program-unknown"
+msgid "Unknown camera program."
+msgstr "برنامج كاميرات غير معروف."
+
+#. Error a tool of the box reports (cam-program-not-installed). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-program-not-installed"
+msgid "{program} is not installed (system app in the store)."
+msgstr "{program} غير مثبّت (تطبيق نظام في المتجر)."
+
+#. Error a tool of the box reports (cam-folder-outside).
+#, fuzzy
+msgctxt "error:cam-folder-outside"
+msgid "The folder must be inside a share (/mnt/<volume>/…)."
+msgstr "يجب أن يكون المجلد داخل مشاركة (/mnt/<volume>/…)."
+
+#. Error a tool of the box reports (cam-folder-unmounted).
+#, fuzzy
+msgctxt "error:cam-folder-unmounted"
+msgid "The drive of this folder is not mounted."
+msgstr "قرص هذا المجلد غير موصول."
+
+#. Error a tool of the box reports (cam-folder-link).
+#, fuzzy
+msgctxt "error:cam-folder-link"
+msgid "The folder must not be a link or lie behind one."
+msgstr "يجب ألا يكون المجلد رابطاً وألا يقع خلف رابط."
+
+#. Error a tool of the box reports (cam-folder-taken).
+#, fuzzy
+msgctxt "error:cam-folder-taken"
+msgid "Choose a new folder for the recordings – the box creates it for the camera service."
+msgstr "اختر مجلداً جديداً للتسجيلات – ينشئه الجهاز لخدمة الكاميرات."
+
+#. Error a tool of the box reports (cam-keep-days).
+#, fuzzy
+msgctxt "error:cam-keep-days"
+msgid "Recordings are kept for 1 to 365 days."
+msgstr "تُحفظ التسجيلات من 1 إلى 365 يوماً."
+
+#. Error a tool of the box reports (cam-keep-gb).
+#, fuzzy
+msgctxt "error:cam-keep-gb"
+msgid "The space for recordings is 0 to 100000 GB."
+msgstr "مساحة التسجيلات من 0 إلى 100000 GB."
+
+#. Error a tool of the box reports (cam-unknown).
+#, fuzzy
+msgctxt "error:cam-unknown"
+msgid "Unknown camera."
+msgstr "كاميرا غير معروفة."
+
+#. Error a tool of the box reports (cam-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:cam-max"
+msgid "There can be at most {max} cameras."
+msgstr "يمكن أن يكون هناك {max} كاميرا على الأكثر."
+
+#. Error a tool of the box reports (cam-name-invalid).
+#, fuzzy
+msgctxt "error:cam-name-invalid"
+msgid "The name needs 1 to 40 characters."
+msgstr "يحتاج الاسم إلى 1 حتى 40 حرفاً."
+
+#. Error a tool of the box reports (cam-account-in-url).
+#, fuzzy
+msgctxt "error:cam-account-in-url"
+msgid "Put the account into user and password, not into the address."
+msgstr "ضع الحساب في حقلي المستخدم وكلمة المرور، لا في العنوان."
+
+#. Error a tool of the box reports (cam-url-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-url-invalid"
+msgid "Invalid address ({form})."
+msgstr "عنوان غير صالح ({form})."
+
+#. Error a tool of the box reports (cam-suburl-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-suburl-invalid"
+msgid "Invalid second address ({form})."
+msgstr "عنوان ثانٍ غير صالح ({form})."
+
+#. Error a tool of the box reports (cam-account-long).
+#, fuzzy
+msgctxt "error:cam-account-long"
+msgid "The account has at most 64 characters."
+msgstr "الحساب 64 حرفاً على الأكثر."
+
+#. Error a tool of the box reports (cam-password-long).
+#, fuzzy
+msgctxt "error:cam-password-long"
+msgid "The password has at most 128 characters."
+msgstr "كلمة المرور 128 حرفاً على الأكثر."
+
+#. Error a tool of the box reports (cam-xiaomi-needs-go2rtc).
+#, fuzzy
+msgctxt "error:cam-xiaomi-needs-go2rtc"
+msgid "Xiaomi cameras need go2rtc: choose it as the program."
+msgstr "كاميرات Xiaomi تحتاج إلى go2rtc: اختره كبرنامج."
+
+#. Error a tool of the box reports (cam-xiaomi-own-account).
+#, fuzzy
+msgctxt "error:cam-xiaomi-own-account"
+msgid "A Xiaomi camera uses the Xiaomi account, not user and password."
+msgstr "كاميرا Xiaomi تستخدم حساب Xiaomi، لا المستخدم وكلمة المرور."
+
+#. Error a tool of the box reports (cam-mac-invalid).
+#, fuzzy
+msgctxt "error:cam-mac-invalid"
+msgid "Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+msgstr "عنوان العتاد غير صالح (xx:xx:xx:xx:xx:xx)."
+
+#. Error a tool of the box reports (cam-xiaomi-no-answer).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-answer"
+msgid "No answer from Xiaomi."
+msgstr "لا جواب من Xiaomi."
+
+#. Error a tool of the box reports (cam-xiaomi-failed).
+#, fuzzy
+msgctxt "error:cam-xiaomi-failed"
+msgid "The request to Xiaomi failed."
+msgstr "فشل الطلب المرسل إلى Xiaomi."
+
+#. Error a tool of the box reports (cam-xiaomi-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cam-xiaomi-refused"
+msgid "Xiaomi refused the request: {detail}"
+msgstr "رفضت Xiaomi الطلب: {detail}"
+
+#. Error a tool of the box reports (cam-xiaomi-timeout).
+#, fuzzy
+msgctxt "error:cam-xiaomi-timeout"
+msgid "The sign-in took too long, start again."
+msgstr "استغرق تسجيل الدخول وقتاً طويلاً، ابدأ من جديد."
+
+#. Error a tool of the box reports (cam-xiaomi-no-token).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-token"
+msgid "Xiaomi gave no token."
+msgstr "لم تُعطِ Xiaomi رمزاً مميزاً."
+
+#. Error a tool of the box reports (cam-xiaomi-sign-in-first).
+#, fuzzy
+msgctxt "error:cam-xiaomi-sign-in-first"
+msgid "Sign in to Xiaomi first."
+msgstr "سجّل الدخول إلى Xiaomi أولاً."
+
+#. Error a tool of the box reports (cam-xiaomi-busy).
+#, fuzzy
+msgctxt "error:cam-xiaomi-busy"
+msgid "The last request to Xiaomi is still running."
+msgstr "آخر طلب إلى Xiaomi ما زال جارياً."
+
+#. Error a tool of the box reports (cam-xiaomi-field). Keep the values: {field}
+#, fuzzy
+msgctxt "error:cam-xiaomi-field"
+msgid "“{field}” is invalid."
+msgstr "«{field}» غير صالح."
+
+#. Error a tool of the box reports (cam-xiaomi-login-input).
+#, fuzzy
+msgctxt "error:cam-xiaomi-login-input"
+msgid "Give the user name and the password, or the answer to the captcha or the code."
+msgstr "أدخل اسم المستخدم وكلمة المرور، أو جواب الكابتشا أو الرمز."
+
+#. Error a tool of the box reports (cam-xiaomi-cloud).
+#, fuzzy
+msgctxt "error:cam-xiaomi-cloud"
+msgid "Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+msgstr "كاميرات Xiaomi تحتاج إلى الإنترنت وحساب Xiaomi: يسجّل الجهاز الدخول لدى Xiaomi ويطلب هناك مفاتيح كل اتصال («cloud»: true للمتابعة)."
+
+#. Error a tool of the box reports (cam-xiaomi-region).
+#, fuzzy
+msgctxt "error:cam-xiaomi-region"
+msgid "The region is cn, de, i2, ru, sg, tw or us."
+msgstr "المنطقة هي cn أو de أو i2 أو ru أو sg أو tw أو us."
+
+#. Error a tool of the box reports (mqtt-hash-failed-silent).
+#, fuzzy
+msgctxt "error:mqtt-hash-failed-silent"
+msgid "The password could not be hashed."
+msgstr "تعذّر تجزئة كلمة المرور."
+
+#. Error a tool of the box reports (mqtt-not-started-silent).
+#, fuzzy
+msgctxt "error:mqtt-not-started-silent"
+msgid "The MQTT broker did not start."
+msgstr "لم يبدأ وسيط MQTT."

@@ -6343,6 +6343,146 @@
 		[
 			"sens-series-unknown",
 			"Unknown series."
+		],
+		[
+			"cam-no-program",
+			"No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+		],
+		[
+			"cam-not-started",
+			"{program} did not start: {detail}"
+		],
+		[
+			"cam-not-started-silent",
+			"{program} did not start."
+		],
+		[
+			"cam-program-unknown",
+			"Unknown camera program."
+		],
+		[
+			"cam-program-not-installed",
+			"{program} is not installed (system app in the store)."
+		],
+		[
+			"cam-folder-outside",
+			"The folder must be inside a share (/mnt/<volume>/…)."
+		],
+		[
+			"cam-folder-unmounted",
+			"The drive of this folder is not mounted."
+		],
+		[
+			"cam-folder-link",
+			"The folder must not be a link or lie behind one."
+		],
+		[
+			"cam-folder-taken",
+			"Choose a new folder for the recordings – the box creates it for the camera service."
+		],
+		[
+			"cam-keep-days",
+			"Recordings are kept for 1 to 365 days."
+		],
+		[
+			"cam-keep-gb",
+			"The space for recordings is 0 to 100000 GB."
+		],
+		[
+			"cam-unknown",
+			"Unknown camera."
+		],
+		[
+			"cam-max",
+			"There can be at most {max} cameras."
+		],
+		[
+			"cam-name-invalid",
+			"The name needs 1 to 40 characters."
+		],
+		[
+			"cam-account-in-url",
+			"Put the account into user and password, not into the address."
+		],
+		[
+			"cam-url-invalid",
+			"Invalid address ({form})."
+		],
+		[
+			"cam-suburl-invalid",
+			"Invalid second address ({form})."
+		],
+		[
+			"cam-account-long",
+			"The account has at most 64 characters."
+		],
+		[
+			"cam-password-long",
+			"The password has at most 128 characters."
+		],
+		[
+			"cam-xiaomi-needs-go2rtc",
+			"Xiaomi cameras need go2rtc: choose it as the program."
+		],
+		[
+			"cam-xiaomi-own-account",
+			"A Xiaomi camera uses the Xiaomi account, not user and password."
+		],
+		[
+			"cam-mac-invalid",
+			"Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+		],
+		[
+			"cam-xiaomi-no-answer",
+			"No answer from Xiaomi."
+		],
+		[
+			"cam-xiaomi-failed",
+			"The request to Xiaomi failed."
+		],
+		[
+			"cam-xiaomi-refused",
+			"Xiaomi refused the request: {detail}"
+		],
+		[
+			"cam-xiaomi-timeout",
+			"The sign-in took too long, start again."
+		],
+		[
+			"cam-xiaomi-no-token",
+			"Xiaomi gave no token."
+		],
+		[
+			"cam-xiaomi-sign-in-first",
+			"Sign in to Xiaomi first."
+		],
+		[
+			"cam-xiaomi-busy",
+			"The last request to Xiaomi is still running."
+		],
+		[
+			"cam-xiaomi-field",
+			"“{field}” is invalid."
+		],
+		[
+			"cam-xiaomi-login-input",
+			"Give the user name and the password, or the answer to the captcha or the code."
+		],
+		[
+			"cam-xiaomi-cloud",
+			"Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+		],
+		[
+			"cam-xiaomi-region",
+			"The region is cn, de, i2, ru, sg, tw or us."
+		],
+		[
+			"mqtt-hash-failed-silent",
+			"The password could not be hashed."
+		],
+		[
+			"mqtt-not-started-silent",
+			"The MQTT broker did not start."
 		]
 	]
 }
