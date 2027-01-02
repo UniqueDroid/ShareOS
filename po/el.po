@@ -12303,3 +12303,213 @@ msgstr "Το βήμα είναι 0 ή {step}."
 msgctxt "error:sens-series-unknown"
 msgid "Unknown series."
 msgstr "Άγνωστη σειρά."
+
+#. Error a tool of the box reports (cam-no-program).
+#, fuzzy
+msgctxt "error:cam-no-program"
+msgid "No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+msgstr "Δεν είναι εγκατεστημένο πρόγραμμα καμερών (εφαρμογή συστήματος «mediamtx» ή «go2rtc» στο κατάστημα)."
+
+#. Error a tool of the box reports (cam-not-started). Keep the values: {detail}, {program}
+#, fuzzy
+msgctxt "error:cam-not-started"
+msgid "{program} did not start: {detail}"
+msgstr "Το {program} δεν ξεκίνησε: {detail}"
+
+#. Error a tool of the box reports (cam-not-started-silent). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-not-started-silent"
+msgid "{program} did not start."
+msgstr "Το {program} δεν ξεκίνησε."
+
+#. Error a tool of the box reports (cam-program-unknown).
+#, fuzzy
+msgctxt "error:cam-program-unknown"
+msgid "Unknown camera program."
+msgstr "Άγνωστο πρόγραμμα καμερών."
+
+#. Error a tool of the box reports (cam-program-not-installed). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-program-not-installed"
+msgid "{program} is not installed (system app in the store)."
+msgstr "Το {program} δεν είναι εγκατεστημένο (εφαρμογή συστήματος στο κατάστημα)."
+
+#. Error a tool of the box reports (cam-folder-outside).
+#, fuzzy
+msgctxt "error:cam-folder-outside"
+msgid "The folder must be inside a share (/mnt/<volume>/…)."
+msgstr "Ο φάκελος πρέπει να βρίσκεται μέσα σε κοινόχρηστο φάκελο (/mnt/<volume>/…)."
+
+#. Error a tool of the box reports (cam-folder-unmounted).
+#, fuzzy
+msgctxt "error:cam-folder-unmounted"
+msgid "The drive of this folder is not mounted."
+msgstr "Ο δίσκος αυτού του φακέλου δεν είναι προσαρτημένος."
+
+#. Error a tool of the box reports (cam-folder-link).
+#, fuzzy
+msgctxt "error:cam-folder-link"
+msgid "The folder must not be a link or lie behind one."
+msgstr "Ο φάκελος δεν πρέπει να είναι σύνδεσμος ούτε να βρίσκεται πίσω από σύνδεσμο."
+
+#. Error a tool of the box reports (cam-folder-taken).
+#, fuzzy
+msgctxt "error:cam-folder-taken"
+msgid "Choose a new folder for the recordings – the box creates it for the camera service."
+msgstr "Επιλέξτε νέο φάκελο για τις εγγραφές – η συσκευή τον δημιουργεί για την υπηρεσία καμερών."
+
+#. Error a tool of the box reports (cam-keep-days).
+#, fuzzy
+msgctxt "error:cam-keep-days"
+msgid "Recordings are kept for 1 to 365 days."
+msgstr "Οι εγγραφές διατηρούνται από 1 έως 365 ημέρες."
+
+#. Error a tool of the box reports (cam-keep-gb).
+#, fuzzy
+msgctxt "error:cam-keep-gb"
+msgid "The space for recordings is 0 to 100000 GB."
+msgstr "Ο χώρος για τις εγγραφές είναι από 0 έως 100000 GB."
+
+#. Error a tool of the box reports (cam-unknown).
+#, fuzzy
+msgctxt "error:cam-unknown"
+msgid "Unknown camera."
+msgstr "Άγνωστη κάμερα."
+
+#. Error a tool of the box reports (cam-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:cam-max"
+msgid "There can be at most {max} cameras."
+msgstr "Επιτρέπονται το πολύ {max} κάμερες."
+
+#. Error a tool of the box reports (cam-name-invalid).
+#, fuzzy
+msgctxt "error:cam-name-invalid"
+msgid "The name needs 1 to 40 characters."
+msgstr "Το όνομα χρειάζεται 1 έως 40 χαρακτήρες."
+
+#. Error a tool of the box reports (cam-account-in-url).
+#, fuzzy
+msgctxt "error:cam-account-in-url"
+msgid "Put the account into user and password, not into the address."
+msgstr "Βάλτε τον λογαριασμό στα πεδία χρήστη και κωδικού, όχι στη διεύθυνση."
+
+#. Error a tool of the box reports (cam-url-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-url-invalid"
+msgid "Invalid address ({form})."
+msgstr "Μη έγκυρη διεύθυνση ({form})."
+
+#. Error a tool of the box reports (cam-suburl-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-suburl-invalid"
+msgid "Invalid second address ({form})."
+msgstr "Μη έγκυρη δεύτερη διεύθυνση ({form})."
+
+#. Error a tool of the box reports (cam-account-long).
+#, fuzzy
+msgctxt "error:cam-account-long"
+msgid "The account has at most 64 characters."
+msgstr "Ο λογαριασμός έχει το πολύ 64 χαρακτήρες."
+
+#. Error a tool of the box reports (cam-password-long).
+#, fuzzy
+msgctxt "error:cam-password-long"
+msgid "The password has at most 128 characters."
+msgstr "Ο κωδικός πρόσβασης έχει το πολύ 128 χαρακτήρες."
+
+#. Error a tool of the box reports (cam-xiaomi-needs-go2rtc).
+#, fuzzy
+msgctxt "error:cam-xiaomi-needs-go2rtc"
+msgid "Xiaomi cameras need go2rtc: choose it as the program."
+msgstr "Οι κάμερες Xiaomi χρειάζονται το go2rtc: επιλέξτε το ως πρόγραμμα."
+
+#. Error a tool of the box reports (cam-xiaomi-own-account).
+#, fuzzy
+msgctxt "error:cam-xiaomi-own-account"
+msgid "A Xiaomi camera uses the Xiaomi account, not user and password."
+msgstr "Μια κάμερα Xiaomi χρησιμοποιεί τον λογαριασμό Xiaomi, όχι χρήστη και κωδικό πρόσβασης."
+
+#. Error a tool of the box reports (cam-mac-invalid).
+#, fuzzy
+msgctxt "error:cam-mac-invalid"
+msgid "Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+msgstr "Μη έγκυρη διεύθυνση υλικού (xx:xx:xx:xx:xx:xx)."
+
+#. Error a tool of the box reports (cam-xiaomi-no-answer).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-answer"
+msgid "No answer from Xiaomi."
+msgstr "Καμία απάντηση από τη Xiaomi."
+
+#. Error a tool of the box reports (cam-xiaomi-failed).
+#, fuzzy
+msgctxt "error:cam-xiaomi-failed"
+msgid "The request to Xiaomi failed."
+msgstr "Το αίτημα προς τη Xiaomi απέτυχε."
+
+#. Error a tool of the box reports (cam-xiaomi-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cam-xiaomi-refused"
+msgid "Xiaomi refused the request: {detail}"
+msgstr "Η Xiaomi απέρριψε το αίτημα: {detail}"
+
+#. Error a tool of the box reports (cam-xiaomi-timeout).
+#, fuzzy
+msgctxt "error:cam-xiaomi-timeout"
+msgid "The sign-in took too long, start again."
+msgstr "Η σύνδεση κράτησε πολύ, ξεκινήστε ξανά."
+
+#. Error a tool of the box reports (cam-xiaomi-no-token).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-token"
+msgid "Xiaomi gave no token."
+msgstr "Η Xiaomi δεν έδωσε διακριτικό."
+
+#. Error a tool of the box reports (cam-xiaomi-sign-in-first).
+#, fuzzy
+msgctxt "error:cam-xiaomi-sign-in-first"
+msgid "Sign in to Xiaomi first."
+msgstr "Συνδεθείτε πρώτα στη Xiaomi."
+
+#. Error a tool of the box reports (cam-xiaomi-busy).
+#, fuzzy
+msgctxt "error:cam-xiaomi-busy"
+msgid "The last request to Xiaomi is still running."
+msgstr "Το τελευταίο αίτημα προς τη Xiaomi εκτελείται ακόμη."
+
+#. Error a tool of the box reports (cam-xiaomi-field). Keep the values: {field}
+#, fuzzy
+msgctxt "error:cam-xiaomi-field"
+msgid "“{field}” is invalid."
+msgstr "Το «{field}» δεν είναι έγκυρο."
+
+#. Error a tool of the box reports (cam-xiaomi-login-input).
+#, fuzzy
+msgctxt "error:cam-xiaomi-login-input"
+msgid "Give the user name and the password, or the answer to the captcha or the code."
+msgstr "Δώστε το όνομα χρήστη και τον κωδικό πρόσβασης, ή την απάντηση στο captcha ή στον κωδικό."
+
+#. Error a tool of the box reports (cam-xiaomi-cloud).
+#, fuzzy
+msgctxt "error:cam-xiaomi-cloud"
+msgid "Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+msgstr "Οι κάμερες Xiaomi χρειάζονται το διαδίκτυο και έναν λογαριασμό Xiaomi: η συσκευή συνδέεται στη Xiaomi και ζητά εκεί τα κλειδιά για κάθε σύνδεση («cloud»: true για να συνεχίσετε)."
+
+#. Error a tool of the box reports (cam-xiaomi-region).
+#, fuzzy
+msgctxt "error:cam-xiaomi-region"
+msgid "The region is cn, de, i2, ru, sg, tw or us."
+msgstr "Η περιοχή είναι cn, de, i2, ru, sg, tw ή us."
+
+#. Error a tool of the box reports (mqtt-hash-failed-silent).
+#, fuzzy
+msgctxt "error:mqtt-hash-failed-silent"
+msgid "The password could not be hashed."
+msgstr "Δεν ήταν δυνατός ο κατακερματισμός του κωδικού πρόσβασης."
+
+#. Error a tool of the box reports (mqtt-not-started-silent).
+#, fuzzy
+msgctxt "error:mqtt-not-started-silent"
+msgid "The MQTT broker did not start."
+msgstr "Ο μεσολαβητής MQTT δεν ξεκίνησε."

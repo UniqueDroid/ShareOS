@@ -9496,3 +9496,178 @@ msgstr "Die Schrittweite ist 0 oder {step}."
 msgctxt "error:sens-series-unknown"
 msgid "Unknown series."
 msgstr "Unbekannte Reihe."
+
+#. Error a tool of the box reports (cam-no-program).
+msgctxt "error:cam-no-program"
+msgid "No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+msgstr "Es ist kein Kameraprogramm installiert (System-App „mediamtx“ oder „go2rtc“ im Store)."
+
+#. Error a tool of the box reports (cam-not-started). Keep the values: {detail}, {program}
+msgctxt "error:cam-not-started"
+msgid "{program} did not start: {detail}"
+msgstr "{program} ist nicht gestartet: {detail}"
+
+#. Error a tool of the box reports (cam-not-started-silent). Keep the values: {program}
+msgctxt "error:cam-not-started-silent"
+msgid "{program} did not start."
+msgstr "{program} ist nicht gestartet."
+
+#. Error a tool of the box reports (cam-program-unknown).
+msgctxt "error:cam-program-unknown"
+msgid "Unknown camera program."
+msgstr "Unbekanntes Kameraprogramm."
+
+#. Error a tool of the box reports (cam-program-not-installed). Keep the values: {program}
+msgctxt "error:cam-program-not-installed"
+msgid "{program} is not installed (system app in the store)."
+msgstr "{program} ist nicht installiert (System-App im Store)."
+
+#. Error a tool of the box reports (cam-folder-outside).
+msgctxt "error:cam-folder-outside"
+msgid "The folder must be inside a share (/mnt/<volume>/…)."
+msgstr "Der Ordner muss in einer Freigabe liegen (/mnt/<volume>/…)."
+
+#. Error a tool of the box reports (cam-folder-unmounted).
+msgctxt "error:cam-folder-unmounted"
+msgid "The drive of this folder is not mounted."
+msgstr "Das Laufwerk dieses Ordners ist nicht eingehängt."
+
+#. Error a tool of the box reports (cam-folder-link).
+msgctxt "error:cam-folder-link"
+msgid "The folder must not be a link or lie behind one."
+msgstr "Der Ordner darf kein Link sein und nicht hinter einem liegen."
+
+#. Error a tool of the box reports (cam-folder-taken).
+msgctxt "error:cam-folder-taken"
+msgid "Choose a new folder for the recordings – the box creates it for the camera service."
+msgstr "Einen neuen Ordner für die Aufnahmen wählen – die Box legt ihn für den Kameradienst an."
+
+#. Error a tool of the box reports (cam-keep-days).
+msgctxt "error:cam-keep-days"
+msgid "Recordings are kept for 1 to 365 days."
+msgstr "Aufnahmen werden 1 bis 365 Tage aufbewahrt."
+
+#. Error a tool of the box reports (cam-keep-gb).
+msgctxt "error:cam-keep-gb"
+msgid "The space for recordings is 0 to 100000 GB."
+msgstr "Der Platz für Aufnahmen beträgt 0 bis 100000 GB."
+
+#. Error a tool of the box reports (cam-unknown).
+msgctxt "error:cam-unknown"
+msgid "Unknown camera."
+msgstr "Unbekannte Kamera."
+
+#. Error a tool of the box reports (cam-max). Keep the values: {max}
+msgctxt "error:cam-max"
+msgid "There can be at most {max} cameras."
+msgstr "Es sind höchstens {max} Kameras möglich."
+
+#. Error a tool of the box reports (cam-name-invalid).
+msgctxt "error:cam-name-invalid"
+msgid "The name needs 1 to 40 characters."
+msgstr "Der Name braucht 1 bis 40 Zeichen."
+
+#. Error a tool of the box reports (cam-account-in-url).
+msgctxt "error:cam-account-in-url"
+msgid "Put the account into user and password, not into the address."
+msgstr "Das Konto gehört in Benutzer und Passwort, nicht in die Adresse."
+
+#. Error a tool of the box reports (cam-url-invalid). Keep the values: {form}
+msgctxt "error:cam-url-invalid"
+msgid "Invalid address ({form})."
+msgstr "Ungültige Adresse ({form})."
+
+#. Error a tool of the box reports (cam-suburl-invalid). Keep the values: {form}
+msgctxt "error:cam-suburl-invalid"
+msgid "Invalid second address ({form})."
+msgstr "Ungültige zweite Adresse ({form})."
+
+#. Error a tool of the box reports (cam-account-long).
+msgctxt "error:cam-account-long"
+msgid "The account has at most 64 characters."
+msgstr "Das Konto hat höchstens 64 Zeichen."
+
+#. Error a tool of the box reports (cam-password-long).
+msgctxt "error:cam-password-long"
+msgid "The password has at most 128 characters."
+msgstr "Das Passwort hat höchstens 128 Zeichen."
+
+#. Error a tool of the box reports (cam-xiaomi-needs-go2rtc).
+msgctxt "error:cam-xiaomi-needs-go2rtc"
+msgid "Xiaomi cameras need go2rtc: choose it as the program."
+msgstr "Xiaomi-Kameras brauchen go2rtc: als Programm auswählen."
+
+#. Error a tool of the box reports (cam-xiaomi-own-account).
+msgctxt "error:cam-xiaomi-own-account"
+msgid "A Xiaomi camera uses the Xiaomi account, not user and password."
+msgstr "Eine Xiaomi-Kamera nutzt das Xiaomi-Konto, nicht Benutzer und Passwort."
+
+#. Error a tool of the box reports (cam-mac-invalid).
+msgctxt "error:cam-mac-invalid"
+msgid "Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+msgstr "Ungültige Hardware-Adresse (xx:xx:xx:xx:xx:xx)."
+
+#. Error a tool of the box reports (cam-xiaomi-no-answer).
+msgctxt "error:cam-xiaomi-no-answer"
+msgid "No answer from Xiaomi."
+msgstr "Keine Antwort von Xiaomi."
+
+#. Error a tool of the box reports (cam-xiaomi-failed).
+msgctxt "error:cam-xiaomi-failed"
+msgid "The request to Xiaomi failed."
+msgstr "Die Anfrage an Xiaomi ist fehlgeschlagen."
+
+#. Error a tool of the box reports (cam-xiaomi-refused). Keep the values: {detail}
+msgctxt "error:cam-xiaomi-refused"
+msgid "Xiaomi refused the request: {detail}"
+msgstr "Xiaomi hat die Anfrage abgelehnt: {detail}"
+
+#. Error a tool of the box reports (cam-xiaomi-timeout).
+msgctxt "error:cam-xiaomi-timeout"
+msgid "The sign-in took too long, start again."
+msgstr "Die Anmeldung hat zu lange gedauert, bitte neu beginnen."
+
+#. Error a tool of the box reports (cam-xiaomi-no-token).
+msgctxt "error:cam-xiaomi-no-token"
+msgid "Xiaomi gave no token."
+msgstr "Xiaomi hat kein Token geliefert."
+
+#. Error a tool of the box reports (cam-xiaomi-sign-in-first).
+msgctxt "error:cam-xiaomi-sign-in-first"
+msgid "Sign in to Xiaomi first."
+msgstr "Zuerst bei Xiaomi anmelden."
+
+#. Error a tool of the box reports (cam-xiaomi-busy).
+msgctxt "error:cam-xiaomi-busy"
+msgid "The last request to Xiaomi is still running."
+msgstr "Die letzte Anfrage an Xiaomi läuft noch."
+
+#. Error a tool of the box reports (cam-xiaomi-field). Keep the values: {field}
+msgctxt "error:cam-xiaomi-field"
+msgid "“{field}” is invalid."
+msgstr "„{field}“ ist ungültig."
+
+#. Error a tool of the box reports (cam-xiaomi-login-input).
+msgctxt "error:cam-xiaomi-login-input"
+msgid "Give the user name and the password, or the answer to the captcha or the code."
+msgstr "Benutzername und Passwort angeben, oder die Antwort auf das Captcha oder den Code."
+
+#. Error a tool of the box reports (cam-xiaomi-cloud).
+msgctxt "error:cam-xiaomi-cloud"
+msgid "Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+msgstr "Xiaomi-Kameras brauchen das Internet und ein Xiaomi-Konto: Die Box meldet sich bei Xiaomi an und fragt dort die Schlüssel für jede Verbindung ab („cloud“: true, um fortzufahren)."
+
+#. Error a tool of the box reports (cam-xiaomi-region).
+msgctxt "error:cam-xiaomi-region"
+msgid "The region is cn, de, i2, ru, sg, tw or us."
+msgstr "Die Region ist cn, de, i2, ru, sg, tw oder us."
+
+#. Error a tool of the box reports (mqtt-hash-failed-silent).
+msgctxt "error:mqtt-hash-failed-silent"
+msgid "The password could not be hashed."
+msgstr "Das Passwort ließ sich nicht hashen."
+
+#. Error a tool of the box reports (mqtt-not-started-silent).
+msgctxt "error:mqtt-not-started-silent"
+msgid "The MQTT broker did not start."
+msgstr "Der MQTT-Broker ist nicht gestartet."
