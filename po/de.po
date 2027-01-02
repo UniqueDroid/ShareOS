@@ -6832,6 +6832,9 @@ msgstr "AdGuard Home antwortet nicht."
 msgid "The box is still checking the new system. Please wait about a minute."
 msgstr "Die Box prüft das neue System noch. Bitte etwa eine Minute warten."
 
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr "AdGuard Home startet und lädt die Blocklisten."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

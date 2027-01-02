@@ -1224,7 +1224,7 @@ in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of 
 
 ## 14zzl. DNS filter in the background (0.4.0-beta.8)
 
-1. *DNS FILTER*: switch it on and save. The page says *applying the change …*, then that AdGuard Home is starting. Meanwhile open *Overview*, *Storage* and *Shares*: they answer as usual (on a DNS-323 a little slower).
+1. *DNS FILTER*: switch it on and save. The page says *applying the change …*, then that AdGuard Home is starting. Meanwhile open *Overview*, *Storage* and *Shares*: they answer as usual (on a DNS-323 a little slower; there the start takes about four minutes).
 2. When it runs: pause it for 30 seconds, add a local entry and remove it, *Update lists*. Each says *applying the change …* and shows the result.
 3. An AdGuard Home that hangs: `kill -STOP $(cat /tmp/shareos-dnsfilter/pid)` in the terminal. The web interface stays quick, also on *DNS FILTER*, and the filter can be switched off there (that takes up to 15 seconds). Then switch it on again.
 4. On a box with 128 MB or less the page says before switching on that the start takes longer, or, without swap space, that it may not start.

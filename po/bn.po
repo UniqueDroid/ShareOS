@@ -9107,6 +9107,10 @@ msgstr "AdGuard Home সাড়া দিচ্ছে না।"
 msgid "The box is still checking the new system. Please wait about a minute."
 msgstr "ডিভাইসটি এখনও নতুন সিস্টেম পরীক্ষা করছে। অনুগ্রহ করে প্রায় এক মিনিট অপেক্ষা করুন।"
 
+#, fuzzy
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr "AdGuard Home চালু হচ্ছে এবং ব্লক তালিকা লোড করছে।"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

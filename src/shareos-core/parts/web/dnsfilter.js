@@ -72,7 +72,7 @@ function dnsfilterView() {
 						: html`<span class="k">PAUSE FILTERING</span>
 							${[[30, '30 seconds'], [60, '1 minute'], [600, '10 minutes'], [3600, '1 hour'], [-1, 'Until tomorrow']].map(([n, t]) => html`<button class="btn sm ghost" type="button" data-act="df-pause" data-s="${n}">${t}</button>`)}`}
 					</div>`
-				: starting ? html`<div class="empty" style="padding:8px 0"><div class="spin" style="margin:0"></div><span>AdGuard Home is starting and loading the block lists – this takes about a minute.</span></div>`
+				: starting ? html`<div class="empty" style="padding:8px 0"><div class="spin" style="margin:0"></div><span>${d.small_ram ? 'AdGuard Home is starting and loading the block lists.' : 'AdGuard Home is starting and loading the block lists – this takes about a minute.'}</span></div>`
 				: d.start_error ? html`<p class="mut" style="margin:0;font-size:13px"><span>Start failed:</span> <code data-i18n-skip>${d.start_error}</code></p>`
 				: html`<p class="mut" style="margin:0;font-size:13px">Switch it on below.</p>`}
 				${d.small_ram && !d.ready ? html`<p class="note" style="color:var(--amber)">${d.swap_mb > 0

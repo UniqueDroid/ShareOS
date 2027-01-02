@@ -9107,6 +9107,10 @@ msgstr "AdGuard Home не отвечает."
 msgid "The box is still checking the new system. Please wait about a minute."
 msgstr "Устройство ещё проверяет новую систему. Подождите около минуты."
 
+#, fuzzy
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr "AdGuard Home запускается и загружает списки блокировки."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

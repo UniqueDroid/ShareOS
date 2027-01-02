@@ -1238,7 +1238,7 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
 
 ## 14zzl. DNS-Filter im Hintergrund (0.4.0-beta.8)
 
-1. *DNS-FILTER*: einschalten und speichern. Die Seite sagt *Änderung wird übernommen …*, dann, dass AdGuard Home startet. Währenddessen *Übersicht*, *Speicher* und *Freigaben* öffnen: Sie antworten wie sonst (auf einer DNS-323 etwas langsamer).
+1. *DNS-FILTER*: einschalten und speichern. Die Seite sagt *Änderung wird übernommen …*, dann, dass AdGuard Home startet. Währenddessen *Übersicht*, *Speicher* und *Freigaben* öffnen: Sie antworten wie sonst (auf einer DNS-323 etwas langsamer; dort dauert der Start rund vier Minuten).
 2. Wenn er läuft: 30 Sekunden pausieren, einen lokalen Eintrag hinzufügen und entfernen, Listen aktualisieren. Jedes Mal steht dort *Änderung wird übernommen …* und danach das Ergebnis.
 3. Ein AdGuard Home, das hängt: `kill -STOP $(cat /tmp/shareos-dnsfilter/pid)` im Terminal. Die Weboberfläche bleibt schnell, auch auf *DNS-FILTER*, und der Filter lässt sich dort ausschalten (das dauert bis zu 15 Sekunden). Danach wieder einschalten.
 4. Auf einer Box mit 128 MB oder weniger sagt die Seite vor dem Einschalten, dass der Start länger dauert, oder, ohne Auslagerungsspeicher, dass er vielleicht nicht gelingt.

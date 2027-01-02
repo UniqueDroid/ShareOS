@@ -6831,6 +6831,9 @@ msgstr ""
 msgid "The box is still checking the new system. Please wait about a minute."
 msgstr ""
 
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"
