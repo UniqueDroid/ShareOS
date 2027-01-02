@@ -1,7 +1,7 @@
 // ShareOS rpcd plugin: ubus objects used by the web interface.
 //
 //   shareos.system   info | log | reboot | poweroff | factory_reset |
-//                    set_password | set_hostname
+//                    set_password | set_hostname | rpc_times
 //   shareos.service  list | action | autostart
 //   shareos.net      get | set | confirm   (network with automatic rollback)
 //   shareos.accounts list | add | set | passwd | del | group_add | group_del | import_altf
@@ -380,6 +380,43 @@ function pct_enc(s) {
    Every part adds its objects with add_methods(); the last part returns the
    table to rpcd. */
 const METHODS = {};
+
+/* ---------- how long rpcd is busy with each method ----------
+ * rpcd answers one call at a time: the time a method takes is the time every
+ * other call waits – every tab, every user. Each method is measured, in the
+ * memory of rpcd only: TIMES['shareos.system.info'] = { n, us, max }, the
+ * number of calls, their sum and the longest one in microseconds
+ * (shareos.system rpc_times). A call is counted when it begins, so one that
+ * ends with an exception is counted too, without its time.
+ */
+let TIMES = {}, TIMES_SINCE = time();
+function timed(name, fn) {
+	return function(req) {
+		let t = (TIMES[name] ??= { n: 0, us: 0, max: 0 });
+		t.n++;
+		let a = clock(true);
+		let r = fn(req);
+		let b = clock(true), us = (b[0] - a[0]) * 1000000 + int((b[1] - a[1]) / 1000);
+		t.us += us;
+		if (us > t.max) t.max = us;
+		return r;
+	};
+}
+// the 50 methods that kept rpcd busy longest, in whole milliseconds; reset:
+// the counting starts anew after this answer
+function rpc_times(reset) {
+	let ms = (us) => int((us + 500) / 1000), l = [];
+	for (let name, t in TIMES) push(l, { name, ...t });
+	sort(l, (x, y) => y.us - x.us);
+	let r = { since: TIMES_SINCE, methods: map(slice(l, 0, 50), (t) => ({ name: t.name, n: t.n, ms: ms(t.us), max: ms(t.max) })) };
+	if (reset) { TIMES = {}; TIMES_SINCE = time(); }
+	return r;
+}
+
 function add_methods(objects) {
-	for (let name, object in objects) METHODS[name] = object;
+	for (let name, object in objects) {
+		for (let method, def in object)
+			if (type(def?.call) == 'function') def.call = timed(name + '.' + method, def.call);
+		METHODS[name] = object;
+	}
 }

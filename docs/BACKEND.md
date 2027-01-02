@@ -55,6 +55,7 @@ Log in with `session.login {username, password}` using the null session
 |---|---|---|
 | `shareos.system.info` | – | model, release, kernel, uptime, load, memory, temperature (m°C), fan_pwm, eth0 (ipv4, speed, mac), disks |
 | `shareos.system.reboot` | – | reboots after 2 s |
+| `shareos.system.rpc_times` | `reset` | `since`, `methods`: how long rpcd was busy with each method – `name`, `n` calls, `ms` in sum, `max` for the longest one; the 50 with the highest sum. `reset: true` starts the counting anew after this answer |
 | `shareos.update.check` | `channel` (`stable`/`beta`) | releases for this box, `latest`, `update_available` |
 | `shareos.update.status` | – | `state` (`idle`, `downloading`, `verifying`, `ready`, `flashing`, `flashed`, `error`), progress, error |
 | `shareos.update.download` | `tag` | starts download + verification in the background |
