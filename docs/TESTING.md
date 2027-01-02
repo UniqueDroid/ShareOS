@@ -1220,7 +1220,7 @@ in the flash once. Files: the release, or the artifact `shareos-dns323-lite` of 
 
 1. With a dozen sensors that send a value every 30 seconds, leave *SensorBoard* open on *Day* for a few minutes: the graphs are there and nobody is signed out. In the terminal `pidof rpcd` shows the same number before and after.
 2. Without that many sensors: `echo '{"ids":[1],"from":'$(($(date +%s) - 86400))',"to":'$(date +%s)',"step":300}' | shareos-sensors data` answers with `"step": 300` and a mean, a minimum and a maximum for every five minutes of the first sensor.
-3. DNS-1200-05: after the restart of an update open *System → Firmware* at once. It says *The new system is running* and asks for no restart; within about a minute the result of the update appears without loading the page again. (The first update to 0.4.0-beta.8 shows this already: the new system draws the page.)
+3. DNS-1200-05: after the restart of an update open *System → Firmware* at once. It says *The new system is running* and asks for no restart; within about a minute the result of the update appears without loading the page again. Within that minute *Restart* and *Power off* under *System → Power & reset* warn that the box would go back to the previous version – choose *Cancel*. (The first update to 0.4.0-beta.8 shows this already: the new system draws the page.)
 
 ## 15. Buttons
 

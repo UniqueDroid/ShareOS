@@ -9071,6 +9071,22 @@ msgstr "Le nouveau système fonctionne"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– le boîtier le vérifie pendant environ une minute. Ne le redémarrez pas encore, sinon il reviendra à la version précédente."
 
+#, fuzzy
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "Le boîtier vérifie encore le nouveau système. S’il redémarre maintenant, il reviendra à la version précédente. Veuillez patienter environ une minute."
+
+#, fuzzy
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "Le boîtier vérifie encore le nouveau système. S’il est éteint maintenant, il démarrera ensuite avec la version précédente. Veuillez patienter environ une minute."
+
+#, fuzzy
+msgid "Reboot anyway"
+msgstr "Redémarrer quand même"
+
+#, fuzzy
+msgid "Power off anyway"
+msgstr "Éteindre quand même"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

@@ -533,17 +533,22 @@ Object.assign(ACTIONS, {
 		if (f && S.time) f.dt.value = localInput({ now: Math.floor(Date.now() / 1000), timezone: S.time.timezone });
 	},
 	async reboot() {
-		if (!await confirmDlg('Reboot?', 'The box reboots. This page reconnects on its own (about 1–2 minutes).', 'Reboot')) return;
+		if (await onTrial()
+			? !await confirmDlg('Reboot?', 'The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute.', 'Reboot anyway', true)
+			: !await confirmDlg('Reboot?', 'The box reboots. This page reconnects on its own (about 1–2 minutes).', 'Reboot')) return;
 		await rebootBox('Rebooting', 'ShareOS is restarting');
 	},
 	'pwr-edit'() { S.pwrEdit = true; renderMain(); },
 	'pwr-cancel'() { S.pwrEdit = false; renderMain(); },
 	async poweroff() {
+		const trial = await onTrial();
 		// with a power schedule: when the box will come on again
 		let p = null;
 		try { p = await rpc('shareos.system', 'power_schedule'); } catch (e) { p = null; }
 		const back = p?.supported && p.enabled && p.next_on ? `By schedule it switches on again on ${fmtPwr(p.next_on)}.` : 'Switching on afterwards only at the device.';
-		if (!await confirmDlg('Power off?', `ShareOS shuts down and the box switches off. ${back}`, 'Power off', true)) return;
+		if (trial
+			? !await confirmDlg('Power off?', 'The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute.', 'Power off anyway', true)
+			: !await confirmDlg('Power off?', `ShareOS shuts down and the box switches off. ${back}`, 'Power off', true)) return;
 		try { await rpc('shareos.system', 'poweroff', { confirm: true }); } catch (e) { toast(e.message, true); return; }
 		stopPolling();
 		cover('Box is powering off', 'You can close this window.');

@@ -64,14 +64,31 @@ async function run(b, env, page = null) {
 		const t = Date.now();
 		r = await run(b, { MOCK_CHECK_ERROR: '1' });
 		check('an error of the updater itself is shown at once, not after the timeout', /Check failed: \u2063?The firmware name of this box is not known/.test(r.toast) && Date.now() - t < 15000, r.toast);
-		await run(b, { MOCK_TRIAL: '9' }, async (p) => {
+		await run(b, { MOCK_TRIAL: '15' }, async (p) => {
 			const text = () => p.locator('#main, main').first().innerText();
 			let s = await text();
 			check('a system on trial: the page says that it runs and is being checked', /The new system is running/.test(s) && /Do not restart it yet/.test(s), s.slice(0, 200));
 			check('and has no message or button that asks for a restart', !/Reboot needed|Reboot now/.test(s) && !await p.locator('main .banner [data-act="reboot"]').count());
+			// the buttons of System → Power & reset warn as well (Cancel: nothing happens)
+			const dialog = async (act) => {
+				await p.evaluate(() => { location.hash = '#/system/power'; });
+				await p.click(`[data-act="${act}"]`);
+				const d = await p.waitForSelector('dialog.dlg');
+				const t2 = await d.innerText();
+				await d.$eval('button[value=no]', (x) => x.click());
+				await p.waitForSelector('dialog.dlg', { state: 'detached' });
+				return t2;
+			};
+			s = await dialog('reboot');
+			check('System → Power & reset: Restart warns that the box goes back to the previous version', /goes back to the previous version/.test(s) && /Reboot anyway/i.test(s), s);
+			s = await dialog('poweroff');
+			check('and Power off too', /starts with the previous version/.test(s) && /Power off anyway/i.test(s), s);
+			await p.evaluate(() => { location.hash = '#/system/firmware'; });
 			const done = await p.waitForFunction(() => /installed successfully/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
 			s = await text();
 			check('the result of the update appears without loading the page again', done && !/The new system is running/.test(s), s.slice(0, 200));
+			s = await dialog('reboot');
+			check('confirmed: the usual question', /reconnects on its own/.test(s) && !/previous version/.test(s), s);
 		});
 	} finally { await b.close(); }
 	console.log(`\n${pass} passed, ${fail} failed`);

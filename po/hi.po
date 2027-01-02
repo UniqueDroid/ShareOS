@@ -9071,6 +9071,22 @@ msgstr "नया सिस्टम चल रहा है"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– डिवाइस लगभग एक मिनट तक इसकी जाँच करता है। इसे अभी पुनः आरंभ न करें, नहीं तो यह पिछले संस्करण पर लौट जाएगा।"
 
+#, fuzzy
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "डिवाइस अभी नए सिस्टम की जाँच कर रहा है। अभी रीस्टार्ट करने पर यह पिछले संस्करण पर लौट जाएगा। कृपया लगभग एक मिनट प्रतीक्षा करें।"
+
+#, fuzzy
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "डिवाइस अभी नए सिस्टम की जाँच कर रहा है। अभी बंद करने पर यह बाद में पिछले संस्करण से शुरू होगा। कृपया लगभग एक मिनट प्रतीक्षा करें।"
+
+#, fuzzy
+msgid "Reboot anyway"
+msgstr "फिर भी रीस्टार्ट करें"
+
+#, fuzzy
+msgid "Power off anyway"
+msgstr "फिर भी बंद करें"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"
