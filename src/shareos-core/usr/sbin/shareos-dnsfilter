@@ -3,6 +3,11 @@
 // shareos-dnsfilter – DNS filter with AdGuard Home (module, system app "dnsfilter")
 //
 //   shareos-dnsfilter status           settings and state (JSON)
+//   shareos-dnsfilter collect [wait]   the same with lists and local entries into
+//                                      /tmp/shareos-dnsfilter/state.json, for rpcd
+//   shareos-dnsfilter job <id> <what>  one of the commands below for the web
+//                                      interface, input in /tmp/.shareos-df-in.<id>,
+//                                      result in /tmp/shareos-dnsfilter/job-<id>.json
 //   shareos-dnsfilter set              stdin JSON, all optional: {enabled,
 //                                      web_port, upstream: [..], protection,
 //                                      pause: seconds (-1 = until tomorrow)}
@@ -53,7 +58,11 @@
 // interface too). DNS over TLS/QUIC stay off; DNS over HTTPS answers on the
 // HTTPS port. shareos-cert restarts AdGuard when the certificate changes.
 //
-// Guard rails for the 256 MB of the box (measured 10.11.2026, see
+// AdGuard Home can take many seconds for an answer (it loads its lists, the box
+// swaps), and rpcd answers one call at a time. So rpcd never asks it: this tool
+// does, in the background, and rpcd reads the files it keeps (#382).
+//
+// Guard rails for the memory of the boxes (measured 10.11.2026, see
 // docs/DEVELOPMENT.md): memory grows with the rules (about 0.1 KB each, the
 // default list has ~190 000 rules = ~40 MB in all) – GOMEMLIMIT is always set
 // (memlimit, MiB), the status estimates the memory and warns from WARN_RULES
@@ -69,7 +78,7 @@
 //
 // Settings: UCI dnsfilter.main – enabled, web_port, https_port, memlimit.
 //
-import { readfile, writefile, unlink, stat, popen, mkdir } from 'fs';
+import { readfile, writefile, rename, unlink, stat, popen, mkdir, open } from 'fs';
 import { cursor } from 'uci';
 import { failure, shown } from '../share/shareos/texts.uc';
 
@@ -87,6 +96,13 @@ const RUN = ROOT + '/tmp/shareos-dnsfilter';
 const PID = RUN + '/pid';
 const LOG = RUN + '/log';
 const DATA = RUN + '/data';
+const STATE = RUN + '/state.json';
+const START = RUN + '/start.log';      // why the last start failed
+const SELF = '/usr/sbin/shareos-dnsfilter';
+// seconds a start may take: until the lists are loaded (DNS answers), and then
+// until AdGuard Home answers its API
+const LOAD_MAX = 300, API_MAX = 120;
+const SMALL_MB = 200;                  // less memory than that: a warning
 const SETUP_PORT = 3053;
 const WARN_RULES = 300000;
 const LOCAL_STATE = ROOT + '/etc/shareos/dnsfilter/local.json';
@@ -258,9 +274,14 @@ function tls_settings(y, c) {
 
 function own(d) { sh(sprintf('mkdir -p %s && chmod 700 %s', shq(d), shq(d))); }
 
-function wait_for(fn, secs) {
-	for (let i = 0; i < secs * 2; i++) { if (fn()) return true; sh('sleep 0.5'); }
-	return false;
+// (by the clock of the calls, not by their number: one can take 30 s)
+function wait_for(fn, secs, step) {
+	let end = clock(true)[0] + secs;
+	for (;;) {
+		if (fn()) return true;
+		if (clock(true)[0] >= end) return false;
+		sleep(step ?? 500);
+	}
 }
 
 function stop_proc() {
@@ -278,7 +299,7 @@ function stop_proc() {
 function first_setup(work) {
 	let c = conf(), pw = password();
 	mkdir(RUN); mkdir(CONFDIR);
-	let cmd = sprintf('exec %s -c %s -w %s --no-check-update --host 127.0.0.1 --port %d >>%s 2>&1',
+	let cmd = sprintf('exec nice -n 10 %s -c %s -w %s --no-check-update --host 127.0.0.1 --port %d >>%s 2>&1',
 		shq(BIN), shq(CONF), shq(work), SETUP_PORT, shq(LOG));
 	sh(sprintf('start-stop-daemon -S -b -m -p %s -x /bin/sh -- -c %s', shq(PID), shq(cmd)));
 	let ready = () => match(sh(sprintf('curl -s -m 5 http://127.0.0.1:%d/control/install/get_addresses', SETUP_PORT)).out, /"interfaces"/);
@@ -375,9 +396,24 @@ function local_changed() {
 	return local_dns();
 }
 
+// A start that does not get anywhere ends AdGuard Home again: it would only
+// keep the box busy. The reason stays for the page.
+function start_failed(kind) {
+	let e = failure(kind, { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
+	stop_proc();
+	writefile(START, sprintf('%J\n', e));
+	out(e);
+	exit(1);
+}
+
 function start() {
 	if (!installed()) die('dns-not-installed');
+	// one start at a time; what it starts does not inherit the lock ("e")
+	own(RUN);
+	let lk = open(RUN + '/start.lock', 'we');
+	lk?.lock('x');
 	if (pid()) return;
+	unlink(START);
 	let work = work_dir();
 	if (!work) die('dns-needs-apps-drive');
 	sh(sprintf('mkdir -p %s %s %s', shq(RUN), shq(CONFDIR), shq(work)));
@@ -388,19 +424,24 @@ function start() {
 	writefile(CONF, t.y);
 	tls_state = { https: t.https, force: t.force };
 	own(CONFDIR); own(work); own(RUN); own(DATA);
-	let cmd = sprintf('GOMEMLIMIT=%dMiB exec %s -c %s -w %s --no-check-update --no-permcheck >>%s 2>&1',
+	// Loading the lists keeps the processor busy for a minute or more: the web
+	// interface and the shares go first meanwhile
+	let cmd = sprintf('GOMEMLIMIT=%dMiB exec nice -n 10 %s -c %s -w %s --no-check-update --no-permcheck >>%s 2>&1',
 		c.memlimit, shq(BIN), shq(CONF), shq(work), shq(LOG));
 	sh(sprintf('start-stop-daemon -S -b -m -p %s -x /bin/sh -- -c %s', shq(PID), shq(cmd)));
 	// start-stop-daemon -b returns before its child has written the PID file:
 	// without this wait "no PID yet" was taken for "stopped" now and then
 	// (a restart then failed with the last lines of the old process)
 	wait_for(() => pid(), 10);
-	if (!wait_for(() => !pid() || api_up(), 90)) die('dns-no-answer', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
-	if (!pid()) die('dns-stopped', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
-	// the API waits while the lists load (and times out): the local names
-	// are set once DNS answers
-	if (!wait_for(() => !pid() || dns_up(), 300)) die('dns-no-dns-answer', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
-	if (!pid()) die('dns-stopped', { detail: trim(sh('tail -n 3 ' + shq(LOG)).out) });
+	// switched off in the moment before: that did not find it yet
+	if (!conf().enabled) { stop_proc(); return; }
+	// port 53 opens once the lists are loaded; the API answers late until then
+	// and is not asked
+	if (!wait_for(() => !pid() || dns_up(), LOAD_MAX, 1000)) start_failed('dns-no-dns-answer');
+	// loaded: queries are answered at once again (each thread has its own value)
+	sh('renice -n 0 -p $(ls /proc/' + int(pid() ?? 0) + '/task)');
+	if (!wait_for(() => !pid() || api_up(), API_MAX, 1000)) start_failed('dns-no-answer');
+	if (!pid()) start_failed('dns-stopped');
 	// the names point to the box's address: wait for it (a cold start can be
 	// on the fallback address, or between it and the one from DHCP)
 	wait_for(() => !pid() || box_ip(), 60);
@@ -418,6 +459,16 @@ function filters() {
 	return { filters: l, rules, filtering: !!r.data.enabled };
 }
 
+function managed_names() {
+	let l = jparse(readfile(LOCAL_STATE) || 'null');
+	return type(l) == 'object' ? { ip: l.ip, names: l.names ?? [] } : { ip: null, names: [] };
+}
+// the local entries without the box's names
+function own_rewrites(l) {
+	let m = managed_names();
+	return map(filter(l ?? [], (e) => !(index(m.names, e.domain) >= 0 && e.answer == m.ip)), (e) => ({ domain: e.domain, answer: e.answer }));
+}
+
 function status() {
 	let c = conf(), p = pid(), st = {};
 	st.installed = installed();
@@ -432,7 +483,7 @@ function status() {
 	st.starting = !!p && !st.ready;
 	// a start in the background (switched on in the web interface) that failed
 	if (!p && c.enabled) {
-		let e = jparse(readfile(RUN + '/start.log') || 'null');
+		let e = jparse(readfile(START) || 'null');
 		if (type(e) == 'object' && type(e.error) == 'string') st.start_error = shown(e).error;   // in the language the box has now
 	}
 	st.web_port = c.web_port;
@@ -448,10 +499,18 @@ function status() {
 	let left = +(up?.data?.protection_disabled_duration ?? 0);
 	st.pause_left = st.protection === false && left > 0 ? int((left + 999) / 1000) : 0;
 	st.rss_mb = p ? rss_mb(p) : null;
+	let mi = readfile(ROOT + '/proc/meminfo') ?? '';
+	let mb = (k) => int(+(match(mi, regexp('(^|\n)' + k + ': +([0-9]+) kB'))?.[2] ?? 0) / 1024);
+	st.ram_mb = mb('MemTotal');
+	st.swap_mb = mb('SwapTotal');
+	st.small_ram = st.ram_mb > 0 && st.ram_mb < SMALL_MB;
+	st.filters = [];
+	st.rewrites = [];
 	if (st.ready) {
 		let f = filters();
 		st.rules = f?.rules ?? 0;
-		st.lists = length(f?.filters ?? []);
+		st.filters = f?.filters ?? [];
+		st.lists = length(st.filters);
 		let s = api('GET', 'stats');
 		st.queries = s.data?.num_dns_queries ?? 0;
 		st.blocked = s.data?.num_blocked_filtering ?? 0;
@@ -459,6 +518,8 @@ function status() {
 		st.upstream = filter(d.data?.upstream_dns ?? [], (u) => !managed_line(u));
 		let l = jparse(readfile(LOCAL_STATE) || 'null');
 		st.local = type(l) == 'object' ? { ip: l.ip, names: l.names ?? [], domains: map(l.upstream ?? [], (u) => match(u, /^\[\/([^\/]+)\/\]/)?.[1]) } : null;
+		let rw = api('GET', 'rewrite/list');
+		if (rw.ok) st.rewrites = own_rewrites(rw.data);
 		// about 15 MB + 0.1 KB per rule, plus the program (measured 10.11.2026)
 		st.estimate_mb = 25 + int(st.rules / 10000);
 		st.warn = st.rules > WARN_RULES;
@@ -466,20 +527,51 @@ function status() {
 	return st;
 }
 
+/* ---------- for the web interface: what rpcd reads ---------- */
+
+// in one step: rpcd may be reading it
+function save(f, o) { writefile(f + '.new', sprintf('%J\n', o)); rename(f + '.new', f); }
+// one at a time; wait: a run that began earlier may have missed the change
+function collect(wait) {
+	own(RUN);
+	let l = open(RUN + '/collect.lock', 'we');
+	if (!l?.lock(wait ? 'x' : 'xn')) return;
+	save(STATE, { ...status(), time: time() });
+	l.lock('u');
+}
+const JOBS = { set: 1, 'filter-add': 1, 'filter-remove': 1, 'filter-enable': 1, refresh: 1, 'rewrite-add': 1, 'rewrite-remove': 1 };
+function cmd_job(id, what) {
+	if (!match(id ?? '', /^[0-9a-f]{12}$/) || !JOBS[what ?? '']) exit(2);
+	let f = ROOT + '/tmp/.shareos-df-in.' + id, t = readfile(f) ?? 'null';
+	own(RUN);
+	sh('find ' + shq(RUN) + ' -name "job-*" -mmin +10 -delete');
+	// one after the other – but switching off must not wait for one that hangs
+	let l = null;
+	if (!(what == 'set' && jparse(t)?.enabled === false)) {
+		l = open(RUN + '/job.lock', 'we');
+		l?.lock('x');
+	}
+	let r = jparse(trim(sh(sprintf('%s %s bg < %s', SELF, what, shq(f))).out) || 'null');
+	unlink(f);
+	l?.lock('u');
+	// the new state first, then "done": the page shows both together
+	collect(true);
+	let e = type(r) != 'object' ? { error: 'failed' } : r;
+	save(RUN + '/job-' + id + '.json', e.error ? { error: e.error, error_kind: e.error_kind, error_args: e.error_args } : { ok: true });
+}
+function start_bg() {
+	unlink(START);
+	sh('mkdir -p ' + shq(RUN) + ' && ( ' + SELF + ' start >/dev/null 2>&1 & )');
+}
+
 function need_up() { if (!pid() || !api_up()) die('dns-not-running'); }
 
 /* ---------- own local entries (rewrites without the box's names) ---------- */
 
-function managed_names() {
-	let l = jparse(readfile(LOCAL_STATE) || 'null');
-	return type(l) == 'object' ? { ip: l.ip, names: l.names ?? [] } : { ip: null, names: [] };
-}
 function rewrites() {
 	let r = api('GET', 'rewrite/list');
 	if (!r.ok) die('dns-http', { code: r.code });
-	let m = managed_names();
-	let l = filter(r.data ?? [], (e) => !(index(m.names, e.domain) >= 0 && e.answer == m.ip));
-	return { rewrites: map(l, (e) => ({ domain: e.domain, answer: e.answer })) };
+	return { rewrites: own_rewrites(r.data) };
 }
 function cmd_rewrite(verb) {
 	need_up();
@@ -505,7 +597,7 @@ function cmd_rewrite(verb) {
 	out(rewrites());
 }
 
-function cmd_set() {
+function cmd_set(bg) {
 	let a = stdin_json();
 	if (!a) die('input-not-json');
 	let restart = false;
@@ -527,7 +619,8 @@ function cmd_set() {
 	if (a.enabled != null) set_conf('enabled', a.enabled ? '1' : '0');
 	if (a.enabled === false) { stop_proc(); out(status()); return; }
 	if (restart) stop_proc();
-	if (conf().enabled && !pid()) start();
+	// (the web interface does not wait for a start: it takes minutes)
+	if (conf().enabled && !pid()) { if (bg) { start_bg(); out({ ok: true }); return; } start(); }
 	if (a.upstream != null) {
 		need_up();
 		let r = api('POST', 'dns_config', { upstream_dns: a.upstream });
@@ -576,7 +669,9 @@ function cmd_filter(verb) {
 
 switch (ARGV[0]) {
 case 'status': out(status()); break;
-case 'set': cmd_set(); break;
+case 'collect': collect(ARGV[1] == 'wait'); break;
+case 'job': cmd_job(ARGV[1], ARGV[2]); break;
+case 'set': cmd_set(ARGV[1] == 'bg'); break;
 case 'filters': need_up(); out(filters()); break;
 case 'filter-add': cmd_filter('add'); break;
 case 'filter-remove': cmd_filter('remove'); break;
@@ -590,12 +685,7 @@ case 'local-names': need_up(); local_dns(); out(status().local); break;
 case 'net-changed': out({ changed: local_changed() }); break;
 case 'reload-cert': if (pid()) { stop_proc(); if (conf().enabled) start(); } out({ ok: true }); break;
 case 'start': set_conf('enabled', '1'); start(); out(status()); break;
-case 'start-bg':
-	set_conf('enabled', '1');
-	unlink(RUN + '/start.log');
-	sh('mkdir -p ' + shq(RUN) + ' && ( /usr/sbin/shareos-dnsfilter start >' + shq(RUN + '/start.log') + ' 2>&1 & )');
-	out({ ok: true });
-	break;
+case 'start-bg': set_conf('enabled', '1'); start_bg(); out({ ok: true }); break;
 case 'boot': if (installed() && conf().enabled) { start(); out(status()); } else out({ started: false }); break;
 case 'stop-all': case 'stop': stop_proc(); out({ ok: true }); break;
 case 'restart': stop_proc(); if (conf().enabled) start(); out(status()); break;
@@ -604,6 +694,6 @@ case 'module-installed': exit(0);
 // nothing to take over from versions before the module
 case 'module-configured': exit(1);
 default:
-	print('usage: shareos-dnsfilter status|set|filters|filter-add|filter-remove|filter-enable|refresh|password|start|start-bg|boot|stop-all|stop|restart|log|reload-cert|local-names|net-changed|rewrites|rewrite-add|rewrite-remove\n');
+	print('usage: shareos-dnsfilter status|collect|job|set|filters|filter-add|filter-remove|filter-enable|refresh|password|start|start-bg|boot|stop-all|stop|restart|log|reload-cert|local-names|net-changed|rewrites|rewrite-add|rewrite-remove\n');
 	exit(2);
 }

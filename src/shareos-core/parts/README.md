@@ -27,7 +27,7 @@ drawing and its clicks to the tables of `core.js`: `Object.assign(SYS, …)`,
 | `overview.js` | Overview | 166 |
 | `services.js` | Services: Status, Autostart | 94 |
 | `shares.js` | Shares, users, groups, vaults | 336 |
-| `dnsfilter.js` | DNS filter | 152 |
+| `dnsfilter.js` | DNS filter | 213 |
 | `paperless.js` | Paperless | 160 |
 | `cloud.js` | Cloud (admin and users) | 315 |
 | `media.js` | Media server, remote access for Transmission programs | 162 |
@@ -88,7 +88,7 @@ all helpers first (in the order of `ORDER`) and all methods after them.
 | `mqtt.uc` | shareos.mqtt, shareos.appsensors | 57 |
 | `torrent.uc` | shareos.apptorrent, tremote | 288 |
 | `app-perms.uc` | permissions of apps: appsys, appnet, appvault, appnotify, appdocker, apptuya | 214 |
-| `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 418 |
+| `app-services.uc` | apptailscale, appautobrr, appzabbix, appvpn, appsyncthing, dnsfilter | 471 |
 | `camera.uc` | shareos.appcamera (IP cameras, permission "camera") | 60 |
 | `backup.uc` | shareos.backup, recovery | 336 |
 | `notify.uc` | shareos.notify, status, widget | 110 |

@@ -10,6 +10,7 @@ update available.
 """
 import json
 import os
+import random
 import subprocess
 import sys
 import time
@@ -1119,21 +1120,26 @@ def call(obj, method, args):
             if t > 8:
                 d.pop('_start'); d.update({'rss_mb': 41.5, 'queries': 12873, 'blocked': 2214}); d['rules'] = sum(f['rules'] for f in fl if f['enabled']); d['lists'] = len(fl)
         rw = STATE.setdefault('dnsfilter_rw', [{'domain': 'printer.skynet.lan', 'answer': '10.241.1.50'}])
-        if method == 'rewrites':
-            return {'rewrites': rw}
+        # what changes something is a job in the background: {job}, its result
+        # comes with the status a second later (MOCK_DNS_SLOW: seconds)
+        slow = float(os.environ.get('MOCK_DNS_SLOW', '1'))
+        def job(error=None):
+            i = '%012x' % random.getrandbits(48)
+            STATE.setdefault('dnsfilter_jobs', {})[i] = (time.time() + slow, error)
+            return {'job': i}
         if method == 'rewrite_add':
             if not args.get('domain') or not args.get('answer'):
-                return {'error': 'name: a host name such as printer.home.lan (*.name for all below it)'}
-            rw.append({'domain': args['domain'].lower(), 'answer': args['answer']}); return {'rewrites': rw}
+                return job({'error': 'name: a host name such as printer.home.lan (*.name for all below it)', 'error_kind': 'dns-name-invalid'})
+            rw.append({'domain': args['domain'].lower(), 'answer': args['answer']}); return job()
         if method == 'rewrite_remove':
-            rw[:] = [w for w in rw if not (w['domain'] == args.get('domain') and w['answer'] == args.get('answer'))]; return {'rewrites': rw}
+            rw[:] = [w for w in rw if not (w['domain'] == args.get('domain') and w['answer'] == args.get('answer'))]; return job()
         def upd():
             d['rules'] = sum(f['rules'] for f in fl if f['enabled']); d['lists'] = len(fl)
             d['estimate_mb'] = 25 + d['rules'] // 10000; d['warn'] = d['rules'] > 300000
         if method == 'set':
             if args.get('enabled') is True and not d['running']:
                 # starts in the background: running after 2 s, ready (DNS) after 8 s
-                d.update({'enabled': True, 'running': False, 'ready': False, 'starting': False, 'dns': False}); d['_start'] = time.time(); return {'ok': True}
+                d.update({'enabled': True, 'running': False, 'ready': False, 'starting': False, 'dns': False}); d['_start'] = time.time(); return job()
             if args.get('enabled') is False: d.update({'enabled': False, 'running': False, 'ready': False, 'rss_mb': None})
             for k in ('web_port', 'https_port', 'upstream', 'protection'):
                 if k in args: d[k] = args[k]
@@ -1151,9 +1157,17 @@ def call(obj, method, args):
         if method == 'password':
             return {'user': 'admin', 'password': 'Kq3vT9mZ2pLx8RbN4wYe', 'port': d['web_port']}
         upd()
-        if method in ('filters', 'filter_add', 'filter_remove', 'filter_enable', 'refresh'):
-            return {'filters': fl, 'rules': d['rules'], 'filtering': True}
-        return {k: v for k, v in d.items() if k != 'filters'}
+        if method != 'status':
+            return job()
+        r = {**{k: v for k, v in d.items() if k[0] != '_'}, 'rewrites': rw, 'fresh': True, 'ram_mb': 249, 'swap_mb': 1023, 'small_ram': False}
+        # MOCK_RAM: <MB>,<MB of swap> of a small box
+        if os.environ.get('MOCK_RAM'):
+            ram, swap = os.environ['MOCK_RAM'].split(',')
+            r.update({'ram_mb': int(ram), 'swap_mb': int(swap), 'small_ram': int(ram) < 200})
+        j = STATE.get('dnsfilter_jobs', {}).get(args.get('job'))
+        if j and time.time() >= j[0]:
+            r['job'] = j[1] or {'ok': True}
+        return r
     if obj == 'shareos.tremote':
         d = STATE.setdefault('tremote', {'enabled': False, 'port': 9091, 'https_port': 9092, 'https': True, 'installed': True, 'running': False,
             'accounts': ['anna', 'root'], 'host': 'shareos.lan', 'path': '/transmission/rpc'})

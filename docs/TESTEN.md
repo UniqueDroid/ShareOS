@@ -1236,6 +1236,13 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
 2. Ohne so viele Sensoren: `echo '{"ids":[1],"from":'$(($(date +%s) - 86400))',"to":'$(date +%s)',"step":300}' | shareos-sensors data` antwortet mit `"step": 300` und je fünf Minuten einem Mittelwert, dem kleinsten und dem größten Wert des ersten Sensors.
 3. DNS-1200-05: Nach dem Neustart eines Updates sofort *System → Firmware* öffnen. Dort steht *Das neue System läuft*, und es wird kein Neustart verlangt; nach etwa einer Minute erscheint das Ergebnis des Updates, ohne die Seite neu zu laden. In dieser Minute warnen *Neustart* und *Ausschalten* unter *System → Energie & Reset*, dass die Box zur vorherigen Version zurückkehren würde – *Abbrechen* wählen. (Schon das erste Update auf 0.4.0-beta.8 zeigt das: Das neue System zeichnet die Seite.)
 
+## 14zzl. DNS-Filter im Hintergrund (0.4.0-beta.8)
+
+1. *DNS-FILTER*: einschalten und speichern. Die Seite sagt *Änderung wird übernommen …*, dann, dass AdGuard Home startet. Währenddessen *Übersicht*, *Speicher* und *Freigaben* öffnen: Sie antworten wie sonst (auf einer DNS-323 etwas langsamer).
+2. Wenn er läuft: 30 Sekunden pausieren, einen lokalen Eintrag hinzufügen und entfernen, Listen aktualisieren. Jedes Mal steht dort *Änderung wird übernommen …* und danach das Ergebnis.
+3. Ein AdGuard Home, das hängt: `kill -STOP $(cat /tmp/shareos-dnsfilter/pid)` im Terminal. Die Weboberfläche bleibt schnell, auch auf *DNS-FILTER*, und der Filter lässt sich dort ausschalten (das dauert bis zu 15 Sekunden). Danach wieder einschalten.
+4. Auf einer Box mit 128 MB oder weniger sagt die Seite vor dem Einschalten, dass der Start länger dauert, oder, ohne Auslagerungsspeicher, dass er vielleicht nicht gelingt.
+
 ## 15. Tasten
 
 - **Reset-Taste** (Loch hinten oder unten, je nach Modell), gedrückt halten und loslassen:

@@ -5925,8 +5925,8 @@ msgid "Estimated need with these lists:"
 msgstr "Εκτιμώμενη ανάγκη με αυτές τις λίστες:"
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "Πολλοί κανόνες: οι μεγάλες λίστες κοστίζουν πολλή μνήμη. Με τα 256 MB της συσκευής, καλύτερα μείνετε στην προεπιλεγμένη λίστα."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "Πολλοί κανόνες: οι μεγάλες λίστες κοστίζουν πολλή μνήμη. Καλύτερα μείνετε στην προεπιλεγμένη λίστα."
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9087,6 +9087,22 @@ msgstr "Επανεκκίνηση ούτως ή άλλως"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "Απενεργοποίηση ούτως ή άλλως"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "εφαρμογή της αλλαγής …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "Αυτή η συσκευή έχει λίγη μνήμη. Η εκκίνηση του φίλτρου DNS μπορεί να διαρκέσει αρκετά λεπτά και στο μεταξύ η συσκευή είναι αργή."
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "Αυτή η συσκευή έχει λίγη μνήμη και καθόλου χώρο swap. Το φίλτρο DNS ίσως να μην ξεκινήσει εδώ και η συσκευή γίνεται πολύ αργή."
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "Το AdGuard Home δεν απαντά."
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

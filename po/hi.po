@@ -5924,8 +5924,8 @@ msgid "Estimated need with these lists:"
 msgstr "इन सूचियों के साथ अनुमानित ज़रूरत:"
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "बहुत नियम: बड़ी सूचियाँ बहुत मेमोरी लेती हैं। बॉक्स की 256 MB के लिए डिफ़ॉल्ट सूची पर ही रहना बेहतर है।"
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "बहुत नियम: बड़ी सूचियाँ बहुत मेमोरी लेती हैं। डिफ़ॉल्ट सूची पर ही रहना बेहतर है।"
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9086,6 +9086,22 @@ msgstr "फिर भी रीस्टार्ट करें"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "फिर भी बंद करें"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "बदलाव लागू हो रहा है …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "इस डिवाइस में कम मेमोरी है। DNS फ़िल्टर शुरू होने में कई मिनट लग सकते हैं, और तब तक डिवाइस धीमा रहता है।"
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "इस डिवाइस में कम मेमोरी है और स्वैप स्थान नहीं है। DNS फ़िल्टर यहाँ शायद शुरू न हो, और डिवाइस बहुत धीमा हो जाता है।"
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "AdGuard Home जवाब नहीं दे रहा है।"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
