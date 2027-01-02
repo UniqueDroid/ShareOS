@@ -1003,7 +1003,8 @@ def call(obj, method, args):
             STATE['root_pw'] = args['password']
             return {'ok': True}
         if method == 'status':
-            return {'done': STATE['setup_done'], 'default_password': STATE.get('root_pw', 'shareos') == 'shareos', 'hostname': 'shareos', 'timezone': 'Europe/Berlin', 'lang': STATE['lang'], 'channel': 'stable'}
+            return {'done': STATE['setup_done'], 'default_password': STATE.get('root_pw', 'shareos') == 'shareos', 'hostname': 'shareos', 'timezone': 'Europe/Berlin', 'lang': STATE['lang'], 'channel': STATE['channel'] if STATE.get('setup_again') else 'stable',
+                    'fresh': not STATE.get('setup_again'), 'beta': '-' in VERSION}
         if method == 'zones':
             return {'zones': ['Europe/Berlin', 'Europe/London', 'Europe/Vienna', 'Europe/Zurich', 'America/New_York', 'UTC'], 'current': 'Europe/Berlin'}
         if method == 'altf':
@@ -1011,9 +1012,13 @@ def call(obj, method, args):
                     'timezone': 'Europe/Berlin', 'users': ['jan:Jan', 'media:Media'], 'shares': ['Photos', 'Music', 'Backup'], 'nfs': ['/mnt/md0/proxmox'], 'fan_lo_temp': '45'}
         if method in ('apply',):
             STATE['setup_done'] = True
+            STATE['setup_args'] = args
+            if args.get('channel'):
+                STATE['channel'] = args['channel']
             return {'ok': True, 'done': []}
         if method == 'reset':
             STATE['setup_done'] = False
+            STATE['setup_again'] = True
         return {'ok': True}
     if obj == 'shareos.hw':
         if method == 'set_fan':
@@ -1372,6 +1377,9 @@ def call(obj, method, args):
                  'latest': 'v0.2.0-beta.1', 'update_available': True}
         if DEMO:
             check.update({'latest': 'v' + DEMO, 'update_available': False})
+        # all releases of the mock are pre-releases, as those of ShareOS
+        if STATE['channel'] == 'stable':
+            check.update({'releases': [], 'latest': None, 'update_available': False})
         if method == 'check':
             return {'current': VERSION, 'fwname': 'DNS-320L-rev-Ax', **check}
         # MOCK_INSTALLED_SIG: valid (default), none or '' – how the running version was installed

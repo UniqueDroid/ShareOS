@@ -9111,6 +9111,14 @@ msgstr "设备仍在检查新系统。请等待大约一分钟。"
 msgid "AdGuard Home is starting and loading the block lists."
 msgstr "AdGuard Home 正在启动并加载拦截列表。"
 
+#, fuzzy
+msgid "Finished versions only. Until the next one is released, this box gets no updates."
+msgstr "仅正式版本。在下一个正式版本发布之前，此设备不会收到更新。"
+
+#, fuzzy
+msgid "There is no finished version for this box yet. Choose the channel Beta to get updates."
+msgstr "此设备尚无正式版本。请选择更新渠道“测试版”以获取更新。"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

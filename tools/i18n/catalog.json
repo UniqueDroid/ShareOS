@@ -2293,7 +2293,9 @@
 		"This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow.",
 		"AdGuard Home does not answer.",
 		"The box is still checking the new system. Please wait about a minute.",
-		"AdGuard Home is starting and loading the block lists."
+		"AdGuard Home is starting and loading the block lists.",
+		"Finished versions only. Until the next one is released, this box gets no updates.",
+		"There is no finished version for this box yet. Choose the channel Beta to get updates."
 	],
 	"patterns": [
 		[
