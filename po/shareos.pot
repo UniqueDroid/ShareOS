@@ -4443,7 +4443,7 @@ msgstr ""
 msgid "Estimated need with these lists:"
 msgstr ""
 
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
 msgstr ""
 
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -6814,6 +6814,18 @@ msgid "Reboot anyway"
 msgstr ""
 
 msgid "Power off anyway"
+msgstr ""
+
+msgid "applying the change …"
+msgstr ""
+
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr ""
+
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr ""
+
+msgid "AdGuard Home does not answer."
 msgstr ""
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")

@@ -50,23 +50,51 @@ function app_grant_perm(grant, p) {
 
 /* ---------- DNS filter (module "dnsfilter", AdGuard Home) ---------- */
 
-function df_tool(args, input) {
-	let cmd = '/usr/sbin/shareos-dnsfilter ' + join(' ', map(args, shq));
-	let f = null;
-	if (input != null) {
-		f = '/tmp/.shareos-df-in.' + substr(new_token(), 0, 12);
-		system('umask 077; : > ' + shq(f));
-		writefile(f, sprintf('%J', input));
-		cmd += ' < ' + shq(f);
-	}
-	let r = sh(cmd);
-	if (f) unlink(f);
-	let j = null;
-	try { j = json(trim(r.out) || 'null'); } catch (e) { }
+// AdGuard Home can take half a minute for an answer: it is never asked here.
+// The tool does that in the background and keeps the state in a file.
+const DF = '/usr/sbin/shareos-dnsfilter', DF_RUN = '/tmp/shareos-dnsfilter';
+const DF_AGE = 5;      // seconds: an older state is shown, and a new one fetched
+function df_tool(args) {
+	let r = sh(DF + ' ' + join(' ', map(args, shq))), j = jparse(trim(r.out) || 'null');
 	return type(j) == 'object' ? j : { error: trim(r.out) || 'failed' };
+}
+function df_running() {
+	let p = +trim(readfile(DF_RUN + '/pid') ?? '0');
+	return p > 1 && index(readfile('/proc/' + p + '/cmdline') ?? '', 'AdGuardHome') >= 0;
+}
+function df_collect() {
+	// one is at it: no second program only to find that out
+	let l = fopen(DF_RUN + '/collect.lock', 'w');
+	if (l && !l.lock('xn')) return;
+	l?.close();
+	system(DF + ' collect </dev/null >/dev/null 2>&1 &');
+}
+function df_status(job) {
+	let s = jparse(readfile(DF_RUN + '/state.json') || 'null'), on = df_running();
+	let enabled = cursor().get('dnsfilter', 'main', 'enabled') == '1';
+	// loading: nothing is known yet
+	if (type(s) != 'object') s = { loading: true, filters: [], rewrites: [], time: 0 };
+	let age = time() - s.time;
+	s.fresh = !s.loading && age >= 0 && age <= DF_AGE && s.running == on && s.enabled == enabled;
+	if (!s.fresh) df_collect();
+	delete s.time;
+	s.enabled = enabled;
+	s.running = on;
+	if (!on) s.ready = s.starting = s.dns = false;
+	let j = match(job ?? '', /^[0-9a-f]{12}$/) ? jparse(readfile(DF_RUN + '/job-' + job + '.json') || 'null') : null;
+	if (j) s.job = j;
+	return s;
 }
 // the sentence in the language the box has when it is asked
 function df_off() { return kind_error('dns-not-installed'); }
+function df_job(what, input) {
+	if (!module_on('dnsfilter')) return df_off();
+	let id = substr(new_token(), 0, 12), f = '/tmp/.shareos-df-in.' + id;
+	system('umask 077; : > ' + shq(f));
+	writefile(f, sprintf('%J', input));
+	system(DF + ' job ' + id + ' ' + what + ' </dev/null >/dev/null 2>&1 &');
+	return { job: id };
+}
 
 /* ---------- permission "zabbix": the box's Zabbix agent for apps (admins) ---------- */
 
@@ -419,31 +447,25 @@ add_methods({
 
 	// DNS filter (module): AdGuard Home on port 53, admins
 	'shareos.dnsfilter': {
-		status: { call: function() { return module_on('dnsfilter') ? df_tool([ 'status' ]) : df_off(); } },
-		filters: { call: function() { return module_on('dnsfilter') ? df_tool([ 'filters' ]) : df_off(); } },
+		// state, lists and local entries; job: the result of this job, too
+		status: { args: { job: '' }, call: function(req) { return module_on('dnsfilter') ? df_status(req.args.job) : df_off(); } },
 		password: { call: function() { return module_on('dnsfilter') ? df_tool([ 'password' ]) : df_off(); } },
 		log: { call: function() { return module_on('dnsfilter') ? df_tool([ 'log' ]) : df_off(); } },
-		// switching on starts in the background (the first start sets AdGuard up)
+		// what changes something comes back at once with {job}; its result is in
+		// the status. pause: seconds the filtering is off (-1 = until tomorrow)
 		set: {
-			// pause: seconds the filtering is off (-1 = until tomorrow)
 			args: { enabled: false, web_port: 0, https_port: 0, upstream: [], protection: false, pause: 0 },
 			call: function(req) {
-				if (!module_on('dnsfilter')) return df_off();
-				let a = req.args, inp = {};
-				if (a.enabled === true) {
-					let st = df_tool([ 'status' ]);
-					if (!st.running) return df_tool([ 'start-bg' ]);
-				}
-				for (let k in [ 'enabled', 'web_port', 'https_port', 'upstream', 'protection', 'pause' ]) if (a[k] != null) inp[k] = a[k];
-				return df_tool([ 'set' ], inp);
+				let inp = {};
+				for (let k in [ 'enabled', 'web_port', 'https_port', 'upstream', 'protection', 'pause' ]) if (req.args[k] != null) inp[k] = req.args[k];
+				return df_job('set', inp);
 			}
 		},
-		filter_add: { args: { name: '', url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-add' ], { name: req.args.name ?? '', url: req.args.url ?? '' }) : df_off(); } },
-		filter_remove: { args: { url: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-remove' ], { url: req.args.url ?? '' }) : df_off(); } },
-		filter_enable: { args: { url: '', enabled: false }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'filter-enable' ], { url: req.args.url ?? '', enabled: req.args.enabled === true }) : df_off(); } },
-		refresh: { call: function() { return module_on('dnsfilter') ? df_tool([ 'refresh' ]) : df_off(); } },
-		rewrites: { call: function() { return module_on('dnsfilter') ? df_tool([ 'rewrites' ]) : df_off(); } },
-		rewrite_add: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-add' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : df_off(); } },
-		rewrite_remove: { args: { domain: '', answer: '' }, call: function(req) { return module_on('dnsfilter') ? df_tool([ 'rewrite-remove' ], { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }) : df_off(); } }
+		filter_add: { args: { name: '', url: '' }, call: function(req) { return df_job('filter-add', { name: req.args.name ?? '', url: req.args.url ?? '' }); } },
+		filter_remove: { args: { url: '' }, call: function(req) { return df_job('filter-remove', { url: req.args.url ?? '' }); } },
+		filter_enable: { args: { url: '', enabled: false }, call: function(req) { return df_job('filter-enable', { url: req.args.url ?? '', enabled: req.args.enabled === true }); } },
+		refresh: { call: function() { return df_job('refresh', {}); } },
+		rewrite_add: { args: { domain: '', answer: '' }, call: function(req) { return df_job('rewrite-add', { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }); } },
+		rewrite_remove: { args: { domain: '', answer: '' }, call: function(req) { return df_job('rewrite-remove', { domain: req.args.domain ?? '', answer: req.args.answer ?? '' }); } }
 	}
 });

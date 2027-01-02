@@ -5924,8 +5924,8 @@ msgid "Estimated need with these lists:"
 msgstr "الاحتياج المقدَّر مع هذه القوائم:"
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "قواعد كثيرة: القوائم الكبيرة تستهلك ذاكرة كثيرة. مع 256 ميغابايت في الصندوق، الأفضل البقاء على القائمة الافتراضية."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "قواعد كثيرة: القوائم الكبيرة تستهلك ذاكرة كثيرة. الأفضل البقاء على القائمة الافتراضية."
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9086,6 +9086,22 @@ msgstr "إعادة التشغيل على أي حال"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "إطفاء على أي حال"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "جارٍ تطبيق التغيير …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "ذاكرة هذا الجهاز قليلة. قد يستغرق تشغيل مرشّح DNS عدة دقائق، ويكون الجهاز بطيئًا خلالها."
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "ذاكرة هذا الجهاز قليلة ولا توجد مساحة تبديل (swap). قد لا يعمل مرشّح DNS هنا، ويصبح الجهاز بطيئًا جدًا."
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "لا يستجيب AdGuard Home."
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

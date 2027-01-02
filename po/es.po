@@ -5924,8 +5924,8 @@ msgid "Estimated need with these lists:"
 msgstr "Necesidad estimada con estas listas:"
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "Muchas reglas: las listas grandes consumen mucha memoria. Con los 256 MB de la caja, mejor quedarse con la lista predeterminada."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "Muchas reglas: las listas grandes consumen mucha memoria. Mejor quedarse con la lista predeterminada."
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9086,6 +9086,22 @@ msgstr "Reiniciar de todos modos"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "Apagar de todos modos"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "aplicando el cambio …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "Esta caja tiene poca memoria. Iniciar el filtro DNS puede tardar varios minutos y, mientras tanto, la caja va lenta."
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "Esta caja tiene poca memoria y ningún espacio de intercambio. Es posible que el filtro DNS no arranque aquí y que la caja se vuelva muy lenta."
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "AdGuard Home no responde."
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

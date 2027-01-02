@@ -134,10 +134,8 @@
 				],
 				"shareos.dnsfilter": [
 					"status",
-					"filters",
 					"password",
-					"log",
-					"rewrites"
+					"log"
 				],
 				"shareos.tremote": [
 					"get"

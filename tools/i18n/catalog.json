@@ -1497,7 +1497,7 @@
 		"Switch on the DNS filter (also starts after a restart)",
 		"The DNS filter needs the apps drive (Storage → Drives).",
 		"Estimated need with these lists:",
-		"Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list.",
+		"Many rules: large lists cost a lot of memory. Better stay with the default list.",
 		"AdGuard Home is starting – the first time takes a while.",
 		"Open AdGuard Home ↗",
 		"Filtering on (off = only forward)",
@@ -2287,7 +2287,11 @@
 		"The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute.",
 		"The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute.",
 		"Reboot anyway",
-		"Power off anyway"
+		"Power off anyway",
+		"applying the change …",
+		"This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile.",
+		"This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow.",
+		"AdGuard Home does not answer."
 	],
 	"patterns": [
 		[

@@ -4444,8 +4444,8 @@ msgstr "Der DNS-Filter braucht das Apps-Laufwerk (Speicher → Laufwerke)."
 msgid "Estimated need with these lists:"
 msgstr "Geschätzter Bedarf mit diesen Listen:"
 
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "Viele Regeln: Große Listen kosten viel Arbeitsspeicher. Für die 256 MB der Box besser bei der Standardliste bleiben."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "Viele Regeln: Große Listen kosten viel Arbeitsspeicher. Besser bei der Standardliste bleiben."
 
 msgid "AdGuard Home is starting – the first time takes a while."
 msgstr "AdGuard Home startet – beim ersten Mal dauert das etwas."
@@ -6816,6 +6816,18 @@ msgstr "Trotzdem neu starten"
 
 msgid "Power off anyway"
 msgstr "Trotzdem ausschalten"
+
+msgid "applying the change …"
+msgstr "Änderung wird übernommen …"
+
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "Diese Box hat wenig Arbeitsspeicher. Der Start des DNS-Filters kann mehrere Minuten dauern, und die Box ist solange langsam."
+
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "Diese Box hat wenig Arbeitsspeicher und keinen Auslagerungsspeicher (Swap). Der DNS-Filter startet hier möglicherweise nicht, und die Box wird sehr langsam."
+
+msgid "AdGuard Home does not answer."
+msgstr "AdGuard Home antwortet nicht."
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"

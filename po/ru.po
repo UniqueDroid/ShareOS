@@ -5924,8 +5924,8 @@ msgid "Estimated need with these lists:"
 msgstr "Оценка с этими списками:"
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "Много правил: большие списки требуют много памяти. При 256 МБ бокса лучше оставить стандартный список."
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "Много правил: большие списки требуют много памяти. Лучше оставить стандартный список."
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9086,6 +9086,22 @@ msgstr "Всё равно перезагрузить"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "Всё равно выключить"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "изменение применяется …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "У этого устройства мало памяти. Запуск DNS-фильтра может занять несколько минут, и всё это время устройство работает медленно."
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "У этого устройства мало памяти и нет раздела подкачки. DNS-фильтр здесь может не запуститься, а устройство станет очень медленным."
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "AdGuard Home не отвечает."
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy

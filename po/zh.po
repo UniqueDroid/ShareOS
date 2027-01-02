@@ -5924,8 +5924,8 @@ msgid "Estimated need with these lists:"
 msgstr "使用这些列表的预计需求："
 
 #, fuzzy
-msgid "Many rules: large lists cost a lot of memory. With the 256 MB of the box, better stay with the default list."
-msgstr "规则很多：大列表占用大量内存。本机只有 256 MB，最好保留默认列表。"
+msgid "Many rules: large lists cost a lot of memory. Better stay with the default list."
+msgstr "规则很多：大列表占用大量内存。最好保留默认列表。"
 
 #, fuzzy
 msgid "AdGuard Home is starting – the first time takes a while."
@@ -9086,6 +9086,22 @@ msgstr "仍然重启"
 #, fuzzy
 msgid "Power off anyway"
 msgstr "仍然关机"
+
+#, fuzzy
+msgid "applying the change …"
+msgstr "正在应用更改 …"
+
+#, fuzzy
+msgid "This box has little memory. Starting the DNS filter can take several minutes, and the box is slow meanwhile."
+msgstr "此设备内存较少。启动 DNS 过滤器可能需要几分钟，期间设备会变慢。"
+
+#, fuzzy
+msgid "This box has little memory and no swap space. The DNS filter may not start here, and the box becomes very slow."
+msgstr "此设备内存较少且没有交换空间。DNS 过滤器可能无法启动，设备会变得非常慢。"
+
+#, fuzzy
+msgid "AdGuard Home does not answer."
+msgstr "AdGuard Home 没有响应。"
 
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
