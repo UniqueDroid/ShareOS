@@ -71,6 +71,10 @@ async function run(b, env, test) {
 		});
 		await run(b, { MOCK_RAM: '58,1023' }, async (p, text) => {
 			check('little memory with swap: it takes longer', /can take several minutes/.test(await text()), (await text()).slice(0, 200));
+			await p.check('#f-df input[name=enabled]');
+			await p.click('#f-df button[type=submit]');
+			const ok = await p.waitForFunction(() => /is starting and loading the block lists\./.test(document.querySelector('.dfv')?.innerText || ''), null, { timeout: 12000 }).then(() => true, () => false);
+			check('and while it starts nothing promises a minute', ok && !/about a minute/.test(await text()));
 			if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 		});
 	} finally { await b.close(); }

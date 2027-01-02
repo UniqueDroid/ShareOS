@@ -11,12 +11,20 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 
 ## Unreleased
 
-- **Kernel 6.18.71** (from 6.18.70): fixes of the SMB server, overlayfs, TCP and the watchdog of the DNS-327L. On the DNS-323 this update writes kernel and start system to the flash once (revision 5). (#372)
-- **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
-- **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
+## 0.4.0-beta.8
+
+The web interface stays quick and signed in with many sensors and with the DNS filter; Xiaomi cameras in the live view; a newer kernel.
+
+**DNS-323:** this update writes kernel and start system to the flash once, which takes up to ten minutes – the box must not lose power meanwhile.
+
 - **Sensors: the graph of a day with many values no longer signs everybody out.** About a dozen sensors with a value every 30 seconds were enough; such a day is now shown in means of five minutes, and the web interface does not wait for it. (#374)
-- **DNS-1200-05 and DNS-323: right after an update the firmware page no longer asks for another restart.** For about a minute the box checks the new system, and a restart in that time would go back to the previous one; the page says so and then shows the result by itself, and *Restart* and *Power off* warn. (#379, #381)
-- **DNS filter: the web interface no longer waits for AdGuard Home,** not while it starts and not when it hangs. A start that gets nowhere is ended and says why, and a box with little memory is told so before the filter is switched on. (#382, #384)
+- **DNS filter: the web interface no longer waits for AdGuard Home,** not while it starts and not when it hangs. A start that gets nowhere is ended and says why, and a box with little memory is told so before the filter is switched on. (#382, #384, #385)
+- **DNS-1200-05 and DNS-323: right after an update the firmware page no longer asks for another restart.** For about a minute the box checks the new system, and a restart in that time would go back to the previous one; the page says so and then shows the result by itself, *Restart* and *Power off* warn, and a restore or factory reset waits. (#379, #381, #385)
+- **Update channel: a new box gets its updates.** As long as every version is a beta version, the first-time setup has *Beta* selected, and on *Stable* the firmware page says that there is no finished version yet instead of "up to date". A box that is set up keeps its channel. (#385)
+- **Xiaomi cameras (Mi Home) in the live view,** with the system app *go2rtc*: sign in to the Xiaomi account once, choose the camera from its list. The picture stays in the home network, but Xiaomi hands out the keys for it, so the box needs the internet. For now over SSH and for apps (`ShareOS.camera.xiaomi`). (#378)
+- **Security: apps and services on the box can no longer reach what belongs to root.** The camera service's API needs its own account, FTP leaves out a share folder that was swapped for a link, and WireGuard, FTP, the cameras, printers, scanner and sensors no longer use a state folder that another program made first. (#372)
+- **Kernel 6.18.71** (from 6.18.70): fixes of the SMB server, overlayfs, TCP and the watchdog of the DNS-327L. (#372)
+- **Buildroot 2026.08.3:** security fixes for expat and zstd in the firmware; the system apps get Go 1.27.4, OpenSSL 3.5.10 and Mosquitto 2.1.4 with their next update. (#372)
 - **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
 - **DNS filter and Zabbix agent: errors in the language of the box.** Why the DNS filter did not start, an entry or a list was not taken, or a setting of the Zabbix agent was refused is a sentence in each of the eleven languages. (#377)
 - **MQTT broker and sensor values: errors in the language of the box.** Why the MQTT broker did not start, a port was refused or a device was not saved is a sentence in each of the eleven languages. (#380)
@@ -33,7 +41,6 @@ A new box, the DNS-327L; messages and errors in the language of the box; the fan
 - **The fan can stop while the drives sleep:** *System → Power & reset → Fan* has a switch for it, off at first, and the temperature from which the fan starts again. USB drives, SSDs and CompactFlash cards do not count. (#342)
 - **Drives that ignore their spin-down time go to sleep.** Some drives take the time set under *Storage → Drives* and keep running all the same; ShareOS now stops such a drive itself two minutes after that time, but not during a SMART self-test. (#354)
 - **Cameras, TVs and scanners that look for a NAS by NetBIOS can find the box:** *Shares → Services → SMB* has the switch *Visible to older devices (NetBIOS)*, off at first. SMB1 stays off. (#365)
-- **Xiaomi cameras (Mi Home) in the live view,** with the system app *go2rtc*: sign in to the Xiaomi account once, choose the camera from its list. The picture stays in the home network, but Xiaomi hands out the keys for it, so the box needs the internet. For now over SSH and for apps (`ShareOS.camera.xiaomi`).
 - **Names are no longer translated.** The German interface showed a folder *Media* as *Medien* and a share *shared* as *geteilt*. Files, shares, accounts, groups, drives and comments are shown as they are; names in a few selection lists can still be affected. (#333)
 - **The list of languages marks those a machine translated** – nine of the eleven – with a `*`. Corrections by native speakers are welcome: `docs/TRANSLATING.md`. (#338)
 - **Greek (Ελληνικά)** is the eleventh language of the interface, the messages and the errors. A machine translated it, so the list marks it with a `*` until native speakers have read its texts. (#350)

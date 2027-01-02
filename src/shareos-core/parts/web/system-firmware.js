@@ -48,6 +48,11 @@ function stepIndex(state) {
 
 /* ---------- update flow ----------------------------------------------------- */
 
+// What a check without any release means. On the channel Stable it is not "up to
+// date": new versions come as pre-releases, and only Beta shows those.
+const NO_STABLE = 'There is no finished version for this box yet. Choose the channel Beta to get updates.';
+const noRelease = (c) => c.channel === 'stable' ? NO_STABLE : 'no release for this device yet';
+
 // The check runs on the box in the background (check_auto) and its result
 // arrives with the status: asking GitHub inside the ubus call blocked rpcd,
 // and on a slow box every other call failed meanwhile – Offline, then the login.
@@ -74,7 +79,7 @@ async function checkUpdates(quiet = false) {
 		S.upd = s;
 		if ((s.check_failed?.time || 0) !== f0 && (s.check?.time || 0) === t0) throw new RpcError(boxText(s.check_failed) || 'no answer from GitHub', 'app');
 		S.check = { ...s.check, current: s.current };
-		if (!quiet) toast(S.check.update_available ? `Update ${S.check.latest} available.` : 'ShareOS is up to date.');
+		if (!quiet) toast(S.check.update_available ? `Update ${S.check.latest} available.` : S.check.releases?.length ? 'ShareOS is up to date.' : noRelease(S.check));
 	} catch (e) {
 		if (!quiet && e.code !== 'auth') toast('Check failed: ' + e.message, true);
 	}
@@ -129,9 +134,11 @@ function fwSeal(title, small = false) {
 
 Object.assign(SYS, {
 	firmware() {
-		const i = S.info || {}, u = S.upd || {}, c = S.check;
-		// the channel set on the box; a check made with the other one shows that one
-		const ch = c?.channel || u.channel || 'stable';
+		const i = S.info || {}, u = S.upd || {};
+		// the channel set on the box; a check made with the other one (before the
+		// setup, or before the channel was changed) says nothing about this one
+		const ch = u.channel || S.check?.channel || 'stable';
+		const c = S.check?.channel === ch ? S.check : null;
 		const cur = i.release?.version || u.current || '–';
 		const latest = c?.releases?.[0];
 		const busy = ['downloading', 'verifying', 'flashing'].includes(u.state);
@@ -173,6 +180,7 @@ Object.assign(SYS, {
 							<option value="stable"${ch !== 'beta' ? raw(' selected') : ''}>Stable (releases)</option>
 							<option value="beta"${ch === 'beta' ? raw(' selected') : ''}>Beta (also pre-releases)</option></select></label>
 					</div>
+					${c && ch === 'stable' && !latest ? html`<p class="note" id="no-stable" style="color:var(--amber)">${NO_STABLE}</p>` : ''}
 					<div class="acts" style="margin-top:14px"><button class="btn" type="button" data-act="check" ${S.checking || busy ? 'disabled' : ''}>${S.checking ? 'Checking …' : 'Check now'}</button></div>
 				</div>
 				${c?.releases?.length ? html`<div>
@@ -287,7 +295,9 @@ afterSystemPage('firmware', () => {
 afterSystemPage('firmware', () => {
 		$('#channel')?.addEventListener('change', async (e) => {
 			try {
-				await rpc('shareos.update', 'set_channel', { channel: e.target.value });
+				const channel = e.target.value;
+				await rpc('shareos.update', 'set_channel', { channel });
+				if (S.upd) S.upd.channel = channel;
 				checkUpdates();
 			} catch (err) { toast('Channel: ' + err.message, true); }
 		});

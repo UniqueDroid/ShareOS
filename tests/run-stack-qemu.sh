@@ -133,11 +133,15 @@ if [ "$CHECK" = "--check" ]; then
 	t "fan: custom curve stored" "$(rpc $SID shareos.hw set_fan '{"preset":"custom","off_temp":35,"full_temp":52,"half_temp":47}')" "d['result'][1]['fan']['full_temp']==52 and d['result'][1]['fan']['preset']=='custom'"
 	t "LED setting stored" "$(rpc $SID shareos.hw set_led '{"power":"blink"}')" "d['result'][1]['led']['power']=='blink'"
 	t "first run pending" "$(rpc $SID shareos.setup status)" "d['result'][1]['done']==False"
+	t "first run: a new box, and whether its version is a test version" "$(rpc $SID shareos.setup status)" "d['result'][1]['fresh']==True and d['result'][1]['beta']==('-' in '$(sed -n 's/^SHAREOS_VERSION="\?\([^"]*\)"\?$/\1/p' "$R/etc/shareos-release")')"
 	t "time zones listed" "$(rpc $SID shareos.setup zones)" "'Europe/Berlin' in d['result'][1]['zones']"
 	t "no Alt-F settings in the emulator" "$(rpc $SID shareos.setup altf)" "d['result'][1]['found']==False"
 	t "first run: bad time zone rejected" "$(rpc $SID shareos.setup apply '{"timezone":"../../etc/passwd"}')" "'time zone' in d['result'][1]['error']"
 	t "first run applied" "$(rpc $SID shareos.setup apply '{"timezone":"Europe/Vienna","channel":"beta"}')" "d['result'][1]['ok'] and 'timezone' in d['result'][1]['done']"
-	t "first run done afterwards" "$(rpc $SID shareos.setup status)" "d['result'][1]['done']==True and d['result'][1]['timezone']=='Europe/Vienna'"
+	t "first run done afterwards" "$(rpc $SID shareos.setup status)" "d['result'][1]['done']==True and d['result'][1]['fresh']==False and d['result'][1]['timezone']=='Europe/Vienna'"
+	rpc $SID shareos.setup reset >/dev/null
+	t "first run shown again: not a new box, the channel stays" "$(rpc $SID shareos.setup status)" "d['result'][1]['done']==False and d['result'][1]['fresh']==False and d['result'][1]['channel']=='beta'"
+	rpc $SID shareos.setup apply '{}' >/dev/null
 	t "a new box is dark, blue and glass" "$(rpc $SID shareos.ui get)" "[d['result'][1][k] for k in ('theme','accent','style')]==['dark','blue','glass']"
 	chroot "$R" uci -q delete shareos.ui.style; chroot "$R" uci commit shareos
 	t "settings without a style (before 0.3.0-beta.17) stay classic" "$(rpc $SID shareos.ui get)" "d['result'][1]['style']=='classic'"

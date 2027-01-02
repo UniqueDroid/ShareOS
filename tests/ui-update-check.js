@@ -83,6 +83,9 @@ async function run(b, env, page = null) {
 			check('System → Power & reset: Restart warns that the box goes back to the previous version', /goes back to the previous version/.test(s) && /Reboot anyway/i.test(s), s);
 			s = await dialog('poweroff');
 			check('and Power off too', /starts with the previous version/.test(s) && /Power off anyway/i.test(s), s);
+			await p.click('[data-act="factory"]');
+			const refused = await p.waitForFunction(() => /still checking the new system/.test([...document.querySelectorAll('.toast')].map((x) => x.textContent).join()), null, { timeout: 5000 }).then(() => true, () => false);
+			check('a factory reset does not begin meanwhile', refused && !await p.locator('dialog.dlg').count());
 			await p.evaluate(() => { location.hash = '#/system/firmware'; });
 			const done = await p.waitForFunction(() => /installed successfully/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
 			s = await text();

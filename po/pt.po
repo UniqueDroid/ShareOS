@@ -9103,6 +9103,22 @@ msgstr "Esta caixa tem pouca memória e nenhum espaço de swap. O filtro DNS tal
 msgid "AdGuard Home does not answer."
 msgstr "O AdGuard Home não responde."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "A caixa ainda está verificando o novo sistema. Aguarde cerca de um minuto."
+
+#, fuzzy
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr "O AdGuard Home está a iniciar e a carregar as listas de bloqueio."
+
+#, fuzzy
+msgid "Finished versions only. Until the next one is released, this box gets no updates."
+msgstr "Só versões finais. Até sair a próxima, este aparelho não recebe atualizações."
+
+#, fuzzy
+msgid "There is no finished version for this box yet. Choose the channel Beta to get updates."
+msgstr "Ainda não há uma versão final para este aparelho. Escolha o canal Beta para receber atualizações."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

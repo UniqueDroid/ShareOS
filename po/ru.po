@@ -9103,6 +9103,22 @@ msgstr "У этого устройства мало памяти и нет ра�
 msgid "AdGuard Home does not answer."
 msgstr "AdGuard Home не отвечает."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "Устройство ещё проверяет новую систему. Подождите около минуты."
+
+#, fuzzy
+msgid "AdGuard Home is starting and loading the block lists."
+msgstr "AdGuard Home запускается и загружает списки блокировки."
+
+#, fuzzy
+msgid "Finished versions only. Until the next one is released, this box gets no updates."
+msgstr "Только готовые версии. До выхода следующей это устройство не получает обновлений."
+
+#, fuzzy
+msgid "There is no finished version for this box yet. Choose the channel Beta to get updates."
+msgstr "Для этого устройства пока нет готовой версии. Выберите канал «Бета», чтобы получать обновления."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

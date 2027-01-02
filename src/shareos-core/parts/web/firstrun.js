@@ -67,6 +67,8 @@ async function recoveryEnd(args) {
 
 const FR_STEPS = ['Language', 'Alt-F', 'Password', 'Name & time', 'Updates', 'Done'];
 
+const frChannel = (st) => st.fresh && st.beta ? 'beta' : st.channel;
+
 async function checkFirstRun(force = false, known = null) {
 	try {
 		const st = known || await rpc('shareos.setup', 'status');
@@ -83,8 +85,10 @@ async function checkFirstRun(force = false, known = null) {
 		try { step = +(sessionStorage.getItem('shareos.frstep') || 0); } catch (e) { }
 		// what is on the disks, for the last step (not fatal when it fails)
 		const storage = await rpc('shareos.storage', 'status').catch(() => null);
+		// A new box with a test version: only the channel Beta brings it updates.
+		// A channel somebody chose before (setup shown again) stays.
 		S.fr = { step, st, storage, zones: z.zones, altf: a, use_altf: !!a.found, hostname: a.found && a.hostname ? a.hostname : st.hostname,
-			timezone: a.found && a.timezone && z.zones.includes(a.timezone) ? a.timezone : st.timezone, channel: st.channel, password: '' };
+			timezone: a.found && a.timezone && z.zones.includes(a.timezone) ? a.timezone : st.timezone, channel: frChannel(st), password: '' };
 		renderMain();
 	} catch (e) {
 		// not fatal: the box works without the wizard
@@ -131,7 +135,7 @@ function firstRunView() {
 			</div>
 			<p class="note">The box appears under this name on the network. The clock sets itself via NTP.</p>`;
 	} else if (f.step === 4) {
-		body = html`<div style="display:grid;gap:10px;max-width:640px">${[['stable', 'Stable', 'Finished versions only – recommended.'], ['beta', 'Beta', 'Test versions too, with new features earlier.']].map(([id, t, d]) => html`
+		body = html`<div style="display:grid;gap:10px;max-width:640px">${[['stable', 'Stable', f.st.beta ? 'Finished versions only. Until the next one is released, this box gets no updates.' : 'Finished versions only – recommended.'], ['beta', 'Beta', 'Test versions too, with new features earlier.']].map(([id, t, d]) => html`
 			<label class="panel" style="cursor:pointer;display:flex;gap:12px;align-items:flex-start;${f.channel === id ? 'border-color:var(--accent);box-shadow:var(--glow)' : ''}">
 				<input type="radio" name="fr-channel" value="${id}"${f.channel === id ? raw(' checked') : ''} style="margin-top:4px;accent-color:var(--accent)">
 				<span><b class="name" style="font-size:14px">${t}</b><br><span class="mut" style="font-size:12px">${d}</span></span></label>`)}</div>
@@ -224,6 +228,8 @@ function frGo(d) {
 }
 
 function frEnd(next) {
+	// the box may have asked GitHub before, with the channel it came with
+	if (S.fr?.newChannel) { if (S.upd) S.upd.channel = S.fr.newChannel; checkUpdates(true); }
 	S.fr = null;
 	try { sessionStorage.removeItem('shareos.frstep'); } catch (e) { }
 	S.info = null; tick();
@@ -258,7 +264,11 @@ Object.assign(ACTIONS, {
 	'fr-back'() { frCollect(); frGo(-1); },
 	async 'fr-skip'() {
 		if (!await confirmDlg('Skip first-time setup?', S.fr?.st?.default_password !== false ? 'Everything can be set later under System. The password stays "shareos" until you change it.' : 'Everything can be set later under System.', 'Skip')) return;
-		try { await rpc('shareos.setup', 'apply', {}); } catch (e) { }
+		const f = S.fr, channel = f?.st ? frChannel(f.st) : '';
+		try {
+			await rpc('shareos.setup', 'apply', channel ? { channel } : {});
+			if (channel && channel !== f.st.channel) f.newChannel = channel;
+		} catch (e) { }
 		frEnd('overview');
 	},
 	async 'fr-finish'(el) {
@@ -268,6 +278,7 @@ Object.assign(ACTIONS, {
 			const tzChanged = f.timezone !== f.st.timezone;
 			await rpc('shareos.setup', 'apply', { altf: f.altf.found && f.use_altf, password: f.password,
 				hostname: f.hostname !== f.st.hostname ? f.hostname : '', timezone: tzChanged ? f.timezone : '', channel: f.channel });
+			if (f.channel !== f.st.channel) f.newChannel = f.channel;
 			toast('First-time setup finished.');
 			frEnd(el.dataset.next);
 		} catch (e) { toast(e.message, true); el.disabled = false; }

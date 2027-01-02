@@ -218,9 +218,9 @@ df stop >/dev/null
 # (/opt/shareos/sysapps is a link that only holds inside the chroot)
 AG=/opt/shareos/sysapps/dnsfilter/bin/AdGuardHome
 run "mv $AG $AG.real; printf '#!/bin/sh\n# never gets ready\nwhile :; do sleep 1; done\n' > $AG; chmod 755 $AG"
-sed -i 's/^const LOAD_MAX = 300/const LOAD_MAX = 5/' $R/usr/sbin/shareos-dnsfilter
+sed -i 's/^const LOAD_MAX = 900/const LOAD_MAX = 5/' $R/usr/sbin/shareos-dnsfilter
 check "a start that gets nowhere: ended, the reason stays for the page" "! df start >/dev/null; ub status | js \"not d['running'] and d['enabled'] and d['start_error']\" && [ ! -e $R/tmp/shareos-dnsfilter/pid ]"
-sed -i 's/^const LOAD_MAX = 5/const LOAD_MAX = 300/' $R/usr/sbin/shareos-dnsfilter
+sed -i 's/^const LOAD_MAX = 5/const LOAD_MAX = 900/' $R/usr/sbin/shareos-dnsfilter
 run "mv $AG.real $AG"; df start >/dev/null; wait_ready 120
 check "switched off: stopped" "ub set '{\"enabled\":false}' | js \"not d['running'] and not d['enabled']\" && [ \"\$(dnsq ads.shareos-test.example)\" = timeout ]"
 check "boot while off: not started" "df boot | js \"d.get('started')==False\""

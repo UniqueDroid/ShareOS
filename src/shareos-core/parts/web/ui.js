@@ -194,6 +194,13 @@ function uncover() { coverEl?.remove(); coverEl = null; }
 async function onTrial() {
 	try { return !!(await rpc('shareos.update', 'status')).trial; } catch (e) { return false; }
 }
+// what changes the settings and restarts then does not begin meanwhile: the
+// previous system would start with them
+async function trialRefused() {
+	const t = await onTrial();
+	if (t) toast('The box is still checking the new system. Please wait about a minute.', true);
+	return t;
+}
 
 // after reboot / restart: wait until the box answers again, then reload
 // Restart the box and wait for it. The box can refuse (while an update writes

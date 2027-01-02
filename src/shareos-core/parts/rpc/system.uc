@@ -437,8 +437,10 @@ add_methods({
 
 		status: {
 			call: function() {
-				let c = cursor();
-				return { done: c.get('shareos', 'setup', 'done') == '1', default_password: default_password(), hostname: read_trim('/proc/sys/kernel/hostname'),
+				let c = cursor(), done = c.get('shareos', 'setup', 'done') == '1';
+				// beta: the version that runs is a test version (0.4.0-beta.8);
+				// fresh: nobody went through or skipped the setup of this box yet
+				return { done, fresh: !done && c.get('shareos', 'setup', 'again') != '1', beta: index(release().version ?? '', '-') > 0, default_password: default_password(), hostname: read_trim('/proc/sys/kernel/hostname'),
 					timezone: timezone(), lang: c.get('shareos', 'ui', 'lang') ?? 'en', channel: c.get('shareos', 'update', 'channel') ?? 'stable' };
 			}
 		},
@@ -483,6 +485,7 @@ add_methods({
 				let c = cursor();
 				c.set('shareos', 'setup', 'setup');
 				c.set('shareos', 'setup', 'done', '0');
+				c.set('shareos', 'setup', 'again', '1');
 				c.commit('shareos');
 				return { ok: true };
 			}

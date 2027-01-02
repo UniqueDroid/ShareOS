@@ -100,8 +100,9 @@ const STATE = RUN + '/state.json';
 const START = RUN + '/start.log';      // why the last start failed
 const SELF = '/usr/sbin/shareos-dnsfilter';
 // seconds a start may take: until the lists are loaded (DNS answers), and then
-// until AdGuard Home answers its API
-const LOAD_MAX = 300, API_MAX = 120;
+// until AdGuard Home answers its API. Loading took four minutes on a DNS-323
+// (64 MB, measured 2 Jan 2027): a start that is only slow must not be ended
+const LOAD_MAX = 900, API_MAX = 120;
 const SMALL_MB = 200;                  // less memory than that: a warning
 const SETUP_PORT = 3053;
 const WARN_RULES = 300000;
