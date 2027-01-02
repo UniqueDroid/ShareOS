@@ -9072,6 +9072,22 @@ msgstr "Το νέο σύστημα εκτελείται"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– η συσκευή το ελέγχει για περίπου ένα λεπτό. Μην την επανεκκινήσετε ακόμη, αλλιώς θα επιστρέψει στην προηγούμενη έκδοση."
 
+#, fuzzy
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "Η συσκευή ελέγχει ακόμη το νέο σύστημα. Αν επανεκκινηθεί τώρα, θα επιστρέψει στην προηγούμενη έκδοση. Περιμένετε περίπου ένα λεπτό."
+
+#, fuzzy
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "Η συσκευή ελέγχει ακόμη το νέο σύστημα. Αν απενεργοποιηθεί τώρα, θα ξεκινήσει μετά με την προηγούμενη έκδοση. Περιμένετε περίπου ένα λεπτό."
+
+#, fuzzy
+msgid "Reboot anyway"
+msgstr "Επανεκκίνηση ούτως ή άλλως"
+
+#, fuzzy
+msgid "Power off anyway"
+msgstr "Απενεργοποίηση ούτως ή άλλως"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

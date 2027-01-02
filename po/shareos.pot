@@ -6804,6 +6804,18 @@ msgstr ""
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr ""
 
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr ""
+
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr ""
+
+msgid "Reboot anyway"
+msgstr ""
+
+msgid "Power off anyway"
+msgstr ""
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 msgctxt "folder:shared"
 msgid "Shared"

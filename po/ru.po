@@ -9071,6 +9071,22 @@ msgstr "Новая система работает"
 msgid "– the box checks it for about a minute. Do not restart it yet, or it goes back to the previous version."
 msgstr "– устройство проверяет её около минуты. Пока не перезагружайте его, иначе оно вернётся к предыдущей версии."
 
+#, fuzzy
+msgid "The box is still checking the new system. If it restarts now, it goes back to the previous version. Please wait about a minute."
+msgstr "Устройство ещё проверяет новую систему. Если перезагрузить его сейчас, оно вернётся к предыдущей версии. Подождите около минуты."
+
+#, fuzzy
+msgid "The box is still checking the new system. If it is switched off now, it starts with the previous version afterwards. Please wait about a minute."
+msgstr "Устройство ещё проверяет новую систему. Если выключить его сейчас, потом оно запустится с предыдущей версией. Подождите около минуты."
+
+#, fuzzy
+msgid "Reboot anyway"
+msgstr "Всё равно перезагрузить"
+
+#, fuzzy
+msgid "Power off anyway"
+msgstr "Всё равно выключить"
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"
