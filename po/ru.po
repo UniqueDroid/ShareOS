@@ -9103,6 +9103,10 @@ msgstr "У этого устройства мало памяти и нет ра�
 msgid "AdGuard Home does not answer."
 msgstr "AdGuard Home не отвечает."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "Устройство ещё проверяет новую систему. Подождите около минуты."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

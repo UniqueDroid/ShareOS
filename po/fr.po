@@ -9103,6 +9103,10 @@ msgstr "Ce boîtier a peu de mémoire et aucun espace d’échange (swap). Le fi
 msgid "AdGuard Home does not answer."
 msgstr "AdGuard Home ne répond pas."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "Le boîtier vérifie encore le nouveau système. Veuillez patienter environ une minute."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

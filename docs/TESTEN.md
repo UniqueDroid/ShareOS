@@ -1234,7 +1234,7 @@ liegen einmal im Flash. Dateien: das Release oder das Artefakt `shareos-dns323-l
 
 1. Mit einem Dutzend Sensoren, die alle 30 Sekunden einen Wert senden, *SensorBoard* ein paar Minuten auf *Tag* offen lassen: Die Kurven sind da, und niemand wird abgemeldet. Im Terminal zeigt `pidof rpcd` vorher und nachher dieselbe Zahl.
 2. Ohne so viele Sensoren: `echo '{"ids":[1],"from":'$(($(date +%s) - 86400))',"to":'$(date +%s)',"step":300}' | shareos-sensors data` antwortet mit `"step": 300` und je fünf Minuten einem Mittelwert, dem kleinsten und dem größten Wert des ersten Sensors.
-3. DNS-1200-05: Nach dem Neustart eines Updates sofort *System → Firmware* öffnen. Dort steht *Das neue System läuft*, und es wird kein Neustart verlangt; nach etwa einer Minute erscheint das Ergebnis des Updates, ohne die Seite neu zu laden. In dieser Minute warnen *Neustart* und *Ausschalten* unter *System → Energie & Reset*, dass die Box zur vorherigen Version zurückkehren würde – *Abbrechen* wählen. (Schon das erste Update auf 0.4.0-beta.8 zeigt das: Das neue System zeichnet die Seite.)
+3. DNS-1200-05: Nach dem Neustart eines Updates sofort *System → Firmware* öffnen. Dort steht *Das neue System läuft*, und es wird kein Neustart verlangt; nach etwa einer Minute erscheint das Ergebnis des Updates, ohne die Seite neu zu laden. In dieser Minute warnen *Neustart* und *Ausschalten* unter *System → Energie & Reset*, dass die Box zur vorherigen Version zurückkehren würde – *Abbrechen* wählen; das Zurücksetzen auf Werkseinstellungen beginnt nicht und bittet zu warten. (Schon das erste Update auf 0.4.0-beta.8 zeigt das: Das neue System zeichnet die Seite.)
 
 ## 14zzl. DNS-Filter im Hintergrund (0.4.0-beta.8)
 

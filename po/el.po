@@ -9104,6 +9104,10 @@ msgstr "Αυτή η συσκευή έχει λίγη μνήμη και καθό�
 msgid "AdGuard Home does not answer."
 msgstr "Το AdGuard Home δεν απαντά."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "Η συσκευή ελέγχει ακόμη το νέο σύστημα. Περιμένετε περίπου ένα λεπτό."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

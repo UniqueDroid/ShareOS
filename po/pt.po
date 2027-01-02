@@ -9103,6 +9103,10 @@ msgstr "Esta caixa tem pouca memória e nenhum espaço de swap. O filtro DNS tal
 msgid "AdGuard Home does not answer."
 msgstr "O AdGuard Home não responde."
 
+#, fuzzy
+msgid "The box is still checking the new system. Please wait about a minute."
+msgstr "A caixa ainda está verificando o novo sistema. Aguarde cerca de um minuto."
+
 #. Name of a folder the box creates on the disks (no "/", not starting with ".")
 #, fuzzy
 msgctxt "folder:shared"

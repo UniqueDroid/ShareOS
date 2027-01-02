@@ -446,6 +446,7 @@ afterSystemPage('general', () => {
 					<div class="acts" style="margin-top:10px"><button class="btn danger" type="button" id="restore-apply">Restore</button></div>`.s;
 				$('#restore-apply').addEventListener('click', async () => {
 					if (flashingNow()) { flashingRefused(); return; }
+					if (await trialRefused()) return;
 					if (!await confirmDlg('Restore settings?', 'Root password, network, name, time zone and drives come from the backup right away, then the box restarts. You choose the rest afterwards in recovery mode.', 'Restore and restart', true)) return;
 					try {
 						await rpc('shareos.backup', 'restore', { content, password: f.pw.value, apply: true });
@@ -554,6 +555,7 @@ Object.assign(ACTIONS, {
 		cover('Box is powering off', 'You can close this window.');
 	},
 	async factory() {
+		if (await trialRefused()) return;
 		if (!await confirmDlg('Factory reset?', 'All settings and installed packages are erased, then the box reboots. Afterwards it has no password: press the USB button on its front or briefly the reset button, then choose a new one.', 'Reset', true)) return;
 		try { await rpc('shareos.system', 'factory_reset', { confirm: true }); } catch (e) { toast(e.message, true); return; }
 		stopPolling();
