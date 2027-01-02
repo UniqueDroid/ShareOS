@@ -53,6 +53,7 @@
 //
 import { readfile, writefile, rename, unlink, stat, lstat, popen, chmod, lsdir } from 'fs';
 import { cursor } from 'uci';
+import { failure, shown } from '../share/shareos/texts.uc';
 
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
 const PATHS = getenv('SHAREOS_CAMERA_PATH') ?? '/usr/sbin:/usr/bin:/sbin:/bin';
@@ -63,7 +64,6 @@ const USER = 'camera';
 const ARP = RUN + '/arp';
 // the sign-in to Xiaomi: token kept in DIR, the rest only while it lasts
 const TOKEN = DIR + '/xiaomi.json';
-const CLOUD = 'Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection';
 // (XRUN is root's; the helper owns only XDIR)
 const XRUN = ROOT + '/run/shareos-camera-xiaomi', XDIR = XRUN + '/go2rtc';
 const XPID = XRUN + '/pid', XCONF = XDIR + '/go2rtc.yaml', XSOCK = XDIR + '/socket', XSTATE = XRUN + '/state.json';
@@ -99,7 +99,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is a kind with values (usr/share/shareos/texts.uc): the sentence in
+// the language of the box, with error_kind and error_args
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 // a folder of this account (root) below /tmp: whatever another account put
 // there first – a link, a file, a folder of its own – goes, so root never
 // writes into a folder someone else controls
@@ -108,7 +110,7 @@ function own_dir(d, mode) {
 	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
 	sh('mkdir -p ' + shq(d));
 	s = lstat(d);
-	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	if (!s || s.type != 'directory' || s.uid != me) die('dir-not-writable', { dir: d });
 	chmod(d, mode);
 }
 function stdin_json() { let j = jparse(readfile('/dev/stdin') ?? 'null'); return type(j) == 'object' ? j : {}; }
@@ -378,7 +380,7 @@ function apps_passable() {
 
 function start() {
 	let c = conf(), b = backend(c);
-	if (!b) die('no camera program installed (system app "mediamtx" or "go2rtc" in the store)');
+	if (!b) die('cam-no-program');
 	if (pid()) return b;
 	let cams = cameras();
 	service_user();
@@ -412,7 +414,8 @@ function start() {
 	if (!pid() || curl(be.probe, be.api_auth).status != 200) {
 		let tail = trim(sh('tail -n 3 ' + shq(LOG)).out || r.out);
 		stop();
-		die(b + ' did not start: ' + tail);
+		if (tail == '') die('cam-not-started-silent', { program: b });
+		die('cam-not-started', { program: b, detail: tail });
 	}
 	return b;
 }
@@ -456,16 +459,16 @@ function set_main(k, v) {
 
 function cmd_set() {
 	let a = stdin_json(), old = conf();
-	if (a.backend != null && !(a.backend in { '': 1, auto: 1, mediamtx: 1, go2rtc: 1 })) die('unknown program');
-	if (a.backend in BACKENDS && !installed(a.backend)) die(a.backend + ' is not installed (system app in the store)');
+	if (a.backend != null && !(a.backend in { '': 1, auto: 1, mediamtx: 1, go2rtc: 1 })) die('cam-program-unknown');
+	if (a.backend in BACKENDS && !installed(a.backend)) die('cam-program-not-installed', { program: a.backend });
 	if (a.folder != null && a.folder !== '') {
-		if (!text_ok(a.folder, 200) || !match(a.folder, FOLDER_RE)) die('the folder must be inside a share (/mnt/<volume>/…)');
-		if (!mounted(match(a.folder, VOL_RE)[1])) die('the volume of this folder is not mounted');
-		if (!folder_real(a.folder)) die('the folder must not be a link or lie behind one');
-		if (!folder_ok(a.folder)) die('choose a new folder for the recordings – the box creates it for the camera service');
+		if (!text_ok(a.folder, 200) || !match(a.folder, FOLDER_RE)) die('cam-folder-outside');
+		if (!mounted(match(a.folder, VOL_RE)[1])) die('cam-folder-unmounted');
+		if (!folder_real(a.folder)) die('cam-folder-link');
+		if (!folder_ok(a.folder)) die('cam-folder-taken');
 	}
-	if (a.keep_days != null && !(type(a.keep_days) == 'int' && a.keep_days >= 1 && a.keep_days <= 365)) die('keep_days: 1 … 365');
-	if (a.keep_gb != null && !(type(a.keep_gb) == 'int' && a.keep_gb >= 0 && a.keep_gb <= 100000)) die('keep_gb: 0 … 100000');
+	if (a.keep_days != null && !(type(a.keep_days) == 'int' && a.keep_days >= 1 && a.keep_days <= 365)) die('cam-keep-days');
+	if (a.keep_gb != null && !(type(a.keep_gb) == 'int' && a.keep_gb >= 0 && a.keep_gb <= 100000)) die('cam-keep-gb');
 	if (a.enabled != null) set_main('enabled', a.enabled ? '1' : '0');
 	if (a.backend != null) set_main('backend', a.backend == 'auto' ? '' : a.backend);
 	if (a.folder != null) set_main('folder', a.folder);
@@ -495,25 +498,25 @@ function cmd_cam_set() {
 	let a = stdin_json(), cams = cameras(), cur = null;
 	if (a.id != null) {
 		for (let cam in cams) if (cam.id == a.id) cur = cam;
-		if (!cur) die('unknown camera');
-	} else if (length(cams) >= MAX_CAMS) die('at most ' + MAX_CAMS + ' cameras');
+		if (!cur) die('cam-unknown');
+	} else if (length(cams) >= MAX_CAMS) die('cam-max', { max: MAX_CAMS });
 	let name = a.name ?? cur?.name;
-	if (!text_ok(name, 40) || trim(name) == '') die('the name needs 1 to 40 characters');
+	if (!text_ok(name, 40) || trim(name) == '') die('cam-name-invalid');
 	let url = a.url ?? cur?.url, sub = a.sub_url ?? cur?.sub_url ?? '';
 	// the account goes in its own fields, not into the address
-	for (let u in [ url, sub ]) if (index(u ?? '', '@') >= 0) die('put the account into user and password, not into the address');
+	for (let u in [ url, sub ]) if (index(u ?? '', '@') >= 0) die('cam-account-in-url');
 	let xm = is_xiaomi(url), form = xm ? 'xiaomi://<IPv4>?did=…&model=…&region=…' : 'rtsp://<camera>[:port]/<path>';
-	if (!text_ok(url, 300) || !match(url, xm ? XIAOMI_RE : URL_RE)) die('invalid address (' + form + ')');
-	if (sub != '' && (!text_ok(sub, 300) || !match(sub, xm ? XIAOMI_RE : URL_RE))) die('invalid second address (' + form + ')');
-	if (xm && backend() == 'mediamtx') die('Xiaomi cameras need go2rtc: choose it as the program');
-	if (xm && (a.user || a.password)) die('a Xiaomi camera uses the Xiaomi account, not user and password');
+	if (!text_ok(url, 300) || !match(url, xm ? XIAOMI_RE : URL_RE)) die('cam-url-invalid', { form });
+	if (sub != '' && (!text_ok(sub, 300) || !match(sub, xm ? XIAOMI_RE : URL_RE))) die('cam-suburl-invalid', { form });
+	if (xm && backend() == 'mediamtx') die('cam-xiaomi-needs-go2rtc');
+	if (xm && (a.user || a.password)) die('cam-xiaomi-own-account');
 	let mac = xm ? a.mac ?? cur?.mac ?? '' : '';
-	if (mac != '' && !(type(mac) == 'string' && match(mac, MAC_RE))) die('invalid hardware address (xx:xx:xx:xx:xx:xx)');
+	if (mac != '' && !(type(mac) == 'string' && match(mac, MAC_RE))) die('cam-mac-invalid');
 	// what belonged to the RTSP address goes when a camera becomes a Xiaomi one
 	if (xm) { a.user = ''; a.password = ''; }
 	let user = a.user ?? cur?.user ?? '';
-	if (!text_ok(user, 64)) die('the account has at most 64 characters');
-	if (a.password != null && !text_ok(a.password, 128)) die('the password has at most 128 characters');
+	if (!text_ok(user, 64)) die('cam-account-long');
+	if (a.password != null && !text_ok(a.password, 128)) die('cam-password-long');
 	let id = cur ? cur.id : id_from(name);
 	let c = cfg(), s = sec(id);
 	c.set('camera', s, 'cam');
@@ -537,9 +540,9 @@ function cmd_cam_set() {
 }
 
 function cmd_cam_remove(id) {
-	if (!match(id ?? '', ID_RE)) die('unknown camera');
+	if (!match(id ?? '', ID_RE)) die('cam-unknown');
 	let c = cfg();
-	if (c.get('camera', sec(id)) != 'cam') die('unknown camera');
+	if (c.get('camera', sec(id)) != 'cam') die('cam-unknown');
 	c.delete('camera', sec(id));
 	c.commit('camera');
 	unlink(DIR + '/' + id + '.pw');
@@ -549,7 +552,7 @@ function cmd_cam_remove(id) {
 
 function cmd_access() {
 	let b = backend(), tls = !!tls_files();
-	if (!b) die('no camera program installed (system app "mediamtx" or "go2rtc" in the store)');
+	if (!b) die('cam-no-program');
 	let host = rd(ROOT + '/proc/sys/kernel/hostname') || 'shareos';
 	let web = tls ? 'https' : 'http', p = BACKENDS[b].ports, l = {};
 	for (let cam in cameras()) {
@@ -586,11 +589,12 @@ function xstate_read() {
 	let s = jparse(readfile(XSTATE) || 'null');
 	if (type(s) != 'object') s = { state: 'idle' };
 	// a job that died leaves "running" behind
-	if (s.state == 'running' && time() - (s.time ?? 0) > 120) s = { state: 'error', error: 'no answer from Xiaomi' };
+	if (s.state == 'running' && time() - (s.time ?? 0) > 120) s = { state: 'error', ...failure('cam-xiaomi-no-answer', {}) };
 	delete s.time;
-	return { account: account()?.id, ...s };
+	// the sentence in the language of today, not of the day it was kept
+	return { account: account()?.id, ...shown(s) };
 }
-function xfail(msg) { end(XPID); sh('rm -rf ' + shq(XDIR)); xstate({ state: 'error', error: msg }); out(xstate_read()); exit(1); }
+function xfail(kind, args) { end(XPID); sh('rm -rf ' + shq(XDIR)); xstate({ state: 'error', ...failure(kind, args ?? {}) }); out(xstate_read()); exit(1); }
 
 // go2rtc with nothing but its Xiaomi page, on a socket below a folder only the
 // service user and root can enter; it ends by itself after ten minutes
@@ -606,7 +610,7 @@ function helper_start(a) {
 	let cmd = sprintf('exec timeout 600 env GOMEMLIMIT=32MiB GOGC=30 %s -config %s >/dev/null 2>&1', shq(BACKENDS.go2rtc.bin), shq(XCONF));
 	sh(sprintf('start-stop-daemon -S -b -m -p %s -c %s -x /bin/sh -- -c %s', shq(XPID), USER, shq(cmd)));
 	for (let i = 0; i < 50 && !stat(XSOCK); i++) sh('sleep 0.2');
-	if (!stat(XSOCK)) xfail('go2rtc did not start');
+	if (!stat(XSOCK)) xfail('cam-not-started-silent', { program: 'go2rtc' });
 }
 function helper(path, body) {
 	let f = XRUN + '/body';
@@ -617,22 +621,28 @@ function helper(path, body) {
 	let i = rindex(r.out, '\n');
 	return { status: i >= 0 ? +substr(r.out, i + 1) : 0, body: i >= 0 ? substr(r.out, 0, i) : '' };
 }
-function reason(r) { return r.status ? substr(replace(trim(r.body), /[[:cntrl:]]+/g, ' '), 0, 200) || 'failed' : 'no answer from Xiaomi'; }
+// why Xiaomi (through go2rtc) refused: what it said, when it said something
+function refused(r) {
+	if (!r.status) xfail('cam-xiaomi-no-answer');
+	let detail = substr(replace(trim(r.body), /[[:cntrl:]]+/g, ' '), 0, 200);
+	if (detail == '') xfail('cam-xiaomi-failed');
+	xfail('cam-xiaomi-refused', { detail });
+}
 
 function login(a) {
 	let step = a.username != null ? 'username' : a.captcha != null ? 'captcha' : 'verify';
 	if (step == 'username') helper_start(null);
-	else if (!pid(XPID)) xfail('the sign-in took too long, start again');
+	else if (!pid(XPID)) xfail('cam-xiaomi-timeout');
 	let body = step + '=' + pct(a[step]) + (step == 'username' ? '&password=' + pct(a.password) : '');
 	let r = helper('', body), j = r.status == 401 ? jparse(r.body) : null;
 	if (type(j) == 'object' && j.captcha) { xstate({ state: 'captcha', captcha: j.captcha }); return; }
 	let to = type(j) == 'object' ? j.verify_email ?? j.verify_phone : null;
 	if (to) { xstate({ state: 'verify', verify: to }); return; }
-	if (r.status != 200) xfail(reason(r));
+	if (r.status != 200) refused(r);
 	let m = match(readfile(XCONF) ?? '', /\nxiaomi:\n[ \t]+["']?([0-9]+)["']?:[ \t]*["']?([^"' \t\r\n]+)/);
 	end(XPID);
 	sh('rm -rf ' + shq(XDIR));
-	if (!m) xfail('Xiaomi gave no token');
+	if (!m) xfail('cam-xiaomi-no-token');
 	private_dir();
 	sh('umask 077; : > ' + shq(TOKEN));
 	writefile(TOKEN, sprintf('%J\n', { id: m[1], token: m[2] }));
@@ -644,13 +654,13 @@ function login(a) {
 
 function list(region) {
 	let a = account();
-	if (!a) xfail('sign in to Xiaomi first');
+	if (!a) xfail('cam-xiaomi-sign-in-first');
 	helper_start(a);
 	let r = helper('?id=' + a.id + '&region=' + region), j = jparse(r.body), l = [];
 	end(XPID);
 	sh('rm -rf ' + shq(XDIR));
 	// 404 "no sources": the account has no cameras in this region
-	if (r.status != 200 && !(r.status == 404 && index(r.body, 'no sources') >= 0)) xfail(reason(r));
+	if (r.status != 200 && !(r.status == 404 && index(r.body, 'no sources') >= 0)) refused(r);
 	for (let s in (type(j) == 'object' && type(j.sources) == 'array' ? j.sources : [])) {
 		let u = match(s.url ?? '', /@([0-9.]+)\?(did=[^&]+&model=[^&]+)$/);
 		let mac = match(s.info ?? '', /mac: (([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})/);
@@ -662,20 +672,20 @@ function list(region) {
 }
 
 function cmd_xiaomi(what, args) {
-	if (!installed('go2rtc')) die('go2rtc is not installed (system app in the store)');
-	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
+	if (!installed('go2rtc')) die('cam-program-not-installed', { program: 'go2rtc' });
+	if (xstate_read().state == 'running') die('cam-xiaomi-busy');
 	let bg = index(args, 'bg') >= 0, a;
 	if (what == 'login') {
 		a = stdin_json();
 		for (let k in [ 'username', 'password', 'captcha', 'verify' ])
-			if (a[k] != null && !(text_ok(a[k], 256) && a[k] != '')) die('invalid ' + k);
+			if (a[k] != null && !(text_ok(a[k], 256) && a[k] != '')) die('cam-xiaomi-field', { field: k });
 		if (a.username != null ? a.password == null : (a.captcha == null) == (a.verify == null))
-			die('username and password, or the answer to captcha or verify');
+			die('cam-xiaomi-login-input');
 		// said before the password goes anywhere: the other cameras need no cloud
-		if (a.username != null && a.cloud !== true) die(CLOUD + ' ("cloud": true to go on)');
+		if (a.username != null && a.cloud !== true) die('cam-xiaomi-cloud');
 	} else {
 		a = { region: args[0] ?? '' };
-		if (!match(a.region, REGION_RE)) die('region: cn, de, i2, ru, sg, tw or us');
+		if (!match(a.region, REGION_RE)) die('cam-xiaomi-region');
 	}
 	xstate({ state: 'running' });
 	if (bg) {
@@ -692,13 +702,13 @@ function cmd_xiaomi(what, args) {
 function cmd_xiaomi_job(what) {
 	let f = XRUN + '/job', a = jparse(readfile(f) || 'null');
 	unlink(f);
-	if (type(a) != 'object') xfail('failed');
+	if (type(a) != 'object') xfail('cam-xiaomi-failed');
 	if (what == 'login') login(a); else list(a.region);
 }
 
 function cmd_xiaomi_logout() {
 	// a sign-in that is still running would bring the token back
-	if (xstate_read().state == 'running') die('the last request to Xiaomi is still running');
+	if (xstate_read().state == 'running') die('cam-xiaomi-busy');
 	end(XPID);
 	unlink(TOKEN);
 	sh('rm -rf ' + shq(XRUN));

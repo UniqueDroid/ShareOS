@@ -19,6 +19,7 @@ Older versions: [0.3.0](docs/changelog/0.3.0.md), [0.2.0](docs/changelog/0.2.0.m
 - **VPN: errors in the language of the box.** What WireGuard, OpenVPN and Tailscale answer when something does not work – a configuration that cannot be read, a name that is taken, a tunnel that did not start – is said in the language of the box; on an English box the sentences are the ones they were. (#375)
 - **DNS filter and Zabbix agent: errors in the language of the box.** Why the DNS filter did not start, an entry or a list was not taken, or a setting of the Zabbix agent was refused is a sentence in each of the eleven languages. (#377)
 - **MQTT broker and sensor values: errors in the language of the box.** Why the MQTT broker did not start, a port was refused or a device was not saved is a sentence in each of the eleven languages. (#380)
+- **Cameras: errors in the language of the box.** Why the camera program did not start, a folder or an address was refused or Xiaomi turned the sign-in down is a sentence in each of the eleven languages; when the MQTT broker gives no reason, its error no longer ends in a colon. (#383)
 
 ## 0.4.0-beta.7
 

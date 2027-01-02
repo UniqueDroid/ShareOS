@@ -9483,3 +9483,178 @@ msgstr ""
 msgctxt "error:sens-series-unknown"
 msgid "Unknown series."
 msgstr ""
+
+#. Error a tool of the box reports (cam-no-program).
+msgctxt "error:cam-no-program"
+msgid "No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+msgstr ""
+
+#. Error a tool of the box reports (cam-not-started). Keep the values: {detail}, {program}
+msgctxt "error:cam-not-started"
+msgid "{program} did not start: {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (cam-not-started-silent). Keep the values: {program}
+msgctxt "error:cam-not-started-silent"
+msgid "{program} did not start."
+msgstr ""
+
+#. Error a tool of the box reports (cam-program-unknown).
+msgctxt "error:cam-program-unknown"
+msgid "Unknown camera program."
+msgstr ""
+
+#. Error a tool of the box reports (cam-program-not-installed). Keep the values: {program}
+msgctxt "error:cam-program-not-installed"
+msgid "{program} is not installed (system app in the store)."
+msgstr ""
+
+#. Error a tool of the box reports (cam-folder-outside).
+msgctxt "error:cam-folder-outside"
+msgid "The folder must be inside a share (/mnt/<volume>/…)."
+msgstr ""
+
+#. Error a tool of the box reports (cam-folder-unmounted).
+msgctxt "error:cam-folder-unmounted"
+msgid "The drive of this folder is not mounted."
+msgstr ""
+
+#. Error a tool of the box reports (cam-folder-link).
+msgctxt "error:cam-folder-link"
+msgid "The folder must not be a link or lie behind one."
+msgstr ""
+
+#. Error a tool of the box reports (cam-folder-taken).
+msgctxt "error:cam-folder-taken"
+msgid "Choose a new folder for the recordings – the box creates it for the camera service."
+msgstr ""
+
+#. Error a tool of the box reports (cam-keep-days).
+msgctxt "error:cam-keep-days"
+msgid "Recordings are kept for 1 to 365 days."
+msgstr ""
+
+#. Error a tool of the box reports (cam-keep-gb).
+msgctxt "error:cam-keep-gb"
+msgid "The space for recordings is 0 to 100000 GB."
+msgstr ""
+
+#. Error a tool of the box reports (cam-unknown).
+msgctxt "error:cam-unknown"
+msgid "Unknown camera."
+msgstr ""
+
+#. Error a tool of the box reports (cam-max). Keep the values: {max}
+msgctxt "error:cam-max"
+msgid "There can be at most {max} cameras."
+msgstr ""
+
+#. Error a tool of the box reports (cam-name-invalid).
+msgctxt "error:cam-name-invalid"
+msgid "The name needs 1 to 40 characters."
+msgstr ""
+
+#. Error a tool of the box reports (cam-account-in-url).
+msgctxt "error:cam-account-in-url"
+msgid "Put the account into user and password, not into the address."
+msgstr ""
+
+#. Error a tool of the box reports (cam-url-invalid). Keep the values: {form}
+msgctxt "error:cam-url-invalid"
+msgid "Invalid address ({form})."
+msgstr ""
+
+#. Error a tool of the box reports (cam-suburl-invalid). Keep the values: {form}
+msgctxt "error:cam-suburl-invalid"
+msgid "Invalid second address ({form})."
+msgstr ""
+
+#. Error a tool of the box reports (cam-account-long).
+msgctxt "error:cam-account-long"
+msgid "The account has at most 64 characters."
+msgstr ""
+
+#. Error a tool of the box reports (cam-password-long).
+msgctxt "error:cam-password-long"
+msgid "The password has at most 128 characters."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-needs-go2rtc).
+msgctxt "error:cam-xiaomi-needs-go2rtc"
+msgid "Xiaomi cameras need go2rtc: choose it as the program."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-own-account).
+msgctxt "error:cam-xiaomi-own-account"
+msgid "A Xiaomi camera uses the Xiaomi account, not user and password."
+msgstr ""
+
+#. Error a tool of the box reports (cam-mac-invalid).
+msgctxt "error:cam-mac-invalid"
+msgid "Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-no-answer).
+msgctxt "error:cam-xiaomi-no-answer"
+msgid "No answer from Xiaomi."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-failed).
+msgctxt "error:cam-xiaomi-failed"
+msgid "The request to Xiaomi failed."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-refused). Keep the values: {detail}
+msgctxt "error:cam-xiaomi-refused"
+msgid "Xiaomi refused the request: {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-timeout).
+msgctxt "error:cam-xiaomi-timeout"
+msgid "The sign-in took too long, start again."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-no-token).
+msgctxt "error:cam-xiaomi-no-token"
+msgid "Xiaomi gave no token."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-sign-in-first).
+msgctxt "error:cam-xiaomi-sign-in-first"
+msgid "Sign in to Xiaomi first."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-busy).
+msgctxt "error:cam-xiaomi-busy"
+msgid "The last request to Xiaomi is still running."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-field). Keep the values: {field}
+msgctxt "error:cam-xiaomi-field"
+msgid "“{field}” is invalid."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-login-input).
+msgctxt "error:cam-xiaomi-login-input"
+msgid "Give the user name and the password, or the answer to the captcha or the code."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-cloud).
+msgctxt "error:cam-xiaomi-cloud"
+msgid "Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+msgstr ""
+
+#. Error a tool of the box reports (cam-xiaomi-region).
+msgctxt "error:cam-xiaomi-region"
+msgid "The region is cn, de, i2, ru, sg, tw or us."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-hash-failed-silent).
+msgctxt "error:mqtt-hash-failed-silent"
+msgid "The password could not be hashed."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-not-started-silent).
+msgctxt "error:mqtt-not-started-silent"
+msgid "The MQTT broker did not start."
+msgstr ""

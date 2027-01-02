@@ -12286,3 +12286,213 @@ msgstr "ধাপ 0 অথবা {step}।"
 msgctxt "error:sens-series-unknown"
 msgid "Unknown series."
 msgstr "অজানা সিরিজ।"
+
+#. Error a tool of the box reports (cam-no-program).
+#, fuzzy
+msgctxt "error:cam-no-program"
+msgid "No camera program is installed (system app “mediamtx” or “go2rtc” in the store)."
+msgstr "কোনো ক্যামেরা প্রোগ্রাম ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ “mediamtx” বা “go2rtc”)।"
+
+#. Error a tool of the box reports (cam-not-started). Keep the values: {detail}, {program}
+#, fuzzy
+msgctxt "error:cam-not-started"
+msgid "{program} did not start: {detail}"
+msgstr "{program} চালু হয়নি: {detail}"
+
+#. Error a tool of the box reports (cam-not-started-silent). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-not-started-silent"
+msgid "{program} did not start."
+msgstr "{program} চালু হয়নি।"
+
+#. Error a tool of the box reports (cam-program-unknown).
+#, fuzzy
+msgctxt "error:cam-program-unknown"
+msgid "Unknown camera program."
+msgstr "অজানা ক্যামেরা প্রোগ্রাম।"
+
+#. Error a tool of the box reports (cam-program-not-installed). Keep the values: {program}
+#, fuzzy
+msgctxt "error:cam-program-not-installed"
+msgid "{program} is not installed (system app in the store)."
+msgstr "{program} ইনস্টল করা নেই (স্টোরে সিস্টেম অ্যাপ)।"
+
+#. Error a tool of the box reports (cam-folder-outside).
+#, fuzzy
+msgctxt "error:cam-folder-outside"
+msgid "The folder must be inside a share (/mnt/<volume>/…)."
+msgstr "ফোল্ডারটি কোনো শেয়ারের ভেতরে থাকতে হবে (/mnt/<volume>/…)।"
+
+#. Error a tool of the box reports (cam-folder-unmounted).
+#, fuzzy
+msgctxt "error:cam-folder-unmounted"
+msgid "The drive of this folder is not mounted."
+msgstr "এই ফোল্ডারের ড্রাইভ মাউন্ট করা নেই।"
+
+#. Error a tool of the box reports (cam-folder-link).
+#, fuzzy
+msgctxt "error:cam-folder-link"
+msgid "The folder must not be a link or lie behind one."
+msgstr "ফোল্ডারটি লিংক হওয়া চলবে না এবং লিংকের পেছনেও থাকা চলবে না।"
+
+#. Error a tool of the box reports (cam-folder-taken).
+#, fuzzy
+msgctxt "error:cam-folder-taken"
+msgid "Choose a new folder for the recordings – the box creates it for the camera service."
+msgstr "রেকর্ডিংয়ের জন্য নতুন ফোল্ডার বেছে নিন – ডিভাইস সেটি ক্যামেরা পরিষেবার জন্য তৈরি করে।"
+
+#. Error a tool of the box reports (cam-keep-days).
+#, fuzzy
+msgctxt "error:cam-keep-days"
+msgid "Recordings are kept for 1 to 365 days."
+msgstr "রেকর্ডিং 1 থেকে 365 দিন রাখা হয়।"
+
+#. Error a tool of the box reports (cam-keep-gb).
+#, fuzzy
+msgctxt "error:cam-keep-gb"
+msgid "The space for recordings is 0 to 100000 GB."
+msgstr "রেকর্ডিংয়ের জায়গা 0 থেকে 100000 GB।"
+
+#. Error a tool of the box reports (cam-unknown).
+#, fuzzy
+msgctxt "error:cam-unknown"
+msgid "Unknown camera."
+msgstr "অজানা ক্যামেরা।"
+
+#. Error a tool of the box reports (cam-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:cam-max"
+msgid "There can be at most {max} cameras."
+msgstr "সর্বোচ্চ {max}টি ক্যামেরা থাকতে পারে।"
+
+#. Error a tool of the box reports (cam-name-invalid).
+#, fuzzy
+msgctxt "error:cam-name-invalid"
+msgid "The name needs 1 to 40 characters."
+msgstr "নামে 1 থেকে 40টি অক্ষর দরকার।"
+
+#. Error a tool of the box reports (cam-account-in-url).
+#, fuzzy
+msgctxt "error:cam-account-in-url"
+msgid "Put the account into user and password, not into the address."
+msgstr "অ্যাকাউন্টটি ব্যবহারকারী ও পাসওয়ার্ডে দিন, ঠিকানায় নয়।"
+
+#. Error a tool of the box reports (cam-url-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-url-invalid"
+msgid "Invalid address ({form})."
+msgstr "অবৈধ ঠিকানা ({form})।"
+
+#. Error a tool of the box reports (cam-suburl-invalid). Keep the values: {form}
+#, fuzzy
+msgctxt "error:cam-suburl-invalid"
+msgid "Invalid second address ({form})."
+msgstr "অবৈধ দ্বিতীয় ঠিকানা ({form})।"
+
+#. Error a tool of the box reports (cam-account-long).
+#, fuzzy
+msgctxt "error:cam-account-long"
+msgid "The account has at most 64 characters."
+msgstr "অ্যাকাউন্টে সর্বোচ্চ 64টি অক্ষর থাকে।"
+
+#. Error a tool of the box reports (cam-password-long).
+#, fuzzy
+msgctxt "error:cam-password-long"
+msgid "The password has at most 128 characters."
+msgstr "পাসওয়ার্ডে সর্বোচ্চ 128টি অক্ষর থাকে।"
+
+#. Error a tool of the box reports (cam-xiaomi-needs-go2rtc).
+#, fuzzy
+msgctxt "error:cam-xiaomi-needs-go2rtc"
+msgid "Xiaomi cameras need go2rtc: choose it as the program."
+msgstr "Xiaomi ক্যামেরার জন্য go2rtc দরকার: এটিকে প্রোগ্রাম হিসেবে বেছে নিন।"
+
+#. Error a tool of the box reports (cam-xiaomi-own-account).
+#, fuzzy
+msgctxt "error:cam-xiaomi-own-account"
+msgid "A Xiaomi camera uses the Xiaomi account, not user and password."
+msgstr "Xiaomi ক্যামেরা Xiaomi অ্যাকাউন্ট ব্যবহার করে, ব্যবহারকারী ও পাসওয়ার্ড নয়।"
+
+#. Error a tool of the box reports (cam-mac-invalid).
+#, fuzzy
+msgctxt "error:cam-mac-invalid"
+msgid "Invalid hardware address (xx:xx:xx:xx:xx:xx)."
+msgstr "অবৈধ হার্ডওয়্যার ঠিকানা (xx:xx:xx:xx:xx:xx)।"
+
+#. Error a tool of the box reports (cam-xiaomi-no-answer).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-answer"
+msgid "No answer from Xiaomi."
+msgstr "Xiaomi থেকে কোনো উত্তর নেই।"
+
+#. Error a tool of the box reports (cam-xiaomi-failed).
+#, fuzzy
+msgctxt "error:cam-xiaomi-failed"
+msgid "The request to Xiaomi failed."
+msgstr "Xiaomi-তে পাঠানো অনুরোধ ব্যর্থ হয়েছে।"
+
+#. Error a tool of the box reports (cam-xiaomi-refused). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:cam-xiaomi-refused"
+msgid "Xiaomi refused the request: {detail}"
+msgstr "Xiaomi অনুরোধ প্রত্যাখ্যান করেছে: {detail}"
+
+#. Error a tool of the box reports (cam-xiaomi-timeout).
+#, fuzzy
+msgctxt "error:cam-xiaomi-timeout"
+msgid "The sign-in took too long, start again."
+msgstr "সাইন-ইনে অনেক বেশি সময় লেগেছে, আবার শুরু করুন।"
+
+#. Error a tool of the box reports (cam-xiaomi-no-token).
+#, fuzzy
+msgctxt "error:cam-xiaomi-no-token"
+msgid "Xiaomi gave no token."
+msgstr "Xiaomi কোনো টোকেন দেয়নি।"
+
+#. Error a tool of the box reports (cam-xiaomi-sign-in-first).
+#, fuzzy
+msgctxt "error:cam-xiaomi-sign-in-first"
+msgid "Sign in to Xiaomi first."
+msgstr "আগে Xiaomi-তে সাইন ইন করুন।"
+
+#. Error a tool of the box reports (cam-xiaomi-busy).
+#, fuzzy
+msgctxt "error:cam-xiaomi-busy"
+msgid "The last request to Xiaomi is still running."
+msgstr "Xiaomi-তে পাঠানো শেষ অনুরোধটি এখনও চলছে।"
+
+#. Error a tool of the box reports (cam-xiaomi-field). Keep the values: {field}
+#, fuzzy
+msgctxt "error:cam-xiaomi-field"
+msgid "“{field}” is invalid."
+msgstr "“{field}” অবৈধ।"
+
+#. Error a tool of the box reports (cam-xiaomi-login-input).
+#, fuzzy
+msgctxt "error:cam-xiaomi-login-input"
+msgid "Give the user name and the password, or the answer to the captcha or the code."
+msgstr "ব্যবহারকারীর নাম ও পাসওয়ার্ড দিন, অথবা ক্যাপচা বা কোডের উত্তর।"
+
+#. Error a tool of the box reports (cam-xiaomi-cloud).
+#, fuzzy
+msgctxt "error:cam-xiaomi-cloud"
+msgid "Xiaomi cameras need the internet and a Xiaomi account: the box signs in at Xiaomi and asks there for the keys of every connection (“cloud”: true to go on)."
+msgstr "Xiaomi ক্যামেরার জন্য ইন্টারনেট ও একটি Xiaomi অ্যাকাউন্ট দরকার: বক্সটি Xiaomi-তে সাইন ইন করে এবং সেখানে প্রতিটি সংযোগের চাবি চায় (“cloud”: true এগিয়ে যেতে)।"
+
+#. Error a tool of the box reports (cam-xiaomi-region).
+#, fuzzy
+msgctxt "error:cam-xiaomi-region"
+msgid "The region is cn, de, i2, ru, sg, tw or us."
+msgstr "অঞ্চল হল cn, de, i2, ru, sg, tw বা us।"
+
+#. Error a tool of the box reports (mqtt-hash-failed-silent).
+#, fuzzy
+msgctxt "error:mqtt-hash-failed-silent"
+msgid "The password could not be hashed."
+msgstr "পাসওয়ার্ড হ্যাশ করা যায়নি।"
+
+#. Error a tool of the box reports (mqtt-not-started-silent).
+#, fuzzy
+msgctxt "error:mqtt-not-started-silent"
+msgid "The MQTT broker did not start."
+msgstr "MQTT ব্রোকার চালু হয়নি।"

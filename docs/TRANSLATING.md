@@ -417,8 +417,10 @@ out(failure('snapshot-idle', { job }));
   `shareos-tailscale` – are converted, too; their English sentences are word
   for word the ones they were, because the app NetTunnel recognizes them to
   say them in German (an app is updated apart from the firmware). Of the
-  system apps `shareos-dnsfilter`, `shareos-zabbix`, `shareos-mqtt` and
-  `shareos-sensors` are converted. The other tools still write English sentences, which
+  system apps `shareos-dnsfilter`, `shareos-zabbix`, `shareos-mqtt`,
+  `shareos-sensors` and `shareos-camera` are converted. (A sentence never ends
+  in a colon: when a program gives no reason, the tool reports another kind –
+  `cam-not-started` with `{detail}`, `cam-not-started-silent` without.) The other tools still write English sentences, which
   the browser translates where it knows them.
 - What a check of an app package finds (`app.json` is not valid JSON,
   `service.delay is 0 … 60 seconds`) is for whoever built the package: it
