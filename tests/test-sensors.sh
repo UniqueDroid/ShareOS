@@ -130,7 +130,7 @@ check "the drive comes later: its history stays, new series join" "$S list | js 
 
 echo '{"id":1}' | $S forget >/dev/null
 check "forget: gone from RAM and drive, the others stay" "$S list | js \"list(s)==['cellar/humidity']\" && ! grep -rhqE '^[0-9]+ 1 ' $D/points $D/hours $D/days && grep -rhqE '^[0-9]+ 2 70' $D/points"
-check "forget: unknown series" "echo '{\"id\":99}' | $S forget | js \"'unknown' in d['error']\""
+check "forget: unknown series" "echo '{\"id\":99}' | $S forget | js \"d.get('error_kind')=='sens-series-unknown'\""
 
 # a device that sends far too much: 200 series, the memory for them full
 rm -rf "$T/tmp/shareos-sensors" "$D"; mkdir -p "$T/tmp/shareos-sensors"; $S tick
@@ -178,7 +178,7 @@ check "the same in steps, as asked" "echo '{\"ids\":[1],\"from\":$((SHAREOS_NOW 
 cp $T/tmp/shareos-sensors/recent $T/keep; echo "$((SHAREOS_NOW - 3600)) 2 -7.12345" >> $T/tmp/shareos-sensors/recent
 check "the clock was put back: no step twice, the value is in it, unchanged" "data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW | js \"len({p[0] for p in d['series']['2']})==len(d['series']['2']) and [p[2] for p in d['series']['2']].count(-7.12345)==1\""
 mv $T/keep $T/tmp/shareos-sensors/recent
-check "another step is refused" "echo '{\"ids\":[1],\"from\":1,\"to\":2,\"step\":7}' | $S data | js \"'step' in d['error']\""
+check "another step is refused" "echo '{\"ids\":[1],\"from\":1,\"to\":2,\"step\":7}' | $S data | js \"d.get('error_kind')=='sens-step-invalid'\""
 check "a week: hours, from what is in RAM" "data $ALL $((SHAREOS_NOW - 604800)) $SHAREOS_NOW | js \"d['step']==3600 and all(26<=len(v)<=27 and v[5][1:]==[round((int(i)+0.5)*0.9-int(i)*0.1,3),-int(i),int(i)+0.5] for i,v in d['series'].items())\""
 # (a question that is being answered does not hold up the next one)
 data $ALL $((SHAREOS_NOW - 86400)) $SHAREOS_NOW > /dev/null &

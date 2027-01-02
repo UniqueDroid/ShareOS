@@ -6549,9 +6549,6 @@ msgstr ""
 msgid "empty: the box makes one"
 msgstr ""
 
-msgid "name: up to 32 of a-z 0-9 - _, a letter first"
-msgstr ""
-
 msgid "no password"
 msgstr ""
 
@@ -6561,13 +6558,7 @@ msgstr ""
 msgid "only its own values:"
 msgstr ""
 
-msgid "password: 8 to 64 characters without umlauts, spaces and colons"
-msgstr ""
-
 msgid "read and send everything"
-msgstr ""
-
-msgid "unknown device"
 msgstr ""
 
 msgid "DEVICE"
@@ -6598,9 +6589,6 @@ msgid "Sensor values"
 msgstr ""
 
 msgid "May read the values of the sensors at the box's MQTT broker and their history – reading only."
-msgstr ""
-
-msgid "unknown series"
 msgstr ""
 
 msgid "Sidebar"
@@ -9394,4 +9382,104 @@ msgstr ""
 #. Error a tool of the box reports (zbx-key-without-identity).
 msgctxt "error:zbx-key-without-identity"
 msgid "A key (PSK) needs a PSK identity."
+msgstr ""
+
+#. Error a tool of the box reports (dir-not-writable). Keep the values: {dir}
+msgctxt "error:dir-not-writable"
+msgid "The folder {dir} cannot be written to."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-password-unsaved).
+msgctxt "error:mqtt-password-unsaved"
+msgid "The password cannot be saved."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-no-random).
+msgctxt "error:mqtt-no-random"
+msgid "No random numbers could be read."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-no-tempdir).
+msgctxt "error:mqtt-no-tempdir"
+msgid "No temporary folder could be made."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-hash-failed). Keep the values: {detail}
+msgctxt "error:mqtt-hash-failed"
+msgid "The password could not be hashed: {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-not-installed).
+msgctxt "error:mqtt-not-installed"
+msgid "Mosquitto is not installed (system app “mosquitto” in the store)."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-not-started). Keep the values: {detail}
+msgctxt "error:mqtt-not-started"
+msgid "The MQTT broker did not start: {detail}"
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-flags-invalid).
+msgctxt "error:mqtt-flags-invalid"
+msgid "“enabled” and “history” must be true or false."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-port-invalid).
+msgctxt "error:mqtt-port-invalid"
+msgid "This port cannot be used."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-name-invalid).
+msgctxt "error:mqtt-name-invalid"
+msgid "The name has up to 32 characters of a–z, 0–9, - and _, with a letter first."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-password-invalid).
+msgctxt "error:mqtt-password-invalid"
+msgid "The password has 8 to 64 characters, without umlauts, spaces and colons."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-name-taken).
+msgctxt "error:mqtt-name-taken"
+msgid "This name is taken."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-devices-max). Keep the values: {max}
+msgctxt "error:mqtt-devices-max"
+msgid "There can be at most {max} devices."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-unsaved).
+msgctxt "error:mqtt-unsaved"
+msgid "The settings cannot be saved."
+msgstr ""
+
+#. Error a tool of the box reports (mqtt-device-unknown).
+msgctxt "error:mqtt-device-unknown"
+msgid "Unknown device."
+msgstr ""
+
+#. Error a tool of the box reports (sens-ids-count). Keep the values: {max}
+msgctxt "error:sens-ids-count"
+msgid "Between 1 and {max} series can be asked for."
+msgstr ""
+
+#. Error a tool of the box reports (sens-ids-numbers).
+msgctxt "error:sens-ids-numbers"
+msgid "The series are named by numbers."
+msgstr ""
+
+#. Error a tool of the box reports (sens-range-invalid).
+msgctxt "error:sens-range-invalid"
+msgid "“from” and “to” are times in seconds, “to” after “from”."
+msgstr ""
+
+#. Error a tool of the box reports (sens-step-invalid). Keep the values: {step}
+msgctxt "error:sens-step-invalid"
+msgid "The step is 0 or {step}."
+msgstr ""
+
+#. Error a tool of the box reports (sens-series-unknown).
+msgctxt "error:sens-series-unknown"
+msgid "Unknown series."
 msgstr ""

@@ -8732,10 +8732,6 @@ msgid "empty: the box makes one"
 msgstr "пусто: создаст устройство"
 
 #, fuzzy
-msgid "name: up to 32 of a-z 0-9 - _, a letter first"
-msgstr "имя: до 32 символов a-z 0-9 - _, первой идёт буква"
-
-#, fuzzy
 msgid "no password"
 msgstr "нет пароля"
 
@@ -8748,16 +8744,8 @@ msgid "only its own values:"
 msgstr "только свои значения:"
 
 #, fuzzy
-msgid "password: 8 to 64 characters without umlauts, spaces and colons"
-msgstr "пароль: от 8 до 64 символов, только латиница, без пробелов и двоеточий"
-
-#, fuzzy
 msgid "read and send everything"
 msgstr "читать и отправлять всё"
-
-#, fuzzy
-msgid "unknown device"
-msgstr "неизвестное устройство"
 
 #, fuzzy
 msgid "DEVICE"
@@ -8798,10 +8786,6 @@ msgstr "Значения датчиков"
 #, fuzzy
 msgid "May read the values of the sensors at the box's MQTT broker and their history – reading only."
 msgstr "Может читать значения датчиков брокера MQTT и их историю – только чтение."
-
-#, fuzzy
-msgid "unknown series"
-msgstr "неизвестный ряд"
 
 #, fuzzy
 msgid "Sidebar"
@@ -12182,3 +12166,123 @@ msgstr "Идентификатор PSK задан, а ключа (PSK) нет."
 msgctxt "error:zbx-key-without-identity"
 msgid "A key (PSK) needs a PSK identity."
 msgstr "Ключу (PSK) нужен идентификатор PSK."
+
+#. Error a tool of the box reports (dir-not-writable). Keep the values: {dir}
+#, fuzzy
+msgctxt "error:dir-not-writable"
+msgid "The folder {dir} cannot be written to."
+msgstr "Не удаётся записать в папку {dir}."
+
+#. Error a tool of the box reports (mqtt-password-unsaved).
+#, fuzzy
+msgctxt "error:mqtt-password-unsaved"
+msgid "The password cannot be saved."
+msgstr "Не удаётся сохранить пароль."
+
+#. Error a tool of the box reports (mqtt-no-random).
+#, fuzzy
+msgctxt "error:mqtt-no-random"
+msgid "No random numbers could be read."
+msgstr "Не удалось прочитать случайные числа."
+
+#. Error a tool of the box reports (mqtt-no-tempdir).
+#, fuzzy
+msgctxt "error:mqtt-no-tempdir"
+msgid "No temporary folder could be made."
+msgstr "Не удалось создать временную папку."
+
+#. Error a tool of the box reports (mqtt-hash-failed). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:mqtt-hash-failed"
+msgid "The password could not be hashed: {detail}"
+msgstr "Не удалось хешировать пароль: {detail}"
+
+#. Error a tool of the box reports (mqtt-not-installed).
+#, fuzzy
+msgctxt "error:mqtt-not-installed"
+msgid "Mosquitto is not installed (system app “mosquitto” in the store)."
+msgstr "Mosquitto не установлен (системное приложение «mosquitto» в магазине)."
+
+#. Error a tool of the box reports (mqtt-not-started). Keep the values: {detail}
+#, fuzzy
+msgctxt "error:mqtt-not-started"
+msgid "The MQTT broker did not start: {detail}"
+msgstr "Брокер MQTT не запустился: {detail}"
+
+#. Error a tool of the box reports (mqtt-flags-invalid).
+#, fuzzy
+msgctxt "error:mqtt-flags-invalid"
+msgid "“enabled” and “history” must be true or false."
+msgstr "«enabled» и «history» должны быть true или false."
+
+#. Error a tool of the box reports (mqtt-port-invalid).
+#, fuzzy
+msgctxt "error:mqtt-port-invalid"
+msgid "This port cannot be used."
+msgstr "Этот порт использовать нельзя."
+
+#. Error a tool of the box reports (mqtt-name-invalid).
+#, fuzzy
+msgctxt "error:mqtt-name-invalid"
+msgid "The name has up to 32 characters of a–z, 0–9, - and _, with a letter first."
+msgstr "Имя содержит до 32 символов из a–z, 0–9, - и _, первой идёт буква."
+
+#. Error a tool of the box reports (mqtt-password-invalid).
+#, fuzzy
+msgctxt "error:mqtt-password-invalid"
+msgid "The password has 8 to 64 characters, without umlauts, spaces and colons."
+msgstr "Пароль содержит от 8 до 64 символов, без умлаутов, пробелов и двоеточий."
+
+#. Error a tool of the box reports (mqtt-name-taken).
+#, fuzzy
+msgctxt "error:mqtt-name-taken"
+msgid "This name is taken."
+msgstr "Это имя занято."
+
+#. Error a tool of the box reports (mqtt-devices-max). Keep the values: {max}
+#, fuzzy
+msgctxt "error:mqtt-devices-max"
+msgid "There can be at most {max} devices."
+msgstr "Допускается не более {max} устройств."
+
+#. Error a tool of the box reports (mqtt-unsaved).
+#, fuzzy
+msgctxt "error:mqtt-unsaved"
+msgid "The settings cannot be saved."
+msgstr "Не удаётся сохранить настройки."
+
+#. Error a tool of the box reports (mqtt-device-unknown).
+#, fuzzy
+msgctxt "error:mqtt-device-unknown"
+msgid "Unknown device."
+msgstr "Неизвестное устройство."
+
+#. Error a tool of the box reports (sens-ids-count). Keep the values: {max}
+#, fuzzy
+msgctxt "error:sens-ids-count"
+msgid "Between 1 and {max} series can be asked for."
+msgstr "Можно запросить от 1 до {max} рядов."
+
+#. Error a tool of the box reports (sens-ids-numbers).
+#, fuzzy
+msgctxt "error:sens-ids-numbers"
+msgid "The series are named by numbers."
+msgstr "Ряды обозначаются числами."
+
+#. Error a tool of the box reports (sens-range-invalid).
+#, fuzzy
+msgctxt "error:sens-range-invalid"
+msgid "“from” and “to” are times in seconds, “to” after “from”."
+msgstr "«from» и «to» – время в секундах, «to» позже «from»."
+
+#. Error a tool of the box reports (sens-step-invalid). Keep the values: {step}
+#, fuzzy
+msgctxt "error:sens-step-invalid"
+msgid "The step is 0 or {step}."
+msgstr "Шаг равен 0 или {step}."
+
+#. Error a tool of the box reports (sens-series-unknown).
+#, fuzzy
+msgctxt "error:sens-series-unknown"
+msgid "Unknown series."
+msgstr "Неизвестный ряд."

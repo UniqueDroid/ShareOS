@@ -36,6 +36,7 @@
 //
 import { readfile, writefile, unlink, stat, lstat, chmod, popen, open, lsdir } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 
 // tests: SHAREOS_ROOT=<dir>, SHAREOS_MQTT_AS_ROOT=1, SHAREOS_NOW=<time>,
 // SHAREOS_IO=<number> (instead of the counter of the drive), "asleep" for a sleeping one
@@ -70,7 +71,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc)
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 // a folder of this account (root) below /tmp: whatever another account put
 // there first – a link, a file, a folder of its own – goes, so root never
 // writes into a folder someone else controls
@@ -79,13 +82,13 @@ function own_dir(d, mode) {
 	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
 	sh('mkdir -p ' + shq(d));
 	s = lstat(d);
-	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	if (!s || s.type != 'directory' || s.uid != me) die('dir-not-writable', { dir: d });
 	chmod(d, mode);
 }
 function jparse(s) { try { return json(s); } catch (e) { return null; } }
 function stdin_json() {
 	let j = jparse(readfile('/dev/stdin') ?? 'null');
-	if (type(j) != 'object') die('expected a JSON object on stdin');
+	if (type(j) != 'object') die('input-not-json');
 	return j;
 }
 function now() { return +(getenv('SHAREOS_NOW') ?? time()); }
@@ -534,10 +537,10 @@ function cmd_list() {
 // many; up to 100 days: hours, else days – a mean is [t, avg, min, max]
 function cmd_data() {
 	let a = stdin_json(), ids = {}, from = a.from, to = a.to;
-	if (type(a.ids) != 'array' || !length(a.ids) || length(a.ids) > MAX_IDS) die('ids: 1 to ' + MAX_IDS + ' series');
-	for (let i in a.ids) { if (type(i) != 'int') die('ids: numbers'); ids['' + i] = true; }
-	if (type(from) != 'int' || type(to) != 'int' || from < 0 || to <= from) die('from, to: times in seconds');
-	if (a.step != null && a.step !== 0 && a.step !== THIN) die('step: 0 or ' + THIN);
+	if (type(a.ids) != 'array' || !length(a.ids) || length(a.ids) > MAX_IDS) die('sens-ids-count', { max: MAX_IDS });
+	for (let i in a.ids) { if (type(i) != 'int') die('sens-ids-numbers'); ids['' + i] = true; }
+	if (type(from) != 'int' || type(to) != 'int' || from < 0 || to <= from) die('sens-range-invalid');
+	if (a.step != null && a.step !== 0 && a.step !== THIN) die('sens-step-invalid', { step: THIN });
 	let s = load_state();
 	collect(s);
 	save_state(s);
@@ -588,7 +591,7 @@ function cmd_data() {
 function cmd_forget() {
 	let id = stdin_json().id, s = load_state(), key = null;
 	for (let k, x in s.series) if (x.id === id) key = k;
-	if (!key) die('unknown series');
+	if (!key) die('sens-series-unknown');
 	collect(s);
 	delete s.series[key];
 	let del = "sed -i '/^[0-9]* " + id + " /d' ";

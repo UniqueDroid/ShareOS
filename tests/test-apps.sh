@@ -483,8 +483,8 @@ RP=$(run 'pidof rpcd'); NOW=$(date +%s)
 check "sensors (app): the list" "se '{\"op\":\"list\"}' | js \"len(d['series'])==12\""
 check "sensors (app): a day of 12 sensors is answered, in means of 5 minutes" "se '{\"op\":\"data\",\"ids\":[1,2,3,4,5,6,7,8,9,10,11,12],\"from\":$((NOW - 86400)),\"to\":$NOW}' | js \"d['step']==300 and len(d['series'])==12 and all(len(v)>280 for v in d['series'].values()) and d['series']['4'][9][1:]==[21,21,21]\""
 check "sensors (app): rpcd still runs, the sign-ins with it" "[ -n '$RP' ] && [ \"\$(run 'pidof rpcd')\" = '$RP' ]"
-check "sensors (app): wrong values: the reason; unknown op, wrong grant, no permission" "se '{\"op\":\"data\",\"ids\":[],\"from\":1,\"to\":2}' | grep -q '1 to 16 series' && se '{\"op\":\"forget\"}' | grep -q 'invalid request' && se '{\"op\":\"list\"}' ffffffffffffffffffffffffffffffff | grep -q 'no access' && se '{\"op\":\"list\"}' $G | grep -q 'no access'"
-check "sensors (app): a quotation mark in the values stays text" "se '{\"op\":\"data\",\"ids\":\"'\\''; touch /tmp/evil; '\\''\",\"from\":1,\"to\":2}' | grep -q '1 to 16 series' && [ ! -e $R/tmp/evil ]"
+check "sensors (app): wrong values: the reason; unknown op, wrong grant, no permission" "se '{\"op\":\"data\",\"ids\":[],\"from\":1,\"to\":2}' | grep -q 'sens-ids-count' && se '{\"op\":\"forget\"}' | grep -q 'invalid request' && se '{\"op\":\"list\"}' ffffffffffffffffffffffffffffffff | grep -q 'no access' && se '{\"op\":\"list\"}' $G | grep -q 'no access'"
+check "sensors (app): a quotation mark in the values stays text" "se '{\"op\":\"data\",\"ids\":\"'\\''; touch /tmp/evil; '\\''\",\"from\":1,\"to\":2}' | grep -q 'sens-ids-count' && [ ! -e $R/tmp/evil ]"
 mv $R/usr/sbin/shareos-sensors $T/sensors-tool; printf '#!/bin/sh\nexit 1\n' > $R/usr/sbin/shareos-sensors; chmod 755 $R/usr/sbin/shareos-sensors
 check "sensors (app): no answer of the tool has a reason of its own" "se '{\"op\":\"list\"}' | grep -q 'the history could not be read'"
 mv $T/sensors-tool $R/usr/sbin/shareos-sensors

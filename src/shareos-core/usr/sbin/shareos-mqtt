@@ -36,6 +36,7 @@
 //
 import { readfile, writefile, unlink, stat, lstat, chmod, popen, open } from 'fs';
 import { cursor } from 'uci';
+import { failure } from '../share/shareos/texts.uc';
 
 // tests: SHAREOS_ROOT=<dir> (a fake root), SHAREOS_MQTT_AS_ROOT=1 (no user of its own)
 const ROOT = getenv('SHAREOS_ROOT') ?? '';
@@ -65,7 +66,9 @@ function sh(cmd) {
 	return { rc: p.close(), out: o };
 }
 function out(o) { print(sprintf('%J\n', o)); }
-function die(msg) { out({ error: msg }); exit(1); }
+// an error is its kind with its values; the sentence is made in the language
+// of the box (texts.uc)
+function die(kind, args) { out(failure(kind, args ?? {})); exit(1); }
 // a folder of this account (root) below /tmp: whatever another account put
 // there first – a link, a file, a folder of its own – goes, so root never
 // writes into a folder someone else controls
@@ -74,13 +77,13 @@ function own_dir(d, mode) {
 	if (s && (s.type != 'directory' || s.uid != me)) sh('rm -rf ' + shq(d));
 	sh('mkdir -p ' + shq(d));
 	s = lstat(d);
-	if (!s || s.type != 'directory' || s.uid != me) die('cannot write ' + d);
+	if (!s || s.type != 'directory' || s.uid != me) die('dir-not-writable', { dir: d });
 	chmod(d, mode);
 }
 function stdin_json() {
 	let j = null;
 	try { j = json(readfile('/dev/stdin') ?? 'null'); } catch (e) { }
-	if (type(j) != 'object') die('expected a JSON object on stdin');
+	if (type(j) != 'object') die('input-not-json');
 	return j;
 }
 function installed() { return stat(BIN)?.type == 'file' && stat(HASH)?.type == 'file'; }
@@ -115,7 +118,7 @@ function pass_lines() {
 function pass_write(lines) {
 	sh(sprintf('mkdir -p %s; umask 077; : > %s', shq(ROOT + '/etc/shareos'), shq(PASS + '.new')));
 	let t = join('\n', values(lines)) + (length(lines) ? '\n' : '');
-	if (writefile(PASS + '.new', t) != length(t)) die('the password cannot be saved');
+	if (writefile(PASS + '.new', t) != length(t)) die('mqtt-password-unsaved');
 	sh(sprintf('chmod 600 %s && mv %s %s', shq(PASS + '.new'), shq(PASS + '.new'), shq(PASS)));
 }
 // without characters that are easily mixed up; a sensor is often typed in by hand
@@ -129,19 +132,19 @@ function new_password() {
 		p += substr(ABC, b % length(ABC), 1);
 		if (length(p) == 16) return p;
 	}
-	die('no random numbers');
+	die('mqtt-no-random');
 }
 // "name:hash"; the password goes through a file only root reads, never
 // through a command line
 function hash_line(name, password) {
 	let dir = trim(sh('umask 077; mktemp -d /tmp/shareos-mqtt.XXXXXX').out);
-	if (!match(dir, /^\/tmp\/shareos-mqtt\.[A-Za-z0-9]+$/)) die('no temporary folder');
+	if (!match(dir, /^\/tmp\/shareos-mqtt\.[A-Za-z0-9]+$/)) die('mqtt-no-tempdir');
 	sh(sprintf('umask 077; : > %s/p', dir));
 	writefile(dir + '/p', name + ':' + password + '\n');
 	let r = sh(sprintf('chmod 600 %s/p; %s -U %s/p', dir, shq(HASH), dir));
 	let l = trim(readfile(dir + '/p') ?? '');
 	sh('rm -rf ' + dir);
-	if (index(l, name + ':$') != 0) die('the password could not be hashed: ' + trim(r.out));
+	if (index(l, name + ':$') != 0) die('mqtt-hash-failed', { detail: trim(r.out) });
 	return l;
 }
 
@@ -218,7 +221,7 @@ function history(cmd) {
 }
 
 function start() {
-	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	if (!installed()) die('mqtt-not-installed');
 	if (pid()) return;
 	let c = conf();
 	if (!AS_ROOT) sh(sprintf('grep -q "^%s:" /etc/group || addgroup -S %s; grep -q "^%s:" /etc/passwd || adduser -S -D -H -G %s -h %s -s /bin/false %s',
@@ -248,7 +251,7 @@ function start() {
 	sh('sleep 1');
 	if (!pid()) {
 		let e = trim(sh('grep Error ' + shq(LOG) + ' | tail -n 1').out || r.out);
-		die('the MQTT broker did not start: ' + replace(e, /^[0-9]+: /, ''));
+		die('mqtt-not-started', { detail: replace(e, /^[0-9]+: /, '') });
 	}
 	if (c.history) history('start');
 	cron_sync();
@@ -335,9 +338,9 @@ function status() {
 
 function cmd_set() {
 	let a = stdin_json(), old = conf(), port = a.port ?? old.port, on = a.enabled ?? old.enabled, hist = a.history ?? old.history;
-	if (type(on) != 'bool' || type(hist) != 'bool') die('enabled, history: true or false');
-	if (type(port) != 'int' || port < 1024 || port > 65535 || index(PORTS_TAKEN, port) >= 0) die('this port cannot be used');
-	if (on && !installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
+	if (type(on) != 'bool' || type(hist) != 'bool') die('mqtt-flags-invalid');
+	if (type(port) != 'int' || port < 1024 || port > 65535 || index(PORTS_TAKEN, port) >= 0) die('mqtt-port-invalid');
+	if (on && !installed()) die('mqtt-not-installed');
 	let c = uci();
 	c.set('mqtt', 'main', 'mqtt');
 	c.set('mqtt', 'main', 'enabled', on ? '1' : '0');
@@ -351,27 +354,27 @@ function cmd_set() {
 
 function want_name(a) {
 	if (type(a.name) != 'string' || !match(a.name, NAME_RE) || index(RESERVED, a.name) >= 0)
-		die('name: up to 32 of a-z 0-9 - _, a letter first');
+		die('mqtt-name-invalid');
 	return a.name;
 }
 function want_password(a) {
 	if (a.password == null || a.password == '') return new_password();
-	if (type(a.password) != 'string' || !match(a.password, PASS_RE)) die('password: 8 to 64 characters without umlauts, spaces and colons');
+	if (type(a.password) != 'string' || !match(a.password, PASS_RE)) die('mqtt-password-invalid');
 	return a.password;
 }
 
 function cmd_add() {
 	let a = stdin_json(), name = want_name(a), pw = want_password(a), old = conf();
-	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
-	if (device(old, name)) die('this name is taken');
-	if (length(old.devices) >= MAX_DEVICES) die('at most ' + MAX_DEVICES + ' devices');
+	if (!installed()) die('mqtt-not-installed');
+	if (device(old, name)) die('mqtt-name-taken');
+	if (length(old.devices) >= MAX_DEVICES) die('mqtt-devices-max', { max: MAX_DEVICES });
 	let lines = pass_lines();
 	lines[name] = hash_line(name, pw);
 	pass_write(lines);
 	let c = uci();
 	c.load('mqtt');   // add() does not load the file by itself
 	let id = c.add('mqtt', 'device');
-	if (!id) die('the settings cannot be saved');
+	if (!id) die('mqtt-unsaved');
 	c.set('mqtt', id, 'name', name);
 	c.set('mqtt', id, 'full', a.full === true ? '1' : '0');
 	c.commit('mqtt');
@@ -381,8 +384,8 @@ function cmd_add() {
 
 function cmd_password() {
 	let a = stdin_json(), name = want_name(a), pw = want_password(a);
-	if (!installed()) die('Mosquitto is not installed (system app "mosquitto" in the store)');
-	if (!device(conf(), name)) die('unknown device');
+	if (!installed()) die('mqtt-not-installed');
+	if (!device(conf(), name)) die('mqtt-device-unknown');
 	let lines = pass_lines();
 	lines[name] = hash_line(name, pw);
 	pass_write(lines);
@@ -392,7 +395,7 @@ function cmd_password() {
 
 function cmd_remove() {
 	let name = want_name(stdin_json()), d = device(conf(), name);
-	if (!d) die('unknown device');
+	if (!d) die('mqtt-device-unknown');
 	let c = uci();
 	c.delete('mqtt', d.id);
 	c.commit('mqtt');

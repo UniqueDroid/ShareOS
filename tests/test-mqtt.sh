@@ -34,17 +34,17 @@ check() { if eval "$2"; then echo "PASS  $1"; pass=$((pass + 1)); else echo "FAI
 
 check "off by default, installed, nobody may sign in" "run status | js \"d['installed'] and not d['enabled'] and not d['running'] and d['devices']==[] and d['port']==1883\""
 check "boot: stays off" "run boot | js \"d=={'started': False}\""
-for p in 80 8200 70000 '"x"'; do check "port $p is refused" "in_ set '{\"enabled\":true,\"port\":$p}' | js \"'port' in d['error']\""; done
+for p in 80 8200 70000 '"x"'; do check "port $p is refused" "in_ set '{\"enabled\":true,\"port\":$p}' | js \"d.get('error_kind')=='mqtt-port-invalid'\""; done
 for n in '' Room1 1room 'a b' 'a/b' 'a#' '../x' shareos sensors $'a\\nuser x' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; do
-	check "name '$n' is refused" "in_ add '{\"name\":\"$n\"}' | js \"'name' in d['error']\""; done
+	check "name '$n' is refused" "in_ add '{\"name\":\"$n\"}' | js \"d.get('error_kind')=='mqtt-name-invalid'\""; done
 for w in short 'with space1' 'with:colon1' 'with\nline1' 'grün-grün1'; do
-	check "password '$w' is refused" "in_ add '{\"name\":\"room1\",\"password\":\"$w\"}' | js \"'password' in d['error']\""; done
+	check "password '$w' is refused" "in_ add '{\"name\":\"room1\",\"password\":\"$w\"}' | js \"d.get('error_kind')=='mqtt-password-invalid'\""; done
 
 o=$(in_ add '{"name":"room1"}'); P1=$(echo "$o" | get "['password']")
 check "add: the box makes a password" "[ ${#P1} = 16 ] && echo '$o' | js \"d['devices']==[{'name':'room1','full':False,'password':True,'connected':None}]\""
 check "it is kept only as a hash, for root alone" "grep -q '^room1:\\\$7\\\$' $T/etc/shareos/mqtt.passwd && ! grep -rq '$P1' $T/etc && [ \$(stat -c %a $T/etc/shareos/mqtt.passwd) = 600 ]"
 check "nothing of it is left in a temporary file" "! ls /tmp/shareos-mqtt.?????? >/dev/null 2>&1"
-check "a name is taken only once" "in_ add '{\"name\":\"room1\"}' | js \"'taken' in d['error']\""
+check "a name is taken only once" "in_ add '{\"name\":\"room1\"}' | js \"d.get('error_kind')=='mqtt-name-taken'\""
 in_ add '{"name":"room-2","password":"own-password-2"}' >/dev/null
 in_ add '{"name":"hub","full":true,"password":"hub\"pass\\word"}' >/dev/null
 check "own passwords, a program with all rights" "run status | js \"[(x['name'],x['full']) for x in d['devices']]==[('hub',True),('room-2',False),('room1',False)]\""
@@ -70,7 +70,7 @@ check "no trace of its password" "! grep -q room-2 $T/etc/shareos/mqtt.passwd $T
 N=$(in_ password '{"name":"room1"}' | get "['password']")
 sleep 1
 check "new password: the new one works, the old one does not" "[ '$N' != '$P1' ] && pub room1 '$N' -t sensors/room1/x -m 2 && ! pub room1 '$P1' -t sensors/room1/x -m 3"
-check "unknown device: an error" "in_ password '{\"name\":\"nobody\"}' | js \"'unknown' in d['error']\" && in_ remove '{\"name\":\"nobody\"}' | js \"'unknown' in d['error']\""
+check "unknown device: an error" "in_ password '{\"name\":\"nobody\"}' | js \"d.get('error_kind')=='mqtt-device-unknown'\" && in_ remove '{\"name\":\"nobody\"}' | js \"d.get('error_kind')=='mqtt-device-unknown'\""
 
 check "nothing is written to the drive while it runs" "[ -z \"\$(ls $T/mnt/data/.shareos/mqtt)\" ]"
 for i in $(seq 1500); do echo "1798042033: Client filler-$i [10.0.0.9:$i] disconnected: exceeded timeout."; done >> "$T/tmp/shareos-mqtt/log"
@@ -85,7 +85,7 @@ check "switched off: it stops and stays off" "in_ set '{\"enabled\":false}' | js
 python3 -c "
 import socket,time; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('0.0.0.0',$PORT)); s.listen(); time.sleep(20)" & PIDS="$PIDS $!"
 sleep 1
-check "a port in use gives a clear error" "in_ set '{\"enabled\":true}' | js \"'did not start' in d['error'] and 'in use' in d['error']\""
+check "a port in use gives a clear error" "in_ set '{\"enabled\":true}' | js \"d.get('error_kind')=='mqtt-not-started' and 'in use' in d['error_args']['detail']\""
 
 echo "$pass passed, $failed failed"
 [ $failed -eq 0 ]
