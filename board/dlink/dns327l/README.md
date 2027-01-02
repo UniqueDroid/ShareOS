@@ -6,10 +6,12 @@ State: released, **partly tested** on one box (rev Ax, 0.4.0-beta.6 plus this
 board, 27 to 29 Dec 2026): installed over the serial console, starts from its
 flash, RAID 1 of two disks, disks sleep at the set time, web interface, SSH, FTP,
 1 Gbit/s network, clock, fan off/half/full, disk LEDs, USB button, a USB stick,
-shutdown by the power button and by `poweroff`.
+shutdown by the power button and by `poweroff`. Update from ShareOS to the
+release 0.4.0-beta.7 through the web interface, SMB with Windows 10 and a factory
+reset: 2 Jan 2027.
 
 Not tried on a box yet: the `.bin` through the web interface of D-Link or Alt-F,
-an update from ShareOS, a USB 3 device, the way back to D-Link or Alt-F.
+a USB 3 device, the way back to D-Link or Alt-F.
 
 - The power button has to be held for about 5 seconds, a short press does
   nothing (the same under Alt-F).
